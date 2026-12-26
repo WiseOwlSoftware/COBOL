@@ -129,9 +129,9 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         // Format1Narrowing refused it before this arm.
         if (byRef.OMITTED() is not null)
         {
-        // §2023:14.9.4.4 GR11: the omitted argument occupies its position with
+            // §2023:14.9.4.4 GR11: the omitted argument occupies its position with
             // the NULL carrier, the callee's Present test, the §2023:8.8.4.8 condition, and §2023:14.9.4.4 GR12's checked
-            // raise all read that one fact. SR24's OPTIONAL correspondence is checked after the loop.
+            // raise all read that one fact. SR24's OPTIONAL correspondence is checked by CallConformanceScreen once the arguments are bound.
             _args.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true));
             return null;
         }
@@ -195,8 +195,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         var cAlias = cDref is null ? null : host.Literal.LiteralAliasOf(cDref);
         // (§2023:14.9.4.2 Format 1's BY CONTENT is `{ identifier-2 } …` and nothing else: Format2OnlySpellingOf
         // refused an expression operand before this arm.)
-        // Probe to DISCRIMINATE (the cArith arm below is the legal alternative and its bind demands,
-        // R30), then resolve to commit: a probe is unscreened, so its Place must never enter the bound
+        // Probe to discriminate (the cArith arm below is the legal alternative and its bind demands),
+        // then resolve to commit: a probe is unscreened, so its Place must never enter the bound
         // tree (a committed probe Place would let `BY CONTENT E(XE)` with
         // `XE PIC X(4)` compile clean while the BY REFERENCE operand of the same statement draws
         // COBOL0844, and a function-bearing subscript bind occurrence 1).
@@ -258,11 +258,9 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         // identifier or literal rather than an arithmetic or boolean expression." The printed
         // §2023:14.9.4.2 Format-2 BY VALUE brace is `arithmetic-expression-1 | identifier-4 | literal-2`,
         // and this arm does not bind all three as arithmetic-expression-1: identifier-4 would lose its
-        // own carrier and its own PICTURE meta on the way to CallEmitter.ArgText, which would then spell
-        // the crossing `ManagedPointer<Int128>.Cell((Int128)(expr)), 38, scale`: the item's digits
-        // replaced by a constant, and a float item's fractional part truncated away (e.g.
-        // `01 F FLOAT-LONG VALUE 1.5` would reach a `PIC S9(3)V99` BY VALUE formal as 001.00, where
-        // §2023:14.2.3 GR10 requires "a COMPUTE statement without the ROUNDED phrase" ⇒ 001.50). The
+        // own carrier and its own PICTURE on the way to CallArgumentRenderer, and §2023:14.2.3 GR10 requires
+        // "a COMPUTE statement without the ROUNDED phrase" over the item itself (a float item's fraction must
+        // reach a `PIC S9(3)V99` BY VALUE formal: 1.5 arrives as 001.50). The
         // reduction is the same one the BY CONTENT arm runs, from the same helper.
         var (vLit, _, vSoleNum, vDref, _, vArith) = ActivationArguments.Reduce(
             byValue.literal(), null, null, byValue.arithmeticExpression());
@@ -276,8 +274,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Literal.NullAdmittingOperand(vlit)));
         }
         // literal-2 written as a sole numeric literal, its sign included (§2023:8.3.3.3.2 SR2): the literal operand
-        // the BY CONTENT and keyword-less spellings bind. Bound as an expression it was a computed
-        // operand a reader had to recover the literal from, and that recovery could not tell `(3)` from 3.
+        // the BY CONTENT and keyword-less spellings bind. Bound as an expression it would be a computed
+        // operand from which a reader has to recover the literal, and that recovery cannot tell `(3)` from 3.
         else if (vSoleNum is { } vnum)
             _args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Literal.NumericLiteralOperand(vnum)));
         else if (vDref is not null && host.Literal.LiteralAliasOf(vDref) is { IsNumeric: false } valueAlias)
@@ -298,7 +296,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
                 return null;
             }
             // identifier-4: a sending operand (SR17), crossing on its own carrier and its own
-            // Digits/Scale through the Place arm of CallEmitter.ArgText, exactly as the BY CONTENT
+            // Digits/Scale through the Place arm of CallArgumentRenderer, exactly as the BY CONTENT
             // identifier does. Probe-to-discriminate then Resolve-to-commit.
             // Resolve, never ResolveReceiving: SR17 makes it sending, so the receiving screens do
             // not apply and their diagnostics would be false rejections.
@@ -321,7 +319,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (vArith is { } vomit && SoleOperand.DataRef(vomit) is { } vomitRef
                  && host.Intrinsic.KeywordOmittedFunction(vomitRef) is { } vomitFn)
         {
-            // the same identifier with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2) -- it parses as a data reference
+            // the same identifier with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2): it parses as a data reference
             var omittedOperand = IntrinsicBinder.OperandOf(vomitFn, functionValue: true);
             screens.ValueClassScreen(omittedOperand, WrittenSource.Of(vomit));
             _args.Add(OperandArg(omittedOperand, CobolPassMode.Value));
@@ -329,11 +327,10 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (vArith is { } vax)
         {
             // arithmetic-expression-1: the genuine residue.
-            // BindByValueExpr, NOT BindExpr: §2023:14.9.4.3 SR22 governs a BY VALUE operand, not
-            // §2023:8.8.1.1. The production is named arithmeticExpression and binding it as arithmetic put
-            // DA6's §2023:8.8.1.1 screen on it, so an alphanumeric operand was refused with a message about
-            // arithmetic expressions and a "digit-decoding extension": the right verdict quoting the
-            // wrong rule.
+            // BindByValueExpr, not BindExpr: §2023:14.9.4.3 SR22 governs a BY VALUE operand, not
+            // §2023:8.8.1.1. The production is named arithmeticExpression, but binding it as arithmetic would apply
+            // the §2023:8.8.1.1 screen and refuse an alphanumeric operand with a message about arithmetic
+            // expressions: the right verdict quoting the wrong rule.
             var byValueOperand = new BoundComputedOperand(host.Expr.BindByValueExpr(vax));
             screens.ValueClassScreen(byValueOperand, WrittenSource.Of(vax));
             _args.Add(new BoundCallArg(CobolPassMode.Value, null, byValueOperand));
@@ -358,7 +355,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (bareArg.Reference is { } bare)
         {
             // §2023:8.4.3.2.3 SR2: a repository function-name written without the word FUNCTION parses as a data reference
-            // (KeywordOmittedFunction yields to a declared data item) -- it is a function-identifier, so it takes the
+            // (KeywordOmittedFunction yields to a declared data item): it is a function-identifier, so it takes the
             // temporary's arm, never the data item's.
             if (host.Intrinsic.KeywordOmittedFunction(bare) is { } omittedFn)
             {
@@ -369,18 +366,18 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
                 return null;
             }
             // Format 1: a bare argument takes the prevailing transitive mode, §2023:14.9.4.4 GR5 names
-            // BY REFERENCE and BY CONTENT only. Format 2: GR5 is a FORMAT 1 rule; GR9
+            // BY REFERENCE and BY CONTENT only. Format 2: GR5 is a Format 1 rule; GR9
             // takes the keyword-less identifier's mode from the corresponding formal, resolved at bind
-            // through the AS NESTED callee table (the old single transitive `mode` silently passed
+            // through the AS NESTED callee table (a single transitive mode would pass
             // `USING BY VALUE A B`'s B detached, losing the callee's writeback).
-            // §2023:14.9.4.4 GR8 FIRST: a constant-name substitutes a literal, §2023:13.10.4 GR1 ("the effect of
+            // §2023:14.9.4.4 GR8 comes first: a constant-name substitutes a literal, §2023:13.10.4 GR1 ("the effect of
             // specifying constant-name-1 in other than this entry is as if literal-1 … were written where
             // constant-name-1 is written") with §2023:13.10.3 SR2 admitting it "anywhere that a format
             // specifies a literal", which the Format-2 figure's literal-2 slot does,
-            // so `CALL … AS NESTED USING K` is a bare LITERAL-2 argument, never identifier-2, and
+            // so `CALL … AS NESTED USING K` is a bare literal-2 argument, never identifier-2, and
             // literal-2 never meets Syntax rule 3, so GR9 a)2 assumes BY CONTENT (or GR9 b) BY VALUE).
-            // The old arm resolve-RECEIVED it and drew COBOL1548 "constant-name shall not be specified
-            // as a receiving operand", rejecting conforming Format-2 source. A symbolic-character
+            // Resolving it as a receiving operand would reject conforming Format-2 source with COBOL1548
+            // "constant-name shall not be specified as a receiving operand". A symbolic-character
             // is literal-2 the same way: a figurative constant (§2023:12.3.7.4 GR11a), asked of the one alias
             // resolution.
             if (target.FormatTwo && host.Literal.LiteralAliasOf(bare) is { } bareAlias)
@@ -392,14 +389,14 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             }
             CobolPassMode bareMode = CallArgumentModes.KeywordLessIdentifier(target.FormatTwo, _mode,
                 CallArgumentModes.FormalIsByValue(target.Formals, _args.Count));
-            // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20, the leg with no arm at all ────────
+            // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20 ──────────────────────────────────
             // GR9 a)'s test is syntax rule 3 ("an address-identifier or a data item defined in the file,
-            // working-storage, local-storage, or linkage section"), NOT "the receiving chokepoint accepted
+            // working-storage, local-storage, or linkage section"), not "the receiving chokepoint accepted
             // it": a)1 assumes BY REFERENCE only when the argument meets SR3, and a)2 assumes BY CONTENT
-            // when it does not. An OBJECT PROPERTY is the standard's own worked example of the second leg:
+            // when it does not. An object property is the standard's own worked example of the second leg:
             // it is not a data item of any of those four sections, and SR20 names it explicitly as the one
             // identifier permitted as a receiving operand for which "BY CONTENT may be omitted". Binding it
-            // BY REFERENCE made §2023:8.4.3.9.4's desugar classify the occurrence ReadWrite (BoundStores) and
+            // BY REFERENCE would make §2023:8.4.3.9.4's desugar classify the occurrence ReadWrite (BoundStores) and
             // invoke the SET accessor on an operand SR17 calls sending. The test is the one SR3 question
             // INVOKE's GR6 a) asks too (ParameterConformance), so a special register or
             // factory/instance object data takes the same a)2 leg the property does.
@@ -434,7 +431,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
                 return null;
             }
             screens.ScreenCallOperand(bp, bare, bareMode, target.FormatTwo, isReturning: false);
-            // §2023:14.9.4.3 SR22's OTHER arm: "identifier-4 OR ITS CORRESPONDING FORMAL
+            // §2023:14.9.4.3 SR22's other arm: "identifier-4 OR ITS CORRESPONDING FORMAL
             // PARAMETER is specified with a BY VALUE phrase", the formal-derived Value mode (GR9 b))
             // must meet the same class screen the explicit BY VALUE arm runs.
             if (bareMode is CobolPassMode.Value)
@@ -452,12 +449,11 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (a.expressionArgument()?.literal() is { } bLit)
         {
             // §2023:14.9.4.4 GR9b, BY VALUE is assumed when the corresponding formal is BY VALUE, and the
-            // MODE is the mechanism, not a side effect of the copy-out (hard-coding Content would give the VALUE
-            // outcome only because a Content literal has no storage to copy
-            // back to, right by accident, and it would not survive a change to the copy-out).
+            // mode decides the passing mechanism: a Content literal would give the VALUE outcome only because it
+            // has no storage to copy back to.
             var bLitMode = NonIdentifierMode();
             // §2023:14.9.4.3 SR23's second subject ("or its corresponding formal parameter is specified with
-            // the BY VALUE phrase") which had no reachable arm at all before the mode was derived here.
+            // the BY VALUE phrase").
             if (bLitMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(bLit, "a BY VALUE formal parameter");
             _args.Add(new BoundCallArg(bLitMode, null, host.Literal.NullAdmittingOperand(bLit)));
         }
@@ -465,7 +461,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         {
             // boolean-expression-1 prints only in the BY CONTENT brace of §2023:14.9.4.2 Format 2, so the omitted
             // phrase can only be BY CONTENT; §2023:14.9.4.3 SR19 is then checked against the corresponding formal by
-            // the loop below (a BY VALUE formal draws its own diagnostic).
+            // CallConformanceScreen (a BY VALUE formal draws its own diagnostic).
             _args.Add(BooleanContentArg(bBool));
         }
         // A literal the reduction recovered from an operator-free boolean node is literal-2, and its mode is GR9's,
@@ -526,20 +522,20 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
     // argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather
     // than an arithmetic or boolean expression." §2023:8.4.3.1.2 makes FUNCTION f(…) Format 1 of an identifier, an inline
     // method invocation Format 4, an object-view Format 5 and SELF / SUPER Format 6, and §2023:8.4.3.2.1 / §2023:8.4.3.4.4 GR1
-    // make each reference "the unique data item" (a temporary) its function or method returns. `arithmeticExpression`
-    // subsumes all four, so a sole one reached the expression spine and was screened by §2023:8.8.1.1, which refused
-    // `BY CONTENT FUNCTION UPPER-CASE(X)` and a function returning an object reference or a pointer as "not a numeric
-    // operand" (COBOL0844). The recovery is the ConditionBinder / EvaluateBinder / SET / INVOKE one: the sole
-    // identifier binds through its own door; an expression binds as before. A user function's or invocation's result
-    // is a temporary data item, so it crosses as a PLACE (the object-reference or pointer SET copy, §2023:14.2.3 GR9, is
-    // the place crossing); an intrinsic function's computed value crosses as an operand (CallEmitter.ArgText).
+    // subsumes all four, so without the recovery below a sole one would reach the expression spine and be screened by
+    // §2023:8.8.1.1, which refuses `BY CONTENT FUNCTION UPPER-CASE(X)` and a function returning an object reference or a
+    // pointer as "not a numeric operand" (COBOL0844). The recovery is the ConditionBinder / EvaluateBinder / SET / INVOKE
+    // one: the sole identifier binds through its own door; an expression binds as an expression. A user function's or
+    // invocation's result is a temporary data item, so it crosses as a place (the object-reference or pointer SET copy,
+    // §2023:14.2.3 GR9, is the place crossing); an intrinsic function's computed value crosses as an operand
+    // (CallArgumentRenderer).
     private BoundCallArg ExpressionArg(Core.ArithmeticExpressionContext ax, CobolPassMode argMode) =>
         OperandArg(ExpressionOperand(ax), argMode);
 
     // §2023:14.9.4.4 GR9b for an arithmetic-expression-1 as for a literal-2: "When the BY VALUE phrase is specified or
     // implied for the corresponding formal parameter, BY VALUE is assumed" (the BY VALUE brace prints
-    // arithmetic-expression-1). It was hard-coded BY CONTENT, so `USING (7)` against a BY VALUE formal drew
-    // §2023:14.9.4.3 SR19's mode mismatch (COBOL1687) on conforming source. SR22 then screens the value's class.
+    // arithmetic-expression-1), so `USING (7)` against a BY VALUE formal is BY VALUE and draws no
+    // §2023:14.9.4.3 SR19 mode mismatch (COBOL1687). SR22 then screens the value's class.
     private void AddBareExpressionArg(BoundOperand operand, string written)
     {
         var exprMode = NonIdentifierMode();
@@ -585,8 +581,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         return null;
     }
 
-    // A temporary (a user function's or an invocation's result) is a PLACE; an intrinsic function's value, a folded
-    // constant and an expression are operands (CallEmitter.ArgText's two lanes).
+    // A temporary (a user function's or an invocation's result) is a place; an intrinsic function's value, a folded
+    // constant and an expression are operands (CallArgumentRenderer's two lanes).
     private static BoundCallArg OperandArg(BoundOperand operand, CobolPassMode argMode) =>
         operand is BoundFieldOperand { Place: { } temp }
             ? new BoundCallArg(argMode, temp, null)

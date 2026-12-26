@@ -26,9 +26,9 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context, ArithmeticStatementRule? statement = null)
     {
         // A diagnostic about a reference stands at the reference (the post-resolution half):
-        // every screen below runs AFTER ReferenceResolver.ResolveImpl positioned its own (the index-name
+        // every screen below runs after ReferenceResolver.ResolveImpl positioned its own (the index-name
         // COBOL1637, the §2023:8.8.1.1 class COBOL0844, the LINAGE-COUNTER refusal, a keyword-omitted function's
-        // COBOL1543) so this scope is what puts them on the operand's line of a continued statement.
+        // COBOL1543), so this scope is what puts them on the operand's line of a continued statement.
         using var _ = ctx.Edition.At(dref);
         return (host.Operand.ClassifyBareReference(dref) switch
         {
@@ -53,7 +53,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// <summary>Bind any numeric node (expression, operand wrapper, literal, or data reference) as an ISO §2023:8.8.1.1
     /// ARITHMETIC expression: numeric operands only. The entry for COMPUTE, the arithmetic verbs and
     /// reference-modifier offsets; the §2023:13.18.38.3 SR7 index-name windows (subscripts, SET, PERFORM/SEARCH
-    /// VARYING, relation/EVALUATE operands) move to <see cref="BindIndexWindowExpr"/>, which keeps the §2023:8.8.1.1 screening.
+    /// VARYING, relation/EVALUATE operands) are bound by <see cref="BindIndexWindowExpr"/> and its siblings, which keep the §2023:8.8.1.1 screening.
     /// <para>Deliberately takes no context parameter: an optional one would break the method-group conversions this
     /// spine is used through (<c>Select(host.Expr.BindExpr)</c>) and would put a bare <c>true</c> at a call site.
     /// The contexts that differ have their own named entries, <see cref="BindFunctionArgumentExpr"/> and
@@ -88,7 +88,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// <summary>Bind a <c>CALL … USING BY VALUE</c> operand. Identical to <see cref="BindExpr"/> except that the
     /// §2023:8.8.1.1 numeric-operand screen does not apply: the operand's legality is ISO §2023:14.9.4.3 SR22's business
     /// ("identifier-4 shall be of class numeric, object, or pointer"), which the CALL binder enforces with its own
-    /// diagnostic. Binding it as arithmetic quoted §2023:8.8.1.1 at a programmer who had broken SR22.</summary>
+    /// diagnostic. Binding it as arithmetic would quote §2023:8.8.1.1 at a programmer who had broken SR22.</summary>
     public BoundExpr BindByValueExpr(IParseTree node) => BindExprCore(node, OperandContext.CallByValue);
 
     /// <summary>Bind a sole (unparenthesized) intrinsic-function argument. Identical to <see cref="BindExpr"/> except that the
@@ -156,10 +156,8 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// at bind, never raw literal text spliced into the generated expression.</summary>
     /// <param name="positionRule">See <see cref="ArithmeticOperandScreen.NonNumericInNumericContext"/>. Threaded so the wrapped literal
     /// form (<c>literal : numericLiteral | nonNumericLiteral</c>) names the same position clause the bare
-    /// <c>nonNumericLiteral</c> arm does, before this, <c>IF "ABC" IS POSITIVE</c> cited §2023:8.8.4.7.3 SR1 and the
-    /// wrapped spelling of the same operand cited §2023:8.8.1.1 alone. The remaining two delegating
-    /// arms (<c>BindExprCore</c> and <c>RefExpr</c>) still cite §2023:8.8.1.1 alone; that residue is declared in
-    /// docs/rearchitecture/DESIGN-binder-bound-tree.md's funnel entry table rather than left to be rediscovered.</param>
+    /// <c>nonNumericLiteral</c> arm does. The delegating arms of <c>BindExprCore</c> and <c>RefExpr</c>
+    /// pass no position clause, so they cite §2023:8.8.1.1 alone.</param>
     private BoundExpr NumLiteral(Core.LiteralContext lit, string? positionRule = null, ArithmeticStatementRule? statement = null)
     {
         using var _ = ctx.Edition.At(lit);   // the literal's own position, for the range screen
@@ -218,7 +216,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
         if (pe.dataReference() is { } dref) return RefExpr(dref, context);
         if (pe.arithmeticExpression() is { } paren) return BindExprCore(paren, context);
         // The two §2023:8.4.3.1.2 identifier formats that are not a data-name reference: Format 1 (a FUNCTION call,
-        // ISO §15; StatementBinder.Intrinsics.cs) and Format 4 (an inline method invocation, §2023:8.4.3.4; kb/Work
+        // ISO §15) and Format 4 (an inline method invocation, §2023:8.4.3.4)
         // take one entry, shared with the operand-wrapper walk, so both reach §2023:8.8.1.1's class screen.
         // Formats 5 and 6 (an object-view and SELF / SUPER) are identifiers of class object; they
         // take the same entry, whose screen refuses them in an arithmetic position by §2023:8.8.1.1's class rule.
@@ -243,12 +241,12 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// </para>
     /// <para>
     /// Why one entry. The screen lives here, not inline in <see cref="BindPrimary"/>'s function arm, which covers
-    /// only one arm of two dispatches: the walk's function arm, every arithmetic verb's written operand, e.g.
-    /// <c>MULTIPLY FUNCTION UPPER-CASE("12") BY B</c> - must not bind the call unscreened and digit-decode an alphanumeric
-    /// function where COMPUTE draws COBOL0844; and each dispatch's inline-invocation arm is screened too
-    /// (<c>COMPUTE N = O :: "GETNAME"</c> is rejected under strict; the data-item screen does not reach it through
+    /// only one arm of two dispatches. The walk's function arm serves every arithmetic verb's written operand, so
+    /// <c>MULTIPLY FUNCTION UPPER-CASE("12") BY B</c> must not bind the call unscreened and digit-decode an alphanumeric
+    /// function where COMPUTE draws COBOL0844. Each dispatch's inline-invocation arm is screened too
+    /// (<c>COMPUTE N = O :: "GETNAME"</c> is rejected under strict): the data-item screen does not reach it through
     /// the temporary, because the invocation binds to a <see cref="BoundNumRef"/> and never passes
-    /// <see cref="ArithmeticOperandScreen.OperandRef"/>).
+    /// <see cref="ArithmeticOperandScreen.OperandRef"/>.
     /// </para>
     /// <para>
     /// Both ARITHMETIC contexts, and why that is safe. The window context serves genuinely
@@ -276,7 +274,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
 
     /// <summary>Descend an operand-wrapper node to its inner arithmetic expression, or its leaf literal / data
     /// ref. The wrapper chain can nest the expression more than one level deep (<c>comparisonOperand →
-    /// valueOperand → arithmeticExpression</c>, CobolExpressions.g4), so the walk is BREADTH-FIRST to the
+    /// valueOperand → arithmeticExpression</c>, CobolExpressions.g4), so the walk is breadth-first to the
     /// shallowest match: a depth-first leaf grab would collapse a multi-term operand to its first data
     /// reference.
     /// <para>
@@ -290,14 +288,14 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     public BoundExpr BindOperandExpr(IParseTree node, string? positionRule = null) =>
         BindOperandExprCore(node, OperandContext.Arithmetic, positionRule);
 
-    /// <summary>The INDEX-NAME-WINDOW twin of <see cref="BindOperandExpr"/>: the same breadth-first wrapper walk,
+    /// <summary>The index-name-window twin of <see cref="BindOperandExpr"/>: the same breadth-first wrapper walk,
     /// run under <see cref="OperandContext.ArithmeticIndexNameWindow"/> so an index-name is a legal operand (ISO
     /// §2023:13.18.38.3 SR7, "in the VARYING phrase of a PERFORM statement") and an index data item is
     /// not (§2023:13.18.60.3 SR10 has no PERFORM entry). It exists because PERFORM VARYING's FROM/BY
     /// slots are a <c>valueOperand</c> wrapper (§2023:14.9.28.2's brace group):
     /// <see cref="BindIndexNameWindowExpr"/> would reach <see cref="BindOperandExprCore"/> through
     /// <see cref="BindExprCore"/>'s default arm but could not thread <paramref name="positionRule"/>, so a
-    /// non-numeric literal there cited §2023:8.8.1.1 alone instead of the rule that closes that operand list.</summary>
+    /// non-numeric literal there would cite §2023:8.8.1.1 alone instead of the rule that closes that operand list.</summary>
     /// <param name="positionRule">See <see cref="ArithmeticOperandScreen.NonNumericInNumericContext"/>.</param>
     public BoundExpr BindIndexNameWindowOperandExpr(IParseTree node, string? positionRule = null) =>
         BindOperandExprCore(node, OperandContext.ArithmeticIndexNameWindow, positionRule);
@@ -314,36 +312,33 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
             {
                 var c = n.GetChild(i);
                 if (c is Core.ArithmeticExpressionContext ae) return BindExprCore(ae, context);
-                // A FUNCTION CALL must be caught here, before the walk can descend into it.
+                // A function call must be caught here, before the walk can descend into it.
                 // This walk is breadth-first over the wrapper's subtree looking for something bindable, and a
-                // functionCall CONTAINS a dataReference: its argument. Without this arm the walk fell through to
-                // the arm below and bound `FUNCTION SQRT(W-Z)` as plain `W-Z`: `ADD FUNCTION SQRT(W-Z) TO W-R`
-                // with W-Z = 4 added four instead of two. Silent, and it survives "does it compile" entirely:
-                // it was caught only by checking the VALUE against the spec-derived answer.
-                // The Format-4 twin (an inlineMethodInvocation) is caught here for the same reason: it CONTAINS
+                // functionCall contains a dataReference: its argument. Without this arm the walk would bind
+                // `FUNCTION SQRT(W-Z)` as plain `W-Z`, so `ADD FUNCTION SQRT(W-Z) TO W-R` with W-Z = 4 would add
+                // four instead of two, with no diagnostic.
+                // The Format-4 twin (an inlineMethodInvocation) is caught here for the same reason: it contains
                 // a dataReference (its receiver, and every identifier argument), so the walk would bind
                 // `O :: "GET" (W)` as plain `O`. Both take the one entry BindPrimary uses, so §2023:8.8.1.1's class
-                // screen reaches every arithmetic verb's written operand (this arm does not bind
-                // the call unscreened, digit-decoding an alphanumeric function COMPUTE rejects).
+                // screen reaches every arithmetic verb's written operand.
                 // An object-view, SELF and SUPER take it for the refusal by class that a primary draws.
                 if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext)
                     return BindIdentifierOperand((Antlr4.Runtime.ParserRuleContext)c, context, statement);
-                // A receiving identifier that is no data reference, READ in its sending role. The
+                // A receiving identifier that is no data reference, read in its sending role. The
                 // mixed arithmetic operand (arithmeticPhraseOperand, the TO / FROM / BY / INTO operand of all four verbs) is
                 // a `receivingIdentifier` in Format 1 and identifier-2's sending operand in Format 2, so a GIVING
                 // statement reads the object-view, SELF, SUPER, NULL or address-identifier the receiving superset
-                // parses. It CONTAINS a data reference (a view's subject, ADDRESS OF's identifier-1), so without this
+                // parses. It contains a data reference (a view's subject, ADDRESS OF's identifier-1), so without this
                 // arm the walk would bind `ADD 1 TO ADDRESS OF X GIVING Y` as plain X. None of them is numeric.
                 if (c is Core.NonReceivableIdentifierContext or Core.AddressIdentifierContext
                     || (c is Core.DataAddressIdentifierContext && c.Parent is Core.ReceivingIdentifierContext))
                     return host.ArithmeticOperand.NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c, statement);
-                // The bare nonNumericLiteral arm, BEFORE the LiteralContext arm and for a
+                // The bare nonNumericLiteral arm, before the LiteralContext arm and for a
                 // reason the tree hides: `valueOperand : arithmeticExpression | nonNumericLiteral` names
                 // `nonNumericLiteral` directly, bypassing the `literal : numericLiteral | nonNumericLiteral`
-                // wrapper this walk knew, so a NonNumericLiteralContext is not a LiteralContext and matched no
-                // arm at all. The queue drained and the fallback below returned zero: `IF "ABC" IS POSITIVE`
-                // compiled clean and evaluated `0 > 0`. Routed through the one numeric-context literal reading,
-                // never a second copy of the dispatch.
+                // wrapper, so a NonNumericLiteralContext is not a LiteralContext. Without this arm
+                // `IF "ABC" IS POSITIVE` would find nothing bindable. It goes through the one numeric-context literal
+                // reading, never a second copy of the dispatch.
                 if (c is Core.NonNumericLiteralContext nn
                     && host.ArithmeticOperand.NonNumericInNumericContext(nn, nn.GetText(), positionRule) is { } nnx) return nnx;
                 if (c is Core.LiteralContext l) return NumLiteral(l, positionRule, statement);
@@ -352,10 +347,9 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
             }
         }
         // A wrapper holding nothing bindable fails loud. It does not `return new
-        // BoundNumLiteral("0")`: "a new operand alternative that nobody adds an arm for" must not degrade to `0`
-        // rather than failing. Every reachable shape has an arm above, so the
-        // next alternative added to `valueOperand` fails at the wrong-stage boundary
-        // instead of computing zero; an ALREADY-errored parse reaching here costs nothing, because the compile
+        // BoundNumLiteral("0")`: a new operand alternative that nobody adds an arm for must fail rather than compute
+        // zero. Every reachable shape has an arm above, so the next alternative added to `valueOperand` fails at
+        // the wrong-stage boundary. An already-errored parse reaching here costs nothing, because the compile
         // has already failed. `OperandWalkCoverageTests` enumerates the served rules from the .g4 so the arm is
         // added at build time, not after the wrong answer ships.
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"operand wrapper '{node.GetText()}' with no bindable content");

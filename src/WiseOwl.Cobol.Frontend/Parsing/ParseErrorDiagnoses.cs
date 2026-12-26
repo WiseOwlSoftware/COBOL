@@ -48,7 +48,7 @@ internal static class ParseErrorDiagnoses
     /// adds the hints it finds; <see cref="GuessCobolIntent"/> runs them in this order, and an arm that yields to a structural
     /// hint (<see cref="HintArm.YieldsToAStructuralHint"/>) is skipped once an earlier arm has named the cause structurally
     /// (<see cref="DiagnosticHint.IsStructural"/>): the one place that rule is applied. The label is the arm's number in the
-    /// hints' history (0, 0a … 0i, then 3 … 19); a new arm takes its place in the list, not a line in a method.</summary>
+    /// labels name the arms (0, 0a … 0l, then 7 … 19); a new arm takes its place in the list, not a line in a method.</summary>
     private static readonly HintArm[] Arms =
     [
         new("0", false, ExtensionReservedWord),
@@ -105,12 +105,11 @@ internal static class ParseErrorDiagnoses
         return hints;
     }
 
-    // 0. Vendor JSON/XML statements are NOT ISO/IEC 1989 constructs (0 spec occurrences):
+    // 0. Vendor JSON/XML statements are not ISO/IEC 1989 constructs (0 spec occurrences):
     // the hard-reserved JSON/XML lexer tokens can only surface here as a misplaced vendor statement
     // behind a generic parse error → the vendor-extension hint (COBOL0313, structural so its code wins the prefix),
-    // never an edition gate. Every ISO reservation-word introduction gate now fires at bind (superset parse +
-    // bind-time ConstructRegistry.Check → the VersionConformancePass), so the former ReservedWordEditionHints
-    // reverse-signature recogniser is gone (residue migration complete).
+    // never an edition gate. ISO reservation-word introduction gates fire at bind (superset parse, then the
+    // bind-time ConstructRegistry.Check in the VersionConformancePass).
     // The word is reserved for that extension (ISO §2023:4.2.10 GR3, docs/conformance D-RW1), so it surfaces here as a
     // vendor statement AND as a user-defined word the program tried to declare or name (`01 JSON`, `MOVE A TO JSON`, a
     // >>COBOL-WORDS synonym `JS` of it): the sentence says which reservation refuses it, and the synonym as written.
@@ -304,9 +303,9 @@ internal static class ParseErrorDiagnoses
     }
 
     // 0c. A written shape no general format of its clause prints. The grammar
-    // rules for GO TO and MOVE each now carry one alternative per printed format, so their complement (the
-    // shapes the old optional-everything union rules admitted) arrives here as a syntax error instead of
-    // reaching a bind arm that discarded operands or emitted a loud stage. Both hints are read from the
+    // rules for GO TO and MOVE each carry one alternative per printed format, so every other shape
+    // arrives here as a syntax error instead of
+    // reaching a bind arm that would discard operands. Both hints are read from the
     // parser state, not from a catalogue of bad source: the GO TO one asks the one format classifier what
     // the partially-built statement context actually holds, and the MOVE one is the position of a
     // statement-selecting keyword inside the rule that cannot spell it.
@@ -326,19 +325,19 @@ internal static class ParseErrorDiagnoses
     // HIGH-VALUES / LOW-VALUES / SPACES) therefore fails the parse on a sibling spelling, and it arrives here
     // in one shape: the expected set holds a sibling of the offending token's family but not the token. The
     // families are read FROM the ATN (the FIRST sets of the figurative-word rules), so a format added tomorrow
-    // that names one spelling inherits this diagnostic without editing this method.
+    // that names one spelling inherits this diagnostic without editing this method. The hint is Overriding, so it
+    // outranks 0a: the misspelled keyword is the cause wherever the parse gives up. (The sign-condition shape fails at an
+    // IS / NOT the enclosing statement cannot continue with; 0a asks whether one statement would let the token follow,
+    // not the parser's position, which reads that as an empty imperative-statement.)
     private static void FigurativeSpelling(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
         var at = fault.At;
         var token = fault.Token;
         if (FigurativeSpellingMessage(recognizer, token, at) is { } spellingMsg)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2418, HintRank.Overriding, [spellingMsg]));   // outranks 0a: the
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2418, HintRank.Overriding, [spellingMsg]));
     }
 
-    // misspelled keyword is the cause wherever the parse gives up. (The sign-condition shape fails at an IS / NOT
-    // the enclosing statement cannot continue with; 0a asks whether one statement would let the token follow, not the parser's
-    // position, which reads that as an empty imperative-statement.)
     // 0d'. An operator or a right parenthesis that an expression's combination TABLE does not let follow the symbol before
     // it (`A + * B`, `(B1 B-AND)`, `X = 1 AND OR Y = 2`): the pair and its table are named (ExpressionSymbolPairs), as
     // COBOL1719 names the pairs the grammar admits.
@@ -399,7 +398,7 @@ internal static class ParseErrorDiagnoses
                     + CiteRuleAt(fault.Recognizer, "§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", "§2002:8.4.2.2.2 SR1", "§2014:8.4.2.2.2 SR1") + ")"]));
     }
 
-    // 0e. The SEARCH phrases no SEARCH format prints. The two SEARCH rules now spell the
+    // 0e. The SEARCH phrases no SEARCH format prints. The two SEARCH rules spell the
     // two printed formats exactly, so their complement arrives here; each shape is read from the parser
     // state (the half-built or just-completed SEARCH context), never from a scan for a keyword.
     private static void SearchShape(Fault fault, List<DiagnosticHint> hints)
@@ -428,7 +427,7 @@ internal static class ParseErrorDiagnoses
     // rule associates a phrase by §2023:14.5.3.3, so a phrase no open statement's general format admits (a second ON
     // SIZE ERROR, a CALL's NOT ON OVERFLOW, a READ's INVALID KEY beside its AT END) ends every statement and
     // arrives here; ConditionalPhraseAssociation reads the parser state and names the statement and the reason.
-    // Added after 0e, so SEARCH's own NOT AT END wording (its WHEN-branch advice) wins the shared code.
+    // It follows 0e in the list, so SEARCH's own NOT AT END wording (its WHEN-branch advice) wins the shared code.
     private static void UnownedConditionalPhrase(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
@@ -476,7 +475,7 @@ internal static class ParseErrorDiagnoses
     // production never holds) the word refused by name is the run's opening, as ClosedFormatPass quotes it at bind
     // (that pass never runs once a parse error exists), and the report stands there. Where a period would let the
     // sentence at the token follow (`01 B PIC 9 FOO` then `05 C PIC X.`), the token is the next entry's and the
-    // missing period is this report's: the run's refusal is its own report beforehand (<see cref="Report"/>).
+    // missing period is this report's: the run's refusal is its own report beforehand (ParseErrorReport).
     private static void ClosedFormatResidueWord(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
@@ -508,7 +507,7 @@ internal static class ParseErrorDiagnoses
         return null;
     }
 
-    // Hint 0g'.
+    // 0g'. A CORRESPONDING phrase written after a sending operand of MOVE, which neither MOVE format admits.
     private static void MoveCorrespondingAfterSender(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
@@ -653,14 +652,12 @@ internal static class ParseErrorDiagnoses
                     + $"compilation group in the sequence given in the general format ({EditionInfo.Designated(FaultTokenFacts.EditionOf(recognizer).FormatSequenceRule)}).")]));
     }
 
-    // 0i. The kind written is not a kind the position expects. Read from the parse AT the
+    // 0i. The kind written is not a kind the position expects. Read from the parse at the
     // token with every predicate on the way evaluated (OffendingPosition.Admitted), so a context word a text
     // predicate refused (`MEMORY SIZE 12 FOO`: the unit is CHARACTERS, MODULES or WORDS) is named with the words
     // expected, a missing operand (`SEGMENT-LIMIT IS .`) with the literal expected, and a literal of the wrong
     // category (`SET W-N TO "A"`) with the categories expected. AdmittedKinds says which positions can be named and
-    // how. It replaces the two guesses that named a kind in two shapes only, "a data-name is expected
-    // here, not a literal" (COBOL0308, whose silence where some literal was expected left `SET W-N TO "A"` the bare
-    // COBOL0001) and its converse (COBOL0309). After 0h, as a later structural diagnosis: a statement
+    // how. It runs after 0h, as a later structural diagnosis: a statement
     // that ended before the token, a closed format's residue and an empty block name the fault better; a scope
     // terminator is hint 13's.
     // The words the compile edition has: the parse is the superset of the editions.
@@ -694,23 +691,16 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
     }
 
-    // No "MISSING SPACE BEFORE / AFTER STRING LITERAL" guess here. A literal delimiter that is not
-    // separated is §2023:8.3.5 SR5's violation, and SeparatorRule reports it (for every literal token, whether or
-    // not the parse happens to fail there) as COBOL2633. The two recovery hints that stood here (COBOL0301 /
-    // COBOL0302) stated that rule a second time, only on a parse error, and only for a quotation-mark delimiter.
-    // NO "DID YOU FORGET TO" guess IN MOVE (COBOL0303, retired). Wherever TO alone may follow the sending operand, 0i names
-    // it structurally ("expected TO"), and the guess yielded to it in every shape it recognized.
-
-    // No "MISSING PERIOD AFTER PARAGRAPH NAME" guess keyed on a token's TEXT. The
-    // COBOL0304 hint that stood here fired when a token's TEXT contained ".MOVE", ".ADD", ".SUBTRACT", ".PERFORM" or
-    // ".IF". No COBOL word can carry a period (ISO §2023:8.3.2.1 limits its characters to letters, digits, hyphen and
-    // underscore, and NAME_BODY lexes exactly that), so `MAIN-PARA.MOVE` is three tokens and the separator rule
-    // reports the unspaced period (COBOL2632); the only tokens whose text could match were literals and
-    // PICTURE strings, where `GO TO "PARA.PERFORM".` answered "the parser is treating it as a qualified
-    // reference": false twice over. The hint is deleted.
-    // NO "STATUS / PROGRAM IS A RESERVED WORD" guess (COBOL0200, COBOL0201, retired). A reserved word written where a
-    // user-defined word is due is the bind-time reserved-word check's (COBOL0901) or 0i's (COBOL5506), each of which names the
-    // word and the rule; the two guesses only ever appended a sentence to them.
+    // Guesses this file deliberately does not make, because another rule names the fault:
+    //   - a missing space beside a string literal: a delimiter that is not separated violates §2023:8.3.5 SR5, and
+    //     SeparatorRule reports it (COBOL2633) for every literal token, whether or not the parse fails there;
+    //   - a forgotten TO in MOVE: wherever TO alone may follow the sending operand, 0i names it ("expected TO");
+    //   - a missing period keyed on a token's text (`MAIN-PARA.MOVE`): no COBOL word can carry a period (ISO
+    //     §2023:8.3.2.1 limits its characters to letters, digits, hyphen and underscore), so that is three tokens and
+    //     the separator rule reports the unspaced period (COBOL2632). Only literals and PICTURE strings could hold
+    //     such text;
+    //   - a reserved word written where a user-defined word is due: the bind-time reserved-word check (COBOL0901)
+    //     or 0i (COBOL5506) names the word and the rule.
 
     // 7. Unrecognized keyword in SPECIAL-NAMES, a guess, suppressed once a structural diagnosis has named the
     // rule (a structural rank): 0g names the closed format a stray reserved word violates, and this sentence would only
@@ -726,15 +716,11 @@ internal static class ParseErrorDiagnoses
     // 8. The OCCURS KEY phrase after INDEXED BY is 0g's diagnosis (KeyPhraseAfterIndexedBy): the residue word is a phrase of a
     // clause the entry wrote, so it replaces the closed-list refusal rather than trailing it.
 
-    // No "MAY NOT BE SUPPORTED" guess keyed on a word's spelling. The hints that stood here
-    // (COBOL0101 BLANK WHEN ZERO "may not be recognized", COBOL0102 "this SET form may not be supported",
-    // COBOL0103 "SEARCH statement may not be fully supported", and COBOL0107 "EVALUATE with ALSO may not be fully
-    // supported" below) fired on the word, wherever the parse happened to fail at it, and each stated a
-    // limitation the compiler does not have: every one of those constructs is implemented, so the claim sent the
-    // user after a cause that does not exist (`MOVE 1 SET X TO 2` lacks MOVE's TO). They are deleted, as DEVLOG
-    // 232 deleted COBOL0104-0106 and COBOL0311; a structural hint above (0a-0f) reads the ATN or the parser state.
-    // NO "THROUGH/THRU IS NOT RECOGNIZED" guess (COBOL0300, retired). A THRU the format does not print is 0g's closed-format
-    // residue or 0h's statement-ended-before refusal, which name the format; the guess only trailed them.
+    // No "may not be supported" guess keyed on a word's spelling: a parse can fail at any word of a construct the
+    // compiler implements (`MOVE 1 SET X TO 2` lacks MOVE's TO), so such a claim would send the user after a cause
+    // that does not exist. The structural hints above read the ATN or the parser state instead. Likewise a THRU the
+    // format does not print is 0g's closed-format residue or 0h's statement-ended-before refusal, which name the
+    // format.
 
     // 13. A misplaced explicit scope terminator (ISO §2023:14.5.3.2): UnownedScopeTerminator.
     private static void MisplacedScopeTerminator(Fault fault, List<DiagnosticHint> hints)
@@ -793,7 +779,7 @@ internal static class ParseErrorDiagnoses
 
     // 14. Missing period at end of sentence: a guess, and the lowest-ranked one here, so it is suppressed
     // once a structural diagnosis has already named what the general format requires at this position
-    // (a structural rank). Otherwise `GO TO DEPENDING ON X.` read "…at least one procedure-name is required. A
+    // (a structural rank). Otherwise `GO TO DEPENDING ON X.` would read "…at least one procedure-name is required. A
     // period may be missing at the end of the previous sentence.": the second sentence contradicting the
     // first. A word spelled like a scope terminator is exempt whether or not it is one: whoever
     // wrote END-INVOKE (no ISO word) or END-OF-PAGE at a sentence end meant to close something,
@@ -830,9 +816,8 @@ internal static class ParseErrorDiagnoses
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0307, HintRank.LastGuess));
     }
 
-    // NO "A DATA-NAME IS EXPECTED HERE" / "A LITERAL VALUE IS EXPECTED HERE" guess. Hints 15
-    // (COBOL0308) and 16 (COBOL0309) named the kind a position admits in two shapes only, from the predicate-blind
-    // expected set; 0i names it in every shape, from what the parse admits at the token.
+    // No "a data-name is expected here" / "a literal value is expected here" guess: 0i names the kind a position
+    // admits, from what the parse admits at the token.
     // 17. INDEXED with no index-name after it: a guess, suppressed by a structural diagnosis as 7 is. BY is an optional word
     // of the phrase (`[ INDEXED BY { index-name-1 } … ]`, BY not underlined: §1985:VI.5.8.2, §2023:13.18.38.2), so `INDEXED PX` is
     // the phrase; what the phrase lacks is index-name-1. The arm reads the word before the token: INDEXED, or BY after INDEXED.
@@ -892,9 +877,9 @@ internal static class ParseErrorDiagnoses
     ///         Format-2 alternative on seeing a LIST of procedure-names and then found no DEPENDING. The
     ///         half-built <c>GoToStatementContext</c> already holds the children matched so far, so the counts
     ///         handed to <see cref="GoToFormats.DiagnoseWrittenShape"/> are the ones actually written (no
-    ///         re-scan of the token stream, and no second copy of the format rule.</item>
-    ///   <item>The offending token IS <c>DEPENDING</c> immediately after <c>GO</c> or <c>GO TO</c>) the
-    ///         target-less alternative matched and the statement ended, so the context has already been popped
+    ///         handed to <see cref="GoToFormats.DiagnoseWrittenShape"/> are the ones actually written (no
+    ///         re-scan of the token stream, and no second copy of the format rule).</item>
+    ///   <item>The offending token is <c>DEPENDING</c> immediately after <c>GO</c> or <c>GO TO</c>: the
     ///         and the shape has to be read off the stream. The <c>GO</c> anchor is what keeps this off an
     ///         OCCURS … DEPENDING ON, whose DEPENDING never follows a GO.</item>
     /// </list></summary>
@@ -981,8 +966,8 @@ internal static class ParseErrorDiagnoses
     /// from the parser state:
     /// <list type="bullet">
     ///   <item>A KEY phrase, the offending token is KEY and a SEARCH context with no WHEN phrase yet is on the stack:
-    ///         the table operand is complete, and the failure is at the statement's next element (since the AT END
-    ///         phrase became the shared <c>conditionalPhrases</c> rule, which matches empty, that is inside the first
+    ///         the table operand is complete, and the failure is at the statement's next element (the AT END
+    ///         phrase is the shared <c>conditionalPhrases</c> rule, which matches empty, so that is inside the first
     ///         WHEN clause the parse entered).</item>
     ///   <item>A NOT AT END phrase, a SEARCH context with no WHEN phrase yet is on the stack (the failure is in
     ///         the AT END region, possibly inside its last statement) and the tokens at the failure spell
@@ -1146,8 +1131,8 @@ internal static class ParseErrorDiagnoses
     /// exactly where its construct already holds one (the parse stands inside it, or it is a child of the construct)
     /// or holds no WHEN group before it. The construct is the innermost rule around the parser that calls a WHEN OTHER
     /// rule, or is one; the rules are read from the ATN (<see cref="WhenOtherRules"/>), so a format that gains the
-    /// phrase is covered. A hint that called the program's only WHEN OTHER a repeat (<c>WHEN A = 2 DISPLAY WHEN
-    /// OTHER …</c>: the DISPLAY's operand is missing) asked only what follows the OTHER.</summary>
+    /// phrase is covered. What follows the OTHER does not decide it: in <c>WHEN A = 2 DISPLAY WHEN
+    /// OTHER …</c> the only WHEN OTHER is in its place and the DISPLAY's operand is missing.</summary>
     /// <param name="owner">The construct the phrase stands in: the statement rule that calls the WHEN OTHER rule.</param>
     private static PhrasePlacement WhenOtherPlacement(Parser recognizer, IToken? when, out ParserRuleContext? owner)
     {

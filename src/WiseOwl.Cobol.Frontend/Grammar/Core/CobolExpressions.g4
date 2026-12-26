@@ -10,36 +10,35 @@ options {
     tokenVocab = CobolLexer;
 }
 
-// Not a clause, and not a vendor hook: the grammar's error production, in the two forms below (the §2023:13.16.2 half landed first as kb/Work PB487).
+// The grammar's error production, in the two forms below. It is not a clause, and not a vendor or extension hook.
 //
-// A word run matches ANY run of words, so wherever it sits in an alternative list it is a total sink for everything
-// the named alternatives missed. It used to be reached from six sites spanning eight closed general formats, the
-// data description entry (§2023:13.16.2), the file description entry (§2023:13.4.5.2), the sort-merge file description entry
-// (§2023:13.4.6.2), the file control entry (§2023:12.4.5.1), the I-O-CONTROL paragraph (§2023:12.4.6.2), the SPECIAL-NAMES paragraph
-// (§2023:12.3.7.2), the configuration section (§2023:12.3.2) and the identification division (§2023:11.2.1), under the name of a
-// "vendor/extension hook". It is not one: a vendor extension is admitted only under the dialect that owns it, never
-// by a catch-all, and this compiler declares no vendor dialect. What it actually did was swallow a word run the format
-// does not define, at every edition and every strictness, with no diagnostic anywhere: §2023:4.2.2's warning obligation
-// cannot be met for a construct the compiler never represents.
+// A word run matches any run of words, so wherever it sits in an alternative list it takes everything the named
+// alternatives miss. It serves closed general formats, among them the data description entry (§2023:13.16.2), the file
+// description entry (§2023:13.4.5.2), the sort-merge file description entry (§2023:13.4.6.2), the file control entry
+// (§2023:12.4.5.1), the I-O-CONTROL paragraph (§2023:12.4.6.2), the SPECIAL-NAMES paragraph (§2023:12.3.7.2), the
+// configuration section (§2023:12.3.2) and the identification division (§2023:11.2.1). A vendor extension is admitted
+// only under the dialect that owns it, never by a catch-all, and this compiler declares no vendor dialect. A word run
+// the format does not define must therefore be diagnosed: §2023:4.2.2's warning obligation cannot be met for a
+// construct the compiler never represents.
 //
-// Every one of those sites now spells `unrecognizedClause` or `unrecognizedDataClause`, and the run's pieces
-// (residueOpening, residueItem, residueInteger) are referenced from nowhere else (`ClosedFormatDriftTests` derives that
-// from these .g4 files and fails the build otherwise). The alternative is still recognized rather than deleted, because
-// recognizing it keeps recovery local: the rest of the entry, the paragraph and the division still parse, so the user
-// gets one named error instead of a cascade of "no viable alternative". `Validation/ClosedFormatPass.cs` refuses every
-// instance BY NAME, naming the format and its §, and quotes the run's opening item as written (a word, or a literal
-// of one or more tokens). It must be the LAST alternative at every site: ANTLR takes the first matching alternative.
+// Every such list spells `unrecognizedClause` or `unrecognizedDataClause`, and the run's pieces (residueOpening,
+// residueItem, residueInteger) are referenced from nowhere else (`ClosedFormatDriftTests` derives that from these .g4
+// files and fails the build otherwise). The run is recognized, not left to fail, because recognizing it keeps recovery
+// local: the rest of the entry, the paragraph and the division still parse, so the user gets one named error instead
+// of a cascade of "no viable alternative". `Validation/ClosedFormatPass.cs` refuses every instance by name, naming the
+// format and its §, and quotes the run's opening item as written (a word, or a literal of one or more tokens). It must
+// be the last alternative at every site: ANTLR takes the first matching alternative.
 //
 // Two forms, because one token's reading depends on what follows the list. An unsigned integer can
 // be the NEXT entry's level-number (ISO §2023:8.3.2.2.13: "A level-number, expressed as a one-digit or two-digit number"),
 // and a level-numbered entry follows the period of only the data division's three lists: the data description entry
 // (§2023:13.16.2), the file description entry (§2023:13.4.5.2) and the sort-merge file description entry (§2023:13.4.6.2), whose
-// record descriptions follow. A run that held the integer there read `01 X PIC X FOO` then `05 Y PIC X.`, the period
-// forgotten, as the one run `FOO 05 Y`, and Y's PICTURE as X's second (COBOL2423). Nothing that follows any other
-// list begins with an integer, and there the run must hold one: `SOURCE-COMPUTER. XYZ 12.` (ISO §2023:12.3.5.2 prints
-// `SOURCE-COMPUTER. [ computer-name-1 ] .`) had one viable parse while the run could not open at it, the name-less
-// paragraph (§2023:12.3.5.3 SR1 lets its second period go) followed by `XYZ 12` as an unrecognized configuration
-// paragraph, so XYZ was the refused word; `OBJECT-COMPUTER. XYZ 12.` read XYZ as an OBJECT-COMPUTER clause. With the
+// record descriptions follow. A run that held the integer there would read `01 X PIC X FOO` then `05 Y PIC X.`, the
+// period forgotten, as the one run `FOO 05 Y`, and Y's PICTURE as X's second (COBOL2423). Nothing that follows any
+// other list begins with an integer, and there the run must hold one: `SOURCE-COMPUTER. XYZ 12.` (ISO §2023:12.3.5.2
+// prints `SOURCE-COMPUTER. [ computer-name-1 ] .`) would otherwise have one viable parse, the name-less paragraph
+// (§2023:12.3.5.3 SR1 lets its second period go) followed by `XYZ 12` as an unrecognized configuration paragraph,
+// making XYZ the refused word; `OBJECT-COMPUTER. XYZ 12.` would read XYZ as an OBJECT-COMPUTER clause. With the
 // integer admitted the computer-name's reading is viable too, and ANTLR resolves the tie toward the lower alternative,
 // the name. The integer also continues the run: an IDENTIFIER-led `FOO 12` is one run, quoted by its opening (where a
 // text-predicated clause is the sole survivor instead, the parse layer refuses the word; below).
@@ -71,14 +70,14 @@ unrecognizedDataClause
 // headers that follow them. A reserved word the format does not print is refused BY NAME all the same, by
 // `Parsing/CobolErrorStrategy` (its 0g hint and its Sync), which finds this production's position in the ATN and
 // reports the same refusal from the SAME `ClosedFormats` row. A figurative constant (and NULL) is a
-// reserved word too: with the whole `literal` rule in the run, `OBJECT-COMPUTER. XYZ ZERO.` read as one run `XYZ ZERO`.
+// reserved word too: with the whole `literal` rule in the run, `OBJECT-COMPUTER. XYZ ZERO.` would read as one run `XYZ ZERO`.
 // A literal opens the run as a word does. No alternative of a closed list begins with one, and
 // nothing that follows a list does (but the data division's level-number, above), so admitting one at the left edge
 // competes with no legal reading but a clause's own literal list, which keeps it (loop continuation is the lower
 // alternative). Every multi-token literal shape is held, or the run would end inside a literal at a bare parse error
 // with a false "a period may be missing" (`01 A PIC X FOO -1.`, `FOO "A" & "B"`): a sign-led numeric literal (ISO
 // §2023:8.3.3.3.2 SR2, "If a sign is used, it shall appear as the leftmost character of the literal"; `-1` is MINUS INTEGERLIT
-// outside the list and argument regions), the DECIMAL-POINT IS COMMA literals (the leading-comma `, 5` here, `OBJECT-COMPUTER. XYZ, 5.` quoted XYZ while the run could not open at it)
+// outside the list and argument regions), the DECIMAL-POINT IS COMMA literals (including the leading-comma `, 5`, so that `OBJECT-COMPUTER. XYZ, 5.` quotes XYZ)
 // and a concatenation (§2023:8.8.3.3 GR3,
 // "equivalent to a literal"), whose `&` continues the run (residueItem) with the operand after it.
 // The leading-comma decimal is numericLiteralCore's alternative, with its contiguity predicate (5`
@@ -147,25 +146,24 @@ valueClauseOperand
 // `[ IN alphabet-name-1 ]` phrase, which is the only way a program can name the collating sequence that orders an
 // alphanumeric / national range (§2023:14.7.8 GR2: "When the IN alphabet-name phrase is specified, the collating
 // sequence used for range evaluation is the collating sequence defined by that alphabet"; with no phrase the
-// ordering is "defined by the implementor"). Measured off the printed page (PDF p649 / folio 619): the bracket sits
-// AFTER the right-hand operand brace, `IN` is not underlined (an optional word, §2023:5.2.3) and alphabet-name-1 is a
-// required operand of the bracketed phrase. The phrase was simply absent, so §2023:14.9.13.3 SR3, whose entire content
-// is a constraint ON it, had no code site.
-// `IN` is ALSO the qualification connective (`qualification : (OF | IN) cobolWord`), so over an identifier-4 the
+// ordering is "defined by the implementor"). On the printed page (PDF p649 / folio 619) the bracket sits after the
+// right-hand operand brace, `IN` is not underlined (an optional word, §2023:5.2.3) and alphabet-name-1 is a required
+// operand of the bracketed phrase. §2023:14.9.13.3 SR3 constrains the phrase.
+// `IN` is also the qualification connective (`qualification : (OF | IN) cobolWord`), so over an identifier-4 the
 // two readings, `identifier-4 IN group` and `identifier-4` + the alphabet phrase, are both complete parses and
-// ANTLR's greedy `dataReferenceSuffix*` loop takes the qualifier. That is an ambiguity only the resolved SYMBOL can
+// ANTLR's greedy `dataReferenceSuffix*` loop takes the qualifier. That is an ambiguity only the resolved symbol can
 // settle (§2023:8.3.2.2: "a given user-defined word may be used as only one type of user-defined word", so an
 // alphabet-name is never a data-name, record-name or file-name qualifier), and it is not settled here: flipping the
 // grammar's preference would make the opposite legal reading (a genuinely qualified identifier-4) unreachable
-// instead. WhenPhraseBinder.BindRangeHigh settles it by symbol: a LAST `IN word` suffix that names a
-// declared alphabet is the phrase, and the reference is bound without it (ReferenceResolver.WithoutTrailingSuffix).
-// The LITERAL-operand spelling the printed figure shows never meets the ambiguity, since a literal takes no
+// instead. WhenPhraseBinder.BindRangeHigh settles it by symbol: a last `IN word` suffix that names a
+// declared alphabet is the phrase, and the reference is bound without it (WrittenReference.WithoutTrailingWord).
+// The literal-operand spelling the printed figure shows never meets the ambiguity, since a literal takes no
 // qualifier.
-// AND `IN` IS OPTIONAL: the printed phrase underlines neither `IN` nor anything else in the
-// bracket (PDF p649 / folio 619, "[ IN alphabet-name-1 ]" is plain type), so §2023:5.2.3 makes `WHEN "M" THRU "A" AL`
-// conforming. With IN omitted the word is unambiguous here: after a complete right-hand operand only ALSO, WHEN or
-// the imperative statement's verb (all reserved) may follow a selection object, so a bare user-defined word can be
-// nothing but alphabet-name-1, whose TYPE the binder still checks (WhenPhraseBinder.RangeAlphabet). The VALUE
+// `IN` is optional: the printed phrase underlines neither `IN` nor anything else in the bracket (PDF p649 /
+// folio 619, "[ IN alphabet-name-1 ]" is plain type), so §2023:5.2.3 makes `WHEN "M" THRU "A" AL` conforming.
+// With IN omitted the word is unambiguous here: after a complete right-hand operand only ALSO, WHEN or the
+// imperative statement's verb (all reserved) may follow a selection object, so a bare user-defined word can be
+// nothing but alphabet-name-1, whose type the binder still checks (WhenPhraseBinder.RangeAlphabet). The VALUE
 // clause's identical phrase cannot be decided by position (see CobolData.g4 valueClause); its binder peels it by
 // symbol instead, and TrailingInPhraseDriftTests pins both formats together.
 valueRange
@@ -186,9 +184,9 @@ booleanLiteral
     | FALSE_
     ;
 
-// signCondition has been merged into comparisonExpression to eliminate
-// ANTLR prediction ambiguity, both rules started with valueOperand,
-// causing exponential DFA growth on files with many figurative-constant comparisons.
+// There is no separate sign-condition rule: sign conditions are an alternative of comparisonExpression. Two rules
+// that both start with valueOperand make ANTLR's prediction ambiguous, and the DFA grows exponentially on files
+// with many figurative-constant comparisons.
 
 condition
     : logicalOrExpression
@@ -203,14 +201,12 @@ condition
 //   * the succeeding tiers (succeedingXorExpression / succeedingAndExpression / succeedingCondition) are the
 //     operand of every connective, at every tier.
 // One tail, at every tier. §2023:8.8.4.12.1: "any relation condition except the first may be
-// abbreviated", and §2023:8.8.4.12.2's general format repeats one group — {AND | OR | EXCLUSIVE-OR | XOR} then
-// {NOT | simple-relational-operator | extended-relational-operator} then object-1 — with any connective in any
-// position. The abbreviated tail used to be spelled three different ways (OR admitted only an
-// abbreviated-AND chain with no bare/NOT continuation and no XOR, AND admitted an abbreviated relation only after
-// a leading one, XOR's right operand could not lead with one), so `A = B OR < C AND D`, `A = B XOR < C` and
-// `A = B OR < C XOR = D` were COBOL0001 at every edition. Now every connective's operand is a succeeding tier,
-// whose leftmost element is `succeedingCondition`, an abbreviated relation or an ordinary (NOT-)condition,
-// and the binder's AbbrevCarry threads §2023:8.8.4.12.4 GR1's insertion through the sequence in source order.
+// abbreviated", and §2023:8.8.4.12.2's general format repeats one group, {AND | OR | EXCLUSIVE-OR | XOR} then
+// {NOT | simple-relational-operator | extended-relational-operator} then object-1, with any connective in any
+// position. So every connective's operand is a succeeding tier, whose leftmost element is `succeedingCondition`
+// (an abbreviated relation or an ordinary (NOT-)condition), which admits for example `A = B OR < C AND D`,
+// `A = B XOR < C` and `A = B OR < C XOR = D`. The binder's AbbrevCarry threads §2023:8.8.4.12.4 GR1's insertion
+// through the sequence in source order.
 // PartialExpressionSpineDriftTests re-derives the succeeding tiers' tails from the leading tiers' own text.
 logicalOrExpression
     : logicalXorExpression ( OR succeedingXorExpression )*
@@ -298,8 +294,8 @@ abbreviatedRelation
 // (OR ( XOR ( AND … ) ) ) that `condition` yields, and PartialExpressionSpineDriftTests re-derives that from the
 // two rules' own text so the mirror cannot rot.
 // The leading element is deliberately NOT folded into `comparisonExpression`: that rule is shared by every IF /
-// PERFORM UNTIL / SEARCH in the corpus and the DEVLOG-621 regression (a booleanExpression alternative there broke
-// subscripted comparisons at 2002+) is the recorded cost of widening it. Partial expressions are EVALUATE's rule,
+// PERFORM UNTIL / SEARCH, and widening it is risky (a booleanExpression alternative there breaks subscripted
+// comparisons at 2002+). Partial expressions are EVALUATE's rule,
 // so they get EVALUATE's own entry, reached only from evaluateWhenItem.
 // A user-defined class-name / alphabet-name written bare (`WHEN MY-CLASS`) is indistinguishable from identifier-2
 // here (`classConditionName`'s cobolWord alternative and `valueOperand` both match one word) so evaluateWhenItem keeps
@@ -344,8 +340,8 @@ primaryCondition
     // parenthesized boolean literal. A boolean operator in a function's argument or a subscript
     // is that argument's, so `FUNCTION INTEGER-OF-BOOLEAN(A B-OR B) = 7` is a normal comparison.
     // A normal comparison returns false and falls to comparisonExpression unchanged (the shared rule is
-    // untouched, the DEVLOG-621 regression lesson). booleanExpression's leaf is valueOperand, so the binder
-    // unwraps the relation's operator-free operand back to a normal operand (BindPrimaryBoolean).
+    // left alone, because an alternative added to it disturbs its prediction). booleanExpression's leaf is valueOperand,
+    // so the binder unwraps the relation's operator-free operand back to a normal operand (BindPrimaryBoolean).
     : {Lookahead.boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
     | comparisonExpression
     | booleanLiteral
@@ -360,12 +356,12 @@ primaryCondition
 // (message-tag-object-or-pointer-reference) prints `identifier-3 … identifier-4`, and §2023:8.4.3.1.2 identifier
 // FORMAT 9 makes an address-identifier an identifier; §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique
 // data item of class pointer", which is exactly what §2023:8.8.4.2.3 SR5 asks of identifier-3 and identifier-4. With
-// only valueOperand here `IF P = ADDRESS OF X` was a bare COBOL0001 on conforming source. It is the one
-// `addressIdentifier` rule PB239 gave the CALL argument (below, among the identifiers), so the §2023:8.4.3.11 storage forcing
-// (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and the 2002 introduction gate
-// (ExpressionConstructGate.CheckAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
-// reserved word that heads no valueOperand, so the new arm is unambiguous and every relation that parsed before
-// parses identically: the shared comparison DFA (the DEVLOG-621 lesson) is not re-predicted on any old input.
+// data item of class pointer", which is exactly what §2023:8.8.4.2.3 SR5 asks of identifier-3 and identifier-4. It is
+// the one `addressIdentifier` rule that the CALL argument also uses (below, among the identifiers), so the
+// §2023:8.4.3.11 storage forcing (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and
+// the 2002 introduction gate (ExpressionConstructGate.CheckAddressIdentifier) cover this position too. ADDRESS is a
+// reserved word that heads no valueOperand, so this alternative is unambiguous and does not disturb the prediction of
+// other relations.
 // The abbreviated relation (§2023:8.8.4.12) reaches it through the same rule.
 comparisonOperand
     : addressIdentifier   // §2023:8.8.4.2.2 Format 3 identifier-3 / identifier-4
@@ -374,20 +370,17 @@ comparisonOperand
 
 // ── COBOL-2002 boolean expressions (ISO §2023:8.8.2; precedence B-NOT > B-AND > B-XOR > B-OR, rule 7b).
 // Permissive-superset doctrine: the operand shapes (a boolean item / boolean literal / figurative ZERO /
-// ALL B"…") are enforced at bind (the boolean-expression constraint band); the tiers enforce the formation
-// rules 1-3 and every Table 4 adjacency cell structurally except two. The FIRST IS (B-NOT, B-NOT): this
-// comment used to claim Table 4 was enforced structurally in full, and it was not, `booleanFactor : B_NOT
-// booleanFactor` self-recurses, so `B-NOT B-NOT x` parsed with no diagnostic at any --std while the comment
-// asserted otherwise (a green-looking claim holding a gap open). The second is the shift row,
+// ALL B"…") are enforced at bind (the boolean-expression constraint checks); the tiers enforce the formation
+// rules 1-3 and every Table 4 adjacency cell structurally except two. The first is (B-NOT, B-NOT):
+// `booleanFactor : B_NOT booleanFactor` self-recurses, so `B-NOT B-NOT x` parses. The second is the shift row:
 // only an identifier or literal may follow a shift operator, and booleanShiftSuffix parses a whole
-// arithmeticExpression (the "but ONE" this comment then claimed was the same kind of false). Both
-// are screened by ExpressionFormationPass / ArithmeticFormationRules (COBOL1719), alongside §2023:8.8.1.2 Table 3's
-// (unary, unary) cell: one mechanism for both adjacency tables, run by the compile-time evaluator too. The tiers
-// are SUPERSET-parsed (no edition predicate); they are reached only through the boolRelationAhead()-gated
-// primaryCondition ENTRY, the boolExprAhead()-gated operands and COMPUTE F2, so a condition with no B-operator and no parenthesized boolean literal
-// never enters them (the shared comparisonExpression rule is untouched, the DEVLOG-621 lesson). The introduction
-// gates (B-operators 2002, shifts 2023) are the one BooleanOperatorGate, asked per site by VersionConformancePass
-// and per directive fragment by the conditional-compilation stage: residue migration #2. ──
+// arithmeticExpression. Both are screened by ExpressionFormationPass / ArithmeticFormationRules (COBOL1719),
+// alongside §2023:8.8.1.2 Table 3's (unary, unary) cell: one mechanism for both adjacency tables, run by the
+// compile-time evaluator too. The tiers are superset-parsed (no edition predicate); they are reached only through the
+// boolRelationAhead()-gated primaryCondition entry, the boolExprAhead()-gated operands and COMPUTE F2, so a condition
+// with no B-operator and no parenthesized boolean literal never enters them (the shared comparisonExpression rule is
+// untouched). The introduction gates (B-operators 2002, shifts 2023) are the one BooleanOperatorGate, asked per site
+// by VersionConformancePass and per directive fragment by the conditional-compilation stage. ──
 booleanExpression : booleanXorTerm ( B_OR booleanXorTerm )* ;
 booleanXorTerm    : booleanAndTerm ( B_XOR booleanAndTerm )* ;
 booleanAndTerm    : booleanShiftTerm ( B_AND booleanShiftTerm )* ;
@@ -410,38 +403,32 @@ booleanFactor     : B_NOT booleanFactor
 comparisonExpression
     : comparisonOperand IS? NOT? OMITTED                           // omitted-argument condition (§2023:8.8.4.8; 2002+)
     | comparisonOperand IS? NOT? refClassConditionName1=classConditionName                // class condition
-    | comparisonOperand IS? NOT? (POSITIVE | NEGATIVE | ZERO)      // sign condition (merged from signCondition); §2023:8.8.4.7.2 prints the keyword ZERO only: PB510
+    | comparisonOperand IS? NOT? (POSITIVE | NEGATIVE | ZERO)      // sign condition; §2023:8.8.4.7.2 prints the keyword ZERO only
     | comparisonOperand ( comparisonOperator comparisonOperand )?  // existing relational + bare operand
     ;
     // The boolean relation (§2023:8.8.4.2.2 Format 2) and the simple boolean condition (§2023:8.8.4.3) are
-    // primaryCondition's own alternative, never one here: a booleanExpression alternative in this shared rule disturbed
-    // its prediction (`ELEM(I) = x` drew "no viable alternative").
+    // primaryCondition's own alternative, never one here: a booleanExpression alternative in this shared rule disturbs
+    // its prediction (`ELEM(I) = x` draws "no viable alternative").
 
 // The one class-condition alternative list (ISO §2023:8.8.4.4.2), read off the printed general format (PDF
-// page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of FOURTEEN alternatives
-// with no choice indicator, exactly one is selected. `IS` is not underlined there, so it is optional (IS?);
+// page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of fourteen alternatives
+// with no choice indicator, so exactly one is selected. `IS` is not underlined there, so it is optional (IS?);
 // every keyword alternative is underlined, and alphabet-name-1 / class-name-1 are the two user-defined names,
 // both served by the cobolWord alternative and told apart at bind (ClassConditionBinder.BindClassConditionOn).
-//   It was written down twice: a second rule `classCondition` served `evaluateSubject` with
-// NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER / ALPHANUMERIC (an ALPHANUMERIC alternative the
-// general format does not print at all, and no BOOLEAN, class-name-1 or alphabet-name-1) so the same class
-// test meant different things depending on whether it was written in an IF or as an EVALUATE subject. That
-// rule is deleted and evaluateSubject now names this one.
-//   All FOURTEEN are offered. Each keyword alternative is one line here plus one ClassConditionModel row plus
-// one ClassConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
-// (the seven COBOL-2014 numeric-content alternatives landed together).
-//   BOOLEAN and the seven 2014 words are keywords here only where §2023:8.9 reserves them. BOOLEAN
+// evaluateSubject names this same rule, so a class test means the same in an IF and as an EVALUATE subject.
+//   All fourteen are offered. Each keyword alternative is one line here plus one ClassConditionModel row plus
+// one ClassConditionRenderer.RenderClass arm.
+//   BOOLEAN and the seven 2014 numeric-content words are keywords here only where §2023:8.9 reserves them. BOOLEAN
 // is a COBOL-2002 reserved word (not reserved at 85), the seven numeric-content words are reserved from 2014, and
 // below those editions each is an ordinary user-defined word: `CLASS BOOLEAN IS "01"` in SPECIAL-NAMES is
 // conforming COBOL-85 and `IF X IS BOOLEAN` names that user class. The token-level reservation gate retypes such
 // a declared class to IDENTIFIER, so it arrives through cobolWord; a keyword token that still arrives below its
 // edition is an undeclared class-name-1, and ConditionBinder reads it as one (→ COBOL1639) instead of as the
-// §2023:8.8.4.4.4 GR3 alternative. (Until PB655 the gate was a cobolWord predicate and the ORDER of these alternatives
-// was the edition gate; a predicate past the left edge of an enclosing decision cannot be one.)
-//   Its own NAME, NOT `className`. The rule used to be called className, as is the OO class-name
-// rule of CobolOO.g4; ANTLR keeps the FIRST imported definition of a duplicated rule, so CLASS-ID, END CLASS, INHERITS
-// and OBJECT REFERENCE took this keyword set and `CLASS-ID. NUMERIC.` parsed. GrammarRuleUniquenessDriftTests holds
-// every rule name to one definition.
+// §2023:8.8.4.4.4 GR3 alternative.
+//   The rule is named classConditionName, not `className`, because CobolOO.g4 has a `className` rule for OO
+// class-names, and ANTLR keeps only the first imported definition of a duplicated rule: a shared name would give
+// CLASS-ID, END CLASS, INHERITS and OBJECT REFERENCE this keyword set, so that `CLASS-ID. NUMERIC.` would parse.
+// GrammarRuleUniquenessDriftTests holds every rule name to one definition.
 classConditionName
     : nnNumeric1=NUMERIC
     | nnAlphabetic1=ALPHABETIC
@@ -465,15 +452,12 @@ classConditionName
 //     IS [NOT] GREATER THAN · IS [NOT] > · IS [NOT] LESS THAN · IS [NOT] < · IS [NOT] EQUAL TO · IS [NOT] = · IS <>
 //     IS GREATER THAN OR EQUAL TO · IS >= · IS LESS THAN OR EQUAL TO · IS <=
 // `[NOT]` brackets the first six only, so not is not an alternative of the four OR-EQUAL operators (the standard's
-// own spelling of "not greater than or equal" is IS LESS THAN, and of "not less than or equal" IS GREATER THAN), and
 // EQUAL's optional word is TO, never THAN. §2023:8.7.5.1 prints the same set (Format 1 plus Format 2's NOT LESS / NOT
-// GREATER / NOT EQUAL spellings). The rule used to admit five spellings no format prints (NOT >=, NOT <=, NOT
-// GREATER [THAN] OR EQUAL [TO], NOT LESS [THAN] OR EQUAL [TO], and EQUAL / NOT EQUAL THAN) and MapOperator folded each
-// into a valid operator, so `IF A NOT >= B` compiled and ran in every edition; the only screen was the START KEY
-// phrase's (ConditionBinder.InGeneralRelationFormat). The rule is the one operator rule of every condition,
-// the EVALUATE partial-expression and abbreviated tails, PERFORM UNTIL, SEARCH WHEN and the compile-time directive
-// relation (cceRelationOrBoolean), so narrowing it is the one screen for all of them. RelationalOperatorFormatDriftTests
-// pins the alternatives to the printed set.
+// GREATER / NOT EQUAL spellings). So NOT >=, NOT <=, NOT GREATER [THAN] OR EQUAL [TO], NOT LESS [THAN] OR EQUAL [TO]
+// and EQUAL / NOT EQUAL THAN, which no format prints, are not alternatives here. This is the one operator rule of every
+// condition, the EVALUATE partial-expression and abbreviated tails, PERFORM UNTIL, SEARCH WHEN and the compile-time
+// directive relation (cceRelationOrBoolean), so it screens all of them. RelationalOperatorFormatDriftTests pins the
+// alternatives to the printed set.
 comparisonOperator
     // Format 1's symbolic and word forms, [NOT] being part of the printed alternative
     : IS? EQUALS
@@ -598,9 +582,9 @@ primaryExpression
 // spacing + §2023:8.3.3.3.2 literal-sign adjacency) is preserved by the lexer's argument-region SIGNED_* twins.
 // A nested data-reference subscript inside an argument is a parsed subscriptPart like any other.
 // The empty-parens form (FUNCTION RANDOM ()) is the §2023:8.4.3.2.3 SR6 NOTE's shape.
-// The keyword-omitted form name(args) (§2023:8.4.3.2.3 SR2) has no grammar alternative of its own (D2, irreducible
-// ambiguity with a subscripted dataReference): it parses as the dataReference's subscriptPart, whose items are
-// functionArguments, and the binder binds them as the arguments once it proves the name is a function.
+// The keyword-omitted form name(args) (§2023:8.4.3.2.3 SR2) has no grammar alternative of its own (it is an
+// irreducible ambiguity with a subscripted dataReference): it parses as the dataReference's subscriptPart, whose items
+// are functionArguments, and the binder binds them as the arguments once it proves the name is a function.
 //
 // ── REFERENCE-MODIFYING the FUNCTION result (ISO §2023:8.4.3.3.3 SR2) ────────────────────────────
 // §2023:8.4.3.1.2 Format 3 makes `identifier-1 reference-modifier-1` an IDENTIFIER, and §2023:8.4.3.3.3 SR2 admits a
@@ -610,11 +594,10 @@ primaryExpression
 // the tail sits after the optional argument list, and both of these are legal:
 //     FUNCTION CURRENT-DATE (1:4)              -- zero-argument function, ref-modified
 //     FUNCTION UPPER-CASE("abc") (1:2)         -- argument list, THEN ref-modified
-// no lexer change is involved, and the fix-queue entry that said otherwise was wrong. A token dump of both
-// shapes (pinned by CobolLexerModeDriftTests) shows the ref-mod paren is no reference paren in either case: after
-// a function NAME the lexer's FUNCTION suppression makes it FNARG_LPAREN, and after the argument list's ')' the
-// previous token is not a data-name so the reference-paren trigger never fires. Both therefore reach the
-// refModPart that already exists for dataReference.
+// Neither shape needs a lexer change (CobolLexerModeDriftTests pins the token dumps): the ref-mod paren is a reference
+// paren in neither case, because after a function name the lexer's FUNCTION suppression makes the '(' FNARG_LPAREN, and
+// after the argument list's ')' the previous token is not a data-name, so the reference-paren trigger does not fire.
+// Both therefore reach the refModPart that dataReference also uses.
 // `refModPart*`, not `refModPart?`, and that is deliberate: §2023:8.4.3.3.3 SR3 ("identifier-1 shall not be a
 // reference-modification format identifier") forbids ref-modifying a ref-mod, and making the arity carry that
 // rule here would enforce SR3 in a second place, the data-reference side already counts ref-mods in
@@ -630,33 +613,31 @@ primaryExpression
 // binder reads that list again (ListReading).
 // ── the keyword-omitted form for a reserved intrinsic NAME ────────────────────────────────
 // §2023:8.4.3.2.3 SR2 lets the word FUNCTION be omitted for any intrinsic the REPOSITORY declares. For an ordinary
-// intrinsic name that omission is the D2 irreducible ambiguity (`FOO(1)` is equally a subscripted data
+// intrinsic name that omission is an irreducible ambiguity (`FOO(1)` is equally a subscripted data
 // reference) so it has no grammar alternative and the binder re-routes a dataReference instead.
 // That argument does not apply to a reserved word, and that is the whole basis for this alternative: a
 // reserved word can never be a user-defined data name (§2023:8.3.2.4.1), so `SUM(1 2 3)` cannot be a subscripted
 // data reference and there is nothing to be ambiguous with. §2023:8.9 ∩ §2023:8.11 is exactly four words (LENGTH,
-// RANDOM, SIGN, SUM) the four §2023:8.3.2.1 SR5) bars from user-defined words, and all four arrive here. (LENGTH used to
-// reach the binder through the cobolWord name slot, which made it a legal NAME in every slot at every edition:
-// `INDEXED BY LENGTH` compiled. kb/Work PB845 took it out of cobolWord.)
-// Why not just ADD them to cobolWord: this was tried and NIST NC116A caught it. A word in the
-// name slot is admissible as a VALUE-clause literal (a constant-name), so the greedy literal list swallows a
-// following data-description clause keyword:
+// RANDOM, SIGN, SUM) the four §2023:8.3.2.1 SR5) bars from user-defined words, and all four arrive here.
+// They are not added to cobolWord: a word in the name slot is admissible as a VALUE-clause literal (a
+// constant-name), so the greedy literal list would swallow a following data-description clause keyword (NIST NC116A
+// exercises this):
 //     01 W PICTURE S99999 VALUE ZERO
 //            SIGN LEADING SEPARATE.        ->  COBOL1585 "takes exactly one literal"
-// SIGN and SUM both begin a data-description clause (§2023:13.18.52 SIGN, §2023:13.18.54 report-writer SUM). This alternative is confined to expression/operand positions and
+// SIGN and SUM both begin a data-description clause (§2023:13.18.52 SIGN, §2023:13.18.54 report-writer SUM). This
+// alternative is confined to expression/operand positions and
 // cannot reach a data description at all, so that whole class is structurally out of reach.
-// The argument list is A `subscriptPart`, NOT `FNARG_LPAREN functionArgList FNARG_RPAREN`, and a token dump is what
-// says so: these words carry subscriptTrigger=true, so with no FUNCTION keyword before them the lexer types the '('
-// REF_LPAREN,
+// The argument list is a `subscriptPart`, not `FNARG_LPAREN functionArgList FNARG_RPAREN`: these words carry
+// subscriptTrigger=true, so with no FUNCTION keyword before them the lexer types the '(' REF_LPAREN:
 // COMPUTE N = SUM(1 2 3)  ==>  COMPUTE IDENTIFIER EQUALS SUM REF_LPAREN INTEGERLIT×3 REF_RPAREN
-// which is exactly the D2 carrier the keyword-omitted form already uses, and whose items are functionArguments. The
-// binder therefore binds it through the SAME IntrinsicBinder.ArgumentsOf as every other keyword-omitted reference,
-// rather than growing a second argument grammar. (Pinned by CobolLexerModeDriftTests.)
-// The argument group is required for LENGTH, SIGN AND SUM, and that is what keeps this safe, it is derived from
+// That is exactly the carrier the keyword-omitted form of an ordinary name uses, whose items are functionArguments. The
+// binder therefore binds it through the same IntrinsicBinder.ArgumentsOf as every other keyword-omitted reference,
+// with no second argument grammar. (Pinned by CobolLexerModeDriftTests.)
+// The argument group is required for LENGTH, SIGN and SUM, and that is what keeps this safe; it is derived from
 // the functions' own general formats, not an ad-hoc guard. `FUNCTION LENGTH ( argument-1 [ PHYSICAL ] )`,
 // `FUNCTION SIGN ( argument-1 )` and `FUNCTION SUM ( { argument-1 } … )`: none has a no-argument form, so a bare
 // `LENGTH`, `SIGN` or `SUM` is never a function reference (and the constant entry's `LENGTH OF data-name` keeps its
-// own alternative: OF is no argument group). Requiring the group is what stops the collision NIST NC116A found:
+// own alternative: OF is no argument group). Requiring the group is what stops this collision:
 //     01 W PICTURE S99999 VALUE ZERO
 //            SIGN LEADING SEPARATE.
 // A VALUE clause operand is a `unaryExpression`, which reaches functionCall, and the operand loop is greedy,
@@ -665,12 +646,12 @@ primaryExpression
 // where it should. The same applies to the report-writer `SUM OF` clause (§2023:13.18.54).
 // RANDOM is different and needs no group: §2023:15.75.2 brackets the whole parenthesised part, so the bare form is
 // legal, and RANDOM begins no data-description clause, so nothing can swallow it.
-// The argument-list parens are FNARG_LPAREN / FNARG_RPAREN, NOT LPAREN / RPAREN. §2023:8.4.3.2.3
+// The argument-list parens are FNARG_LPAREN / FNARG_RPAREN, not LPAREN / RPAREN. §2023:8.4.3.2.3
 // SR6 makes the '(' immediately after an intrinsic-function-name always the argument list, never a grouping
-// paren, and the lexer retypes it from the _fnParenStack it already keeps. Writing the distinction into the
-// token vocabulary is what stops the post-lex passes from having to re-derive it: ZeroTokenRewriter's "ZERO
-// adjacent to a paren is arithmetic" rule was reading this paren and converting `FUNCTION LOWER-CASE(ZERO)`'s
-// figurative into an arithmetic zero, so the §2023:15.3 class screen saw class numeric and rejected legal source.
+// paren, and the lexer retypes it from the paren-region stack it keeps (_parenRegions). Writing the distinction into
+// the token vocabulary spares the post-lex passes from re-deriving it: ZeroTokenRewriter's "ZERO adjacent to a paren is
+// arithmetic" rule would otherwise read this paren and convert `FUNCTION LOWER-CASE(ZERO)`'s figurative into an
+// arithmetic zero, so that the §2023:15.3 class screen would see class numeric and reject legal source.
 // A grouping paren inside the list (`FUNCTION MAX((A + B) 2)`) is an ordinary LPAREN and is unaffected.
 // The keyword-omitted reserved form takes either suffix group: `SUM (A B)` is the argument list, and `SUM (1:4)` is a
 // group the lexer cannot type (REF_LPAREN opens both) and the COLON makes a refModPart. Parsing the second keeps
@@ -707,13 +688,13 @@ functionArgList
 // §2023:8.4.3.2.2 format's argument alternative (SR7 bars it for intrinsics, a bind-time diagnostic, not a parse
 // error). A superset rule: which words a given function admits is the binder's §15 job.
 // §2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a boolean expression, or an arithmetic
-// expression." The boolean arm sits behind the boolExprAhead() predicate (FMT-15.45.2): it fires only when
+// expression." The boolean arm sits behind the boolExprAhead() predicate: it fires only when
 // a B-operator belongs to this argument, so a bare boolean literal / item still takes its literal / expression arm, and a
 // B-AND of a later argument, of a nested function's argument or after the argument list is not this argument's.
 // An address-identifier (§2023:8.4.3.1.2 identifier Format 9) is "an identifier" in SR8's sense, and SR10 names class
-// pointer for a user-defined function's BY VALUE argument (`F(ADDRESS OF A)` was COBOL0901
-// "'ADDRESS' is a reserved word"). It is the one `addressIdentifier` rule; ADDRESS heads no other
-// arm, so the alternative is unambiguous. Each intrinsic's own argument-class rule then accepts or refuses it.
+// pointer for a user-defined function's BY VALUE argument (`F(ADDRESS OF A)`). It is the one `addressIdentifier` rule;
+// ADDRESS heads no other arm, so the alternative is unambiguous. Each intrinsic's own argument-class rule then accepts
+// or refuses it.
 functionArgument
     : fnArgPhraseWord
     | OMITTED
@@ -744,10 +725,11 @@ fnArgPhraseWord
 // CompileTimeExpressionEvaluator. ──
 
 // One compile-time operand (a >>DEFINE value, a >>EVALUATE selection-subject / >>WHEN object). Operand-kind
+// One compile-time operand (a >>DEFINE value, a >>EVALUATE selection-subject / >>WHEN object). Operand-kind
 // disambiguation is the boolExprAhead() predicate every other operand position asks: booleanExpression is
-// entered only when a real B-operator is present, or the operand is a parenthesized boolean literal, §2023:8.8.2's
-// "a boolean expression enclosed in parentheses", which has no operator to find (`>>DEFINE X AS
-// (B"101")` was malformed); otherwise an arithmetic operand (a single numeric literal too, GR5 reclassification
+// entered only when a real B-operator is present, or the operand is a parenthesized boolean literal (§2023:8.8.2's
+// "a boolean expression enclosed in parentheses", which has no operator to find, as in `>>DEFINE X AS (B"101")`);
+// otherwise an arithmetic operand (a single numeric literal too, GR5 reclassification
 // is in the evaluator) or a non-numeric literal. The evaluator dispatches on which sub-node parsed, not a token
 // guess (booleanExpression's leaf would otherwise match every arithmetic/non-numeric operand).
 compileTimeOperandFragment : compileTimeOperand EOF ;
@@ -764,7 +746,7 @@ compileTimeOperand
 // non-recursive NOT (Table 5, 'NOT NOT' is not permissible). The leaf differs, so ANTLR (which has no
 // parameterized rules) needs a second spelling of the tiers; ConditionTierConnectiveDriftTests requires each cce
 // tier's connective shape to be the runtime tier's, so a connective added to one cannot be missing from the other
-// (cceOr/cceAnd/cceNot never received XOR and let NOT recurse). No abbreviated relation: "Abbreviated
+// (which is what keeps XOR and the non-recursive NOT in both). No abbreviated relation: "Abbreviated
 // combined relation conditions shall not be specified" (SR1 d)). Parentheses group (LPAREN is always a group under
 // PrimeDirectiveExpr).
 constantConditionalExpressionFragment : constantConditionalExpression EOF ;
@@ -779,10 +761,9 @@ ccePrimary : LPAREN constantConditionalExpression RPAREN
 // §2023:7.3.8.4.4 defined-condition. DEFINED is a token only under PrimeDirectiveExpr (a primed-lexer keyword). Listed
 // before cceRelationOrBoolean so a trailing DEFINED selects it; a cobolWord with no DEFINED falls through.
 definedCondition : nnCobolWord1=cobolWord IS? NOT? DEFINED ;
-// NO `IS? NOT?` BEFORE comparisonOperator: §2023:7.3.8.2 SR1a makes the relation "formed according to
-// the rules in 8.8.4.2", whose operator set is comparisonOperator's alone, it carries its own is and its own NOT. The
-// prefix this rule used to write was a second, unscreened way to say NOT, which let `>>IF X NOT >= 3` through the
-// narrowed operator rule and `X NOT NOT = 3` through at all.
+// No `IS? NOT?` before comparisonOperator: §2023:7.3.8.2 SR1a makes the relation "formed according to
+// the rules in 8.8.4.2", whose operator set is comparisonOperator's alone, which carries its own IS and its own NOT. A
+// prefix here would be a second, unscreened way to say NOT, letting `>>IF X NOT >= 3` and `X NOT NOT = 3` through.
 cceRelationOrBoolean
     : {Lookahead.boolExprAhead()}? booleanExpression                            // §2023:8.8.4.3 simple boolean condition (length-1)
     | compileTimeOperand ( comparisonOperator compileTimeOperand )? ;   // §2023:7.3.8.2 relation (or a bare operand)
@@ -809,8 +790,8 @@ displayUponPhrase : UPON nnCobolWord1=cobolWord+ ;
 // The NAME arm is cobolWord, never a bare IDENTIFIER. A function-prototype-name is a user-defined
 // word (§2023:8.3.2.2.10) declared by `FUNCTION-ID.` through programName (which is cobolWord) so this REFERENCE slot,
 // and the REPOSITORY specifier that reads this rule too (§2023:12.3.8.2 `FUNCTION function-prototype-name-1`), must admit
-// the same word set. It used to be IDENTIFIER, so a function named by a §2023:8.10 context-sensitive word that has a lexer
-// token (`FUNCTION-ID. CAPACITY.`, §2023:8.3.2.1 SR3) was declared cleanly and then refused at `REPOSITORY. FUNCTION
+// the same word set. With IDENTIFIER alone, a function named by a §2023:8.10 context-sensitive word that has a lexer
+// token (`FUNCTION-ID. CAPACITY.`, §2023:8.3.2.1 SR3) would be declared cleanly and then refused at `REPOSITORY. FUNCTION
 // CAPACITY.` and at `FUNCTION CAPACITY(V)`. An intrinsic-function-name is no user-defined word, but no §15 name
 // spelled by IDENTIFIER is §2023:8.9-reserved, so the §2023:8.9 funnel the cobolWord arm passes through never meets one; the
 // reserved ones have their own tokens and their own arm.
@@ -842,12 +823,10 @@ argumentList
     : argument ((FNARG_SEPARATOR | COMMA)? argument)*
     ;
 
-// The five argument forms are the printed ones, and three of them were missing. §2023:8.4.3.4.2's
-// brace group (rendered from the canonical PDF page 163, printed folio 133) is
-// `{ arithmetic-expression-1 | boolean-expression-1 | identifier-2 | literal-2 | OMITTED }`, with OMITTED the
-// only underlined word. This rule read `arithmeticExpression | literal | dataReference`, which is the shape the
-// misnamed `id(args)` statement needed; boolean-expression-1 and OMITTED had no surface at all. The four operand
-// forms are the one `expressionArgument` (below), the INVOKE statement's own operand brace.
+// The argument forms are the printed ones. §2023:8.4.3.4.2's brace group (rendered from the canonical PDF page 163,
+// printed folio 133) is `{ arithmetic-expression-1 | boolean-expression-1 | identifier-2 | literal-2 | OMITTED }`,
+// with OMITTED the only underlined word. The four operand forms are the one `expressionArgument` (below), the INVOKE
+// statement's own operand brace.
 // OMITTED is first and is a reserved word (§2023:8.9), so it can never be a data-name and shadows nothing.
 argument
     : OMITTED
@@ -860,24 +839,25 @@ argument
 // boolean-expression-1 | identifier-5 | literal-2) and the inline method invocation's argument (§2023:8.4.3.4.2, whose
 // arguments §2023:8.4.3.4.4 GR1 makes those of INVOKE … USING) are the same brace; callArgument, callByContent,
 // invokeArgument (its BY CONTENT and keyword-less arms) and argument each reference this rule, so the order and the two
-// predicates below cannot drift apart between them (ExpressionArgumentDriftTests). BY VALUE is not this brace (no
+// predicates below cannot drift apart between them. BY VALUE is not this brace (no
 // boolean-expression-1, and the opposite order for `literal`'s reach, see callByValue).
-// The ORDER IS load-bearing, measured. `arithmeticExpression` subsumes `dataReference` and every
+// The order is load-bearing. `arithmeticExpression` subsumes `dataReference` and every
 // numeric literal, so the identifier is not a separate alternative: it arrives inside an expression node and the binder
 // recovers it (§2023:14.9.4.4 GR8, the one reduction ActivationArguments.Reduce over SoleOperand.DataRef),
-// because the grammar cannot express "a reference, unless it is part of an expression" without the ambiguity that read
-// `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative; decision
-// R59: a keyword-less or BY CONTENT `N + 1` is one argument). A first cut wrote `(nonNumericLiteral |
-// arithmeticExpression)` and silently destroyed the identifier path: `BY CONTENT A` matched the expression arm, losing
-// the §2023:14.9.23.3 SR9/SR10 object-data rules, and `BY CONTENT "XY"` stopped binding. `literal` precedes the expression so a non-numeric
+// because the grammar cannot express "a reference, unless it is part of an expression" without an ambiguity that would
+// read `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative): a keyword-less or
+// BY CONTENT `N + 1` is one argument. Writing `(nonNumericLiteral | arithmeticExpression)` ahead of the identifier would
+// destroy the identifier path: `BY CONTENT A` would match the expression arm, losing the §2023:14.9.23.3 SR9/SR10
+// object-data rules, and `BY CONTENT "XY"` would not bind. `literal` precedes the expression so a non-numeric
 // literal-2, a figurative constant, NULL and a lone numeric literal keep the literal arm, and a numeric literal that is
-// the left operand of an operator does not (`{!numericExpressionAhead()}?`: `5 + 1` is the expression, and so are `- 5` and `- 5 + 1`, whose separated sign is the unary operator of §2023:8.8.1.1).
-// `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the proven
+// the left operand of an operator does not (`{!numericExpressionAhead()}?`: `5 + 1` is the expression,
+// and so are `- 5` and `- 5 + 1`, whose separated sign is the unary operator of §2023:8.8.1.1).
+// `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the
 // {boolExprAhead()}? gate, because its leaf `valueOperand` is `arithmeticExpression | nonNumericLiteral` and matches
 // every operand the other arms match. The gate reads this operand alone, so in `USING BY CONTENT N + 1 BY CONTENT B1
 // B-AND B2` the first argument is the arithmetic expression it is written as.
-// The address-identifier (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 here (kb/Work PB239 for
-// CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
+// The address-identifier (§2023:8.4.3.1.2 identifier FORMAT 9) is identifier-4 / identifier-5 here (§2023:14.9.4.3
+// SR3/SR4 for CALL, §2023:14.9.23.3 SR9/SR19 for INVOKE): a sending operand whatever the mode.
 // ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
 // Every boolean operator written here meets its introduction gate in ExpressionConstructGate.CheckExpressionArgument.
 expressionArgument
@@ -903,19 +883,19 @@ numericLiteral
 // A concatenation expression (ISO §2023:8.8.3) is an alternative of the non-numeric-literal rule because §2023:8.8.3.3
 // GR3 makes it "equivalent to a literal of the same class and value, [usable] anywhere a literal of that class
 // may be used": every literal position (VALUE clauses, statement operands, FUNCTION arguments, …) inherits it
-// through this one rule. The concat tier is a distinct additive alternative (first, per ANTLR first-match
-// precedence); the plain single-token alternatives are untouched, so a non-concatenated literal parses with
-// exactly the same shape as before. AMPERSAND appears in no other rule, so prediction is unambiguous: a literal
+// through this one rule. The concat tier is a distinct additive alternative (before the plain single-token
+// alternatives, per ANTLR first-match precedence), so a non-concatenated literal parses as the plain alternative.
+// AMPERSAND appears in no other rule, so prediction is unambiguous: a literal
+// followed by '&' can only be a concatenation expression.
 // followed by '&' can only be a concatenation expression.
 // figurativeConstant is listed FIRST: `ALL "A" & "B"` is the figurative ALL over the concatenated
 // literal-1 "AB" (§2023:8.3.3.6.3 SR2, literal-1 "may be a concatenation expression"), and ANTLR resolves the tie
 // between that reading and "a concatenation whose first operand is ALL "A"" (illegal, §2023:8.8.3.2 SR1) toward the
 // lower alternative. A concatenation that merely CONTAINS an ALL figurative (`"X" & ALL "A"`) still parses as a
-// concatenation and is rejected COBOL1541 by ConcatFolder as before.
+// concatenation and is rejected COBOL1541 by ConcatFolder.
 // predefinedNull is not a literal and not a figurative constant, see its rule below. It is an arm here only as
-// the parse carrier: this rule's slot set is exactly the set of operand positions that parsed NULL while it was
-// (wrongly) a figurativeConstant arm, so every position still parses it (superset parse) and the binder decides,
-// ExpressionBinder refuses it everywhere except the §2023:8.4.3.10.3 SR1 contexts.
+// the parse carrier: this rule's slot set is every operand position that may parse NULL (superset parse), and the
+// binder decides, refusing it (PredefinedNullRule) everywhere except the §2023:8.4.3.10.3 SR1 contexts.
 nonNumericLiteral
     : figurativeConstant
     | concatenationExpression
@@ -927,8 +907,8 @@ nonNumericLiteral
 // hexadecimal format included), boolean (§2023:8.3.3.4) or national (§2023:8.3.3.5), each one token the lexer makes by
 // its prefix. Every rule that admits one names this rule (nonNumericLiteral, concatOperand, allLiteral, residueLiteral),
 // never the four tokens, so a literal token added tomorrow is one edit here; every reader asks the one QuotedLiteral
-// reader (Frontend/Parsing/QuotedLiteral.cs) for its class and value, never the token kind. kb/Work PB1627 is the cost
-// of the other shape: allLiteral carried its own token list and missed the operands concatOperand had gained.
+// reader (Frontend/Parsing/QuotedLiteral.cs) for its class and value, never the token kind. A rule that carried its own
+// token list could miss an operand that concatOperand admits.
 quotedLiteral
     : STRINGLIT
     | HEXLIT
@@ -939,9 +919,9 @@ quotedLiteral
 // ISO §2023:8.4.3.1.2 identifier FORMAT 8 (predefined-address) and the NULL arm of FORMAT 6 (predefined-object): NULL is
 // an IDENTIFIER (§2023:8.4.3.10.1: "NULL is a predefined address of class pointer or a predefined content of class
 // message-tag"; §2023:8.4.3.7.3 SR2: "NULL is implicitly described as class object and category object reference")
-// never one of the §2023:8.3.3.6.2 figurative formats. It used to be a `figurativeConstant` arm, which
-// is how every generic figurative consumer read it as LOW-VALUE: `STRING NULL …` stored a NUL, `INSPECT … FOR ALL
-// NULL` tallied, `FUNCTION LENGTH(NULL)` answered 1. One rule, read by every slot that names it
+// never one of the §2023:8.3.3.6.2 figurative formats. It is therefore not a `figurativeConstant` arm: a generic
+// figurative consumer would read it as LOW-VALUE (`STRING NULL …` would store a NUL, `INSPECT … FOR ALL NULL` would
+// tally, `FUNCTION LENGTH(NULL)` would answer 1). One rule, read by every slot that names it
 // (`nonNumericLiteral`, the SET sender `setToSender`, `objectReferenceTerm`), so the binder has one node to ask.
 predefinedNull
     : NULL_
@@ -984,12 +964,12 @@ signedNumericLiteral
 // COMMA-based decimals for DECIMAL-POINT IS COMMA are assembled here in the parser: the UNSIGNED ones. A list region's
 // sign-adjacent comma decimal (`-1,5`, `+,5`) is one lexer token, SIGNED_DECIMALLIT, because the sign and the integer
 // part would otherwise already be a SIGNED_INTEGERLIT that no alternative here can extend; each
-// contiguous shape below has a lexer body (DEC_COMMA_BODY), which SignedLiteralShapeDriftTests holds.
+// contiguous shape below has a lexer body (DEC_COMMA_BODY).
 // A COMMA literal is one character-string (§2023:8.3.3.3.2 / §2023:8.3.5), so its tokens are contiguous: a space before the
 // comma ends the previous literal (`1, 5` fused into the interior-point literal 1, 5 = 1.5, the value
 // of characters outside the literal, where `, 5` is 0.5). The left-edge predicate sees the hidden-channel gap.
 numericLiteralCore
-    : FLOATLIT                             // 1.5E3, 2.5E-2 (floating-point literal, ISO §2023:8.3.3.3.3, D16)
+    : FLOATLIT                             // 1.5E3, 2.5E-2 (floating-point literal, ISO §2023:8.3.3.3.3)
     | COMMA_FLOATLIT                       // 1,5E3 (the DECIMAL-POINT IS COMMA floating-point literal)
     | DECIMALLIT                           // 123.45 or .45 (dot decimal from lexer)
     | SIGNED_DECIMALLIT                    // -15.6, -1,5 (sign-adjacent literal, list regions only)
@@ -999,7 +979,7 @@ numericLiteralCore
     | INTEGERLIT  // 123 (integer)
     ;
 
-// Two slots, and the difference is the SIGN (not one rule with a hole in it.
+// Two slots, and the difference is the sign (not one rule with a hole in it).
 // `integerLiteral` is the metalanguage `integer-n` of a printed general format, which is UNSIGNED: §2023:5.5 SR1)
 // "When the term 'integer-n' (n = 1, 2, …) is used in a general format and associated rules, it refers to a
 // fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in the associated
@@ -1009,19 +989,19 @@ numericLiteralCore
 // as the literal's leftmost character (a signed literal is one character-string, §2023:8.3.3.3.2 SR2, hence the
 // predicate, which also asks for the digits, so a position meeting anything else admits no sign), and the one
 // integer-n screen, Validation/IntegerOperandPass, refuses it with the rule's own words (COBOL7737), as it refuses
-// a zero (COBOL2386). Before, the sign was a parse error naming a closed clause
-// list (COBOL0001 + COBOL1941), which is not the rule broken. No integer-n admits a sign, so the screen asks no table.
+// a zero (COBOL2386). Without this, a sign would be a parse error naming a closed clause list (COBOL0001 +
+// COBOL1941), which is not the rule broken. No integer-n admits a sign, so the screen asks no table.
 // `signedIntegerLiteral` is the other slot: one whose own syntax rule constrains the operand as an INTEGER
 // numeric literal rather than as `integer-n`, the Format 2 (table) VALUE clause's FROM/TO subscripts. §2023:5.5 SR2a, "if that operand is a literal, it shall be an
 // integer literal, as defined in 8.3.3.3.2, Fixed-point numeric literals", and §2023:8.3.3.3.2 SR2 admits the sign:
 // "A literal shall not contain more than one sign character. If a sign is used, it shall appear as the
 // leftmost character of the literal." §2023:13.18.63.3 SR19, "Subscript-1 and subscript-2 shall be integer numeric
-// literals", is the one such slot in the whole grammar today; SignedIntegerSlotDriftTests pins that inventory
+// literals", is the one such slot in the whole grammar; SignedIntegerSlotDriftTests pins that inventory
 // so a second one cannot be added silently, in either direction.
-// Superset-parse / bind-narrow, the standing doctrine: the sign is a SEPARATE token here (a DEFAULT-mode
+// Superset-parse / bind-narrow, the standing doctrine: the sign is a separate token here (a DEFAULT-mode
 // `(` after FROM/TO opens no signed-literal lexer region), so `FROM ( + 1 )` (a space between the sign and
 // its digits, which §2023:8.3.3.3.2 forbids because a literal is one character-string) also parses, and
-// DataBinder reports it BY NAME (COBOL2155) instead of leaving it to the ANTLR error reporter.
+// LiteralScreen reports it by name (COBOL2155) instead of leaving it to the ANTLR error reporter.
 integerLiteral
     : ({Lookahead.signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
     ;
@@ -1051,7 +1031,7 @@ signedIntegerLiteral
 // N"…" / NX"…", boolean B"…" / BX"…"), or the §2023:8.8.3 concatenationExpression, the same rule every other literal
 // position uses, so its operands are every §2023:8.8.3.2 SR1 operand: a figurative constant ("may be specified as one or
 // both operands") and a constant-name or symbolic-character word included (a second, quoted-only
-// operand rule here refused `ALL "A" & SPACE` and `ALL "A" & K`). Greedy: the ALL binds the whole concatenation.
+// operand rule here would refuse `ALL "A" & SPACE` and `ALL "A" & K`). Greedy: the ALL binds the whole concatenation.
 // A constant-name literal-1 written alone is the figurativeConstant `ALL cobolWord` arm below (the
 // parse cannot tell it from a symbolic-character); ConcatFolder.FoldAllLiteral is the one reader of both shapes.
 // A numeric literal is no literal-1 at any edition (§1985:IV.4.2.2.2.3 GR6: "The literal must be a nonnumeric literal"): the arm parses
@@ -1132,7 +1112,7 @@ counterQualifier
 // subscripts (§2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]`) and the reference modifier after the
 // whole identifier (§2023:8.4.3.1.2 Format 3), but this loop and `qualification`'s own tail admit `E (1) OF T` too, so
 // the refusal can NAME the rule: ExpressionFormationPass.VisitDataReference refuses it (COBOL2776) at every
-// edition, no edition prints it. A grammar that refused it would leave `OF T` dangling as a bare parse error.
+// the refusal can name the rule: ExpressionFormationPass.OnDataReference refuses it (COBOL2776) at every
 dataReferenceSuffix
     : subscriptPart
     | refModPart
@@ -1158,12 +1138,9 @@ propertyObject
     : OF (objectView | SELF | SUPER | predefinedNull | functionCall)
     ;
 
-// A REFERENCE's parenthesized tail is parsed, not captured (owner ruling D10).
+// A reference's parenthesized tail is parsed, not captured.
 // The lexer types the '(' after a data-name-capable word REF_LPAREN and its ')' REF_RPAREN (CobolLexer.g4,
-// OnDefaultLParen), and between them sit the ordinary DEFAULT-mode tokens, so the subscripts are parse nodes. Before
-// PB2113 the paren pushed a subscript lexer mode whose SUB_* tokens the grammar kept as one flat uninterpreted run,
-// and the binder re-parsed that run by hand (split it on spaces and commas, found the depth-0 colon, rendered each
-// segment); none of that exists now.
+// OnDefaultLParen), and between them sit the ordinary DEFAULT-mode tokens, so the subscripts are parse nodes.
 // ISO §2023:8.4.2.3.2: `qualified-data-name-1 [ ( subscript … ) ]`, a subscript being ALL, arithmetic-expression-1 or
 // `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 SR1/SR2 make the space, and the
 // comma or semicolon followed by a space, the separators between them, the lexer keeps the second as FNARG_SEPARATOR
@@ -1179,8 +1156,8 @@ propertyObject
 // The group may be empty. §2023:8.4.3.2.2 prints the argument list `[ ( [ {argument-1 | OMITTED} ] … ) ]`:
 // the arguments bracketed inside the parentheses, so `F()` is the zero-argument spelling, and for a function-pointer
 // §2023:8.4.3.2.3 SR5 ("If function-pointer-name-1 is specified, the parentheses shall be specified") makes it the ONLY one.
-// A DATA reference with empty parentheses is still illegal (§2023:8.4.2.3.2 writes `( subscript … )`, §2023:8.4.3.3.2 a required
-// leftmost-position) and is refused BY NAME in the resolver (ReferenceResolver.ScreenEmptyParentheses), never here.
+// A data reference with empty parentheses is still illegal (§2023:8.4.2.3.2 writes `( subscript … )`, §2023:8.4.3.3.2 a required
+// leftmost-position) and is refused by name in the binder (SubscriptBinder.ScreenEmptyParentheses), never here.
 // A REFERENCE modifier written straight after the name opens with the same REF_LPAREN (the lexer cannot see the
 // colon coming), so refModPart accepts that paren too; the two alternatives are disjoint on refModSpec's COLON.
 subscriptPart
@@ -1202,14 +1179,14 @@ subscriptItem
     | functionArgument
     ;
 
-// Three paren FLAVOURS. REF_LPAREN is a reference modifier written straight after a data name (`X (1:4)`, the lexer types that paren before it can see the colon);
+// Three paren flavours. REF_LPAREN is a reference modifier written straight after a data name (`X (1:4)`, the lexer types that paren before it can see the colon);
 // LPAREN one written after a ')' (`X (I) (1:4)`).
-// And the FNARG one is not an oversight. The lexer types a '(' that
+// The FNARG flavour is deliberate. The lexer types a '(' that
 // immediately follows `FUNCTION <name>` as FNARG_LPAREN, but §2023:8.4.3.2.3 SR6 hands that paren to the argument list
 // only "if a function's definition PERMITS arguments": a catalog question no lexer or grammar can answer. So for
 // a zero-argument function the very same token is the reference modifier: `FUNCTION CURRENT-DATE (1:8)` is the
 // standard's own shape (D.14.3.6) and `FUNCTION PI (1:2)` is the SR2 negative case. Accepting either flavour here
-// keeps the two alternatives disjoint on the COLON exactly as before (the superset parse) and leaves SR6's
+// keeps the two alternatives disjoint on the COLON (the superset parse) and leaves SR6's
 // catalog half to IntrinsicBinder, which reads `functionCall.FNARG_LPAREN()` (a direct child, so an argument list
 // that actually parsed) to tell `FUNCTION RANDOM (1:4)` from `FUNCTION UPPER-CASE("x") (1:2)`.
 refModPart
@@ -1217,7 +1194,7 @@ refModPart
     ;
 
 // ISO §2023:8.4.3.3.2: `( leftmost-position : [ length ] )`: only the length is bracketed. The leftmost position is
-// optional here so that `X (:2)` reaches ReferenceResolver.ReadRefMod, which refuses it by name (COBOL2876),
+// optional here so that `X (:2)` reaches RefModBinder.ReadRefMod, which refuses it by name (COBOL2876),
 // instead of dying as a raw parse error: the superset parse. The labels are what every reader uses.
 // Each position is the same superset operand a subscript is (`functionArgument`, as in subscriptItem), not
 // arithmeticExpression: §2023:8.4.3.3.3 SR4 makes both positions arithmetic expressions, and a position that is not one
@@ -1262,7 +1239,7 @@ functionAddressIdentifier
 // statement phrase. The printed general format (PDF p172/folio 142, rendered at 300 dpi) is
 //     ADDRESS OF PROGRAM { identifier-1 | literal-1 | program-prototype-name-1 }
 // with ADDRESS and PROGRAM underlined and OF NOT underlined, so §2023:8.3.2.4.3 makes `ADDRESS PROGRAM "X"`
-// conforming source too (the kb/Work PB695 family, the same evidence the §2023:8.4.3.11 and §2023:8.4.3.12 twins take
+// conforming source too (the same evidence the §2023:8.4.3.11 and §2023:8.4.3.12 twins take
 // their optional OF from). The braces are a plain required choice: exactly one operand.
 // One dataReference covers two of the three braced arms, as it does in setFunctionAddressStatement:
 // program-prototype-name-1 is a user-defined word and identifier-1 is a data item reference, and the two are
@@ -1286,10 +1263,12 @@ programAddressIdentifier
 // refused there by name. The arms are the formats of §2023:8.4.3.1.2:
 //   * addressIdentifier, Format 9. ADDRESS is a reserved token no other arm begins with.
 //   * functionCall: Format 1 with the word FUNCTION, and a reserved intrinsic name without it. The keyword-omitted form
-//     of every other function is a dataReference (§2023:8.4.3.2.3 SR2, the D2 ambiguity above), which the binder resolves.
-//   * inlineMethodInvocation (Format 4.
-//   * dataReference) Formats 2, 3, 7, 10 and 11, and a function-name or prototype-name written as a bare word. BEFORE the
-//     view, for primaryExpression's reason (`P OF U AS C` is a property of the view), which also gives CALL's AS phrase its
+//     of every other function is a dataReference (§2023:8.4.3.2.3 SR2, the ambiguity with a subscripted data reference
+//     described above), which the binder resolves.
+//   * inlineMethodInvocation: Format 4.
+//   * dataReference: Formats 2, 3, 7, 10 and 11, and a function-name or prototype-name written as a bare word. It is
+//     listed before the view, for primaryExpression's reason (`P OF U AS C` is a property of the view), which also
+//     gives CALL's AS phrase its reading.
 //     reading.
 //   * objectView, selfAndSuper: Formats 5 and 6.
 // NULL (Formats 6 and 8) is no arm: it is a nonNumericLiteral, so it reaches sendingOperand's literal arm, and the positions
@@ -1310,10 +1289,10 @@ sendingIdentifier
 // into each identifier format, not into the statements: §2023:8.4.3.5.3 SR2 "An object-view shall not be specified as a
 // receiving operand", §2023:8.4.3.7.3 SR1 "NULL shall not be specified as a receiving operand", §2023:8.4.3.8.3 SR2 (SELF and
 // SUPER), §2023:8.4.3.11.3 SR5, §2023:8.4.3.12.3 SR3 and §2023:8.4.3.13.3 SR4 (the three address-identifiers) "This identifier
-// format shall not be specified as a receiving operand". A receiving slot that took only `dataReference` refused them
+// format shall not be specified as a receiving operand". A receiving slot that took only `dataReference` would refuse them
 // as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
-// word"): the right verdict for a rule the program did not break, and one that would turn into silent acceptance the
-// moment the identifier tier is widened. The P3 superset parse lets ReceivingOperandBinder.ResolveReceiving (the
+// word"): the right verdict for a rule the program did not break, and one that would turn into silent acceptance if
+// the identifier tier were widened. The superset parse lets ReceivingOperandBinder.ResolveReceiving (the
 // one receiving chokepoint) name the rule from one table keyed by the identifier's form (ReceivingOperandForms).
 // The two computed formats (§2023:8.4.3.2.3 SR1 function-identifier, §2023:8.4.3.4.3 SR1 inline invocation) stay out: their
 // exclusion is structural (InlineMethodInvocationOperandDriftTests), and the mixed arithmetic rules name them.
@@ -1362,7 +1341,7 @@ nonReceivableIdentifier
 // identifier": a function-identifier (§2023:8.4.3.1.2 Format 1, a user function may RETURN an object reference) and an
 // inline method invocation (Format 4, §2023:8.4.3.4.4 GR1's temporary has the method's RETURNING description) are object
 // references exactly when the item they reference is one. So `INVOKE A1 :: "ME" "GETNAME"`, `RAISE A1 :: "ME"` and
-// `INVOKE FUNCTION FOBJ (1) "M"` are conforming, and were parse errors. One rule serves INVOKE's receiver, SET Format
+// `INVOKE FUNCTION FOBJ (1) "M"` are conforming. One rule serves INVOKE's receiver, SET Format
 // 5's sender and RAISE, so a position cannot admit a format another refuses. `objectReferenceAtom` is the receiver an
 // inline invocation applies its `::` segments to; the inline form itself cannot be an alternative of the atom
 // (indirect left recursion), and needs not be: the segment repeats (`O :: "A" :: "B"`, §2023:8.4.3.1.3 SR1's recursion).
@@ -1379,7 +1358,7 @@ objectReference
 // invokes M on the view) which is exactly where the atom sits: it is what an inline invocation's segments apply to.
 // The view's own identifier-1 is a TERM (the four formats GR1 a) applies first), and the phrase repeats because a view
 // is itself an identifier (§2023:8.4.3.1.3 SR1), the inline segment's precedent. NULL and SUPER are terms although §2023:8.4.3.5.3
-// SR1 forbids them as identifier-1: the P3 superset parse, so ObjectViewBinder.OoBindObjectView refuses them by that rule.
+// SR1 forbids them as identifier-1: the superset parse, so ObjectViewBinder.OoBindObjectView refuses them by that rule.
 // The TERM is the first alternative (Format 7): `P OF U AS C` reads both as a view of `P OF U` and as
 // the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference, which
 // reads it as the property of the view, wins the tie; when the chain is a qualified DATA name instead (`A OF G AS

@@ -13,12 +13,12 @@ using WiseOwl.Cobol.Lowering.Tree;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// The pc dispatcher (a real collaborator since P7 Step 9n): each paragraph is a
+/// The pc dispatcher: each paragraph is a
 /// <c>case</c> in one <c>Dispatch</c> method; control is by pc value (GO TO sets pc; fall-through is pc+1; an
 /// out-of-line PERFORM is a recursive bounded <c>Dispatch(start, end)</c>). STOP RUN unwinds all frames via
-/// <c>StopRun</c>, caught at <c>Main</c>. This realizes the legacy's proven return-address / exit-bounded
-/// dispatch (DEVLOG 259-260) in idiomatic C#. Parameterized over program AND class units: the
-/// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
+/// <c>StopRun</c>, caught at <c>Main</c>. This is return-address / exit-bounded
+/// dispatch written in idiomatic C#. It serves program and class units alike: a method uses
+/// <c>__MDispatch</c> where a program uses <c>__Dispatch</c> (<see cref="ElementEmissionScope.DispatchName"/>).
 /// <para>The dispatcher is EMIT-TREE nodes: its constant, the debugging fields (<see cref="DebugRunnerEmitter.Fields"/>), <c>__Activate</c>, the USE machinery
 /// (<see cref="DeclarativeDispatchEmitter.EmitUseMachinery"/>), the debug runners (<see cref="DebugRunnerEmitter.Runner"/>) and the dispatch method (a <see cref="While"/> over a <see cref="Switch"/> of one section per paragraph, the
 /// transfer <see cref="Label"/> after it) are declarations of the program class, and each paragraph body is the statements its emitters return, standing in its section
@@ -29,7 +29,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     DeclarativeDispatchEmitter declaratives, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     /// <summary>The single program-counter dispatcher of a program class, its declarations in order: the constant <c>__N</c>, the ALTER and segment state and the report
-    /// engines, the <c>__Activate</c> entry (file registration at first activation, the IC114A lesson), the USE machinery when declared, and the instance <c>__Dispatch</c>
+    /// engines, the <c>__Activate</c> entry (which registers the files at first activation), the USE machinery when declared, and the instance <c>__Dispatch</c>
     /// over the full paragraph range. Every producer returns its nodes.</summary>
     public ImmutableArray<EmitMember> EmitDispatcher(BoundProgram bound)
     {
@@ -42,7 +42,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The dispatcher internals use a `__` prefix (COBOL data-names cannot contain a double underscore) so they
         // never collide with a program's fields (e.g. a COBOL `01 N` and the paragraph count `__N`).
         members.Add(b.Stamp(new ConstDecl("__N", Visibility.Private, b.Constant(Int, n))));
-        members.AddRange(AlterSwitchEmitter.Fields(bound, b));   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
+        members.AddRange(AlterSwitchEmitter.Fields(bound, b));   // the per-altered-paragraph mutable GO TO target fields
         members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
         dispatchState.SegmentEntry = segmentEntry;
         members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods
@@ -76,7 +76,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // ISO §2023:12.3.6.4 GR8 / §2023:14.6.6 GR2: the classification is established at the module's activation (ObjectComputerEmit).
                 body.Add(ObjectComputerEmit.ClassificationPrologue(b, self, cls));
             }
-            // Register this program's SELECTed files at first activation (the IC114A lesson: connectors
+            // Register this program's SELECTed files at first activation (connectors
             // belong to the program's entry, not the run-unit Main; a fresh instance after CANCEL / an
             // INITIAL activation re-registers, ISO §2023:14.6.2.3.2). For a UnitStaticWs unit the guard is
             // static: one registration per run unit, §2023:14.6.2.3.3 last-used across recursive activations,
@@ -95,7 +95,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 register.AddRange(seqIo.Registration.FileRegistration(keyedIo));   // the file connectors' registrations (FilesAndDeclaratives)
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(registered)), b.Block([.. register])));
                 // Report engines construct AFTER the registration block (hazard: the report FD must be
-                // registered before the engine's first write, REPORT_WRITER_DESIGN §4; ordering
+                // registered before the engine's first write; this ordering
                 // holds on every path: a skipped registration block means an earlier activation registered).
                 if (ctx.Data.Reports.Declared.Count > 0)
                 {
@@ -159,8 +159,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// division, below any appended Format-3 handler pc-range (−1 for a unit with no paragraphs).</summary>
     private static int LastElementPc(BoundProgram bound) => (bound.F3HandlerBasePc ?? bound.Paragraphs.Count) - 1;
 
-    // The dispatch-method NAME the statement emitters call for a bounded range is DispatchState.DispatchName
-    // (Step 9b, see EmitterState.cs for the __Dispatch / __MDispatch contract).
+    // The dispatch-method name the statement emitters call for a bounded range is ElementEmissionScope.DispatchName
+    // (see ElementEmissionScope.cs for the __Dispatch / __MDispatch contract).
 
     /// <summary>The segment-number of the paragraph <paramref name="pc"/>, <c>__SegOf[pc]</c>: an element of the independent segment table, AlterSwitchEmitter's static
     /// <c>ReadOnlySpan&lt;byte&gt; __SegOf</c> property (§1985:XVI.3.2.4 GR1), read by the span's indexer on the address of the temporary that holds the property's value
@@ -176,7 +176,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     }
 
     /// <summary>One dispatch-method body over the pc slice [<paramref name="fromPc"/>..<paramref name="toPc"/>], shared by program classes (<see cref="EmitDispatcher"/>:
-    /// the program's paragraphs as the instance <c>__Dispatch</c>, <paramref name="inMethod"/> false) and COBOL classes (<c>OoEmitMethod</c>: an OO method's slice of the
+    /// the program's paragraphs as the instance <c>__Dispatch</c>, <paramref name="inMethod"/> false) and COBOL classes (<c>MethodEmitter</c>: an OO method's slice of the
     /// class's one pc space, a pc outside it hits <c>default:</c> and exits). <paramref name="toPc"/> is the LAST paragraph of the source element, past which the
     /// §2023:14.6.3 implicit GOBACK executes (<paramref name="inMethod"/> picks the method's return signal); [<paramref name="handlerFromPc"/>..<paramref name="handlerToPc"/>]
     /// is the element's appended Format-3 handler pc-range. A method's dispatcher is the body of the local function <c>__MDispatch</c> of the emitted method,
@@ -192,7 +192,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var self = inMethod ? null : ctx.Tree!.Self;
         using var shell = b.Family(EmitFamily.ProgramShell);
         // Each dispatch method owns its transfer label: a `goto` may not leave the C# member it is written in, and
-        // an OO method's __MDispatch is a local function (design SSOT §9.10), so the program's label is not in
+        // an OO method's __MDispatch is a local function, so the program's label is not in
         // scope there. Save/restore keeps a nested emission (a class unit emitted while a program is open) honest.
         // §1985:XVI.1.4.3: a call returns control to the caller's segment in its last-used state, so the
         // caller's __seg is restored however the call ends, and every pc entered from another segment enters that segment.
@@ -245,7 +245,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
         var sections = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int i = fromPc; i <= toPc; i++) sections.Add(Case(i));
-        // The element's Format-3 handler pc-ranges (design SSOT §9.10): the second case set, appended above
+        // The element's Format-3 handler pc-ranges: the second case set, appended above
         // the paragraphs (a program's directly after its last paragraph; a method's above the whole class pc
         // space, so outside [EntryPc..EndPc]); entered only via the (method-local) __RunUse(id, hpc, hpc),
         // never by running off the element's last paragraph (the implicit GOBACK below).
@@ -293,7 +293,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var run = new List<EmitStmt> { b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
         // An implicit transfer from the control mechanism of an iterative PERFORM (its second and later executions of the
         // range) enters the independent segment in its last-used state: the call starts in the range's own segment, so
-        // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3). The segment table stays text, as above.
+        // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3).
         if (segmentEntry && ctx.Element.DispatchName == "__Dispatch")
         {
             // `if (__lastUsed && (uint)__pc < (uint)__N) __seg = __SegOf[__pc];`
@@ -346,8 +346,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// generated <see cref="BoundStatementTree.StatementChildren"/>, which is the one drift-proof
     /// enumeration of every nesting container the binder produces (IF/EVALUATE arms, inline-PERFORM & SEARCH bodies,
     /// READ/keyed/WRITE/CALL/arithmetic phrases), so a new container node is covered automatically. A missed container
-    /// would emit a goto with no label → a loud backend compile failure, never a silent misjump. (Replaces the former
-    /// hand-maintained walker, which had missed EVALUATE/CALL/WRITE phrase bodies.)</summary>
+    /// would emit a goto with no label → a loud backend compile failure, never a silent misjump.</summary>
     private static bool ContainsNextSentence(IReadOnlyList<BoundStatement> stmts) => stmts.Any(HasNextSentence);
 
     private static bool HasNextSentence(BoundStatement s) =>

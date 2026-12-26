@@ -6,21 +6,21 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>One rule of <see cref="EmitDeclarationChecker"/>: its id (every finding's message begins <c>D7:</c>), what it refuses, and its C# and ECMA-335 clauses.</summary>
+/// <summary>One rule of <see cref="EmitDeclarationChecker"/>: its id (every finding's message begins with its rule's id and a colon, such as <c>D7:</c>), what it refuses, and its C# and ECMA-335 clauses.</summary>
 internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSharp, string Ecma335);
 
 /// <summary>
-/// The declaration half of <see cref="EmitTreeChecker"/> (the narrowing decision of review round 5). The declaration node
-/// set is narrowed to what the pilot's families declare (sealed and static classes, record structs, constants, fields, constructors of a sealed class, by-value methods, get-only properties, nested
+/// The declaration half of <see cref="EmitTreeChecker"/>. The declaration node
+/// set is narrowed to what the emitter's families declare (sealed and static classes, record structs, constants, fields, constructors of a sealed class, by-value methods, get-only properties, nested
 /// types, runtime interfaces, attributes), so most of what C# or the CLI forbids of a declaration cannot be stated at all; <see cref="Rules"/> holds the rest, one row
 /// each, and <see cref="PropertyRules"/> names, for every property of every declaration node, the rules that check it or why none is needed. A drift test
 /// (<c>EmitDeclarationRulesTests.EveryDeclarationProperty_HasARuleRowOrANoRuleRow</c>) reflects over the nodes and fails on a property with neither, so a property
 /// added to a node arrives with its rules; each rule is red on its planted defect (<c>EveryDeclarationRule_IsRedOnItsPlantedDefect</c>).
-/// A runtime type is taken as the tree states it: its kind, members and accessibility are the runtime member catalogue's (PB6838 W1-9), not the tree's.
+/// A runtime type is taken as the tree states it: its kind, members and accessibility are the runtime member catalogue's, not the tree's.
 /// </summary>
 internal static class EmitDeclarationChecker
 {
-    /// <summary>Every declaration rule, in id order. B1 to B5 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
+    /// <summary>Every declaration rule, in id order. The B rules are checked on the bodies (<see cref="EmitBodyChecker"/> and <see cref="EmitTreeChecker"/>), the D rules here.</summary>
     public static readonly ImmutableArray<EmitDeclarationRule> Rules =
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
@@ -625,8 +625,6 @@ internal static class EmitDeclarationChecker
             else if (access != visibility) Report(member, where, $"D23: the override '{name}' is {visibility.ToString().ToLowerInvariant()}, and the method it overrides {access.ToString().ToLowerInvariant()} (CS0507)");
         }
 
-        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14. A record struct may declare one constructor, public and of no parameters
-        /// (C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
         private void TypeInitializers()
         {
             var initializers = type.StaticConstructors;
@@ -636,6 +634,8 @@ internal static class EmitDeclarationChecker
             if (initializers.Length > 1) Report(initializers[1], where, $"D24: the type declares {initializers.Length} type initializers (CS0111)");
         }
 
+        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14. A record struct may declare one constructor, public and of no parameters
+        /// (C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
         private void Constructors()
         {
             var signatures = new HashSet<string>(StringComparer.Ordinal);

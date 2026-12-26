@@ -12,15 +12,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The ACCEPT/DISPLAY verb binder (detached from the partial class the Step-5
-/// rename left it as; absorbs <c>BindDisplay</c>, making the Step-5 filename honest on the binder side
-/// too). The SPECIAL-NAMES mnemonic registry moved to <see cref="BinderContext.Mnemonics"/>: the WRITE
-/// SR13 / zero-advance consumers in SequentialIoBinder share it. The <c>BoundAccept</c>/<c>AcceptKind</c>
-/// nodes stayed in <c>Binding/Bound/BoundAccept.cs</c>; the 0815 four-digit-year gate moved verbatim
-/// (Exec Step E folds it).</summary>
+/// <summary>The ACCEPT and DISPLAY verb binder. The SPECIAL-NAMES mnemonic registry is
+/// <see cref="BinderContext.Mnemonics"/>, shared with the WRITE ADVANCING consumers in SequentialIoBinder.</summary>
 internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContext host)
 {
-        /// <summary>Bind ACCEPT (ISO §2023:14.9.1). Format 1: no FROM (the implementor default device, GR5) or FROM a
+    /// <summary>Bind ACCEPT (ISO §2023:14.9.1). Format 1: no FROM (the implementor default device, GR5) or FROM a
     /// SPECIAL-NAMES mnemonic-name (SR2). Format 2: FROM a temporal source; the <c>YYYYMMDD</c>/<c>YYYYDDD</c>
     /// four-digit-year phrases are COBOL-2002+ and rejected below that edition (the version-gating rule).
     /// <para>Format 3 (screen) is told by <see cref="ScreenFormatOf"/> and bound by <see cref="ScreenStatementBinder"/>.
@@ -44,8 +40,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             return BoundRejected.Report(ctx.Edition, shape);
 
         // END-ACCEPT: the explicit scope terminator is a COBOL-2002 introduction (ISO §2023:14.9.1 general formats; the
-        // 1985 ACCEPT has none). The edition gate (EndAccept2002) moved to the post-bind VersionConformancePass
-        // (Step 14e), reading BoundAccept.HasEndTerminator: computed once here and stamped on each ACCEPT node.
+        // 1985 ACCEPT has none). The version-conformance pass owns the edition gate; its presence is recorded once here
+        // and stamped on each ACCEPT node (BoundAccept.HasEndTerminator).
         bool endTerm = AcceptHasTerminator(ac);
         using var atReceiver = ctx.Edition.At(ac.receivingIdentifier());
 
@@ -170,8 +166,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     }
 
     /// <summary><c>ACCEPT … FROM mnemonic-name-1</c> (ISO §2023:14.9.1 Format 1, SR2): the mnemonic shall be declared in
-    /// SPECIAL-NAMES and associated with a device CAPABLE OF INPUT. An undeclared name or an output-only device is
-    /// a bind-time rejection: the legacy silently treated every FROM word as the console; the spec says reject.
+    /// SPECIAL-NAMES and associated with a device that can do input. An undeclared name or an output-only device is
+    /// a bind-time rejection.
     /// The operand is the word the grammar admits (<c>acceptSource</c>'s <c>cobolWord</c> arm), so
     /// there is no subscript, reference modification or qualifier here to read or to lose.</summary>
     private BoundStatement BindAcceptFromMnemonic(Place target, Core.CobolWordContext mnemonic)
@@ -192,11 +188,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     }
 
     /// <summary>The classes a DISPLAY operand shall not present: §2023:14.9.11.3 SR1 excludes
-    /// class message-tag, object and pointer, the old fall-through printed a pointer's
-    /// ManagedPointer.ToString() and an object's CLR text; §2023:13.18.60.3 SR10's closed list keeps an index DATA
-    /// item out of DISPLAY, the old numeric arm printed a zero-digit empty image for it; and the
-    /// grammar-carried NULL word (class pointer, not a §2023:8.3.3.6.2 figurative) rejects through the same
-    /// gate, where it previously printed U+0000.</summary>
+    /// class message-tag, object and pointer (there is no printable image of a pointer or object);
+    /// §2023:13.18.60.3 SR10's closed list of places an index data item may be referenced keeps class index out of
+    /// DISPLAY; and the grammar-carried NULL word (class pointer, not a §2023:8.3.3.6.2 figurative) is rejected
+    /// through the same gate.</summary>
     private static readonly Table2Class[] DisplayExcludedClasses =
         [Table2Class.Pointer, Table2Class.MessageTag, Table2Class.Object, Table2Class.Index];
 
@@ -221,10 +216,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
 
     /// <summary>Is this ACCEPT / DISPLAY the SCREEN format (ISO §2023:14.9.1.2 format 3 / §2023:14.9.11.2 format 2,
     /// Annex A.4.2 items 1 and 9)? Returns the reason it was recognized, or null for the device/temporal formats.
-    /// <para>The two RECOGNITIONS are not equally visible, and that asymmetry is the whole defect. A positioning or exception phrase can only be the screen format. But the MINIMAL screen
-    /// statement (<c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c>) is token-identical to its device
-    /// format, so it parsed and bound as one: the screen record's characters were written to standard output and
-    /// device input was read into a screen record, with no diagnostic anywhere. Only the operand's declaration
+    /// <para>The two formats are not equally visible. A positioning or exception phrase can only be the screen format.
+    /// But the minimal screen statement (<c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c>) is token-identical
+    /// to its device format and parses as one, so without this check the screen record's characters would be written to
+    /// standard output, or device input read into a screen record, with no diagnostic. Only the operand's declaration
     /// tells them apart, which is why the symbol table's screen-names (<see cref="DataNames.DeclaresScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
@@ -272,8 +267,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
     {
-        // Format 2 (screen). See ScreenFormatOf: `DISPLAY SG` is not printed as a device operand and `DISPLAY SG COLUMN 5` is
-        // not bound as a three-operand device DISPLAY. At an edition without the format its gate is the one report
+        // Format 2 (screen). See ScreenFormatOf: `DISPLAY SG` and `DISPLAY SG COLUMN 5`, with SG a screen-name, are screen
+        // statements, not device DISPLAYs. At an edition without the format its gate is the one report
         // (display-screen-2002).
         if (ScreenFormatOf(display.screenPositionPhrase(), display.conditionalPhrases(), display.dataReference()) is { } why)
         {
@@ -309,8 +304,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             if (bind is null) continue;
             var op = order.Operand(bind);
             string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
-            // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (this compiled
-            // clean and aborted at run time before).
+            // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts.
             if (child is Core.DataReferenceContext && host.Operand.ScreenIndexNameOperand(op, text, "DISPLAY"))
             {
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
@@ -330,10 +324,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     }
 
     /// <summary><c>DISPLAY … UPON mnemonic-name-1</c> (ISO §2023:14.9.11.3 SR2): the mnemonic shall be declared in
-    /// SPECIAL-NAMES and associated with a device CAPABLE of receiving data from the program. An undeclared name or an
-    /// input-only device is a bind-time rejection: the legacy silently dropped the UPON phrase and always displayed on
-    /// the standard device. Returns true iff the resolved device is SYSERR (standard error routing); every other
-    /// output device (and every rejected case) uses the standard display device (§2023:14.9.11.4 GR8).</summary>
+    /// SPECIAL-NAMES and associated with a device that can receive data from the program. An undeclared name or an
+    /// input-only device is a bind-time rejection. Returns true iff the resolved device is SYSERR (standard error
+    /// routing); every other output device (and every rejected case) uses the standard display device
+    /// (§2023:14.9.11.4 GR8).</summary>
     private bool BindDisplayUpon(Core.DisplayUponContext upon)
     {
         string name = upon.cobolWord().GetText();
@@ -342,12 +336,6 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
                && device.Device.HasFlag(DeviceCapability.StandardError);
     }
 
-    /// <summary>The one screen for an ACCEPT FROM / DISPLAY UPON mnemonic-name (§2023:14.9.1.3 SR2 / §2023:14.9.11.3 SR2,
-    /// the mnemonic "shall be associated with" a device capable of the transfer): the mnemonic shall be declared in
-    /// SPECIAL-NAMES, its name shall be a DEVICE-name (§2023:12.3.7.3 SR5 confines a switch's mnemonic-name to the SET
-    /// statement and SR6 a feature's to WRITE; each edition's message cites the one that is broken), and the device shall have
-    /// <paramref name="need"/> (SR7's "additional restrictions", read off the one table, <see cref="ImplementorNames"/>).
-    /// Returns the device row, or null after reporting COBOL0817.</summary>
     /// <summary>The syntax-rule subclause of the statement's mnemonic-name-1 rule (its SR2) in each edition that numbers it apart from 1985.</summary>
     private readonly record struct DeviceRuleClause(string Y2023, string Y2002, string Y2014)
     {
@@ -356,6 +344,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             edition.Cite($"§2002:{Y2002} SR2", $"§2023:{Y2023} SR2", y2002: $"§2002:{Y2002} SR2", y2014: $"§2014:{Y2014} SR2");
     }
 
+    /// <summary>The one screen for an ACCEPT FROM / DISPLAY UPON mnemonic-name (§2023:14.9.1.3 SR2 / §2023:14.9.11.3 SR2,
+    /// the mnemonic "shall be associated with" a device capable of the transfer): the mnemonic shall be declared in
+    /// SPECIAL-NAMES, its name shall be a device-name (§2023:12.3.7.3 SR5 confines a switch's mnemonic-name to the SET
+    /// statement and SR6 a feature's to WRITE; each edition's message cites the one that is broken), and the device shall have
+    /// <paramref name="need"/> (SR7's "additional restrictions", read off the one table, <see cref="ImplementorNames"/>).
+    /// Returns the device row, or null after reporting COBOL0817.</summary>
     private ImplementorName? MnemonicDevice(Antlr4.Runtime.ParserRuleContext at, string name, string verb, DeviceRuleClause clause, string rule1985,
         DeviceCapability need, string capable)
     {

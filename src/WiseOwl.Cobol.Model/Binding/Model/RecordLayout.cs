@@ -8,30 +8,23 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal readonly record struct ItemMeasures(long Image, long Extent, long Elementary);
 
 /// <summary>
-/// The one physical offset/width authority over a record tree (rearchitecture phase 05).
-/// PHASE-FREE since P5 Step 8: leaf widths come from the declared shape (<c>DataItem.ElementaryImageWidth</c>, a
-/// pure Pic fact proven equal to the <see cref="StorageForm"/> width by the Step-2 corpus identity #3), so every
-/// member here is callable at bind time AND emit time. Consolidates the formerly-duplicated geometry
-/// (prove-then-delete: the Step-4/8 corpus asserts + the Sort/Keyed goldens gate each fold before Step 9 deletes
-/// the copies): <c>DataItem.ImageWidth</c>'s recursion, <c>OdoModel.PhysicalWidth</c> (the ODO/GR8 physical
-/// extent), the Sort geometry (<c>SortPhysicalWidth</c>/<c>SortOffsetInRecord</c>/<c>SortPlainOffset</c>), and the
-/// Keyed geometry (<c>KeyedAreaOffset</c>/<c>KeyedKeyIndex</c> + the emitter's <c>KeyedImageOffset</c> twin).
-/// <para><b>The Step-8 basis unification (a real fix, gated by the failing-first <c>KeyedOffsetSpecTests</c>):</b>
-/// the legacy Keyed copies advanced by the redefined item's own <see cref="ImageWidth"/>, so a key sitting AFTER a
-/// REDEFINES whose redefiner is wider than its target got a byte offset that disagreed with the emitted record
-/// codec's physical layout, the runtime extracted the wrong bytes and a same-byte-position operand from a sibling
-/// record description failed to match its key. <see cref="OffsetOf"/> sits on the codec-correct
-/// <see cref="PhysicalWidth"/> basis (ISO §2023:12.4.5.12.4 GR4, "the identical BYTE POSITIONS ... in any one record
-/// description entry are implicitly referenced as keys for all other record description entries";
-/// §2023:14.9.41.3 SR6b, leftmost character position correspondence).</para>
+/// The one physical offset and width authority over a record tree.
+/// Leaf widths come from the declared shape (<c>DataItem.ElementaryImageWidth</c>, a pure PICTURE and USAGE fact), so
+/// the members here do not depend on <see cref="StorageForm"/> and are callable at bind time and at emit time. It
+/// covers the image width of an item, the physical (record codec) width and offsets (the ODO/GR8 extent, SORT keys
+/// and record keys), the size limit, and the record size extents.
+/// <para>Offsets sit on the same <see cref="PhysicalWidth"/> basis as the emitted record codec, so a key that follows
+/// a REDEFINES whose redefiner is wider than its target gets the byte offset the codec lays out (ISO
+/// §2023:12.4.5.12.4 GR4, "the identical BYTE POSITIONS ... in any one record description entry are implicitly
+/// referenced as keys for all other record description entries"; §2023:14.9.41.3 SR6b, leftmost character position
+/// correspondence).</para>
 /// </summary>
 internal static class RecordLayout
 {
-    /// <summary>The one width rule of an item's character image: <c>DataItem.ImageWidth</c> IS this (the rule was
-    /// written twice, as a mirror the StorageFormPass identity audit compared, and both copies
-    /// counted a national leaf once inside an alphanumeric group). Per this item's occurrence (a parent multiplies
+    /// <summary>The one width rule of an item's character image (<c>DataItem.ImageWidth</c> returns this).
+    /// Per this item's occurrence (a parent multiplies
     /// by this item's own OCCURS count): a leaf's declared image width (digits + separate-sign, or PIC length,
-    /// national in positions); a group's sum over its NON-redefining children of (child contribution × the child's
+    /// national in positions); a group's sum over its non-redefining children of (child contribution × the child's
     /// own fixed-OCCURS count), every OCCURS position is part of the group image (ISO §2023:14.9), and a redefining
     /// child overlays its target and adds no storage (§2023:13.18.44).
     /// <para>The unit of a group's width is its own class's. A <c>GROUP-USAGE NATIONAL</c> group is as-if
@@ -47,7 +40,7 @@ internal static class RecordLayout
     /// <para>The answer is <see cref="ExactImageWidth"/> through <see cref="ItemSize"/>: see the size section below.</para></summary>
     public static int ImageWidth(DataItem item) => ItemSize(ExactImageWidth(item));
 
-    // ── The one computation of an item's SIZE ─────────────────────────────────────
+    // ── The one computation of an item's size ─────────────────────────────────────
     //
     // Every size the compiler takes of a data item (its image, its bytes, its storage extent with every overlay, an OCCURS
     // product, a group sum, a REDEFINES comparison, an offset, a record length) is computed here, in 64 bits, saturating at
@@ -81,14 +74,14 @@ internal static class RecordLayout
     /// characters of standard data format at most 2.25 per byte, its boolean positions at most its bits).</summary>
     internal const long MaxMeasure = 8L * MaxStorageBytes;
 
-    /// <summary>The one narrowing of an item's own SIZE to <see cref="int"/>: a measure of a data item the limit has proved in range
+    /// <summary>The one narrowing of an item's own size to <see cref="int"/>: a measure of a data item the limit has proved in range
     /// (<see cref="ExceedsSizeLimit"/>) (its image, bytes, storage, an offset or occurrence inside it, a count of its real
     /// occurrences) which is at most <see cref="MaxMeasure"/>; any other value means a pass measured an item the limit refused, or
     /// one it has not screened yet, and that is an internal compiler error, never a wrapped or clamped size.
     /// <para>A computation over a hypothetical count (a search for the largest count a record length admits, a maximum, a bound) is
     /// not an item's size and never asks this: it stays in 64 bits (<see cref="BitLayout.TableBitsAtCount"/>, <see cref="Product"/>,
-    /// <see cref="Plus"/>) and, if the run time needs an int, goes through <see cref="SaturatedBound"/> (
-    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c>'s search reached it and a legal 2023 program crashed the compiler).</para></summary>
+    /// <see cref="Plus"/>) and, if the run time needs an int, goes through <see cref="SaturatedBound"/>
+    /// (<c>ReadEmitter.OdoRecordExceedsMaximum</c>'s search is one such computation).</para></summary>
     public static int ItemSize(long measure) =>
         measure is >= 0 and <= MaxMeasure ? (int)measure
         : throw new InvalidOperationException(
@@ -127,7 +120,7 @@ internal static class RecordLayout
     /// <summary>A sum of two sizes, saturating at <see cref="long.MaxValue"/>.</summary>
     public static long Plus(long a, long b) => TableValuePlan.SaturatingAdd(a, b);
 
-    /// <summary>The GROUP SUM: <paramref name="perOccurrence"/> of each of <paramref name="group"/>'s storage children (not one that
+    /// <summary>The group sum: <paramref name="perOccurrence"/> of each of <paramref name="group"/>'s storage children (not one that
     /// REDEFINES, which overlays its target and adds no storage, §2023:13.18.44) times its occurrences.</summary>
     public static long OverStorageChildren(DataItem group, Func<DataItem, long> perOccurrence)
     {
@@ -154,7 +147,7 @@ internal static class RecordLayout
         : item.HasBitDescendant ? BitLayout.Characters(BitLayout.ExactExtentBits(item))
         : OverStorageChildren(item, c => ImageContribution(item, c));
 
-    /// <summary><c>DataItem.ByteWidth</c>'s rule, in 64 bits: the item's size in BYTES, the FUNCTION BYTE-LENGTH (§2023:15.14)
+    /// <summary><c>DataItem.ByteWidth</c>'s rule, in 64 bits: the item's size in bytes, the FUNCTION BYTE-LENGTH (§2023:15.14)
     /// authority, a leaf's pinned per-usage width (<c>DataItem.ElementaryByteWidth</c>), a no-THROUGH level-66 alias of a group the
     /// group it renames (§2023:13.18.45.4 GR1), a bit-bearing group its §2023:8.5.1.6.3 characters, any other group the sum of its
     /// storage children's bytes times their occurrences.</summary>
@@ -247,25 +240,24 @@ internal static class RecordLayout
         return false;
     }
 
-    /// <summary>The tier-aware PHYSICAL image width of an item, the extent the emitted <c>AsImage()</c>/<c>FromImage()</c>
+    /// <summary>The tier-aware physical image width of an item, the extent the emitted <c>AsImage()</c>/<c>FromImage()</c>
     /// codec spans: a redefining child overlays its target and contributes nothing; a Tier-B
     /// <see cref="RedefinesTier.StringCanonical"/> class contributes its one backing (class-max
     /// <see cref="RedefinesClass.Width"/>) once at the canonical member. For the class-free common subtree this
-    /// equals <see cref="ImageWidth"/>. Mirrors <c>OdoModel.PhysicalWidth</c> / <c>SortPhysicalWidth</c> (the ODO
-    /// §2023:13.18.38.4 GR8 extent): the raw <see cref="ImageWidth"/> would over- or under-count a group containing a
+    /// equals <see cref="ImageWidth"/>. It is the basis of the ODO §2023:13.18.38.4 GR8 extent
+    /// (<c>OdoModel.WrapGroup</c>): the raw <see cref="ImageWidth"/> would over- or under-count a group containing a
     /// redefines class whose redefiner is wider than the redefined item.</summary>
     public static int PhysicalWidth(DataItem item) => ItemSize(ExactPhysicalWidth(item));
 
     /// <summary><see cref="PhysicalWidth"/>'s walk, in 64 bits.</summary>
     private static long ExactPhysicalWidth(DataItem item)
     {
-        // The codec basis is BYTES, not carrier positions. This walk is the record/frame
+        // The codec basis is bytes, not carrier positions. This walk is the record/frame
         // geometry: §2023:12.4.5.12.4 GR4 states key correspondence over "the identical BYTE POSITIONS", §2023:14.9.30.4
         // GR14/GR15 state the short/long-record rules over "the number of BYTES in the record", and
-        // §2023:14.9.3.4 GR3 allocates "the number of BYTES required to hold an item". ByteWidth IS ImageWidth for
+        // §2023:14.9.3.4 GR3 allocates "the number of BYTES required to hold an item". ByteWidth is ImageWidth for
         // every leaf kind but NATIONAL, whose §2023:13.18.60.4 GR8 size this implementation pins at two bytes per
-        // position (D-N1), so this read is byte-identical everywhere else and is the whole of the geometry
-        // change that admits a national leaf to a file record. <see cref="ImageWidth"/> stays the carrier
+        // position (D-N1). <see cref="ImageWidth"/> stays the carrier
         // authority (StorageFormPass's form widths, the §2023:13.18.29.4 GR2b as-if PICTURE N(m) length).
         if (!item.IsGroup) return ExactByteWidth(item);
         // A bit-bearing subtree's extent comes from the §2023:8.5.1.6.3 walk. A REDEFINES class inside such
@@ -277,19 +269,18 @@ internal static class RecordLayout
         return w;
     }
 
-    /// <summary>The one per-child PHYSICAL advance: the bytes <paramref name="child"/> adds to its parent's
+    /// <summary>The one per-child physical advance: the bytes <paramref name="child"/> adds to its parent's
     /// running position on the codec basis, what <see cref="PhysicalWidth"/> sums and what every offset walk here
-    /// (<see cref="OffsetInRootWithEveryIndexOne"/>, <see cref="ContiguousPlaceOf"/>) advances by, so a record's width and the
-    /// offsets inside it cannot disagree. It was written three times and the copies had drifted: the width had no redefiner
-    /// arm, so a redefining child outside a class (any redefiner asked before <c>ClassifyRedefinesClassesPass</c> runs, which
-    /// this phase-free type admits) added its width to the record while adding nothing to the offsets after it.
+    /// (<see cref="OffsetInRootWithEveryIndexOne"/>, <c>FileKeyMatching.ContiguousPlaceOf</c>) advances by, so a record's width
+    /// and the offsets inside it cannot disagree. A redefining child outside a class (any redefiner asked before
+    /// <c>ClassifyRedefinesClassesPass</c> runs, which this type admits) adds nothing to either.
     /// <list type="bullet">
     ///   <item>A top-level member of a Tier-B (<see cref="RedefinesTier.StringCanonical"/>) class: the canonical member,
     /// which may itself be a redefiner (the classifier picks the class's storage owner, not necessarily the target),
     /// contributes the one backing at class-max width; every other member nothing. The substitution applies only where
     ///     the child is a class member (the overlay root): a subordinate of a member carries an inherited <c>.Class</c> link
-    ///     but occupies its own positions inside the member's window (the P5.8 area-class find: skipping subordinates of a
-    ///     multi-record FD's synthesized AREA class collapsed the record width to 0).</item>
+    ///     but occupies its own positions inside the member's window (skipping the subordinates of a
+    ///     multi-record FD's synthesized area class would give a record width of 0).</item>
     ///   <item>A non-canonical member of a Tier-A (<see cref="RedefinesTier.Alias"/>) class: a forwarded view, nothing.</item>
     ///   <item>Any other redefining child: it overlays its target (§2023:13.18.44.4 GR1, "Storage association for the subject
     ///     of the entry starts at the first bit of the data item referenced by data-name-2"), nothing.</item>
@@ -305,35 +296,35 @@ internal static class RecordLayout
         return Times(ExactPhysicalOccurrenceWidth(child), child);
     }
 
-    /// <summary>One occurrence of <paramref name="item"/> on the PHYSICAL (codec, byte) basis, the per-child
+    /// <summary>One occurrence of <paramref name="item"/> on the physical (codec, byte) basis, the per-child
     /// contribution <see cref="PhysicalWidth"/> multiplies by the child's OCCURS count, written once because three
     /// walks need it: <see cref="PhysicalWidth"/>'s sum, <see cref="OffsetOf"/>'s advance, and the §2023:13.18.38.4 GR8
     /// occurs-depending extent (<c>OdoModel.WrapGroup</c>), whose per-occurrence stride has to be in the same unit
-    /// as the group image it slices. That third reader must not take <c>table.ImageWidth</c>, CHARACTER
+    /// as the group image it slices. That third reader must not take <c>table.ImageWidth</c>, character
     /// positions, which a national leaf counts once where this basis counts it twice (§2023:13.18.60.4 GR8; D-N1),
-    /// against a <see cref="PhysicalWidth"/> total in BYTES: the fixed prefix would come out as the difference and a
+    /// against a <see cref="PhysicalWidth"/> total in bytes: the fixed prefix would come out as the difference and a
     /// zero-occurrence national table would send half its maximum image.</summary>
     internal static int PhysicalOccurrenceWidth(DataItem item) => ItemSize(ExactPhysicalOccurrenceWidth(item));
 
     internal static long ExactPhysicalOccurrenceWidth(DataItem item) =>
         item.IsGroup ? ExactPhysicalWidth(item) : ExactByteWidth(item);
 
-    /// <summary>The item's character offset within its record AREA on the PHYSICAL (codec) basis: the offset inside
+    /// <summary>The item's character offset within its record area on the physical (codec) basis: the offset inside
     /// its own 01 root, which is the area offset because every secondary 01 under an FD is a synthesized REDEFINES
     /// of the first, starting at position 0 (ISO §2023:13.18.44.4 GR1). A redefining child takes its target's offset and
-    /// contributes no width; the running position advances by each preceding sibling's PHYSICAL contribution: the
+    /// contributes no width; the running position advances by each preceding sibling's physical contribution: the
     /// class-max backing width at a Tier-B canonical (matching the emitted record layout), the plain image extent
-    /// elsewhere. Null when the item or any ancestor carries OCCURS (no single fixed position, §2023:12.4.5.12.3 SR1 /
-    /// §2023:14.9.40.3 SR6b ban OCCURS subjects; mirrors the Sort walk's bail).</summary>
+    /// elsewhere. Null when the item or any ancestor carries OCCURS (no single fixed position; §2023:12.4.5.12.3 SR1 and
+    /// §2023:14.9.40.3 SR6b ban OCCURS subjects).</summary>
     public static int? OffsetOf(DataItem item) => item.Occurs is null ? FirstOccurrenceOffsetOf(item) : null;
 
-    /// <summary>The offset of <paramref name="item"/>'s FIRST occurrence within its record area: <see cref="OffsetOf"/>
+    /// <summary>The offset of <paramref name="item"/>'s first occurrence within its record area: <see cref="OffsetOf"/>
     /// for an item that may itself carry the OCCURS clause, whose first byte position §2023:13.18.38.3 SR20 measures from
     /// ("the first byte position defined by the data description entry containing the OCCURS clause"). Null when an
     /// ancestor carries OCCURS.</summary>
     public static int? FirstOccurrenceOffsetOf(DataItem item)
     {
-        // A LEVEL-66 alias has no place in the child walk below (it rides its record's Renames66 list, not Children)
+        // A level-66 alias has no place in the child walk below (it rides its record's Renames66 list, not Children)
         // but it occupies storage: without THROUGH it is data-name-2's own storage area
         // (§2023:13.18.45.4 GR1), and with THROUGH it is the area that begins where data-name-2 begins (GR2; SR11 puts
         // data-name-3 at or after it). So its offset is data-name-2's, which this walk answers. A RECORD KEY naming
@@ -447,35 +438,34 @@ internal static class RecordLayout
         }
     }
 
-    /// <summary>The PHYSICAL width of a RECORD as its frame/area extent: a record that is itself a member of a
+    /// <summary>The physical width of a record as its frame/area extent: a record that is itself a member of a
     /// REDEFINES class (a secondary 01 of a multi-record SD/FD, the synthesized area class) spans the one shared
     /// backing (class-max width, §2023:9.1.2 records leftmost-aligned in one area); otherwise its own
-    /// <see cref="PhysicalWidth"/>. (← <c>SortPhysicalWidth</c>'s item-level rule.)</summary>
+    /// <see cref="PhysicalWidth"/>.</summary>
     public static int AreaWidth(DataItem record) =>
         record.Class is { Tier: RedefinesTier.StringCanonical } cls && record.IsCanonical
             ? cls.Width
             : PhysicalWidth(record);
 
-    /// <summary>The character offset of <paramref name="target"/> within <paramref name="root"/>'s PHYSICAL
+    /// <summary>The character offset of <paramref name="target"/> within <paramref name="root"/>'s physical
     /// record image, the compile-time key window (ISO §2023:14.9.40.3 SR6e: the same byte positions are the key in
     /// every record). An item inside a REDEFINES class sits at the class anchor's offset plus its
     /// <see cref="DataItem.ClassOffset"/> (a redefinition begins at the redefined item's first position,
     /// §2023:13.18.44.4 GR1; covers keys under a redefining group and keys in a secondary 01 of a multi-01 SD/FD, whose
     /// synthesized class anchors at the first record). Null when the target does not live in
     /// <paramref name="root"/>'s area, or sits under an OCCURS (not a legal key, §2023:14.9.40.3 SR6b/SR6f).
-    /// (← <c>SortOffsetInRecord</c>/<c>SortPlainOffset</c>, on the one <see cref="OffsetOf"/> walk.)</summary>
+    /// It rides the one <see cref="OffsetOf"/> walk.</summary>
     public static int? OffsetInRecord(DataItem root, DataItem target) => OffsetInRecordOfFirstOccurrence(root, target, tableElementAllowed: false);
 
-    /// <summary>The walk of <see cref="OffsetInRecord(DataItem, DataItem)"/>, optionally for a table element's FIRST occurrence: the
+    /// <summary>The walk of <see cref="OffsetInRecord(DataItem, DataItem)"/>, optionally for a table element's first occurrence: the
     /// start every occurrence's offset adds its <see cref="OccurrenceDisplacement"/> to. The REDEFINES-class branch
     /// is the same walk: a class member's <see cref="DataItem.ClassOffset"/> counts a table element from its first occurrence too.</summary>
     private static int? OffsetInRecordOfFirstOccurrence(DataItem root, DataItem target, bool tableElementAllowed)
     {
-        // The OCCURS bail is asked of the data description, ahead of both branches. It lived in
-        // the plain walk (OffsetOf) only, so the class branch below (taken by EVERY 01 of a multi-record SD/FD,
-        // which is a member of the synthesized REDEFINES class) returned the FIRST occurrence's position
-        // for an item under OCCURS and a key under a table was accepted with its occurrence discarded. An item
-        // subject to OCCURS has no one position in the record whatever its storage form.
+        // The OCCURS bail is asked of the data description, ahead of both branches: an item subject to OCCURS has no
+        // one position in the record whatever its storage form. The class branch below (taken by every 01 of a
+        // multi-record SD/FD, which is a member of the synthesized REDEFINES class) would otherwise answer with the
+        // first occurrence's position and drop the occurrence.
         if (target.IsTableElement && !tableElementAllowed) return null;   // §2023:8.4.2.3.3 SR2's own-or-ancestor question, asked of DataItem
         // A level-66 alias is positioned where its data-name-2 is (§2023:13.18.45.4 GR1/GR2; see FirstOccurrenceOffsetOf),
         // and data-name-2 may itself be a member of a REDEFINES class, which the branch below places.
@@ -507,7 +497,7 @@ internal static class RecordLayout
     /// item contributes its maximum size (§2023:8.5.1.10.1, <see cref="DataItem.DynMaxSize"/> characters, two bytes
     /// each when national, D-N1). Every other member is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>'s own sum, so this is
     /// that sum with the variable-length members filled in, never a second layout.
-    /// <para>It is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> plus the dynamic-length leaves, never A RE-SUMMATION of the
+    /// <para>It is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> plus the dynamic-length leaves, never a re-summation of the
     /// other leaves: <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> already lays a bit-bearing
     /// subtree out by the one §2023:8.5.1.6.3 walk (§2023:13.18.43.4 GR4: "the entire byte in which that data item ends") and
     /// counts a dynamic-length leaf as zero bytes, so the maximum is that fixed part plus, for every dynamic-length leaf at
@@ -516,7 +506,7 @@ internal static class RecordLayout
     /// (<see cref="DynamicLeafSum"/>). An arm that summed each child's own <c>ByteWidth</c> would give every bit leaf a
     /// byte of its own, so two <c>PIC 1(3) USAGE BIT</c> items beside a dynamic-length item would have minimum 1 and
     /// maximum 12 and a legal <c>RECORD CONTAINS 11</c> would be refused.</para>
-    /// <para>A dynamic-length elementary item is the only variable-length member a RECORD can hold, so this
+    /// <para>A dynamic-length elementary item is the only variable-length member a record can hold, so this
     /// walk has no dynamic-capacity-table arm: a dynamic-capacity table "may be
     /// defined in any place, other than the file section" (§2023:8.5.1.9.1 SR3), and COBOL1526
     /// (<c>DynamicResolvePass</c>) refuses one under any FD / SD record (written there directly, or
@@ -534,7 +524,7 @@ internal static class RecordLayout
     private static long DynamicLeafMaximum(DataItem leaf) =>
         (long)leaf.DynMaxSize * leaf.ImageUnit + StructureOverhead(leaf);
 
-    /// <summary>The one walk over the dynamic-length leaves of a RECORD description: the sum of
+    /// <summary>The one walk over the dynamic-length leaves of a record description: the sum of
     /// <paramref name="leafExtent"/> over every dynamic-length item at or beneath <paramref name="item"/> that is not
     /// a redefinition (a redefining entry overlays its target and adds no storage, §2023:13.18.44), each leaf counted once
     /// per occurrence of every table between it and <paramref name="item"/>, the child's own occurrence count,
@@ -556,7 +546,7 @@ internal static class RecordLayout
     internal static long MinimumStructureOverhead(DataItem item) =>
         DynamicLeafSum(item, static leaf => StructureOverhead(leaf), atMinimum: true);
 
-    /// <summary>The one reader of the dynamic LENGTH structure a dynamic-length item occupies in a RECORD image
+    /// <summary>The one reader of the dynamic LENGTH structure a dynamic-length item occupies in a record image
     /// (ISO §2023:12.3.7.4 GR18 length field, GR19 delimiter; docs/conformance/3 D-DL3): the runtime
     /// layout of <paramref name="item"/>'s named structure over the item's image unit, or null for an item that names
     /// none (§2023:13.18.19.3 SR3, the implementor's structure, which is the bare data and the frame's extent table) or
@@ -588,7 +578,7 @@ internal static class RecordLayout
     /// medium image (what a file holds) is not its contiguous one? The record itself when it is a
     /// structured dynamic-length item, else a group with such a member that is not a redefinition (the members the
     /// record-image layout lists). The compile-time gate for every medium-form emit: a record that answers false
-    /// renders exactly as before.</summary>
+    /// needs no medium form.</summary>
     internal static bool CarriesStructure(DataItem record) =>
         record.IsDynamicLength ? StructureOf(record) is not null
         : record.IsGroup && record.StorageChildren.Any(CarriesStructure);
@@ -609,11 +599,11 @@ internal static class RecordLayout
     /// <c>RedefinesTargetName is not null</c> child, and lays a bit-bearing subtree out by the §2023:8.5.1.6.3 walk,
     /// which is GR4's "the entire byte in which that data item ends"), and an occurs-depending table's
     /// <see cref="DataItem.Occurs"/> is its maximum occurrence count, which is GR8 b)'s own choice.</para>
-    /// <para>IN BYTES, never CHARACTER positions: GR3 sizes a record by "the number of bytes
-    /// required to store the logical record, regardless of the types of characters used". This read
-    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> (the carrier's character positions, which count a national position
-    /// once where D-N1 stores two bytes) so a national record measured half its size against the RECORD
-    /// integers: legal source was refused and oversize source accepted.</para></summary>
+    /// <para>In bytes, never character positions: GR3 sizes a record by "the number of bytes
+    /// required to store the logical record, regardless of the types of characters used".
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> (the carrier's character positions) counts a national
+    /// position once where D-N1 stores two bytes, so it would measure a national record at half its size against the
+    /// RECORD integers.</para></summary>
     internal static int MaxRecordSize(DataItem item) =>
         IsVariableLengthRecord(item) ? SaturatedBound(MaxDynamicExtent(item)) : item.ByteWidth;
 
@@ -623,10 +613,10 @@ internal static class RecordLayout
     /// <c>RECORD IS VARYING</c> over an ODO record, RL211A, has minimum 120, not its 140-byte maximum).
     /// <para>It is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> with the varying tables at their minimum, not a second
     /// re-summation of leaves: wherever no table varies beneath an item, the item's minimum is
-    /// its <c>ByteWidth</c>, BYTES (GR3, so a national position counts two, D-N1) laid out by the one
-    /// §2023:8.5.1.6.3 walk (GR4, so two 3-bit items share a byte). The re-summation this replaced counted each leaf
-    /// in character positions and rounded each bit leaf to a byte of its own, so a record of two
-    /// <c>PIC 1(3) USAGE BIT</c> items had minimum 2 and maximum 1 and no WRITE of it could succeed.</para></summary>
+    /// its <c>ByteWidth</c>, in bytes (GR3, so a national position counts two, D-N1) laid out by the one
+    /// §2023:8.5.1.6.3 walk (GR4, so two 3-bit items share a byte). A sum of leaves in character positions, with each
+    /// bit leaf rounded to a byte of its own, would give a record of two <c>PIC 1(3) USAGE BIT</c> items a minimum of 2
+    /// against a maximum of 1.</para></summary>
     internal static int MinRecordSize(DataItem item) => SaturatedBound(MinExtent(item));
 
     /// <summary>GR8 a)'s summation, per occurrence of <paramref name="item"/> (a parent multiplies by the item's
@@ -667,7 +657,7 @@ internal static class RecordLayout
     public static bool IsOutOfLineRecord(DataItem record) =>
         IsVariableLengthRecord(record) || (record.IsElementary && SlotWindow.CarriedBySlot(record));
 
-    /// <summary>The BYTES from a TABLE element's first occurrence to the occurrence the integer-literal subscripts select:
+    /// <summary>The bytes from a table element's first occurrence to the occurrence the integer-literal subscripts select:
     /// the sum, over the OCCURS levels of <paramref name="item"/> outermost first, of the occurrence number
     /// less one times that level's physical occurrence width, the stride <see cref="StorageExtent.OfEveryOccurrence"/> records
     /// per level. Zero for no subscripts. The caller has screened the subscripts (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
@@ -707,15 +697,15 @@ internal static class RecordLayout
     /// one predicate for that phrase (ISO §2023:14.9.41.3 SR4 <i>"Data-name-1 or record-key-name-1 shall not be
     /// subject to any OCCURS clauses"</i>; §2023:12.4.5.13.3 SR1, the RELATIVE KEY twin). Kept apart from
     /// <see cref="OffsetOf"/>'s own OCCURS bail, which answers a different question ("this item has no single
-    /// fixed position"): folding the two is what made an SR4 violation report itself as an SR6 failure under a
-    /// sentence that was FALSE of the operand.</summary>
+    /// fixed position"): folding the two would report an SR4 violation as an SR6 failure under a sentence that
+    /// is false of the operand.</summary>
     public static bool IsSubjectToOccurs(DataItem item) => OccursSubjectOf(item) is not null;
 
     /// <summary>The entry whose OCCURS clause <paramref name="item"/> is subject to (the item itself or its nearest
-    /// ancestor that carries one) or null. ANY format of the clause counts (§2023:13.18.38: fixed, occurs-depending and
+    /// ancestor that carries one) or null. Any format of the clause counts (§2023:13.18.38: fixed, occurs-depending and
     /// Format-4 dynamic-capacity alike), so the test is <see cref="DataItem.IsTable"/>, never <c>Occurs</c> alone:
-    /// <c>Occurs</c> is null for a dynamic-capacity table, and asking it let an item under OCCURS DYNAMIC pass every
-    /// "subject to an OCCURS clause" rule (the CONTROL SR3 arm fell into the same trap).</summary>
+    /// <c>Occurs</c> is null for a dynamic-capacity table, and asking it would let an item under OCCURS DYNAMIC pass every
+    /// "subject to an OCCURS clause" rule.</summary>
     /// <remarks>The innermost of SR3's levels (<see cref="DataItem.SubscriptLevels"/>, the one walk).</remarks>
     public static DataItem? OccursSubjectOf(DataItem item) => item.SubscriptLevels() is [.., var innermost] ? innermost : null;
 }

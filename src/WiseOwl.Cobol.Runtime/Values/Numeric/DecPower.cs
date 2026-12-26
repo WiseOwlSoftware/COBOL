@@ -25,20 +25,20 @@ internal static class DecPower
         // negative exponent. r3 is not implementor latitude (r2's latitude is scoped "When
         // the value of operand-2 is greater than zero") it is an equivalence: "When operand-2 is less than
         // zero, the result shall be equivalent to the evaluation of the arithmetic expression
-        // (1 / (operand-1 ** FUNCTION ABS (operand-2)))" (cite.py-verified, both halves). Under §2023:8.8.1.5.2's
-        // per-operation 34-digit rounding that expression is a DIVISION whose divisor is this same
+        // (1 / (operand-1 ** FUNCTION ABS (operand-2)))". Under §2023:8.8.1.5.2's
+        // per-operation 34-digit rounding that expression is a division whose divisor is this same
         // development at |operand-2|, and it is not the same value as exp(−|p| × ln b): the reciprocal form
         // carries one extra correctly-rounded division and no negated exp argument. r3 is spelled the same
-        // way in all four arms, the within-bound integer one, PowCore's −½ short-circuit, the general
-        // non-integer arm and the past-loop-bound integer escape: carrying the SIGN inside the exponent
-        // would diverge from r3 in 79% of sampled cases (2 ** -0.25 would give …2332146 where …2332141 is owed). The
+        // way in all four arms, the within-bound integer one, PowCore's ½ short-circuit, the general
+        // non-integer arm and the past-loop-bound integer escape. Carrying the sign inside the exponent
+        // would diverge from r3 in about 79% of sampled cases (2 ** -0.25 would give …2332146 where …2332141 is owed). The
         // divergence sits in the 34th significant digit, which no ≤31-digit PICTURE receiver shows, but a
         // relation between two SDIDI intermediates compares them exactly (`IF 2 ** -0.25 = 1 / (2 ** 0.25)`
-        // displayed NE), and an exact cancellation lifts it into plain view
-        // (`(2 ** -0.25 − 1 / (2 ** 0.25)) * 10 ** 33` displayed 0.5 where 0 is owed).
+        // would display NE), and an exact cancellation lifts it into plain view
+        // (`(2 ** -0.25 − 1 / (2 ** 0.25)) * 10 ** 33` would display 0.5 where 0 is owed).
         // r3 is an identity requirement, not an accuracy one: at 2 ** -0.25 the reciprocal form is 8 ulp
-        // from the true value where the old direct form was 3, honouring r3 costs accuracy and the standard
-        // asks for it anyway, which is exactly why the fix is the literal expression and not a tolerance.
+        // from the true value where a direct form is 3, so honouring r3 costs accuracy and the standard
+        // asks for it anyway, which is why the code writes the literal expression and not a tolerance.
         var magnitude = PowMagnitude(b, Magnitude(e), eInt, eBoundProbe, eEven, mode, standardIntermediate);
         return eNegative ? Div(One, magnitude, mode) : magnitude;
     }
@@ -46,7 +46,7 @@ internal static class DecPower
     /// <summary><c>operand-1 ** |operand-2|</c> - §2023:8.8.1.5.4 GR1/r2's whole development and never r3's
     /// reciprocal, which is its caller's and is written exactly once.
     /// <para><paramref name="eBoundProbe"/> is the exponent's integer magnitude clamped to
-    /// <see cref="long.MaxValue"/>. It is a LOOP-BOUND probe and never a value: past the bound the exponent
+    /// <see cref="long.MaxValue"/>. It is a loop-bound probe and never a value: past the bound the exponent
     /// is <paramref name="eAbs"/>, the operand itself.</para></summary>
     private static CobolDec PowMagnitude(CobolDec b, CobolDec eAbs, bool eInt, long eBoundProbe, bool eEven,
         CobolRounding mode, bool standardIntermediate)
@@ -54,19 +54,18 @@ internal static class DecPower
         if (b.IsInfinite || eAbs.IsInfinite) return PowOfInfinity(b, eAbs, negative: b.Sig < 0 && !eEven);
         // r2e (non-integer exponent, positive base): the implementor's equivalent arithmetic expression, whose
         // operands "shall be in SDIDI form" and whose every add/sub/mul/div "shall be performed in accordance
-        // with the corresponding rules in ISO/IEC 60559:2020" (§2023:8.8.1.5.4 GR2e, cite.py-verified).
+        // with the corresponding rules in ISO/IEC 60559:2020" (§2023:8.8.1.5.4 GR2e).
         if (!eInt) return PowCore(b, eAbs, mode);
-        // |e| is loop-bounded; past the bound the escape is MAGNITUDE-AWARE (the old
-        // escape's guard comment claimed |n·log10|b|| ≥ |n|/34, false within 10⁻³³ of 1, so a near-unit
-        // base raised a spurious size error; and it named OVERFLOW for both out-of-range directions).
+        // |e| is loop-bounded; past the bound the escape must be magnitude-aware (a near-unit base raised to a huge
+        // power can be in range), and each out-of-range direction has its own name.
         const long LoopBound = 500_000;
         if (eBoundProbe > LoopBound)
         {
             // |b| = 1 resolves by the exact parity of the exponent's integer value (carried out of
-            // TryIntegerValue on the Int128, the old code took the parity of the clamped long, and
-            // long.MaxValue is odd, so (−1) ** 10²⁰ answered −1; §2023:8.8.1.5.4 GR2).
+            // TryIntegerValue on the Int128; the parity of the clamped long would be wrong, since long.MaxValue is
+            // odd; §2023:8.8.1.5.4 GR2).
             if (IsUnitMagnitude(b)) return b.Sig > 0 || eEven ? One : new CobolDec(-1, 0);
-            // Past the loop bound the r2e equivalent expression takes over: the SAME SDIDI development the
+            // Past the loop bound the r2e equivalent expression takes over: the same SDIDI development the
             // non-integer arm uses (one r2e site, not two different
             // approximations). A negative base keeps its exact parity sign.
             // The exponent operand, never the clamped probe. Rebuilding the
@@ -75,10 +74,10 @@ internal static class DecPower
             // written: `(1 + 10⁻³³) ** 1.0E+20` would answer 1.0000000000000 where 1.0000000000001 is owed, and
             // `0.9999999999999999 ** 1.0E+25` would answer a silent 0 where the value is below the decimal128
             // range (§2023:8.8.1.5.2 GR2 owes EC-SIZE-UNDERFLOW). There is nothing to reconstruct: an SDIDI
-            // carries |operand-2| exactly, so eAbs IS the exponent.
+            // carries |operand-2| exactly, so eAbs is the exponent.
             // And the disposition is not "|b| ≷ 1 ⇒ out of range". The closest SDIDI value to one is
             // 1 ± 10⁻³³, and (1 + 10⁻³³) ** 10²⁰ = 1.0000000000001: comfortably in range. Screening a
-            // clamped exponent by the base's side of 1 would raise the same spurious size error.
+            // clamped exponent by the base's side of 1 would raise a spurious size error.
             var far = PowCore(Magnitude(b), eAbs, mode);
             return b.Sig < 0 && !eEven ? new CobolDec(-far.Sig, far.Exp) : far;
         }
@@ -101,7 +100,7 @@ internal static class DecPower
     private static CobolDec PowOfInfinity(CobolDec b, CobolDec eAbs, bool negative) =>
         b.IsInfinite ? Signed(b, negative) : Compare(Magnitude(b), One) switch { > 0 => eAbs, 0 => One, _ => Zero(0) };
 
-    /// <summary>Zero raised to the positive INTEGER power <paramref name="n"/> (§2023:8.8.1.2 GR6a has excluded every other): the
+    /// <summary>Zero raised to the positive integer power <paramref name="n"/> (§2023:8.8.1.2 GR6a has excluded every other): the
     /// power is the product of <paramref name="n"/> factors (§2023:8.8.1.5.4 GR2 on the SDIDI; native, GnuCOBOL's scale × n,
     /// <c>CobolExact.Pow</c>), so its zero is held at <paramref name="n"/> times the base's exponent, as a
     /// product of nonzero factors is (<see cref="Mul"/>, <see cref="Zero"/>).</summary>
@@ -118,15 +117,13 @@ internal static class DecPower
         return standardIntermediate ? product.ToSidi(mode) : product;
     }
 
-    /// <summary>The value's decimal ORDER: the count of digits left of the point, i.e. the unique k with
+    /// <summary>The value's decimal order: the count of digits left of the point, i.e. the unique k with
     /// 10^(k−1) ≤ |v| &lt; 10^k for v ≠ 0.</summary>
     private static int Order(CobolDec v) => DecUnscaled.DigitCount(DecUnscaled.UAbs(v.Sig)) + v.Exp;
 
     // ── §2023:8.8.1.5.4 GR2e: the equivalent arithmetic expression, developed in SDIDI form ────────────────────────
-    // one development, two callers. Before this there were
-    // two r2e sites and they were two different approximations (`FromApproximation(Math.Pow(…))` for a non-integer
-    // exponent and a `PowByLogs` binary64 log decomposition for the past-loop-bound integer escape) so the same
-    // mathematical value could arrive by two roads with two answers. Both now enter here.
+    // One development, two callers: a non-integer exponent and the past-loop-bound integer escape, so one
+    // mathematical value cannot arrive by two roads with two answers.
     //
     // What r2e actually constrains, and what it does not. It leaves the equivalent expression to the implementor
     // but binds the development: every operand in SDIDI form, every operation a 60559 decimal operation
@@ -135,26 +132,22 @@ internal static class DecPower
     // this file). What r2e does not promise is 34 correct digits: an SDIDI operation rounds to 34 digits
     // (§2023:8.8.1.5.2), so a development of N such operations carries the accumulated rounding of all of them.
     //
-    // The ACCURACY determination, published in docs/conformance/7 and measured, not estimated (
-    // the numbers below come from an independent 34-digit emulation of this file checked against 120-digit
-    // truth, and this comment, docs/conformance/7 and the GR-8.8.1.5.4-2 inventory note state the
-    // same determination in the same terms). An r2e-conforming SDIDI development delivering:
+    // The accuracy determination, published in docs/conformance/7 and measured, not estimated (the numbers below
+    // come from an independent 34-digit emulation of this file checked against 120-digit truth). An r2e-conforming
+    // SDIDI development delivering:
     //   · ≈33 correct significant digits for a moderate exponent (33.00-33.58 measured over the six
     //     CobolDecPowDevelopmentTests rows; 30.87 was the floor over a 400-case randomized in-range sweep);
-    //   · degrading as ≈ 33 − log₁₀|operand-2 × ln operand-1| once that product grows past 1 — an exp
-    //     development turns absolute error in its argument into RELATIVE error in the result, so this driver
+    //   · degrading as ≈ 33 − log₁₀|operand-2 × ln operand-1| once that product grows past 1: an exp
+    //     development turns absolute error in its argument into relative error in the result, so this driver
     //     is inherent to the equivalent expression rather than to this coding of it (measured: 32.15 digits at
     //     |p·ln b| = 7.1, 31.12 at 69, 30.11 at 693, 28.78 at 13 863).
-    // There was a second driver and it was not INHERENT: it was this coding. A base near 1
-    // lost the whole of b−1 into the logarithm's three-square-root reduction: 26.6 correct digits at
-    // 1.00001 ** 1000000, 18.5 at a 31-digit near-unit base, and 3.0 at (1+10⁻³³) ** 10³⁰, where the reduction
-    // returned ln b = 0 exactly and the answer was a flat 1. Both this comment and docs/conformance/7 called
-    // the degradation "inherent to the equivalent expression"; for that driver it was false. <see
-    // cref="LnReduced"/>'s near-unit arm removes it: the same three cases now measure 32.4, 29.1 and 33.2.
+    // A base near 1 would be a second, avoidable driver: the logarithm's three-square-root reduction loses the
+    // whole of b−1 (ln b comes out 0 exactly at 1+10⁻³³). <see cref="LnReduced"/>'s near-unit arm avoids it:
+    // 1.00001 ** 1000000, a 31-digit near-unit base and (1+10⁻³³) ** 10³⁰ measure 32.4, 29.1 and 33.2 digits.
     //
     // The expression.  operand-1 ** operand-2  ≡  exp(|operand-2| × ln(operand-1)),  operand-1 > 0, with
     // |operand-2| = ½ short-circuited to FUNCTION SQRT (see the r2e-½ arm above): SQRT is the one §15 function
-    // whose standard-decimal value the standard fixes exactly (§2023:15.84.4 RV2, "the exact square root … rounded to
+    // |operand-2| = ½ short-circuited to FUNCTION SQRT (in PowCore below): SQRT is the one §15 function
     // 34 digits"), so choosing it as the equivalent expression at ½ makes `b ** 0.5` and `FUNCTION SQRT(b)`
     // equal by construction rather than by luck, and r3's one reciprocal in <see cref="Pow"/> then gives
     // 1/(b ** ½) at −½ without a second short-circuit to keep in step.
@@ -189,12 +182,12 @@ internal static class DecPower
         var lnB = Ln(b, ln10, mode);
         // The product p × ln b can itself leave the DECIMAL128 range, and its own clamp would then name the
         // wrong condition. Mul lands through Round34Wide → Clamp, which raises
-        // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144 — whichever direction the result is out of
-        // range in; and when ln b < 0 the result is out of range DOWNWARD, which §2023:8.8.1.5.2 GR2 gives its own
-        // name. It became reachable the moment the escape started carrying the exponent operand rather than a
-        // clamped long: `1.0E-6176 ** 1.0E+6144` has |p × ln b| ≈ 1.4E+6148.
-        // Decide by ORDER, before the product exists. 10^(Order(v)−1) ≤ |v| < 10^Order(v), so
-        // Order(p) + Order(ln b) > 6 ⇒ |p × ln b| ≥ 10⁵ ⇒ |q| = |p × ln b| ÷ ln 10 > 43 000 — past both of
+        // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144, whichever direction the result is out of
+        // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144, whichever direction the result is out of
+        // range in; and when ln b < 0 the result is out of range downward, which §2023:8.8.1.5.2 GR2 gives its own
+        // name. The exponent operand can reach that: `1.0E-6176 ** 1.0E+6144` has |p × ln b| ≈ 1.4E+6148.
+        // Decide by order, before the product exists. 10^(Order(v)−1) ≤ |v| < 10^Order(v), so
+        // Order(p) + Order(ln b) > 6 ⇒ |p × ln b| ≥ 10⁵ ⇒ |q| = |p × ln b| ÷ ln 10 > 43 000, past both of
         // Exponential's range screens, so the result is certainly out of range; and p > 0 makes the direction
         // the sign of ln b alone. Below that threshold the product cannot overflow and Exponential's own
         // screens (which see the exact q) own the verdict, so this adds no second range authority.
@@ -245,11 +238,11 @@ internal static class DecPower
     /// away from 1, and ln(1+δ) over δ = m−1 directly inside |m−1| ≤ ¼, where the roots would cancel the
     /// difference away; the band and its measured digits are documented there.</para>
     /// <para>the series. 2·atanh(z) = 2·(z + z³/3 + z⁵/5 + …), one <see cref="AtanhSeries"/> for both
-    /// reductions — the odd-only form, so each term costs |z|² and the tail is cut when a term cannot
-    /// change the accumulator's 34th digit. Every VALUE-producing operation is <see cref="Add"/>/
+    /// reductions: the odd-only form, so each term costs |z|² and the tail is cut when a term cannot
+    /// change the accumulator's 34th digit. Every value-producing operation is <see cref="Add"/>/
     /// <see cref="Sub"/>/<see cref="Mul"/>/<see cref="Div"/> under the caller's INTERMEDIATE ROUNDING mode
     /// (§2023:11.9.11), which is what makes INTERMEDIATE ROUNDING IS PROHIBITED report this development as inexact,
-    /// §2023:11.9.11.2 GR3 d, and the same thing <see cref="Sqrt"/> already did for an inexact root.</para>
+    /// §2023:11.9.11.2 GR3 d, as <see cref="Sqrt"/> does for an inexact root.</para>
     /// <para>ln 10 is not a magic constant: it is <see cref="LnReduced"/>(10), the same series over the same
     /// reduction, so there is nothing here to transcribe wrongly and nothing to re-derive when the development
     /// changes. It is developed once per rounding mode, not once per call (<see cref="Ln10"/>).</para></summary>
@@ -276,15 +269,15 @@ internal static class DecPower
 
     /// <summary>ln of a value already in the reduction band, by the atanh series over one of two argument
     /// reductions. Also serves ln 10 itself (10 needs no band reduction: three roots take it to 1.334).
-    /// <para>The near-unit arm is not an optimization: it is the ACCURACY. The three-root
-    /// reduction shifts the whole of m−1 into the ROUNDING of u: for m = 1 + δ the three 34-digit-rounded
+    /// <para>The near-unit arm is not an optimization: it is the accuracy. The three-root
+    /// reduction shifts the whole of m−1 into the rounding of u: for m = 1 + δ the three 34-digit-rounded
     /// roots put an absolute error of ~1.5×10⁻³⁴ into u while u−1 is only ≈ δ/8, so <c>Sub(u, One)</c> keeps a
     /// relative error of ~10⁻³³/δ and ln m loses log₁₀(1/δ) digits, measured 17.05 correct digits at the worst
     /// point of |m−1| ≤ ¼, and exactly zero at m = 1 + 10⁻³³ (the closest SDIDI value to one), where the first
     /// root rounds straight back to 1. Taking the same series over δ instead, ln(1+δ) = 2·atanh(δ/(2+δ)),
     /// has no cancellation to lose: <c>Sub(m, One)</c> is exact for m in this band (both operands within a
     /// factor of two, so the difference is representable), and the measured floor over the same band is 32.74
-    /// correct digits. It is also CHEAPER (no square root at all, and ≤20 series terms against the
+    /// correct digits. It is also cheaper (no square root at all, and ≤20 series terms against the
     /// reduction's three BigInteger roots plus ~10) so the band is chosen where the direct arm is both more
     /// accurate and less work, and the reduction keeps everything else (at |m−1| > ¼ the series over δ would
     /// need up to ~58 terms, and there u−1 is large enough that the reduction loses nothing).</para></summary>
@@ -298,11 +291,11 @@ internal static class DecPower
         return Mul(new CobolDec(16, 0), AtanhSeries(z, mode), mode);   // 8 · (2·atanh z)
     }
 
-    /// <summary>ln(1 + δ) for |δ| ≤ ¼: 2·atanh(z), z = δ/(2+δ) — the same series, reached without cancelling m against 1.</summary>
+    /// <summary>ln(1 + δ) for |δ| ≤ ¼: 2·atanh(z), z = δ/(2+δ), the same series, reached without cancelling m against 1.</summary>
     private static CobolDec LnNearUnit(CobolDec delta, CobolRounding mode) =>
         Mul(Two, AtanhSeries(Div(delta, Add(Two, delta, mode), mode), mode), mode);
 
-    /// <summary><c>1 − (1 + <paramref name="rate"/>) ** (−<paramref name="periods"/>)</c> For a positive rate and count, at the rate's own RELATIVE
+    /// <summary><c>1 − (1 + <paramref name="rate"/>) ** (−<paramref name="periods"/>)</c> for a positive rate and count, at the rate's own relative
     /// precision: ANNUITY's divisor (§2023:15.9.4 RV1b) where the function's value approximates its expression (native arithmetic, §2023:15.4.1).
     /// <para>From a rate of 1E-4 up, 1 + rate keeps thirty digits of the rate and the divisor is the expression as it is written. Below, it is
     /// 1 − e^(−y) with y = periods · ln(1 + rate) and 1 + rate is not formed: in 34 digits it is exactly 1 for every rate below 5E-34, and the
@@ -331,7 +324,7 @@ internal static class DecPower
         return sum;
     }
 
-    /// <summary>atanh(z) = z + z³/3 + z⁵/5 + … — the odd-only form, so each term costs |z|² and the tail is
+    /// <summary>atanh(z) = z + z³/3 + z⁵/5 + …, the odd-only form, so each term costs |z|² and the tail is
     /// cut when a term cannot move the accumulator's 34th digit. One series, both reductions.</summary>
     private static CobolDec AtanhSeries(CobolDec z, CobolRounding mode)
     {
@@ -404,15 +397,15 @@ internal static class DecPower
     /// <summary>Whether the value is an INTEGER (a trailing-zero significand normalizes into the exponent
     /// first), with its magnitude in <paramref name="boundProbe"/>, its sign in <paramref name="negative"/>
     /// and its exact parity in <paramref name="even"/>.
-    /// <para><paramref name="boundProbe"/> IS A LOOP-BOUND probe, never A VALUE. A magnitude past the long
+    /// <para><paramref name="boundProbe"/> is a loop-bound probe, never a value. A magnitude past the long
     /// range clamps to <see cref="long.MaxValue"/>, which answers "past the caller's 500 000 loop bound" and
-    /// nothing else. The loop bound does not "reject it before the MAGNITUDE is used": it only routes it, and an
+    /// nothing else. The loop bound only routes such a magnitude, it does not reject it, and an
     /// escape that raised the base to the clamped magnitude would treat it as though it were
     /// the written exponent. The escape carries the exponent operand; the only consumer of
-    /// this number is the `&gt; LoopBound` comparison and the square-and-multiply loop below it, where by
+    /// this number is the <c>&gt; LoopBound</c> comparison and the square-and-multiply loop below it, where by
     /// construction it has not clamped.</para>
-    /// <para>The SIGN and the exact parity ride their own flags, computed on the Int128 value, never
-    /// re-derived from the clamped long, whose fixed parity (long.MaxValue is odd) gave (−1) ** 10²⁰ the wrong
+    /// <para>The sign and the exact parity ride their own flags, computed on the Int128 value, never
+    /// re-derived from the clamped long, whose fixed parity (long.MaxValue is odd) would give (−1) ** 10²⁰ the wrong
     /// sign.</para></summary>
     private static bool TryIntegerValue(CobolDec v, out long boundProbe, out bool negative, out bool even)
     {

@@ -7,8 +7,7 @@
 // the nucleus statements; a facility's statements are in its own fragment (CobolIO.g4, CobolControlFlow.g4,
 // CobolOO.g4, CobolReportWriter.g4, CobolScreen.g4, CobolCommunication.g4, CobolValidation.g4).
 // Imported by CobolParserCore.g4. A rule lives in the fragment of the clause or statement whose general format
-// defines it, so the clause → rule address of the
-// spec-grammar-conformance audit is the clause → fragment layout of these files.
+// defines it, so a clause of the standard maps to the fragment that holds its rule.
 
 parser grammar CobolProcedure;
 
@@ -21,20 +20,19 @@ options {
 // ==========================================
 
 procedureDivision
-    : PROCEDURE DIVISION usingClause? (returningClause)? (raisingClause)? DOT   // returningClause + raisingClause introduction-gated post-bind by ProcedureConstructGate.CheckReturningClause / ProcedureConstructGate.CheckRaisingClause (rearch 14g.4, InMethodDefinition-guarded, program-unit PDs only; this rule is shared with method PDs)
+    : PROCEDURE DIVISION usingClause? (returningClause)? (raisingClause)? DOT   // returningClause + raisingClause introduction-gated post-bind by ProcedureConstructGate.CheckReturningClause / CheckRaisingClause (InMethodDefinition-guarded, program-unit PDs only; this rule is shared with method PDs)
       (declarativePart | sentence)*   // §2023:14.3: the DECLARATIVES portion begins the division; one written after a sentence parses
                          // here too, and ProcedureFormatPass refuses it by name
                          // sentence: §2023:14.4.3: the paragraph-name-OMITTED paragraph, "one or more successive sentences
                          // following the procedure division header or a section header". Legal COBOL with no
-                         // paragraph at all; NIST/CCVS never exercises it (it always writes paragraph names),
-                         // which is why the GnuCOBOL external corpus was what surfaced it.
+                         // paragraph at all; NIST/CCVS does not exercise it (it always writes paragraph names).
       ( ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)+ (sectionDefinition | declarativePart sentence* ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)*)*   // §2023:14.2.1 Format 2's paragraphs (without sections)
       | sectionDefinition (sectionDefinition | declarativePart sentence* ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)*)*      // §2023:14.2.1 Format 1's sections, each holding the paragraphs that follow its header
       )?
       // A DECLARATIVES portion is a member of the leading loop OR of a trailing one, never of both for the same source
       // position (what follows a late portion, its sentences and paragraphs, is read here so the portion's ordering error
-      // is the one named, never a parser message): the trailing loops are reached only after a paragraph or a section, so a decision at DECLARATIVES is
-      // never ambiguous and looks one token (ProcedureDivisionShapeDriftTests).
+      // is the one named, never a parser message): the trailing loops are reached only after a paragraph or a section, so a
+      // decision at DECLARATIVES is never ambiguous and looks one token.
     ;
 // The SECTION owns its paragraphs in the shape, not by a prediction choice. §2023:14.4.2: "A section
 // consists of a section header followed by zero, one, or more successive paragraphs. A section ends immediately before
@@ -43,25 +41,25 @@ procedureDivision
 // then also close the section's paragraphDefinition* loop and be the division's own, both derivations accept every
 // token to the next section header or the end of the division, and full-context LL prediction (the pass every program
 // whose SLL pass bails takes) scans that far at every paragraph header, quadratic in a section's paragraphs (a legal
-// 400-paragraph section with one `SET p TO NULL` compiled in 112 s that way). In this shape the only continuations
+// 400-paragraph section with one `SET p TO NULL` can take minutes to compile that way). In this shape the only continuations
 // after a section's last paragraph are another section header, an end marker, a nested source unit or the end of
 // input, which differ from `paragraphName DOT` within the header's own tokens.
 // The union of the two formats is kept: sentences or paragraphs ahead of the first section, beside a section or a
 // DECLARATIVES portion, still parse here so ProcedureFormatPass can refuse them by name (COBOL2797).
 // DECLARATIVES portion after a nondeclarative unit parses too, by its first word (reserved at every edition).
-// ProcedureDivisionShapeDriftTests holds the bound: no procedure-division decision looks further than one header.
+// So no procedure-division decision looks further than one header.
 
 usingClause
     : USING usingParameter (COMMA? usingParameter)*
     ;
 
-// The procedure-division-header using-phrase parameter forms (ISO §2023:14.2.2 :23636):
+// The procedure-division-header using-phrase parameter forms (ISO §2023:14.2.2):
 //   { [BY REFERENCE] { [OPTIONAL] data-name-1 }… | BY VALUE { data-name-1 }… }…
 // Parsed flat (one parameter per node, the CALL callArgument precedent), the §2023:14.2.3 GR4 transitivity
 // ("both phrases are transitive across the parameters that follow them") is threaded by the binder
 // (LinkageBinder.CallBindLinkage), never encoded structurally. BY VALUE and BY REFERENCE are COBOL-2002
-// introductions (the 1985 header is `USING {data-name-1} ...`, §1985:X.5.1): gated post-bind by VersionConformancePass
-// ProcedureConstructGate.CheckUsingByValue (pd-header-by-value-2002) and VisitUsingByReference (pd-header-by-reference-2002).
+// introductions (the 1985 header is `USING {data-name-1} ...`, §1985:X.5.1): gated post-bind by
+// ProcedureConstructGate.CheckUsingByValue (pd-header-by-value-2002) and CheckUsingByReference (pd-header-by-reference-2002).
 usingParameter
     : usingByReference
     | usingByValue
@@ -90,7 +88,7 @@ declarativePart
 
 // The optional integer after SECTION is the X3.23-1985 segment-number (Segmentation module, 0-99;
 // ≥50 = independent segment): an obsolete '85 element deleted by ISO 2002. Parsed at every edition
-// (accepted-inert at 85: all segments resident, a conforming posture); the EditionValidator flags it
+// (accepted-inert at 85: all segments resident, a conforming posture); ProcedureConstructGate flags it
 // COBOL0902 ≥2002 (`segment-numbers-removed-2002`, VCR Table 7 row 7.18). The companion
 // SEGMENT-LIMIT clause is row 7.8 (gated at segmentLimitClause).
 declarativeSection
@@ -131,13 +129,12 @@ paragraphDefinition
     : paragraphName DOT sentence*
     ;
 
-// NO LINE-POSITION predicate. §2023:14.4.3: "A paragraph consists of a paragraph-name followed by a
+// No line-position predicate. §2023:14.4.3: "A paragraph consists of a paragraph-name followed by a
 // separator period and by zero, one, or more successive sentences", no rule places the name at the start of a line,
 // and §2023:6.4.1 lets free-form text "be written anywhere on a line", so `STOP RUN. P2. DISPLAY "B".` on one line is a
 // paragraph header exactly as `STOP RUN. S2 SECTION.` is a section header (sectionName carries no predicate either).
 // The header can only follow a separator period here: `sentence : statement+ DOT` ends every sentence on its period,
-// so a word a statement left unconsumed is a syntax error, never a phantom paragraph, the reason an
-// IsAtLineStart() predicate once stood on both alternatives (the WRITE … LINES token the lexer now has).
+// so a word a statement left unconsumed is a syntax error, never a phantom paragraph.
 // COBOL-85's own placement of a header (area A, beginning its fixed-form line) is not a parse rule either: it is the
 // reference format's, asked of every token at --std 85 by AreaPlacementPass (ISO §2023:6.3.1 has no areas).
 // The converse is a rule of the token stream: a word that begins its line in area A and writes a header is no
@@ -155,14 +152,14 @@ paragraphName
 // - where §2023:8.9 reserves it, the match stands and CobolWordGate.CheckReservedGatedWord answers the
 //   targeted COBOL0901. Without the alternative a REFERENCE could not match the word, and where something else
 //   reads it (RECEIVE, SEND and VALIDATE begin statements) the parse took that reading instead: `PERFORM
-//   RECEIVE.` became an inline PERFORM whose RECEIVE statement refused the period, and `GO TO SEND.` a target-less
-//   GO TO followed by a SEND statement, each a COBOL0001 at the period that never named the word.
+//   RECEIVE.` would become an inline PERFORM whose RECEIVE statement refuses the period, and `GO TO SEND.` a target-less
+//   GO TO followed by a SEND statement, each a COBOL0001 at the period that never names the word.
 // - where §2023:8.9 leaves it FREE, the match is the user-defined-word reading the gate retypes the word for, exactly
 //   as a definition's match is.
 // The full-context prediction keeps every other reading where it parses: the inline PERFORM is the earlier
 // alternative of performStatement, so `PERFORM RECEIVE CD-1 … END-PERFORM` stays the inline statement, and a
-// statement reading never parses with an operand missing. Why not on the definition wrappers alone (the PB693
-// shape): the only list of procedure-names, GO TO … DEPENDING's, ends at the required DEPENDING, and ALTER's next
+// statement reading never parses with an operand missing. The alternative is not needed only on the definition
+// wrappers: the only list of procedure-names, GO TO … DEPENDING's, ends at the required DEPENDING, and ALTER's next
 // entry needs `TO` after its word, so neither can absorb the next statement's leading verb. Consumers read the
 // context's children with GetText(), so the alternative costs no binder change.
 // No predicate: in a sentence at --std 85, a procedure-name REFERENCE never takes the word or
@@ -190,10 +187,10 @@ statement
     | closeStatement
     | computeStatement
     | deleteStatement
-    | deleteFileStatement   // introduction-gated at bind time (StatementBinder.KeyedIo → Check(DeleteFile2023)); disjoint from deleteStatement above on the 2nd token (FILE ∉ cobolWord)
+    | deleteFileStatement   // introduction-gated post-bind (IoConstructGate.CheckDeleteFileStatement → DeleteFile2023); disjoint from deleteStatement above on the 2nd token (FILE ∉ cobolWord)
     | allocateStatement
     | freeStatement
-    | unlockStatement   // COBOL-2002; parses at all editions (superset), introduction-gated at bind (BindUnlock → Check(UnlockStatement2002)): DESIGN-version-conformance-pipeline.md residue migration #5
+    | unlockStatement   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind (IoConstructGate.CheckUnlockStatement → UnlockStatement2002)
     | displayStatement
     | divideStatement
     | evaluateStatement
@@ -228,24 +225,24 @@ statement
     | generateStatement
     | terminateStatement
     | suppressStatement   // §2023:14.9.45: SUPPRESS PRINTING; SR1/GR1 (USE-BEFORE-REPORTING context) enforced at bind
-    | invokeStatement   // introduction-gated in the VersionConformancePass parse arm (VisitInvokeStatement → Check(Invoke2002))
+    | invokeStatement   // introduction-gated post-bind (OoConstructGate.CheckInvokeStatement → Invoke2002)
     // ── RECEIVE and SEND (Annex A.3 item 4), COMMIT and ROLLBACK (A.3 items 6 and 7) and VALIDATE (Annex A.4.14): the
     //    statements of the facilities an implementation may leave out, every one provided.
     //    Each arm is KEYWORD-TOKEN-LED (an IDENTIFIER-led arm would poison the ALL(*) DFA).
     //    RECEIVE and SEND are the union grammar, gated on introduction, not on reservation.
-    //    Both words are NON-MONOTONIC in §2023:8.9: reserved at COBOL-85 and 2002 (the communication facility's verbs), user
-    //    words at 2014, reserved again at 2023. A reservation predicate therefore recognized the 2023-only
-    //    §2023:14.9.31.2 / §2023:14.9.38.2 formats at --std 85 and compiled them as a 2023 facility, while
+    //    Both words are non-monotonic in §2023:8.9: reserved at COBOL-85 and 2002 (the communication facility's verbs), user
+    //    words at 2014, reserved again at 2023. A reservation predicate would therefore recognize the 2023-only
+    //    §2023:14.9.31.2 / §2023:14.9.38.2 formats at --std 85 and compile them as a 2023 facility, while
     //    2002/2014 answered a raw parse error. The arm fires wherever the token spells the verb (wordAhead, so a
     //    >>COBOL-WORDS UNDEFINE still removes it), and the edition pass names the introduction
-    //    (VersionConformancePass VisitMcs*Statement → async-messaging-2023 → COBOL0900). No legal program of
+    //    (ProcedureConstructGate.CheckMessaging*Statement → async-messaging-2023 → COBOL0900). No legal program of
     //    any edition loses a reading: at 2014 a user-defined word RECEIVE or SEND cannot begin a statement,
     //    and the operand-list keyword choice for an undeclared one is keywordContinuesHere's.
     //    VALIDATE is the union grammar too, gated on introduction. Its reservation does start at
-    //    its 2002 introduction and never lapses, but a reservation predicate turned `VALIDATE WS-A.` at --std 85 into
+    //    its 2002 introduction and never lapses, but a reservation predicate would turn `VALIDATE WS-A.` at --std 85 into
     //    a token-level parse error (COBOL0307 at the operand) where every other post-85 statement (UNLOCK, INVOKE,
     //    ALLOCATE, RAISE) parses at every edition and names its introduction. The arm fires wherever the token spells
-    //    the verb, and the edition pass names the introduction (VersionConformancePass VisitValidateFacilityStatement
+    //    the verb, and the edition pass names the introduction (ProcedureConstructGate.CheckValidateFacilityStatement
     //    → validate-statement-2002 → COBOL0900). No COBOL-85 program loses a reading: a user-defined word VALIDATE
     //    cannot begin a statement, `VALIDATE.` (a paragraph header) cannot match the arm, which needs an operand, and a
     //    program that declares the word has every occurrence retyped to IDENTIFIER by the reservation gate.
@@ -271,8 +268,8 @@ statement
     | embeddedBlockStatement
     ;
 
-// An embedded precompiler block the recovery refused stands for the statements its precompiler writes (
-// review R1-1). ISO/IEC 1989 defines no EXEC construct (§2023:4.2.14 lets an implementation require "components outside the
+// An embedded precompiler block the recovery refused stands for the statements its precompiler writes.
+// ISO/IEC 1989 defines no EXEC construct (§2023:4.2.14 lets an implementation require "components outside the
 // COBOL implementation, such as precompilers"), and EXEC is no reserved word, so the lexer emits no block and a program
 // that names data items EXEC, SQL and END-EXEC parses as written. Only EmbeddedBlockReading mints EMBEDDED_BLOCK, before
 // the parse, for a source whose every EXEC opens a block: the block becomes this one token where a statement may begin, so
@@ -284,7 +281,7 @@ embeddedBlockStatement
     : EMBEDDED_BLOCK
     ;
 
-// ── The unsupported-facility statements (Wave H). The operand tails are parsed for real, not swallowed:
+// ── The unsupported-facility statements. The operand tails are parsed for real, not swallowed:
 //    `statement` is reachable from `statementBlock`, so a `(~DOT)*` swallow would eat END-IF and break every
 //    enclosing block, and both MCS formats carry `imperative-statement`s of their own, which a swallow would
 //    also consume. Nothing obliges us to diagnose syntax errors within unsupported syntax (§2023:4.2.6 says so
@@ -295,35 +292,34 @@ embeddedBlockStatement
 //   [ CONTINUE AFTER { arithmetic-expression-1 SECONDS | MESSAGE RECEIVED } ]
 //   [| ON EXCEPTION … |] [| NOT ON EXCEPTION … |] [ END-RECEIVE ]
 // RECEIVED is not in §2023:8.9's reserved list and is not a §2023:8.10 context-sensitive word either, the standard
-// simply never classifies it (recorded as a P14 Step-0 gap row); matched as cobolWord, which is safe here.
+// simply never classifies it; matched as cobolWord, which is safe here.
 // ISO 5.2.3 optional word: see the conditionalPhraseHead note. Measured on page 732: RECEIVE, GIVING,
 // CONTINUE, MESSAGE and RECEIVED carry underline rules; FROM, AFTER and SECONDS carry NONE, so each may be
 // omitted (§2023:8.3.2.4.3: "Within each format, uppercase words that are not underlined are called optional words").
 //
-// AFTER AND SECONDS ARE OPTIONAL WORDS OF THIS FORMAT, whatever §2023:14.9.9.2 prints. The rule once
-// demanded both on the reading that page 634 (the CONTINUE STATEMENT's format, which underlines AFTER and SECONDS
-// and not CONTINUE) "defines" this phrase and wins. It does not: §2023:14.9.31.4 GR2 names it "the CONTINUE phrase" of
-// RECEIVE and gives it RECEIVE's own semantics (a wait completed by a message, an exception or the CONTINUE
-// parameters), not by reference to the CONTINUE statement, and §2023:8.3.2.4.3 decides optional words within each
-// format. Page 634 is also the page with the demonstrable defect (its own statement name unruled, corrected in
-// specs/ISO_COBOL_2023.md as C2), so it cannot overrule page 732's internally consistent rules. Nor is `CONTINUE 5`
+// AFTER and SECONDS are optional words of this format, whatever §2023:14.9.9.2 prints. §2023:14.9.31.4 GR2 names it
+// "the CONTINUE phrase" of RECEIVE and gives it RECEIVE's own semantics (a wait completed by a message, an exception or
+// the CONTINUE parameters), not by reference to the CONTINUE statement, and §2023:8.3.2.4.3 decides optional words
+// within each format. Page 634 (the CONTINUE statement's format, which underlines AFTER and SECONDS and not CONTINUE)
+// has a demonstrable defect (its own statement name is not underlined; corrected in specs/ISO_COBOL_2023.md), so it
+// cannot overrule page 732's internally consistent rules. Nor is `CONTINUE 5`
 // meaningless here: the brace selects `arithmetic-expression-1 [SECONDS]` or `MESSAGE RECEIVED`, and the two stay
 // apart without the plain words. The CONTINUE statement keeps its own AFTER and SECONDS
 // (CobolControlFlow.g4 `continueStatement`, page 634 as printed).
-// MESSAGE IS READ THROUGH `messageKeyword`, never as the bare TOKEN. §2023:8.9 does not reserve MESSAGE
+// MESSAGE is read through `messageKeyword`, never as the bare token. §2023:8.9 does not reserve MESSAGE
 // at 2023 (it lists MESSAGE-TAG), so a 2023 program may declare a data item MESSAGE, and the token-level reservation
-// gate (ReservationGateRewriter) then retypes EVERY MESSAGE token of the group to IDENTIFIER, this phrase's keyword
-// included: `MESSAGE cobolWord` never saw its first token and `CONTINUE AFTER MESSAGE RECEIVED` failed at RECEIVED.
+// gate (ReservationGateRewriter) then retypes every MESSAGE token of the group to IDENTIFIER, this phrase's keyword
+// included: a bare `MESSAGE cobolWord` would not see its first token and `CONTINUE AFTER MESSAGE RECEIVED` would fail.
 // The generated keyword rule reads the token or the retyped spelling (cobol-words.json `keywordWhereFree`). With
 // such a data item both arms begin with the same IDENTIFIER, and the word after it parts them: RECEIVED can follow
 // no arithmetic expression, while `MESSAGE + 1` or `MESSAGE SECONDS` is the data item in arithmetic-expression-1.
-// The word AFTER MESSAGE IS RECEIVED, NO OTHER (§2023:14.9.31.2 prints `MESSAGE RECEIVED`): the arm was
-// `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO` compiled. RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list
+// The word after MESSAGE is RECEIVED, no other (§2023:14.9.31.2 prints `MESSAGE RECEIVED`), so the arm also requires
+// that word. RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list
 // it as context-sensitive. The two statements are named for the facility, not for its message control system, because the communication facility has an MCS too.
 messagingReceiveStatement
     // §2023:14.9.31.2 prints GIVING without brackets: it is required, and the binder names its omission (COBOL1850). A required
-    // token here left a RECEIVE without it to the communication facility's rule, the one that takes a word after the operand
-    // (its messageKeyword), so the report was that format's:
+    // token here would leave a RECEIVE without it to the communication facility's rule, the one that takes a word after the
+    // operand (its messageKeyword), so the report would be that format's:
     // audit:required-word GIVING decided-by MessagingBinder.BindReceive
     : RECEIVE FROM? refDataReference1=dataReference GIVING? refDataReference2=dataReference refDataReference3=dataReference
       (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {Words.wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
@@ -335,18 +331,14 @@ messagingReceiveStatement
 // only in the RETURNING vs RAISING tail, both optional here, which keeps one rule for one statement.
 // ISO 5.2.3 optional word: see the conditionalPhraseHead note. Measured on page 756, in both send formats:
 // SEND, FROM, RETURNING and RAISING carry underline rules; TO carries none, so it may be omitted.
-// The second `EXCEPTION` is an OPTIONAL word here too: the third site of one rule.
-// PB407 relaxed `raisingPhrase` to `LAST EXCEPTION?` on the GOBACK and EXIT Format-2 figures and this inline
-// copy, which is not that rule, kept the falsely-restrictive spelling: `SEND TO D FROM I RAISING LAST` was a
-// raw parse error. Measured on the printed §2023:14.9.38.2 Format 2 figure (canonical PDF page 756 / printed folio
-// 726, rendered at 190 dpi): RAISING is underlined, the FIRST EXCEPTION is underlined, LAST is underlined, and
-// the EXCEPTION after LAST is NOT, the same typesetting as PDF 653 and PDF 661, which is now three pages
-// carrying it (§2023:5.2.3 makes a non-underlined uppercase word an optional word).
-// And this rule is not `raisingPhrase`, deliberately: §2023:14.9.38.2 Format 2's brace prints two alternatives,
-// while §2023:14.9.18.2 / §2023:14.9.14.2 F2 print three, they add `identifier-1`, the exception-OBJECT form. Sharing
-// the rule would admit `SEND … RAISING <identifier>`, a shape SEND's format does not print, which is the
-// over-acceptance defect PB412/PB421 are. The shared fact (that the second EXCEPTION is optional wherever the
-// standard prints `LAST EXCEPTION`) is held across every spelling by
+// The second `EXCEPTION` is an optional word here too. Measured on the printed §2023:14.9.38.2 Format 2 figure
+// (canonical PDF page 756 / printed folio 726, rendered at 190 dpi): RAISING is underlined, the first EXCEPTION is
+// underlined, LAST is underlined, and the EXCEPTION after LAST is not, the same typesetting as PDF 653 and PDF 661
+// (§2023:5.2.3 makes a non-underlined uppercase word an optional word).
+// This rule is not `raisingPhrase`, deliberately: §2023:14.9.38.2 Format 2's brace prints two alternatives,
+// while §2023:14.9.18.2 / §2023:14.9.14.2 F2 print three, they add `identifier-1`, the exception-object form. Sharing
+// the rule would admit `SEND … RAISING <identifier>`, a shape SEND's format does not print. The shared fact (that the
+// second EXCEPTION is optional wherever the standard prints `LAST EXCEPTION`) is held across every spelling by
 // PrintedFormatAlternativeDriftTests.EveryPrintedLastExceptionSpelling_MakesTheSecondExceptionOptional.
 messagingSendStatement
     // §2023:14.9.38.2 prints END-SEND, and Format 1's RETURNING line, without brackets: both are required, and the binder
@@ -382,9 +374,7 @@ rollbackFacilityStatement
     : ROLLBACK
     ;
 
-// Safety net for vendor extensions, disabled to prevent exponential backtracking
-// genericStatement:
-//      IDENTIFIER (IDENTIFIER | literal)*;
+// There is no generic vendor-extension statement rule: one would cause exponential backtracking.
 
 // The imperative-statement operand of every conditional phrase (§2023:14.5.1), and IF's statement-1 / statement-2.
 // ProcedureFormatPass refuses a conditional statement standing in it (COBOL2796) everywhere but IF.
@@ -396,9 +386,9 @@ statementBlock
 // The paired conditional phrases (ISO §2023:14.5.1 Table 12, §2023:14.5.3.3), one rule for every statement
 // ==========================================
 // every Table 12 [not] phrase of every statement, on SIZE error, on EXCEPTION, on overflow, invalid KEY, at end,
-// at end-of-page, each with its not twin, and SEARCH's at end, is spelled here and nowhere else (
-// owner 2026-10-26: "all COBOL paired conditional phrases should be handled grammatically in the same consistent
-// manner"). A statement that owns such phrases writes `conditionalPhrases` (never `?`: the rule matches empty) at the
+// at end-of-page, each with its not twin, and SEARCH's at end, is spelled here and nowhere else, so that all paired
+// conditional phrases are handled grammatically in one consistent manner. A statement that owns such phrases writes
+// `conditionalPhrases` (never `?`: the rule matches empty) at the
 // position its general format prints them. ConditionalPhraseDriftTests holds the owners to Table 12 and holds every
 // phrase keyword to this one rule.
 //
@@ -432,7 +422,7 @@ conditionalPhrase
 // The phrase keywords. ON, AT and KEY are printed without an underline in every one of these figures (§2023:5.2.3 optional
 // words, measured per figure with scripts/spec/figure_extract.py: ON on pages 607, 632, 644, 703, 756; KEY on 635,
 // 722, 740, 784, 816), so each may be omitted. CALL's ON OVERFLOW is the COBOL-74-carried phrase of the 85-2014 CALL
-// format (removed 2023, gated by name in VersionConformancePass).
+// format (removed 2023, gated by name in ProcedureConstructGate.CheckCallStatement).
 conditionalPhraseHead
     : ON? SIZE ERROR
     | ON? EXCEPTION
@@ -469,10 +459,9 @@ sendingOperand
 // `{identifier-2 [rounded-phrase]} …`, and every GIVING format (DIVIDE's BY formats among them) as one sending
 // `{identifier-2 | literal-2}` with no ROUNDED. Every phrase writes `arithmeticPhraseOperand+` and
 // every operand admits every shape with an optional ROUNDED, so a shape a format does not print always reaches
-// ArithmeticBinder, which narrows the union per format with one diagnostic (COBOL1689: Format1Receivers /
-// Format2SendingOperand, through the one ArithmeticOperandRole classification). Written narrower at any one
-// position, the same error is a parse error there and a named refusal at its siblings (ADD's
-// `TO 2 3 GIVING C` drew COBOL2269 where MULTIPLY's `BY 2 3 GIVING C` drew COBOL1689). Only the receivingIdentifier
+// ArithmeticBinder, which narrows the union per format with one diagnostic (COBOL1689: Format1Receivers and its
+// sending-format counterpart, through the one ArithmeticOperandRole classification). Written narrower at any one
+// position, the same error would be a parse error there and a named refusal at its siblings. Only the receivingIdentifier
 // arm is a receiver; a function-identifier and an inline method invocation are identifiers barred only from a
 // receiving operand (§2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1), so they are sending arms here.
 arithmeticPhraseOperand
@@ -570,7 +559,7 @@ divideRemainderPhrase
 
 computeStatement
     : COMPUTE computeStore+ EQUALS arithmeticExpression conditionalPhrases END_COMPUTE?          // F1 (§2023:14.9.8)
-    | COMPUTE computeStore+ EQUALS booleanExpression conditionalPhrases END_COMPUTE?  // F2 boolean-compute (§2023:14.9.8 Format 2); superset-parsed (F1 arithmetic is tried first; only a genuine boolean RHS falls here), introduction-gated in ProcedureConstructGate.CheckComputeStatement → GateBooleanOperators (kb/Work PB157 corrected the stale BindBoolExpr claim here)
+    | COMPUTE computeStore+ EQUALS booleanExpression conditionalPhrases END_COMPUTE?  // F2 boolean-compute (§2023:14.9.8 Format 2); superset-parsed (F1 arithmetic is tried first; only a genuine boolean RHS falls here), introduction-gated in ProcedureConstructGate.CheckComputeStatement → GateBooleanOperators
     ;
 
 computeStore
@@ -589,11 +578,10 @@ moveStatement
 // One alternative, because the receiving phrase has one printed shape. §2023:14.9.25.2 prints
 // exactly two general formats (`MOVE { identifier-1 | literal-1 } TO { identifier-2 } …` and
 // `MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4`) and the second is spelled whole by
-// `moveStatement`'s first alternative above. This rule used to carry a second alternative
-// `(CORRESPONDING | CORR) dataReference TO dataReference`, which composed with `MOVE sendingOperand
-// moveReceivingPhrase` to admit `MOVE <sending-operand> CORRESPONDING id-3 TO id-4`: a shape neither format
-// prints, and one the binder could not build, so `MoveBinder.Bind` fell through to a BoundUnsupported and the
-// program compiled clean and died at run time claiming a COBOL feature was not yet implemented. §2023:4.2.2's first
+// `moveStatement`'s first alternative above. A second alternative
+// `(CORRESPONDING | CORR) dataReference TO dataReference` here would compose with `MOVE sendingOperand
+// moveReceivingPhrase` to admit `MOVE <sending-operand> CORRESPONDING id-3 TO id-4`, a shape neither format
+// prints and the binder cannot build. §2023:4.2.2's first
 // paragraph fixes what an implementation may accept, and a construct no general format prints is not in it.
 moveReceivingPhrase
     : TO receivingIdentifier (COMMA? receivingIdentifier)*
@@ -604,13 +592,10 @@ moveReceivingPhrase
 // ==========================================
 
 // §2023:14.9.4.2 Format 2 prints `CALL ⎡{ identifier-1 | literal-1 } AS⎤ { NESTED | program-prototype-name-1 }`: the
-// OPTIONAL bracket encloses the target brace AND the word AS (PDF page 619 rendered; the earlier
-// comment here paraphrased it with the bracket dropped, which is why this rule was believed to need a required
-// target). Two consequences:
-//   • `CALL … AS …` IS a syntactic Format-2 discriminator when it is written, PB46's "the formats are NOT
-//     distinguishable at parse time" is refuted for that spelling, since Format 1 has no AS phrase at all.
+// OPTIONAL bracket encloses the target brace and the word AS (PDF page 619 rendered). Two consequences:
+//   • `CALL … AS …` is a syntactic Format-2 discriminator when it is written, since Format 1 has no AS phrase at all.
 //   • but the bracket may be omitted whole, so `CALL <program-prototype-name-1>`, no target operand, no AS, is
-//     ALSO Format 2, and it is spelled exactly like Format 1's `CALL identifier-1`. That arm is genuinely
+//     also Format 2, and it is spelled exactly like Format 1's `CALL identifier-1`. That arm is genuinely
 //     semantic: the binder selects it when the bare word names a program-prototype declared by the REPOSITORY
 //     paragraph's program-specifier (§2023:12.3.8.2) and does not resolve as a data item (CallBinder.BindCall). No
 //     grammar change is needed for it: `callTarget → sendingOperand → dataReference` already carries the word.
@@ -639,13 +624,13 @@ callTarget
     | sendingOperand
     ;
 
-// `AS NESTED` | `AS program-prototype-name-1`. NESTED IS NOT LEXED AS A TOKEN and deliberately so: §2023:8.9 makes
+// `AS NESTED` | `AS program-prototype-name-1`. NESTED is not lexed as a token, deliberately: §2023:8.9 makes
 // it a reserved word from 2002 (reserved-words.json r85=false, r2002+=true), but this repo enforces reservation
-// through the VisitCobolWord funnel on the word's spelling, not through tokenization, which is how its sibling
-// MODULE-NAME phrase words (CURRENT / ACTIVATING / STACK / TOP-LEVEL) are already handled. Tokenizing it would
+// through the CobolWordGate funnel on the word's spelling, not through tokenization, which is how its sibling
+// MODULE-NAME phrase words (CURRENT / ACTIVATING / STACK / TOP-LEVEL) are handled. Tokenizing it would
 // break `FUNCTION MODULE-NAME(NESTED)`, force an entry in fnArgPhraseWord, and make NESTED asymmetric with those
 // siblings: all to answer a question the binder answers in one comparison.
-// But the keyword arm is A formatWord: the brace is { NESTED | program-prototype-name-1 }, and
+// But the keyword arm is a formatWord: the brace is { NESTED | program-prototype-name-1 }, and
 // only the NAME arm is a user-defined word the §2023:8.9 funnel screens (a prototype-name is declared in the REPOSITORY
 // paragraph, §2023:14.9.4.3 SR16, so a reserved word there is a real violation). The predicate reads NESTED through the
 // >>COBOL-WORDS map, so an UNDEFINE'd NESTED falls to the name arm and an EQUATEd synonym takes the keyword arm.
@@ -657,11 +642,11 @@ callUsingPhrase
     : USING callArgument+
     ;
 
-// Kb/work pb130Format 2's keyword-less argument may be literal-2, arithmetic-expression-1,
+// Format 2's keyword-less argument may be literal-2, arithmetic-expression-1,
 // boolean-expression-1 or OMITTED (all three BY phrases print in plain brackets there): parsed wide on the
 // callByContent alternation's own precedent and narrowed in the binder by formatTwo (Format 1's bare
 // argument is identifier-2 only).
-// Determination (it REVERSES PB130's list reading, for CALL and INVOKE together):
+// Determination (for CALL and INVOKE together):
 // a keyword-less `N + 1` is one argument, the arithmetic-expression-1 the format prints under its OPTIONAL
 // `[ BY CONTENT ]` bracket (§2023:14.9.4.2 Format 2; SR20 forbids omitting BY CONTENT only for an identifier permitted as a receiving operand; SR17
 // makes every identifier inside it a sending operand). The lexer skips whitespace, so `N + 1` could also be read as
@@ -672,7 +657,7 @@ callUsingPhrase
 // none the parenthesis begins the next argument, WrittenListReader.ReadByDeclarations.)
 // How the grammar says it. There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, so a
 // lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `ActivationArguments.Reduce`
-// over `SoleOperand.DataRef`, the reduction the BY CONTENT / BY VALUE arms already ran), and with no
+// over `SoleOperand.DataRef`, the same reduction the BY CONTENT / BY VALUE arms run), and with no
 // `dataReference` alternative to win the ambiguity `N + 1` is parsed greedily as the expression. The `literal` arm
 // is the one other operand the expression spine subsumes (a numeric literal), so it carries the
 // `numericExpressionAhead()` guard: `5 + 1` is the expression too, while `"AB"`, `ZERO`, `NULL` and a lone
@@ -681,12 +666,11 @@ callUsingPhrase
 // The address-identifier arm. §2023:14.9.4.3 SR3 ("Identifier-2 shall reference an
 // address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section")
 // and SR4 ("… or if identifier-2 is an address-identifier, identifier-2 is a sending operand") name a second
-// operand kind that no CALL alternative could spell: ADDRESS OF existed only inside SET, so `CALL "S" USING
-// BY CONTENT ADDRESS OF R` was a bare COBOL0001 on conforming source. It is the §2023:8.4.3.1.2 identifier FORMAT 9
-// (`addressIdentifier`, below) and it joins every operand slot identifier-2 / identifier-4 occupies, the bare
+// operand kind: the §2023:8.4.3.1.2 identifier FORMAT 9
+// (`addressIdentifier`, below), which joins every operand slot identifier-2 / identifier-4 occupies, the bare
 // argument, BY REFERENCE, BY CONTENT and BY VALUE (Annex D: address-identifiers "may be passed … with all
-// three passing mechanisms"). ADDRESS is a reserved token that heads no other alternative, so each arm is
-// unambiguous and every spelling that parsed before parses identically.
+// three passing mechanisms"), so `CALL "S" USING BY CONTENT ADDRESS OF R` is accepted. ADDRESS is a reserved token
+// that heads no other alternative, so each arm is unambiguous.
 callArgument
     : callByReference
     | callByValue
@@ -697,9 +681,9 @@ callArgument
 
 // predefinedNull is admitted only so CallBinder can refuse it by §2023:14.9.4.3 SR3's name (superset parse, bind narrow):
 // identifier-2 "shall reference an address-identifier or a data item defined in the file, working-storage,
-// local-storage, or linkage section", and the predefined NULL is neither, without the arm it matched `dataReference`
-// and drew the §2023:8.9 reserved-word diagnostic, a rule it does not break.
-// EVERY OTHER identifier-2 here is a receiving IDENTIFIER (kb/Work PB1551 review R1-1): §2023:14.9.4.3 SR5 ("If the BY
+// local-storage, or linkage section", and the predefined NULL is neither; without the arm it would match `dataReference`
+// and draw the §2023:8.9 reserved-word diagnostic, a rule it does not break.
+// Every other identifier-2 here is a receiving identifier: §2023:14.9.4.3 SR5 ("If the BY
 // REFERENCE phrase is specified or implied for an identifier-2 and identifier-2 is not an address-identifier, it is a
 // receiving operand") so the slot is `receivingIdentifier`, and SELF / SUPER / an object-view / a function-address-
 // identifier written here is refused by its own §2023:8.4.3 rule (ReceivingOperandBinder.ResolveReceiving), not as a parse error
@@ -710,22 +694,21 @@ callByReference
     ;
 
 // BY is an OPTIONAL word before VALUE exactly as before REFERENCE/CONTENT, only VALUE is underlined in the
-// figure (§2023:5.2.3; `BY VALUE` required the word and rejected `USING VALUE X` on legal source).
-// The operand SET IS `arithmetic-expression-1 | identifier-4 | literal-2`. §2023:14.9.4.2
-// Format 2's printed figure gives the BY VALUE brace three arms, and the single `arithmeticExpression` here
-// carried only one and a half of them: the expression spine bottoms out at
+// figure (§2023:5.2.3), so `USING VALUE X` is legal.
+// The operand set is `arithmetic-expression-1 | identifier-4 | literal-2`, the three arms of the BY VALUE brace in
+// §2023:14.9.4.2 Format 2's printed figure. The expression spine bottoms out at
 // `primaryExpression : numericLiteral | ZERO_ARITH | functionCall | dataReference | ( arithmeticExpression )`,
-// so a lone identifier-4 and a NUMERIC literal-2 were subsumed (and thereby MISCLASSIFIED, §2023:14.9.4.4 GR8:
+// so it subsumes a lone identifier-4 and a numeric literal-2 (§2023:14.9.4.4 GR8:
 // "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal
-// rather than an arithmetic or boolean expression"), while a NON-numeric literal-2 could not be written at
-// all. §2023:14.9.4.3 SR23 makes a non-numeric literal-2 illegal under BY VALUE, but a syntax rule is a
+// rather than an arithmetic or boolean expression", so the binder recovers them), but it cannot spell a non-numeric
+// literal-2. §2023:14.9.4.3 SR23 makes a non-numeric literal-2 illegal under BY VALUE, but a syntax rule is a
 // compiler's verdict to deliver by name, not a hole in the grammar to leave the ANTLR error reporter, so
 // the alternative is admitted here and CallBinder reports SR23 with its citation.
 // The order is deliberately the opposite of `callByContent`'s, and the reason is `literal`'s reach.
 // `literal` covers `figurativeConstant`, so putting it first would take `BY VALUE ZERO` away from
 // `ZERO_ARITH` (the numeric-zero arm §2023:8.3.3.6.3 SR1a sanctions where a literal is restricted to numeric)
 // and re-route a conforming operand through the figurative/character channel. With `arithmeticExpression`
-// first, every spelling that parses today parses identically, and the `literal` arm catches exactly the
+// first, those spellings keep their expression reading, and the `literal` arm catches exactly the
 // residue the expression spine cannot reach: a NON-numeric literal-2. Its identifier-4 and numeric-literal-2
 // arms need no alternative at all: the spine subsumes both, and CallBinder recovers them before it binds
 // (the GR8 reduction, `ActivationArguments.Reduce`), which is `callByContent`'s discipline rather than its alternation.
@@ -738,7 +721,7 @@ callByValue
 // `arithmetic-expression-1 | boolean-expression-1 | identifier-4 | literal-2`. This rule serves both, so it is
 // parsed wide and narrowed in the binder by whether the AS phrase selected Format 2: the repo's standing
 // superset-parse / bind-narrow doctrine. Widening the grammar alone would trade a rejection of legal Format-2
-// source for an acceptance of illegal Format-1 source, which is the trade this item's note correctly refused.
+// source for an acceptance of illegal Format-1 source.
 // The Format 2 operand is the one `expressionArgument` (CobolExpressions.g4) INVOKE's BY CONTENT shares, whose order and
 // predicates are measured there.
 callByContent
@@ -763,8 +746,8 @@ entryStatement
 
 // ENTER language-name-1 [routine-name-1]: the other-language entry statement, which this implementation does not
 // provide (§1985:I.1.5.2.5.5 leaves it to the implementor, and GnuCOBOL refuses it). It parses so the
-// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and the VersionConformancePass parse arm
-// flags it COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16).
+// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and
+// ProcedureConstructGate.CheckEnterStatement flags it COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16).
 // language-name-1 is deliberately NOT cobolWord: it is a SYSTEM-name (`ENTER COBOL.` is the canonical '85
 // switch-back and COBOL is an '85 reserved word, a cobolWord slot would trip the §2023:8.9 funnel 0901 on
 // source this refusal names). The classic `ENTER LINKAGE.` idiom collides with the LINKAGE SECTION keyword, so
@@ -826,27 +809,24 @@ setStatement
 // SET LOCALE {LC_ALL | LC_COLLATE | LC_CTYPE | LC_MESSAGES | LC_MONETARY | LC_NUMERIC | LC_TIME | USER-DEFAULT} TO
 // {identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT} (ISO §2023:14.9.39 Format 11, set-locale) and
 // SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (Format 12, save-locale).
-// Implemented since kb/Work PB64 T1 (the binder's SetLocaleBinder.BindSetLocale / BindSaveLocale; it used to be parsed only to
-// draw COBOL1518, F11 used to bind as a generic SET of a data item named LOCALE, "'LOCALE' is not
-// defined" plus false 0901s about the format's own keywords; F12 was `unexpected '.'`). The category operand is a
-// SET: the printed format's inner LC_ brace carries choice indicators (§2023:5.2.6.4, one or more, each at most once, any
+// The binder's SetLocaleBinder.BindSetLocale / BindSaveLocale bind the two formats. The category operand is a
+// set: the printed format's inner LC_ brace carries choice indicators (§2023:5.2.6.4, one or more, each at most once, any
 // order), hence `cobolWord+` after LOCALE; the binder enforces "each at most once" (the grammar cannot) and the
 // USER-DEFAULT-first shape. The TO operand is one dataReference split at bind: a locale-name (§2023:14.9.39.3 SR26), a
 // data-pointer identifier-10 (SR27), USER-DEFAULT or SYSTEM-DEFAULT. LOCALE / LC_* / USER-DEFAULT / SYSTEM-DEFAULT are
 // plain words (reserved 2002+, §2023:8.9, the predicates are edition-gated like localeClauseAhead), so the arms are
 // predicated on the word texts, and every one of them is a `formatWord`, the format's own
 // keywords, which the §2023:8.9 funnel never meets. Only identifier-10 / locale-name-1 in the TO operand are names.
-// The predicates are LEFT-EDGE. A predicate after SET is not hoisted into prediction (it is asserted only when
-// the alternative is entered) and the first cut put them mid-alternative: ANTLR chose this rule for `SET IDX-1 TO
-// SUB-1.` (the two arms share the SET … TO … prefix) and every NIST program with a SET died with "rule
-// setLocaleStatement failed predicate". Left-edge, a false predicate makes the alternative non-viable and the
-// ordinary SET forms are chosen as before.
+// The predicates are left-edge. A predicate after SET is not hoisted into prediction (it is asserted only when
+// the alternative is entered), so a mid-alternative one would let ANTLR choose this rule for `SET IDX-1 TO
+// SUB-1.` (the two arms share the SET … TO … prefix) and then fail with "rule setLocaleStatement failed predicate".
+// Left-edge, a false predicate makes the alternative non-viable and the ordinary SET forms are chosen.
 setLocaleStatement
     : {Locale.setLocaleAhead()}? SET formatWord formatWord+ TO setLocaleSource  // F11: LOCALE {category+ | USER-DEFAULT} TO …
     | {Locale.saveLocaleAhead()}? SET setReceivingIdentifier TO formatWord formatWord+   // F12: identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}; any other word is refused by name at bind (SetLocaleBinder.BindSaveLocale)
     ;
 
-// Format 11's TO operand: { identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT } — two keywords and two
+// Format 11's TO operand: { identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT }: two keywords and two
 // names. A locale-name is one word, so it is the sendingIdentifier's dataReference and the binder splits the two
 // (§2023:14.9.39.3 SR26 / SR27); identifier-10 is a data-pointer in any identifier format, a data-address-identifier included.
 setLocaleSource
@@ -854,21 +834,18 @@ setLocaleSource
     | sendingIdentifier
     ;
 
-// SET program-pointer+ TO ENTRY {literal | identifier} is a vendor extension, NOT an ISO FORMAT, and this
-// comment used to say the opposite. It called the shape "ISO §2023:14.9.39 Format 9 with the
-// §2023:8.4.3.13 program-address-identifier as the sender", and it is neither: Format 9 prints
-// `SET { identifier-7 } … TO identifier-8` and §2023:8.4.3.13.2 prints `ADDRESS OF PROGRAM { … }`, the words
-// `TO ENTRY` occur nowhere in ISO/IEC 1989:2023 (a grep of specs/ISO_COBOL_2023.md for "TO ENTRY" returns
-// nothing). It is the Micro Focus / IBM spelling, and it is kept because the semantics behind it are the
-// standard's and programs in the field are written to it. The STANDARD spelling is
-// setProgramAddressStatement below, which is what §2023:14.9.39 Format 9 + §2023:8.4.3.13 actually admit.
+// SET program-pointer+ TO ENTRY {literal | identifier} is a vendor extension, not an ISO format: Format 9 prints
+// `SET { identifier-7 } … TO identifier-8` and §2023:8.4.3.13.2 prints `ADDRESS OF PROGRAM { … }`; the words
+// `TO ENTRY` occur nowhere in ISO/IEC 1989:2023. It is the Micro Focus / IBM spelling, and it is kept because the
+// semantics behind it are the standard's and programs in the field are written to it. The standard spelling is
+// setProgramAddressStatement below, which is what §2023:14.9.39 Format 9 + §2023:8.4.3.13 admit.
 // ENTRY is a reserved token (not in cobolWord), so no other SET form can claim the `TO ENTRY` prefix. A not-locatable program → EC-PROGRAM-NOT-FOUND + NULL (§2023:8.4.3.13.4 GR4, which
 // governs the shared semantics whichever surface reaches them).
 setEntryStatement
     : SET setReceivingIdentifier+ TO ENTRY (literal | refDataReference1=dataReference)
     ;
 
-// SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13, saved-exception; 2002+, binder-gated): the last
+// SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13, saved-exception; 2002+, gated by ProcedureConstructGate): the last
 // exception status indicates no exception condition exists (§2023:14.6.13.1.1). Listed FIRST: LAST is a reserved
 // token (never a dataReference head), so no other SET form can claim the prefix.
 // Every word is required, measured: unlike the RAISING LAST [EXCEPTION] printings (PDF 653, 661, 756,
@@ -885,15 +862,15 @@ setLastExceptionStatement
 // printed general format (folio 732, rendered at 300 dpi): the outer brace of the value list is a plain required
 // choice with no choice indicators (exactly one alternative) and each SIGN phrase is an optional bracket over a
 // required NEGATIVE/POSITIVE choice, so it is factored out here rather than repeated five times.
-// OF IS AN OPTIONAL word, on the same evidence as Format 7's and Format 16's: the figure
+// OF is an optional word, on the same evidence as Format 7's and Format 16's: the figure
 // underlines SET, CONTENT and TO and leaves OF bare, and §2023:5.2.3 makes an unstressed reserved word optional. CONTENT
 // is a reserved token at every edition (CALL … BY CONTENT is COBOL-85) and can never head a dataReference, so
 // `SET CONTENT X TO …` stays unambiguous against setToStatement with or without the word.
 // The five value words are not reserved below 2014, so each is also a cobolWord alternative under the derived
 // reservation gate; that costs this rule nothing, because the words appear here in keyword position where the
-// alternative is chosen by token type. The FORMAT itself is introduction-gated at bind (SetContentBinder.BindSetContent →
-// ConstructRegistry.Check(SetNumericContent2014)): a parse-level gate would answer a 2002 program with a raw
-// ANTLR cascade instead of naming the edition.
+// alternative is chosen by token type. The FORMAT itself is introduction-gated post-bind
+// (ProcedureConstructGate.CheckSetContentStatement → SetNumericContent2014): a parse-level gate would answer a 2002
+// program with a raw ANTLR cascade instead of naming the edition.
 setContentStatement
     : SET CONTENT OF? setReceivingIdentifier+ TO setContentValue
     ;
@@ -909,18 +886,15 @@ setContentSign
 
 // The printed outer repetition is a named phrase rule, in every FORMAT that prints one.
 // §2023:14.9.39.2 gives Format 3 and Format 4 the same printed skeleton (an inner brace `{ name } …` and an outer
-// brace around the whole `{ name } … TO { keyword | keyword }` unit with a trailing `…`) and the rendered
-// figure (PDF p760 / folio 730) shows both ellipses for Format 4 exactly as it does for Format 3. The grammar
-// transcribed Format 3's outer `…` and dropped Format 4's, eighteen lines away in this same file, so
-// `SET CF-A TO TRUE CG-A TO FALSE` was `error COBOL0001: unexpected 'TO'` on conforming source.
+// brace around the whole `{ name } … TO { keyword | keyword }` unit with a trailing `…`), and the rendered
+// figure (PDF p760 / folio 730) shows both ellipses for both formats, so `SET CF-A TO TRUE CG-A TO FALSE` is
+// conforming source.
 //   python scripts/spec/cite.py --check 14.9.39.2 "The outer braces enclose the single repeated unit; the trailing"
 //   OK  §2023:14.9.39.2   (General formats): Format 4's figure note
-// and the repeated unit is a rule, not an inline `( … )+` GROUP. An inline group flattens the phrases into
-// one list of `dataReference()` plus one list of `TO()`, which forced the binder (SetAlterBinder.SwitchBindSet) to
-// re-derive the grouping by comparing token indices: a hand-written copy of a structure the parser already knew. One phrase rule per
-// printed unit gives each group its own node, so the binder loops over groups and the NEXT format that prints an
-// outer ellipsis needs no re-assembler at all.
-// `PrintedFormatAlternativeDriftTests.EverySetStatementRule_NamesItsRepeatedUnitInsteadOfInliningIt` holds it.
+// The repeated unit is a rule, not an inline `( … )+` group. An inline group would flatten the phrases into
+// one list of `dataReference()` plus one list of `TO()`, forcing the binder to re-derive the grouping from token
+// indices: a hand-written copy of a structure the parser already knows. One phrase rule per printed unit gives each
+// group its own node, so the binder loops over groups.
 
 // SET {{mnemonic-name-1}… TO {ON | OFF}}… (COBOL-85 §2023:14.9.39 Format 3, switch-setting)
 setSwitchStatement
@@ -929,7 +903,7 @@ setSwitchStatement
 
 // One printed Format-3 unit: `{ mnemonic-name-1 } … TO { ON | OFF }`. Each receiver is a mnemonic-name: a word
 // (§2023:8.3.2.2.16), never a dataReference, so a subscript, reference modification or qualifier on it is no SET
-// statement (`SET MYSW (1) TO ON` used to bind the word and drop the suffix; acceptSource and
+// statement (`SET MYSW (1) TO ON` is not one; acceptSource and
 // displayUpon spell the same slot the same way).
 setSwitchPhrase
     : refCobolWord1=cobolWord+ TO (ON | OFF)
@@ -939,7 +913,7 @@ setSwitchPhrase
 // set the current length of a DYNAMIC LENGTH elementary item. SIZE OF is the explicit form (SIZE is a reserved
 // token, so it cannot head a dataReference, no ambiguity with setToStatement). The SIZE-OF-absent bare form
 // `SET dyn TO n` parses as setToStatement and re-routes at bind via a dynamic-length peek.
-// OF IS AN OPTIONAL word: printed folio 732 sets Format 16 as `SET [ SIZE OF ] data-name-3
+// OF is an optional word: printed folio 732 sets Format 16 as `SET [ SIZE OF ] data-name-3
 // TO …` with underline rules under SET, SIZE and TO and none under OF, so `SET SIZE DYN TO 5` is conforming.
 setSizeStatement
     : SET SIZE OF? setReceivingIdentifier TO arithmeticExpression
@@ -948,18 +922,15 @@ setSizeStatement
 // One rule for every `SET receivers TO sender` the other rules do not claim by a keyword.
 // Formats 1, 5, 7, 8, 9, 14, 16 (bare) and 17 of §2023:14.9.39.2 share the shape `SET { operand } … TO operand`, and
 // only the receivers' categories tell them apart, which is SetFormatSelection's question at bind, never the
-// parser's. The grammar used to split the shape three ways on the sender (setToValueStatement for an
-// arithmeticExpression, setObjectReferenceStatement for an objectReference, setAddressStatement for Format 7),
-// and all three could consume `NULL`. After `SET X TO NULL` SLL prediction held the three alternatives at shared
-// ATN states with no state owned by one of them, so ANTLR's conflict heuristic stopped and took the lowest,
-// setToValueStatement, which needs `AS` or `::` after NULL; the SLL pass bailed at the next token and the whole
-// file was parsed again under full LL. That was 75 of the corpus's legal programs, and on the LL pass decision
-// setStatement reported 125 context sensitivities. Here the format decision is the sender rule's own, made at
-// its left edge: NULL first, so `NULL` alone is the predefinedNull arm and `NULL AS c` / `NULL :: "m"` (an
-// object-view or an inline invocation, which §2023:8.4.3.5.3 SR1 refuses at bind) the arithmetic arm, decided by the
-// token after NULL. `SetToStatementSllDriftTests` holds that SLL predicts every sender shape without a bail.
+// only the receivers' categories tell them apart, which is SetFormatSelection's question at bind, never the
+// parser's. Splitting the shape on the sender into several rules that can all consume `NULL` would leave SLL
+// prediction unable to choose after `SET X TO NULL`, forcing the whole file to be re-parsed under full LL. Here the
+// format decision is the sender rule's own, made at its left edge: NULL first, so `NULL` alone is the predefinedNull
+// arm and `NULL AS c` / `NULL :: "m"` (an object-view or an inline invocation, which §2023:8.4.3.5.3 SR1 refuses at
+// bind) the arithmetic arm, decided by the token after NULL.
 //
-// The receiving operand is FORMAT 7's printed brace (kb/Work PB450 half 2), rendered, never inherited (specs-private
+// The receiving operand is Format 7's printed brace, rendered (specs-private
+// PDF p760 / folio 730 at 300 dpi):
 // PDF p760 / folio 730 at 300 dpi):
 //     SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6
 // The brace is a plain required choice and the `…` is outside it, so a Format-7 statement carries one or more
@@ -992,15 +963,14 @@ setToReceiver
 //    NULL of Format 5, and Formats 8/9/17's NULL; FIRST, so `NULL` alone is never read as the start of an
 //    object-view or an inline invocation (the arithmetic arm needs `AS` or `::` after it).
 //  * dataAddressIdentifier, Format 7's `ADDRESS OF identifier` sender. The one §2023:8.4.3.11 rule,
-//    not an inline `ADDRESS OF?` spelling: §2023:8.4.3.11 is an IDENTIFIER format, and a second copy of it is how the CALL
-//    argument list came to have none. The receiving `ADDRESS OF data-name-1` above is deliberately not that rule,
+//    not an inline `ADDRESS OF?` spelling: §2023:8.4.3.11 is an IDENTIFIER format, and a second copy of it could be
+//    missing from another position. The receiving `ADDRESS OF data-name-1` above is deliberately not that rule,
 // Annex D: "the ADDRESS OF phrase in the receiving operand of a SET statement is not considered a
 //    data-address-identifier" (§2023:8.4.3.11.3 SR5 forbids one as a receiving operand).
 //  * arithmeticExpression, everything else: a literal, an expression, and every identifier format the expression
 //    tier carries (a data reference, a function-identifier, an inline invocation, an object-view, SELF / SUPER),
 // which SetSenders.Classify reads once. It already derives every objectReference shape but the
-//    bare NULL, so an objectReference arm after it could never be chosen: the arithmetic-before-object order that
-//    kb/Work PB450 made load-bearing is kept by there being no second arm to order.
+//    bare NULL, so there is no separate objectReference arm: it could never be chosen.
 setToSender
     : predefinedNull
     | dataAddressIdentifier
@@ -1008,7 +978,7 @@ setToSender
     ;
 
 // SET {{condition-name-1}… TO {TRUE | FALSE}}… (COBOL-85; §2023:14.9.39 Format 4, condition-setting, the FALSE
-// arm is a COBOL-2002 addition, gated recognition-first on the FALSE_ token by VersionConformancePass).
+// arm is a COBOL-2002 addition, gated recognition-first on the FALSE_ token by ProcedureConstructGate).
 // The outer repetition and the phrase rule are the Format-3 twin's, for the reason written above setSwitchStatement.
 setBooleanStatement
     // §1985:VI.6.23.2 prints Format 4 with no outer ellipsis; the version pass refuses a second phrase at --std 85
@@ -1030,9 +1000,9 @@ setConditionPhrase
 // choice indicators, so the plain Format 8 (`SET fp1 fp2 TO fp3`, `SET fp TO NULL`) needs no rule of its own:
 // setToStatement parses those shapes and SetBinder re-routes on the receiver's category, exactly as Format 9 does. What needs a rule is the sender: §2023:8.4.3.12.2 prints
 // `ADDRESS OF FUNCTION { function-prototype-name-1 | identifier-1 }`, and that phrase appears nowhere else in
-// the grammar. kb/Work PB452 + PB817.
-// OF IS AN OPTIONAL word (kb/Work PB695 family): the rendered §2023:8.4.3.12.2 figure underlines ADDRESS and
-// FUNCTION and NOT OF, so §2023:8.3.2.4.3 makes `SET FP TO ADDRESS FUNCTION FPROTO` conforming source.
+// the grammar.
+// OF is an optional word: the rendered §2023:8.4.3.12.2 figure underlines ADDRESS and
+// FUNCTION and not OF, so §2023:8.3.2.4.3 makes `SET FP TO ADDRESS FUNCTION FPROTO` conforming source.
 // One dataReference operand covers both braced arms: function-prototype-name-1 is a user-defined word and
 // identifier-1 is a data item reference, and the two are told apart at bind (§2023:8.4.3.12.3 SR1/SR2), where the
 // REPOSITORY function-specifier table and the item's category are both facts. FUNCTION is a reserved token and
@@ -1054,10 +1024,8 @@ setFunctionAddressStatement
 // `SET { identifier-7 } … TO identifier-8` with no choice indicators, so the plain Format 9
 // (`SET pp1 pp2 TO pp3`, `SET pp TO NULL`) needs no rule of its own: setToStatement parses those shapes and
 // SetBinder re-routes on the receiver's category. What
-// needs a rule is the sender, and §2023:8.4.3.13.2's phrase appeared nowhere in this grammar: the
-// only route into a program-pointer was setEntryStatement's `TO ENTRY`, a Micro Focus / IBM vendor spelling
-// whose words are in no ISO general format, so the STANDARD spelling was a bare parse error at every edition
-// while the extension was the only way in.
+// needs a rule is the sender: §2023:8.4.3.13.2's phrase. (setEntryStatement's `TO ENTRY` is a Micro Focus / IBM vendor
+// spelling whose words are in no ISO general format.)
 // PROGRAM is a reserved token and can never head a dataReference, so setToSender's `ADDRESS OF identifier` arm
 // cannot claim this shape. Gate: COBOL-2002 (the program-pointer family's edition, usage-program-pointer-2002).
 setProgramAddressStatement
@@ -1091,15 +1059,15 @@ setIndexStatement
 // test tells them apart. The positioning phrase lives in CobolScreen.g4; the exception phrases are the
 // statement's own `conditionalPhrases`, printed independently of it (see screenPositionPhrase).
 acceptStatement
-    : ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in VersionConformancePass)
+    : ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in ProcedureConstructGate.CheckAcceptStatement)
     ;
 
 // The FORMAT-1 slot is a word, NOT A dataReference. §2023:14.9.1.2 Format 1 prints
 // `ACCEPT identifier-1 [ FROM mnemonic-name-1 ]`, and a mnemonic-name "identifies an implementor-defined
 // device-name, feature-name, or switch-name" (§2023:8.3.2.2.16): a word, with no data description to subscript or
-// reference-modify and no qualified format in §2023:8.4.2.2.2. The arm used to be `dataReference`, which admits
-// `cobolWord dataReferenceSuffix*`, and the binder read only the word, so `ACCEPT X FROM MYIN (1)`,
-// `FROM MYIN (1:1)` and `FROM MYIN OF WS-G` compiled clean and the suffix vanished. `displayUpon` and
+// reference-modify and no qualified format in §2023:8.4.2.2.2. A `dataReference` here would admit
+// `cobolWord dataReferenceSuffix*` while the binder reads only the word, so `ACCEPT X FROM MYIN (1)`,
+// `FROM MYIN (1:1)` and `FROM MYIN OF WS-G` would compile clean and lose the suffix. `displayUpon` and
 // `setSwitchPhrase` spell the same printed slot the same way: the three mnemonic-name-1 positions whose
 // grammar can tell a mnemonic from an identifier (WRITE ADVANCING cannot, its mnemonic arm shares
 // identifier-2's `dataReference`, so SequentialIoBinder.MnemonicOperand refuses the suffix there instead).
@@ -1121,21 +1089,20 @@ acceptSource
 // §2023:14.9.11.2 identifier-1): DISPLAY FUNCTION EXCEPTION-STATUS is the EC model's canonical interrogation shape.
 // functionCall starts with the FUNCTION token, so the alternative is unambiguous.
 // Format 2 (screen, §2023:14.9.11.2, Annex A.4.2 item 9) is told from format 1 as ACCEPT format 3 is.
-// The operand loop must stop at the positioning phrase. `DISPLAY SG COLUMN 5` used to bind as a
-// THREE-operand device DISPLAY because COL/COLS/COLUMN/COLUMNS are cobolWord alternatives while AT/LINE are
-// not: the same construct produced two different non-diagnoses (GR-14.9.11.4-16).
+// The operand loop must stop at the positioning phrase. COL/COLS/COLUMN/COLUMNS are cobolWord alternatives (AT and
+// LINE are not), so without a guard `DISPLAY SG COLUMN 5` would bind as a three-operand device DISPLAY
+// (GR-14.9.11.4-16).
 // `{!screenPositionAhead()}?` closes it, honouring reservedHere for COL/COLS/COLUMNS, which are §2023:8.9
 // reserved only from 2002 (AT, LINE and COLUMN are reserved at every edition).
 //
-// And the first operand is deliberately unguarded, which is the whole difference between this rule and
-// the one that shipped. Guarding EVERY iteration of a `( … )+` loop leaves a DISPLAY whose first token is a
-// positioning word with no viable reading at all, so the rule dies on a raw `COBOL0001: failed predicate`.
-// The argument for guarding it ("none of them can legally be a DISPLAY operand, so nothing legal is lost")
-// is true of legal source and misses that illegal source must still reach its named diagnostic:
+// The first operand is deliberately unguarded. Guarding every iteration of a `( … )+` loop would leave a DISPLAY
+// whose first token is a positioning word with no viable reading at all, so the rule would die on a raw
+// `COBOL0001: failed predicate`. No positioning word can legally be a DISPLAY operand, but illegal source must still
+// reach its named diagnostic:
 // `01 COLUMN PIC 9.` … `DISPLAY COLUMN.` is a §2023:8.3.2.1 rule-1 violation whose answer is COBOL0901 from
-// the §2023:8.9 funnel, and the guard turned that into an unexplained parse error at every edition
-// (ReservedWordPositionConformanceTests.DataItemNamedColumn_Rejected0901_EvenAt85; the memory is
-// `left_edge_predicates`). Requiring one operand unconditionally and guarding only the continuation keeps
+// the §2023:8.9 funnel
+// (ReservedWordPositionConformanceTests.DataItemNamedColumn_Rejected0901_EvenAt85). Requiring one operand
+// unconditionally and guarding only the continuation keeps
 // both answers: `DISPLAY COLUMN.` binds COLUMN as a dataReference and the funnel names it, while
 // `DISPLAY SG COLUMN 5` still takes SG as its one operand and hands COLUMN 5 to screenPositionPhrase.
 // The exception phrases are the statement's own `conditionalPhrases`, independent of the positioning phrase as the
@@ -1166,17 +1133,17 @@ displayNoAdvancing
 // GOBACK (§2023:14.9.18)
 // ==========================================
 
-// The tail is a choice-indicator GROUP, not an ordered AT-MOST-ONE STACK. §2023:14.9.18.2's
+// The tail is a choice-indicator group, not an ordered at-most-one stack. §2023:14.9.18.2's
 // printed figure (PDF page 661 / printed folio 631, rendered at 300 dpi) encloses `raising-phrase` and
 // `status-phrase` in a bracket carrying choice indicators (the pair of `|` bars just inside `⎡ … ⎤`) and
 // §2023:5.2.6.4 reads that as "zero or more of the alternatives … but any single alternative may be specified only
-// once", with "The alternatives may be specified in any order." The rule used to be `(raisingPhrase |
-// statusPhrase)?`, which is the FALSELY-RESTRICTIVE reading: `GOBACK RAISING EXCEPTION EC-USER-X WITH ERROR
-// STATUS 5` and its reverse were both rejected as syntax errors. `*` expresses "zero or more, any order"; the
+// once", with "The alternatives may be specified in any order." A `(raisingPhrase | statusPhrase)?` would be too
+// restrictive: `GOBACK RAISING EXCEPTION EC-USER-X WITH ERROR
+// STATUS 5` and its reverse are both legal. `*` expresses "zero or more, any order"; the
 // "each at most once" half is §2023:5.2.6.4's and is screened at bind (GobackBinder.DecodeGobackPhrases →
 // ChoiceIndicators.AtMostOnce), because a grammar cannot say it without enumerating the orderings.
 //
-// RETURNING / GIVING IS an extension, and §2023:14.9.18.2 contains no such phrase: the figure above has exactly
+// RETURNING / GIVING is an extension, and §2023:14.9.18.2 contains no such phrase: the figure above has exactly
 // two alternatives. It is kept (the `goback-returning` registry row records the latitude and its authority);
 // what it may not do is cite a GOBACK clause as if the standard printed it.
 gobackStatement
@@ -1210,8 +1177,8 @@ resumeStatement
 // The second `EXCEPTION` is an OPTIONAL word. Measured on the printed figures at 300 dpi,
 // PDF page 661 (GOBACK, folio 631) and PDF page 653 (EXIT Format 2, folio 623): `RAISING`, `LAST` and the
 // FIRST `EXCEPTION` are underlined; the `EXCEPTION` after `LAST` is NOT, and §2023:5.2.3 makes a non-underlined
-// uppercase word an optional word. `GOBACK RAISING LAST.` and `EXIT PROGRAM RAISING LAST.` are therefore legal
-// and were rejected outright. §2023:7.3.21.4 GR2 is third-party evidence inside the standard: the PROPAGATE rule
+// uppercase word an optional word. `GOBACK RAISING LAST.` and `EXIT PROGRAM RAISING LAST.` are therefore legal.
+// §2023:7.3.21.4 GR2 is third-party evidence inside the standard: the PROPAGATE rule
 // writes the phrase back as "as though a GOBACK RAISING LAST statement were executed".
 // identifier-1 is the object-reference operand rule, not a bare `dataReference`: §2023:14.9.18.3 SR4 /
 // §2023:14.9.14.3 SR5 ask "Identifier-1 shall be an object reference", a CLASS question §2023:8.4.3.1.3 SR1 lets any identifier
@@ -1228,10 +1195,9 @@ raisingPhrase
 //             { [ FACTORY OF ] object-class-name-1  }
 //             { interface-name-1                    }
 //
-// Each element is a tuple, not a word. This rule used to read `RAISING cobolWord+` (one
-// axis) so `RAISING FACTORY OF C` died on FACTORY's §2023:8.9 reservation (COBOL0901) and the binder had only a
-// name, never the FACTORY phrase that §2023:14.9.18.3 SR4a/SR4c and §2023:14.9.14.3 SR5a/SR5c compare against the
-// identifier's description. FACTORY is underlined (required when its bracket is taken); OF is NOT, so it is an
+// Each element is a tuple, not a word: the FACTORY phrase is what §2023:14.9.18.3 SR4a/SR4c and
+// §2023:14.9.14.3 SR5a/SR5c compare against the identifier's description. FACTORY is underlined (required when its
+// bracket is taken); OF is not, so it is an
 // optional word (§2023:5.2.3). The three alternatives are all one cobolWord in the grammar (an exception-name, a
 // class-name and an interface-name cannot be told apart without the EC catalog and the REPOSITORY scope) so
 // the partition is the binder's (RaisingPhrase.Partition, the one partition every header arm calls); FACTORY is
@@ -1242,5 +1208,5 @@ raisingClause
 
 raisingTarget
     : FACTORY OF? refCobolWord1=cobolWord          // object-class-name-1 with its optional phrase; SR8 of §2023:14.2.2 is the binder's
-    | refCobolWord2=cobolWord                      // exception-name-1 | object-class-name-1 | interface-name-1 — §2023:14.2.2 SR7/SR8/SR9
+    | refCobolWord2=cobolWord                      // exception-name-1 | object-class-name-1 | interface-name-1 (§2023:14.2.2 SR7/SR8/SR9)
     ;

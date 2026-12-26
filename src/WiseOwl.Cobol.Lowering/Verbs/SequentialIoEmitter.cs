@@ -46,7 +46,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, num, places, conditions, this, ecState);
 
     /// <summary>The declarative hook after a verb's FILE STATUS store (GR6, after the standard status routine,
-    /// BEFORE the statement's phrase branches). A statement with enabled EC-I-O checking for this file (>>TURN,
+    /// before the statement's phrase branches). A statement with enabled EC-I-O checking for this file (>>TURN,
     /// ISO §2023:7.3.25) calls the EC-aware <c>__IoCheckEc</c> variant instead: same F1 behavior plus the §2023:9.1.13.1
     /// status→EC raise, F3 selection and fatal default, returning a RESUME transfer pc when a declarative's
     /// RESUME redirected control (§2023:14.9.33). A no-op for a declarative-free, checking-off program.
@@ -65,19 +65,19 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <para>The hook does not tell the selector which verb raised: §2023:14.9.49.4 GR6's tiers are the same for
     /// every I-O statement and at every edition (the determination is on <see cref="UseTierEmitter"/>),
     /// and the only per-statement inputs are the phrases it wrote, which are the flags
-    /// below.</para></summary>
+    /// below.</para>
     /// <para>A raised-and-handled nonfatal condition on a successful statement (EC-I-O-WARNING on a '0x' status) runs the
     /// WHEN / USE and then "the imperative-statement in [the NOT] phrase is not executed" (§2023:14.6.13.1.4 2)/3);
     /// §2023:9.1.14 item 2 gives the NOT INVALID KEY phrase to a successful completion that nothing interrupted): the check counts
     /// it (<c>ExceptionState.HandledWarning</c>) and <see cref="ConditionalPhrase"/> reads the count.
     /// <paramref name="successArm"/> is a call from a statement's success branch (a sequential READ, whose failure
     /// branch owns the plain hook): only the EC bridge can raise there, so nothing is emitted without an EC-I-O
-    /// mask.</para></summary>
+    /// mask.</para>
     /// <para>§2023:14.6.13.1.3 item 8's ROLLBACK is the one rule <see cref="Item8Applies"/>,
     /// <see cref="EmitItem8Question"/> and <see cref="EmitItem8Rollback"/> state: every
     /// arm below asks its question before the declarative dispatch and runs the ROLLBACK after it, before a RESUME
     /// transfers control or DOC-A.1-103 ends the run unit.</para>
-    /// <para>Returns the hook's statements; <paramref name="hook"/> is what it tells the statement.</para>
+    /// <para>Returns the hook's statements; <paramref name="hook"/> is what it tells the statement.</para></summary>
     public ImmutableArray<EmitStmt> EmitUseHook(FileModel file, string verb, out UseHookResult hook, bool atEndHandled = false, bool invalidKeyHandled = false,
         bool onExceptionHandled = false, LabelRef? notNormalLabel = null, bool sortMergeTransfer = false, bool verbDisposes = false,
         Local? useCompleted = null, bool successArm = false)
@@ -106,11 +106,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         UseHookResult Hook()
         {
             if (successArm && !ecState.IoChecksFor(file).Any) return default;
-            // sortMergeTransfer / verbDisposes / useCompletedVar: the SORT/MERGE implicit transfers only. sortMergeTransfer
+            // sortMergeTransfer / verbDisposes / useCompleted: the SORT/MERGE implicit transfers only. sortMergeTransfer
             // defers the uncovered-fatal termination to the verb's own disposition (the GIVING WRITE boundary) and turns item 8 off;
             // verbDisposes (2023 only, EcCheckingEmitter.SortMergeDisposesFatalConditions)
             // tells __IoCheckEc that the VERB's rules dispose of a fatal status (§2023:14.6.13.1.3 GR2 precedes 5)/7)), so
-            // it must not end the run unit; useCompletedVar, where the verb's rule turns on it, declares a bool that is
+            // it must not end the run unit; useCompleted, where the verb's rule turns on it, declares a bool that is
             // true when an applicable procedure ran and completed normally (§2023:14.9.24.4 GR7a, GR12 a)/b)). A
             // not-normal completion never reaches the declaration: the notNormalLabel jump and the RESUME transfer
             // above it have already left.
@@ -169,12 +169,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // A fatal I-O status with neither a FILE status clause nor an applicable USE procedure terminates the run
             // unit (Annex A.1 item 103, docs/conformance DOC-A.1-103). §2023:9.1.13.1 leaves the action
             // after a fatal exception condition to the implementor ("The implementor may either continue or terminate the
-            // execution of the run unit") and CLAUDE.md rule 1 takes GnuCOBOL's, whose default error handler ends the run
+            // execution of the run unit") and the choice here follows GnuCOBOL, whose default error handler ends the run
             // unit when the file has no FILE STATUS clause (cobc/codegen.c). A program that wrote a FILE STATUS clause sees
             // the status and carries on; so does one with an applicable USE procedure (`noProcedure` is the C# test that
             // none ran), and a statement's own ON EXCEPTION phrase covers every family (§2023:14.9.10.4 GR20c: the early
             // return above). The test is on the STATUS VALUE (§2023:9.1.13.1 fatal classes) and the clause, both fixed per
-            // file at compile time, so a program whose files all carry FILE STATUS emits nothing new.
+            // file at compile time, so a program whose files all carry FILE STATUS emits none of it.
             // A SORT/MERGE implicit transfer (`sortMergeTransfer`) asks the same question, at every edition. Each as-if
             // statement is performed "as if" that statement "had been executed" (§2023:14.9.40.4 GR12, GR15; §2023:14.9.24.4 GR7,
             // GR12), so §2023:9.1.13.1's action for its fatal status is the one the explicit statement gets; the verb's rules
@@ -198,11 +198,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// declarative, before the transfer) and the RESUME transfer. Used by <see cref="EmitUseHook"/> for the statement's own
     /// file and by <see cref="EmitForeignFileIoCheck"/> for another element's, so the two cannot drift.
     /// <para>The EC-model <c>__IoCheck</c> returns the declarative's RESUME action, consumed exactly like the
-    /// <c>__IoCheckEc</c> arm's (a void call would discard it and swallow RESUME AT); the id of its
-    /// <c>__ior</c> variable is the result's <see cref="PlainIoCheck.EcId"/>. The non-EC form cannot report a resume
+    /// <c>__IoCheckEc</c> arm's (a void call would discard it and swallow RESUME AT); its
+    /// <c>__ior</c> local is the result's <see cref="PlainIoCheck.Result"/>. The non-EC form cannot report a resume
     /// action and does not need to: RESUME is a §2023:14.9.33 statement of the EC model, so a group without it has no declarative
     /// that can end in one. It answers only whether a procedure ran (and, returning, completed normally): captured into
-    /// <paramref name="ranVar"/> (else a generated <see cref="PlainIoCheck.RanVar"/> when <paramref name="needRan"/>), and
+    /// <paramref name="ran"/> (else a generated local when <paramref name="needRan"/>), which is <see cref="PlainIoCheck.Ran"/>, and
     /// discarded when neither is wanted.</para></summary>
     private ImmutableArray<EmitStmt> EmitPlainIoCheck(EmitBuilder b, EmitExpr key, Local? item8, bool atEnd, bool invalidKey, Local? ran, bool needRan, out PlainIoCheck check)
     {
@@ -234,8 +234,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private readonly record struct PlainIoCheck(Local? Result, Local? Ran);
 
     /// <summary>The EC-I-O raise of one statement on one file: the <c>__IoCheckEc</c> call under the statement's mask for
-    /// the file and the transfer a declarative's RESUME asks for. Returns the call's id (<c>__ior</c>id). The literals
-    /// travel whenever ANY pair for the file carries WITH LOCATION; <c>__locMask</c> decides per raised name inside
+    /// the file and the transfer a declarative's RESUME asks for. <paramref name="result"/> is the call's <c>__ior</c> local. The literals
+    /// travel whenever any pair for the file carries WITH LOCATION; <c>__locMask</c> decides per raised name inside
     /// <c>__IoCheckEc</c> (§2023:15.32.3 RV1 per-condition). Item 8's question is asked before the call, under
     /// the statement's own checking for the raised name, and its ROLLBACK runs after it, before the transfer
     /// (<see cref="Item8Applies"/>; <paramref name="file"/> null is another element's file, whose commit control only
@@ -413,10 +413,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     internal readonly record struct UncoveredFatal(EmitExpr? NoProcedure);
 
     /// <summary>A bound RETRY phrase (ISO §2023:14.7.9) as the runtime's <c>(FileRetryKind, long amount)</c> pair; no phrase is <see cref="FileRetryKind.None"/>.
-    /// FOREVER carries no expression. The two that do are governed by different rounding rules and keep separate arms (this is one clause with two arms, not one helper
-    /// serving both:
+    /// FOREVER carries no expression. The two that do are governed by different rounding rules and keep separate arms (one clause with two arms, not one helper
+    /// serving both):
     /// <list type="bullet">
-    /// <item>TIMES) §2023:14.7.9.3 GR1: "if arithmetic-expression-1 does not evaluate to an integer, the value …
+    /// <item>TIMES: §2023:14.7.9.3 GR1: "if arithmetic-expression-1 does not evaluate to an integer, the value …
     /// is rounded up to the next whole number", so <c>RETRY 1.5 TIMES</c> is two re-attempts. That round-up is
     /// the shared rule <see cref="NumericRenderer.AlignRoundedUpNode"/> owns (ALLOCATE §2023:14.9.3.4 GR1 is its only
     /// sibling).</item>
@@ -428,7 +428,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="NumericRenderer.AlignNode"/>, because merging the two arms would re-merge the two rules.</item>
     /// </list>
     /// Both amounts narrow to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 one
-    /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) then screened as "negative".</summary>
+    /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) would then screen as "negative".</summary>
     public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => (retry?.Kind ?? FileRetryKind.None, retry switch
     {
         { Kind: FileRetryKind.Seconds, Amount: { } seconds } => NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)),
@@ -439,7 +439,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>The amount of a RETRY phrase that states none (no phrase, FOREVER): zero.</summary>
     private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);
 
-    /// <summary><see cref="EmitInvalid"/> as nodes: the INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
+    /// <summary>The INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
     internal ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik)
     {
         if (ik is null) return [];
@@ -451,7 +451,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>The resolved <c>RECORD VARYING … DEPENDING ON</c> item of <paramref name="file"/> (ISO §2023:13.18.43
     /// data-name-1), or null when the phrase is absent or the name did not resolve. The one resolution: GR13 a)
     /// (the length written), GR15 (the length READ back) and GR16 a) (the INTO sending size) are three rules over
-    /// the same data item, and they were re-spelling the same four-part pattern independently.</summary>
+    /// the same data item.</summary>
     public Place? VaryingDepending(FileModel file) =>
         file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d }
             ? places.OccurrenceOf(d, file.VaryingDependingOccurrence) : null;
@@ -536,15 +536,15 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// an elementary record decodes the image into its own representation through
     /// <see cref="ReceivingStore.StorageArea"/>.
     /// <para><paramref name="storesIntoOwnItem"/> is whether the image is a store of characters into the record's own
-    /// item (D-B5 converts a boolean item's characters, <see cref="ReceivingStore.StorageArea"/>) or the BYTES of storage
+    /// item (D-B5 converts a boolean item's characters, <see cref="ReceivingStore.StorageArea"/>) or the bytes of storage
     /// other descriptions share (<see cref="ReceivingStore.StorageArea"/>'s verbatim form): true only for a READ / RETURN into an
     /// area with one description (<see cref="FileModel.AreaHasOneDescription"/>). A shared area (a multi-record FD, a SAME
     /// RECORD AREA peer's view, the "also available" store of a released record) and an APPLY COMMIT restore (§2023:14.9.36.4
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
     /// that description's content.</para>
-    /// <para>it returns the statement, and writes nothing: the caller places it among the statements it returns, or in a converted member's statement list. The
+    /// <para>It returns the statement, and writes nothing: the caller places it among the statements it returns, or in a converted member's statement list. The
     /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image (a pointer or object leaf the file carries no token for) is the
-    /// loud Tier-C island (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
+    /// loud Tier-C island, and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt ImageInto(EmitBuilder b, Place record, EmitExpr image, bool storesIntoOwnItem)
     {
         var tree = ctx.Tree ?? throw new InvalidOperationException($"the record area '{record.Item.CobolName}' is stored where no unit tree is open");
@@ -572,13 +572,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// SELECT declared none.
     /// <para>It returns the statement, and writes nothing: the caller places it among the statements it returns, or in a converted member's statement list. The
     /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a declared FILE status name that did not resolve, and a group item with no character image, are loud
-    /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para>
+    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a declared FILE status name that did not resolve, and a group item with no character image, are loud,
+    /// and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para>
     /// <para>The store is also given to the statement's guard (<see cref="EcState.StatusStores"/>), which makes it when an exception condition
     /// leaves the statement before control reaches the one returned here.</para></summary>
     public EmitStmt? EmitStoreFileStatus(FileModel file)
     {
         // ISO §2023:12.4.5.8 / §2023:9.1.13.1: the two-character status is stored into the FILE STATUS item as part of
-        // the I/O statement's execution, BEFORE any exception processing.
+        // the I/O statement's execution, before any exception processing.
         if (file.FileStatusOperand is null) return null;   // no FILE STATUS clause: nothing to store
         // An inherited GLOBAL file stores into the owner's status item (§2023:12.4.5.8.4 GR1 NOTE 1 - the item is updated by
         // contained-program references to the global file-name even though it is a local name of the owner): the item
@@ -587,14 +588,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         var b = tree.Builder;
         Place? place = places.FileStatusOf(file);
         if (file.FileStatusItem is not { } item || place is null)
-            // §1.4 loud-guard doctrine: a declared FILE status name that did not resolve is never silent.
+            // A declared FILE status name that did not resolve is never silent.
             return LoudStmt(b, $"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)");
         if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node))
         {
             ecState.StatusStores?.Add(file, () => StatusBefore(ctx, b), () => RecordAreaStore.FileStatusFactory(tree, places, file));
             return node;
         }
-        // Same image-capability rule as every other group receiver: only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
+        // Same image-capability rule as every other group receiver: only a variable-length group or a group with a pointer/object-class leaf stays loud.
         if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, ImagelessGroup.Reason(item, "FILE STATUS into group"));
         throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");
     }

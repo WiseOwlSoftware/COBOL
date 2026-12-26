@@ -36,46 +36,41 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// </summary>
     /// <remarks>
     /// <para><see cref="NumX"/> has three carriers (exact scaled <see cref="Int128"/>, the <c>CobolDec</c> SDIDI,
-    /// and binary64) and this renderer's arms were written for two. Under <c>ARITHMETIC IS STANDARD-DECIMAL</c>
+    /// and binary64). Under <c>ARITHMETIC IS STANDARD-DECIMAL</c>
     /// every arithmetic expression renders as a <c>Dec</c> carrier (<c>NumericRenderer.CombineCore</c> /
-    /// <c>Power</c>), so a §2023:15.3 type-10 arithmetic-expression argument (legal at 2014 and 2023) was handed raw
-    /// to a body expecting <c>Int128</c> and the user saw a Roslyn <c>CS1503</c> on conforming COBOL.</para>
-    /// <para>it is landed here, AT <see cref="Arg"/>, and not in each arm. Placing the arm in
-    /// <c>NumericRenderer.Align</c> alone fixed only the variadic family that happens to route through it,
-    /// measured: MAX / MIN / MOD / MEDIAN recovered while ABS, SIGN, INTEGER, FRACTION-PART and FACTORIAL still
-    /// failed to compile, because those arms consume <c>Arg(...).Expr</c> (or <see cref="FunctionIntegerIntake.AsInt"/>) directly. Every
-    /// numeric argument in this renderer originates here, so one landing covers all of them and the NEXT arm
-    /// added is covered without anyone remembering to (feedback_change_the_dispatch_not_the_callers). Landing
+    /// <c>Power</c>), so a §2023:15.3 type-10 arithmetic-expression argument (legal at 2014 and 2023) must not be handed raw
+    /// to a body expecting <c>Int128</c> (the generated C# would fail with a Roslyn <c>CS1503</c> on conforming COBOL).</para>
+    /// <para>It is landed here, at <see cref="Arg"/>, and not in each arm. An arm in
+    /// <c>NumericRenderer.AlignNode</c> alone would cover only the variadic family that routes through it
+    /// (MAX / MIN / MOD / MEDIAN), while ABS, SIGN, INTEGER, FRACTION-PART and FACTORIAL consume
+    /// <c>Arg(...).Expr</c> (or <see cref="FunctionIntegerIntake.AsInt"/>) directly. Every
+    /// numeric argument in this renderer originates here, so one landing covers all of them, and a new arm
+    /// is covered without anyone remembering to. Landing
     /// early also gives the SDIDI a compile-time <c>Scale</c>, so it participates in
     /// <see cref="AlignedArgs"/>'s common-scale maximum instead of contributing the placeholder 0 and dragging
     /// the whole argument list down to integer alignment.</para>
-    /// <para>the scale is a choice, and it is an implementor's choice, no clause prescribes it. An SDIDI carries
-    /// its exponent at RUN time, so there is no compile-time scale to preserve; the value lands through the same
+    /// <para>The scale is an implementor's choice, no clause prescribes it. An SDIDI carries
+    /// its exponent at run time, so there is no compile-time scale to preserve; the value lands through the same
     /// <c>WorkingScale(floor)</c> discipline the float family uses: the receiver's scale, never below
     /// <see cref="ReceiverContext.SdidiLandingScaleFloor"/>, capped at the receiver's <c>Int128</c> headroom by the
     /// receiver-bound argument. That floor is not a NUMVAL rule and must not be described as one:
     /// §2023:15.67 prescribes no working scale
     /// at all, the family's value is fixed by §2023:15.67.4 RV1 and renders on the SDIDI carrier in every mode.
     /// The §2023:15.4.1 r1 family does not pass through here: under a standard mode a
-    /// Dec/float-bearing exact-family call routes to <see cref="DecimalFunctionRenderer.RenderDec"/> BEFORE any landing, so this
+    /// Dec/float-bearing exact-family call routes to <see cref="DecimalFunctionRenderer.RenderDec"/> before any landing, so this
     /// truncation serves only the residual non-EAE consumers (the integer-argument intake via
     /// <c>AsInt</c>, and the arms with no Dec body), where scale-0/format semantics make the landing the
     /// defined behavior rather than an approximation.</para>
-    /// <b>and a float operand lands the same way under a standard arithmetic mode.</b> This is
-    /// where the ARITHMETIC MODE beats the float branch, which is the ordering `NUMERIC_DESIGN.md` D3
-    /// states in words ("the mode branch runs BEFORE the D16 float branch") and which
-    /// <c>NumericRenderer.CombineCore</c>, <c>NumericRenderer.Power</c> and <c>ConditionRenderer</c> all obey,
-    /// <c>RenderNum</c> must obey it too: otherwise a single COMP-1/COMP-2 argument demotes the whole
+    /// <para><b>A float operand lands the same way under a standard arithmetic mode.</b> The arithmetic mode
+    /// is tested before the float branch, as <c>NumericRenderer.CombineCore</c>, <c>NumericRenderer.Power</c> and
+    /// <c>ConditionRenderer</c> do, and <c>RenderNum</c> must obey it too: otherwise a single COMP-1/COMP-2 argument demotes the whole
     /// list to binary64 even under <c>ARITHMETIC IS STANDARD-DECIMAL</c>, where §2023:15.4.1 r1 is unconditional (the
     /// returned value <i>shall equal</i> the equivalent arithmetic expression) and §2023:8.8.1.5.2 GR1 converts every
-    /// fixed-point operand into an SDIDI exactly. Measured with the float branch ahead of the mode branch, with three 18-digit items and a COMP-2
-    /// pair: <c>FUNCTION MEDIAN(H1 H2 H3 F1 F1)</c> returned 100000000000000004.76 where the SDIDI-exact answer
-    /// is 100000000000000001, and <c>FUNCTION MAX(H1 H2 H3 F1)</c> returned the same 100000000000000004.76
-    /// against 100000000000000003, the three distinct 18-digit operands all collapse to one binary64 (the ulp
-    /// at 1e17 is 16) and compare EQUAL, so the §2023:8.8.4.2.4 comparison the clause mandates never happens. The same
-    /// operands without the float are exact in the same program.
-    /// <para>The float converts through <see cref="NumericRenderer.DecOperand"/> (the compiler's own §2023:8.8.1.5.1
-    /// conversion, the one <c>CombineCore</c> and <c>Power</c> already use) and then lands by the identical
+    /// fixed-point operand into an SDIDI exactly. With the float branch ahead of the mode branch, distinct 18-digit operands
+    /// beside a COMP-2 one would all collapse to one binary64 (the ulp at 1e17 is 16) and compare equal in
+    /// <c>FUNCTION MEDIAN</c> or <c>MAX</c>, so the §2023:8.8.4.2.4 comparison the clause mandates would never happen.</para>
+    /// <para>The float converts through <see cref="NumericRenderer.DecOperandNode"/> (the compiler's own §2023:8.8.1.5.1
+    /// conversion, the one <c>CombineCore</c> and <c>Power</c> use) and then lands by the identical
     /// route a <c>Dec</c> operand takes. So there is one landing here, not a second mechanism beside the first,
     /// and the exact Int128 family evaluates the EAE as §2023:15.4.1 r1 requires.</para>
     /// <para>The landing of an argument already rendered in the argument context (<c>NumericRenderer.ArgumentReceiver</c>): it reads
@@ -116,14 +111,14 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// unscaled value already rides, and a binary64 one is the integer of its exact expansion on the run-time-scaled exact form
     /// (<c>NumericArguments.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
     /// <see cref="IntArg"/> and keeps its own range raise.</para>
-    /// <para>it never saturates. Clamping a binary64 past the carrier to
+    /// <para>It never saturates. Clamping a binary64 past the carrier to
     /// <see cref="Int128.MaxValue"/> answers for a different integer, so every function whose value depends on its
-    /// argument's value would answer silently wrong: MOD(1.0E39, 7) = 1 where the integer 10³⁹'s binary64 value answers
-    /// 5, ANNUITY(0, 1.0E39) = 1 / 1.7e38. The clamp is right only where the function's answer is CONSTANT past a
+    /// argument's value would answer silently wrong (MOD(1.0E39, 7) would answer for the clamped integer, not for the integer
+    /// 10³⁹'s binary64 value). The clamp is right only where the function's answer is constant past a
     /// bound, and that is the arm's knowledge, not the position's: such an arm takes <see cref="IntArgWideSaturating"/>
     /// instead.</para>
-    /// <para>the arms do not each decide: three that did decided wrong, as shown by
-    /// <c>IntrinsicIntegerPositionPermissiveDriftTests</c> over every verified type-6 position: MOD's scaled arm would align
+    /// <para>The arms do not each decide, because an arm that did could get it wrong
+    /// (<c>IntrinsicIntegerPositionPermissiveDriftTests</c> checks every verified type-6 position): MOD's scaled arm would align
     /// 7.5 and answer MOD(7.5, 3) = 1.5 where the integer 7 answers 1; a float at COMBINED-DATETIME's argument-1
     /// would move the call to the binary64 lane, whose body adds 143951.5 as it stands; ANNUITY's binary64 body would take 3.5
     /// periods. A function's value must not depend on how its argument was stored. And because an integer has no
@@ -142,7 +137,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// first, so <c>ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is the exact 39-digit product, as
     /// GnuCOBOL's arbitrary-precision argument temporary is. The bounded integer positions still take the image, and rightly:
     /// a value past 34 significant digits is outside the function's domain on either form. MEAN divides the exact wide sum once
-    /// (<see cref="DecimalFunctionRenderer.RenderWide"/>'s <c>MeanScaled</c> arm, <c>StatisticalFunctions.MeanWide</c>), and the binary64 family's
+    /// (<see cref="DecimalFunctionRenderer.RenderWide"/> calls the recipe's wide body, <c>StatisticalFunctions.MeanWide</c>), and the binary64 family's
     /// ill-conditioned bodies take the exact wide value (<see cref="Binary64FunctionRenderer.WideLeadArg"/>, <see cref="Binary64Intake.WideLead"/>): SIN of a
     /// 39-digit product reduces that product, not an image some 999 radians away. The consumers that still read the image, each
     /// for the reason its value cannot depend on the lost digits: EXP, EXP10 and SQRT (condition numbers of at most 709, 709 and ½,
@@ -177,8 +172,8 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     {
         // One intake per argument, however many readers ask. The facts the carrier law reads (Rendered), RenderWide
         // and the chosen arm each read the call's arguments, and a
-        // nested call was rendered whole by each, so the work multiplied per level of nesting (an ABS chain of depth d rendered
-        // its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
+        // nested call would be rendered whole by each, so the work would multiply per level of nesting (an ABS chain of depth d
+        // would render its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
         // in (ReceiverFor), and rendering has no effect but its text (a table(ALL) binding draws a fresh lambda-parameter name, and
         // a repeated text keeps its own), so the first render is the answer for every later reader.
         if (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace })
@@ -289,7 +284,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     private IEnumerable<NumCarrier> OperandCarriers(BoundIntrinsicCall ic) => Enumerable.Range(0, ic.Args.Count).Select(i => ArgCarrier(ic, i, lowered: true));
 
     /// <summary>An argument lifted to a <c>CobolDec</c> expression from its raw carrier: a Dec operand passes
-    /// through, a float converts per §2023:8.8.1.5.1, a fixed-point operand lifts through <see cref="NumericRenderer.DecOperand"/>
+    /// through, a float converts per §2023:8.8.1.5.1, a fixed-point operand lifts through <see cref="NumericRenderer.DecOperandNode"/>
     /// (exactly within the SDIDI's 34 digits, rounded once past them, §2023:8.8.1.5.2 GR1), never quantized to a working scale.</summary>
     /// <remarks>INTAKE(lifted), lifted to the SDIDI from the raw carrier, exact for a fixed-point operand within 34 digits and rounded once past them (§2023:8.8.1.5.2 GR1), §2023:8.8.1.5.1 for a float; the value is preserved up to the SDIDI's own precision, the carrier is not.</remarks>
     internal EmitExpr DecArg(BoundIntrinsicCall ic, int i) => num.DecOperandNode(RawArg(ic, i));
@@ -304,7 +299,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     internal EmitExpr DecOf(BoundOperand a) => num.DecOperandNode(num.AsNum(a, NumericArgument));
 
     /// <summary>An argument as its exact VALUE (<c>CobolExact</c>): the position intake keeping the wide form
-    /// (<see cref="RawWideArg"/>, so a §2023:15.3 type-6 position is still its integer), then <see cref="NumericRenderer.ExactOperand"/>,
+    /// (<see cref="RawWideArg"/>, so a §2023:15.3 type-6 position is still its integer), then <see cref="NumericRenderer.ExactOperandNode"/>,
     /// never <see cref="DecArg"/>'s 34-digit image of a wide argument. The intake of the native SDIDI lane's <c>…Exact</c> bodies.</summary>
     /// <remarks>INTAKE(exact): the operand on its own carrier with every digit; a binary64 as its one SDIDI conversion.</remarks>
     internal EmitExpr ExactValueArg(BoundIntrinsicCall ic, int i) => NumericRenderer.ExactOperandNode(RawWideArg(ic, i));
@@ -329,7 +324,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(APPROXIMATED), binary64 from the raw carrier, exactness past 2^53 is surrendered. §2023:15.4.1's native latitude permits that for an equivalent-arithmetic-expression function; a standard mode and a value-fixing definition do not.</remarks>
     internal EmitExpr DblOf(BoundOperand a) => num.RealOperand(num.AsNum(a, NumericArgument));
 
-    /// <summary>Does any argument render as floating (binary64) rather than as a scaled integer? (PB2.)</summary>
+    /// <summary>Does any argument render as floating (binary64) rather than as a scaled integer?</summary>
     /// <remarks><para>Asked of the arguments, not the receiver: a float argument into a fixed-point receiver still has
     /// to be computed in binary64 and only then quantized, which is exactly what <see cref="Binary64FunctionRenderer.RenderFloat"/>'s
     /// <c>FromDouble</c> tail does.</para>
@@ -347,9 +342,9 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     private bool StaysReal(NumCarrier x) => x is Binary64Carrier && !num.ConvertsIntoSdidi(x);
 
     /// <summary>A numeric argument as a C# double (the float family's §2023:15.4.1 carrier). Converts the raw
-    /// operand: routing through the <see cref="Landed"/> unscaled truncation first turned a
-    /// sub-working-scale Dec operand to ZERO before the double conversion, SQRT(4e-18) probed as 0 where the
-    /// approximation of 2e-9 is required, and <see cref="NumericRenderer.Real"/> carries its own exact arm
+    /// operand: routing through the <see cref="Landed"/> unscaled truncation first would turn a
+    /// sub-working-scale Dec operand to zero before the double conversion (SQRT(4e-18) would give 0 where the
+    /// approximation of 2e-9 is required, and <see cref="NumericRenderer.RealOf"/> carries its own exact arm
     /// for every carrier (a Dec operand converts via <c>ToDouble</c>, a float passes through).</summary>
     /// <remarks>INTAKE(APPROXIMATED), binary64 from the raw carrier, the indexed form of <see cref="DblOf"/>.</remarks>
     internal EmitExpr Dbl(BoundIntrinsicCall ic, int i) => num.RealOperand(RawArg(ic, i));
@@ -359,7 +354,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(integral), rescaled to scale 0 with TRUNCATION, the §2023:15.3 integer positions, where the argument is required to be an integer already.
     /// FOR A <b>partial</b> FUNCTION ONLY, see <see cref="FunctionIntegerIntake.AsInt"/>, and use
     /// <see cref="IntArgWide"/> when the argument is total.</remarks>
-    internal EmitExpr IntArg(BoundIntrinsicCall ic, int i) => IntegerLanding(ic, i, wide: false);   // an integer lands at scale 0 directly (never through a working scale that eats headroom   // an integer lands at scale 0 directly) never through a working scale that eats headroom
+    internal EmitExpr IntArg(BoundIntrinsicCall ic, int i) => IntegerLanding(ic, i, wide: false);   // an integer lands at scale 0 directly (never through a working scale that eats headroom)
 
     /// <summary>The wide twin of <see cref="IntArg"/> on the NUMERIC channel: the intake for a §15 integer
     /// argument that is <b>TOTAL</b>. <see cref="FunctionIntegerIntake.AsIntWide"/> states the rule and names the drift test that
@@ -395,32 +390,31 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <summary>The UTC offset in minutes of FORMATTED-TIME (argument-3) and FORMATTED-DATETIME (argument-4). An
     /// omitted offset IS 0: §2023:15.41.3 AR6 / §2023:15.40.3 AR7 evaluate the function "as though 0 were specified", so the
     /// runtime gets one value on one path whether the program wrote it or not (a separate "has
-    /// offset" flag skipped the UTC adjustment for the omitted form only, and the two forms disagreed on the leap
+    /// offset" flag would skip the UTC adjustment for the omitted form only, and the two forms would disagree on the leap
     /// second).</summary>
     internal EmitExpr OffsetMinutesArg(BoundIntrinsicCall ic, int index) =>
         ic.Args.Count > index ? ArgInt(ic.Args[index]) : Lng(0);
 
     /// <summary>The SECONDS argument of the formatted time family as an (unscaled, scale) pair, TOTAL over the
-    /// four value carriers (ledger F44/F46/F57; §2023:15.41.4 RV1 / §2023:15.40.4 make the returned value a
+    /// four value carriers (§2023:15.41.4 RV1 / §2023:15.40.4 make the returned value a
     /// representation of the VALUE "contained in" the argument, fraction included):
     /// <list type="bullet">
-    ///   <item>a FIXED-POINT operand passes through at its own scale with no narrowing cast, the former
-    ///         <c>(long)(expr)</c> silently wrapped a wide picture's unscaled form (a 9(5)V9(15) item holding
-    ///         the in-range 45296.5 fabricated 02:20:03), and the runtime now takes <see cref="Int128"/>;</item>
+    ///   <item>a FIXED-POINT operand passes through at its own scale with no narrowing cast (a
+    ///         <c>(long)(expr)</c> cast would silently wrap a wide picture's unscaled form, a 9(5)V9(15) item holding
+    ///         the in-range 45296.5 for one), and the runtime takes <see cref="Int128"/>;</item>
     ///   <item>a float operand lands through <c>DateTimeFunctions.SecondsOfReal</c> at scale 9, the
     ///         FORMATTED-CURRENT-DATE nanosecond convention, and every reliable binary64 fraction digit under a
-    ///         5-integer-digit bound, where the former cast truncated to whole seconds;</item>
+    ///         5-integer-digit bound;</item>
     ///   <item>an SDIDI operand (a legal §2023:15.3 type-10 expression under a standard mode) lands exactly at scale
-    ///         18, the documented §2023:15.3.3.2 maximum fraction width (docs/conformance item 202), it would otherwise reach
-    ///         the cast as a raw CS1503;</item>
-    ///   <item>an unsigned-wide operand narrows through the R10 Widen funnel (a valid time always fits).</item>
+    ///         18, the documented §2023:15.3.3.2 maximum fraction width (docs/conformance item 202);</item>
+    ///   <item>an unsigned-wide operand narrows through <see cref="NumericRenderer.DeU"/>'s checked <c>Widen</c> (a valid time always fits).</item>
     /// </list></summary>
     internal static (EmitExpr Expr, int Scale) SecondsArg(NumX x)
     {
         x = NumericRenderer.DeU(x);
         // Both landings round toward negative infinity and never RAISE: the consumers screen the
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
-        // zero (or raised a size error for a huge one) answered that screen before it could. DateTimeFunctions.SecondsOfReal
+        // zero (or raised a size error for a huge one) would answer that screen before it could. DateTimeFunctions.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
         if (x.Carrier is Binary64Carrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfReal), x.Node), 9);
         if (x.Carrier is SdidiCarrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfDec), x.Node), 18);
@@ -429,8 +423,8 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
 
     /// <summary>A numeric-kind argument inside the STRING channel, rendered by the one
     /// <see cref="NumericRenderer"/> under <see cref="ReceiverContext.None"/>: a string-channel render has no
-    /// numeric receiver, exactly the Step-3 default-receiver convention. The
-    /// renderer's public entries save/restore the ambient receiver, so this re-entrant call cannot go stale.</summary>
+    /// numeric receiver. <see cref="NumericRenderer.AsNum"/> saves and restores the ambient receiver,
+    /// so this re-entrant call cannot leave it stale.</summary>
     /// <remarks>INTAKE(exact) (the STRING channel's numeric intake, under <see cref="ReceiverContext.None"/>) a text context has no numeric receiver to derive a landing from.</remarks>
     internal NumX ArgNum(BoundOperand op) => num.AsNum(op, ReceiverContext.None);
 

@@ -21,25 +21,23 @@ public static class PictureAnalyzer
     /// entry's own SIGN clause (<see langword="null"/> when the entry has none, a group-level SIGN may still apply,
     /// via the binder's post-build inheritance pass, ISO §2023:13.18.52.4 GR1-3). <paramref name="currencies"/> is the
     /// unit's CURRENCY SIGN SET (ISO §2023:12.3.7, symbol → currency string; <c>SpecialNamesBinder.CurrencySigns</c>, the
-    /// r25-implied <c>'$' → "$"</c> included), of which a PICTURE uses at most one symbol (§2023:13.18.40.3 SR24/r28):
+    /// SR25-implied <c>'$' → "$"</c> included), of which a PICTURE uses at most one symbol (§2023:13.18.40.3 SR24/SR28):
     /// a non-default symbol (e.g. NC107A's <c>W</c>, NC108M's <c>&lt;</c>) classifies exactly like <c>$</c>, its
-    /// mask positions are fixed/floating currency insertion, making the item NUMERIC-EDITED (§2023:13.18.40.4), and
+    /// mask positions are fixed/floating currency insertion, making the item numeric-edited (§2023:13.18.40.4), and
     /// the emitted <see cref="PicInfo.EditMask"/> carries it canonicalized to <c>$</c> with the string it stands
     /// for on <see cref="PicInfo.CurrencyString"/>; a multi-character string widens the item by its extra length
     /// (§2023:13.18.40.4 GR14, "the first occurrence of the currency symbol adds the number of characters in the
-    /// currency string to the size of the item"; AR-15.68.3-3). <paramref name="currency"/> is the
+    /// currency string to the size of the item"; §2023:15.68.3 AR3). <paramref name="currency"/> is the
     /// legacy single-symbol form (tests / report items): ignored when <paramref name="currencies"/> is given.
-    /// <paramref name="edition"/>
-    /// + <paramref name="where"/> carry the W2 loud-guard diagnostics: the symbol whitelist (§2023:13.18.40.3 SR2),
-    /// a symbol outside the legal set is a COBOL0808 error, and the legal-but-unimplemented 2002+ symbols
-    /// <c>N</c>/<c>1</c>/<c>E</c> route their introduction gates + a not-implemented error (never the historical
-    /// silent fall-through to "pure numeric, zero digits"). Analyze sees the raw picture, DECIMAL-POINT IS COMMA
-    /// (ISO §2023:13.18.40.3 SR13) swaps the roles of <c>,</c> and <c>.</c> at edit time (<c>EditMask.Scale</c>'s
-    /// flag), not the symbols themselves, and both are whitelisted regardless; <paramref name="decimalPointIsComma"/>
+    /// <paramref name="edition"/> and <paramref name="where"/> report the diagnostics: the symbols are checked against
+    /// the §2023:13.18.40.3 SR2 inventory (a symbol outside it is a COBOL0808 error), and the symbols of COBOL-2002
+    /// and later meet their introduction gates. Analyze sees the raw picture: DECIMAL-POINT IS COMMA
+    /// (ISO §2023:13.18.40.3 SR13) swaps the roles of <c>,</c> and <c>.</c> at edit time (the edit mask's comma
+    /// mode), not the symbols themselves, and both are accepted regardless; <paramref name="decimalPointIsComma"/>
     /// carries that same switch into the composition validator (<see cref="PictureComposition"/>), where SR13's
     /// "the rules for the symbol period apply to the symbol comma, and the rules for the symbol comma apply to the
     /// symbol period" decides which of the two is the decimal separator that SR12b / SR17 / SR20 and Table 10 speak
-    /// of, without it `PIC 9.999.999,99` under DECIMAL-POINT IS COMMA (NIST NC107A) is rejected as legal source.
+    /// of. Without it, `PIC 9.999.999,99` under DECIMAL-POINT IS COMMA (NIST NC107A) would be rejected although legal.
     /// <para><paramref name="groupUsage"/> is the usage the entry's group hands down to it (§2023:13.18.60.4 GR1), null when no group
     /// it is subordinate to specifies or implies one. The item is analyzed under its own or its implied usage, and
     /// <c>DescriptionInheritance.ApplyEffectiveUsage</c> gives it the group's once the forest is complete; only the rules that ask the
@@ -77,7 +75,7 @@ public static class PictureAnalyzer
         if (!WithinLengthBound(written)) return PicInfo.Recovery();
 
         // The picture's currency symbol: the one member of the unit's CURRENCY SIGN SET it uses (§2023:13.18.40.3
-        // r24 fixed / r28 floating: a picture carries one currency symbol kind), or the legacy single symbol.
+        // SR24 fixed, SR28 floating: a picture carries one currency symbol kind), or the legacy single symbol.
         // Two different set members in one picture are an invalid PICTURE (0808). The mask is canonicalized to
         // '$' below and the symbol's STRING travels on PicInfo.CurrencyString.
         IReadOnlyDictionary<char, CurrencyDefinition> currencySet = currencies
@@ -93,7 +91,7 @@ public static class PictureAnalyzer
         if (!PictureCharacterString.TryExpandRepeats(picture, edition, where, currencySet.ContainsKey, decimalPointIsComma, out string expanded))
             return PicInfo.Recovery();
         // Every question below is asked of the expansion's runs, never of its characters one at a time: a repetition
-        // factor is a count, and a 64 M-position PICTURE cost 30 s asked per character.
+        // factor is a count, and asking per character is slow for a 64 M-position PICTURE.
         var runs = PictureSymbolRuns.Of(expanded);
 
         if (CurrencySymbolOf(written, runs, currencySet) is not { } cs) return PicInfo.Recovery();
@@ -128,10 +126,9 @@ public static class PictureAnalyzer
             out var char1Set, out var char1Extended, out var char1Declared);
 
         var (hasN, has1, hasE, invalid) = SymbolsOf(runs, cs, char1Declared, currencySet);
-        // ── The floating-point numeric-edited form (§2023:13.18.40.4 GR13 b, data-model design D21): the
-        //    whole string is validated as significand 'E' exponent and returned as a numeric-edited PicInfo whose
-        //    IsFloatEdited flag drives every store / read dispatch. The COBOL-2002 introduction gate keys on that flag
-        //    in DataDescriptionGates.Of (no SkeletonGate: the category is not recovered). ──
+        // ── The floating-point numeric-edited form (§2023:13.18.40.4 GR13 b): the whole string is validated as
+        //    significand 'E' exponent and returned as a numeric-edited PicInfo whose IsFloatEdited flag drives every
+        //    store / read dispatch. The COBOL-2002 introduction gate keys on that flag (PicInfo.ConstructId). ──
         // Its character-1 are the IS form alone (SR12 b admits no 'E' beside a FOR phrase), which never floats, so its
         // rules are final here. §2023:13.18.40.4 GR14 'es' sizes them (EditingPositions).
         if (hasE && invalid is null && !hasN && !has1)
@@ -143,22 +140,22 @@ public static class PictureAnalyzer
         if (invalid is { } bad)
         {
             // Wording is exact about what is checked here: symbol membership in the SR2 inventory. SR2's
-            // OTHER obligation, the §2023:13.18.40.6 allowable combination, i.e. symbol order and multiplicity
+            // other obligation, the §2023:13.18.40.6 allowable combination, i.e. symbol order and multiplicity
             // (`PIC 99.99.99`, `PIC 9ZZ`, `PIC N9`, `PIC NE`), is PictureComposition, just below, and reports
-            // COBOL1934 / COBOL1935 (data-model design D24).
+            // COBOL1934 / COBOL1935.
             edition.Error(DiagnosticArms.PictureStringInvalid.NotAllowablePictureSymbol, bad, picture, where);
             // Recovery representation ONLY: the compile has already failed above, this shape merely keeps the
             // doomed emit pass crash-free (CompilerDriver reports bind diagnostics after Emit completes).
             return PicInfo.Recovery(expanded.Length);
         }
 
-        // ── The §2023:13.18.40.3 composition rules + the §2023:13.18.40.6 Table 10 precedence (data-model
-        // design D24). SR2 has two obligations and the loop above answered only the first: the symbols shall be
-        // picture symbols, AND they shall form "an allowable combination", whose allowable combinations "are
+        // ── The §2023:13.18.40.3 composition rules + the §2023:13.18.40.6 Table 10 precedence.
+        // SR2 has two obligations and the loop above answered only the first: the symbols shall be
+        // picture symbols, and they shall form "an allowable combination", whose allowable combinations "are
         // specified in 13.18.40.6, Precedence rules". PictureComposition is that second half plus every
         // composition syntax rule of the clause; a violation is COBOL1934 / COBOL1935 and the item recovers
-        // (the compile has already failed; the shape only keeps the doomed emit crash-free). It runs BEFORE the
-        // geometry below because that derivation reads the symbol MULTISET and presumes a well-formed string:
+        // (the compile has already failed; the shape only keeps the doomed emit crash-free). It runs before the
+        // geometry below because that derivation reads the symbol multiset and presumes a well-formed string:
         // e.g. the scale, the digit-position count and the floating-string detector all assume the P run, the
         // decimal point and the floating symbol are where the standard requires them.
         // It also runs before the category arms, and that is the whole Table-10 question asked once.
@@ -232,7 +229,7 @@ public static class PictureAnalyzer
         // positions, a floating string of a symbol appearing k≥2 times contributes k−1 (the leftmost is the
         // sign/currency, not a digit). Counting SYMBOL occurrences (not run length) naturally excludes embedded simple
         // insertions ($$,$$9 → 4 '$' → 3 digit positions). For a pure-numeric picture (no Z/*, no floating) this equals
-        // Digits + P. (CA33, the cap must not undercount to only the '9's, which let Z(35)/Z(11)9(8) slip past.)
+        // Digits + P. (The cap must not count only the '9's, or Z(35) and Z(11)9(8) would slip past.)
         int digitPos = digitPositions + leadingP + trailingP + floatingExtra;   // floatingExtra hoisted above the P split
 
         bool anyAlpha = runs.Any(c => c is 'X' or 'A');
@@ -267,9 +264,8 @@ public static class PictureAnalyzer
         // Both usages SR2 names, not just display. GR2 is written about the PICTURE
         // character-string ("If the subject of the entry is described by its picture character-string as
         // category numeric…") and SR2 names the usages the clause may be written with ("display or usage
-        // national") so the display-only arm silently dropped the clause on `PIC 9(3) USAGE NATIONAL BLANK
-        // WHEN ZERO`: measured storing 000 where GR1 requires spaces, once SR12's staging stopped hiding the
-        // shape. The usage pair is asked of UsageFamilies.IsDisplayOrNational, the predicate SR2's own screen
+        // national"), so `PIC 9(3) USAGE NATIONAL BLANK WHEN ZERO` is promoted too and GR1 gives it spaces for zero.
+        // The usage pair is asked of UsageFamilies.IsDisplayOrNational, the predicate SR2's own screen
         // (ClauseSubjectRules.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
         // (BlankWhenZeroUsagePairDriftTests).
         // COBOL-85 has no bar on S beside the clause, and its GR2 is about the PICTURE alone: "When the BLANK WHEN ZERO clause
@@ -292,16 +288,13 @@ public static class PictureAnalyzer
               CurrencyString = currencyString == "$" ? null : currencyString, CurrencyClass = currencyClass };
         }
 
-        // GR11's antecedent, at the arm that answers it. This arm is the fall-through, it is
-        // reached by exhaustion, by everything that is not national, boolean, alphabetic/alphanumeric or edited,
-        // and for as long as no rule read symbol combination it had no precondition at all, so `PIC S`,
-        // `PIC PPP`, `PIC SV` and `PIC SPPP` each bound a ZERO-LENGTH category-numeric item at every edition,
-        // silently. §2023:13.18.40.4 GR11: "To define an item as fixed-point numeric, character-string-1 — shall
-        // include at least one symbol '9', and — may contain a combination of symbols from the set 'P', 'S',
-        // and 'V'." §2023:13.18.40.3 SR12 a says the same thing from the other side and PictureComposition now
-        // rejects all four above, so this is the loud assertion of that agreement rather than a second gate,
-        // the same shape the national and boolean arms carry. A character-string that defines no category must
-        // never reach a PicInfo.
+        // GR11's antecedent, at the arm that answers it. This arm is the fall-through, reached by exhaustion: by
+        // everything that is not national, boolean, alphabetic/alphanumeric or edited. §2023:13.18.40.4 GR11: "To
+        // define an item as fixed-point numeric, character-string-1 — shall include at least one symbol '9', and —
+        // may contain a combination of symbols from the set 'P', 'S', and 'V'." §2023:13.18.40.3 SR12 a says the
+        // same thing from the other side and PictureComposition already rejects `PIC S`, `PIC PPP`, `PIC SV` and
+        // `PIC SPPP`, so this is the loud assertion of that agreement rather than a second gate, the same shape the
+        // national and boolean arms carry. A character-string that defines no category must never reach a PicInfo.
         if (digits == 0)
         {
             edition.Error(DiagnosticArms.PictureStringInvalid.DefineItemNumericCharacterString1, picture, where);
@@ -376,12 +369,11 @@ public static class PictureAnalyzer
     private static (bool HasN, bool Has1, bool HasE, char? Invalid) SymbolsOf(PictureSymbolRuns runs, char cs, HashSet<char> char1Declared,
         IReadOnlyDictionary<char, CurrencyDefinition> currencySet)
     {
-        // ── The §2023:13.18.40.3 SR2 symbol whitelist (the W2 loud guard). The legal ISO 2023 Format-1 symbols are
+        // ── The §2023:13.18.40.3 SR2 symbol inventory. The legal ISO 2023 Format-1 symbols are
         // A B E N P S V X Z 0 1 9 / , . + - * CR DB and the program's currency symbol (§2023:13.18.40.4 GR14;
         // ExpandRepeats has already uppercased, so the §2023:8.1.3.2 GR3 case equivalence is folded). 'N' (national,
-        // §2023:8.5.2.10), '1' (boolean, §2023:8.5.2.5) and 'E' (external float, §2023:13.18.40.4 GR13b) are legal 2002+
-        // symbols with no implementation yet: each fires its ConstructRegistry introduction gate (0900 below
-        // 2002) plus the not-implemented error at 2002+. Anything else is an invalid PICTURE. ──
+        // §2023:8.5.2.10), '1' (boolean, §2023:8.5.2.5) and 'E' (external float, §2023:13.18.40.4 GR13b) are
+        // COBOL-2002 symbols that choose the item's category; anything else is an invalid PICTURE. ──
         bool hasN = false, has1 = false, hasE = false;
         char? invalid = null;
         // Over the runs: a symbol's membership is its run's, and CR / DB is a 'C' / 'D' run of one followed by a run that
@@ -404,7 +396,7 @@ public static class PictureAnalyzer
             {
                 // '$' is a currency picture symbol iff it is a member of the unit's CURRENCY SIGN SET,
                 // §2023:12.3.7.3 SR25 implies `CURRENCY SIGN '$' PICTURE SYMBOL '$'` unless a clause names '$' as
-                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (AR-15.68.3-3: COBOL0808
+                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (§2023:15.68.3 AR3: COBOL0808
                 // would be a legal-source rejection); only a clause that takes '$' for another string retires it as a symbol.
                 case '$' when currencySet.ContainsKey('$'):
                     break;
@@ -430,20 +422,20 @@ public static class PictureAnalyzer
     {
         var (picture, usage, explicitUsage, edition, where) = written;
         var (expanded, runs, editRules, char1Set, editingExtra) = edited;
-        // ── Category national (§2023:8.5.2.10) / national-edited (§2023:8.5.2.11) / boolean (§2023:8.5.2.5): live. The
-        // introduction gate stays at every entry point (COBOL0900 below 2002; the registry rows are silent at
-        // 2002+), exactly the BINARY-CHAR/POINTER pattern. Usage resolution per §2023:13.18.60.4: SR13a, PIC N with
+        // ── Category national (§2023:8.5.2.10) / national-edited (§2023:8.5.2.11) / boolean (§2023:8.5.2.5). The
+        // introduction gate applies at every entry point (COBOL0900 below 2002; the registry rows are silent at
+        // 2002+), as for BINARY-CHAR and POINTER. Usage resolution per §2023:13.18.60.4: SR13a, PIC N with
         // no USAGE clause implies NATIONAL; SR20, PIC N admits only usage NATIONAL; SR13b, PIC 1 with no usage
-        // is DISPLAY; SR5, usage BIT requires a boolean picture; SR12 national-form boolean (PIC 1 USAGE
-        // NATIONAL) is spec-legal but staged (0899). ──
+        // is DISPLAY; SR5, usage BIT requires a boolean picture; SR12 admits a national-form boolean (PIC 1 USAGE
+        // NATIONAL). ──
         // §2023:13.18.40.4 GR9, "To define an item as national, character-string-1 shall contain only one or more
         // occurrences of the symbol 'N'", and GR10, "To define an item as national-edited, character-string-1
         // shall include — at least one symbol 'N', and — at least one instance of character-1 or one of the
         // symbols from the set 'B', '0', '/'". The GR10 insertion set is CobolEdit's one definition of it, the
-        // same predicate the alphanumeric-edited arm below reads for the word-for-word identical set GR7 names:
-        // two arms spelling one set out is how this one lost character-1.
-        // NationalData2002 / NationalEdited2002 (the introduction gates) fire on the resolved item in the
-        // VersionConformancePass GateData/GateReports enumerator (Step 14g.1 / 14g.5).
+        // same predicate the alphanumeric-edited arm below reads for the word-for-word identical set GR7 names,
+        // so the two arms cannot differ.
+        // NationalData2002 / NationalEdited2002 (the introduction gates) apply to the resolved item in
+        // DataDescriptionGates.RefuseIfUnavailable and the VersionConformancePass.GateData walk.
         bool nationalEdited = runs.Any(c => CobolEdit.IsEditedCategorySymbol(c, char1Set));
         if (runs.All(c => c is 'N' || CobolEdit.IsEditedCategorySymbol(c, char1Set)))
         {
@@ -452,7 +444,7 @@ public static class PictureAnalyzer
             // GR4 through the one count: every symbol of a national or national-edited
             // character-string is counted in the size, each 'N' a national character position (GR1), each
             // 'B'/'0'/'/' an insertion position, and character-1 "the size of literal-1" (GR14's 'es'
-            // entry), which the landable IS form fixes at one. None of 'P'/'S'/'V' may stand beside an 'N'
+            // entry). None of 'P'/'S'/'V' may stand beside an 'N'
             // (Table 10), so the exclusion takes nothing away here, that agreement is the point of asking
             // one function rather than writing `expanded.Length` as a second reading of the same rule.
             return new PicInfo(PicCategory.National, Usage.National,
@@ -474,8 +466,7 @@ public static class PictureAnalyzer
         var (expanded, runs, _, _, _) = edited;
         if (runs.All(c => c is '1'))
         {
-            // BooleanData2002 (the introduction gate) fires on the resolved item in the VersionConformancePass
-            // GateData enumerator (keyed on Pic.Category Boolean); Step 14g.1.
+            // BooleanData2002 (the introduction gate) applies to the resolved item (keyed on Pic.Category Boolean).
             if (UsagePictureScreen.ScreenUsageAgainstPicture(PicCategory.Boolean, usage, explicitUsage, picture, edition, where) is not { } booleanUsage)
                 return PicInfo.Recovery(expanded.Length);
             usage = booleanUsage;
@@ -485,7 +476,7 @@ public static class PictureAnalyzer
             return new PicInfo(PicCategory.Boolean, usage,
                 Length: PictureCharacterString.CharacterPositions(runs), Digits: 0, Scale: 0, Signed: false);
         }
-        // Reachable, and the citation is the one that governs: §2023:13.18.40.4 GR8 admits only the symbol '1',
+        // Reachable, and the governing rule is §2023:13.18.40.4 GR8, which admits only the symbol '1',
         // while Table 10 is transparent to a declared EDITING character-1, so `PIC 11T EDITING T IS ":"`
         // passes the matrix and still defines no category. There is no boolean-edited category (Table 7 gives
         // category boolean "None").
@@ -509,10 +500,9 @@ public static class PictureAnalyzer
         // national (GR9/GR10) and boolean (GR8) arms above carry, and for the same reason.
         // GR6 admits "a combination of symbols from the set 'A', 'X', and '9'" and GR7 adds character-1 and
         // 'B'/'0'/'/' to it; GR5's alphabetic is the all-'A' case of the same alphabet. Unreachable while
-        // Table 10 and GR5-GR7 agree (the matrix admits nothing else beside an 'A' or an 'X') but the
-        // predicate that gets here is "contains an 'A' or an 'X'", which is not GR6's antecedent, and the
-        // gap between the two is exactly what bound `PIC XX,XX`, `PIC AAZZ`, `PIC XXCR` and `PIC ZZ9AA` as
-        // silently SHORT alphanumeric items for as long as no rule read symbol combination.
+        // Table 10 and GR5-GR7 agree (the matrix admits nothing else beside an 'A' or an 'X'), but the
+        // predicate that gets here is "contains an 'A' or an 'X'", which is not GR6's antecedent, so without this
+        // check `PIC XX,XX`, `PIC AAZZ`, `PIC XXCR` or `PIC ZZ9AA` would bind as silently short alphanumeric items.
         if (!runs.All(c => c is 'A' or 'X' or '9' || CobolEdit.IsEditedCategorySymbol(c, char1Set)))
         {
             edition.Error(DiagnosticArms.PictureStringInvalid.CharacterStringContainingSymbolXDefines, picture, where);

@@ -3,22 +3,18 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The value-level numeric engine for WiseOwl COBOL, operating entirely on hardware-native <see cref="long"/>.
+/// The value-level numeric engine for WiseOwl COBOL, operating on hardware-native integers (<see cref="long"/> and <see cref="Int128"/>).
 /// </summary>
 /// <remarks>
 /// <para>A COBOL fixed-point datum is represented as a native integer holding its <b>unscaled</b> value (every
 /// digit, with the decimal point implied by a compile-time scale): exactly the COBOL definition of fixed-point.
-/// So all arithmetic is native integer math; nothing on an arithmetic path uses the software <c>decimal</c> or
-/// <c>BigInteger</c> types (the two cold exceptions are BASECONVERT's digit accumulation and the exact expansion of
-/// a binary64 past the Int128 carrier in a truncating landing, <c>CobolFloat.LowOrderDigits</c>).
-/// (Pictures wider than 18 digits, COBOL-2002+ allows 31-38, use a fixed-size <c>Int128</c> value-type escape
-/// hatch (far cheaper than <c>BigInteger</c>), added when a program needs it; <c>COMP-1</c>/<c>COMP-2</c> are
-/// <c>float</c>/<c>double</c> and bypass this engine.)</para>
-/// <para>COBOL arithmetic operates on the algebraic VALUE of operands regardless of representation (ISO §2023:8.8.1):
-/// the compiler aligns operand scales, does the native integer op, and hands the result here with the receiver's
-/// <see cref="NumProfile"/>; this rescales to the receiver's scale (rounding by one of the eight modes), truncates
-/// any high-order digits beyond the picture, and applies the unsigned-magnitude rule. Representation (DISPLAY /
-/// COMP / COMP-3 / COMP-5) changes only the capacity discipline and the external byte image, not the value.</para>
+/// So the ordinary arithmetic paths are native integer math and never use the software <c>decimal</c> type;
+/// <c>BigInteger</c> appears only off the fast path: exact values past the 256-bit form (<c>CobolBig</c>), BASECONVERT's digit
+/// accumulation, the floating-point edit, and the exact expansion of a binary64 past the Int128 carrier in a truncating
+/// landing (<c>CobolBig.LowOrderDigitsOfBinary64</c>).
+/// Pictures wider than 18 digits (COBOL-2002+ allows 31-38) use the <c>Int128</c> value type (far cheaper than
+/// <c>BigInteger</c>); <c>COMP-1</c>/<c>COMP-2</c> are <c>float</c>/<c>double</c> and bypass this engine.</para>
+/// <para>COBOL arithmetic operates on the algebraic value of operands regardless of representation (ISO §2023:8.8.1):
 /// </remarks>
 [GeneratedCodeCallable]
 public static class CobolNum
@@ -39,7 +35,7 @@ public static class CobolNum
     /// <summary>The widest power of ten the <see cref="Int128"/> carrier holds, and so the widest rescaling one table power makes.</summary>
     private const int MaxPlaces = 38;
 
-    /// <summary>A VALUE WITH its low-order <paramref name="places"/> digits dropped, rounded with <paramref name="mode"/>: the one narrowing of the signed and the
+    /// <summary>A value with its low-order <paramref name="places"/> digits dropped, rounded with <paramref name="mode"/>: the one narrowing of the signed and the
     /// unsigned carrier. A PICTURE P scaled receiver stands to the left of the decimal point (<c>PIC 9P(20)</c>'s scale is −20) and a value may have 38 fraction digits, so more
     /// digits may be dropped than the carrier has. Any carrier value is then below half a unit of the last place kept, and one tenth of a unit
     /// with its sign rounds as it does in every mode.</summary>
@@ -50,11 +46,11 @@ public static class CobolNum
     /// <summary>Whether the exact widening <paramref name="value"/> × 10^<paramref name="up"/> is representable
     /// in the Int128 carrier: the one test the three widening siblings share
     /// (<see cref="RescaleEscape"/>, <see cref="RescaleChecked"/>, <see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/>).
-    /// <para>: it is also the test that decides whether a checked store may look at the aligned
+    /// <para>It is also the test that decides whether a checked store may look at the aligned
     /// value at all. <see cref="Rescale"/>'s widening multiply wraps in the carrier, and a wrap can land back
     /// inside the receiver's capacity: <c>COMPUTE WC = 340282366920938463463374607432 ON SIZE ERROR</c> into
-    /// <c>PIC S9(9)V9(9)</c> (a legal 30-digit literal, §2023:8.3.3.3.2) wrapped to 0.231788544, passed the capacity
-    /// check, ran NOT ON SIZE ERROR and overwrote the receiver where §2023:14.7.5 storing rule 2 requires it
+    /// <c>PIC S9(9)V9(9)</c> (a legal 30-digit literal, §2023:8.3.3.3.2) would wrap to 0.231788544, pass the capacity
+    /// check, run NOT ON SIZE ERROR and overwrite the receiver where §2023:14.7.5 storing rule 2 requires it
     /// unchanged. The size error condition is a fact about the algebraic result ("further from zero than
     /// permitted for the associated resultant data item", §2023:14.7.5 case 3), never about a wrapped carrier.</para>
     /// <para>Returning false is a size error for every receiver whose capacity the carrier can express: the
@@ -86,8 +82,8 @@ public static class CobolNum
     /// unchanged. Mirror of the numeric path's <see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/>
     /// and the standard-decimal <c>CobolDec.ToUnscaledChecked</c>, so all three receiver categories agree.
     /// Every other mode rescales normally (a rounding mode is never a size error by rescale).
-    /// <para>: the widening arm was the plain <see cref="Rescale"/>, so the alignment wrapped and
-    /// <c>CobolEdit.TryFormat</c> then capacity-checked the wrapped value, a no-op guard on exactly the
+    /// <para>A plain <see cref="Rescale"/> here would let the alignment wrap and
+    /// <c>CobolEdit.TryFormat</c> would then capacity-check the wrapped value, a no-op guard on exactly the
     /// magnitudes it exists to catch.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
@@ -97,8 +93,8 @@ public static class CobolNum
         return Rescale(value, fromScale, toScale, mode);
     }
 
-    // ── The UNSIGNED wide lane (owner decision: unsigned COMP-5 carriers are
-    // ulong / UInt128, and the item owns its full container range, DOC-A.1-208). A value in
+    // ── The unsigned wide lane: unsigned COMP-5 carriers are
+    // ulong / UInt128, and the item owns its full container range (DOC-A.1-208). A value in
     // (Int128.MaxValue, 2^128) exists only in a 16-byte unsigned BinaryCapacity item; it enters generated code
     // as a UInt128-typed expression (the item's field read, or the HIGHEST-ALGEBRAIC fold literal §2023:15.43.4 RV2),
     // and the emitter routes it here by the operand's static carrier (NumX.U): the U-suffixed names are
@@ -126,10 +122,10 @@ public static class CobolNum
 
     /// <summary>Compare two Int128-lane operands by algebraic VALUE at their own scales (ISO §2023:8.8.4.2.4):
     /// sign split, then the magnitude compare rides the unsigned overload's non-widening alignment trick.
-    /// The reason this exists: aligning both sides to the common scale first widens with an
-    /// unchecked multiply, and at (max integer digits) + (max fraction digits) &gt; 38 the widened operand wrapped
-    /// silently, <c>IF BIGV &gt; SMLV</c> over a <c>PIC 9(24)</c> and a <c>PIC 9V9(15)</c>, two legal in-range
-    /// items, evaluated FALSE. A comparison has a defined answer for every pair of legal operands, so it must
+    /// The reason this exists: aligning both sides to the common scale first would widen with an
+    /// unchecked multiply, and at (max integer digits) + (max fraction digits) &gt; 38 the widened operand would wrap
+    /// silently, so <c>IF BIGV &gt; SMLV</c> over a <c>PIC 9(24)</c> and a <c>PIC 9V9(15)</c>, two legal in-range
+    /// items, would evaluate FALSE. A comparison has a defined answer for every pair of legal operands, so it must
     /// never widen at all.</summary>
     [GeneratedCodeCallable]
     public static int Compare(Int128 a, int aScale, Int128 b, int bScale)
@@ -143,16 +139,16 @@ public static class CobolNum
 
     /// <summary>The <see cref="Rescale"/> sibling whose widening is overflow-checked: a value that cannot be
     /// represented at <paramref name="toScale"/> inside the Int128 intermediate raises the size-error condition
-    /// (EC-SIZE-OVERFLOW) instead of wrapping, the D1 escape-boundary policy (a 39-digit
-    /// intermediate is not a computable value, and a silent wrap handed MIN a NEGATIVE result over two positive
+    /// (EC-SIZE-OVERFLOW) instead of wrapping, the exact carrier's boundary policy (a 39-digit
+    /// intermediate is not a computable value, and a silent wrap would hand MIN a negative result over two positive
     /// arguments). Narrowing rounds exactly as <see cref="Rescale"/> does. Value-semantics consumers (intrinsic
     /// argument alignment, subscripts, comparisons that still align) ride this; the arithmetic store path keeps
-    /// <see cref="Rescale"/>'s documented wrap-without-phrase determination (docs/conformance/7 item 179).</summary>
+    /// <see cref="Rescale"/>'s documented wrap-without-phrase determination (docs/conformance DOC-A.1-179).</summary>
     [GeneratedCodeCallable]
     public static Int128 RescaleEscape(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         // The bound is the shared WideningFits predicate: written on the SIGNED value rather
-        // than through Int128.Abs, which throws on Int128.MinValue, a value the R10 bits contract can deliver
+        // than through Int128.Abs, which throws on Int128.MinValue, a value a 16-byte unsigned carrier's bits can deliver
         // here. One rule, one place: this arm, RescaleChecked and TryStore all
         // ask the same question and differ only in what they do with the answer.
         if (!WideningFits(value, toScale - fromScale))
@@ -180,8 +176,8 @@ public static class CobolNum
         int shift = toScale - fromScale;
         if (value == 0) return 0;
         bool neg = value < 0;
-        // The magnitude is Magnitude's (Int128.Abs throws on Int128.MinValue, which this path can be handed:
-        // the R10 bits contract lets a 16-byte unsigned carrier's top-half value arrive as MinValue). A 39-digit
+        // The magnitude is taken unsigned (Int128.Abs throws on Int128.MinValue, which this path can be handed:
+        // a 16-byte unsigned carrier's top-half value can arrive as MinValue). A 39-digit
         // magnitude always takes the cap branch below anyway, so pre-reducing modulo 10^38 loses nothing the
         // result could have used and brings it back inside the carrier.
         Int128 mag = (Int128)(DecUnscaled.UAbs(value) % (UInt128)Pow10Wide(38));
@@ -195,7 +191,7 @@ public static class CobolNum
         return neg ? -r : r;
     }
 
-    /// <summary>The unsigned-wide lane of <see cref="RescaleStoreCap"/> (kb/Work R10's <see cref="UInt128"/>
+    /// <summary>The unsigned-wide lane of <see cref="RescaleStoreCap"/> (the <see cref="UInt128"/>
     /// carrier, a 16-byte unsigned COMP-5 item's full container value): the value rescaled to
     /// <paramref name="toScale"/> with <paramref name="mode"/>, keeping the low-order 38 digits as an
     /// <see cref="Int128"/>, every digit a numeric-edited receiver (at most 31 digit positions) can show, so the
@@ -312,11 +308,11 @@ public static class CobolNum
         scale > 0 && unscaled % Pow10Wide(scale) != 0;
 
     /// <summary>The integer ordinal position <paramref name="unscaled"/> at <paramref name="scale"/> denotes:
-    /// the VALUE, de-scaled, truncating toward zero. The caller has already raised its position's exception
+    /// the value, de-scaled, truncating toward zero. The caller has already raised its position's exception
     /// condition for a fractional value (<see cref="HasFraction"/>); with that condition's checking OFF the
     /// truncated position is the lenient continue, matching the surrounding out-of-range scratch policy.
-    /// <para>A NEGATIVE scale is a trailing-P item (<c>PIC 9P</c> stores <c>2</c> for the value 20, the signed
-    /// scale of <see cref="NumProfile.FractionDigits"/>), whose VALUE is the stored digits times 10^|scale|; reading
+    /// <para>A negative scale is a trailing-P item (<c>PIC 9P</c> stores <c>2</c> for the value 20, the signed
+    /// scale of <see cref="NumProfile.FractionDigits"/>), whose value is the stored digits times 10^|scale|; reading
     /// the storage instead would position occurrence 2 for the subscript 20. A
     /// product past <c>long</c>'s range saturates by sign, as <see cref="Position(Int128)"/> does.</para></summary>
     public static long PositionOf(Int128 unscaled, int scale) => scale switch
@@ -332,9 +328,9 @@ public static class CobolNum
 
     /// <summary>The <see cref="PositionOf(Int128, int)"/> twin for an unsigned-wide value (a 16-byte unsigned
     /// COMP-5 item's [0, 2^128) range): truncated toward zero and saturated to <c>long</c>, never
-    /// wrapped, the <c>(Int128)</c> cast of a value at or above 2^127 is negative, which is how a huge unsigned
-    /// interval or position read as "less than one". A positive scale divides (exact);
-    /// a NEGATIVE scale multiplies by 10^|scale| and saturates once the product leaves the <c>long</c> range.</summary>
+    /// wrapped, since the <c>(Int128)</c> cast of a value at or above 2^127 is negative, and a huge unsigned
+    /// interval or position would read as "less than one". A positive scale divides (exact);
+    /// a negative scale multiplies by 10^|scale| and saturates once the product leaves the <c>long</c> range.</summary>
     public static long PositionOf(UInt128 unscaled, int scale)
     {
         if (scale > 0) return Position(unscaled / Pow10U(scale));
@@ -350,8 +346,7 @@ public static class CobolNum
     /// EC-BOUND-SUBSCRIPT exception condition is set to exist": so an out-of-range position must stay
     /// out of range on the way in. A plain <c>(long)</c> cast is the opposite: it wraps, and a wrapped value can
     /// land back inside 1..n, converting a condition the standard requires to be detected into a silent wrong
-    /// answer. (The same reasoning the D18 §2023:15.4 segment temp is sized by: "high-order truncation could WRAP an
-    /// out-of-range subscript into an in-range one".) Reachable from every wide carrier: a &gt;18-digit
+    /// answer. Reachable from every wide carrier: a &gt;18-digit
     /// item, an unsigned BINARY-CAPACITY container, and an alphanumeric image decoded by
     /// <see cref="NumericText.FromAlphanumeric"/>, which returns up to 38 digits.</summary>
     [GeneratedCodeCallable]
@@ -400,8 +395,8 @@ public static class CobolNum
     // ── The position of an expression, at the capacity of the 38-digit segment temporary ────────
     // The statement pre-operation that materializes a subscript expression stores its integer position into a
     // compiler temporary (BoundPositionValue). The temporary holds up to 38 digits, so the position it carries is
-    // the exact integer for every value a native intermediate can form, where the 19-digit temporary it replaced
-    // held only the long-saturated one, and the subscript read (CobolPosition<PositionUse.Subscript>.Read) then names the true value in
+    // the exact integer for every value a native intermediate can form, so the subscript read
+    // (CobolPosition<PositionUse.Subscript>.Read) names the true value in
     // EC-BOUND-SUBSCRIPT's detail. A value past the temporary's capacity saturates to it by sign: it is still out of
     // every table's range (§2023:8.4.2.3.4 GR2), and a store that wrapped it modulo 10^38 could land it back inside.
 
@@ -413,7 +408,7 @@ public static class CobolNum
 
     /// <summary>The integer <paramref name="unscaled"/> at <paramref name="scale"/> denotes, truncated toward zero
     /// and saturated to the 38-digit position temporary. The caller has already raised its position's condition for
-    /// a fractional value (<see cref="HasFraction(Int128, int)"/>). A NEGATIVE scale is a trailing-P value, its
+    /// a fractional value (<see cref="HasFraction(Int128, int)"/>). A negative scale is a trailing-P value, its
     /// storage times 10^|scale| (<see cref="PositionOf(Int128, int)"/>'s reading).</summary>
     public static Int128 PositionOfWide(Int128 unscaled, int scale)
     {
@@ -428,14 +423,14 @@ public static class CobolNum
     /// <summary><see cref="PositionOfWide(Int128, int)"/> for an SDIDI value, which is an unscaled significand at a
     /// scale (<c>Sig × 10^Exp</c>): the same exact saturation, never a binary64 approximation of the magnitude, the
     /// double nearest 10^38 is 99999999999999997748809823456034029568, below it, so a pre-check written at 1e38
-    /// saturated values the temporary holds exactly (train 1053 review). An exponent more than 38 places below the
+    /// would saturate values the temporary holds exactly. An exponent more than 38 places below the
     /// point leaves no integer digit of an Int128 significand.</summary>
     public static Int128 PositionOfWide(CobolDec value) =>
         value.Exp < -38 ? 0 : PositionOfWide(value.Sig, -value.Exp);
 
     /// <summary>The magnitude below which a binary64 value converts to <c>Int128</c> (whose range ends near
     /// 1.7014e38). It guards only that conversion; the temporary's capacity, 10^38 − 1, is <see cref="ClampToTemp"/>'s,
-    /// applied to the exact converted value (a pre-check at 1e38 had the SDIDI arm's flaw).</summary>
+    /// applied to the exact converted value (a pre-check at 1e38 would saturate values the temporary holds).</summary>
     private const double Int128Safe = 1.7e38;
 
     /// <summary><see cref="PositionOfWide(Int128, int)"/> for a binary64 value; NaN denotes no position and reads as
@@ -481,12 +476,12 @@ public static class CobolNum
     internal static bool HasFraction(UInt128 unscaled, int scale) =>
         scale > 0 && unscaled % Pow10U(scale) != 0;
 
-    /// <summary>The guard digits a NESTED native quotient carries past its precision: rounding happens
+    /// <summary>The guard digits a nested native quotient carries past its precision: rounding happens
     /// once, at the final transfer, so a nested quotient keeps fraction headroom for the operations above it. 14
-    /// reproduces the legacy decimal accumulator's ~28-significant-digit behaviour the golden corpus encodes.</summary>
+    /// gives about the 28 significant digits of a decimal accumulator, which the golden corpus encodes.</summary>
     public const int NestedQuotientGuardDigits = 14;
 
-    /// <summary>The one rule for the working scale of a NESTED native quotient, on every lane (docs/conformance DOC-A.1-123): the quotient is truncated at
+    /// <summary>The one rule for the working scale of a nested native quotient, on every lane (docs/conformance DOC-A.1-123): the quotient is truncated at
     /// <c>max(receiver scale, precision) + </c><see cref="NestedQuotientGuardDigits"/>, where <paramref name="precision"/> is
     /// the fraction digits the quotient's operands carry (the larger of the two), never the guard digits an earlier quotient
     /// added, so the scale is the same at every depth of the expression. The compiler applies it at compile time wherever it
@@ -506,11 +501,11 @@ public static class CobolNum
     /// fraction digits exceeds the long range MID-computation even though the quotient fits (ISO §2023:8.8.1: arithmetic
     /// operates on the algebraic values; intermediate width is the implementor's problem, not the program's), and an
     /// alignment that would leave Int128 is formed on the SDIDI instead (see the body).
-    /// <para>A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/>, §2023:14.7.5 case 2, checked or NOT: the
+    /// <para>A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/>, §2023:14.7.5 case 2, checked or not: the
     /// condition exists either way, and checking decides only its disposition (the SIZE ERROR phrase, an EC-SIZE
     /// declarative or PERFORM WHEN, else abnormal termination, docs/conformance DOC-A.1-70's determination for the
-    /// unchecked §2023:14.6.13.1.3 GR8 case). This unchecked kernel returned 0 until, so
-    /// <c>COMPUTE A = B / Z</c> stored 000 and the run went on.</para>
+    /// unchecked §2023:14.6.13.1.3 GR8 case).</para>
+    /// </summary>
     /// </summary>
     [GeneratedCodeCallable]
     public static Int128 Divide(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode)
@@ -540,7 +535,7 @@ public static class CobolNum
             if (exp is >= 0 and <= 38) return DecUnscaled.QuotientAtScale(a, b, exp, mode);
             // ROUNDED MODE IS PROHIBITED asks the exact quotient (§2023:14.7.4.3 GR7), which the SDIDI's 34 digits below
             // may not show: a scale-down alignment leaves the whole (nonzero) dividend as the remainder, and past 10^38
-            // the 256-bit remainder answers (the test DivideOrThrow made, now the one kernel's).
+            // the 256-bit remainder answers.
             if (mode == CobolRounding.Prohibited && (exp < 0 || DecUnscaled.QuotientHasRemainder(a, b, exp)))
                 throw CobolSizeError.ProhibitedInexact();
             return CobolDec.DivToOdd(CobolDec.From(a, aScale), CobolDec.From(b, bScale))
@@ -557,12 +552,12 @@ public static class CobolNum
 
     /// <summary>
     /// Integer division of <paramref name="value"/> by <paramref name="divisor"/> rounding the (nonzero) remainder
-    /// per a COBOL ROUNDED mode: the kernel for scale reduction. GENERIC over the integer carrier so the
+    /// per a COBOL ROUNDED mode: the kernel for scale reduction. Generic over the integer carrier so the
     /// <see cref="Int128"/> lane and the unsigned-wide <see cref="UInt128"/> lane round by the one
     /// implementation rather than a hand-synced copy (the negative-value arms are simply unreachable for an
-    /// unsigned carrier), and <see cref="System.Numerics.BigInteger"/> for the one cold path that divides an exact
-    /// binary64 expansion by a power of two (<c>CobolFloat.LowOrderDigits</c>). <paramref name="divisor"/>
-    /// is positive (a power of ten, or that power of two).
+    /// unsigned carrier), and <see cref="System.Numerics.BigInteger"/> for exact values past the 256-bit form and
+    /// binary64 ratios (<c>CobolBig</c>) and the floating-point edit. <paramref name="divisor"/> is positive.
+    /// </summary>
     /// </summary>
     internal static T RoundDiv<T>(T value, T divisor, CobolRounding mode) where T : System.Numerics.INumber<T>
     {
@@ -577,10 +572,10 @@ public static class CobolNum
 
     /// <summary>The landing of a quotient formed on UNSIGNED magnitudes rounds the
     /// truncated magnitude <paramref name="q"/> once by its true remainder (<see cref="RoundingRule"/>) and returns it
-    /// as an <see cref="Int128"/> with the sign applied. Signs are applied AFTER the magnitude arithmetic because the
+    /// as an <see cref="Int128"/> with the sign applied. Signs are applied after the magnitude arithmetic because the
     /// magnitude of <c>Int128.MinValue</c> is 2^127, which no <see cref="Int128"/> holds: negating the signed value leaves
-    /// it NEGATIVE, so <c>Int128.MinValue ÷ −3</c> would come out negative and <c>Int128.MinValue ÷ −1</c> would come out
-    /// <c>Int128.MinValue</c>. The one value only a NEGATIVE quotient can hold is that 2^127; any other quotient past
+    /// it negative, so <c>Int128.MinValue ÷ −3</c> would come out negative and <c>Int128.MinValue ÷ −1</c> would come out
+    /// <c>Int128.MinValue</c>. The one value only a negative quotient can hold is that 2^127; any other quotient past
     /// <c>Int128.MaxValue</c> is the §2023:14.7.5 case-5 size error (EC-SIZE-OVERFLOW), never a wrapped digit string.
     /// PROHIBITED and a nonzero remainder raise <see cref="CobolSizeError.ProhibitedInexact"/> from the one rounding
     /// decision (§2023:14.7.4.3 GR7).</summary>

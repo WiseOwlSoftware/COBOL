@@ -15,21 +15,21 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>
 /// The run-unit emission orchestrator (the inter-program half; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.2 /
 /// §2023:8.4.6.3):
-/// the module preamble, the MULTI-UNIT unit loop (every top-level program unit and every contained
+/// the module preamble, the multi-unit loop (every top-level program unit and every contained
 /// program compiles, one instantiable C# class per program, nested programs as nested classes, one
-/// <c>.g.cs</c> / one assembly, the first unit as entry, SSOT §18 #8), the program-class plumbing
+/// <c>.g.cs</c> / one assembly, the first unit as entry), the program-class plumbing
 /// (the <see cref="ICobolProgram"/> ABI, LINKAGE carrier mapping, GLOBAL bridges, EXTERNAL backings), and the
 /// run-unit entry wrapper. One instance per <c>Lowerer.Lower</c>; owns the run-unit-scoped emitter state (the
-/// <see cref="NameAllocator"/> + the three Step-9b state objects) and the CURRENT per-unit composition root:
+/// <see cref="NameAllocator"/>, the run-unit tables, <see cref="DispatchState"/> and <see cref="EcState"/>) and the current per-unit composition root:
 /// <see cref="BeginUnit"/> re-creates <see cref="Current"/> at every unit switch (program class, OO class
-/// half, interface unit), consumers that span switches (ClassUnitEmitter) read through <see cref="Current"/> live,
-/// never a captured copy (the Step-9m hazard).
+/// half, interface unit), and consumers that span switches (ClassUnitEmitter) read through <see cref="Current"/> live,
+/// never a captured copy.
 /// </summary>
 internal sealed class ProgramEmitter
 {
-    // The run-unit-scoped emitter state (Step 9b, EmitterState.cs): three cohesive per-scope objects the
-    // collaborator emitters receive explicitly. The per-unit/per-statement mutation discipline is documented
-    // on each; NameAllocator is one per run unit so unique-name sequences span units (Step 9a).
+    // The run-unit-scoped emitter state, which the collaborator emitters receive explicitly. DispatchState and
+    // EcState (EmitterState.cs) document their per-unit and per-statement mutation discipline; NameAllocator is
+    // one per run unit so that unique-name sequences span units.
     private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // One per run unit, like _names
     private readonly EditMaskTable _masks = new();   // One per run unit, like _atoms
@@ -43,8 +43,8 @@ internal sealed class ProgramEmitter
     /// <summary>The WHEN-COMPILED stamp for this compilation (§2023:15.99.3 RV2, "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
     /// injectable <see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock"/> seam and shared
-    /// by every unit of the run unit, contained source units bake the containing compilation's stamp (r2's
-    /// second sentence). Per-compilation, NOT per-process: a long-lived compiler process gives
+    /// by every unit of the run unit, contained source units bake the containing compilation's stamp (that rule's
+    /// second sentence). Per-compilation, not per-process: a long-lived compiler process gives
     /// each successive compilation its own capture.</summary>
     private readonly Lazy<string> _whenCompiledStamp;
 
@@ -62,8 +62,8 @@ internal sealed class ProgramEmitter
             LazyThreadSafetyMode.None);
     }
 
-    /// <summary>The CURRENT unit's collaborator set: re-created by <see cref="BeginUnit"/> at each unit
-    /// switch (the one unit-switch entry all three unit kinds share, Step 9m/9n).</summary>
+    /// <summary>The current unit's collaborator set: re-created by <see cref="BeginUnit"/> at each unit
+    /// switch (the one unit-switch entry all three unit kinds share).</summary>
     internal UnitEmitters Current
     {
         get;
@@ -93,11 +93,11 @@ internal sealed class ProgramEmitter
             yield return (c.Data, ProgramClassEmitter.QualifiedClassName(c));
     }
 
-    /// <summary>The emit half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): lower the run unit to its <see cref="EmitModule"/> from an
+    /// <summary>The emit half: lower the run unit to its <see cref="EmitModule"/> from an
     /// already-bound immutable <see cref="BoundCompilation"/>, reached only after the driver confirmed the edition
-    /// sink is clean, so codegen never runs on an errored tree (exit criterion 9). Reads the compilation
+    /// sink is clean, so codegen never runs on an errored tree. Reads the compilation
     /// read-only, the storage-form decision and the file-connector qualification already ran inside Bind; the
-    /// OO class table and interface-data forests arrive ON the compilation, so emission does not
+    /// OO class table and interface-data forests arrive on the compilation, so emission does not
     /// touch the bind host's session state.</summary>
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>).
@@ -118,7 +118,7 @@ internal sealed class ProgramEmitter
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
         // The module's namespace, imports and record: a declaration of the program shell, which the C# printer
-        // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping DESIGN-listing.md section 6.9 needs, the assembly
+        // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping the compiler listing needs, the assembly
         // attribute, the namespace and its using directives) and the IL emitter as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
         // it is global::-rooted: the using directives sit inside the namespace and name their namespaces from global::, so a simple name such as CobolNum finds the
         // runtime's type before C# searches the enclosing Cobol namespace, and a qualified one is written global::System.…, an assembly named System, WiseOwl or CobolNum
@@ -130,9 +130,9 @@ internal sealed class ProgramEmitter
         ImportDecl Import(string name) => b.Stamp(new ImportDecl(name));
         imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier
         imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
-        if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade (§8)
-        // The EC model, OR any class: every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
-        // class-less EC-free program keeps the zero-scaffolding invariant (SSOT §18.16: the test greps the namespace).
+        if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade
+        // The EC model, or any class: every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
+        // class-less EC-free program keeps the zero-scaffolding invariant (it imports no exceptions namespace).
         if (_ecState.Active || classes.Count > 0) imports.Add(Import(CsNames.RuntimeExceptionsNamespace));
         // A CHARACTER CLASSIFICATION clause anywhere in the compilation group (a program, or a CLASS-ID whose methods carry it as an activation local): the
         // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6). Zero-scaffolding otherwise.
@@ -236,7 +236,7 @@ internal sealed class ProgramEmitter
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them
-        Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
+        Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry
         Unit("edit masks", null, _masks.Emit());   // every mask of an edited item a unit named, once, after the units that named them
         var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
             RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures, signEncoding));

@@ -14,15 +14,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The data-pointer statement slice (Phase-4b increment 2, ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3 ALLOCATE,
-/// §2023:14.9.15 FREE). All semantic
-/// resolution happens here once: receiver/sender category checks (the 0869 pointer band), the BASED-receiver
-/// rule (SR18), edition gates via the registry (binder-side, a grammar predicate would fall through to the
-/// OTHER SET alternatives and mis-diagnose), and the staged-loud residue (qualified/subscripted ADDRESS OF
-/// operands).
-/// A real collaborator over <see cref="BinderContext"/>: the tri-state
-/// <see cref="TryBindSetUpDown"/> contract (null = fall through to the index path · BoundNop = error
-/// consumed · node = bound) and the non-consuming first-target peek move verbatim.
+/// The data-pointer statement binder (ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3 ALLOCATE,
+/// §2023:14.9.15 FREE), a collaborator over <see cref="BinderContext"/>. It performs the semantic
+/// resolution: receiver/sender category checks (the pointer diagnostics) and the BASED-receiver
+/// rule (SR18). The edition gates are in the validation passes.
 /// <para>No name lookup lives here. Every operand resolves through <see cref="ReferenceResolver"/> (a place
 /// via <c>OperandBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role, a declaration
 /// via <c>DeclarationOf</c>) so the scoping rules are the resolver's in one
@@ -32,16 +27,13 @@ using Core = CobolParserCore;
 internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The one binder for the whole printed SET format 7 (ISO §2023:14.9.39.2).
-    /// <para>The rendered figure (PDF p760 / folio 730) is
+    /// <para>The general format is
     /// <c>SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6</c>: the brace is a plain required
-    /// choice, the <c>…</c> is outside it, so the statement carries a LIST of receiving operands, each
+    /// choice, the <c>…</c> is outside it, so the statement carries a list of receiving operands, each
     /// independently either spelling and mixable in one statement, over one sender. §2023:14.9.39.4 GR12 ("the
     /// address identified by identifier-6 is stored in each data item referenced by identifier-5 IN THE ORDER
     /// SPECIFIED") and GR13 (the same sentence for data-name-1) are then one loop over that list, each operand
     /// taking its own rule, which is exactly how the standard writes them.</para>
-    /// <para>Before this the grammar held two fixed productions split on the sender's spelling, each with arity
-    /// one, and this method branched on <c>GetChild(1)</c>. Four cells of the printed cross-product could not be
-    /// written at all, so SR17 and SR18 were unreachable on every one of them.</para>
     /// <para>The sender is bound once, before any receiver is resolved, which is GR12/GR13's "the address
     /// identified by identifier-6" read once: a receiver may name the sender's own item.</para>
     /// <para>The grammar has one <c>setToStatement</c> rule for every <c>SET … TO</c> shape, and
@@ -50,8 +42,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// SetSenders has classified into <paramref name="arithmeticSender"/> (null for the other two arms).</para></summary>
     public BoundStatement BindSetAddress(Core.SetToStatementContext sa, SetSender? arithmeticSender)
     {
-        // SET ADDRESS OF (§2023:14.9.39 Format 7) is a COBOL-2002 introduction; the edition gate lives in the
-        // post-bind VersionConformancePass as a parse-tree override on this spelling.
+        // SET ADDRESS OF (§2023:14.9.39 Format 7) is a COBOL-2002 introduction; the edition gate is
+        // ProcedureConstructGate.CheckSetToStatement, on this spelling.
         var send = sa.setToSender();
         Place? source = null;
         BoundAddressOf? address = null;
@@ -118,10 +110,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
                 // restricted pointer, identifier-6 shall reference a data-pointer restricted to the type of
                 // data-name-1." Asked per receiver, because the restriction is data-name-1's, not the
                 // statement's, a mixed list may hold a restricted receiver beside an unrestricted one.
-                // And against IDENTIFIER-6 in either spelling. The predecessor arm compared only against a
-                // plain pointer sender, because `SET ADDRESS OF based TO ADDRESS OF x` was a parse error and
-                // the case could not arise; it can now, and §2023:8.4.3.11.4 GR2 gives that sender a restriction of
-                // its own, so leaving it out would under-reject exactly the shape this landing opened.
+                // And against identifier-6 in either spelling: §2023:8.4.3.11.4 GR2 gives an ADDRESS OF sender a restriction of
+                // its own, so comparing only against a plain pointer sender would under-reject.
                 // To NULL is screened too: the second sentence has no "the predefined address NULL or", which the
                 // first one writes for identifier-5, so NULL, a data-pointer restricted to no type, is no sender for a
                 // strongly-typed group or a restricted pointer. FREE and ALLOCATE, which set that address to NULL themselves
@@ -134,11 +124,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
             }
             // identifier-5: SR17 "Identifier-5 shall reference a data item of category data-pointer";
             // GR12 stores the address into it.
-            // The rule's own words, AND NO U+2026 (the diagnostic renderer transliterates
+            // The rule's own words, without U+2026 (the diagnostic renderer transliterates
             // an ellipsis to ASCII, so a message spelling the statement with one reads as `SET . TO …`). The
             // text names the receiver's role, not the sender's spelling ("the receiver of SET … TO ADDRESS OF" is false
             // for every Format-7 sender that is a plain pointer or NULL, and those reach this screen,
-            // because the receiving LIST may mix the two spellings).
+            // because the receiving list may mix the two spellings).
             if (PtrResolvePointer(dref, "identifier-5, a receiving operand of SET Format 7 "
                                       + $"({Set7Citations(withFormat: false)})", PointerOperandRole.ReceivingAtStore) is not { } tp) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR19's first sentence over identifier-5 ("If identifier-5 references a restricted
@@ -308,10 +298,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// carried as a <see cref="BoundSequence"/>.</summary>
     public BoundStatement BindAllocate(Core.AllocateStatementContext al)
     {
-        // ALLOCATE (§2023:14.9.3) is a COBOL-2002 introduction gate, now gated on RECOGNITION by the
-        // VersionConformancePass parse-arm (VisitAllocateStatement, Step 14h.2), so a below-2002 ALLOCATE is an
-        // edition violation even when its RETURNING fails to resolve (SR3/0869), which a bound-arm gate lost when
-        // binding errored to a BoundNop before a BoundAllocate was produced.
+        // ALLOCATE (§2023:14.9.3) is a COBOL-2002 introduction, gated on the parsed statement
+        // (ProcedureConstructGate.CheckAllocateStatement), so a below-2002 ALLOCATE is an
+        // edition violation even when its RETURNING fails to resolve (SR3/0869), where no BoundAllocate is produced.
         // The size is written before data-name-2 and is evaluated before it (§2023:14.6.4 GR7).
         var order = host.OperandOrder.Operands();
         var size = al.arithmeticExpression() is { } written ? order.Expr(() => host.Expr.BindExpr(written)) : null;
@@ -411,8 +400,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// <c>FREE based-item</c> form is rejected, never silently mis-freed).</summary>
     public BoundStatement BindFree(Core.FreeStatementContext fr)
     {
-        // FREE (§2023:14.9.15) is a COBOL-2002 introduction; edition gate moved to VersionConformancePass (Step 14b),
-        // firing on the self-identifying BoundFree node.
+        // FREE (§2023:14.9.15) is a COBOL-2002 introduction; the edition gate is
+        // ProcedureConstructGate.CheckFreeStatement.
         // ISO §2023:14.9.15.4 GR2: one implicit FREE statement per data-name-1, in source order, and the resumption
         // point after an exception is "the next implicit FREE statement, if any" for both the nonfatal and the
         // fatal arm ("If the exception condition is fatal and the applicable exception processing statements do
@@ -435,7 +424,6 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// at runtime (<c>CobolPtr.UpByScaled</c> → EC-SIZE-ADDRESS fatal; 2.0 moves by 2).
     /// <para>It does not sniff a format, and the SR23 screen covers every operand including the first.
     /// Peeking <c>drefs[0]</c> and returning null for a non-pointer would give the same two
-    /// operands a correct SR23 diagnostic when the pointer was written first and a run-time crash when it
     /// was written second: the format decided by source order, which is a variable in no rule of §2023:14.9.39. The
     /// selection is <see cref="SetFormatSelection"/>'s, over the whole receiving list, and this method is
     /// entered only once Format 10 has been chosen; the screen it keeps is the rule, run uniformly.</para>
@@ -449,8 +437,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
         var drefs = Array.ConvertAll(ud.setReceivingIdentifier(), r => r.dataReference());
         if (drefs.Length == 0)
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.SetUpDownNoReceivingOperand);
-        // SET pointer UP/DOWN BY (§2023:14.9.39 Format 10) is a COBOL-2002 introduction; edition gate moved to
-        // VersionConformancePass (Step 14b), firing on the self-identifying BoundSetPointerUpDown node.
+        // SET pointer UP/DOWN BY (§2023:14.9.39 Format 10) is a COBOL-2002 introduction; the edition gate is in
+        // VersionConformancePass, on the BoundSetPointerUpDown node.
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
@@ -502,11 +490,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// that store (SET's identifier-5 and identifier-9, §2023:14.9.39.4 GR12 and GR20).</summary>
     private enum PointerOperandRole { Sending, Receiving, ReceivingAtStore }
 
-    /// <summary>Resolve a reference that must be a USAGE POINTER item (the 0869 pointer band). A receiving operand
+    /// <summary>Resolve a reference that must be a USAGE POINTER item (the pointer diagnostics). A receiving operand
     /// (SET's identifier-5, ALLOCATE RETURNING, FREE's operand, SET UP/DOWN's receiver) resolves through the one
-    /// receiving chokepoint and a sending one through the sending entry, the caller states which.</summary>
+    /// receiving chokepoint and a sending one through the sending entry, the caller states which.
     /// <para>Null means reported: a reference that did not resolve carries the resolver's or the
-    /// receiving chokepoint's diagnostic, never a second "shall be a USAGE POINTER" one naming the wrong rule.</para>
+    /// receiving chokepoint's diagnostic, never a second "shall be a USAGE POINTER" one naming the wrong rule.</para></summary>
     private Place? PtrResolvePointer(Core.DataReferenceContext dref, string what, PointerOperandRole role)
     {
         using var atPointer = ctx.Edition.At(dref);
@@ -532,7 +520,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// method"). It is <see cref="NameResolution.DeclarationOf"/>, so every scope the resolver learns
     /// reaches this screen for free; a special-case "also look in <c>scope.Method.ByName</c>" written here would
     /// have been the symbol table's precedence (<see cref="SymbolTable.IdentifyDataName"/>) copied into a second place.</para>
-    /// <para>The BARE-NAME guard stays, and it is SR18's rule rather than the resolver's: a based entry is
+    /// <para>The bare-name guard stays, and it is SR18's rule rather than the resolver's: a based entry is
     /// level 01 or 77 (§2023:13.16.3 SR16), so no qualified, subscripted or reference-modified spelling of
     /// data-name-1 is legal here and none is turned away by refusing them.</para></summary>
     private DataItem? PtrResolveBased(Core.DataReferenceContext dref)

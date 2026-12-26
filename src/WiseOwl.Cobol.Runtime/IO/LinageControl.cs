@@ -5,8 +5,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// The LINAGE logical page of one sequential file connector (ISO §2023:13.18.34 / §2023:14.9.51.4 GR25g, GR26-28): the
 /// page model, the LINAGE-COUNTER register, the end-of-page condition of the current WRITE, the §2023:13.18.34.4 GR6b 2
-/// latch, and the one decision of how a WRITE moves the device on the page. Extracted from
-/// <see cref="SequentialConnector"/>, which owns
+/// latch, and the one decision of how a WRITE moves the device on the page.
+/// <see cref="SequentialConnector"/> owns
 /// one of these and keeps the record I-O, the file position and the §2023:9.1.13 I-O status: this type sets no status. It
 /// reaches the medium only through <see cref="IDevice"/>, the connector's two travel primitives, so a margin line, a
 /// page-fill line and an ADVANCING line stay the same bytes the connector writes for a file with no logical page.
@@ -15,25 +15,25 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// so the logical page is top margin + page body + bottom margin (GR4: integer-3 "specifies the number of
 /// lines in the top margin on the logical page"; GR5 the same for the bottom), and GR8, "Each logical page
 /// is contiguous to the next with no additional spacing provided", lays those pages end to end on the
-/// medium. GR8 forbids spacing ADDITIONAL to the logical page; it does not delete the margins the page is
-/// defined to contain. Reading GR8 as "counter-only" left GR4 and GR5 with no content at all and made GR1's
-/// "sum ... except the FOOTING phrase" a sum of one term, and it made §2023:14.9.51.4 GR25g / GR26 a), "the
-/// device is repositioned to the first line that may be written on the next logical page", a plain one-line
+/// medium. GR8 forbids spacing additional to the logical page; it does not delete the margins the page is
+/// defined to contain. A counter-only reading of GR8 would leave GR4 and GR5 with no content, make GR1's
+/// "sum ... except the FOOTING phrase" a sum of one term, and reduce §2023:14.9.51.4 GR25g / GR26 a), "the
+/// device is repositioned to the first line that may be written on the next logical page", to a plain one-line
 /// advance or a bare form feed.</para>
-/// <para>the MODEL. This type tracks where on the CURRENT logical page the device sits, page-relative:</para>
+/// <para>The model. This type tracks where on the current logical page the device sits, page-relative:</para>
 /// <code>
-///   physical page line 1 … _top          the top margin      (GR4)      — never written on
-///   physical page line _top + c          page body line c    (GR2)      — c IS the LINAGE-COUNTER (GR7)
-///   … + _pageBody + 1 … + _bottom        the bottom margin   (GR5)      — never written on
+///   physical page line 1 … _top          the top margin      (GR4)      never written on
+///   physical page line _top + c          page body line c    (GR2)        c is the LINAGE-COUNTER (GR7)
+///   … + _pageBody + 1 … + _bottom        the bottom margin   (GR5)      never written on
 /// </code>
 /// <para>so the device position is exactly <c>_top + LinageCounter</c> and needs no second variable, except for the
 /// one moment the two disagree: at the start of a page the counter already reads 1 while the top margin has
 /// not yet reached the stream. <see cref="_topMarginPending"/> is that one bit, and materializing it is the
 /// one thing every presentation and every advance does first (<see cref="EmitTopMarginIfPending"/>).</para>
-/// <para>the operand values arrive with the statement (a Func&lt;LinagePage&gt;?, called only at the GR6 b) times; null = the file has no LINAGE clause), and
+/// <para>The operand values arrive with the statement (a Func&lt;LinagePage&gt;?, called only at the GR6 b) times; null = the file has no LINAGE clause), and
 /// one argument serves both operand forms: a literal operand renders a constant, a data-name operand renders
 /// the executing element's field read (§2023:13.18.34.4 GR6a/GR6b). What this type keeps is the page MODEL most
-/// recently determined, because GR6 says "the value applies to the next logical page"; it keeps no source, or
+/// recently determined, because GR6 says "the value applies to the next logical page"; it keeps no source, for otherwise
 /// a shared connector would answer with whichever element/activation installed one last.</para>
 /// </summary>
 internal sealed class LinageControl(LinageControl.IDevice device)
@@ -55,7 +55,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
                                 // FOOTING phrase is absent (GR1), which is not the value 0
     private int _top, _bottom;  // top/bottom margins (GR4/GR5): lines OF the logical page (GR1), never written on
 
-    /// <summary>"THIS CONNECTOR HAS A LIVE LOGICAL PAGE", written down once. A page model exists only between
+    /// <summary>Whether this connector has a live logical page. A page model exists only between
     /// an OPEN OUTPUT that established it (§2023:13.18.34.4 GR6b 1 and GR7 d) name that mode and no other) and the
     /// CLOSE that ends it (<see cref="EndLinagePage"/>), and GR6's value rules make the page size positive, so a
     /// zero body is the absence of a page. Every arm of the connector that has to choose between the logical page and the
@@ -73,8 +73,8 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// OUTPUT, i.e. body line 1) and leaves the medium's own position open, and a stream file has no position
     /// other than the bytes in it: a file opened OUTPUT and closed with no WRITE released nothing
     /// (§2023:14.9.51.4 GR12), so it shall not acquire a page's worth of blank lines. Whenever a record is presented
-    /// the bytes are identical to the eager reading, and the surveyed implementation (GnuCOBOL,
-    /// `flag_needs_top`) defers it the same way (feedback_follow_gnucobol_on_split_latitude).</para></summary>
+    /// the bytes are identical to those of writing the margin at once, and GnuCOBOL
+    /// (<c>flag_needs_top</c>) defers it the same way.</para></summary>
     private bool _topMarginPending;
 
     /// <summary>The LINAGE-COUNTER register (ISO §2023:8.4.3.14): the line number at which the device is positioned
@@ -100,13 +100,13 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// <see cref="EvaluateLinage"/> when the operand values do not conform to GR6 b)'s two value rules, cleared
     /// only by <see cref="EndLinagePage"/> (CLOSE): a fresh OPEN OUTPUT ends the file's open mode first, so
     /// "until the file is closed" and "cleared at CLOSE" are the same moment.
-    /// <para>It is a SEPARATE bit from <see cref="HasLogicalPage"/> on purpose. A broken page has no geometry, so
+    /// <para>It is a separate bit from <see cref="HasLogicalPage"/> on purpose. A broken page has no geometry, so
     /// the model is zeroed with it; if the latch were read off the zeroed model, every later WRITE would take the
     /// plain print-stream arm (the arm for a file with NO LINAGE clause) and would SUCCEED, which is the one
     /// outcome GR6 b) 2's last clause forbids.</para></summary>
     internal bool Broken { get; private set; }
 
-    /// <summary>An end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27): cleared at the start of every
+    /// <summary>An end-of-page condition is the current write's or none (§2023:14.9.51.4 GR27): cleared at the start of every
     /// WRITE and on every path out of a §2023:13.18.34.4 GR6b violation (an unsuccessful WRITE has none by construction).</summary>
     internal void ClearEndOfPage() => EndOfPageCondition = null;
 
@@ -126,14 +126,13 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// <summary>The end of the LINAGE page regime: the page model does not outlive the open mode that
     /// established it. §2023:13.18.34.4 GR6b 1 determines the values "at the completion of an OPEN statement with
     /// the OUTPUT phrase" and GR7 d) sets the counter there; no rule establishes one for any other open mode.
-    /// Without this reset a connector CLOSEd after OPEN OUTPUT and reopened in any other mode kept the closed
-    /// file's page size, margins and counter and laid the old page's geometry over the new open: a stale model
+    /// Without this reset a connector CLOSEd after OPEN OUTPUT and reopened in any other mode would keep the closed
+    /// file's page size, margins and counter and lay that page's geometry over the new open: a stale model
     /// driving real bytes. Cleared here, such a write finds no <see cref="HasLogicalPage"/> and takes the plain print
-    /// stream, which is what a mode with no logical page owes. (The EXTEND case is not legal source anyway,
-    /// §2023:14.9.27.3 SR2, "The EXTEND phrase shall be specified only if the access mode of the file connector
+    /// stream, which is what a mode with no logical page owes. (OPEN EXTEND of a LINAGE file is refused at compile
+    /// time, §2023:14.9.27.3 SR2, "The EXTEND phrase shall be specified only if the access mode of the file connector
     /// referenced by file-name-1 is sequential and the LINAGE clause is not specified in the file description
-    /// entry for file-name-1", but that syntax rule is not diagnosed today, so the reset is what stands between
-    /// that source and a stale page model; OPEN INPUT/I-O of a LINAGE file is legal and is covered by the same
+    /// entry for file-name-1"; OPEN INPUT and I-O of a LINAGE file are legal and are covered by this
     /// clearing.) The counter itself is left where the last write put it: §2023:8.4.3.14
     /// gives LINAGE-COUNTER no value for a closed file, and the next OPEN OUTPUT sets it (GR7 d).</summary>
     internal void EndLinagePage() =>
@@ -141,7 +140,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
 
     /// <summary>Adopt the LINAGE operand values for the (next) logical page (ISO §2023:13.18.34.4 GR6 b: at OPEN
     /// OUTPUT completion, during a WRITE ADVANCING PAGE, and during a page-overflow WRITE, <i>"the value applies
-    /// to the next logical page"</i>), and APPLY GR6 b)'s two value rules. Returns whether the values conform.
+    /// to the next logical page"</i>), and apply GR6 b)'s two value rules. Returns whether the values conform.
     /// <list type="number">
     /// <item>§2023:13.18.34.4 GR6b 1, <i>"The page size shall be greater than zero."</i></item>
     /// <item>§2023:13.18.34.4 GR6b 2, <i>"The footing start shall be greater than zero and not greater than the
@@ -211,7 +210,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// does and where the device goes in the same sentence. <paramref name="lines"/> &lt; 0 = ADVANCING PAGE.
     /// Rules:
     /// <list type="bullet">
-    /// <item>ADVANCING PAGE IS A PAGE OVERFLOW. §2023:13.18.34.4 GR7c 1 resets the counter to one
+    /// <item>ADVANCING PAGE is a page overflow. §2023:13.18.34.4 GR7c 1 resets the counter to one
     ///   and says how: <i>"During the resetting of LINAGE-COUNTER to the value one, the value of LINAGE-COUNTER
     ///   is implicitly incremented to exceed the value specified by integer-1 or the data item referenced by
     ///   data-name-1"</i>, the counter passes the page size, which is §2023:14.9.51.4 GR26a)'s trigger (<i>"This
@@ -221,8 +220,8 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     ///   next logical page"</i>), one reset (GR7 c) 1 / c) 4) and one end-of-page condition, which an
     ///   EC-I-O-EOP-OVERFLOW declarative, an exception-checking PERFORM's WHEN phrase and FUNCTION
     ///   EXCEPTION-STATUS see, and which keeps a NOT END-OF-PAGE imperative from running (GR28). §2023:14.9.51.3 SR18
-    ///   bars only the AT END-OF-PAGE phrase beside ADVANCING PAGE (docs/conformance/4, "DETERMINATION —
-    ///   WRITE ADVANCING PAGE on a logical page is a page overflow"). Not a form feed: GR25 h) is the
+    ///   bars only the AT END-OF-PAGE phrase beside ADVANCING PAGE (docs/conformance/4, the determination that
+    ///   WRITE ADVANCING PAGE on a logical page is a page overflow). Not a form feed: GR25 h) is the
     ///   form-feed arm and it is the NO-LINAGE case.</item>
     /// <item>ADVANCING n travels n lines and adds n (GR7c2/GR25a); a plain WRITE travels 1 and adds 1 (GR7c3,
     /// the caller passes 1). n = 0 is GR25 c)'s "no repositioning".</item>
@@ -231,7 +230,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     ///   bottom margin and the next page's top margin, all of which are lines of the logical pages GR1 defines
     ///   and GR8 lays contiguously, and counter := 1 (GR7c4, never a modulo carry), overflow end-of-page.</item>
     /// <item>Else, FOOTING specified and counter at/past the footing start ⇒ footing end-of-page (GR26b).</item>
-    /// <item>⚖ <b>counter == page body is an adjudicated boundary, do not "correct" either comparison to match
+    /// <item><b>counter == page body is an adjudicated boundary, do not "correct" either comparison to match
     ///   GR26's printed words.</b> Arm a) as printed fires at counter ≥ page size and arm b) is clamped to
     ///   counter &lt; page size; at counter == page size those cannot both hold with §2023:13.18.34.4 GR2 (all
     ///   page-size lines "may be written or spaced"), GR3 (the footing area is [footing, page size]
@@ -242,10 +241,10 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     ///   size, which carries the survey and the NIST SQ201M evidence; it is pinned at the
     ///   boundary by conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob (+ the 85 twin) on both arms of the
     ///   FOOTING dispatch, and by LinageConformanceTests.Gr26ab_CounterEqualsBody_IsFootingEopNotOverflow.</item>
-    /// <item>GR6b2/3: at the two page transitions, AFTER the overflow decision was made against the old page
-    ///   body AND after all positioning on the current page (GR6 b) 2's own words: <i>"This occurs before the
+    /// <item>GR6b2/3: at the two page transitions, after the overflow decision was made against the old page
+    ///   body and after all positioning on the current page (GR6 b) 2's own words: <i>"This occurs before the
     ///   device is positioned and after all positioning on the current page"</i>), re-evaluate the operand
-    ///   values; they apply to the NEXT logical page (§2023:13.18.34.4 GR6). <see cref="BeginNextLogicalPage"/> is
+    ///   values; they apply to the next logical page (§2023:13.18.34.4 GR6). <see cref="BeginNextLogicalPage"/> is
     ///   split along exactly that sentence.</item>
     /// </list>
     /// The AT END-OF-PAGE branch observes the POST-advance counter (SQ201M's footing lines print the triggering
@@ -256,7 +255,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// violate §2023:13.18.34.4 GR6b: the caller shall then abandon the rest of the WRITE.</returns>
     internal bool PositionOnLogicalPage(int lines, Func<LinagePage> page)
     {
-        EndOfPageCondition = null;   // reset at the start of every counter-advancing write (the legacy entry reset)
+        EndOfPageCondition = null;   // reset at the start of every counter-advancing write
         // The device is on the page body only once this page's top margin is behind it (GR4); every travel and
         // every presentation materializes it first, so the two call sites agree by construction.
         EmitTopMarginIfPending();
@@ -270,7 +269,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
             // Page overflow (§2023:14.9.51.4 GR26a): the line does not fit in the page body, the device repositions
             // to the first writable line of the succeeding page and the counter resets to 1 (GR7c4, and GR7c1
             // for ADVANCING PAGE), never GR25 h)'s form feed, which is the arm for a file with NO LINAGE clause.
-            // ⚖ strict `>`, NOT `>=`, the adjudicated boundary (docs/conformance/4). GR26a
+            // Strict `>`, not `>=`: the adjudicated boundary (docs/conformance/4). GR26a
             // as printed says "equal to or exceeds the page size"; `>=` here would push a record that lands on
             // the LAST body line onto the next page and make that line unwritable forever, against §2023:13.18.34
             // GR2. The doc comment above carries the full derivation and the survey.
@@ -284,15 +283,15 @@ internal sealed class LinageControl(LinageControl.IDevice device)
         {
             // Footing-area end-of-page (§2023:14.9.51.4 GR26b): FOOTING is specified and this WRITE prints or spaces
             // within the footing area (counter at/past the footing start, still within the page body).
-            // ⚖ no upper clamp, the adjudicated boundary (docs/conformance/4). GR26b as
+            // No upper clamp: the adjudicated boundary (docs/conformance/4). GR26b as
             // printed adds "and is less than the page size"; honouring that clamp would exclude the page-size
             // line, which §2023:13.18.34.4 GR3 places inside the footing area ("between the footing start and the
             // page size, inclusive"). The overflow arm above already took every counter past the body, so
             // reaching here means counter ≤ page body and the clamp has nothing left to exclude but GR3's own
             // last line. IBM Enterprise COBOL documents the footing condition with no upper clamp likewise.
             // The test is on the phrase's presence, not on a positive value: a specified
-            // footing start is in (0, page size] by GR6 b) 2, which Evaluate has already enforced, so a
-            // `_footing > 0` guard here would be re-deciding presence from a value, the sentinel collision.
+            // footing start is in (0, page size] by GR6 b) 2, which EvaluateLinage has already enforced, so a
+            // `_footing > 0` guard here would be deciding the phrase's presence from its value.
             EndOfPageCondition = Exceptions.ExceptionCatalog.IoEop;   // §2023:14.9.51.4 GR27a: caused by GR26 b)
         }
         return true;
@@ -310,7 +309,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     ///   <i>"apply to the next logical page"</i>;</item>
     /// <item>one line onto the next page's first line, GR8's <i>"Each logical page is contiguous to the next
     ///   with no additional spacing provided"</i> is what makes it exactly one, leaving the device on page
-    ///   line 1 with the NEW top margin still to be materialized, which is the same state OPEN OUTPUT leaves
+    ///   line 1 with the new page's top margin still to be materialized, which is the same state OPEN OUTPUT leaves
     ///   (<see cref="Begin"/>). The two page starts are therefore one state, not two.</item>
     /// </list>
     /// The counter is reset here and nowhere else for a transition (§2023:13.18.34.4 GR7c 1 and c) 4).</summary>

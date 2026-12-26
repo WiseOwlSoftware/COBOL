@@ -26,35 +26,29 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         EmitExpr call = FloatBody(ic, body);
         // SIGN's binary64 twin returns the integer -1, 0 or +1 (§2023:15.81.4); it joins the binary64 lane by C#'s implicit long-to-double widening.
         if (call.Type is PrimitiveType { Kind: Primitive.Int64 }) call = B.Convert(call, NumNodes.Dbl, ConversionKind.NumericWiden);
-        // The KIND OF the BINARY64 is asked once, by the rule the bind-time prediction asks too: an engine
+        // The kind of the binary64 is asked once, by the rule the bind-time prediction asks too: an engine
         // approximation (the floating-math family, or a function of approximations only) lands by its shortest round-trip decimal;
         // a value derived from a float item's content (ABS, MAX, FRACTION-PART, SUM ... of it) lands by its exact binary value, as
         // the item itself does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
-        // The arithmetic mode is tested before the receiver shape, and the comment below says why each arm is
-        // where it is. §2023:15.4.1: "When standard-decimal arithmetic or standard-binary arithmetic is
-        // in effect, the returned value for numeric and integer functions is contained in a temporary standard data
+        // The arithmetic mode is tested before the receiver shape. §2023:15.4.1: "When standard-decimal arithmetic or standard-binary
+        // arithmetic is in effect, the returned value for numeric and integer functions is contained in a temporary standard data
         // item in the intermediate form defined for the arithmetic mode in effect", unconditional on whether the
-        // function has an equivalent arithmetic expression AND on the shape of whatever consumes the value, and
+        // function has an equivalent arithmetic expression and on the shape of whatever consumes the value, and
         // §2023:8.8.1.5.1 makes the mode "a method of evaluating an arithmetic expression, an arithmetic statement, the
-        // SUM clause, AND CERTAIN INTEGER AND NUMERIC FUNCTIONS as specified in 15.4.1", the function itself, not
-        // only its use as an operand. The last-¶ exemption ("When a numeric or integer function does not have an
+        // SUM clause, and certain integer and numeric functions as specified in 15.4.1": the function itself, not
+        // only its use as an operand. The last-paragraph exemption ("When a numeric or integer function does not have an
         // equivalent arithmetic expression, its returned value is implementor-defined unless otherwise specified in
-        // the function definition") exempts the VALUE (the binary64 approximation this family computes) never the
-        // container. This is the ordering NUMERIC_DESIGN.md D3 states for the whole engine ("the mode
-        // branch runs BEFORE the D16 float branch") and that NumericRenderer.CombineCore, NumericRenderer.Power and
-        // NumericRenderer.Landed already keep; this renderer was the one place that read the receiver first, so
-        // under ARITHMETIC IS STANDARD-DECIMAL the SDIDI arm was unreachable for every receiver-less or
-        // float-receiver reference and the raw binary64 escaped. Measured before the fix, with
-        // A = 1.570796326794896619231321691639: `MOVE FUNCTION TAN(A)` landed 16331239353195368.96 (the binary64
-        // ×10^scale artifact of CobolFloat.ToScaledUnchecked) while `COMPUTE R = FUNCTION TAN(A)` landed
-        // 16331239353195370.00, the same function, the same argument, two returned values in one run, which
-        // §2023:15.4.1 forbids outright ("the returned value is the same for all instances of a given function within a
+        // the function definition") exempts the value (the binary64 approximation this family computes), never the
+        // container. NumericRenderer.CombineCore, NumericRenderer.Power and NumericRenderer.Landed keep the same order:
+        // the mode branch runs before the float branch. Reading the receiver first would make the SDIDI arm unreachable
+        // for every receiver-less or float-receiver reference and let the raw binary64 escape, so that one function
+        // with one argument could return two values in one run (for example through MOVE and through COMPUTE, or
+        // through DISPLAY's binary64 E-notation and the SDIDI's own item-92 text, CobolDec.ToFunctionText), which
+        // §2023:15.4.1 forbids ("the returned value is the same for all instances of a given function within a
         // single execution of the runtime element so long as the value and order of the arguments, the collating
-        // sequence, and the locale are unchanged"). The text channel diverged the same way: `DISPLAY FUNCTION
-        // SIN(0.00000000000000000001)` printed `1E-20`, CobolFloat.Display's binary64 E-notation, where the
-        // SDIDI's own item-92 text (CobolDec.ToFunctionText) is `0.00000000000000000001`.
-        // The residue this reaches is exactly the prose family with no §2023:15.4.1 r1 equivalent arithmetic expression
-        // and no RenderDec body, ACOS, ASIN, ATAN, COS, SIN, TAN, LOG, LOG10, RANDOM: everything else with
+        // sequence, and the locale are unchanged").
+        // The functions this arm reaches are the prose family with no §2023:15.4.1 r1 equivalent arithmetic expression
+        // and no RenderDec body (ACOS, ASIN, ATAN, COS, SIN, TAN, LOG, LOG10, RANDOM): everything else with
         // NativeFamily.Binary64 has another carrier under a standard mode (FunctionCarrierLaw.DecidedByFunction).
         //
         // Under a standard mode the result converts in, it does not quantize. The prose
@@ -62,16 +56,15 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // but under STANDARD-DECIMAL that approximation is contained in an SDIDI (§2023:15.4.1), CobolDec.FromApproximation,
         // its shortest round-trip decimal (an approximation is not a float data item, whose §2023:8.8.1.5.1 conversion is
         // the exact CobolDec.FromBinary64), and lands at the receiver once, instead of truncating to unscaled at a receiver-derived
-        // working scale first (the triage rows RV-15.8.4-1 / RV-15.10.4-1 / RV-15.11.4-1 / RV-15.35.4-1 measured
-        // the double quantization). A domain row's RealResult stays inside the conversion: it is the NaN → EC-ARGUMENT-FUNCTION
-        // raise site, so the screen fires identically in every mode and every receiver shape (DomainScreenedResult).
+        // working scale first (which would quantize the double twice). A domain row's RealResult stays inside the conversion:
+        // it is the NaN → EC-ARGUMENT-FUNCTION raise site, so the screen fires identically in every mode and every receiver
+        // shape (DomainScreenedResult).
         //
-        // And the order is structural, not positional. The native arms live in <see cref="RenderFloatNative"/>,
-        // which is not given the mode and cannot test it, so an arm added there cannot pre-empt the container rule:
-        // the defect this shape closes was exactly an arm sitting one line too high. `num.StandardDecimal` is
-        // read here and nowhere below (StandardModeReturnedValueContainerDriftTests proves the property over every
-        // function of NativeFamily.Binary64, so a new float function inherits it without anyone remembering to).
-        // The standard-mode lift is the one operand lift (NumericRenderer.DecOperand): an approximation enters by its shortest
+        // The order is structural, not positional. The native arms live in RenderFloatNative,
+        // which is not given the mode and cannot test it, so an arm added there cannot pre-empt the container rule.
+        // num.StandardDecimal is read here and nowhere below (StandardModeReturnedValueContainerDriftTests checks the property
+        // over every function of NativeFamily.Binary64, so a new float function is covered automatically).
+        // The standard-mode lift is the one operand lift (NumericRenderer.DecOperandNode): an approximation enters by its shortest
         // round-trip decimal, a value derived from a float item by §2023:8.8.1.5.1's conversion of the item (CobolDec.FromBinary64).
         EmitExpr result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
@@ -79,9 +72,9 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
             : RenderFloatNative(result, approximation);
     }
 
-    /// <summary>The binary64 CALL this family computes in: the argument run only, with no container or receiver
+    /// <summary>The binary64 call this family computes in: the argument run only, with no container or receiver
     /// decision in it (those belong to <see cref="RenderFloat"/> and
-    /// <see cref="RenderFloatNative"/> respectively, and mixing them is what let an arm order go wrong).</summary>
+    /// <see cref="RenderFloatNative"/> respectively).</summary>
     private EmitExpr FloatBody(BoundIntrinsicCall ic, Binary64Body body)
     {
         RuntimeBody method = body.Body;
@@ -172,7 +165,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// (<c>FinancialFunctions.PresentValueBase</c>), from the rate's exact carrier after the one §2023:15.74.3 AR2 screen
     /// (<see cref="ExactArg"/>), or from a float rate's own binary64 after <see cref="DomainArg"/>.</summary>
     /// <remarks>The base, not the rate: <c>1 + rate</c> cancels at the domain's bound, so a body
-    /// forming it from the narrowed rate turned the legal −0.99999999999999999999 into a base of 0 and answered ∞.
+    /// forming it from a narrowed rate would turn the legal −0.99999999999999999999 into a base of 0 and answer ∞.
     /// INTAKE(exact) for an exact carrier; INTAKE(APPROXIMATED) for a float one, whose binary64 is the argument.</remarks>
     private EmitExpr PresentValueBase(BoundIntrinsicCall ic, BoundOperand a)
     {
@@ -182,28 +175,28 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
 
     /// <summary>Argument-1 of a binary64-family call, screened against the row's §15.x.3 value domain on its exact
     /// carrier before it becomes the body's double; a row with
-    /// no domain takes the plain <see cref="FunctionNumericArguments.DblOf"/>. The screen is the ONLY place such a rule is decided: the
+    /// no domain takes the plain <see cref="FunctionNumericArguments.DblOf"/>. The screen is the only place such a rule is decided: the
     /// runtime bodies carry no second test on the double (a legal argument rounded onto a bound would trip it).</summary>
     /// <remarks>INTAKE(APPROXIMATED), binary64 from the raw carrier, after an exact domain test on that carrier.</remarks>
     private EmitExpr DomainArg(BoundIntrinsicCall ic, NumX x) =>
         ic.Sig.Domain is IntrinsicDomain.None ? NumericRenderer.RealOf(x) : DomainScreen(ic, x);
 
-    /// <summary>The one place a BINARY64 result is READ for a domain violation, and only a domain row's. A
+    /// <summary>The one place a binary64 result is read for a domain violation, and only a domain row's. A
     /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
     /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
     /// states, so it is rejected too), and <c>NumericResults.RealResult</c> turns that NaN into the §2023:15.3 default. Any
     /// other row's NaN is a NaN argument carried through (FUNCTION MAX (X Y), FUNCTION EXP (X), X a NaN FLOAT-LONG item; a body with no value for one
     /// asks <c>NumericResults.NoReturnedValue</c> itself):
     /// §2023:14.6.13.2 GR3 makes its reference EC-DATA-NOT-FINITE, raised at the argument (<c>CobolFloat.Sending</c>), and
-    /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Reading every
-    /// NaN as a domain breach raised EC-ARGUMENT-FUNCTION for those and replaced the NaN by 0.</summary>
+    /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Such a NaN is
+    /// therefore not read as a domain breach, which would raise EC-ARGUMENT-FUNCTION and replace it by 0.</summary>
     private static EmitExpr DomainScreenedResult(BoundIntrinsicCall ic, EmitExpr call) =>
         ic.Sig.Domain is IntrinsicDomain.None ? call : Body(IntrinsicBody.RealResult, call);
 
-    /// <summary>The §2023:15.4.1 float family under NATIVE arithmetic: the receiver-shape arms, and only those.
+    /// <summary>The §2023:15.4.1 float family under native arithmetic: the receiver-shape arms, and only those.
     /// <para>It is a separate method so the arithmetic mode is settled before any of this runs: the container
-    /// question belongs to <see cref="RenderFloat"/>, this one answers the D16 quantization question. Deliberately
-    /// mode-blind.</para></summary>
+    /// question belongs to <see cref="RenderFloat"/>, this one answers whether and how to quantize the binary64.
+    /// Deliberately mode-blind.</para></summary>
     private NumX RenderFloatNative(EmitExpr result, bool approximation)
     {
         // Whether this VALUE lands at all, and at what scale and mode, is one decision taken once on
@@ -217,33 +210,28 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         var landing = num.Receiver.FloatLanding(num.Outermost);
         // A float receiver keeps the transcendental result in the binary64 pipeline (full precision, SQRT(2) into a
         // COMP-2 is 1.4142135623730951, not the scale-9 1.414213562); a fixed receiver quantizes through FromDouble
-        // at the landing chosen just above. (D16 review finding.)
+        // at the landing chosen just above.
         //
-        // And so does a nested operand: the third shape, and the one that was missing.
-        // A returned value feeding a larger expression is not transferred anywhere yet, so quantizing it at a
-        // ≥9 working scale merely truncates it one digit too early and every operation above it propagates the
-        // loss: `COMPUTE R = FUNCTION SQRT(3) * 2` into PIC 9V9(9) gave 3.464101614 where a COMP-2 item holding
-        // the identical binary64 gave 3.464101615, and `FUNCTION SQRT(10) ** 2` gave 9.999999998 against that
-        // arm's 10.000000000. §2023:15.4.1 forbids the split, "the returned value is the same for all instances of a
-        // given function within a single execution of the runtime element so long as the value and order of the
-        // arguments, the collating sequence, and the locale are unchanged", and the receiver-less RELATION
-        // channel, which has always kept the binary64, already agreed with the COMP-2 item. Keeping it here makes
-        // the four channels one value by construction, and lets CombineCore's Real lane evaluate the expression
-        // entirely in IEEE binary64 as numeric design D16 says it does. (Guard digits are not the alternative:
-        // a landing cannot know how many multiplications sit above it, and two guarded scale-23 operands
-        // multiply into a scale-46 product the Int128 carrier wraps, ReceiverContext.FloatLanding derives it.)
+        // A nested operand also keeps the binary64. A returned value feeding a larger expression is not transferred
+        // anywhere yet, so quantizing it at a ≥9 working scale would truncate it one digit too early and every operation
+        // above it would propagate the loss (`COMPUTE R = FUNCTION SQRT(3) * 2` would differ from the same computation
+        // on a COMP-2 item holding the identical binary64). §2023:15.4.1 forbids the split, "the returned value is the
+        // same for all instances of a given function within a single execution of the runtime element so long as the value
+        // and order of the arguments, the collating sequence, and the locale are unchanged", and the receiver-less relation
+        // channel keeps the binary64 as the COMP-2 item does. So CombineCore's Real lane evaluates the expression
+        // entirely in IEEE binary64. (Guard digits are not the alternative: a landing cannot know how many
+        // multiplications sit above it, and two guarded scale-23 operands multiply into a scale-46 product the Int128
+        // carrier wraps; see ReceiverContext.FloatLanding.)
         //
-        // And so does a receiver-less context, under NATIVE arithmetic (the half no
-        // working-scale choice can reach, the standard-mode arm above now owns the other modes, which is the
-        // scope this citation always had).
+        // A receiver-less context keeps the binary64 too, under native arithmetic (the standard modes are handled by
+        // RenderFloat's SDIDI arm).
         // §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned
         // value are defined by the implementor", WiseOwl COBOL's determination is that the §2023:15.4.1 float family's
         // returned value is a binary64, and the quantization exists only to land it in a fixed-point receiver,
-        // whose scale is what defines the quantization. With no receiver there is no scale to quantize TO, and the
-        // arbitrary ws = 9 stand-in was not merely a different rendering, it was wrong, because FromDouble
-        // saturates: `IF FUNCTION EXP10(30) = FUNCTION EXP10(31)` evaluated TRUE (both sides saturating to the
-        // same Int128.MaxValue) and `DISPLAY FUNCTION EXP10(31)` printed 170141183460469231731687303715.884105727.
-        // Every consumer of a receiver-less numeric already has a Real arm and is more correct on it: a relation
+        // whose scale is what defines the quantization. With no receiver there is no scale to quantize to, and a
+        // stand-in scale would be wrong, because FromDouble saturates: `IF FUNCTION EXP10(30) = FUNCTION EXP10(31)`
+        // would be true (both sides saturating to the same Int128.MaxValue).
+        // Every consumer of a receiver-less numeric has a Real arm and is more correct on it: a relation
         // compares natively (§2023:8.8.4.2.4, "comparison proceeds by the rules of native arithmetic", the same arm a
         // COMP-2 operand takes), the text channel renders through the one CobolFloat.Display a float item uses
         // (§2023:14.9.11.4 GR1), and a MOVE source lands through CobolFloat.ToScaledUnchecked at the receiver's scale, which is
@@ -251,13 +239,11 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // the unchecked one keeps the low-order digits, so no saturation sentinel is ever stored as a value.
         // This is what makes FUNCTION SQRT(2) and a COMP-2 item holding that value the same value everywhere,
         // as a numeric intrinsic's value must be.
-        // Every arm takes the one screened result. FromDouble was once where an out-of-domain NaN became the §2023:15.3
-        // EC-ARGUMENT-FUNCTION default (or the raise, under checking); leaving the value in binary64 skipped it, so
-        // `COMPUTE R = FUNCTION ACOS(2)` gave the default 0 while `IF FUNCTION ACOS(2) = 0` propagated a raw NaN
-        // and compared FALSE (found by the Phase-B §2023:15.55 refuter). The screen is now RenderFloat's
-        // DomainScreenedResult, around the call before any arm, so a function's returned value does not depend on the
+        // Every arm takes the one screened result: RenderFloat applies DomainScreenedResult around the call before any arm,
+        // so an out-of-domain argument gives the §2023:15.3 EC-ARGUMENT-FUNCTION default (or the raise, under checking)
+        // whether or not the value is then quantized. A function's returned value does not depend on the
         // shape of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is.
-        // The BINARY64 that stays is an approximation the engine produced, not a float item's CONTENT.
+        // The binary64 that stays is an approximation the engine produced, not a float item's content.
         // It is the same value a COMP-2 item holding it would carry, so every receiver-less channel (a
         // relation, the text channel, a MOVE source) still reads one binary64; but as an operand it is flagged
         // Approximate, and NumericRenderer.CombineCore (the one place the lane is chosen) lifts it to the SDIDI
@@ -275,12 +261,13 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // `FUNCTION ACOS(-1) + 0` lands 3.1416, the nested arm above, and so does standard-decimal.
         // The quantizer's landing form past the carrier is the STATEMENT's: saturate under ON SIZE
         // ERROR / EC-SIZE checking (the capacity check raises), the low-order digits for the no-phrase store.
-        // The VALUE it lands is the approximation's, the same one the operand lift and the receiver-less landings READ:
+        // The value it lands is the approximation's, the same one the operand lift and the receiver-less landings read:
         // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
-        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read Binary64Carrier.Approximate). Landing the binary expansion stored
-        // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
-        // A VALUE derived from a float item lands by the item's exact binary VALUE, through the landing `COMPUTE R = F`
+        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read Binary64Carrier.Approximate). Landing the binary
+        // expansion instead would store 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` where `COMPUTE R = 0 + FUNCTION EXP10(-6)`
+        // stores 0.000001.
+        // A value derived from a float item lands by the item's exact binary value, through the landing `COMPUTE R = F`
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
         if (value.Carrier is not Binary64Carrier { Approximate: true })
             return new NumX(K.FloatToScaled(value.Node, approximation: false, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);

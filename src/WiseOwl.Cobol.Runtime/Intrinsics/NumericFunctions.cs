@@ -22,9 +22,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>FUNCTION SIGN (A − 0)</c> of 1E-9 is +1 (§2023:15.81.4 RV1a).</item>
 /// <item><c>…Exact</c> and <c>…Whole</c>: native arithmetic over the arguments' exact values (<see cref="CobolExact"/>), the function's value rounded
 /// once; <c>…Wide</c>: the same over an exact value past <see cref="Int128"/> (<see cref="CobolWide"/>), which the compiler sends here only when the
-/// digit bounds prove that the work fits <see cref="CobolWide.MaxDigits"/> (<c>IntrinsicCarrierRules.WideLaneDigitBound</c>).</item>
+/// digit bounds prove that the work fits <see cref="CobolWide.MaxDigits"/> (<c>IntrinsicCarrierRules.WideWork</c>).</item>
 /// </list>
-/// <para>why the NATIVE bodies round once. Under native arithmetic the method of evaluating "all integer and numeric functions" is the
+/// <para>Why the native bodies round once. Under native arithmetic the method of evaluating "all integer and numeric functions" is the
 /// implementor's (§2023:8.8.1.3), and §2023:15.4.1 makes the value "an implementor-defined approximation of the value of that expression". WiseOwl
 /// COBOL's choice is GnuCOBOL's, which evaluates these functions from the exact argument values: <c>VARIANCE (P, P - 1)</c> of a
 /// 39-digit P is 0.25, and <c>FUNCTION ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is every digit of the 39-digit product
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// operand needs 49 digits, past the <see cref="Int128"/> carrier. Under native arithmetic a list that may leave that carrier takes the exact
 /// bodies (<c>IntrinsicCarrierRules.AlignmentMayLeaveCarrier</c>), and a step past it is the size error condition, never a wrap
 /// (<see cref="NumericResults.SizeEscape"/>).</para>
-/// <para>no body takes an INTEGER argument (§2023:15.3 type 6) AS A binary64. The renderer takes such an argument's integer through the one
+/// <para>No body takes an integer argument (§2023:15.3 type 6) as a binary64. The renderer takes such an argument's integer through the one
 /// intake of <see cref="NumericArguments"/> before a carrier is chosen, so MOD has no <c>…Real</c> body.</para>
 /// <para>LOG, LOG10, EXP, EXP10, E and PI are binary64 in every mode of arithmetic: their returned-value rules are prose approximations, not
 /// equivalent arithmetic expressions, so the value is the implementor's (§2023:15.4.1, last paragraph), and one that enters a standard-decimal
@@ -48,9 +48,8 @@ public static class NumericFunctions
 
     /// <summary>ABS (§2023:15.7.4, COBOL-2002+): the absolute value, at the argument's own scale.</summary>
     /// <remarks><see cref="Int128.MinValue"/> has no representable magnitude. A signed 16-byte binary
-    /// item holds −2^127 (its container, DOC-A.1-208), <c>-v</c> on it wraps to itself, and the former
-    /// <c>v &lt; 0 ? -v : v</c> returned a NEGATIVE "absolute value" that a signed receiver then stored as garbage. The
-    /// result 2^127 is past the native intermediate data item (a scaled <see cref="Int128"/>, DOC-A.1-123), so it is
+    /// item holds −2^127 (its container, DOC-A.1-208), and <c>-v</c> on it wraps to itself, so a plain
+    /// <c>v &lt; 0 ? -v : v</c> would return a negative "absolute value" that a signed receiver then stores as garbage. The
     /// the size error condition like every other step that leaves the carrier, §2023:14.7.5 rule 5 with the range checked
     /// (DOC-A.1-179), the one <see cref="NumericResults.SizeEscape"/> every exact function shares, and never a wrap. (A UInt128
     /// result would hold it, but it changes this public entry's signature, an incompatible change of the runtime
@@ -63,7 +62,7 @@ public static class NumericFunctions
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double AbsReal(double v) => NumericResults.NoReturnedValue(double.IsNaN(v), "ABS", "§2023:15.7.4 RV1") ? 0 : Math.Abs(v);
 
-    /// <summary>§2023:15.7 ABS — |argument|, exponent untouched.</summary>
+    /// <summary>§2023:15.7 ABS: |argument|, exponent untouched.</summary>
     [GeneratedCodeCallable]
     public static CobolDec AbsDec(CobolDec a) =>
         NumericResults.NoReturnedValue(a.IsNaN, "ABS", "§2023:15.7.4 RV1") ? CobolDec.From(0, 0) : a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
@@ -71,7 +70,7 @@ public static class NumericFunctions
     // The unary exact family on the run-time-scaled exact value: ABS, SIGN, INTEGER,
     // INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (CobolExact). Their value is
     // the argument's own digits, so each keeps every one: a value on the wide form through the …Wide body at its run-time scale, an
-    // SDIDI-carried one (past 77 digits) through the …Dec body over its own exact significand (Image IS the value then: TryWide
+    // SDIDI-carried one (past 77 digits) through the …Dec body over its own exact significand (Image is the value then: TryWide
     // fails at a positive scale only for an SDIDI value). Passing the argument as its 34-digit round-to-odd image would make
     // INTEGER (P + 0.0E0) - P of a 39-digit P the image's residue once the subtraction keeps P exact.
 
@@ -96,7 +95,7 @@ public static class NumericFunctions
     /// fold past <see cref="Int128.MaxValue"/>): never negative, so 0 or +1. A separate U-named entry (see
     /// <see cref="ZonedImage.FormatDisplayU"/> for why the lanes are named, not overloaded): narrowing the argument
     /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1
-    ///.</summary>
+    /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1.</summary>
     [GeneratedCodeCallable]
     public static long SignOfU(UInt128 v) => v == 0 ? 0 : 1;
 
@@ -137,9 +136,9 @@ public static class NumericFunctions
     public static double FloorReal(double v) => NumericResults.Returned(Math.Floor(v), "INTEGER", "§2023:15.44.4 RV1");
 
     /// <summary>§2023:15.44 INTEGER: the greatest integer not greater than the argument (floor).</summary>
-    /// <remarks>on the decimal, never through an Int128 landing: <c>ToUnscaled</c> is the unchecked
-    /// final-transfer arm, which keeps only the low-order digits of a magnitude of 10^38 or more - INTEGER(10 ** 40)
-    /// answered 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The one rule is
+    /// <remarks>Computed on the decimal, never through an Int128 landing: <c>ToUnscaled</c> is the unchecked
+    /// final-transfer arm, which keeps only the low-order digits of a magnitude of 10^38 or more, so INTEGER(10 ** 40)
+    /// would answer 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The one rule is
     /// <see cref="CobolDec.FloorToInteger"/>.</remarks>
     [GeneratedCodeCallable]
     public static CobolDec FloorDec(CobolDec a) =>
@@ -173,7 +172,7 @@ public static class NumericFunctions
     /// <summary>INTEGER (§2023:15.44.4) and INTEGER-PART (§2023:15.49.4) of an unsigned-wide argument at
     /// <paramref name="scale"/> fraction digits: floor and truncation agree on a non-negative value, so one body
     /// answers both. The result is a scale-0 integer in the unsigned-wide lane: an argument of 2^127 + 1 at scale 0
-    /// IS its own integer part, which the Int128 body cannot hold. A negative scale (trailing P)
+    /// is its own integer part, which the Int128 body cannot hold. A negative scale (trailing P)
     /// multiplies, and a product past 2^128 is the §2023:14.7.5 rule 5 size error like every other exact step.</summary>
     [GeneratedCodeCallable]
     public static UInt128 IntegerPartU(UInt128 v, int scale)
@@ -249,18 +248,16 @@ public static class NumericFunctions
     /// <remarks>
     /// MOD is implemented on two carriers: the exact <see cref="ModScaled"/> and the SDIDI <c>ModDec</c>; REM on those
     /// and binary64 (<c>RemReal</c>). MOD has no binary64 body: both its positions are §2023:15.3 type 6,
-    /// so the renderer takes their integers before a lane is chosen. A MOD binary64 body would carry the rule twice, and
-    /// a fix to one copy would miss the other: a binary64 body reading <c>b == 0 ? 0 : …</c> is a second, independent
-    /// zero-divisor guard that returns a finite 0.0 and never calls <see cref="Exceptions.ExceptionState.ArgumentError"/>,
-    /// so the exception condition would not be mis-defaulted, it would never be SET. Neither screen the renderer relies on
-    /// could see it either, because the result screen (<c>RealResult</c>, a domain row's only) tests only for NaN. Measured under
-    /// <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c>: <c>DISPLAY FUNCTION MOD(A ** 2, Z)</c> printed 0 and
-    /// execution continued past a condition Table 13 (§2023:14.6.13.1.1) makes fatal, while the very next statement
-    /// (the same function through the exact body) correctly terminated the run unit.
+    /// so the renderer takes their integers before a lane is chosen. A zero-divisor rule written per body could drift: a
+    /// body guarding with <c>b == 0 ? 0 : …</c> would return a finite 0.0 and never call
+    /// <see cref="Exceptions.ExceptionState.ArgumentError"/>, so the exception condition would never be set, and execution
+    /// would continue past a condition Table 13 (§2023:14.6.13.1.1) makes fatal. The result screen (<c>RealResult</c>, a
+    /// domain row's only) tests only for NaN and would not catch it.
     /// <para>The <c>long</c> return converts implicitly to both <see cref="Int128"/> and <see cref="double"/>, so
     /// every carrier's body can <c>return</c> this directly and the §2023:15.3 default, the message and the clause
-    /// citation cannot drift apart again. <c>IntrinsicCarrierAgreementDriftTests</c> asserts the two carriers
+    /// citation cannot drift apart. <c>IntrinsicCarrierAgreementDriftTests</c> asserts the two carriers
     /// agree on it.</para>
+    /// </remarks>
     /// </remarks>
     internal static long ModZeroDivisor() =>
         Exceptions.ExceptionState.ArgumentError($"MOD with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 AR2")})");
@@ -275,7 +272,7 @@ public static class NumericFunctions
         Int128 q = a / b;                                    // truncating quotient of the ALIGNED values
         if (a % b != 0 && (a < 0) != (b < 0)) q -= 1;        // → floor (FUNCTION INTEGER of the true ratio)
         // §2023:15.64.3 AR1 makes both arguments integers, so on conforming source the common scale is 0, no alignment
-        // happens and |b×q| ≤ |a| ≤ 10³¹ — the D1 boundary is unreachable. It IS reachable under --permissive,
+        // happens and |b×q| ≤ |a| ≤ 10³¹, so the Int128 boundary is unreachable. It is reachable under --permissive,
         // whose coercion extension admits a scaled operand and so a nonzero common scale: the floor adjustment
         // then lets |b×q| reach |a|+|b|, and with two aligned near-carrier operands that product wraps. Loud, by
         // the same policy as every other exact-carrier step (see SizeEscape).
@@ -355,7 +352,7 @@ public static class NumericFunctions
     /// <summary>§2023:15.77 REM: argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2), each step on the intermediate as
     /// <see cref="ModDec"/>'s; the native value is <see cref="RemWhole"/>'s.
     /// A zero divisor violates §2023:15.77.3 AR2 (REM's own rule, identically worded to MOD's §2023:15.64.3 AR2) → the one
-    /// REM raise site shared with the exact and binary64 carriers (this body called MOD's).</summary>
+    /// REM raise site shared with the exact and binary64 carriers.</summary>
     [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
@@ -396,7 +393,7 @@ public static class NumericFunctions
 
     /// <summary>FACTORIAL (§2023:15.36.4) under native arithmetic for an argument the compiler knows is at most
     /// <see cref="ScaledFactorialArgument"/>: 0 ⇒ 1; n ⇒ n × (n−1)!. Any other argument takes <see cref="FactorialExact"/>
-    /// (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>), and a standard mode <see cref="FactorialDec"/>. A NEGATIVE
+    /// (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>), and a standard mode <see cref="FactorialDec"/>. A negative
     /// argument violates §2023:15.36.3 AR1: EC-ARGUMENT-FUNCTION, the §2023:15.3 default 0 with checking disabled.</summary>
     [GeneratedCodeCallable]
     public static Int128 Factorial(Int128 n)
@@ -410,7 +407,7 @@ public static class NumericFunctions
         return r;
     }
 
-    /// <summary>FACTORIAL of any argument under NATIVE arithmetic: every digit of n! (§2023:15.36.4 RV1), as GnuCOBOL forms it, since
+    /// <summary>FACTORIAL of any argument under native arithmetic: every digit of n! (§2023:15.36.4 RV1), as GnuCOBOL forms it, since
     /// §2023:15.36.3 AR1 admits every nonnegative integer. A value of 10^6145 or more is the size error condition of the published native
     /// range (docs/conformance DOC-A.1-179; §2023:14.7.5 5)), raised by the multiplication that passes it, so the loop ends there however
     /// large the argument.</summary>
@@ -422,7 +419,7 @@ public static class NumericFunctions
         return r;
     }
 
-    /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c): the equivalent
+    /// <summary>FACTORIAL under a standard arithmetic mode (§2023:15.36.4 RV1c): the equivalent
     /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier. The returned value equals that
     /// expression's (§2023:15.4.1 RV1), whose multiplications are done "from left to right" (§2023:8.8.1.2 GR3) and each
     /// rounded (§2023:8.8.1.5.3), so the product starts at n: from the first product that does not fit (n = 38 at 34 digits)
@@ -444,7 +441,7 @@ public static class NumericFunctions
 
     // ── SQRT (ISO §2023:15.84) ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>SQRT (§2023:15.84) on the NATIVE carrier.</summary>
+    /// <summary>SQRT (§2023:15.84) on the native carrier.</summary>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
     /// <see cref="NumericArguments.DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
     /// here would be the right rule on the wrong value: an SDIDI's <c>ToDouble</c> underflows a tiny negative
@@ -454,16 +451,16 @@ public static class NumericFunctions
     /// <c>sqrt(−0) = −0</c> precisely so that sqrt is not the absolute value there, while <c>|−0.0|</c> is +0.0.
     /// −0.0 is a legal argument-1 (rule 2 admits zero) that a COMP-1/COMP-2 item reaches by ordinary underflow,
     /// and the receiver-less/float arm renders it unquantized through <c>CobolFloat.Display</c>, which is
-    /// IEEE-faithful and prints the sign. <c>Math.Abs</c> IS rule 4, and it is the only input on which it does
+    /// IEEE-faithful and prints the sign. <c>Math.Abs</c> is rule 4, and it is the only input on which it does
     /// any work.</para>
     /// <para>The approximation half needs nothing: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded.</para></remarks>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4 — the absolute value (|−0.0| = +0.0)
+    public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4: the absolute value (|−0.0| = +0.0)
 
     /// <summary>§2023:15.84 SQRT of an SDIDI argument under NATIVE arithmetic (§2023:15.84.4 RV4; the standard modes take
     /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
-    /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed: SQRT(10^−400) is the representable 10^−200, not the
-    /// root of an underflowed +0.0 - and a root outside binary64's own range is the size error condition
+    /// (<see cref="CobolDec.Sqrt"/>) and only then narrowed: SQRT(10^−400) is the representable 10^−200, not the
+    /// root of an underflowed +0.0, and a root outside binary64's own range is the size error condition
     /// (<see cref="NumericResults.InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
@@ -489,21 +486,21 @@ public static class NumericFunctions
     [GeneratedCodeCallable]
     public static double Log(double x) => Math.Log(x);       // §2023:15.55: domain: the screen (§2023:15.55.3 AR2)
 
-    // ── The EXACT-INTAKE bodies: an exact argument taken UNNARROWED ─────────────────────
-    // the returned value is an approximation of the function of ARGUMENT-1, NOT OF its BINARY64. §2023:15.4.1 licenses
+    // ── The exact-intake bodies: an exact argument taken unnarrowed ─────────────────────
+    // The returned value is an approximation of the function of argument-1, not of its binary64. §2023:15.4.1 licenses
     // the approximation of the result; the argument is the exact value a scaled item or an SDIDI holds, and a body
-    // that narrows it first answers for a different argument wherever the function AMPLIFIES the narrowing error:
-    //   · past binary64's RANGE (the SDIDI reaches 10^±6144): LOG10(10^−400) computed log10(+0.0) = −∞, SQRT(10^−400)
-    //     answered 0, SIN(10^400) computed sin(+∞) = NaN and raised EC-ARGUMENT-FUNCTION on a legal argument;
-    //   · where the body is ILL-CONDITIONED — its relative error per unit of argument relative error, |x·f′(x)/f(x)|,
-    //     is unbounded on the domain: sin / cos / tan at every multiple of π/2 (SIN(3.14159265358979323) answered
-    //     1.22·10^−16 where the value is 8.46·10^−18), LOG / LOG10 at 1 (LOG(1.00000000000000000000000001) answered
-    //     0, not 10^−26), ACOS / ASIN at ±1 (ACOS(0.99999999999999999999999999) answered 0, not 1.414·10^−13), and
-    //     EXP / EXP10, whose condition number |x| reaches 709 (EXP(700.1234567890123456789) was 150 ulps off).
+    // that narrows it first would answer for a different argument wherever the function amplifies the narrowing error:
+    //   · past binary64's range (the SDIDI reaches 10^±6144): LOG10(10^−400) would compute log10(+0.0) = −∞, SQRT(10^−400)
+    //     would answer 0, SIN(10^400) would compute sin(+∞) = NaN and raise EC-ARGUMENT-FUNCTION on a legal argument;
+    //   · where the body is ill-conditioned (its relative error per unit of argument relative error, |x·f′(x)/f(x)|,
+    //     is unbounded on the domain): sin / cos / tan at every multiple of π/2 (SIN(3.14159265358979323) would answer
+    //     1.22·10^−16 where the value is 8.46·10^−18), LOG / LOG10 at 1 (LOG(1.00000000000000000000000001) would answer
+    //     0, not 10^−26), ACOS / ASIN at ±1 (ACOS(0.99999999999999999999999999) would answer 0, not 1.414·10^−13), and
+    //     EXP / EXP10, whose condition number |x| reaches 709 (EXP(700.1234567890123456789) would be 150 ulps off).
     // So each overload below takes the CobolDec itself (a domain row through the one screen, DomainDecAdmitted,
     // whose null is a rejected argument) and forms, on the exact carrier, the quantity the function is well
-    // conditioned in — the quadrant and residue about the nearest multiple of π/2, x − 1, 1 − |x|, the integer and
-    // fraction parts of x, or the decimal's own exponent, and narrows only that. Where no amplification exists
+    // conditioned in (the quadrant and residue about the nearest multiple of π/2, x − 1, 1 − |x|, the integer and
+    // fraction parts of x, or the decimal's own exponent) and narrows only that. Where no amplification exists
     // (|x| ≤ π/4 for the periodic trio, |x − 1| ≥ ½ for LOG, |x| ≤ ½ for ACOS / ASIN, |x| &lt; 1 for EXP), and where x is
     // exactly a binary64 (IsBinary64: narrowing loses nothing), the overload is the double body above, ulp for ulp. Not members, each because its condition number is bounded by
     // a constant on the whole domain: ATAN (≤ 1) and SQRT inside binary64's range (½; SQRT takes an SDIDI only, for
@@ -552,7 +549,7 @@ public static class NumericFunctions
         x is not { } v ? double.NaN
         : NearOneWide(v, scale, out double u) ? Log10OnePlus(u) : Math.Log10(v.ToDouble(scale));
 
-    /// <summary>Whether x lies within ½ of 1 — where ln x ≈ x − 1 and the logarithm's condition number 1/|ln x| is
+    /// <summary>Whether x lies within ½ of 1, where ln x ≈ x − 1 and the logarithm's condition number 1/|ln x| is
     /// unbounded, and, if so, <paramref name="u"/> = x − 1 formed on the exact carrier (one 34-digit rounding at
     /// most, far below binary64's) and only then narrowed.</summary>
     private static bool NearOne(CobolDec v, out double u)
@@ -573,7 +570,7 @@ public static class NumericFunctions
         return true;
     }
 
-    /// <summary>ln(1 + u) for a u that carries binary64's RELATIVE precision (Kahan's formulation: w = 1 + u rounds,
+    /// <summary>ln(1 + u) for a u that carries binary64's relative precision (Kahan's formulation: w = 1 + u rounds,
     /// and ln w · u / (w − 1) cancels that rounding exactly, since w − 1 is exact).</summary>
     internal static double LogOnePlus(double u)
     {
@@ -602,8 +599,8 @@ public static class NumericFunctions
         double.IsFinite(x) ? NumericResults.InBinary64Range(Math.Exp(x), nonzero: true, "EXP") : Math.Exp(x);
 
     /// <summary>§2023:15.34 EXP of an exact argument: e^i · e^f over x's integer part i and its exact fraction f = x − i.
-    /// EXP's condition number is |x|, so the narrowed argument's error of |x|·2^−53 was a RELATIVE result error of
-    /// the same size — 150 ulps at x ≈ 700 — while i is exact in binary64 and f is below 1. Below |x| = 1 nothing is
+    /// EXP's condition number is |x|, so the narrowed argument's error of |x|·2^−53 would be a relative result error of
+    /// the same size (150 ulps at x ≈ 700), while i is exact in binary64 and f is below 1. Below |x| = 1 nothing is
     /// amplified and the overload is the double body; past |x| = 1000 the result is outside binary64 whatever the
     /// argument's digits, which <see cref="NumericResults.InBinary64Range"/> makes the size error condition: an
     /// SDIDI argument past binary64's own range narrows to ±∞ and lands there too, correctly.</summary>
@@ -667,35 +664,35 @@ public static class NumericFunctions
 
     // ── RANDOM (ISO §2023:15.75) ────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>RANDOM with no argument (§2023:15.75.3 AR5): the next number of the CURRENT sequence; 0 ≤ r &lt; 1
+    /// <summary>RANDOM with no argument (§2023:15.75.3 AR5): the next number of the current sequence; 0 ≤ r &lt; 1
     /// (§2023:15.75.4 RV1). The sequence is run-unit state (§2023:15.75.3 AR4 scopes the implementor seed to "the first
     /// reference to this function in the run unit") and lives on <see cref="RunUnit.Random"/>: a process-global
-    /// static here let a second run unit in one process continue the first's seeded sequence.
+    /// static here would let a second run unit in one process continue the first's seeded sequence.
     /// The spec form (one current sequence that seeded calls restart and argument-less calls
-    /// continue) is implemented here per the scout brief §4.1; it also satisfies the 0 ≤ r &lt; 1 NIST range checks.</summary>
+    /// continue) is implemented here; it also satisfies the 0 ≤ r &lt; 1 NIST range checks.</summary>
     [GeneratedCodeCallable]
     public static double Random() => RunUnit.Current.Random.Next();
 
-    /// <summary>RANDOM (seed) (§2023:15.75.3 rules 2/3): starts a NEW sequence from the seed and returns its first
+    /// <summary>RANDOM (seed) (§2023:15.75.3 rules 2/3): starts a new sequence from the seed and returns its first
     /// value. Same seed ⇒ same sequence on a given implementation (§2023:15.75.4 RV2, per-process determinism is
-    /// what NIST IF131A exercises; hazard H7). Seeds 0..32767 must yield distinct sequences (rule 3): the .NET
-    /// generator satisfies this for the whole int range. A NEGATIVE seed violates r2 ("zero or a positive
+    /// what NIST IF131A exercises). Seeds 0..32767 must yield distinct sequences (rule 3): the .NET
+    /// generator satisfies this for the whole int range. A negative seed violates r2 ("zero or a positive
     /// integer") and raises EC-ARGUMENT-FUNCTION (a mask would fold it onto a positive seed
     /// and RANDOM(-5) would silently alias RANDOM(0x7FFFFFFB &amp; …)); the mask remains only as the documented
     /// wide-seed mapping for legal values beyond the generator's int range.</summary>
     /// <remarks>
-    /// the SEED IS A <b>TOTAL</b> §15 INTEGER argument, AND the <c>Int128</c> carrier is that claim
-    /// (see <c>IntrinsicRenderer.AsIntWide</c>, whose pairing guard reads this signature).
+    /// The seed is a <b>total</b> §15 integer argument, and the <c>Int128</c> carrier is that claim
+    /// (see <c>FunctionIntegerIntake.AsIntWide</c>, the intake a total argument takes).
     /// §2023:15.75.3 AR2 constrains the SIGN and nothing else ("If argument-1 is specified, it shall be zero or a
     /// positive integer") and §2023:15.75.4 RV3 makes the distinct-sequence subset a floor, not a domain: "This
     /// subset shall include the values from 0 through at least 32767", so a seed outside that subset is still a
     /// legal argument whose sequence r1/r2 define. §2023:15.3's closing paragraph raises EC-ARGUMENT-FUNCTION only on
     /// "an incorrect value for that argument … according to the rules specified in the function definition", and
-    /// no rule here makes a large seed incorrect. The parameter was <c>long</c>, so the renderer's narrowing
-    /// intake screened the argument first: <c>FUNCTION RANDOM(S)</c> with <c>S PIC 9(19)</c> holding
-    /// 9,999,999,999,999,999,999 terminated the run unit under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING
-    /// ON</c> and, with checking off, substituted the argument 0 and ran the seed-0 sequence without a word.
-    /// <para>The reduction to the generator's state is unchanged and stays the documented one
+    /// no rule here makes a large seed incorrect. A <c>long</c> parameter would make the renderer's narrowing
+    /// intake screen the argument first: <c>FUNCTION RANDOM(S)</c> with <c>S PIC 9(19)</c> holding
+    /// 9,999,999,999,999,999,999 would terminate the run unit under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING
+    /// ON</c> and, with checking off, substitute the argument 0 and run the seed-0 sequence without a word.
+    /// <para>The reduction to the generator's state is the documented one
     /// (<c>docs/conformance</c> row DOC-A.1-145 under §2023:15.75.4 RV3): the low 31 bits,
     /// <c>seed AND 0x7FFFFFFF</c>. It is the identity on 0..2³¹−1 (so the required 0..32 767 floor is injective
     /// with a wide margin) and folds every wider seed onto that window, which r3 permits: the subset yielding

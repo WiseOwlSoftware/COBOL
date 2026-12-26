@@ -107,12 +107,12 @@ public static partial class NistPreprocessor
         source = Literal(source, "XXXXX055", $"\"{testName}\"");
 
         // XXXXX001 / XXXXX002 are data-file ASSIGN targets. They are not special-cased to a shared literal
-        // here, they flow through the organization-aware mapping below (line 72) like every other
+        // here, they go through the organization-aware per-SELECT mapping below like every other
         // XXXXX### data file: a RELATIVE/INDEXED file maps to a shared "TF###" (so producer/consumer run
         // units share one physical file), while a SEQUENTIAL file's target is left as the implementor-name
-        // so the Binder qualifies it per program-id for test isolation (DEVLOG 244/255). A blanket
-        // `XXXXX001 → "TFIL1"` literal here previously defeated that isolation, so an OPEN-INPUT-on-an-
-        // absent-file test (SQ141A/SQ142A) saw a leftover shared file and got status 00 instead of 35.
+        // so the Binder qualifies it per program-id for test isolation. A blanket
+        // `XXXXX001 → "TFIL1"` literal would defeat that isolation: an OPEN-INPUT-on-an-absent-file test
+        // (SQ141A/SQ142A) would see a leftover shared file and get status 00 instead of 35.
 
         // XXXXX058: control card file assignment
         source = Literal(source, "XXXXX058", "\"CONTROL\"");
@@ -140,12 +140,11 @@ public static partial class NistPreprocessor
         source = Rewrite(source, Xxxxx063(),
             _ => "\" $$()*+,-./0123456789;<=>ABCDEFGHIJKLMNOPQRSTUVWXYZ\"");
 
-        // XXXXX064: the implementor's native collating sequence in DESCENDING order as a 51-character
+        // XXXXX064: the implementor's native collating sequence in descending order as a 51-character
         // nonnumeric literal, the exact character mirror of XXXXX063 (ST144A's own source comments carry this
         // ASCII sample). ST144A merges pre-collated inputs and checks the merged key order against it; left
-        // unsubstituted the expected-order items held the raw token text (the pre-substitution golden encoded
-        // the legacy's blank placeholder, ST144A re-baselined with this change, the ST137A/ST147A precedent,
-        // DEVLOG ~293). Token-boundary anchored + MatchEvaluator exactly as for 063 (IX106A embeds "…064…"
+        // unsubstituted the expected-order items would hold the raw token text.
+        // Token-boundary anchored + MatchEvaluator exactly as for 063 (IX106A embeds "…064…"
         // inside a baselined test-data literal; '$' must not act as a replacement template).
         source = Rewrite(source, Xxxxx064(),
             _ => "\"ZYXWVUTSRQPONMLKJIHGFEDCBA>=<;9876543210/.-,+*)($$ \"");
@@ -255,19 +254,17 @@ public static partial class NistPreprocessor
         // supplies it. WiseOwl COBOL provides no implementor-defined data description clause (§2023:13.16.2 Format 1 is a
         // closed list), so the description it supplies is a plain alphanumeric item; §2023:13.16.3 SR8
         // requires an elementary entry to carry a PICTURE, which is exactly what these cards exist to provide.
-        // Behaviour-preserving for the whole corpus, verified per site: IX206A declares its three
+        // IX206A declares its three
         // (IX-FD1-ID1/IX-FD1-ID2/IX-FS1-ID2) and never references them; IX205A's is a `*`-indicator comment
         // card; SQ401M's `03 VKEY XXXXX086.` is the operand of the obsolete, inert `VALUE OF` FD clause. If
-        // left unsubstituted, these cards would be taken by the §2023:13.16.2 vendor catch-all, which would eat the raw
-        // token: the items would bind with no description at all and no diagnostic, which is the silent misbind that
-        // closing the clause list exists to end. Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A
+        // left unsubstituted, these cards would be refused by name as unrecognized data clauses (ClosedFormatPass).
+        // Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A
         // embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx086To088(), _ => "PICTURE X(10)");
 
         // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL does not provide, so the card is
-        // deleted (which is the CCVS-documented action for an optional card the implementor does not supply,
-        // and the same treatment XXXXX086-088 get above.
-        //   • XXXXX069) the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
+        // deleted (which is the CCVS-documented action for an optional card the implementor does not supply).
+        //   • XXXXX069, where the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
         //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an implementor's own file
         //     description clause, and ISO §2023:13.4.5.2 is a closed list with no slot for one.
@@ -276,9 +273,8 @@ public static partial class NistPreprocessor
         //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
         //     I-O-CONTROL paragraph is legal (the format brackets both of its clauses), so the card and its
         //     separator period go together: leaving the period behind would strand a clause-less DOT.
-        // Left unsubstituted, both cards would be taken by the vendor catch-all, which would eat the raw token,
-        // so an FD and an I-O-CONTROL paragraph would bind a description the program never wrote, with no diagnostic:
-        // the same silent misbind as under XXXXX086-088. Token-boundary anchored, the
+        // Left unsubstituted, both cards would be refused by name as unrecognized clauses (ClosedFormatPass), since
+        // the FD and I-O-CONTROL formats are closed. Token-boundary anchored, the
         // XXXXX063/064/065 discipline (IX106A embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx069(), _ => "");
         source = Rewrite(source, Xxxxx053Period(), _ => "");

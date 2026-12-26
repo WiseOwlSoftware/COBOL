@@ -6,8 +6,7 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The file organization (ISO/IEC 1989:2023 §2023:12.4.5.10). This slice implements the two sequential shapes;
-/// relative/indexed are later G5 slices (registered loud).</summary>
+/// <summary>The file organization (ISO/IEC 1989:2023 §2023:12.4.5.10).</summary>
 public enum FileOrganization { Sequential, LineSequential, Relative, Indexed }
 
 /// <summary>The reasons a file cannot be OPENed in the extend mode, one flag per cause (<see cref="FileModel.ExtendRefusals"/>): the
@@ -297,15 +296,13 @@ public sealed class FileModel
     /// <summary>The ASSIGN clause's TO-phrase target text: literal-1's decoded value or device-name-1 (ISO
     /// §2023:12.4.5.3 GR3a; resolved to a host path at run time by <c>CobolFile.ResolveHostPath</c>. Never defaulted
     /// to the file-name: an entry with no ASSIGN clause is refused (<see cref="AssignWritten"/>, §2023:12.4.5.1 prints the
-    /// clause unbracketed in all four formats), and a target invented from the file-name is what made a file bind
-    /// to <c>&lt;file-name&gt;.txt</c>. Empty for the bare <c>ASSIGN USING data-name-1</c> form,
-    /// which specifies no device-name-1/literal-1 at all: the connector then registers UNASSOCIATED and
-    /// <see cref="AssignUsingOperand"/>'s content associates it at each OPEN/SORT/MERGE (GR3 b). Defaulting it to the
-    /// file-name there is what made a bare-USING file's records land in <c>&lt;file-name&gt;.txt</c>.</summary>
+    /// clause unbracketed in all four formats). Empty for the bare <c>ASSIGN USING data-name-1</c> form,
+    /// which specifies no device-name-1/literal-1 at all: the connector then registers unassociated and
+    /// <see cref="AssignUsingOperand"/>'s content associates it at each OPEN/SORT/MERGE (GR3 b).</summary>
     public string AssignTarget { get; set; } = "";
 
     /// <summary>Whether a SELECT clause named this file: false for the model built so a FILE SECTION entry's records
-    /// resolve when its file-name is in no file control entry (ISO §2023:13.4.5.3 SR1, COBOL1237's subject), which has no
+    /// resolve when its file-name is in no file control entry (ISO §2023:13.4.5.3 SR1, COBOL2636's subject), which has no
     /// entry for <c>FileControlKeyRules</c> to find a clause missing from.</summary>
     public bool HasSelect { get; init; }
 
@@ -318,9 +315,9 @@ public sealed class FileModel
     /// §2023:9.1.21), resolved post-build to <see cref="AssignUsingItem"/>; null when the clause has no USING phrase.
     /// Present on both general-format arms: <c>ASSIGN TO device-name-1 … USING data-name-1</c> and the bare
     /// <c>ASSIGN USING data-name-1</c>, GR3 b applies "when the USING phrase … is specified", with no condition on
-    /// the TO phrase, so the USING content wins over literal-1 whenever both are written.</summary>
+    /// the TO phrase, so the USING content wins over literal-1 whenever both are written.
     /// <para>§2023:12.4.5.2 SR7 lets data-name-1 be any alphanumeric item outside this file's FD, so it can need
-    /// qualification exactly as a RECORD KEY reference can (§2023:8.4.2.2): the operand keeps its qualifiers.</para>
+    /// qualification exactly as a RECORD KEY reference can (§2023:8.4.2.2): the operand keeps its qualifiers.</para></summary>
     public WrittenDataName? AssignUsingOperand { get; set; }
 
     /// <summary>The occurrence the USING data-name-1's subscripts name: every edition that has the phrase admits a subscript, no rule
@@ -343,7 +340,7 @@ public sealed class FileModel
     /// <summary>Whether the entry wrote an ORGANIZATION clause. False is the §2023:12.4.5.10.3 GR6 default
     /// (<i>"When the ORGANIZATION clause is not specified, sequential organization with the RECORD SEQUENTIAL
     /// phrase is implied"</i>) which <see cref="Organization"/> alone cannot distinguish from a written
-    /// <c>ORGANIZATION IS SEQUENTIAL</c>. Every rule that REPORTS a file's organization needs the difference:
+    /// <c>ORGANIZATION IS SEQUENTIAL</c>. Every rule that reports a file's organization needs the difference:
     /// the common shape of a §2023:12.4.5.2 SR8 violation is `SELECT F ASSIGN … RECORD KEY IS K.` with no clause at
     /// all, and a message that just said "this file is sequential" would name something the source does not
     /// contain.</summary>
@@ -409,7 +406,7 @@ public sealed class FileModel
 
     /// <summary>The FILE STATUS data-name as written, resolved to <see cref="FileStatusItem"/> post-build; null if none. Its
     /// qualifiers are kept because the clause's operand is a qualified-data-name and a same-named item elsewhere in the source
-    /// element makes the qualifier the ONLY thing that identifies it: dropping it would resolve the first declaration in order
+    /// element makes the qualifier the only thing that identifies it: dropping it would resolve the first declaration in order
     /// (as on the LINAGE clause).</summary>
     public WrittenDataName? FileStatusOperand { get; set; }
 
@@ -438,7 +435,7 @@ public sealed class FileModel
 
     private readonly List<DataItem> _records = [];
 
-    /// <summary>The one place a RECORD description joins a FILE: it appends <paramref name="record"/> and points the record back
+    /// <summary>The one place a record description joins a file: it appends <paramref name="record"/> and points the record back
     /// at this file (<see cref="DataItem.RecordOfFile"/>), so the record answers the FD half of the external and global
     /// attributes (§2023:13.18.22.4 GR4b, §2023:13.18.27.4 GR1) without a reader scanning the files.</summary>
     public void AddRecord(DataItem record)
@@ -569,7 +566,7 @@ public sealed class FileModel
     public RecordKey? PrimeKey { get; set; }
 
     /// <summary>The ALTERNATE RECORD KEY clauses as written, in declaration order (ISO §2023:12.4.5.6), each carrying
-    /// what its data-name-1 resolved to. This is the §2023:12.4.5.6.3 screen's subject list, NOT
+    /// what its data-name-1 resolved to. This is the §2023:12.4.5.6.3 screen's subject list, not
     /// <see cref="AlternateKeys"/>: a clause whose data-name-1 references nothing describable is absent from the
     /// resolved list, so the two are not index-aligned in exactly the case a syntax rule has to talk about.</summary>
     public List<AlternateKeyClause> AlternateKeyNames { get; } = [];
@@ -634,7 +631,7 @@ public sealed class FileModel
     /// <para>The screen itself is <c>CheckCodeSetRecordItemsPass</c>, a declared pass at
     /// <c>PassPhase.SignResolved</c>, not the FD walk: SR3's "described with the SIGN IS SEPARATE
     /// clause" and "described as usage display" are both facts a later pass settles (§2023:13.18.52.4 GR1 group-SIGN
-    /// inheritance; §2023:13.18.60.4 GR1 group-USAGE inheritance), and reading them at the FD refused legal source.
+    /// inheritance; §2023:13.18.60.4 GR1 group-USAGE inheritance), and reading them at the FD would refuse legal source.
     /// This property is the only thing that travels between the two.</para></summary>
     public bool? CodeSetRecordClass { get; set; }
 
@@ -694,8 +691,8 @@ public sealed class FileModel
     public bool SelectsRecordEntry => TranslatesByRecord && HasSelectWhen;
 
     /// <summary>The RELATIVE KEY data-name as written (ISO §2023:12.4.5.13), resolved post-build; the item lives outside
-    /// the file's record (SR3) and holds the 1-based relative record number (GR1).</summary>
-    /// <para>Its qualifiers are kept for the reason <see cref="FileStatusOperand"/> gives.</para>
+    /// the file's record (SR3) and holds the 1-based relative record number (GR1).
+    /// <para>Its qualifiers are kept for the reason <see cref="FileStatusOperand"/> gives.</para></summary>
     public WrittenDataName? RelativeKeyOperand { get; set; }
 
     /// <summary>The occurrence the RELATIVE KEY data-name's subscripts name: COBOL-2002 only (§2002:5.1.3; §2002:12.3.4.13.2 SR1
@@ -717,7 +714,7 @@ public sealed class FileModel
     /// its substituted key (GR8), and the external file's RELATIVE KEY agreement.</summary>
     public bool RelativeKeyRefused { get; set; }
 
-    /// <summary>Whether what kind of FILE this is was refused and reported where the FILE is described: no file control entry specifies it, or
+    /// <summary>Whether what kind of file this is was refused and reported where the file is described: no file control entry specifies it, or
     /// the entry's clauses belong to file control entries of different organizations (an ACCESS MODE or a key clause that
     /// the entry's organization does not have, a sort-merge file's entry written in the format of another file), or its file description
     /// entry has a clause that only the entry of another kind of file contains (a REPORT or LINAGE clause for a relative file, a LINAGE
@@ -743,8 +740,8 @@ public sealed class FileModel
     /// program's verbs reach the owner's one connector and record storage.</summary>
     public bool IsGlobal { get; set; }
 
-    /// <summary>The externalized name of an EXTERNAL file connector: the FD name (ISO §2023:13.18.22.4 GR5; the
-    /// grammar carries no <c>AS literal</c> on the FD clause yet). Null for a non-EXTERNAL file.</summary>
+    /// <summary>The externalized name of an EXTERNAL file connector: literal-1 of the FD's <c>IS EXTERNAL AS literal-1</c> clause,
+    /// else the FD name (ISO §2023:13.18.22.4 GR5). Null for a non-EXTERNAL file.</summary>
     public string? ExternalName { get; set; }
 
     /// <summary>The §2023:12.4.5.3 GR1 identity of an EXTERNAL file connector's file control entry: the string two describers'
@@ -790,16 +787,16 @@ public sealed class FileModel
     /// told that no entry contains the clause.</summary>
     public bool LinageWritten { get; set; }
 
-    /// <summary>True for a REPORT FILE: an FD whose REPORT clause names at least one report (§2023:9.1.22,
+    /// <summary>True for a report file: an FD whose REPORT clause names at least one report (§2023:9.1.22,
     /// §2023:13.18.46). The one spelling of that test.</summary>
     public bool IsReportFile => ReportNames.Count > 0;
 
     /// <summary>integer-1 of a Format 1 <c>RECORD CONTAINS integer-1</c> clause (ISO §2023:13.18.43.2), a count of
     /// BYTES (§2023:13.18.43.4 GR1: "Each integer in a RECORD clause specifies a record size in terms of bytes"), or
-    /// null when the clause is absent or variable-length. It sizes the FILE: <see cref="RecordWidth"/> reads it
+    /// null when the clause is absent or variable-length. It sizes the file: <see cref="RecordWidth"/> reads it
     /// (§2023:13.18.43.4 GR6: "Integer-1 specifies the number of bytes contained in each record in the file"). A report
     /// file's line width reads the clause's upper operand in every format through <see cref="RecordClause"/>
-    /// (REPORT_WRITER_DESIGN §4).</summary>
+    ///.</summary>
     public int? RecordContains { get; set; }
 
     /// <summary>How a diagnostic names the entry that describes this file: a sort-merge file description
@@ -836,7 +833,7 @@ public sealed class FileModel
 
     /// <summary>The RESERVE clause's integer-1 (ISO §2023:12.4.5.14), or null when the entry writes no RESERVE clause.
     /// It has two readers: the connector's input-output area count (§2023:12.4.5.14.3 GR1, "the number of input-output
-    /// areas allocated is equal to the value of integer-1"; <c>FileRegistrationEmitter.EmitReserveRegistration</c>),
+    /// areas allocated is equal to the value of integer-1"; <c>FileRegistrationEmitter.AreaRegistrations</c>),
     /// and the external file connector's entry identity, which §2023:12.4.5.3 GR1d makes include "The
     /// same value for integer-1 in the RESERVE clause" (<c>FileEntryIdentity.Of</c>).</summary>
     public int? ReserveAreas { get; set; }
@@ -896,7 +893,7 @@ public sealed class FileModel
     /// §2023:12.4.6.3.4 GR5's runtime notion of a clause being <i>active</i>. Set by
     /// <c>IoControlBinder.BindIoControl</c>, which runs after the file control entries are bound (the clause is in a
     /// different paragraph, so this fact is not knowable while a SELECT is being bound).
-    /// <para>It is also the fact that the FILE is under COMMIT control at RUN time, for every organization §2023:9.1.18.2
+    /// <para>It is also the fact that the file is under commit control at run time, for every organization §2023:9.1.18.2
     /// admits: §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
     /// EC-FLOW-ROLLBACK declaration (<c>StatementRaiseDeclarations.NodeKindRaises</c>) and the syntax rules that key on subject-hood
     /// (§2023:14.9.27.3 SR8's leading conjunct, read at <c>OpenRules.CheckOpenSharingAllOther</c>)
@@ -909,12 +906,12 @@ public sealed class FileModel
     /// <c>FileResolver.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
     public LinageInfo? Linage { get; set; }
 
-    /// <summary>The one rule of whether a FILE can be opened EXTEND, as the causes that say it cannot: only a file
+    /// <summary>The one rule of whether a file can be opened EXTEND, as the causes that say it cannot: only a file
     /// in the sequential access mode (§1985:VIII.4.4.3 SR1, §1985:IX.4.4.3 SR1), with no LINAGE clause (§1985:VII.4.3.3 SR3), that
     /// does not reside on a multiple file reel (§1985:VII.4.3.3 SR2; a report file's OPEN is the Report Writer's, which restates
     /// only GR20 d) is ever opened EXTEND. <c>OpenRules.CheckOpenModeForFile</c> draws one diagnostic per flag set and
     /// <see cref="CanOpenExtend"/> is "none set", so the refusal and the applicability of a USE ... ON EXTEND procedure cannot
-    /// disagree about a file (<c>FileModelTests.ExtendRefusals_*</c> walks the attribute combinations).</summary>
+    /// disagree about a file (<c>FileModelExtendTests.ExtendRefusals_*</c> walks the attribute combinations).</summary>
     public ExtendRefusal ExtendRefusals =>
         (AccessMode is not FileAccessMode.Sequential ? ExtendRefusal.AccessMode : ExtendRefusal.None)
         | (Linage is not null ? ExtendRefusal.Linage : ExtendRefusal.None)
@@ -945,7 +942,7 @@ public sealed class FileModel
     /// the ASSIGN … USING item (ISO §2023:12.4.5.3), the FILE STATUS item (§2023:12.4.5.8), the RELATIVE KEY item (§2023:12.4.5.13), the
     /// RECORD VARYING … DEPENDING ON item (§2023:13.18.43), the LINAGE operands' items (§2023:13.18.34), and the items a subscript of
     /// one of them reads (<see cref="ClauseOccurrence.ItemsRead"/>, identified with the item). Each is an operand
-    /// of the FILE, not a name a statement writes, so every input-output statement on the file reads it - including a
+    /// of the file, not a name a statement writes, so every input-output statement on the file reads it - including a
     /// statement of a program contained in the one that declares a GLOBAL file, which may not name the item
     /// (§2023:13.18.27.4 GR2: only a global name is referenced without being described again) and still reaches its storage
     /// through the file. <c>DataForests.GlobalOperandRoots</c> reads this list; a new data-item operand of this
@@ -982,7 +979,7 @@ public sealed class FileModel
     /// <see cref="RecordLayout.MaxRecordSize"/>, GR8 b, a dynamic-length member at its maximum), which is
     /// <see cref="RecordMax"/>; −1 for fixed-length records.
     /// <para>One formula for both arms. Reading <see cref="RecordWidth"/> in the explicit arm
-    /// (the CHARACTER AREA's width, which leaves out every out-of-line and dynamic extent) while the implied
+    /// (the character area's width, which leaves out every out-of-line and dynamic extent) while the implied
     /// Format 2 arm reads <see cref="RecordMax"/> would make `RECORD IS VARYING IN SIZE` over a record with a
     /// DYNAMIC LENGTH member refuse (status 44) the very record the same program without the clause
     /// writes.</para></summary>
@@ -1003,7 +1000,7 @@ public sealed class FileModel
     /// explicit Format 1 clause, else the largest record description entry (§2023:13.18.43.4 GR5a, GR6), so the rules'
     /// "the record described for file-name-n" is that size.
     /// <para>A FORMAT 3 clause whose integers do not bound the RECORDS (<see cref="VaryingRecordInfo.BoundsEnforced"/> false, --std 85)
-    /// describes each RECORD at its maximum: §1985:VII.3.8.4 GR15 makes the size of a format 3 record "the sum of the
+    /// describes each record at its maximum: §1985:VII.3.8.4 GR15 makes the size of a format 3 record "the sum of the
     /// maximum number of characters in any variable length item subordinate to the record", so an OCCURS DEPENDING ON table counts at its
     /// maximum occurrences (<see cref="RecordLayout.MaxRecordSize"/>), not at the minimum GR5a gives a Format 2 record (<see cref="RecordLayout.MinRecordSize"/>).
     /// That is the size the SORT/MERGE rules compare. <see cref="VaryMin"/> stays the descriptions' own minimum: it is the bound of
@@ -1013,15 +1010,15 @@ public sealed class FileModel
         : Varying is { BoundsEnforced: false } ? (Records.Count == 0 ? 1 : Records.Min(RecordLayout.MaxRecordSize), VaryMax)
         : (VaryMin, VaryMax);
 
-    /// <summary>The minimum RECORD size "SPECIFIED FOR THE FILE": the x of §1985:IX.2.7.3 SR4 and §1985:IX.2.5.3 SR5 (a key of an
+    /// <summary>The minimum record size "SPECIFIED FOR THE FILE": the x of §1985:IX.2.7.3 SR4 and §1985:IX.2.5.3 SR5 (a key of an
     /// indexed file) and of the SORT and MERGE key rule (§1985:VII.3.8.4 GR14 names the RECORD clause's integer-4 "the minimum number of characters
     /// in the smallest size data record"), and §2023:12.4.5.12.3 SR4's n: the RECORD clause's own lower integer (integer-2 or integer-4) when it
     /// writes one, else the descriptions' smallest (<see cref="RecordSizeRange"/>, §2023:13.18.43.4 GR9). Meaningful only when <see cref="RecordSizeVaries"/>.
-    /// <para>AT --std 85 A FORMAT 3 INTEGER-4 is not a floor, so the minimum is the smaller of it and the smallest RECORD described.
+    /// <para>At --std 85 a format 3 integer-4 is not a floor, so the minimum is the smaller of it and the smallest record described.
     /// §1985:VII.3.8.4 GR14 goes on: "the size of each data record is completely defined in the record description entry", and no 1985 rule makes a
     /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so a record described smaller than integer-4 is
-    /// written at its own size. Integer-4 alone admitted a key past such a record (RECORD CONTAINS 30 TO 50 over a 10-character record, a key at 21..25:
-    /// WRITE 00, READ by the key 23). The smallest record described is measured as GR15 sizes a format 3 record, "the sum of the maximum number of
+    /// written at its own size. Taking integer-4 alone would admit a key past such a record (RECORD CONTAINS 30 TO 50 over a 10-character record, a key at 21..25:
+    /// the WRITE would answer 00 and a READ by the key 23). The smallest record described is measured as GR15 sizes a format 3 record, "the sum of the maximum number of
     /// characters in any variable length item subordinate to the record" (<see cref="RecordSizeRange"/>'s minimum), not by
     /// <see cref="VaryMin"/>'s minimum occurrences: an OCCURS DEPENDING ON record's described size is its maximum. (GR15's next sentence, "This sum may
     /// be different from the actual size of the record", points at the Selection of Character Representation, SYNCHRONIZED and USAGE rules, the slack of
@@ -1036,7 +1033,7 @@ public sealed class FileModel
         _ => RecordSizeRange.Min,
     };
 
-    /// <summary>The fewest characters a WRITE, REWRITE OR RELEASE OF <paramref name="record"/> transfers, or null when the
+    /// <summary>The fewest characters a WRITE, REWRITE or RELEASE of <paramref name="record"/> transfers, or null when the
     /// record's own current size always serves. Non-null only at --std 85 for a format 3 clause (<see cref="VaryingRecordInfo.BoundsEnforced"/>
     /// false) of a file whose records are keyed by position, an indexed file or a sort-merge file, for a record whose OCCURS DEPENDING ON
     /// minimum is shorter than <see cref="SpecifiedMinRecordSize"/> (x): the answer is x.
@@ -1047,7 +1044,7 @@ public sealed class FileModel
     /// WRITE of an indexed file keys the record by "the contents of the record keys" in the record area (§1985:IX.4.9.4 GR11), whose prime key "must be
     /// set by the program to the desired value prior to the execution of the WRITE statement" (GR13) and be unique (GR12), and the 1985 I-O status
     /// has no boundary violation for a format 3 record ('44' is the RECORD IS VARYING clause's alone, §1985:IX.1.3.4). Sending the record cut short
-    /// keyed it by spaces: two WRITEs of distinct prime keys answered 22 and a READ by either key 23. So a record shorter than x is sent at x, the
+    /// would key it by spaces: two WRITEs of distinct prime keys would answer 22 and a READ by either key 23. So a record shorter than x is sent at x, the
     /// positions past its current occurrences being the record area's content there (determination D-WRT1, <see cref="TransfersPastRecord"/>):
     /// every key the rules admitted is inside the record, as the program set it. x never exceeds the record's GR15 size, so the record stays within
     /// its own description.</para></summary>
@@ -1058,13 +1055,12 @@ public sealed class FileModel
 
     /// <summary>Determination D-FRA (docs/conformance/3), ISO §2023:13.18.43.4 GR5: "If the
     /// RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause is assumed to be
-    /// specified. This implicit RECORD clause is defined by the implementor". WiseOwl COBOL implies FORMAT 2 exactly
+    /// specified. This implicit RECORD clause is defined by the implementor". WiseOwl COBOL implies format 2 exactly
     /// when a record description is VARIABLE-LENGTH (a dynamic-length elementary record, or a variable-length
     /// group, §2023:8.5.1.12.1): such a record has no one size, and §2023:13.18.43.4 GR13c already sizes a record containing a
     /// variable-occurrence item by its extent at the time of the output statement, which is what WRITE sends.
-    /// Every other file keeps the implied Format 1 it has always had, so no fixed-record file changes
-    /// shape.
-    /// <para>An explicit FORMAT 1 clause keeps the FILE FIXED. The implied clause above is
+    /// Every other file has the implied Format 1.
+    /// <para>An explicit format 1 clause keeps the file fixed. The implied clause above is
     /// GR5's, for a file whose entry writes NO RECORD clause; an explicit <c>RECORD CONTAINS integer-1</c> states
     /// the record type, and GR6 reads "Format 1 is used to specify fixed-length records" while §2023:9.1.6 makes that
     /// type and size a fixed file attribute every program using the file shares: a second program describing
@@ -1095,12 +1091,12 @@ public sealed class FileModel
     /// past the character area (D-FRA).</summary>
     public int RecordMax => Records.Count == 0 ? 0 : Math.Max(RecordWidth, Records.Max(RecordLayout.MaxRecordSize));
 
-    /// <summary>The RECORD clause sizes a RECORD larger than every RECORD description: a Format 1
+    /// <summary>The RECORD clause sizes a record larger than every record description: a Format 1
     /// <c>RECORD CONTAINS integer-1</c> whose integer-1 exceeds the largest description (legal, the descriptions may be
     /// smaller, §1985:VII.3.8.3 SR1, §2023:13.18.43.3 SR3), or a Format 2 <c>RECORD IS VARYING … TO integer-3</c> whose
     /// integer-3 does. The record the file holds is then longer than any record area item: §2023:13.18.43.4 GR6 /
     /// GR7 and §1985:VII.3.8.4 GR3 give each record the clause's size, §2023:14.9.30.4 GR4b (§1985:VII.4.4.4 GR8b) moves the
-    /// CURRENT RECORD sized by the RECORD clause, and §2023:13.18.43.4 GR16 / §1985:VII.3.8.4 GR12 count its bytes, so the
+    /// current record sized by the RECORD clause, and §2023:13.18.43.4 GR16 / §1985:VII.3.8.4 GR12 count its bytes, so the
     /// implied move of an INTO phrase sends the record at its own length and not the area's description-wide image. False
     /// for Format 3, whose records the descriptions size completely (§2023:13.18.43.4 GR18), and for a file with a
     /// variable-length record, whose contiguous image the area already states (D-FRA).</summary>
@@ -1108,11 +1104,11 @@ public sealed class FileModel
         Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
         && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(RecordLayout.MaxRecordSize) : RecordContains > Records.Max(RecordLayout.MaxRecordSize));
 
-    /// <summary>The largest RECORD a line SEQUENTIAL READ delivers whole: the bound <see cref="RecordMax"/> gives
+    /// <summary>The largest record a line sequential READ delivers whole: the bound <see cref="RecordMax"/> gives
     /// the connector's truncation rule (§2023:14.9.30.4 GR15, a record longer than "the maximum size specified by the record
     /// description entries" is "truncated on the right to the maximum size", the READ '06'), widened to integer-3 of a Format 2
     /// clause that exceeds every description. GR15's descriptions' maximum is read as the record sizes the RECORD clause gives
-    /// them when one is written (the ruling made on the 1985 text of the
+    /// them when one is written (our reading of the 1985 text of the
     /// same sentence, §1985:VII.4.4.4 GR13, applied to 2023): §2023:13.18.43.4 GR7 makes integer-3
     /// "the maximum number of bytes in any record of the file" and GR2 makes the clause the size of the records in the record
     /// area, so a line of up to integer-3 bytes is one record of the file and not an over-length one; SR4 lets the descriptions
@@ -1123,7 +1119,7 @@ public sealed class FileModel
     public int RecordReadBound =>
         RecordClauseExceedsDescriptions && Varying is { VaryingClause: true } ? Math.Max(RecordMax, VaryMax) : RecordMax;
 
-    /// <summary>The one reader of which §2023:13.18.43.2 general FORMAT this file description entry's RECORD clause
+    /// <summary>The one reader of which §2023:13.18.43.2 general format this file description entry's RECORD clause
     /// was written in, and of the integers it states: the projection every §2023:13.18.43.3 syntax rule is stated
     /// over (<see cref="RecordClauseFacts"/>). Null when the entry writes no RECORD clause, which is the one case
     /// those rules have nothing to say about (§2023:13.18.43.4 GR5 then implies one, and an implied clause is derived
@@ -1163,7 +1159,7 @@ public sealed class FileModel
 
     /// <summary>Every I-O-CONTROL SAME clause that names this file, in source order, the one model of the clause's
     /// membership (§2023:12.4.6.2 Formats 1-3: SAME AREA, SAME RECORD AREA, SAME SORT AREA, SAME SORT-MERGE AREA), recorded
-    /// by <c>IoControlBinder.BindIoControl</c> for every format. It keeps all four formats, not the RECORD AREA format alone,
+    /// by <c>IoControlBinder.BindIoControl</c> for every format. It keeps every format, not the RECORD AREA format alone,
     /// so the SORT/MERGE rules that read the other three have something
     /// to look at (§2023:14.9.40.3 SR10, §2023:14.9.24.3 SR11).</summary>
     public List<SameClause> SameClauses { get; } = [];
@@ -1180,7 +1176,7 @@ public sealed class FileModel
     /// rerun information.</summary>
     public RerunRecordsClause? RerunRecords { get; set; }
 
-    /// <summary>The OTHER files named with this one in a record-area SAME clause that give the area a record
+    /// <summary>The other files named with this one in a record-area SAME clause that give the area a record
     /// (§2023:12.4.6.4.4 GR2): derived from <see cref="SameClauses"/>, so there is no second membership model.</summary>
     public IEnumerable<FileModel> SameRecordAreaPeers =>
         SameClauses.Where(c => c.Kind == SameClauseKind.RecordArea).SelectMany(c => c.Members)
@@ -1199,17 +1195,18 @@ public sealed class FileModel
     /// line.</summary>
     public DataItem? CharacterAnchor => Records.FirstOrDefault(r => !RecordLayout.IsOutOfLineRecord(r));
 
-    /// <summary>The RECORD AREA'S WIDTH IN BYTES, what every connector registration, the SORT/MERGE record
+    /// <summary>The record area's width in bytes, what every connector registration, the SORT/MERGE record
     /// length and the fixed-file attributes read (ISO §2023:13.18.43.4 GR2: "The implicit or explicit RECORD clause
     /// specifies the size of records in the record area"). Two sources, one answer:
     /// <list type="bullet">
     ///   <item>an explicit Format 1 clause, <see cref="RecordContains"/>: §2023:13.18.43.4 GR6, "Integer-1 specifies
     ///         the number of bytes contained in each record in the file". §2023:13.18.43.3 SR3 lets every record
-    ///         description be smaller than integer-1, so the descriptions do not size such a file (two 10-byte WRITEs under <c>RECORD CONTAINS 20</c> make one 20-byte record);</item>
+    ///         description be smaller than integer-1, so the descriptions do not size such a file (sized by 10-byte descriptions, two WRITEs
+    ///         under <c>RECORD CONTAINS 20</c> would make one 20-byte record);</item>
     ///   <item>otherwise the descriptions' PHYSICAL (codec) width, the max over the records of the extent the
     ///         emitted <c>AsImage()</c>/<c>FromImage()</c> spans, which is §2023:13.18.43.4 GR5a's implied
-    ///         "record size of the largest record description entry" (<c>ImageWidth</c> under-counted a
-    ///         record whose REDEFINES redefiner is wider than its target, the codec spans the class-max
+    ///         "record size of the largest record description entry" (<c>ImageWidth</c> would under-count a
+    ///         record whose REDEFINES redefiner is wider than its target: the codec spans the class-max
     ///         backing, §2023:13.18.44).</item>
     /// </list>
     /// The maximum of the two is taken so a program SR3 has already refused (a description larger than
@@ -1218,26 +1215,26 @@ public sealed class FileModel
     public int RecordWidth => Math.Max(RecordContains ?? 0,
         Records.Count == 0 ? 0 : Records.Max(Model.RecordLayout.PhysicalWidth));
 
-    /// <summary>The one answer to "WHICH SPACE FILLS A SHORT RECORD OF A SORT/MERGE TRANSFER", asked
+    /// <summary>The one answer to "which space fills a short record of a SORT/MERGE transfer", asked
     /// of file-name-2/-3 on the USING side and of file-name-4/-3 on the GIVING side: <i>"If there is only one record
     /// description entry associated with the file … and that record is described as a national data item or as an
     /// elementary data item of usage national and of category numeric, numeric-edited, or boolean, the record is
     /// filled with national space characters"</i> (§2023:14.9.24.4 GR2a / GR13 a), §2023:14.9.40.4 GR7a / GR16 a)); otherwise
     /// it is <i>"filled with alphanumeric space characters"</i> (c). Written once, over the FD's own record
     /// descriptions, so the USING release and the GIVING write cannot answer differently, and it is not the
-    /// connector's <c>NationalRecordArea</c>, which is §2023:14.9.30.4 GR15's per-RECORD-AREA test (ANY national record
+    /// connector's <c>RecordArea.National</c>, which is §2023:14.9.30.4 GR15's per-record-area test (any national record
     /// description of the FD) for the READ's own fill.
     /// <para>Determination, SORT GR16 a) / b) print <i>"file-name-2"</i> where the rule's own lead-in names the GIVING
     /// file (<i>"If the file referenced by file-name-3 contains only fixed-length records"</i>) and its MERGE twin
     /// (§2023:14.9.24.4 GR13a) names file-name-4; the printed name is a slip of the standard, so the GIVING side reads the
     /// record descriptions of the GIVING file.</para>
-    /// <para>arm b) (several record descriptions WITH a SELECT WHEN clause, the clause choosing the description) is decided at RUN time,
+    /// <para>Arm b) (several record descriptions with a SELECT WHEN clause, the clause choosing the description) is decided at run time,
     /// <c>SortTransferEmitter.ShortRecordFillNational</c> asks <c>CobolFile.SelectedRecordIsNational</c> of the record being transferred, because the
     /// selected entry depends on the record (docs/conformance/3/D-SMF.md). This member answers every file that has no such
     /// selection.</para></summary>
     public bool ShortRecordFillNational => Records is [{ } only] && IsNationalRecord(only);
 
-    /// <summary>The one answer to "IS THIS RECORD DESCRIPTION NATIONAL?": the standard's own wording, "described as a
+    /// <summary>The one answer to "is this record description national?": the standard's own wording, "described as a
     /// national data item or as an elementary data item of usage national and of category numeric, numeric-edited, or
     /// boolean" (§2023:14.9.40.4 GR7a / GR16 a)), over the item's operand category (<see cref="DataItem.OperandPic"/>, which
     /// answers a GROUP-USAGE NATIONAL group's as-if national picture, §2023:13.18.29.4 GR2b). The same question decides
@@ -1250,9 +1247,9 @@ public sealed class FileModel
         record.OperandPic is { Usage: Usage.National };
 
     /// <summary>§2023:14.9.30.4 GR15's record-area category ("the record-area associated with file-name-1 is specified
-    /// implicitly or explicitly as national") true when ANY record description of the FD is national, because every
+    /// implicitly or explicitly as national") true when any record description of the FD is national, because every
     /// level-1 entry under an FD redefines the same area (§2023:13.18.33.4 GR3). It is the category of the
-    /// AREA a READ fills and a SORT's implicit WRITE has no record-name for; a WRITE or REWRITE is keyed on
+    /// area a READ fills and a SORT's implicit WRITE has no record-name for; a WRITE or REWRITE is keyed on
     /// record-name-1 instead (<see cref="IsNationalRecord"/>).</summary>
     public bool RecordAreaIsNational => Records.Any(IsNationalRecord);
 
@@ -1261,19 +1258,19 @@ public sealed class FileModel
     /// as "the record size of the largest record description entry"). Reading a record makes it available in the
     /// whole area, so every area-wide store/read (sequential and keyed READ, sort RETURN) must go through this
     /// record's view: a shorter <c>Records[0]</c> window would truncate the splice (ST111A's 50/75/100 FD,
-    /// RL106A's 56/102 pair). Null when the FD has no record description.</summary>
-    /// <para>an out-of-line RECORD (<see cref="RecordLayout.IsOutOfLineRecord"/>) is never chosen while a character-window
-    /// RECORD exists: it has no window over the character area, and its image width is not the
-    /// area's. When EVERY record is out of line the first one is the area (the file's only storage.</para>
-    /// <para>"Largest" is measured in BYTES) <see cref="Model.RecordLayout.PhysicalWidth"/>, the unit
+    /// RL106A's 56/102 pair). Null when the FD has no record description.
+    /// <para>An out-of-line record (<see cref="RecordLayout.IsOutOfLineRecord"/>) is never chosen while a character-window
+    /// record exists: it has no window over the character area, and its image width is not the
+    /// area's. When every record is out of line the first one is the area (the file's only storage).</para>
+    /// <para>"Largest" is measured in bytes (<see cref="Model.RecordLayout.PhysicalWidth"/>), the unit
     /// <see cref="RecordWidth"/> sizes the area in (§2023:13.18.43.4 GR3's sibling). Measured in the
-    /// carrier's character positions (<c>ImageWidth</c>) a <c>PIC N(10)</c> record (20 bytes, D-N1) lost to a
-    /// <c>PIC X(15)</c> one, and a READ spliced the 20-byte record through the 15-byte view, so the national
-    /// record received seven and a half characters.</para>
+    /// carrier's character positions (<c>ImageWidth</c>) a <c>PIC N(10)</c> record (20 bytes, D-N1) would lose to a
+    /// <c>PIC X(15)</c> one, and a READ would splice the 20-byte record through the 15-byte view, so the national
+    /// record would receive seven and a half characters.</para></summary>
     public DataItem? AreaRecord => Records.Count == 0 ? null
         : Records.Where(r => !RecordLayout.IsOutOfLineRecord(r)).MaxBy(Model.RecordLayout.PhysicalWidth) ?? Records[0];
 
-    /// <summary>Whether <see cref="AreaRecord"/> is the ONLY description of this file's record area: the file has one
+    /// <summary>Whether <see cref="AreaRecord"/> is the only description of this file's record area: the file has one
     /// record and no record-area SAME clause shares the area with another file's records (§2023:13.18.33.4 GR3: multiple
     /// level 1 entries of an FD are implicit redefinitions of the same area; §2023:12.4.6.4.4 GR2: so are a SAME RECORD
     /// AREA peer's), and the file is not EXTERNAL (§2023:13.18.22.4 GR4b: the data of an external file's records "may be
@@ -1285,7 +1282,7 @@ public sealed class FileModel
     /// rewrite what the others read.</summary>
     public bool AreaHasOneDescription => Records.Count == 1 && !IsExternal && !SameRecordAreaPeers.Any();
 
-    /// <summary>Determination D-WRT1 (docs/conformance/3), the one answer to "does a WRITE or
+    /// <summary>Determination D-WRT1 (docs/conformance/3.1), the one answer to "does a WRITE or
     /// REWRITE of <paramref name="record"/> transfer bytes that extend outside the end of record-name-1?", the
     /// premise of §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15 (Annex A.2 items 64 and 49), whose content those rules leave
     /// undefined, and of the same rules at COBOL-2002, §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 (the 2002 Annex B.2 items
@@ -1313,7 +1310,7 @@ public sealed class FileModel
         && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || RecordTree.HasOdoBeneath(record))
         && (Varying?.DependingOperand is not null || !RecordSizeVaries || ReleaseFloor(record) is not null);
 
-    /// <summary>True for either sequential shape (the only organizations this slice can OPEN/READ/WRITE).</summary>
+    /// <summary>True for either sequential shape (record sequential or line sequential).</summary>
     public bool IsSequential => Organization is FileOrganization.Sequential or FileOrganization.LineSequential;
 }
 
@@ -1321,7 +1318,7 @@ public sealed class FileModel
 /// record sizes (null when unstated) and the <c>VARYING … DEPENDING ON</c> data-name (null when none, a
 /// <c>RECORD CONTAINS m TO n</c> file varies without a length register).</summary>
 /// <param name="VaryingClause">True for FORMAT 2 (<c>RECORD IS VARYING IN SIZE …</c>), false for FORMAT 3
-/// (<c>RECORD CONTAINS integer-4 TO integer-5</c>). The two formats are not INTERCHANGEABLE even though both
+/// (<c>RECORD CONTAINS integer-4 TO integer-5</c>). The two formats are not interchangeable even though both
 /// describe variable-length records: §2023:13.18.43.4 GR16 (the READ/RETURN INTO sending size) is stated under the
 /// FORMAT 2 heading, and §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b designate the implied move an alphanumeric group
 /// move only "If the file description entry contains a RECORD IS VARYING clause", a format-3 file's record size
@@ -1330,7 +1327,7 @@ public sealed class FileModel
 /// VARYING needs.</param>
 public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? DependingOperand, bool VaryingClause)
 {
-    /// <summary>Do the clause's integers bound the RECORDS a WRITE or REWRITE may SEND? Always for
+    /// <summary>Do the clause's integers bound the records a WRITE or REWRITE may send? Always for
     /// Format 2 (§2023:13.18.43.4 GR14; §1985:VII.1.3.5 names "the RECORD IS VARYING clause"). For Format 3
     /// (<c>RECORD CONTAINS integer-4 TO integer-5</c>) only where the edition's text states the rule
     /// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.RecordContainsRangeBindsRecordSize"/>: §2023:13.18.43.4 GR19);
@@ -1342,7 +1339,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     public bool BoundsEnforced { get; init; } = true;
 
     /// <summary>The source position of the DEPENDING ON data-name, where its post-build resolution reports.
-    /// The RECORD clause is a FILE description entry clause, so the file control entry's cursor would point at
+    /// The RECORD clause is a file description entry clause, so the file control entry's cursor would point at
     /// a different line of the program.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DependingAt { get; set; }
 }
@@ -1468,7 +1465,7 @@ public sealed record LinageInfo(LinageOperand Body, LinageOperand? Footing, Lina
 
 /// <summary>The file description clauses the X3.23-1985 external-connector agreement rules compare (<c>FileDescriptionIdentity.Rules</c>, one row
 /// each): the key of <see cref="FileModel.FdClauses"/>. A clause of the standard is a fixed set, so it is a value of its own, never a
-/// string (the one store of names holds the program's names; a clause is none, docs/rearchitecture/DESIGN-listing.md section 6.7.2's last row).
+/// string (the one store of names holds the program's names; a clause is none).
 /// <see cref="RecordLength"/> is the RECORD rule's second sentence (an entry that writes no RECORD clause, compared by its record descriptions).</summary>
 public enum FdClause
 {

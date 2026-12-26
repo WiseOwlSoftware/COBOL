@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal readonly record struct PlaceGap(DeferredShape? Deferred, DataItem Refused);
 
 /// <summary>
-/// <b>The one ITEM-TO-PLACE builder</b> (DESIGN-backend-abstraction §1.3 L6),
+/// <b>The one item-to-place builder</b>,
 /// in the model layer and free of the binder: given a <see cref="DataItem"/>, the typed
 /// <see cref="Position"/> of each OCCURS level on its path and the facts of the finished binding
 /// (<see cref="IPlaceFacts"/>), it answers the <see cref="Place"/> every consumer reads and writes through, a plain
@@ -20,7 +20,7 @@ internal readonly record struct PlaceGap(DeferredShape? Deferred, DataItem Refus
 /// (<see cref="WrapIfOdoGroup"/>, §2023:13.18.38.4 GR8) and the dynamic-capacity element place (§2023:13.18.38.4 GR14). Both the
 /// syntactic resolution (<c>ReferenceResolver</c>, which reads the subscripts the program wrote) and the by-item
 /// resolution (<see cref="PlaceTable"/>, which the binder fills for every item once binding is done) go through it, so
-/// every consumer sees identical view resolution (<c>RenamesPlaceBuilderDriftTests</c>); the code generator is handed
+/// every consumer sees identical view resolution; the code generator is handed
 /// the finished <see cref="Place"/>s on the bound unit and asks no builder for the ones without a written subscript.
 /// </summary>
 internal sealed class PlaceBuilder(IPlaceFacts facts)
@@ -37,8 +37,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     ///         composed over the spanned leaves (THROUGH), <see cref="PlaceForRenames"/>;</item>
     ///   <item>any other item → a plain <see cref="MemberPlace"/>.</item>
     /// </list>
-    /// Returns <see langword="null"/> for a form not handled in this slice, a subscripted Tier-B view, a whole-OCCURS
-    /// reference, a not-yet-wired Tier-C / Rejected view, or a subscript-count mismatch, so the caller fails loud.
+    /// Returns <see langword="null"/> for a form this builder has no place for: a subscript-count mismatch (an
+    /// unsubscripted reference to an OCCURS table included), a Rejected (Tier D) view, a RENAMES entry that was refused,
+    /// or an access path that cannot be built, so the caller fails loud.
     /// This is the one item→<see cref="Place"/> builder: both the syntactic <see cref="Resolve"/> path and the by-item
     /// <see cref="ResolveItem"/> path go through it, so every consumer (verb operands, level-88 / SET conditional
     /// variables, FD record areas) sees identical view resolution.
@@ -63,12 +64,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // A whole (unsubscripted) OCCURS DYNAMIC table reference has no element access: it would otherwise fold to a
         // MemberPlace wrapping the bare CobolDynTable<T> object, which is uncompilable in any value context. Fail
         // loud here; a statement that names a whole table asks WholeTable, which enumerates the
-        // occurrences. A subscripted dynamic element (indexExprs non-empty) is inc 3's
-        // access path and is not caught by this guard.
+        // occurrences. A subscripted dynamic element (indexExprs non-empty) takes the DynTablePlace
+        // route below and is not caught by this guard.
         if (item.IsDynamicTable && indexExprs.Count == 0) { gap = new(DeferredShape.DynamicWholeTable, item); return null; }
         if (item.Class is { Tier: RedefinesTier.StringCanonical } sc)
         {
-            // The backing is emitted in the canonical's containing struct (FieldEmitter.PhysicalFields), so a NESTED
+            // The backing is emitted in the canonical's containing struct (PhysicalModel.BuildPhysicals), so a nested
             // class's backing must be reached through that struct's access path: a bare `_redef_X` resolves only for a
             // top-level (static-field) class.
             // A class whose canonical lies within an OCCURS is reached through the subscripted parent path.
@@ -94,8 +95,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // A dynamic-capacity table referenced by its subscript is its element, at offset zero of the element cell.
             Position origin = new PositionConstant(scope.StaticOffsetOf(item));
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5,
-            // the view addresses wherever the pointer currently points; Phase-4b increment 2). The backing
-            // property renders FIRST in both Read and Write, so the Deref null/bounds traps (GR3/GR4) fire
+            // the view addresses wherever the pointer currently points). The backing
+            // property renders first in both Read and Write, so the Deref null/bounds traps (GR3/GR4) fire
             // before the null-lenient OffsetOf. Only the record scope is displaced: a dynamic-capacity table's element
             // cell (an area formal may hold one) has offsets of its own; its component ordinals are
             // displaced the same way (CellOrdinalBase, inside the scope walk).
@@ -106,14 +107,13 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 origin = new PositionBinary(based, PositionOperator.Add, origin);
             }
             var offset = new PositionOffset(origin, scope.Terms);
-            // (whole-group image analysis moved out of resolve to the post-bind UsageCollectionPass)
             // A class-tier GROUP holding an occurs-depending table is an ODO operand exactly like a struct group
             // (a BASED record, string-canonical, must not send its maximum image; §2023:13.18.38.4 GR8 does not
             // care how the group is stored). One wrap rule for both storage shapes.
             return WrapIfOdoGroup(scope.ViewOf(item, offset, based is null ? null : RedefViewPlace.BitsOfBytes(based)), item);
         }
         // A Tier-A view forwards to the canonical (a numeric view reinterprets the shared unscaled value via its own
-        // scale, for free). A not-yet-wired (Tier-C) / Rejected view is loud.
+        // scale, for free). A Rejected view is loud.
         if (item.Class is { Tier: RedefinesTier.Rejected } && !item.IsCanonical)
             return null;   // Tier D (Rejected): refused at the declaration; the gap names the item itself
         DataItem accessItem = item.AliasCanonical ?? item;
@@ -127,11 +127,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } dynPath) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
                 return new DynTablePlace(dynPath, item);
             }
-        // An unsubscripted reference to an OCCURS table (whole-table op) is a later slice → AccessPath null → loud.
+        // An unsubscripted reference to an OCCURS table is a subscript-count mismatch: AccessPath is null, so loud.
         if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } path) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
         // (Resolving a group does not mutate WholeGroupReferenced, the "which groups are whole-image operands"
         // analysis is the post-bind UsageCollectionPass, which walks the bound tree and collects only true
-        // whole-group operands, not every resolved group. PHASE-05 Step 5, §2023:14.9.25.4 MOVE GR4.)
+        // whole-group operands, not every resolved group. §2023:14.9.25.4 MOVE GR4.)
         return WrapIfOdoGroup(new MemberPlace(path, item), item);
     }
 
@@ -218,15 +218,15 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>One spanned leaf cell of a RENAMES THROUGH alias, as the storage image the composed alias
     /// concatenates: a string-valued leaf as it is, a typed NUMERIC leaf through its <see cref="NumericImagePlace"/>,
     /// the bytes it occupies, zoned digits for usage DISPLAY, radix-2 / BCD bytes for BINARY / PACKED, the IEEE
-    /// window for a float (V59; the alias is an alphanumeric group item over the storage, §2023:13.18.45.4 GR2, NC252A's
+    /// window for a float (the alias is an alphanumeric group item over the storage, §2023:13.18.45.4 GR2, NC252A's
     /// PIC 999 leaves under RENAMES-TEST-1). Null with the gap when the cell has no place.
     /// <para>Every NUMERIC usage, not only the character forms. GR2 defines data-name-1 as "an
     /// alphanumeric group item that includes all elementary items" of the range, so a COMP member contributes its
     /// storage bytes exactly as it does to the record's own group image. Admitting only
     /// <see cref="PicInfo.IsCharacterFormNumeric"/> leaves and DEFERRING the rest (a COBOL1756 warning and a run-time
     /// abort for <c>66 RN RENAMES RA THRU RC</c> over a <c>PIC 9(4) COMP</c> member) is wrong, because the image place
-    /// renders every numeric usage through the one storage codec (<c>NumFormatImage</c> /
-    /// <c>NumStoreImage</c>, and the float lane). Pointer, object and message-tag members never reach here: §2023:13.18.45.3
+    /// renders every numeric usage through the one storage codec (<c>NumericImage.FormatImage</c> /
+    /// <c>NumericImage.StoreImage</c>, and the float forms). Pointer, object and message-tag members never reach here: §2023:13.18.45.3
     /// SR8 refuses them in the range at the declaration (<c>ResolveRedefinesPass.RenamesRangeFault</c>).</para>
     /// <para>A usage national cell is its bytes too: its value carrier holds one character
     /// per national position, and the position occupies two storage bytes (D-N1), so the cell is composed through
@@ -331,10 +331,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// shorter <c>Records[0]</c> window truncates the splice (RL106A's 56/102-char pair, ST111A's 50/75/100 SD).
     /// Null only for a file whose record area could not be resolved at all: §2023:14.9.30.4 GR6's implied entry is
     /// materialized at bind time, so no legal file reaches a consumer with none.
-    /// <para>It lives here because five consumers each wrote the same two-step
-    /// (<c>file.AreaRecord is { } ar ? ResolveItem(ar) : null</c>) and START's own key comparand was built from
-    /// data-name-1 instead of the area precisely because the area was not a thing a verb could simply ask
-    /// for.</para></summary>
+    /// <para>It lives here so that every verb asks for the area in one place instead of resolving
+    /// <see cref="FileModel.AreaRecord"/> itself, or taking data-name-1 where the area is meant.</para></summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
 
     /// <summary>The places an input-output statement stores into through its file connector, which the statement names
@@ -371,9 +369,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         }
     }
 
-    /// <summary>The structural access path to a Tier-B/Tier-C class's single stored backing field (the
-    /// <see cref="RedefViewPlace"/> twin of the old string <c>BackingPath</c>). The backing is emitted in the
-    /// canonical's containing struct, so a NESTED class reaches it through that struct's path
+    /// <summary>The structural access path to a Tier-B class's single stored backing field (the storage a
+    /// <see cref="RedefViewPlace"/> windows). The backing is emitted in the
+    /// canonical's containing struct, so a nested class reaches it through that struct's path
     /// (<c>OUTER.GROUP._redef_X</c>); a top-level class's backing is the bare static field (<c>_redef_X</c>). Returns
     /// <see langword="null"/> when the containing path is unavailable. A canonical within a FIXED table is reached
     /// through the enclosing element: <paramref name="outerIndexExprs"/> are the subscripts of the canonical
@@ -439,7 +437,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
         new(level.Occurs ?? throw new InvalidOperationException($"{level.ClrName} is not a fixed table"), odo?.Invoke(level));
 
-    /// <summary>The one walk of A TIER-B reference's subscript levels, outermost first: the scope at the
+    /// <summary>The one walk of a Tier-B reference's subscript levels, outermost first: the scope at the
     /// class <paramref name="backing"/> folded through <see cref="WindowScope.Cross"/>, the one per-level step the group cursor
     /// takes too, each fixed level's terms carrying the reference's subscript checks (<see cref="BoundOf"/>,
     /// <paramref name="odo"/> supplying the §2023:13.18.38.4 GR7 one). Null when a dynamic-capacity level lies in a class with
@@ -487,8 +485,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     private static RootSegment BackingRoot(RedefinesClass cls, OmittedFormalGuard? guard) =>
         cls.BackingLocal is { } local ? LocalRootSegment.ForArea(local, guard) : RootFieldSegment.ForArea(cls, guard);
 
-    /// <summary>The structural access path for an item, the <see cref="MemberPlace"/>/<see cref="DynTablePlace"/>
-    /// twin of the string <see cref="AccessPath"/>: each chain node is a field segment, each OCCURS level a fixed or
+    /// <summary>The structural <see cref="AccessPath"/> for an item, the one behind a <see cref="MemberPlace"/> or
+    /// <see cref="DynTablePlace"/>: each chain node is a field segment, each OCCURS level a fixed or
     /// dynamic table segment carrying its typed index position. Null on a subscript-count mismatch.</summary>
     internal static AccessPath? BuildAccessPath(DataItem item, IReadOnlyList<Position> indexExprs,
         Func<DataItem, OdoReferenceCheck?>? odo = null)
@@ -496,8 +494,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         var chain = new List<DataItem>();
         for (DataItem? n = item; n is not null; n = n.Parent) chain.Add(n);
         chain.Reverse();
-        // §2023:8.4.2.3.3 SR3's count, from the one place it is written down: the string twin below reads the same
-        // property, so the two access-path builders cannot disagree about arity.
+        // §2023:8.4.2.3.3 SR3's count, from the one place it is written down (DataItem.SubscriptArity).
         if (item.SubscriptArity != indexExprs.Count) return null;   // wrong number of subscripts
         var segs = new List<AccessSegment>();
         int si = 0;
@@ -515,25 +512,25 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>The structural whole-table path (no subscript wraps), the one whole-table path: the
     /// <see cref="CapacityRegisterPlace"/>'s table, the SEARCH bound and EC-FLOW-SEARCH bracket, and the base of a
-    /// whole-dynamic-table INITIALIZE element path (a separate string twin would be blind to a cell-backed table). Null when an ancestor is itself a table (an ambiguous whole-table
+    /// whole-dynamic-table INITIALIZE element path. Null when an ancestor is itself a table (an ambiguous whole-table
     /// reference).</summary>
     internal static AccessPath? BuildTablePath(DataItem table) => BuildTablePath(table, []);
 
-    /// <summary>The one model of a TABLE level's CURRENT occurrence count (the <see cref="AllCount"/> the backend
+    /// <summary>The one model of a table level's current occurrence count (the <see cref="AllCount"/> the backend
     /// renders through <c>PlaceTree.OccurrenceCount</c>): a fixed table's OCCURS integer (§2023:13.18.38.4 GR4); an
     /// occurs-depending table's data-name-1, which "represents the current number of occurrences of the subject of
     /// the entry" (GR7, clamped to [integer-1, integer-2] with EC-BOUND-ODO outside); a dynamic-capacity table's
     /// current capacity (§2023:8.5.1.9.1), whose register view carries the OUTER index expressions of a nested table.
-    /// Every statement that ranges over the CURRENT occurrences of a table it sends asks here: a table(ALL)
+    /// Every statement that ranges over the current occurrences of a table it sends asks here: a table(ALL)
     /// argument (§2023:15.3) and the Format-2 table SORT (§2023:14.9.40.4 GR20, whose sort reorders
-    /// only the current occurrences, not the whole PHYSICAL array). INITIALIZE keeps its own <c>InitializeBinder.TableCount</c> because its operand is
+    /// only the current occurrences, not the whole physical array). INITIALIZE keeps its own <c>InitializeBinder.TableCount</c> because its operand is
     /// a receiving one: §2023:13.18.38.4 GR8b gives a receiving group holding its own data-name-1 the maximum, a question
     /// this sending-count model does not ask. <see langword="null"/> when the count
     /// cannot be addressed (an unresolvable data-name-1, or a dynamic table with no reachable register): the caller
     /// reports it in its own words.
     /// <para>The three-way switch itself is <see cref="Procedure.OccurrenceCounts.Current"/>: the one reading INITIALIZE and the
     /// §2023:14.6.9.2 element moves also take; this entry only supplies the whole-table path a dynamic level's capacity
-    /// register needs (one switch serves both, not two copies each documented as the one).</para></summary>
+    /// register needs.</para></summary>
     internal AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outerIndexExprs) =>
         OccurrenceCounts.Current(table, table.IsDynamicTable ? BuildTablePath(table, outerIndexExprs) : null, this);
 
@@ -541,7 +538,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// levels it ranges over: SEARCH's identifier-1, a Format-2 table SORT's data-name-2 and each key data-name
     /// it writes. It is the <see cref="TableAllPlace"/> whose fixed subscripts are
     /// <paramref name="outer"/> (the enclosing occurrences the statement names, outermost first) and whose ALL levels are every
-    /// remaining level of <paramref name="item"/>, each ranging over its CURRENT occurrences (<see cref="CurrentOccurrenceCount"/>):
+    /// remaining level of <paramref name="item"/>, each ranging over its current occurrences (<see cref="CurrentOccurrenceCount"/>):
     /// "the effect is as if each table element associated with that subscript position were specified" (ISO/IEC 1989:2023
     /// §2023:15.3), which is what the data item such a statement references is, every occurrence of it, in storage order. Its
     /// one reader is the statement's reference (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6) and the debugging section's

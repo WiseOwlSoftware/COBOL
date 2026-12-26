@@ -5,8 +5,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One method of a class roster (ISO §2023:11.7): the COBOL name, the emitted C# method name, the header
 /// USING/RETURNING presence recorded at pass-1, and, filled by <c>OoDataBinder.BindMethodData</c> at class
-/// bind time (BEFORE any statement binds, so every INVOKE site in the group sees the full signature), the
-/// resolved formal list, RETURNING item, and data roots (port slice 2).</summary>
+/// bind time (before any statement binds, so every INVOKE site in the group sees the full signature), the
+/// resolved formal list, RETURNING item, and data roots.</summary>
 public sealed record OoMethodSymbol
 {
     /// <summary>A method of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a METHOD-ID of this group, whose
@@ -39,8 +39,7 @@ public sealed record OoMethodSymbol
     /// gives INVOKE no word form for the method at all (only literal-1 or identifier-2) and §2023:14.9.23.4
     /// GR2 a) resolves that literal "as described in 8.3.2.2, User-defined words", i.e. against the
     /// externalized name. Keying the roster here also realizes §2023:11.7.3 SR9's "if method-name-1 OR
-    /// literal-1 is the same as a method-name inherited or implemented" without a second lookup path
-    ///.</summary>
+    /// literal-1 is the same as a method-name inherited or implemented" without a second lookup path.</summary>
     public string ExternalizedName { get => _externalizedName ?? Name; init => _externalizedName = value; }
     private readonly string? _externalizedName;
 
@@ -78,9 +77,9 @@ public sealed record OoMethodSymbol
     /// <summary>The method's checking slice (<see cref="MethodChecking"/>): §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL half
     /// at the method's procedure division header, §2023:14.8.4.1's activated-method EC-EXTERNAL mask and automatic propagation
     /// (§2023:7.3.21.4 GR1/GR3), written by <c>CheckingFold</c> once every method symbol exists and before any
-    /// method body binds, and read by <c>OoEmitter</c>.
-    /// <para>It is folded in the binder and not in the emitter because codegen owns no TurnState: every
-    /// <c>&gt;&gt;TURN</c> query in the compiler lives in the binder and codegen consumes only the results. Reading
+    /// method body binds, and read by the binder and by the lowering (<c>UniversalDispatchEmitter</c>).
+    /// <para>It is folded in the binder and not in the lowering because code generation owns no TurnState: every
+    /// <c>&gt;&gt;TURN</c> query in the compiler lives in the binder and code generation consumes only the results. Reading
     /// TurnState from an emitter would be a second mechanism for a job the binder already does.</para></summary>
     public MethodChecking Checking { get; set; } = MethodChecking.None;
 
@@ -95,10 +94,10 @@ public sealed record OoMethodSymbol
     /// method (<c>SELF</c>, <c>SUPER</c>) qualifies the profile by the type that declares it, whatever the call form.</summary>
     public ClrTypeName? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
 
-    /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a, the OVERRIDE/FINAL wave): an explicit
-    /// override declaration. Redefinition without it is the SR4a 0837 (error strict; warning + the pre-wave
-    /// name-match inference under <c>--permissive</c>, the documented migration leniency). A prototype that writes the phrase breaks
-    /// SR2 (4212) and not SR4b, whose condition is that the phrase is not specified.</summary>
+    /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a): an explicit override declaration. Redefining an inherited
+    /// method without it violates SR4a, COBOL0837 (an error; under <c>--permissive</c> a warning, and the override is
+    /// inferred from the name). A prototype that writes the phrase breaks SR2 (4212) and not SR4b, whose condition is that
+    /// the phrase is not specified.</summary>
     public bool HasOverride { get; init; }
 
     /// <summary>METHOD-ID … [IS] FINAL (§2023:11.7.4 GR3, shall not be overridden; 0839 on the attempt). Emits
@@ -162,8 +161,8 @@ public sealed record OoMethodSymbol
     public List<RaisingTarget> Raising { get; } = [];
 
     /// <summary>For a PROPERTY-clause-synthesized accessor: the subject data item (the emitter renders a
-    /// direct field read/write, observably identical to the spec's implicit MOVE method, §2023:13.18.42.4 GR1/GR2
-    /// :21214-21229, because the cloned descriptions are identical by construction). Null for explicit
+    /// direct field read/write, observably identical to the spec's implicit MOVE method, §2023:13.18.42.4 GR1/GR2,
+    /// because the cloned descriptions are identical by construction). Null for explicit
     /// GET/SET PROPERTY methods (they carry real bodies).</summary>
     public DataItem? PropertySubject { get; set; }
 
@@ -171,17 +170,17 @@ public sealed record OoMethodSymbol
     /// one formal carries the object's own property subject as its description and is no parameter of a body. A fact of a formal PARAMETER put on a formal's item (its
     /// omitted-argument guard, its character channel) is put on these: on the subject it would be a fact of the object's data, read wherever the class names that item.</summary>
     public IEnumerable<OoFormal> LinkageFormals => PropertySubject is null && Binding is { } b ? b.Formals : [];
-    /// <summary>The AFTER-DATA-BIND half of the description (P9 R7, phase-explicit): attached by
+    /// <summary>The half of the description known after data binding: attached by
     /// <c>OoDataBinder.BindMethodData</c> once this method's data has bound; the pc range is stamped into it
-    /// later still by <c>ProcedureDivisionBinder.BindMethodRoster</c>. Reading it before attach is a null-deref: the
+    /// later still by <c>ProcedureDivisionBinder.BindMethodRoster</c>. Reading it before attach is a null dereference: the
     /// intended type-level ordering guard (never a silent -1 sentinel).</summary>
     public OoMethodBinding? Binding { get; internal set; }
 
-    /// <summary>The method's own name scope (§2023:11.7.4 GR5 shadowing; sibling invisibility, trap #6).</summary>
+    /// <summary>The method's own name scope (§2023:11.7.4 GR5 shadowing; sibling invisibility).</summary>
     public OoMethodDataScope DataScope { get; } = new();
 
-    /// <summary>The base-chain method this method overrides (slice 3a, §2023:9.3.6 dispatch is on the runtime
-    /// class; D7: emitted as C# <c>override</c>), or null for a fresh <c>virtual</c> slot. Marked by roster key
+    /// <summary>The base-chain method this method overrides (§2023:9.3.6 dispatch is on the runtime
+    /// class; emitted as C# <c>override</c>), or null for a fresh <c>virtual</c> slot. Marked by roster key
     /// by <c>OverrideResolver.ResolveOverrides</c> once every roster (PROPERTY-clause accessors included) is
     /// complete; the signature conformance (§2023:9.3.8.2) validates right after
     /// (<c>OoConformance.ValidateOverrideSignatures</c>).</summary>

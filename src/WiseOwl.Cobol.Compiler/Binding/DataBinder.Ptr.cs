@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The data-pointer half of the data binder (Phase-4b increment 2, ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF).
+/// The data-pointer half of the data binder (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF).
 /// Both jobs are instances of the one
-/// cell-backing mechanism (<see cref="ForceStringCanonical"/>, the factored EXTERNAL re-basing): a BASED 01/77
+/// cell-backing mechanism (<see cref="ForceStringCanonical"/>, which EXTERNAL records use too): a BASED 01/77
 /// becomes a storage template whose cell is a pointer-deref bridge (<c>CobolPtr.Deref(__addr_X, w)</c>,
 /// every reference windows the addressed cell at the pointer's runtime offset); an ADDRESS-OF-taken item's
 /// record moves onto a per-instance <see cref="WiseOwl.Cobol.Runtime.StorageCell"/> so a
@@ -28,18 +28,17 @@ public sealed partial class DataBinder
     /// duration (§2023:8.6.4) decides which event ends the cell, and this is the one place the three are told apart:
     /// <list type="bullet">
     /// <item><see cref="CellLifetime.Static"/>, a RECURSIVE unit's static WORKING-STORAGE and a method's WORKING-STORAGE
-    /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded IN PLACE by <c>__ResetStatics</c> at a CANCEL, which
+    /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded in place by <c>__ResetStatics</c> at a CANCEL, which
     /// ends the old life (<c>StorageCell.Reinitialize</c>).</item>
     /// <item><see cref="CellLifetime.Activation"/>, LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's) and a compiler temporary of a method's or a clause operand's code:
     /// "persists while that instance of the runtime element is in active state", so the cell ends at the activation's exit,
-    /// inside <c>Call</c> for a program, in the method's <c>finally</c> (<c>OoEmitter.ActivationPointerSeeds</c>).</item>
+    /// inside <c>Call</c> for a program, in the method's <c>finally</c> (<c>ObjectCellEmitter.ActivationPointerSeeds</c>).</item>
     /// <item><see cref="CellLifetime.Instance"/>, a program's WORKING-STORAGE cell owned by its instance: an INITIAL
     /// program's items end at its activation's exit, any other program's at the CANCEL that drops the instance, both
     /// through the emitted <c>EndStorage</c> (<c>ICobolProgram.EndStorage</c>).</item>
     /// </list>
-    /// A cell added to <see cref="StorageTierSlice.AddressableBackings"/> tomorrow is classified here and so ended by the matching
-    /// event without an edit elsewhere; <c>CellLifetimeDriftTests</c> reads the generated program and fails if a cell
-    /// field is named by none of them.</summary>
+    /// A cell added to <see cref="StorageTierSlice.AddressableBackings"/> is classified here and so ended by the matching
+    /// event without an edit elsewhere.</summary>
     private CellLifetime LifetimeOfCell(string cellField, DataItem canonical) =>
         State.StorageTier.StaticAddressableCells.Contains(cellField) ? CellLifetime.Static
         : Oo.MethodScopedRoots.Contains(canonical) || State.Forest.LocalStorageRoots.Contains(canonical)
@@ -89,13 +88,12 @@ public sealed partial class DataBinder
         || root.Class is { } existing && State.StorageTier.AddressableCellOf.ContainsKey(existing)
         || root.Class is { Tier: RedefinesTier.StringCanonical } ext && Linkage.ExternalBackings.Any(b => b.BackingClrName == ext.BackingClrName);
 
-    /// <summary>The one cell-backing forcer (increment-2 factoring of the proven EXTERNAL re-basing,
-    /// feedback_one_mechanism_per_job): make <paramref name="item"/>'s class Tier-B StringCanonical with no stored
+    /// <summary>The one cell-backing forcer: make <paramref name="item"/>'s class Tier-B StringCanonical with no stored
     /// member, so a heap cell with the class's <see cref="RedefinesClass.BackingCellClrName"/>
     /// can supply the storage (EXTERNAL records → the run-unit <c>ExternalStore</c> cell; ADDRESS-OF-taken items →
-    /// a per-instance <c>StorageCell</c>; BASED items → the pointer-deref bridge). Every byte-form numeric
-    /// leaf rides the cell since the Step D arm-1 dissolution (the gate reads the one image predicate);
-    /// a national or pointer-class leaf fails it: the class goes Rejected and every reference fails loud
+    /// a per-instance <c>StorageCell</c>; BASED items → the pointer-deref bridge). Every byte-form numeric,
+    /// national and pointer-class leaf rides the cell. A leaf with no byte image and no slot fails the gate: the class
+    /// goes Rejected and every reference fails loud
     /// (the caller skips its bridge registration). Returns the forced class, or null on rejection.
     /// <para>The admitted/refused population is <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>'s: the one byte-window
     /// carriage gate, shared with the REDEFINES classifier.</para></summary>
@@ -104,7 +102,7 @@ public sealed partial class DataBinder
         // Only the declaring element decides where its storage lives (§2023:13.18.27.4 GR2: a contained program references a
         // container's GLOBAL item "without describing it again"). An inherited item's class is the container's, already
         // classified and emitted there; re-basing it from here would re-classify the container's storage and declare its
-        // cell a second time in this unit's type (merge group 41183181188). Every caller asks with storage it owns.
+        // cell a second time in this unit's type. Every caller asks with storage it owns.
         if (State.Forest.DeclaringDepth(item) != 0)
             throw new InvalidOperationException($"{what} '{item.DisplayName}': a container's GLOBAL item reached the "
                 + "cell-backing forcer of a contained unit; only its declaring element may re-base its storage");
@@ -117,8 +115,8 @@ public sealed partial class DataBinder
         }
 
         var leaves = cls.Members.SelectMany(RecordTree.LeavesOf).ToList();
-        // The SAME gate as the main classifier: ByteWindowResidueOf, one predicate for both surfaces. A hand-written
-        // ALLOW-list here facing ComputeTier's hand-written DENY-list would need every widening applied twice, and a
+        // The same gate as the main classifier: ByteWindowResidueOf, one predicate for both surfaces. A hand-written
+        // allow-list here facing a hand-written deny-list in ComputeTier would need every widening applied twice, and a
         // widening that reached only one of them (a USAGE BIT leaf that ComputeTier admits while this gate refuses every
         // non-DISPLAY leaf) would reject a BASED / EXTERNAL / ADDRESS-OF record with a bit leaf while its REDEFINES twin ran.
         // §2023:13.18.5.3 SR1/SR2 restrict a BASED subject to "shall not be of class object" and "shall not be a
@@ -141,8 +139,8 @@ public sealed partial class DataBinder
         // number for a NATIONAL leaf (two bytes per position, §2023:13.18.60.4 GR8 / D-N1).
         cls.Classify(RedefinesTier.StringCanonical, cls.Members.Max(RecordLayout.OccupiedBytes),
             rejectReason: null);
-        // The cell claim, made here because this method is the one cell-backing forcer and its three callers
-        // are the three cell surfaces: from now on the class has a StorageCell behind its backing
+        // The cell claim, made here because this method is the one cell-backing forcer that every cell surface
+        // goes through: from now on the class has a StorageCell behind its backing
         // (RedefinesClass.BackingCellClrName), which is what a pointer-class member's managed slot addresses
         // (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216). A REDEFINES class never reaches this line and
         // never gets one, which is exactly why ComputeTier still refuses a pointer leaf.
@@ -164,12 +162,10 @@ public sealed partial class DataBinder
         foreach (var member in cls.Members) dynOrdinal = AssignCellComponents(member, dynOrdinal);
         // Every byte-form numeric leaf windowed over the character area decodes/encodes its image: the
         // same rule ClassifyRedefinesClasses applies to a Tier-B class, applied here for the synth class.
-        // The predicate must be the one CellCapable admits above (the one image predicate): the Step D
-        // widening opened the gate to COMP/PACKED/COMP-5/float/INDEX leaves while this consequence still
-        // read the pre-wave DISPLAY-only union, so an admitted non-DISPLAY leaf got a NATIVE storage form
-        // over a STRING window, the accessors then spliced a raw long/float into the cell and read window
-        // TEXT back into FixedPointStore.Store, i.e. UNCOMPILABLE generated C# (CS1503/CS0019) on legal source,
-        // strictly worse than the bind diagnostic it replaced. The two-arm shape, nine lines apart.
+        // The predicate must match the one the gate above admits (the image predicate, HasImageByteForm), which
+        // includes COMP/PACKED/COMP-5/float/INDEX leaves. An admitted non-DISPLAY leaf left with a native storage
+        // form over a string window would make the accessors splice a raw long/float into the cell and read window
+        // text back into FixedPointStore.Store, which is uncompilable generated C# (CS1503/CS0019).
         foreach (var leaf in leaves)
             if (leaf.Pic is { Category: PicCategory.Numeric, HasImageByteForm: true })
                 State.ImageForcedItems.Add(leaf);   // the collected image fact

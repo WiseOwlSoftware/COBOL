@@ -6,8 +6,7 @@
 // paragraphs, the OPTIONS paragraph and the obsolete comment-entry paragraphs; the class, factory, object,
 // interface and method paragraphs are the OO facility's (CobolOO.g4).
 // Imported by CobolParserCore.g4. A rule lives in the fragment of the clause or statement whose general format
-// defines it, so the clause → rule address of the
-// spec-grammar-conformance audit is the clause → fragment layout of these files.
+// defines it, so a clause of the standard maps to the fragment that holds its rule.
 
 parser grammar CobolIdentification;
 
@@ -21,9 +20,9 @@ options {
 
 // ISO §2023:11.2.1 prints the division header in brackets, `[ IDENTIFICATION DIVISION. ]` (rendered, PDF p293 /
 // folio 263), so a program or function source unit may open directly on its PROGRAM-ID / FUNCTION-ID paragraph,
-// exactly as the class, factory, object, interface and method units (Core/CobolOO.g4) already do. X3.23-1985
-// REQUIRED the header, so the header-less form is a 2002 relaxation, gated on recognition
-// (IdentificationConstructGate.CheckIdentificationDivision, identification-header-optional-2002; `PROGRAM-ID. X.` as a unit's first line was `COBOL0001: unexpected 'PROGRAM-ID'` at every edition).
+// exactly as the class, factory, object, interface and method units (Core/CobolOO.g4) do. X3.23-1985
+// requires the header, so the header-less form is a 2002 relaxation, gated on recognition
+// (IdentificationConstructGate.CheckIdentificationDivision, identification-header-optional-2002).
 // Position-safe: PROGRAM-ID and FUNCTION-ID are reserved tokens that open no other construct, so the optional
 // header cannot let a unit boundary be mistaken for anything inside the preceding unit.
 identificationDivision
@@ -37,10 +36,10 @@ identificationBody
 
 // FUNCTION-ID paragraph (COBOL-2002 user-defined function, ISO §2023:11.5). The function unit is otherwise an
 // ordinary source unit (its own ENVIRONMENT/DATA/PROCEDURE DIVISION USING…RETURNING) and is compiled as a
-// callable program named after the function; a FUNCTION user-name(args) reference lowers onto it (M2-UDF-1).
-// Format 2, `IS PROTOTYPE` (ISO §2023:11.5 :13127 / §2023:10.6), is a signature-only prototype unit
+// callable program named after the function; a FUNCTION user-name(args) reference lowers onto it.
+// Format 2, `IS PROTOTYPE` (ISO §2023:11.5 / §2023:10.6), is a signature-only prototype unit
 // (LINKAGE-only data + a header-only procedure division, §2023:10.6.2 SR4): it registers a signature but emits no
-// body, so a caller resolves a separately-compiled definition across the run unit (M2-UDF-3). The optional tail
+// body, so a caller resolves a separately-compiled definition across the run unit. The optional tail
 // starts with a unique leading token, so it changes no other parse; it is gated 2002+.
 functionIdParagraph
     : FUNCTION_ID DOT defProgramName1=programName externalizedNamePhrase? prototypePhrase? DOT  // [AS literal-1] rides both formats (ISO §2023:11.5.2 F1/F2 print it between the name and IS PROTOTYPE); IS PROTOTYPE introduction-gated by IdentificationConstructGate.CheckPrototypePhrase; position-safe (dedicated tail, programName consumes a bare name)
@@ -85,14 +84,10 @@ externalizedNamePhrase
 // `IC401M IS INITIAL.`); the attribute list itself stays required inside the group.
 // `AS literal-1` is a phrase of its own (externalizedNamePhrase), never an attribute: the figure prints
 // it positionally between program-name-1 and the attribute group, while the attributes are a §2023:5.2.6.4
-// choice-indicator group (any order, each at most once). Folding it into programIdAttribute is what produced
-// kb/Work PB303's exact inversion, `AS` fell through dataReferenceAttribute → cobolWord, so 2002+ rejected
-// it with COBOL0901 (AS is reserved from 2002) while '85, the one edition whose PROGRAM-ID paragraph has
-// no AS phrase, accepted it and folded the literal into the program name.
-// AND §2023:11.10.2 FORMAT 2 (prototype): `PROGRAM-ID. program-prototype-name-1 [ AS literal-1 ] IS PROTOTYPE .`
-// (the §2023:10.6.1 program-prototype source unit prints the same paragraph). It used to be UNWRITABLE:
-// this rule offered only the Format-1 attribute group, so `PROGRAM-ID. P IS PROTOTYPE.` drew COBOL0901 on the
-// reserved word while the byte-identical FUNCTION-ID tail compiled. The two formats are alternatives (IS
+// choice-indicator group (any order, each at most once). AS is reserved from 2002 and the 1985 PROGRAM-ID paragraph
+// has no AS phrase, so it must not be readable as a user-defined word inside the attribute list.
+// §2023:11.10.2 Format 2 (prototype) is `PROGRAM-ID. program-prototype-name-1 [ AS literal-1 ] IS PROTOTYPE .`
+// (the §2023:10.6.1 program-prototype source unit prints the same paragraph). The two formats are alternatives (IS
 // PROTOTYPE never combines with COMMON / INITIAL / RECURSIVE) and the tail is the one `prototypePhrase` both
 // paragraphs share, so ProgramIdParagraphBinder.Bind reads one node for either unit kind.
 programIdParagraph
@@ -101,7 +96,7 @@ programIdParagraph
 
 // The `IS PROTOTYPE` tail of §2023:11.10.2 Format 2 and of the FUNCTION-ID paragraph's prototype format: one rule for
 // the one phrase (IS is not underlined in either printed figure, so it is optional). The COBOL-2002 introductions
-// (function-prototype-2002 / program-prototype-2002) are recognition-fired on this node by VersionConformancePass
+// (function-prototype-2002 / program-prototype-2002) are recognition-fired on this node by
 // IdentificationConstructGate.CheckPrototypePhrase, the parent paragraph picking the row.
 prototypePhrase
     : IS? PROTOTYPE
@@ -122,17 +117,15 @@ programIdAttributes
     : programIdAttribute+
     ;
 
-// The §2023:11.10.2 Format 1 attribute group ONLY. `literalAttribute` / `dataReferenceAttribute` (a bare
-// STRINGLIT / INTEGERLIT / cobolWord sink) were deleted with PB303: no clause of §2023:11.10.2 admits either,
-// nothing but MakeUnit's AS-literal hack ever read them, and the cobolWord arm was the accidental '85 accept.
+// The §2023:11.10.2 Format 1 attribute group only. No clause of §2023:11.10.2 admits a bare literal or word
+// attribute, so there is no such alternative.
 programIdAttribute
     : commonProgramAttribute
     ;
 
-// The attribute alternatives are exactly §2023:11.10.2 FORMAT 1's: COMMON, INITIAL, RECURSIVE. A
-// GLOBAL alternative used to ride here, which neither the figure nor any edition's PROGRAM-ID paragraph prints
-// (GLOBAL is a data description clause, §2023:13.18.27): `PROGRAM-ID. X IS GLOBAL.` compiled and MakeUnit dropped the
-// word in silence. The ONLY-ONCE half of the choice indicators (§2023:5.2.6.4) is read in ProgramIdParagraphBinder.Bind
+// The attribute alternatives are exactly §2023:11.10.2 Format 1's: COMMON, INITIAL, RECURSIVE. GLOBAL is not one
+// (it is a data description clause, §2023:13.18.27, and no edition's PROGRAM-ID paragraph prints it).
+// The only-once half of the choice indicators (§2023:5.2.6.4) is read in ProgramIdParagraphBinder.Bind
 // through ChoiceIndicators.AtMostOnce, as for every other format with such a group.
 commonProgramAttribute
     : INITIAL_
@@ -144,17 +137,16 @@ commonProgramAttribute
 // Other identification paragraphs
 // ------------------------------------------
 
-// The §2023:11.2.1 general FORMAT is closed (rendered from the printed page, PDF p293 / folio 263):
+// The §2023:11.2.1 general format is closed (rendered from the printed page, PDF p293 / folio 263):
 // `[ IDENTIFICATION DIVISION. ]`, then exactly one of the seven source-unit paragraphs (program-id, function-id,
 // class-id, factory, object, method-id, interface-id, each matched by its own source-unit rule, not here), then
 // `[ options-paragraph ]`. The AUTHOR / INSTALLATION / DATE-WRITTEN / DATE-COMPILED / SECURITY comment-entry
 // paragraphs are the COBOL-85 §2023:11.2.1 list, removed at COBOL-2002 (superset-parsed, removal-gated post-bind);
-// REMARKS is the COBOL-74 one. Their `~DOT+` / `(IDENTIFIER|STRINGLIT)+` bodies are ALSO unbounded token runs
-// and are correct: what those removed paragraphs took was a comment-entry, arbitrary text by definition, which
-// is why ISO/IEC 1989:2023 defines no syntax for one anywhere. A sink over a comment-entry is right; a sink over
-// a clause or PARAGRAPH LIST is what this last alternative closes. `identificationParagraph*` lets the OPTIONS
-// paragraph be written twice where the figure brackets it once: ClosedFormatPass refuses the repeat from the
-// ClauseCardinalities row (COBOL2423; OptionsBinder read only the first, in silence).
+// REMARKS is the COBOL-74 one. Their bodies are unbounded token runs, which is correct: a comment-entry is arbitrary
+// text by definition, and ISO/IEC 1989:2023 defines no syntax for one anywhere. A run over a comment-entry is right;
+// a run over a clause or paragraph list is not, so the last alternative closes this list. `identificationParagraph*`
+// lets the OPTIONS paragraph be written twice where the figure brackets it once: ClosedFormatPass refuses the repeat
+// from the ClauseCardinalities row (COBOL2423).
 identificationParagraph
     : optionsParagraph
     | authorParagraph
@@ -168,7 +160,7 @@ identificationParagraph
 
 // OPTIONS paragraph (COBOL-2002, ISO §2023:11.9), fully parsed into a structured clause tree (the model is consumed
 // program-wide; see WiseOwl.Cobol.Compiler.Binding.OptionsModel / OptionsBinder). §2023:11.9.2 (rendered, PDF p302 / folio 272) prints
-// `OPTIONS.`, seven SEPARATE brackets in a fixed sequence, and an independent `[.]`:
+// `OPTIONS.`, seven separate brackets in a fixed sequence, and an independent `[.]`:
 // - order and repetition. Each clause begins with a distinct keyword token, so `optionsClause+` is LL(1)-clean, but it
 //   is a superset: §2023:5.2.1 binds the printed sequence (no §2023:11.9.3 rule frees it) and a bracket admits its clause once.
 //   Both halves are read from one table row (ClauseCardinalities, OptionsClauseContext → ClosedFormatPass:
@@ -192,7 +184,7 @@ optionsClause
     | intermediateRoundingClause
     ;
 
-// §2023:11.9.5 — ARITHMETIC IS {NATIVE | STANDARD-BINARY | STANDARD-DECIMAL}. Bare STANDARD is also accepted (a common
+// §2023:11.9.5: ARITHMETIC IS {NATIVE | STANDARD-BINARY | STANDARD-DECIMAL}. Bare STANDARD is also accepted (a common
 // vendor spelling; the CCVS uses `ARITHMETIC IS STANDARD`).
 arithmeticClause
     : ARITHMETIC IS? arithmeticMethod
@@ -221,10 +213,11 @@ defaultRoundedClause
 // this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`CobolWordGate.CheckCobolWord`) does
 // not meet it by construction, no per-slot exemption list exists to forget the next slot. The recognizing
 // predicate stays where it always was: at the enclosing clause's left edge (localeClauseAhead,
+// predicate is at the enclosing clause's left edge (localeClauseAhead,
 // classificationAhead, …) for a slot that is only the keyword, or at the left edge of the brace alternative
-// (`{wordAhead("NESTED")}? formatWord | cobolWord`) where the general format offers the keyword OR a name.
+// (`{wordAhead("NESTED")}? formatWord | cobolWord`) where the general format offers the keyword or a name.
 // A literal-argument predicate, never a rule parameter: a parameterized predicate is context-dependent and ANTLR
-// cannot evaluate it while predicting from an enclosing rule (feedback_left_edge_predicates).
+// cannot evaluate it while predicting from an enclosing rule.
 // `FormatWordDriftTests` fails when a keyword the parser recognizes by text reaches `cobolWord` instead.
 formatWord
     : IDENTIFIER
@@ -249,12 +242,11 @@ floatBinaryClause
     : FLOAT_BINARY DEFAULT? IS? endiannessPhrase
     ;
 
-// §2023:11.9.9 — FLOAT-DECIMAL [DEFAULT] IS { | encoding-phrase | endianness-phrase | }: the braces enclose choice
+// §2023:11.9.9: FLOAT-DECIMAL [DEFAULT] IS { | encoding-phrase | endianness-phrase | }: the braces enclose choice
 // indicators (printed folio 305, confirmed by figure_geometry.py), so per §2023:5.2.6.4 at least one
 // alternative is written and "The alternatives may be specified in any order". That is exactly the USAGE clause's
-// group, so the clause reuses its one rule, floatFormatPhrase (Core/CobolData.g4), instead of a second, ordered
-// copy that refused the legal endianness-first spelling with a raw parse error (the two-arm defect PB174 left:
-// it fixed the USAGE arm only). The clause is declined whole, COBOL2424 (OptionsBinder.DeclineFloatDecimal,
+// group, so the clause reuses its one rule, floatFormatPhrase (Core/CobolData.g4), which admits the endianness-first
+// spelling. The clause is declined whole, COBOL2424 (OptionsBinder.DeclineFloatDecimal,
 // docs/conformance DOC-A.3-13), so every legal spelling must reach that warning; the `+` is the
 // any-order half of the rule, and OptionsBinder refuses an alternative written twice (COBOL2104).
 floatDecimalClause
@@ -264,13 +256,12 @@ floatDecimalClause
 // encodingPhrase / endiannessPhrase are DEFINED in the imported Core/CobolData.g4, beside the USAGE clause that
 // is their third citing site (ISO §2023:13.18.60.2): one rule, one place, reached here through the import merge.
 
-// §2023:11.9.10 — INITIALIZE {ALL | {LOCAL-STORAGE | SCREEN | WORKING-STORAGE}...} [SECTION]
+// §2023:11.9.10: INITIALIZE {ALL | {LOCAL-STORAGE | SCREEN | WORKING-STORAGE}...} [SECTION]
 //            TO {BINARY ZEROES | HIGH-VALUES | literal-1 | LOW-VALUES | SPACES}.
 // Named distinctly from the procedure-division initializeStatement (disjoint parse contexts, no ambiguity).
-// To is an optional word (§2023:5.2.3): printed folio 277's underline census for this format is
+// TO is an optional word (§2023:5.2.3), as SECTION is: printed folio 277's underline census for this format is
 // exactly {ALL, BINARY, HIGH-VALUES, INITIALIZE, LOCAL-STORAGE, LOW-VALUES, SCREEN, SPACES, WORKING-STORAGE,
-// ZEROES}, SECTION and TO are absent from it. SECTION was already relaxed and TO was not, so
-// `INITIALIZE ALL SPACES.` was rejected. The fill words are disjoint from the target words, so the omission
+// ZEROES}, so `INITIALIZE ALL SPACES.` is legal. The fill words are disjoint from the target words, so the omission
 // leaves the clause unambiguous.
 optionsInitializeClause
     : INITIALIZE optionsInitializeTarget SECTION? TO? refOptionsInitializeFill1=optionsInitializeFill
@@ -301,8 +292,8 @@ optionsInitializeFill
     | refCobolWord1=cobolWord
     ;
 
-// §2023:11.9.11 — INTERMEDIATE ROUNDING IS {NEAREST-AWAY-FROM-ZERO | NEAREST-EVEN | PROHIBITED | TRUNCATION}. A
-// SEPARATE 4-mode rule (NOT roundingModeName) so the grammar enforces §2023:11.9.11's restricted set.
+// §2023:11.9.11: INTERMEDIATE ROUNDING IS {NEAREST-AWAY-FROM-ZERO | NEAREST-EVEN | PROHIBITED | TRUNCATION}. A
+// separate 4-mode rule (not roundingModeName) so the grammar enforces §2023:11.9.11's restricted set.
 intermediateRoundingClause
     : INTERMEDIATE ROUNDING IS? intermediateRoundingMode
     ;
@@ -314,11 +305,11 @@ intermediateRoundingMode
     | TRUNCATION
     ;
 
-// The comment-entry, one rule. A comment-entry is arbitrary text by definition - ISO/IEC 1989:2023
-// defines no syntax for one anywhere - so `~DOT+` is what it means, and it was spelled out six times (once per
-// paragraph below). Its words are NOT COBOL words (§2023:8.3.2.1 governs a word of a COBOL program, not
+// The comment-entry, one rule. A comment-entry is arbitrary text by definition (ISO/IEC 1989:2023
+// defines no syntax for one anywhere), so `~DOT+` is what it means, shared by all six paragraphs below.
+// Its words are not COBOL words (§2023:8.3.2.1 governs a word of a COBOL program, not
 // the text of a comment), so the stage that asks a rule of every word the lexer produced (WordCharacterScreen) finds
-// the entry's tokens by this one context, and a seventh comment paragraph needs no arm there.
+// the entry's tokens by this one context, and another comment paragraph would need no arm there.
 commentEntry
     : ~DOT+
     ;
@@ -356,16 +347,6 @@ securityParagraph
 // REMARKS. (in no held edition: §1985:VI.3.2.1.1 prints no REMARKS paragraph, deleted by the CODASYL Journal of
 // Development 1968 (§1985:A.2.5). Recognized only so the removal gate refuses it by name at every edition, COBOL0902,
 // and --permissive warns instead)
-// the sixth comment-entry body, and it was the odd one out. The five paragraphs above all
-// spell their body `~DOT+` with a terminating DOT; this one spelled it `(IDENTIFIER | STRINGLIT)+` with no
-// terminating DOT, so a comment-entry word that happens to be a lexer token ended the content early and the
-// remainder of the entry fell out of the paragraph. That was invisible only because the §2023:11.2.1 paragraph list
-// then ended in a vendor catch-all which swallowed it: `REMARKS. CCVS-STYLE REMARK TEXT.` parsed as the REMARKS
-// paragraph "CCVS-STYLE REMARK" plus a generic paragraph "TEXT." (TEXT being a token) and closing that list
-// turned the silent mis-parse into a stray paragraph diagnostic beside the edition gate's (VersionMatrixTests
-// remarks-removed-85).
-// A comment-entry is arbitrary text by definition, which is why ISO/IEC 1989:2023 defines no syntax for one
-// anywhere; `~DOT+` is what that means, and it is now one rule, `commentEntry`, shared by all six paragraphs.
 remarksParagraph
     : REMARKS DOT commentEntry? DOT
     ;

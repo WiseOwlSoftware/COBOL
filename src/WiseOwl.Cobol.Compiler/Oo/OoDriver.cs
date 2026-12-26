@@ -11,11 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The OO bind driver (P9 R1, the OO orchestration is a real binder collaborator, owned and sequenced by
-/// <c>CompilationGroupBinder.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is deleted): binds each
+/// The OO bind driver, a binder collaborator owned and sequenced by <c>CompilationGroupBinder.Bind</c>: binds each
 /// INTERFACE's prototype formals, each class's OBJECT + FACTORY data halves and method signatures (pass-1
 /// discipline, every signature before any body), and each class's method bodies into the
-/// class's one pc-dispatch space. Consumes ONLY binder state (<see cref="BindSession"/> + the binder types);
+/// class's one pc-dispatch space. Consumes only binder state (<see cref="BindSession"/> + the binder types);
 /// it emits nothing: emission renders the bound facts from <c>BoundCompilation</c>.
 /// </summary>
 internal sealed class OoDriver(BindSession session)
@@ -39,7 +38,7 @@ internal sealed class OoDriver(BindSession session)
     /// them. Its method bodies bind through <see cref="BindClassBody"/> too, after every emitted class's
     /// (<c>CompilationGroupBinder.Bind</c>): a statement that selects a method through a formal is each expansion's
     /// (<c>BoundDeferredToExpansion</c>), every other statement rule is asked here, and the edition pass walks the
-    /// result (D12 determination 6).</summary>
+    /// result.</summary>
     public void BindParameterized(OoClassSymbol skeleton)
     {
         var unit = new OoClassUnit { Symbol = skeleton };
@@ -67,11 +66,10 @@ internal sealed class OoDriver(BindSession session)
         var definition = session.Sources.Of(iface);
         var data = ElementBinder(definition, definition, ownerClass: null, session.Sources.ExpansionOf(iface));
         data.CallSeedUids(session.TakeUidBand());
-        // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds,
-        // unbound, its clauses would have no effect on the prototypes AND, because OptionsBinder is where the
+        // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds.
+        // Left unbound, its clauses would have no effect on the prototypes and, because OptionsBinder is where the
         // processor-dependence screens live, an interface could select a declined arithmetic mode in silence
-        // (every optionsParagraph-bearing production is bound this way,
-        // not only the METHOD one).
+        // (every optionsParagraph-bearing production is bound this way, not only the METHOD one).
         ConfigurationStep.Produce(new ConfigurationSource.Own(definition.optionsParagraph()), data, session.DebuggingMode.IsOn(definition));
         OoEnvironmentRules.Screen(OoDefinition.Interface, $"interface '{iface.DisplayName}'",
             definition.environmentDivision(), session.Edition);
@@ -85,8 +83,8 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>Phase A of class binding, the DATA + signatures: the OBJECT paragraph's data division binds
-    /// through the STANDARD DataBinder over a synthetic program-unit context (the <c>CallReparent</c>
-    /// discipline, direct-children accessors see exactly the class's own divisions) producing instance
+    /// through the standard DataBinder over a synthetic program-unit context (<see cref="OoReparent"/>:
+    /// direct-children accessors see exactly the class's own divisions) producing instance
     /// fields; each METHOD's LINKAGE/LOCAL-STORAGE/WS sections and PD USING/RETURNING formals bind between
     /// the declaration and resolve halves (<c>OoDataBinder.BindMethodData</c>). Runs for every class
     /// before ANY body binds, so a method of class A INVOKEing class B sees B's full signature regardless of
@@ -192,7 +190,7 @@ internal sealed class OoDriver(BindSession session)
         var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,
-            OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
+            OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
@@ -235,7 +233,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the
-    /// per-element DataBinder (the CallReparent pattern, the generated accessors scan direct children only, so the
+    /// per-element DataBinder (the generated accessors scan direct children only, so the
     /// binder sees exactly this element's environment and data divisions): a class, factory, instance or interface
     /// definition. A containing definition's environment division is never one of them: its configuration reaches
     /// the element through <c>ConfigurationStep.Produce</c> (§2023:12.3.4 GR1).</summary>

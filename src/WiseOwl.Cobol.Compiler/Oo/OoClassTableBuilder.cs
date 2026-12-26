@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The PASS-1 build of a compilation group's CLASS table and its structural screens (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (13)): <see cref="Build"/> makes the <see cref="OoClassTable"/> from every class and
+/// The pass-1 build of a compilation group's class table and its structural screens:
+/// <see cref="Build"/> makes the <see cref="OoClassTable"/> from every class and
 /// interface definition the expansion left (<see cref="OoExpansion.Result"/>), before any unit binds, declaring each name in the group
 /// tier (<see cref="ObjectClassNames"/>) and asking the §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 rules a definition's header and
 /// roster answer alone. A static type: the table holds the result, this type holds nothing.
@@ -66,8 +66,8 @@ internal static class OoClassTableBuilder
         {
             string iname = ictx.interfaceName(0).GetText();
             using var atInterface = edition.At(ictx.interfaceName(0));   // every pass-1 report is positioned
-            // COBOL-2002 introduction gate: OoConstructGate.CheckInterfaceDefinition (rearch 14g.3,
-            // recognition, fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
+            // The COBOL-2002 introduction gate is OoConstructGate.CheckInterfaceDefinition
+            // (recognition: it fires per parse node, so a duplicate or colliding definition dropped below still names its edition).
             var isym = NewInterfaceSymbol(ictx);
             ClrTypeName icsName = isym.ClrName;
             if (table.Names.NamesInterface(isym.Name) || table.Names.NamesClass(isym.Name)
@@ -92,7 +92,7 @@ internal static class OoClassTableBuilder
             var isym = NewInterfaceSymbol(ictx);
             AddPrototypes(isym);
             table.AddParameterized(isym);
-            table.Names.DeclareParameterNames(ictx.ooParameterName());   // bound as itself: its formals are entries (section 6.7.1)
+            table.Names.DeclareParameterNames(ictx.ooParameterName());   // bound as itself: its formals are entries
         }
 
         // The name the table holds a definition under: its word, or an expansion's name in the group (ExpansionNames.GroupNameOf).
@@ -170,7 +170,7 @@ internal static class OoClassTableBuilder
             m.methodPropertySelector() is { } sel ? sel.propertyName() : m.methodName().FirstOrDefault();
 
         // Prototypes (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, no procedure body,
-        // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8, the OVERRIDE/FINAL wave's forward obligation).
+        // no OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8).
         void AddPrototypes(OoInterfaceSymbol isym)
         {
             var ictx = sources.Of(isym);
@@ -246,8 +246,8 @@ internal static class OoClassTableBuilder
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
             using var atClass = edition.At(id.className(0));
-            // COBOL-2002 introduction gate: OoConstructGate.CheckClassDefinition (rearch 14g.3,
-            // recognition, fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
+            // The COBOL-2002 introduction gate is OoConstructGate.CheckClassDefinition
+            // (recognition: it fires per parse node, so a duplicate or colliding definition dropped below still names its edition).
             var sym = NewClassSymbol(ctx);
             ClrTypeName csName = sym.ClrName;
             ScreenInheritsNames(id, name, edition);
@@ -302,9 +302,9 @@ internal static class OoClassTableBuilder
         }
 
         // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in one
-        // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (the factory and instance
+        // loop over the two halves. FACTORY methods (§2023:11.4) are a separate roster/interface (the factory and instance
         // definitions each describe their own interface, §2002:11.6.2 SR9, so an instance method and a factory method may share a
-        // name: kb/Work PB7659). A factory METHOD-ID named NEW is an ordinary method:
+        // name). A factory METHOD-ID named NEW is an ordinary method:
         // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
         // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3, §2023:16.2
         // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
@@ -362,8 +362,8 @@ internal static class OoClassTableBuilder
         // a cycle would emit circular C# base declarations, so the links are cut and downstream walks stay finite.
         // Every class ON a cycle breaks SR4 (one of its object-class-name-2s inherits from it), and one that merely
         // inherits INTO a cycle breaks nothing: so the cycle members are found first, over the uncut links, and only
-        // then reported and cut, cutting while walking left the later members of a cycle unreported and reported the
-        // class that led into it.
+        // then reported and cut. (Cutting while walking would leave the later members of a cycle unreported and report the
+        // class that led into it.)
         var onCycle = new List<(OoClassSymbol Sym, OoClassSymbol Through, List<string> Chain)>();
         foreach (var sym in table.Classes)
             foreach (var first in sym.Superclasses)
@@ -519,7 +519,7 @@ internal static class OoClassTableBuilder
                     sym = NewClassSymbol(skeleton);
                     AddMethods(sym);
                     table.AddParameterized(sym);
-                    table.Names.DeclareParameterNames(id.ooParameterName());   // bound as itself: its formals are entries (section 6.7.1)
+                    table.Names.DeclareParameterNames(id.ooParameterName());   // bound as itself: its formals are entries
                 }
             ScreenInheritsNames(id, name, edition);
             var writtenBases = id.className().Skip(1).ToList();
@@ -564,8 +564,7 @@ internal static class OoClassTableBuilder
         // IMPLEMENTS capture (§2023:11.8.2, the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
         // §2023:11.4.3 SR1 (FACTORY) are the same sentence, "Interface-name-1 shall be the name of an interface
         // specified in the REPOSITORY paragraph of the containing class definition", and both resolve
-        // through the §2023:8.4.6.4 funnel: a REPOSITORY requirement left
-        // "staged" would accept an illegal program, so it is enforced. A
+        // through the §2023:8.4.6.4 funnel: the REPOSITORY requirement is enforced. A
         // parameterized class's IMPLEMENTS clauses are asked too; a parameter-name there resolves as a
         // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4).
         foreach (var sym in table.ClassDefinitions)
@@ -622,7 +621,7 @@ internal static class OoClassTableBuilder
             edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnceGiven, name, inherits[k].GetText());
         }
     }
-    /// <summary>The CLASS a CLASS of several superclasses derives its emitted halves from.
+    /// <summary>The class a class of several superclasses derives its emitted halves from.
     /// Every class of the lineage off that class's lineage is re-emitted from its own source as a copy
     /// stacked above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is
     /// the first class of <paramref name="sym"/>'s lineage, the superclasses in the order written before every other ancestor in

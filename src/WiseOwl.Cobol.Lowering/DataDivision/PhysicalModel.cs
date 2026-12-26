@@ -6,11 +6,10 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>The memoized physical-field model of the DATA DIVISION (the 5th concern of the
-/// former FieldEmitter, given its own home per the phase doc): which C# fields a group/root forest actually
+/// <summary>The memoized physical-field model of the DATA DIVISION: which C# fields a group or the root forest actually
 /// emits (REDEFINES views collapse to their class backing) and each field's image-width contribution. The
-/// memoization turns the otherwise-exponential nested-group emission into linear time (the ~49-level CCVS
-/// nesting).
+/// memoization keeps the emission of nested groups linear in the DATA DIVISION, where recomputing each group's fields
+/// at every level would be exponential (CCVS tests nest about 49 levels deep).
 /// <para>A layout of the declaration alone. A field's initializer is not part of it: it varies with
 /// the occurrence context, the seed recipe, the OPTIONS clause in force and the activation's LOCAL-STORAGE roots, so it
 /// is asked of <see cref="FieldInitializer.InitOf"/> where a field is written. Holding it here would make this layout
@@ -33,12 +32,12 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// character image: element-image-width × <paramref name="Occurs"/> for a fixed-OCCURS table, else the item's own
     /// image width. <paramref name="Occurs"/> is the fixed occurrence count (0 = not a table), so the image facility
     /// knows to concat/distribute across the array's elements. <paramref name="Source"/> is the item whose storage the
-    /// field IS: the item itself, or the canonical of a Tier-B class whose backing it is; null on a stored implicit
+    /// field is the storage of: the item itself, or the canonical of a Tier-B class whose backing it is; null on a stored implicit
     /// filler (<paramref name="FillerBits"/>). It is what <see cref="FieldInitializer.InitOf"/> composes the field's
     /// initializer from. <paramref name="NumLeaf"/> is the source leaf when the
-    /// field stores a NATIVE fixed-point numeric (<c>long</c>/<c>Int128</c>; DISPLAY, BINARY, or PACKED usage), the
-    /// image facility then encodes/decodes it through <c>ZonedImage.FormatDisplay</c>/<c>ParseDisplay</c> with the
-    /// leaf's image profile (<see cref="ImageProfileOf"/>); null for every string-shaped field (alphanumeric, edited,
+    /// field stores a native numeric carrier whose usage has a byte form in the image (DISPLAY, BINARY, PACKED, the
+    /// floating-point usages, INDEX), the image facility then encodes/decodes it through <c>NumericImage</c> with the
+    /// leaf's <c>NumProfile</c>; null for every string-shaped field (alphanumeric, edited,
     /// <see cref="DataItem.StoreAsImage"/>, a Tier-B class backing) and for nested group structs.</summary>
     /// <param name="BitRun">Set ONLY on the FIRST field of a <c>USAGE BIT</c> run, and it is what lets a run
     /// span several fields while occupying one image slice. §2023:8.5.1.6.3 puts two
@@ -59,14 +58,14 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// native fixed-point carrier whose zoned digit run is written in national characters. Null on every
     /// non-national field.</param>
     /// <param name="SlotLeaf">Set on a class pointer / class object leaf (<see cref="SlotWindow.CarriedBySlot"/>): the
-    /// item whose slice of the one-way transfer image <c>GroupImageCodec.AsImageOf</c> renders, the pointer's storage
+    /// item whose slice of the one-way transfer image <c>GroupImageCodec.AsImageNode</c> renders, the pointer's storage
     /// image (<c>PointerImage</c>, DOC-A.1-216) when <see cref="SlotWindow.CarriesTokenImage"/>, else the reserved
     /// placeholder positions. Null on every other field.</param>
     /// <param name="FillerBits">Non-zero ONLY on a stored implicit filler (ISO §2023:8.5.1.6.3): the hidden string
     /// field of boolean positions that holds <c>BitLayout.FillersOf</c>'s entry (the bits after a run's last member, or
     /// between a strided table's occurrences) whose value is data of the owner group (a group move writes it, the next
     /// read gives it back). It is a field and no part of the image: <see cref="Width"/> is 0 and the run leader's packed
-    /// slice (<c>GroupImageCodec.AsImageOf</c>) is what carries its positions; every walk that is one-to-one with the
+    /// slice (<c>GroupImageCodec.AsImageNode</c>) is what carries its positions; every walk that is one-to-one with the
     /// group's members (a leaf vector) skips it. Initialized to zero positions, §2023:13.18.63's boolean initial state
     /// (<see cref="FieldInitializer.InitOf"/>).</param>
     internal readonly record struct Physical(string Name, EmitType Type, int Width, bool IsGroupStruct, DataItem? Source, string Comment, int Occurs = 0, DataItem? NumLeaf = null, IReadOnlyList<DataItem>? BitRun = null, DataItem? NatLeaf = null, DataItem? SlotLeaf = null, int FillerBits = 0)
@@ -93,9 +92,8 @@ internal sealed class PhysicalModel(EmitContext ctx)
 
     /// <summary>How many physical-field lists this model has built: the work the memo bounds. With the memo it is one
     /// per group plus one for the root forest, i.e. linear in the
-    /// DATA DIVISION; the DEVLOG 502 regression (width and init recomputing each other) roughly doubles it per nesting
-    /// level. A deterministic measure of the growth rate, read by <c>DeepNestingTests</c> instead of a
-    /// wall-clock ceiling that a loaded CI runner turned red twice.</summary>
+    /// DATA DIVISION; without it the count grows exponentially with nesting depth. A deterministic measure of the
+    /// growth rate, read by <c>DeepNestingTests</c>, which therefore needs no wall-clock ceiling.</summary>
     internal int ListBuilds { get; private set; }
 
     /// <summary>Test seam: when set, receives each model a <see cref="DataEmitter"/> creates. An
@@ -105,7 +103,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
 
     /// <summary>The physical fields a run of sibling items emits: skip REDEFINES views; substitute a Tier-B class's one
     /// character area (emitted once, at the canonical) for the whole class; a Tier-A view forwards to its canonical's
-    /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (RecordStructEmitter.ProfiledItems, D9).</summary>
+    /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (RecordStructEmitter.ProfiledItems).</summary>
     private IEnumerable<Physical> BuildPhysicals(IEnumerable<DataItem> items)
     {
         // The §2023:8.5.1.6.3 bit runs in this sibling list, keyed by the leaf that starts each one. A run is
@@ -131,10 +129,10 @@ internal sealed class PhysicalModel(EmitContext ctx)
                     // one character area of the canonical's own bits (§2023:13.18.44.4 GR1, the subject's storage starts
                     // "at the first bit of the data item referenced by data-name-2"), so the backing is the run
                     // member's field: it leads the run's slice when it leads the run, and contributes none when it
-                    // continues one (BitImageCodec.BitCarrierOf / EmitRunMemberFromBits read the bits out of and
-                    // back into it). Yielding it as a byte field of its own while the run still counted the item
-                    // made the group's image one byte wider than its storage and named a field the run packer
-                    // did not have.
+                    // continues one (BitImageCodec.BitCarrierOf / RunMemberFromBits read the bits out of and
+                    // back into it). A byte field of its own, with the run still counting the item, would make the
+                    // group's image one byte wider than its storage and leave the run packer naming a field that
+                    // does not exist.
                     if (runs.IsInRun(c))
                     {
                         var run = runs.RunLedBy(c);
@@ -155,33 +153,28 @@ internal sealed class PhysicalModel(EmitContext ctx)
             // For a group child, use its PHYSICAL image width (skips its own redefines views, counts a contained
             // backing once): the raw DataItem.ImageWidth over-counts a group that contains a redefines class. A fixed
             // OCCURS table contributes its per-occurrence image width × the count to the group image (ISO §2023:14.9).
-            // BYTES, not carrier positions: AsImage()/FromImage() is the storage face of a
+            // The width is in bytes, not carrier positions: AsImage()/FromImage() is the storage face of a
             // group (a numeric leaf contributes its radix-2 / BCD / IEEE bytes, a USAGE BIT run its packed bytes)
             // and a NATIONAL position occupies two of those bytes (ISO §2023:13.18.60.4 GR8 leaves the size to the
-            // implementor; D-N1 pins two, UTF-16BE). ByteWidth IS ImageWidth for every other leaf kind, so this is
-            // byte-identical for national-free programs. The carrier face of a national group is AsNat()
+            // implementor; D-N1 pins two, UTF-16BE). ByteWidth equals ImageWidth for every other leaf kind.
+            // The carrier face of a national group is AsNat()
             // (§2023:13.18.29.4 GR2b), exactly as a bit group's carrier face is AsBits().
             int elemWidth = c.IsGroup ? PhysicalImageWidth(c) : c.ByteWidth;
             int occurs = RecordLayout.DeclaredOccurrences(c);
             int width = RecordLayout.ItemSize(RecordLayout.Times(elemWidth, c));
-            // A NATIVE fixed-point numeric field (the Carrier test excludes the string-stored shapes,
-            // StoreAsImage leaves, edited items, and floats): its slice of the group image is its byte form
-            // (zoned digits, radix-2, BCD, PicInfo.HasImageByteForm, the one image predicate
-            // admitted COMP-5/BINARY-CHAR..double, whose drifted exclusion here was the second copy of the
-            // union), encoded/decoded through NumericImage. INDEX qualifies since the R40
-            // pin (ByteForm Binary, 8 bytes; see DataItem.IsImageCapable).
-            // Derived from the predicate alone (the review fleet caught the carrier-name
-            // list `"long" or "Int128"` surviving as a fifth drifted copy: an unsigned wide COMP-5/
-            // BINARY-DOUBLE leaf carries ulong/UInt128, got NumLeaf null, and the codec emitted
-            // string-member code over a ulong field, uncompilable generated C#). StoreAsImage leaves are
-            // string-stored and take the pass-through arm.
-            // A NATIONAL leaf's slice is its BYTES: the one national test, so the codec, the
+            // A native numeric field (not a group, not a StoreAsImage leaf): its slice of the group image is its
+            // byte form (zoned digits, radix-2, BCD, IEEE), encoded/decoded through NumericImage. The test is
+            // PicInfo.HasImageByteForm, the one image predicate, derived from the ByteForm table, so it admits
+            // every numeric usage with a byte form, COMP-5 and BINARY-CHAR through BINARY-DOUBLE (unsigned wide
+            // carriers ulong/UInt128 included), the floating-point usages, and INDEX (ByteForm Binary, 8 bytes; see
+            // DataItem.IsImageCapable). The carrier's C# type name is not consulted. StoreAsImage leaves are
+            // string-stored and take the pass-through arm, as do edited items.
+            // A national leaf's slice is its bytes. It is found by the one national test, so the codec, the
             // byte-window gate and the Tier-B window geometry share one answer about which leaves are national.
-            // The two are orthogonal, and compose (design D-N7): natLeaf says how a
-            // CHARACTER is serialized (UTF-16BE pairs), numLeaf says how the carrier becomes characters (the
-            // zoned/radix-2/BCD/IEEE image). §2023:13.18.60.3 SR12's national-form NUMERIC is both, and asking
-            // numLeaf only where natLeaf was null made them mutually exclusive, sound only while that shape
-            // was staged loud and unreachable.
+            // natLeaf and numLeaf are orthogonal and compose (design D-N7): natLeaf says how a
+            // character is serialized (UTF-16BE pairs), numLeaf says how the carrier becomes characters (the
+            // zoned/radix-2/BCD/IEEE image). §2023:13.18.60.3 SR12's national-form numeric is both, so numLeaf
+            // is asked whether or not natLeaf is null.
             DataItem? natLeaf = !c.IsGroup && NationalWindow.PositionsOf(c) is not null ? c : null;
             DataItem? numLeaf = !c.IsGroup && !c.StoreAsImage && c.Pic is { HasImageByteForm: true } ? c : null;
             // A USAGE BIT leaf's image is the PACKED run it belongs to, not its own carrier. The run's

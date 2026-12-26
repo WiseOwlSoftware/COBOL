@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The run UNIT's open-file table: one lookup keyed by COBOL file-name
+/// The run unit's open-file table: one lookup keyed by COBOL file-name
 /// over the polymorphic <see cref="FileConnector"/>, how a connector enters the table (<see cref="Enter"/>) and leaves it, what
 /// is known of one by its name (<see cref="ForgetConnectorState"/>), the run unit's implicit CLOSE of every one that is open
 /// (<see cref="CloseAll"/>), and the entry of every file statement, which finds the connector and executes the
@@ -24,9 +24,9 @@ internal sealed class FileRegistry
     /// <summary>The file connectors a CLOSE WITH LOCK has locked, from COBOL-2002 (<see cref="CloseWithLock"/>); at COBOL-85 the lock
     /// is the physical file's (<see cref="PhysicalFileTable.State.ClosedWithLock"/>).</summary>
     private readonly HashSet<string> _locked = new(CobolNames.Comparer);
-    private int _instSeq;   // the per-object instance-file connector-key sequence (M2-OO-1i; reset for determinism)
+    private int _instSeq;   // the per-object instance-file connector-key sequence (reset for determinism)
     // The GC finalizer thread (~CobolObject) can request a per-object CLOSE at any moment, but the registry is a
-    // single-thread structure, so the finalizer only ENQUEUES the key (thread-safe); the actual CloseAndDrop
+    // single-thread structure, so the finalizer only enqueues the key (thread-safe); the actual CloseAndDrop
     // runs on the mutator thread when it next drains (Reset / Open / CloseAll). §2023:9.1.4's NOTE licenses this
     // GC-deferred close.
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _pendingObjectClose = new();
@@ -40,12 +40,12 @@ internal sealed class FileRegistry
     /// <summary>The physical-file sharing/record-lock registry (§2023:9.1.15/§2023:9.1.16).</summary>
     private readonly PhysicalFileTable _physical = new();
 
-    /// <summary>The run UNIT's host medium (<see cref="IHostMedium"/>): every sequential
+    /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every sequential
     /// connector of the run unit and every transaction journal writes through it. The production medium is
     /// <see cref="HostMedium.Production"/>; a witness gives the fault-injecting one.</summary>
     internal IHostMedium Medium { get; init; } = HostMedium.Production;
 
-    /// <summary>The RUN UNIT'S COMMIT AND ROLLBACK (<see cref="TransactionCoordinator"/>):
+    /// <summary>The run unit's COMMIT and ROLLBACK (<see cref="TransactionCoordinator"/>):
     /// the transactions, what a CLOSE under commit control kept, and the rollbacks owed. The registry keeps the open-file
     /// table, and the coordinator reads it through the registry's seam (<see cref="Connectors"/>).</summary>
     internal TransactionCoordinator Transactions { get; }
@@ -96,11 +96,11 @@ internal sealed class FileRegistry
         }
     }
 
-    /// <summary>Request the §2023:9.1.4 deletion-time CLOSE of a per-object connector FROM the GC finalizer thread:
+    /// <summary>Request the §2023:9.1.4 deletion-time CLOSE of a per-object connector from the GC finalizer thread:
     /// only enqueue the key; the mutator thread performs the real close in <see cref="DrainPendingObjectCloses"/>.</summary>
     public void EnqueueInstanceClose(string key) => _pendingObjectClose.Enqueue(key);
 
-    /// <summary>Perform any GC-requested per-object closes on the MUTATOR thread (called at the top of an OPEN, a safe
+    /// <summary>Perform any GC-requested per-object closes on the mutator thread (called at the top of an OPEN, a safe
     /// point where no other registry mutation is in flight; <see cref="CloseAll"/> drains the queue itself, one
     /// close at a time under its §2023:14.6.11 GR2 guard).</summary>
     internal void DrainPendingObjectCloses()
@@ -108,14 +108,14 @@ internal sealed class FileRegistry
         while (_pendingObjectClose.TryDequeue(out var k)) CloseAndDrop(k);
     }
 
-    /// <summary>Mint a unique per-object connector key for an instance file (M2-OO-1i, ISO §2023:9.3.1, "Each object contains its own
+    /// <summary>Mint a unique per-object connector key for an instance file (ISO §2023:9.3.1, "Each object contains its own
     /// instance of data and file connectors"): <paramref name="baseKey"/> suffixed with a monotone <c>#N</c>. Deterministic within
     /// a run unit (the counter resets in <see cref="Reset"/>).</summary>
     public string MintInstanceKey(string baseKey) =>
         baseKey + "#" + System.Threading.Interlocked.Increment(ref _instSeq)
             .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>Close and remove a per-object instance-file connector (M2-OO-1i, ISO §2023:9.1.4, the implicit CLOSE
+    /// <summary>Close and remove a per-object instance-file connector (ISO §2023:9.1.4, the implicit CLOSE
     /// executed when the owning object is deleted). Reuses <see cref="CloseIfOpen"/> for the spec-required close, then
     /// drops the connector from the registry.</summary>
     public void CloseAndDrop(string key)
@@ -214,16 +214,15 @@ internal sealed class FileRegistry
 
     /// <summary>A keyed verb reached a connector of the wrong organization: the binder screens
     /// organizations at bind time (§2023:14.9.10.3 SR2, §2023:13.4.6.3 SR3 …), so this is a compiler defect and loud.
-    /// The old '30'-without-SetStatus fall-throughs left the FILE STATUS item reading its stale value while
-    /// the statement's own branch local held '30': one statement, two channels, opposite answers.</summary>
+    /// A status returned without being set would leave the FILE STATUS item reading its stale value while
+    /// the statement's own branch local held another: one statement, two channels, opposite answers.</summary>
     internal static InvalidOperationException MisroutedVerb(string verb, string name, FileConnector c) =>
         new($"{verb} reached a {c.GetType().Name} for '{name}' — the binder screens this (kb/Work PB140)");
 
     /// <summary>The registered connector for <paramref name="name"/>: an unknown name is a compiler defect
     /// (every SELECTed non-SD file registers at unit start, and the SD screens reject the rest at bind time),
-    /// so it is loud, never a silently-invented status. The old fail-open miss arms reported the successful
-    /// '00' to the FILE STATUS item for a statement whose own local held '30': one statement, two channels,
-    /// opposite answers.</summary>
+    /// so it is loud, never a silently-invented status: a fail-open miss would report the successful
+    /// '00' to the FILE STATUS item for a statement that did not succeed.</summary>
     internal FileConnector Require(string name) =>
         _files.TryGetValue(name, out var c) ? c
         : throw new InvalidOperationException(
@@ -389,7 +388,7 @@ internal sealed class FileRegistry
     internal bool DeviceOnOpenLine(string name) => ConnectorOf<SequentialConnector>(name, "REPORT").DeviceOnOpenLine;
 
     /// <summary>The paged store the keyed connector of <paramref name="name"/> is attached to, or null
-    /// (<see cref="KeyedConnector.PagedStore"/>; the seam of DESIGN-runtime-library.md 2.2.1.11's witnesses).</summary>
+    /// (<see cref="KeyedConnector.PagedStore"/>; a witness seam).</summary>
     internal PagedFile? PagedStoreOf(string name) =>
         _files.TryGetValue(name, out var c) && c is KeyedConnector k ? k.PagedStore : null;
 
@@ -498,7 +497,7 @@ internal sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.Modes.EndModeScope();
     }
 
-    /// <summary>The open mode of a connector that IS OPEN (ISO §2023:9.1.4), null when it is not open, when an
+    /// <summary>The open mode of a connector that is open (ISO §2023:9.1.4), null when it is not open, when an
     /// OPEN is merely being attempted in a mode (<see cref="BeginOpen"/>), or when no connector of that name is registered
     /// (<see cref="OpenModeMachine.OpenModeIfOpen"/>). The §2023:14.9.21.4 GR3 report-file-mode test reads this.</summary>
     public FileOpenMode? OpenModeIfOpen(string name) =>
@@ -509,7 +508,7 @@ internal sealed class FileRegistry
     /// <summary>Stage the RELATIVE KEY item's value for the next keyed verb.</summary>
     public void SetRelativeKey(string name, long rrn) =>
         // A RELATIVE KEY is staged only for a relative connector the binder resolved; a miss is a compiler defect
-        // and a dropped key would make the next keyed verb act on the PREVIOUS record number.
+        // and a dropped key would make the next keyed verb act on the previous record number.
         ConnectorOf<RelativeConnector>(name, "RELATIVE KEY staging").SetPendingKey(rrn);
 
     /// <summary>The RRN last made available/released: the §2023:14.9.30.4 GR25 / §2023:14.9.51.4 GR29a MOVE-back source.</summary>
@@ -543,8 +542,7 @@ internal sealed class FileRegistry
     /// times, once per organization heading: §2023:14.9.41.4 GR11/GR12 (RELATIVE FILES), GR18/GR19 (INDEXED FILES)
     /// and GR20/GR21 (SEQUENTIAL FILES). The sequential arm is not an extension: §2023:14.9.41.3 SR2 makes FIRST or
     /// LAST the REQUIRED phrase on a sequential-organization file, so this is the only shape a conforming START
-    /// on one can have, and leaving the arm out made the statement the standard requires the one this switch
-    /// threw on.</summary>
+    /// on one can have.</summary>
     public string StartFirstLast(string name, bool last)
     {
         var c = Require(name);
@@ -587,7 +585,7 @@ internal sealed class FileRegistry
     }
 
     /// <summary>The id of the run unit's open transaction on <paramref name="name"/>'s physical file, 0 while none (the
-    /// witnesses' seam, 2.2.1.12's transaction cases).</summary>
+    /// witnesses' seam).</summary>
     internal ulong TransactionOf(string name) => Require(name) is KeyedConnector k ? k.OpenTransaction : 0;
 
     /// <summary>The seam of the record-lock witnesses: how many record locks this run unit's table holds for
@@ -595,8 +593,7 @@ internal sealed class FileRegistry
     internal int RecordLocksHeldBy(string name) =>
         Require(name).Physical is { } st ? st.Locks.HeldCount(name) : 0;
 
-    /// <summary>The witnesses' seam of a death that lands while another run unit's statement runs (2.2.1.17's round-4
-    /// table): this run unit's liveness byte on <paramref name="name"/>'s physical file is released as the operating
+    /// <summary>The witnesses' seam of a death that lands while another run unit's statement runs: this run unit's liveness byte on <paramref name="name"/>'s physical file is released as the operating
     /// environment releases a dead process's, and nothing else of the run unit is touched.</summary>
     internal void ReleaseLivenessForWitness(string name)
     {
@@ -607,7 +604,7 @@ internal sealed class FileRegistry
     /// entry formats each record by the data description entry of the READ's INTO operand or the WRITE's or REWRITE's FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3
     /// GR2 c1, c2), which the program's statement tells the connector just before it executes; and a file with a CODE-SET clause alone converts the record of a WRITE or
     /// REWRITE by the FROM operand's (§2023:13.18.13.4 GR4). <paramref name="entry"/> is the key of the entry's plan
-    /// (<see cref="RecordFormat.ByStatementOperand"/>); the statement clears it when it ends (<see cref="GovernedScope"/>).</summary>
+    /// (<see cref="RecordFormat.ByStatementOperand"/>); the statement clears it when it ends (<see cref="GovernedStatement"/>).</summary>
     public void NameOperandEntry(string name, string entry)
     {
         if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
@@ -669,12 +666,12 @@ internal sealed class FileRegistry
     /// <para>Governance decides before the position moves, on every organization. Each
     /// connector names the record its next read would make available
     /// (<see cref="FileConnector.PeekSequentialRecordId"/>, its own §2023:14.9.30.4 GR21 selection run without
-    /// committing) so the GR9 conflict check and the §2023:12.4.5.9.4 GR7 ceiling both run BEFORE the physical
+    /// committing) so the GR9 conflict check and the §2023:12.4.5.9.4 GR7 ceiling both run before the physical
     /// step. That is what GR10 a) ("The file position indicator is unchanged"), GR10 d) ("The key of reference
     /// for indexed files is unchanged") and GR13 a) ("… and, IF the record operation conflict condition did not
     /// occur, the file position indicator is set") require. The keyed walk does not fall through to a post-read
     /// check on the ground that it "learns which record that is by reading it": the selection is a
-    /// lookup and the read is the COMMIT, so a post-read '51' would leave the position advanced, silently skipping
+    /// lookup and the read is the commit, so a post-read '51' would leave the position advanced, silently skipping
     /// the record it failed on.</para>
     /// <para><b>ADVANCING ON LOCK (GR22) needs no peek</b>, which is why the skip-scan is written once here
     /// rather than per-arm: the rule's own model is post-read, "as if the locked record were read and then the
@@ -695,9 +692,9 @@ internal sealed class FileRegistry
     /// (§2023:9.1.16; §2023:14.9.30.4 GR7-GR12 are ALL-FORMATS rules). Returns the I-O status.
     /// <para>It owns the physical retrieval for the same reason its Format-1 sibling does: the
     /// record identified for access is knowable before the read (GR29's relative record number, GR32's key of
-    /// reference) so the GR9 conflict check and the §2023:12.4.5.9.4 GR7 ceiling run first and §2023:14.9.30.4 GR10 a)/d) hold. It
-    /// replaced a POST-read <c>ReadLockGovern</c> patch applied to a status the connector had already committed a
-    /// position for; on an indexed '51' that also left <c>_refKey</c> assigned, against GR10 d).</para>
+    /// reference) so the GR9 conflict check and the §2023:12.4.5.9.4 GR7 ceiling run first and §2023:14.9.30.4 GR10 a)/d) hold. A
+    /// check made after the read would judge a status the connector had already committed a position for, and on an indexed '51'
+    /// would leave the key of reference assigned, against GR10 d).</para>
     /// <para>ADVANCING ON LOCK is not in the Format-2 general format at all (§2023:14.9.30.2) and §2023:14.9.30.3 SR6 bars
     /// it under ACCESS MODE RANDOM, so this entry carries no advancing-on-lock argument.</para></summary>
     public string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
@@ -768,7 +765,7 @@ internal sealed class FileRegistry
     public string LockRecord(string name, string recId) =>
         PhysicalOf(name).Locks.Acquire(name, recId, _files.GetValueOrDefault(name));
 
-    /// <summary>True when <paramref name="recId"/> is locked by a connector OTHER than <paramref name="name"/>.</summary>
+    /// <summary>True when <paramref name="recId"/> is locked by a connector other than <paramref name="name"/>.</summary>
     public bool IsLockedByOther(string name, string recId) =>
         PhysicalOf(name).Locks.HolderOf(name, recId, _files.GetValueOrDefault(name)) != RecordLockHolder.None;
 

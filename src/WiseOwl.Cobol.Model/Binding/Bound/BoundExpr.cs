@@ -28,7 +28,7 @@ public closed record BoundExpr
 }
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
-/// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
+/// <paramref name="Carrier"/> is set only where the value is a binary floating-point carrier value that the text
 /// merely images: the §2023:15.43 / §2023:15.58 / §2023:15.83 fold of a binary32 or binary64 usage's extreme.
 /// The text is then the shortest decimal that rounds to that value, the image a DISPLAY of the item shows, and is not the value:
 /// the greatest binary32 is 340282346638528859811704183484516925440, which <c>3.4028235E+38</c> is above, and the greatest binary64
@@ -103,24 +103,23 @@ public sealed record BoundIndexRef(string IndexField) : BoundExpr;
 
 /// <summary>The LINAGE-COUNTER special register of <paramref name="File"/> (ISO §2023:8.4.3.14): a read-only unsigned
 /// integer the I-O control system alone modifies (§2023:13.18.34.4 GR7b), the current line within the page body. It is
-/// runtime-sourced (the connector's counter, design's register-attaches-to-its-subsystem rule), never a
-/// synthesized storage item; SR2 bars it from receiving positions (receiving resolution already fails loud).</summary>
+/// runtime-sourced (the file connector's counter, since a register belongs to the subsystem that maintains it), never a
+/// synthesized storage item; SR2 bars it from receiving positions (receiving resolution fails loud).</summary>
 public sealed record BoundLinageCounterRef(FileModel File) : BoundExpr;
 
 /// <summary>A report's LINE-COUNTER or PAGE-COUNTER register (ISO §2023:8.4.3.15): an unsigned integer the Report
-/// Writer Control System alone maintains (GR1-GR4), runtime-sourced from the report's engine instance (the
-/// register-attaches-to-its-subsystem rule, the <see cref="BoundLinageCounterRef"/> precedent), never a storage
+/// Writer Control System alone maintains (GR1-GR4), runtime-sourced from the report's engine instance (as
+/// <see cref="BoundLinageCounterRef"/> is from its file connector), never a storage
 /// item. SR3 bars LINE-COUNTER from receiving positions (receiving resolution rejects at bind).</summary>
 public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int Depth = 0) : BoundExpr
 {
 }
 
-// There is deliberately no `BoundReportSumRef`: a second way to read a sum counter, alongside the ordinary
-// identifier machinery, would carry the counter's identity as a STRING (the entry's data-name) and two entries that
-// legally share a name would share one counter. A sum counter is `Model.ReportSumCounterPlace`: one
-// identity (the entry's ordinal, §2023:13.18.54.4 GR1), one accessor, and a receiving side, which is what §2023:13.18.54.4
+// A report sum counter has no register node of its own: it is read through the ordinary identifier machinery, as
+// `Model.ReportSumCounterPlace`. That gives it one identity (the entry's ordinal, §2023:13.18.54.4 GR1; a data-name
+// would not do, since two entries may legally share one), one accessor, and a receiving side, which §2023:13.18.54.4
 // GR12 ("It is permissible for procedure division statements to alter the content of sum counters") needs and a
-// read-only BoundExpr could never have.
+// read-only BoundExpr could not have.
 
 /// <summary>A report VARYING counter read (ISO §2023:13.18.64.4 GR3/GR4, the per-repetition counter persists
 /// through its occurrence and acts as a source item): a scale-0 integer, <paramref name="Counter"/> the compose-local
@@ -157,16 +156,16 @@ public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccur
     /// length of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", which for
     /// data-name-1 inside the group is §2023:13.18.38.4 GR8b's maximum; only an associated entry reads data-name-1 (r4b). A
     /// data-name-1 outside the group reads its value either way (GR8a), so it carries none. The renderer tests the pointer for null
-    /// BEFORE anything under the entry is dereferenced (a null data address traps in <c>CobolPtr.Deref</c>).</summary>
+    /// before anything under the entry is dereferenced (a null data address traps in <c>CobolPtr.Deref</c>).</summary>
     public string? BasedAddress { get; init; }
 }
 
-/// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard (§1.4).
-/// The wrong use is UNREPRESENTABLE: the constructor is private, and the node is obtainable
+/// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard.
+/// The wrong use cannot be written: the constructor is private, and the node is obtainable
 /// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
 /// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
-/// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
+/// run-time abort.</summary>
 public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
 {
     /// <summary>The failure this node carries (<see cref="BoundFailure"/>).</summary>
@@ -185,7 +184,7 @@ public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
 
 /// <summary>The expression twin of <see cref="BoundUdfEvaluated"/>: an operand carrying the function
 /// <paramref name="Activations"/> its <paramref name="Inner"/> expression consumes, for an operand window the
-/// statement evaluates REPEATEDLY, each activation runs once per evaluation of that window, not once per
+/// statement evaluates repeatedly: each activation runs once per evaluation of that window, not once per
 /// statement (ISO §2023:8.4.3.2.4 GR1/GR6a "the value … is determined when the function is referenced at runtime";
 /// §2023:8.8.4.13 GR2). The windows that produce it today are §2023:14.9.28.4 GR12's: "Item identification for
 /// identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4 is done each time the
@@ -207,21 +206,21 @@ public sealed record BoundUdfEvaluatedExpr(IReadOnlyList<BoundStatement> Activat
 /// <summary>A resolved intrinsic-function call (ISO §15): the catalog row (already
 /// category-resolved for the polymorphic MAX/MIN families) plus the typed bound arguments, table(ALL) expanded,
 /// the §2023:15.68.3 AR3 default currency injected, never a pre-rendered C# fragment. <paramref name="Args"/> are
-/// <see cref="BoundOperand"/>s, NOT <see cref="BoundExpr"/>s: the string-argument functions (NUMVAL, ORD,
+/// <see cref="BoundOperand"/>s, not <see cref="BoundExpr"/>s: the string-argument functions (NUMVAL, ORD,
 /// LOWER-CASE …) take alphanumeric operands the expression tree cannot represent; numeric argument expressions
-/// wrap as <see cref="BoundComputedOperand"/> (the documented deviation from the deep-dive's original sketch,
-/// recorded there). <paramref name="Collate"/> marks a CHAR/ORD call bound under a NON-identity PROGRAM COLLATING
-/// SEQUENCE (§2023:15.15.4 RV2 / §2023:15.70.4): the backend then passes its collating-weights table; when false the field
-/// does not even exist (hazard H5).</summary>
+/// wrap as <see cref="BoundComputedOperand"/>. <paramref name="Collate"/> marks a CHAR/ORD call bound under a non-identity PROGRAM COLLATING
+/// SEQUENCE (§2023:15.15.4 RV2 / §2023:15.70.4): the backend then passes its collating-weights table; when false that
+/// table's field does not even exist in the generated code.</summary>
 public sealed record BoundIntrinsicCall(
     IntrinsicSig Sig, IReadOnlyList<BoundOperand> Args, PicCategory ResultCategory, bool Collate = false) : BoundExpr
 {
-    /// <summary>The call's §2023:15.2 type, decided once (from the arguments as written) when the call is bound. Every reader asks this (the Integer-position screens, <c>IsIntegerOperand</c>, the value lane), none
+    /// <summary>The call's §2023:15.2 type, decided once (from the arguments as written) when the call is bound. Every reader
+    /// asks this (the Integer-position screens, <c>IsIntegerOperand</c>, the value lane), and none
     /// re-derives it from <see cref="Args"/>: <c>OperandOrder.Window.Settle</c> swaps a frozen argument for the
     /// compiler temporary that holds its value (§2023:8.4.3.2.4 GR2), and an arithmetic expression held in a scale-0
     /// temporary is an integer data item where the expression it replaced was not, so a type re-read from the swapped
-    /// <see cref="Args"/> made one call Integer or Numeric by whether a later argument activated a user-defined function.
-    /// The <c>with</c> that settles a call copies this property, so the type stays the one the arguments as written
+    /// <see cref="Args"/> would make one call Integer or Numeric according to whether a later argument activated a user-defined
+    /// function. The <c>with</c> that settles a call copies this property, so the type stays the one the arguments as written
     /// gave (§15.x.1's result-type tables). It is decided when <see cref="Arithmetic"/> is set, because whether an argument
     /// expression is an integer depends on the arithmetic that evaluates it.</summary>
     public IntrinsicType ResultType
@@ -232,7 +231,8 @@ public sealed record BoundIntrinsicCall(
         internal init => _resultType = value;
     }
 
-    /// <summary>The ARITHMETIC in force for the statement that references the function (§2023:11.9.5, the ARITHMETIC clause). Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
+    /// <summary>The ARITHMETIC in force for the statement that references the function (§2023:11.9.5, the ARITHMETIC clause).
+    /// Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
     /// always an integer depends on the digits that arithmetic keeps (<see cref="TypeSixClassifier.IsAlwaysIntegral"/>), and the
     /// call's type (MAX of an integer argument is an integer function) is decided from it, once, here.</summary>
     public required ArithmeticMode Arithmetic
@@ -257,9 +257,9 @@ public sealed record BoundIntrinsicCall(
     private readonly ArithmeticMode _arithmetic;
     private readonly IntrinsicType? _resultType;
 
-    /// <summary>CHAR-NATIONAL / ORD-over-a-national-argument bound under a NON-native NATIONAL program collating
+    /// <summary>CHAR-NATIONAL / ORD-over-a-national-argument bound under a non-native NATIONAL program collating
     /// sequence (an <c>ALPHABET … FOR NATIONAL</c> literal phrase; §2023:15.16.4 / §2023:15.70.4 RV2): the backend then
-    /// passes the emitted <c>__COLLATE_NAT</c> table; when false the field does not even exist (the H5 twin).
+    /// passes the emitted <c>__COLLATE_NAT</c> table; when false the field does not even exist.
     /// Never true together with <see cref="Collate"/>: each call reads exactly one class's sequence.</summary>
     public bool CollateNat { get; init; }
 
@@ -291,23 +291,22 @@ public sealed record BoundIntrinsicCall(
     /// <c>FUNCTION UPPER-CASE("abc") (1:2)</c>, and their keyword-omitted twins. ISO §2023:8.4.3.1.2
     /// Format 3 composes an identifier from an identifier plus a reference-modifier, and §2023:8.4.3.3.3 SR2 admits a
     /// function-identifier as identifier-1; §2023:8.4.3.1.4 GR1 (f)→(g) fixes the order: the argument list binds to
-    /// the name first, THEN the reference modifier applies to the identifier on its left.
-    /// <para>A rider on this node, not a wrapper around it, and that is a deliberate structural choice. The
+    /// the name first, then the reference modifier applies to the identifier on its left.
+    /// <para>It is a property of this node, not a wrapper around it, and that is a deliberate structural choice. The
     /// alphanumeric string channel is selected by pattern-matching <c>BoundComputedOperand { Expr:
-    /// BoundIntrinsicCall }</c> at several sites (<c>OperandCharacters.AsString</c>, the nested-argument visitor,
-    /// <c>IntrinsicArgumentRules</c>, <c>EcBinder</c>); a wrapper node would have silently stopped matching at
-    /// every one of them, and the failure mode is not a compile error but a dropped ref-mod: the exact silent
-    /// wrong answer this fix exists to remove. The rider also keeps <see cref="ResultCategory"/> correct with no
+    /// BoundIntrinsicCall }</c> (<c>OperandCharacters.AsString</c>, for one); a wrapper node would
+    /// silently stop matching there, and the failure would not be a compile error but a dropped reference modification,
+    /// a silent wrong answer. The property also keeps <see cref="ResultCategory"/> correct with no
     /// extra rule: §2023:8.4.3.3.4 GR6 preserves class and category for the three categories SR2 admits (alphanumeric,
     /// boolean, national), so a ref-modified result has the same category as the unmodified one.</para>
     /// <para>Null for every unmodified call, which is nearly all of them. SR2 confines this to alphanumeric /
-    /// boolean / national functions (all of which render through the one <c>IntrinsicRenderer.RenderString</c>)
+    /// boolean / national functions (all of which render through the one <c>IntrinsicRenderer.RenderStringNode</c>)
     /// so exactly one emit site has to honour it, and a numeric-result call can never carry one.</para></summary>
     public RefModSpec? RefMod { get; init; }
 
     /// <summary>EXCEPTION-FILE / EXCEPTION-FILE-N with a file-connector-name argument (§2023:15.28.4 RV2 / §2023:15.29.4 RV2,
     /// COBOL-2023): the resolved FD <see cref="FileModel"/> the function reports the I-O status of. Non-null only
-    /// for the arg form; the renderer passes its <c>FileKeyExpr</c> so the runtime reads the named connector's
+    /// for the arg form; the renderer passes that file's connector key so the runtime reads the named connector's
     /// status (not the last exception's). Null for the no-argument form and every other function.</summary>
     public FileModel? FileArg { get; init; }
 
@@ -317,7 +316,7 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>STANDARD-COMPARE (§2023:15.85.2's optional <c>ordering-name-1</c>): the decoded literal-9 of the
     /// SPECIAL-NAMES ORDER TABLE clause the name resolves to (§2023:12.3.7.4 GR17, literal-9 identifies the cultural
-    /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>; when no ordering-name was
+    /// ordering table), captured at bind time (<c>StandardCompareBinder</c>) from the declared ordering-name; when no ordering-name was
     /// written, the name of the default ordering table of the edition in force (§2023:15.85.3 AR5). <see langword="null"/> for
     /// every other function.
     /// <para>The NAME is not carried: §2023:12.3.7.3 SR9 confines an ordering-name to this one function, so it
@@ -327,7 +326,7 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>The LOCALE functions (§2023:15.51, §2023:15.54): the optional <c>locale-name-1</c> resolved at
     /// bind to the one <see cref="LocaleRef"/>, <see cref="LocaleRef.Current"/> when no name was written (§2023:14.6.6 GR7/r8:
-    /// the locale current for LC_COLLATE / LC_TIME at use, or the one <see cref="HeldLocale"/> holds), the named symbol otherwise (its L1-normalized tag travels
+    /// the locale current for LC_COLLATE / LC_TIME at use, or the one <see cref="HeldLocale"/> holds), the named symbol otherwise (its normalized tag travels
     /// to the runtime; availability is decided at use, EC-LOCALE-MISSING). <see cref="LocaleRef.Current"/> for every
     /// other function.</summary>
     public LocaleRef Locale { get; init; } = LocaleRef.Current;
@@ -380,11 +379,11 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>NUMVAL-C / TEST-NUMVAL-C: the LOCALE keyword was written (§2023:15.68.2, <c>argument-1 LOCALE
     /// [locale-name-1]</c>, the §2023:15.68.3 AR5 arm). Needed because <see cref="Locale"/> defaults to
-    /// <see cref="LocaleRef.Current"/> on every node, so a bare <c>LOCALE</c> (r5a's current-locale form) and NO
+    /// <see cref="LocaleRef.Current"/> on every node, so a bare <c>LOCALE</c> (r5a's current-locale form) and no
     /// phrase at all (the r3/r4 arm, a different accepted language) would reach the renderer identically. The case functions dodge this only because their phrase requires a name.</summary>
     public bool LocaleWritten { get; init; }
 
-    /// <summary>FIND-STRING (§2023:15.37.2): the <c>LAST</c> phrase keyword, seek the LAST occurrence of argument-2
+    /// <summary>FIND-STRING (§2023:15.37.2): the <c>LAST</c> phrase keyword, seek the last occurrence of argument-2
     /// (rule 1) rather than the first. False for every other function.</summary>
     public bool FindLast { get; init; }
 
@@ -425,9 +424,9 @@ public sealed record BoundIntrinsicCall(
     /// <summary>CONCAT (§2023:15.18.4 RV3): the returned value is ALPHABETIC, argument-1 is usage display and every
     /// argument is class alphabetic (a PIC A item, or a nested CONCAT carrying this same rider). The result
     /// category stays <see cref="PicCategory.Alphanumeric"/>, the deliberate PIC A fold (PicInfo) is not
-    /// reopened, because this is per-CALL derived state, not a declarable category, and no §2023:15.3 argument rule
+    /// reopened, because this is per-call derived state, not a declarable category, and no §2023:15.3 argument rule
     /// admits class alphabetic, so the rider carries Table 16's finer row to its one consumer
-    /// (<c>Table16Operand</c>, whose IsAlphabetic axis already exists; RV-15.18.4-3). False for every other function.</summary>
+    /// (<c>Table16Operand</c>, through its IsAlphabetic axis). False for every other function.</summary>
     public bool ResultIsAlphabetic { get; init; }
 
     /// <summary>BASECONVERT (§2023:15.12.3 AR1): argument-1 is "an unsigned integer data item or literal"

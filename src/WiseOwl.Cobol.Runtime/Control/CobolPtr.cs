@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The data-pointer runtime operations (Phase-4b increment 2, ADDRESS OF / BASED / SET ADDRESS OF /
+/// The data-pointer runtime operations (ADDRESS OF / BASED / SET ADDRESS OF /
 /// ALLOCATE-FREE over the one <see cref="ManagedPointer"/> carrier and the one <see cref="StorageCell"/>
 /// shared-storage shape). Helpers, not a
-/// second carrier: every pointer VALUE stays a <see cref="ManagedPointer"/>; every pointed storage stays a
+/// second carrier: every pointer value stays a <see cref="ManagedPointer"/>; every pointed storage stays a
 /// character-image cell (never a byte substrate). Fatal exception conditions throw
 /// <see cref="CobolFatalException"/> (the documented runtime raise-point channel; §2023:14.6.13.1.3 #7/#8
 /// loud-failure doctrine); nonfatal ones report through out-parameters for the emitter's TurnState-gated
@@ -26,12 +26,12 @@ public static class CobolPtr
     public static StorageCell Deref(ManagedPointer? p, long classWidth)
     {
         // These four end the reference whether or not checking is on (checking on: the condition, selectable by the statement guard;
-        // checking off: the run unit's termination with no condition raised), and that is the owner's decided rule rather than an
-        // oversight: checking-off is lenient only where the standard names the outcome, and §2023:13.18.5.4 GR3/GR4
+        // checking off: the run unit's termination with no condition raised), and that is deliberate:
+        // checking-off is lenient only where the standard names the outcome, and §2023:13.18.5.4 GR3/GR4
         // name none. This method must return a StorageCell, so "lenient" could only mean fabricating one and
         // letting the program run on garbage, which no other COBOL does (GnuCOBOL and gcobol list both
         // conditions fatal and otherwise SIGSEGV; Micro Focus traps to RTS 114; IBM abends S0C4; NetCOBOL
-        // JMP0071I-U). The helper is still called FIRST when checking is on, so the last-exception status is set
+        // JMP0071I-U). The helper is still called first when checking is on, so the last-exception status is set
         // and the statement guard's `catch … when (EcName == …)` can select a USE declarative.
         // An OMITTED formal's area answers IsNull (its presence fact) yet addresses a real cell, so an unchecked
         // reference reads blank storage (CellPointer.OmittedArgument).
@@ -54,11 +54,11 @@ public static class CobolPtr
             throw ExceptionState.Violation(CheckedCondition.BoundPtr, ended);
         }
         // The subtraction is on the cell side, and that is the whole point. The obvious
-        // `w.Offset + classWidth > w.Cell.Length` wraps at 2^63, and an offset that high is now a reachable
-        // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer VALUE and
-        // defers the failure to exactly this test. Measured before the fix: two `SET P UP BY 9223372036854775807`s
-        // produced a window that passed this bound and read position 0 of a 4-character cell. Written this way the
-        // test is exact for EVERY `long` offset with no wide arithmetic on a path every based read takes:
+        // `w.Offset + classWidth > w.Cell.Length` wraps at 2^63, and an offset that high is a reachable
+        // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer value and
+        // defers the failure to exactly this test: two `SET P UP BY 9223372036854775807`s would otherwise
+        // produce a window that passes this bound and reads position 0 of a 4-character cell. Written this way the
+        // test is exact for every `long` offset with no wide arithmetic on a path every based read takes:
         // `Length` is an `int` and `classWidth` a non-negative class width, so their difference cannot
         // overflow `long`, and a negative difference correctly fails every offset.
         if (w.Offset < 0 || w.Offset > (long)w.Cell.Length - classWidth)
@@ -85,7 +85,7 @@ public static class CobolPtr
     };
 
     /// <summary>The window pointer's character offset (0 for the null carrier, <see cref="Deref"/> trips
-    /// FIRST on every generated read/write path, so this never masks a null dereference).</summary>
+    /// first on every generated read/write path, so this never masks a null dereference).</summary>
     [GeneratedCodeCallable]
     public static long OffsetOf(ManagedPointer? p) => p is CellPointer w ? w.Offset : 0;
 
@@ -107,7 +107,7 @@ public static class CobolPtr
 
     /// <summary>The widest displacement that could possibly carry an in-range address to another in-range
     /// address, <see cref="MaxAddress"/> − <see cref="MinAddress"/> = 2^64 − 1. Testing the amount against it
-    /// FIRST is what lets the sum below be formed in <see cref="Int128"/> without overflowing it in turn:
+    /// first is what lets the sum below be formed in <see cref="Int128"/> without overflowing it in turn:
     /// the boundary has to be a value this code can see, never a wrap it cannot.</summary>
     private static readonly Int128 AddressSpan = (Int128)MaxAddress - MinAddress;
 
@@ -119,18 +119,19 @@ public static class CobolPtr
     /// the value of the data item referenced by identifier-9 is unchanged".
     /// <para>The range GR20 names is <see cref="MinAddress"/>..<see cref="MaxAddress"/>: the addresses this
     /// implementation can represent, not the bounds of the addressed storage. An address that leaves its cell
-    /// but stays representable is a legal pointer VALUE; §2023:13.18.5.4 GR4 raises EC-BOUND-PTR when it is
-    /// DEREFERENCED. A cell-bounds test here would reject conforming programs (DOC-A.1-216).</para></summary>
+    /// but stays representable is a legal pointer value; §2023:13.18.5.4 GR4 raises EC-BOUND-PTR when it is
+    /// dereferenced. A cell-bounds test here would reject conforming programs (DOC-A.1-216).</para></summary>
     /// <param name="by">The displacement, as an <see cref="Int128"/>: arithmetic-expression-3 may be a
     /// 31-digit integer item, and narrowing it at the emitter would wrap it before this guard could see it
-    /// (measured, <c>SET P UP BY 18446744073709551618</c> moved the pointer by 2.</param>
-    /// <param name="down">DOWN BY) negated here, after the span test, so the negation itself cannot overflow.</param>
+    /// (<c>SET P UP BY 18446744073709551618</c> would move the pointer by 2).</param>
+    /// <param name="down">True for DOWN BY: the amount is negated here, after the span test, so the negation
+    /// itself cannot overflow.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer UpBy(ManagedPointer? p, Int128 by, bool down = false)
     {
         // §2023:14.9.39.4 GR19 and GR20 each state the unsuccessful outcome for this statement ("the execution of
         // the SET statement is unsuccessful, and the content of identifier-9 is unchanged" / "the value of the
-        // data item referenced by identifier-9 is unchanged") so with checking OFF these return the operand
+        // data item referenced by identifier-9 is unchanged") so with checking off these return the operand
         // unchanged rather than terminating. Unlike Deref there is a defined thing to return.
         if (p is null || p.IsNull)
         {
@@ -172,9 +173,9 @@ public static class CobolPtr
 
     /// <summary>GR20's range arm, written once for every way of reaching it: the new address is outside the
     /// implementor data-pointer range, so EC-RANGE-PTR is set to exist (Table 13 Fatal) and the operand is
-    /// unchanged. This is NOT GR19's condition: GR19 is about whether the amount is an integer, and
-    /// answering a magnitude question with EC-SIZE-ADDRESS reported a condition whose antecedent was false and
-    /// aborted run units on legal COBOL.</summary>
+    /// unchanged. This is not GR19's condition: GR19 is about whether the amount is an integer, and
+    /// answering a magnitude question with EC-SIZE-ADDRESS would report a condition whose antecedent is false and
+    /// abort run units on legal COBOL.</summary>
     private static ManagedPointer Unrepresentable(ManagedPointer? p)
     {
         ExceptionState.RaiseIfEnabled(CheckedCondition.RangePtr,
@@ -202,7 +203,7 @@ public static class CobolPtr
         Displace(p, SetAmount.Land(scaledBy, scale, out Int128 whole), whole, down);
 
     /// <summary>The NATIVE-FLOAT lane of <see cref="UpByAmount"/>: GR19's integrality test runs
-    /// on the double, an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely.</summary>
+    /// on the double, because an emitter-side <c>(long)(double)</c> truncation would bypass the raise entirely.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountReal(ManagedPointer? p, double by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
@@ -215,7 +216,7 @@ public static class CobolPtr
 
     /// <summary>Map <see cref="SetAmount"/>'s landing onto this format's two rules, once for every lane. An
     /// integral amount too large for the widest integer carrier (a huge double, or a trailing-P amount whose
-    /// value is past <see cref="Int128"/>) is NOT GR19's case (it is an integer) and no
+    /// value is past <see cref="Int128"/>) is not GR19's case (it is an integer) and no
     /// representable address can result from it, which is GR20's.</summary>
     private static ManagedPointer Displace(ManagedPointer? p, SetAmountLanding landing, Int128 whole, bool down) =>
         landing switch
@@ -238,11 +239,10 @@ public static class CobolPtr
     /// zero or less returns the NULL pointer and no exception condition exists. GR5: storage not available,
     /// a request past the cell model's capacity, or an OutOfMemory landing, returns NULL with
     /// <paramref name="notAvail"/> set for the emitter's checking-gated EC-STORAGE-NOT-AVAIL block (the
-    /// <see cref="Free"/> notAlloc twin;, the old <c>checked((int)size)</c> threw an unhandled
-    /// OverflowException, and the emitter's earlier <c>(long)</c> narrowing could wrap a 20-digit request
-    /// into a small VALID allocation, the cast family's unswept sibling, the size now arrives as the
-    /// full <see cref="Int128"/>). GR6/GR8: <paramref name="fill"/> is the content, <c>'\0'</c> for
-    /// INITIALIZED with CHARACTERS, the OPTIONS INITIALIZE clause's specified-fill-character when that
+    /// <see cref="Free"/> notAlloc twin). The size arrives as the full <see cref="Int128"/>, so a narrowing
+    /// cannot wrap a 20-digit request into a small valid allocation or throw an unhandled
+    /// OverflowException. GR6/GR8: <paramref name="fill"/> is the content, <c>'\0'</c> under
+    /// INITIALIZED, else the OPTIONS INITIALIZE clause's specified-fill-character when that
     /// clause is written (GR8), else the space (content undefined; space-filling is the conformant
     /// choice).</summary>
     /// <param name="nullImageAt">The positions of the area's class-pointer members, and of its message tags when no clause specifies the fill (a based item's
@@ -279,8 +279,8 @@ public static class CobolPtr
     }
 
     /// <summary>ALLOCATE with a NATIVE-FLOAT arithmetic-expression-1: GR1's "rounded up to
-    /// the next whole number" happens here, on the double, the old emitter's <c>(long)(double)</c>
-    /// truncated 2.5 to 2, a silently undersized cell. A NaN request is "not available".</summary>
+    /// the next whole number" happens here, on the double, because a <c>(long)(double)</c> cast would
+    /// truncate 2.5 to 2, a silently undersized cell. A NaN request is "not available".</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer AllocateReal(double size, char fill, out bool notAvail)
     {
@@ -314,7 +314,7 @@ public static class CobolPtr
         return Allocate(up, fill, out notAvail);
     }
 
-    /// <summary>FREE (ISO §2023:14.9.15.4 GR1): (a) a pointer addressing the START of storage obtained by ALLOCATE
+    /// <summary>FREE (ISO §2023:14.9.15.4 GR1): (a) a pointer addressing the start of storage obtained by ALLOCATE
     /// and not yet freed, release it (the cell's life ends, <see cref="StorageCell.End"/>, and its image is
     /// dropped; every dangling alias then fails loud at <see cref="Deref"/>, the "contents become undefined"
     /// license made loud) and the operand becomes NULL; (b) a NULL operand, no operation; (c) anything else,
@@ -325,7 +325,7 @@ public static class CobolPtr
     {
         notAlloc = false;
         if (p is null || p.IsNull) return ManagedPointer.Null;   // GR1b, no-op
-        // "currently allocated" (GR1a): an allocated cell whose CURRENT life the pointer names, a pointer into an
+        // "currently allocated" (GR1a): an allocated cell whose current life the pointer names, a pointer into an
         // ended life (an earlier FREE) is not the start of storage that is currently allocated, so it falls to GR1c.
         if (p is CellPointer { Offset: 0, Cell.Allocated: true } w && w.Generation == w.Cell.Generation)
         {
@@ -336,7 +336,7 @@ public static class CobolPtr
         return p;
     }
 
-    /// <summary>READ a managed slot of a shared storage area (the pointer third): the value
+    /// <summary>Read a managed slot of a shared storage area (the pointer third): the value
     /// of a class-pointer / class-object member of a BASED, EXTERNAL or ADDRESS-OF-taken record, which lives
     /// in <see cref="StorageCell.SlotAt"/> rather than in the cell's byte image because a managed reference is
     /// not a byte sequence. The slot answers while the member's positions hold the image it was stored with
@@ -351,7 +351,7 @@ public static class CobolPtr
         : cell.TryStandingSlot(byteOffset, out object? held) && held is T v ? v
         : PointerImage.Decode(cell.PositionsAt(byteOffset, PointerImage.Width), nullState);
 
-    /// <summary>Store a managed slot (the receiving twin of <see cref="SlotRead{T}"/>) AND the member's
+    /// <summary>Store a managed slot (the receiving twin of <see cref="SlotRead{T}"/>) and the member's
     /// storage image. The area is one storage area in two halves, and a pointer member's 8
     /// storage positions hold the image <see cref="PointerImage"/> defines for its value (<c>docs/conformance</c>
     /// §7 DOC-A.1-216: the address in the implementation's binary order, NULL as zero), so a byte window over those

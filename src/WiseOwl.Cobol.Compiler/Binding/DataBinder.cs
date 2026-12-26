@@ -21,9 +21,9 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// Builds the bound DATA DIVISION model (a forest of <see cref="DataItem"/> trees, one per 01/77 item) from the
-/// parse tree, and indexes every named item for reference resolution. Pure syntactic/semantic analysis, no byte
-/// layout; the .NET type is the storage. (Slice scope: WORKING-STORAGE groups + elementary items with fixed
-/// OCCURS recorded; FILE/LINKAGE/LOCAL-STORAGE, level-66/88, and REDEFINES follow in later slices.)
+/// parse tree, and indexes every named item for reference resolution. It covers the sections of the data division,
+/// level-66 and level-88 entries and REDEFINES. An ordinary item's storage is its .NET type; byte offsets are laid
+/// out only for items that share a storage area.
 /// </summary>
 public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceFacts
 {
@@ -107,12 +107,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal CompilationVariableScope CompilationVariables { get; init; } = CompilationVariableScope.None;
 
     /// <summary>True when this binder binds a RECURSIVE-and-not-INITIAL PROGRAM unit or a FUNCTION unit
-    /// (functions "are always recursive", ISO §2023:8.6.6 :8821 / §2023:9.4 :12529), contained programs or not: the
+    /// (functions "are always recursive", ISO §2023:8.6.6 / §2023:9.4), contained programs or not: the
     /// unit whose WORKING-STORAGE and FILE SECTION emit static (set once by <c>UnitDataBinder.Bind</c>,
     /// init-only). The same flag scopes the unit's internal file connectors to the run unit: one registration,
     /// last-used across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
     /// cases 1-3; §2023:14.6.2.3.3 keeps them last-used otherwise), a per-INSTANCE flag would re-run registration on every
-    /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently REPLACE the live connector (the
+    /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently replace the live connector (a
     /// depth-2 WRITE would answer '42'). A containee reaches this unit's static members through the
     /// class name, never an instance (<c>BoundUnit.AnchorOf</c>).
     /// <para><b>The §-derivation this flag realizes</b> (storage class × unit kind → copy semantics):
@@ -128,8 +128,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// An INITIAL program's WS is INITIAL data (§2023:13.5.4 GR2) → per-activation initial state, so the flag keys
     /// on Recursive AND NOT Initial (the two attributes are mutually exclusive anyway, §2023:11.10.3 SR5-6).
     /// A NON-recursive NON-initial program's WS is equally static data, but such a program can never be
-    /// concurrently active (§2023:8.6.6 :8823): the registry's cached singleton instance realizes its last-used
-    /// state without statics, byte-identically to the pre-slice emission.</para></summary>
+    /// concurrently active (§2023:8.6.6): the registry's cached singleton instance realizes its last-used
+    /// state without statics.</para></summary>
     public bool UnitStaticWs { get; init; }
 
     /// <summary>Whether the source element carries the RECURSIVE attribute (§2023:11.10): §2023:12.4.6.3.3 SR5's antecedent (a
@@ -199,7 +199,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The one point a container's GLOBAL DATA names become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2),
     /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: the end of <see cref="BindDeclarations"/>, after this unit's own
-    /// names are declared, so a name it declares hides the container's (§2023:8.4.6.2.1 GR3), and BEFORE
+    /// names are declared, so a name it declares hides the container's (§2023:8.4.6.2.1 GR3), and before
     /// <see cref="BindResolve"/>, so every clause of this unit's own data division that names a data item (FILE
     /// STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) finds the container's GLOBAL item.
     /// Inheriting after the whole <c>Bind</c> would tell a programmer that a name the container declares GLOBAL "is not
@@ -366,10 +366,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return null;
     }
 
-    /// <summary>The compilation group's pass-1 class symbol table: set by the run-unit
-    /// emitter BEFORE <see cref="Bind"/> so a typed <c>USAGE OBJECT REFERENCE class-name</c> validates its
-    /// declared class (§2023:13.18.60.4) against classes defined anywhere in the group. Null only in unit-test
-    /// direct construction, which then behaves as an empty group (every typed reference is unknown-class).</summary>
+    /// <summary>The compilation group's pass-1 class symbol table: seeded by <c>BindSession.NewDataBinder</c>
+    /// before <see cref="Bind"/> so a typed <c>USAGE OBJECT REFERENCE class-name</c> validates its
+    /// declared class (§2023:13.18.60.4) against classes defined anywhere in the group. Null only for a binder outside
+    /// every compilation group (a unit test's, for one), which then behaves as an empty group (every typed
+    /// reference is unknown-class).</summary>
     public OoClassTable? OoClasses { get; set; }
 
     /// <summary>The compilation group's per-source-element tier (<see cref="SourceElementScopes"/>: the entry store, the §2023:8.3.2.2
@@ -408,10 +409,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The class-level C# member names of this binder's roots (<see cref="DataEntryBinder.BindEntries"/> allocates a root's name in it).</summary>
     internal CsNameScope RootNames => _rootNames;
 
-    /// <summary>The scope-aware name resolver of this binder's forest (<see cref="SymbolTable"/>
-    /// collapses the former LookupData/LookupDataInScopeOf/TryGetVisibleIndexField/IndexFieldFor quadruple). One
-    /// table per binder: COBOL name scopes are per-unit. A 7a wrapper over the live maps; builder-owned storage
-    /// is P7.</summary>
+    /// <summary>The scope-aware name resolver of this binder's forest (<see cref="SymbolTable"/>). One
+    /// table per binder: COBOL name scopes are per-unit.</summary>
     public SymbolTable Symbols => _symbols ??= new SymbolTable(this);
     private SymbolTable? _symbols;
 
@@ -419,11 +418,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// statements or its data division), else program scope.</summary>
     internal Model.Scope ActiveScope => new(Oo.CurrentMethodScope);
 
-    /// <summary>The lookup scope that owns <paramref name="anchorRoot"/> (M2-OO-1h): the owning METHOD's scope
+    /// <summary>The lookup scope that owns <paramref name="anchorRoot"/>: the owning METHOD's scope
     /// when the root (a record or a type declaration) is the method's (§2023:11.7.4 GR5), else program scope. The
     /// post-build passes (OdoResolve, ResolveRedefines, the TYPE and SAME AS expansion) resolve through this
-    /// (<see cref="ProcedureBindState.ActiveMethodScope"/> is null there, which is exactly why <c>LookupDataInScopeOf</c> existed) and so
-    /// does every NAME registration of an item (<see cref="NameScopeOf"/>), at its bind or at a post-build copy.</summary>
+    /// (<see cref="ProcedureBindState.ActiveMethodScope"/> is null there) and so
+    /// does every name registration of an item (<see cref="NameScopeOf"/>), at its bind or at a post-build copy.</summary>
     internal Model.Scope ScopeOf(DataItem anchorRoot) =>
         Oo.RootOwner.TryGetValue(anchorRoot, out var m) ? new Model.Scope(m.DataScope) : Model.Scope.Program;
 
@@ -453,7 +452,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
     }
 
-    /// <summary>The one answer to "WHOSE NAME INDEX DOES <paramref name="item"/>'S NAME JOIN?": the
+    /// <summary>The one answer to "whose name index does <paramref name="item"/>'s name join?": the
     /// owning METHOD's scope when its record is the method's (<see cref="ScopeOf"/> of its root), else null, this
     /// binder's own maps. Asked by every registration, a data-name (<see cref="RegisterName"/>), its index-names
     /// (<see cref="RegisterIndexes"/>), a condition-name, a type-name, at the entry's bind and at a post-build TYPE /
@@ -462,9 +461,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// method's maps too: were it left in the class's, a sibling method would resolve the clone's members silently and the backend would fail CS0103.</summary>
     private OoMethodDataScope? NameScopeOf(DataItem item) => ScopeOf(item.Root).Method;
 
-    // The former LookupData / LookupDataInScopeOf / TryGetVisibleIndexField / IndexFieldFor quadruple is deleted:
-    // every consumer resolves through Symbols.TryResolve/IndexCandidates with an
-    // explicit Scope (ActiveScope at statement-bind sites; ScopeOf(anchorRoot) at post-build-pass sites).
+    // Consumers resolve data-names and index-names through Symbols (DataNames.TryResolve, Indexes.IndexCandidates)
+    // with an explicit Scope (ActiveScope at statement-bind sites; ScopeOf(anchorRoot) at post-build-pass sites).
 
     /// <summary>Bind a program unit's DATA DIVISION + the FILE-CONTROL paragraph: the OPTIONS paragraph, the SELECT
     /// clauses, the FILE SECTION records (which share storage with the WORKING-STORAGE roots, they emit as Program
@@ -479,7 +477,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The declaration half of <see cref="Bind"/>: OPTIONS/SPECIAL-NAMES/FILE-CONTROL, the FILE /
     /// WORKING-STORAGE / LINKAGE sections, and the PD header formals, everything that adds items to the
     /// forest. Split from <see cref="BindResolve"/> so a CLASS unit can bind its methods' data sections
-    /// (<c>OoDataBinder.cs</c>) into the same forest BEFORE the post-build passes run
+    /// (<c>OoDataBinder.cs</c>) into the same forest before the post-build passes run
     /// over it (a method item participates in USAGE/SIGN inheritance and object-reference resolution exactly
     /// like program data).</summary>
     internal void BindDeclarations(Core.ProgramUnitContext program)
@@ -512,29 +510,29 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // ARITHMETIC mode validity (§2023:11.9.5 / §2023:8.8.1): NATIVE, STANDARD-DECIMAL, and plain STANDARD are
         // implemented. STANDARD arithmetic (the 2002 mode; obsolete 2014, removed 2023, Annex E.2 item 21)
-        // performs operations in the standard intermediate data item, which for its reachable operands is the
-        // standard decimal form, so STANDARD routes to the same CobolDec engine as STANDARD-DECIMAL
-        // (NumericRenderer.StandardDecimal). Floating-point operands participate under both modes through the
-        // §2023:8.8.1.5.1 implementor-defined float→SDIDI conversion (CobolDec.FromBinary64, the binary64's exact value
-        // rounded once to 34 digits under INTERMEDIATE ROUNDING, §2023:8.8.1.5.2 GR1); the operations themselves are SDIDI.
-        // STANDARD was dropped by ISO/IEC 1989:2023 (§2023:8.8.1 names only NATIVE/STANDARD-BINARY/STANDARD-DECIMAL)
-        // → the pass's arithmetic-standard-2002 dual-window row rejects it at --std 2023 (0807).
-        // STANDARD-BINARY is declined: the screen is not here: it is in OptionsBinder's
+        // runs on the same CobolDec engine as STANDARD-DECIMAL (NumericRenderer.StandardDecimal), with each operation
+        // result truncated to the 32 digits of the standard intermediate data item (NumericRenderer.StandardIntermediate).
+        // Floating-point operands enter the engine through the §2023:8.8.1.5.1 implementor-defined float→SDIDI
+        // conversion (CobolDec.FromBinary64, the binary64's exact value rounded once to 34 digits under INTERMEDIATE
+        // ROUNDING, §2023:8.8.1.5.2 GR1).
+        // STANDARD was dropped by ISO/IEC 1989:2023 (§2023:8.8.1 names only NATIVE/STANDARD-BINARY/STANDARD-DECIMAL):
+        // the arithmetic-standard-2002 construct row, available from 2002 and removed in 2023, rejects it at
+        // --std 2023 (0807). That edition gate belongs to the version conformance pass.
+        // STANDARD-BINARY is declined, and that screen is not here: it is in OptionsBinder's
         // ArithmeticOf, the single point every unit kind's OPTIONS clause is read through. This binder does not
-        // see a METHOD's or an INTERFACE's options paragraph, so a twin here would leave both of those
-        // arms silent. Its 2014 introduction edge is the pass's
+        // see a METHOD's or an INTERFACE's options paragraph, so a second screen here would leave both of those
+        // arms silent. Its 2014 introduction edge is the version conformance pass's
         // arithmetic-standard-binary-2014 row.
-        // arithmetic-standard-2002 (dual-window; dropped 2023): the pass owns the edition gate.
 
         RepositorySpecifiers.Bind(program);
         Words.DeclareUnitName(program);
 
         SpecialNames.BindSpecialNames(program);           // SPECIAL-NAMES switch clauses → the external-switch registry (ISO §2023:12.3.7)
-        FileControl.BindFileControl(program);                  // SELECT clauses → FileModels (before the FD records bind)
+        FileControl.BindFileControl(program);                  // SELECT clauses → file models (before the FD records bind)
         FileSection.BindFileSection(program, _rootNames);      // FD records → Roots + FileModel.Records + the shared-area REDEFINES
         FileControl.ScreenFileNamesSelectedOnce();             // §2023:12.4.5.2 SR2: the file's kind, which the 1985 rule is of, is known here
         FileSection.ScreenSelectsHaveDescriptions();           // §2023:12.4.5.2 SR3: after every FD and SD has attached
-        ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
+        ReportSection.BindReportSection(program);               // RD entries → report models (ISO §2023:13.14; ReportSectionBinder.cs)
         IoControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
 
         if (program.dataDivision()?.screenSection() is { } screens) BindScreenSection(screens);   // SCREEN SECTION (ISO §2023:13.9)
@@ -571,13 +569,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The C#-field-name scope at the class level, shared by FILE SECTION records, WORKING-STORAGE
     /// roots, LINKAGE roots, and, in a CLASS unit, every METHOD's data roots (an emitted field/local name is
-    /// unique across the whole class, so sibling methods' same-named items can never cross-wire, the legacy
-    /// trap-#6 guard at the NAME level). Seeded with the program class's own members (<c>Call</c>, <c>CloseFiles</c>,
+    /// unique across the whole class, so sibling methods' same-named items can never cross-wire).
+    /// Seeded with the program class's own members (<c>Call</c>, <c>CloseFiles</c>,
     /// …), so a record spelled like one is allocated a free name.</summary>
     private readonly CsNameScope _rootNames = CsNameScope.ProgramClass();
 
     /// <summary>Reserve the C# member names a container's GLOBAL roots occupy in this unit's class
-    /// (<see cref="InheritedMemberNamesOf"/>), BEFORE this unit's data division binds, so a local root spelled like
+    /// (<see cref="LinkageBinder.InheritedMemberNamesOf"/>), before this unit's data division binds, so a local root spelled like
     /// a container's global root takes a distinct field name (<c>G_2</c>) (and every member derived from it a
     /// distinct name) instead of colliding with a bridge (every global root is bridged,
     /// including one a local declaration hides by §2023:8.4.6.2.1 GR3a, because its subordinate names remain
@@ -585,11 +583,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void ReserveInheritedMemberNames(IEnumerable<string> names) => _rootNames.Reserve(names);
 
     /// <summary>The resolution half of <see cref="Bind"/>: the post-build passes over the complete forest, driven by
-    /// the declared <see cref="BindPipeline"/> (rearchitecture phase 05 Step 3 / phase 06 Step 3).
-    /// The order is identical to the former comment-ordered call sequence: now explicit and asserted at
-    /// startup by <see cref="BindPipeline.ValidateFullChainOnce"/> (each pass declares Requires/Produces phases),
-    /// which structurally kills the implicit-pass-ordering smell with ZERO reorder / ZERO behavior change.
-    /// <see cref="BindPipeline.Build"/> IS the per-unit resolve prefix; the whole-group middle-end tail (procedure
+    /// the declared <see cref="BindPipeline"/>.
+    /// The order is explicit and asserted at
+    /// startup by <see cref="BindPipeline.ValidateFullChainOnce"/> (each pass declares Requires/Produces phases).
+    /// <see cref="BindPipeline.Build"/> is the per-unit resolve prefix; the whole-group middle-end tail (procedure
     /// binding → UsageCollection → StorageForm) is <see cref="BindPipeline.GroupTail"/>, run by
     /// <see cref="CompilationGroupBinder.Bind"/> once per compilation, and the two are validated as one chain.
     /// <para>Post-build the forest is complete: fix up USAGE INDEX entries (children weren't known at entry bind);
@@ -647,9 +644,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Bound.BoundStores.StorePositionsAmong(bound, site => store.Awaits(site, mark.Occurrences)));
     }
 
-    /// <summary>Index a named item in the by-name multimap of the source element that owns its record
-    /// (<see cref="NameScopeOf"/>: a METHOD's own, else the element's; the symbol table keys it), COBOL allows duplicate
-    /// names disambiguated only by qualification.</summary>
+    /// <summary>Enter the symbol table entry of an item the compiler adds for an implicit description (the
+    /// communication section's records), then index it by name (<see cref="RegisterName"/>): in the by-name multimap of
+    /// the source element that owns its record (<see cref="NameScopeOf"/>: a METHOD's own, else the element's). COBOL
+    /// allows duplicate names disambiguated only by qualification.</summary>
     internal void RegisterImpliedName(DataItem item)
     {
         Symbols.DataNames.EnterDataItem(item);
@@ -748,8 +746,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>A clause's source spelling with its words separated. <c>ctx.GetText()</c> concatenates the
     /// tokens ("FORMATCHARACTERDATA"), which is unreadable in a diagnostic whose whole job is to quote back
-    /// what the user wrote: one join, at the three declined-clause sites that quote a multi-word clause
-    /// (FORMAT, SELECT WHEN, RECORD DELIMITER).</summary>
+    /// what the user wrote. Used by the diagnostic that quotes the RECORD DELIMITER clause.</summary>
     internal static string Spelled(Antlr4.Runtime.Tree.IParseTree node) =>
         string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i) is Antlr4.Runtime.ParserRuleContext child ? WiseOwl.Cobol.Frontend.Common.CobolWordRule.WrittenText(child) : node.GetChild(i).GetText()));
 }

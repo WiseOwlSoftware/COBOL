@@ -90,7 +90,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         var functionWord = FunctionWord.OfToken(nameToken, ctx.CobolWords);
         string name = functionWord.Written;
         string display = $"FUNCTION {name}";
-        // §2023:8.4.3.2.3 SR6 is decided here, from the function's definition and BEFORE the arguments bind, never
+        // §2023:8.4.3.2.3 SR6 is decided here, from the function's definition and before the arguments bind, never
         // after. `FUNCTION UPPER-CASE (1:4)` parses as a name plus a refModPart (the FNARG_LPAREN is the
         // ref-mod's, not a direct child), so the argument list is empty; binding first would report the §2023:15.3
         // arity error ("takes 1 argument(s); 0 given") about an argument
@@ -133,7 +133,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// function's DEFINITION permit arguments", read from the definition the reference names: the
     /// REPOSITORY-declared user function's prototype (its USING formals, SR6 names function-prototype-name-1
     /// too, and §2023:12.3.8.4 GR12 gives the user function precedence over a same-named intrinsic) or the catalog
-    /// signature (a >>COBOL-WORDS synonym resolves to its canonical first). Asked BEFORE any argument binds, by
+    /// signature (a >>COBOL-WORDS synonym resolves to its canonical first). Asked before any argument binds, by
     /// every route a `NAME (start:length)` can arrive on (the FUNCTION-keyword form, the reserved-name
     /// keyword-omitted form and <see cref="KeywordOmittedFunction"/>) because once the group has been read as
     /// a ref-mod the bind reports an arity error about an empty argument list, and no later check can undo a
@@ -244,7 +244,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// argument the bind would report an arity error and return a <see cref="BoundExprError"/> before
     /// this applier could look (<c>FUNCTION UPPER-CASE (1:4)</c> would draw "takes 1 argument(s); 0
     /// given" while <c>FUNCTION RANDOM (1:4)</c> (MinArgs 0) would draw the SR6 message). Every caller asks
-    /// <see cref="DefinitionPermitsArguments"/> BEFORE binding and returns <see cref="Sr6ArgumentListError"/>;
+    /// <see cref="DefinitionPermitsArguments"/> before binding and returns <see cref="Sr6ArgumentListError"/>;
     /// what reaches here is a ref-mod that follows an argument list, or one on a zero-argument function.</para>
     /// <para><b>ISO §2023:8.4.3.3.3 SR2</b>, "If identifier-1 is a function-identifier, it shall reference an
     /// alphanumeric, boolean, or national function." A numeric/integer function has no character positions for
@@ -259,7 +259,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         if (call is BoundExprError) return call;                    // already loud, do not stack a second report
         // The result's category through the one operand-category reader: a user function's temporary is the
         // RETURNING item's clone (§2023:8.4.3.2.4 GR1), so an alphanumeric group answers alphanumeric (§2023:8.5.2.1) and a national
-        // or bit group its as-if picture's category, the Item.Pic this arm read is null for every group. A strongly-typed group's
+        // or bit group its as-if picture's category (Item.Pic is null for every group). A strongly-typed group's
         // class is its type-name (§2023:8.5.2.1), none of SR2's three, and is refused as MoveBinder.ScreenFromFunctionClass names it.
         var operand = OperandOf(call, functionValue: true);
         PicCategory? category = operand is BoundFieldOperand { Place.Item: var returningItem }
@@ -296,7 +296,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         };
     }
 
-    /// <summary>FUNCTION call as a MOVE sending operand (the <c>BindMove</c> hook), and the operand shape every
+    /// <summary>FUNCTION call as a MOVE sending operand, and the operand shape every
     /// general-operand channel shares: the bound expression wrapped as a <see cref="BoundComputedOperand"/> (a
     /// LENGTH fold surfaces as its literal; an error stays a loud named operand).</summary>
     public BoundOperand IntrinsicOperand(Core.FunctionCallContext fc) => ScreenIdentifierPlacement(fc, BindIntrinsic(fc));
@@ -332,7 +332,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     public static BoundOperand OperandOf(BoundExpr e, bool functionValue) => e switch
     {
         BoundNumLiteral l => l.AsOperand(),   // a folded function (LENGTH …) keeps saying so, and its type
-        // A user-function result temp (M2-UDF-1). Nothing here can tell it from a numeric data item whose grouping
+        // A user-function result temp. Nothing here can tell it from a numeric data item whose grouping
         // parentheses the expression binder dropped: `(C)` binds to C's BoundNumRef. A position whose operand is an
         // arithmetic expression by shape wraps the bound expression itself (RelationConditionBinder.CompoundOperand), never maps it through here.
         BoundNumRef r => r.AsOperand(),
@@ -428,36 +428,36 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     private FunctionPrototypeReference? FunctionPrototypeWritten(IToken written, bool report) =>
         ctx.Symbols.Identify(WrittenWord.Of(written), NameClasses.FunctionPrototype, report)?.Symbol;
 
-    /// <summary>The §2023:8.4.3.2.3 SR2 FUNCTION-keyword-OMITTED reference form (M2-UDF-4): a data reference whose head
+    /// <summary>The §2023:8.4.3.2.3 SR2 FUNCTION-keyword-omitted reference form: a data reference whose head
     /// is a REPOSITORY-declared user-function / function-prototype-name (or the containing function's own name),
     /// or, when <c>FUNCTION ALL INTRINSIC</c> / <c>FUNCTION name INTRINSIC</c> is in effect, an
-    /// intrinsic-function-name, followed by a single subscript part, is a FUNCTION CALL, not a subscripted data
-    /// item (SR6 :6918, a <c>(</c> after such a name is always its argument list). Bind-side, no grammar change
-    /// (D2, the discriminator is semantic, so a keyword-omitted <c>functionCall</c> grammar alternative would be
-    /// an irreducible ambiguity with subscripted <c>dataReference</c>). Data-item-safe: a name that ALSO resolves
-    /// to a declared data item stays a subscript (a data item wins, zero regression). Called at the two
-    /// dataReference chokepoints (<see cref="RefExpr"/> / <see cref="FieldOperand"/>). Null = not one.</summary>
+    /// intrinsic-function-name, followed by a single subscript part, is a function call, not a subscripted data
+    /// item (SR6: a <c>(</c> after such a name is always its argument list). This is decided in the binder, with no
+    /// grammar change (the discriminator is semantic, so a keyword-omitted <c>functionCall</c> grammar alternative
+    /// would be an irreducible ambiguity with subscripted <c>dataReference</c>). A name that also resolves
+    /// to a declared data item stays a subscript (the data item wins). Called where a data reference is classified
+    /// (<see cref="OperandBinder.ClassifyBareReference"/> and the CALL, SET, property and sending-identifier
+    /// binders). Null = not one.</summary>
     public BoundExpr? KeywordOmittedFunction(WrittenReference reference)
     {
         // Keyword omission via the REPOSITORY FUNCTION specifier is a COBOL-2002 introduction (§2023:12.3.8): below
-        // 2002 the routing is inert, so the 85/NIST surface is byte-invariant (a lone name(args) stays a data
-        // reference exactly as before). The FUNCTION-keyword form is unaffected at every edition. The edition is
+        // 2002 the routing is inert, so a lone name(args) is a data reference.
+        // The FUNCTION-keyword form is unaffected at every edition. The edition is
         // the construct catalogue row of the declaration that licenses the omission: the entry's own gate
         // (EnvironmentConstructGate.CheckRepositoryEntry) and this route read one fact, not two copies of 2002.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)) return null;
         if (reference.Head is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
-        // ZERO suffixes is a legal form, and requiring exactly one made every zero-argument intrinsic
-        // unreachable in the keyword-omitted form. §2023:15.21.2's general format is
-        // `FUNCTION CURRENT-DATE` with no parentheses at all, so with the keyword omitted it is a bare NAME:
-        // zero suffixes, not one. `REPOSITORY. FUNCTION ALL INTRINSIC.` + `MOVE CURRENT-DATE TO X` therefore
-        // fell through to a data reference, resolved to nothing, compiled clean and threw
-        // NotImplementedCobolFeatureException at RUN TIME. PI, E, WHEN-COMPILED and the rest of the family
-        // failed identically; the standard writes the form itself at §2023:D.14.3.6.
-        // Admitted ONLY when the catalog says the function can take zero arguments, so a bare word can never be
+        // Zero suffixes is a legal form. §2023:15.21.2's general format is
+        // `FUNCTION CURRENT-DATE` with no parentheses at all, so with the keyword omitted it is a bare name:
+        // zero suffixes, not one. Requiring exactly one would send `MOVE CURRENT-DATE TO X` under
+        // `REPOSITORY. FUNCTION ALL INTRINSIC.` to the data path, where it resolves to nothing and fails only at
+        // run time; PI, E, WHEN-COMPILED and the rest of the family likewise. The standard writes the form itself at
+        // §2023:D.14.3.6.
+        // It is admitted only when the catalog says the function can take zero arguments, so a bare word is never
         // re-routed away from a data reference on the strength of merely sharing a name with some function.
         // ── The suffix shapes a keyword-omitted function reference can wear ──────────────────────────────────
         // With FUNCTION omitted the reference parses as a dataReference, so its parenthesised groups arrive as
-        // dataReferenceSuffixes and the argument list is indistinguishable from a subscript until this point.
+        // dataReference suffixes and the argument list is indistinguishable from a subscript until this point.
         // Reference modification of the result (§2023:8.4.3.3.3 SR2) adds two more shapes, and the
         // standard writes one of them itself at §2023:D.14.3.6: `FUNCTION LOCALE-DATE (CURRENT-DATE (1:8))`.
         //   ()                       zero suffixes, a bare zero-argument reference
@@ -537,7 +537,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             // reserved-word RANDOM draws the SR6 message through the grammar's own arm, one rule, two verdicts).
             // Decided from the definition and before any bind, exactly as the FUNCTION-keyword form does.
             if (capturedRefMod is not null && DefinitionPermitsArguments(functionWord, cw.Start)) return Sr6ArgumentListError(name);
-            // A REPOSITORY-DECLARED user function referenced bare is §2023:8.4.3.2.3 SR2's own case too
+            // A REPOSITORY-declared user function referenced bare is §2023:8.4.3.2.3 SR2's own case too
             // (the bare-name form asks the UDF arm as well as the intrinsic arm, so `MOVE WITHOUTPAR TO X` over a declared zero-argument
             // function is not left to the data path to die as "undefined"). Route it to the UDF bind, whose
             // prototype machinery owns the zero-vs-N arity verdict, a bare reference to a declared
@@ -587,7 +587,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         }
     }
 
-    /// <summary>The D2 keyword-omitted form's arguments (§2023:8.4.3.2.3 SR2): the reference's parenthesized list, which
+    /// <summary>The keyword-omitted form's arguments (§2023:8.4.3.2.3 SR2): the reference's parenthesized list, which
     /// the grammar parses item by item. Every item but ALL is a <c>functionArgument</c> (the rule the
     /// FUNCTION-keyword form's <c>functionArgList</c> uses) so both reference forms bind the same parse through the
     /// same pipeline (<see cref="WrittenListReader.ArgumentItems"/>). ALL alone is a subscript (§2023:8.4.2.3.3 SR6), never an argument
@@ -697,9 +697,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         string name = word.Name;
         bool cobolWordsRemoved = word.RemovedByDirective;
 
-        // §2023:12.3.8.4 GR12 (:14885): within the environment division's scope, a REPOSITORY-declared
+        // §2023:12.3.8.4 GR12: within the environment division's scope, a REPOSITORY-declared
         // function-prototype-name refers to the user-defined function "and not to an intrinsic function of
-        // the same name" (the spec's own factorial-override example, :43651), so the user-function
+        // the same name" (the spec's own factorial-override example), so the user-function
         // dispatch precedes the catalog. §2023:8.4.6.6 adds the containing function definition's own name with
         // no repository declaration (self-recursion; a present self-entry is ignored, §2023:12.3.8.4 GR11).
         if (FunctionPrototypeWritten(written, report: true) is { } function)
@@ -738,18 +738,18 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
 
-        // D8 edition window: a function is rejected, BY NAME AND EDITION, outside [IntroducedIn, RemovedIn).
+        // The edition window: a function is rejected, by name and edition, outside [IntroducedIn, RemovedIn).
         // The 42-function 1989 Intrinsic Function Module rows carry IntroducedIn 85: the amendment is part of
         // the CCVS-85 corpus, so --std 85 accepts them.
         // COBOL1502 states a fact about the standard ("was introduced by ISO/IEC 1989:{year}") and the year is
         // each edition's own new-function list: §2002:F.2 item 78, §2014:E.2 item 13 and §2023:E.2 item 13
         // (tests/version-matrix/intrinsic-introductions.json, held by IntrinsicIntroductionDriftTests).
-        // ⚙ STANDARD-COMPARE binds Runtime, so its 2002 window is enforced (`standard-compare-2002` in the construct catalogue asserts the
+        // STANDARD-COMPARE binds Runtime, so its 2002 window is enforced (`standard-compare-2002` in the construct catalogue asserts the
         // 1502 at 85). The year is quoted from the edition texts: §2002:15.69 and §2002:F.2 item 78
         // introduce the function and §2002:12.2.6.1 the ORDER TABLE clause it depends on, while the 1985 function table
-        // (§1989:A.2.4) has no STANDARD-COMPARE; VERSION_CHANGE_REFERENCE row 7.19 carries the quotations.
-        // ⚙ The four LOCALE functions bind Runtime, so no catalog row is
-        // Unsupported, the window below is enforced for every function.
+        // (§1989:A.2.4) has no STANDARD-COMPARE.
+        // The four LOCALE functions bind Runtime, so no catalog row is
+        // Unsupported, and the window below is enforced for every function.
         // The verdict and its severity are the window's (EditionWindow.VerdictAt): a removed function is an
         // error strict and a warning under --permissive, as every removed construct is; this arm owns only its codes and words.
         IntrinsicAvailability.ReportOutsideWindow(sig, ctx.Edition, $"FUNCTION {sig.Name}");

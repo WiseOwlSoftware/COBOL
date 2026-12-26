@@ -7,8 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// A typed-native RELATIVE-organization file connector (ISO/IEC 1989:2023 §2023:9.1.7.3): a sparse 1-based slot model,
 /// each record is identified by its relative record number (RRN); slots between records "do not exist" for READ.
-/// The behavioral state machine ports the legacy <c>RelativeFileHandler</c> (NIST RL-suite-proven) onto the
-/// character-image substrate: the file position indicator (§2023:9.1.11) is a slot number + an inclusive flag (set by
+/// The connector's state: the file position indicator (§2023:9.1.11) is a slot number + an inclusive flag (set by
 /// OPEN/START, advanced exclusively by READ), '46' poisoning after an unsuccessful READ/START (§2023:14.9.30.4 GR21 /
 /// §2023:9.1.13.7 GR6), and the '43' previous-op-was-READ rule for sequential-access REWRITE/DELETE (§2023:14.9.35.4 GR5 /
 /// §2023:14.9.10.4 GR2). Records cross this boundary as their character image (a <see cref="string"/>).
@@ -16,14 +15,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one B+ tree keyed by the relative record number (<see cref="RelativeStore"/>), every statement reading the
 /// pages it touches and writing the pages it changes, then page 2, so the file is, after every statement, in the state
 /// its last completed statement left it, whatever happens to the run unit. Nothing is loaded at OPEN and nothing is
-/// persisted at CLOSE; the statuses and their order (docs/conformance DOC-A.1-104) are this connector's, and only the
-/// medium changed.</para>
+/// persisted at CLOSE. The statuses and their order (docs/conformance DOC-A.1-104) are decided by this connector.</para>
 /// </summary>
 internal sealed class RelativeConnector : KeyedConnector
 {
     private readonly int _keyDigits;   // RELATIVE KEY digit capacity (0 = no RELATIVE KEY clause)
 
-    /// <summary>The attached PER-PHYSICAL-FILE store: every connector over one host path sees one
+    /// <summary>The attached per-physical-file store: every connector over one host path sees one
     /// tree, so a DELETE through one is a deletion for all. A placeholder until OPEN attaches (and again after CLOSE
     /// detaches). Every change goes through the store's own <c>Insert</c>/<c>Replace</c>/<c>Delete</c>, each one
     /// statement of the page layer; there is no second way to change it.</summary>
@@ -33,10 +31,8 @@ internal sealed class RelativeConnector : KeyedConnector
     /// <summary>Which arm of §2023:14.9.30.4 GR21's relative selection governs the next sequential READ: true while
     /// the file position indicator "was established by a prior successful OPEN or START statement" (rule b, the
     /// indicator is inclusive and the direction is not consulted), false once a READ established it (rule c,
-    /// exclusive, and the direction selects). One field answers this one question: a second
-    /// `_positioner` char that distinguished OPEN from START lived here in lockstep with this flag and existed
-    /// only to enforce the INDEXED block's after-OPEN carve-out on a relative file. Nothing in this
-    /// organization's rules asks OPEN-or-START.</summary>
+    /// exclusive, and the direction selects). Nothing in this organization's rules distinguishes an indicator set by
+    /// OPEN from one set by START.</summary>
     private bool _inclusive;
     private long _pendingKey;            // the RELATIVE KEY item's value, set by the compiler before keyed verbs
     private long _lastReleasedSlot;      // highest RRN this connector has released since OPEN (§2023:14.9.51.4 GR29a's "ascending")
@@ -82,7 +78,7 @@ internal sealed class RelativeConnector : KeyedConnector
     }
 
     /// <inheritdoc/>
-    /// <remarks>The RELATIVE KEY item's digit count is deliberately not a catalog attribute: §2023:12.4.5.13.3
+    /// <remarks>The RELATIVE KEY item's digit count is deliberately not a fixed file attribute: §2023:12.4.5.13.3
     /// SR3 puts that item outside the record ("shall not be defined in a record description entry
     /// subordinate to the associated file-name"), it is a property of the referencing program rather than of the
     /// physical file, and §2023:9.1.6's list does not name it. A too-small RELATIVE KEY item is the '14' the
@@ -184,8 +180,8 @@ internal sealed class RelativeConnector : KeyedConnector
     /// an RRN whose significant digits exceed the RELATIVE KEY item's size → '14', at end (GR21 rule d).</summary>
     public string ReadNext(out string image) => ReadSequential(out image, previous: false);
 
-    /// <summary>Sequential <c>READ PREVIOUS</c> (COBOL-2002+; the compiler edition-gates the phrase, the one
-    /// <c>VisitReadDirection</c> arm of <c>VersionConformancePass</c>, COBOL0900). On this organization it selects a
+    /// <summary>Sequential <c>READ PREVIOUS</c> (COBOL-2002+; the compiler edition-gates the phrase in the one
+    /// check <c>IoConstructGate.CheckReadDirection</c>, COBOL0900). On this organization it selects a
     /// record by exactly the same §2023:14.9.30.4 GR21 rules a READ NEXT does, see
     /// <see cref="SelectSequentialSlot"/> for why the after-OPEN at-end carve-out is the INDEXED block's alone
     /// and why, before 2023, a PREVIOUS after OPEN compares "less than or equal to" the indicator.</summary>
@@ -196,13 +192,13 @@ internal sealed class RelativeConnector : KeyedConnector
     /// regardless of whether NEXT or PREVIOUS is specified" (the inclusive bound), one set by a prior READ
     /// selects the first existing relative key number greater than it under NEXT and less than it under
     /// PREVIOUS. A null <paramref name="slot"/> is rule e)'s at-end condition; with <paramref name="withValue"/> the
-    /// record's frame bytes come with it, from the same walk. Each rule is one seek of the tree (O(log n) pages, the map it replaced walked every key from the lowest).
+    /// record's frame bytes come with it, from the same walk. Each rule is one seek of the tree (O(log n) pages).
     /// <para>Selection only: it commits nothing. Splitting it out of the read is what lets
     /// <see cref="PeekSequentialRecordId"/> answer GR9's "the record identified for access" BEFORE the position
     /// moves, without a second copy of these rules living in the peek.</para></summary>
     private StoreStatus SelectSequentialSlot(bool previous, bool withValue, out long? slot, out byte[]? value)
     {
-        // FROM 2023 rule b) IS DIRECTION-BLIND, and it is the whole rule for an inclusive indicator.
+        // From 2023 rule b) is direction-blind, and it is the whole rule for an inclusive indicator.
         // §2023:14.9.30.4 GR21, "When the file is a relative file": "b) If the file position indicator was
         // established by a prior successful OPEN or START statement, the first existing record that is selected
         // is made available, regardless of whether NEXT or PREVIOUS is specified." One seek serves both
@@ -214,15 +210,14 @@ internal sealed class RelativeConnector : KeyedConnector
         // one inclusive indicator that can name an empty slot is §2023:14.9.27.4 GR14's OPEN INPUT/I-O "set to 1"
         // over a file whose lowest RRN is higher, and rule b's "first existing record" is then that lowest RRN
         // whichever direction was written.
-        // The INDEXED AFTER-OPEN carve-out does not reach this ORGANIZATION. GR21 rule d) 3, "If no such
+        // The INDEXED after-OPEN carve-out does not reach this organization. GR21 rule d) 3, "If no such
         // record is found or PREVIOUS is specified and the previous operation on the file was an OPEN
         // statement, the at end condition exists", is written in the "When the file is an indexed file" block
         // alone, and Annex E.2 item 22, the amendment that put it there, is INFORMATIVE (Annex E is headed
-        // "(informative)") and names no organization. Enforcing it here returned '10' from a READ PREVIOUS
+        // "(informative)") and names no organization. Enforcing it here would return '10' from a READ PREVIOUS
         // immediately after OPEN INPUT where rule b) owes the first record. Because the relative block's rule
         // b) is the 2023 rule, this organization needs no at-end carve-out at any edition, but the 2002 and 2014 rule is a
-        // different one, not rule b) read the same (
-        // VERSION_CHANGE_REFERENCE row 7.123): §2002:14.8.29.3 GR18c.2 (§2014:14.9.29.3 GR19c.2), for an indicator "established
+        // different one, not rule b) read the same way: §2002:14.8.29.3 GR18c.2 (§2014:14.9.29.3 GR19c.2), for an indicator "established
         // by a prior OPEN or START statement", PREVIOUS selects "the first existing record in the physical file whose record
         // number or key value is less than or equal to the file position indicator". OPEN sets the indicator to 1
         // (§2002:14.8.26.3 GR12), so there a file whose lowest record is above RRN 1 is at end; a START's indicator names an
@@ -318,7 +313,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// record number permitted for the file, the execution of the WRITE statement is unsuccessful, and the I O
     /// status for the write file connector is set to '34'"</i>. The implementor's number (Annex A.1 item 107,
     /// docs/conformance <c>DOC-A.1-107</c>): 2 147 483 647, the §2023:12.4.5.13 key item's domain, a determination the
-    /// engine's tree (which would hold 2^63 keys) need not change (2.2.1.9). A key above it is not a relative record
+    /// engine's tree (which would hold 2^63 keys) does not require. A key above it is not a relative record
     /// number this implementation permits at all; a key below it is one leaf entry however sparse the file.</summary>
     public const long HighestRelativeRecordNumber = int.MaxValue;
 
@@ -328,7 +323,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// <see cref="HighestRelativeRecordNumber"/> → permanent error '34' (GR29b, from 2014; below it the invalid key '24',
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>). A record whose pages would take the
     /// store past the boundary of the physical file (the format's 2^32 pages, or the host's maximum file size) →
-    /// invalid key '24' (GR33 b), 2.2.1.9); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the
+    /// invalid key '24' (GR33 b)); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the
     /// file as the previous statement left it; a record holding a character with no byte image → '91'
     /// (<see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>). Open-mode legality per §2023:9.1.13.7 GR8 ('48').
     /// <para>The rules are tested in the order the general rules state them (docs/conformance DOC-A.1-104):
@@ -345,7 +340,7 @@ internal sealed class RelativeConnector : KeyedConnector
         // (the open mode only picks the starting RRN inside GR29 a), 1 for output, highest+1 for extend).
         // The open mode is not a disjunct here: a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a reachable runtime state, and Table 20
-        // leaves its WRITE cell blank, item 8 b) below is what it must answer, not GR29 a)'s append.
+        // leaves its WRITE cell blank, §2023:9.1.13.7 item 8 b) is what it must answer, not GR29 a)'s append.
         bool sequentialRelease = Access == FileAccessMode.Sequential;
         // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
@@ -371,7 +366,7 @@ internal sealed class RelativeConnector : KeyedConnector
             if (present is not null) return Status = FileStatusCode.DuplicateKey;   // '22' §2023:14.9.51.4 GR33a
         }
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
-        // The transactions' HOLDINGS (2.2.1.10): after the invalid key conditions (GR33, which ignore locks), before the
+        // The transactions' HOLDINGS: after the invalid key conditions (GR33, which ignore locks), before the
         // record is touched, a record number another transaction deleted is still its holding.
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
                 record: () => Identity(slot)) is { } ended)
@@ -385,15 +380,15 @@ internal sealed class RelativeConnector : KeyedConnector
         return RecordProcessed(Status = FileStatusCode.Success);
     }
 
-    /// <summary>The relative record number the NEXT sequential-access release takes, ISO §2023:14.9.51.4
+    /// <summary>The relative record number the next sequential-access release takes, ISO §2023:14.9.51.4
     /// GR29 a): <i>"If the open mode of the write file connector is output, the first record released after
     /// the OPEN is 1. If the open mode is extend, the first record released after the OPEN is assigned a
     /// record number that is one greater than the highest relative record number existing in the physical
     /// file. Subsequent records released have relative record numbers that are ascending ordinal numbers.
     /// If the physical file is shared and the open mode is extend, the record numbers are not necessarily
     /// consecutive. Otherwise, they are consecutive."</i>
-    /// <para>one expression answers all four sentences, which is why there is no captured base any more.
-    /// The tree's LAST key is the highest RRN existing in the physical file at this moment,
+    /// <para>One expression answers all four sentences, so no base is captured at the OPEN.
+    /// The tree's last key is the highest RRN existing in the physical file at this moment,
     /// so OPEN OUTPUT (which empties the store) yields 1, OPEN EXTEND yields highest+1, an unshared file
     /// yields consecutive numbers because nothing else releases between two of this connector's writes, and
     /// a shared file yields the non-consecutive-but-ascending sequence the rule's own last two sentences
@@ -438,7 +433,7 @@ internal sealed class RelativeConnector : KeyedConnector
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Rewrite(image, length, extents),
                 record: () => Identity(slot)) is { } ended)
-            return ended;                                                  // '51' (2.2.1.10), '54' / '53'
+            return ended;                                                  // '51', '54' / '53'
         var replaced = _st.Replace(slot, frame, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (RecordWriteFailed(replaced) is { } refused) return Status = refused;   // '24' (§2023:9.1.13.5 GR4) / '30' (§2023:9.1.13.6 GR1)
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);
@@ -450,13 +445,13 @@ internal sealed class RelativeConnector : KeyedConnector
     public string Delete()
     {
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
-        bool sequential = Access == FileAccessMode.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 (the ACCESS MODE alone
-        // GR4's invalid key for random/dynamic access; for sequential access GR2's "the record that was accessed by
-        // that READ statement", which another connector may have deleted since) '23', not a success over nothing
-        // (the indexed organization's answer, DOC-A.1-104 (4)).
+        bool sequential = Access == FileAccessMode.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4: the ACCESS MODE alone
+        // A missing record is '23', not a success over nothing: GR4's invalid key for random/dynamic access; for
+        // sequential access GR2's "the record that was accessed by that READ statement", which another connector may
+        // have deleted since (the indexed organization's answer, DOC-A.1-104 (4)).
         long slot = sequential ? _lastSlot : _pendingKey;
         if (slot < 1) return Status = FileStatusCode.RecordNotFound;
-        // GR4's invalid key first ('23', which ignores locks), then the transactions' HOLDINGS (2.2.1.10); under commit
+        // GR4's invalid key first ('23', which ignores locks), then the transactions' HOLDINGS; under commit
         // control the DELETE holds the record number, which stays held after the record is gone.
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;
@@ -470,10 +465,10 @@ internal sealed class RelativeConnector : KeyedConnector
     // ── START (ISO §2023:14.9.41) ─────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>START KEY rel-op (GR9): a NUMERIC comparison over RRNs against <paramref name="operand"/> (the
-    /// RELATIVE KEY item's value, GR10), forward search for =, &gt;, &gt;=; REVERSE search for &lt;, &lt;= (the
+    /// RELATIVE KEY item's value, GR10), forward search for =, &gt;, &gt;=; reverse search for &lt;, &lt;= (the
     /// first record satisfying the comparison searching the file in reverse order, GR9b). Not satisfied → invalid
     /// key '23' with the FPI invalidated (GR7/GR9c). Open mode must be input or I-O (GR1 → '47'). Each comparison is
-    /// one seek of the tree, whose key order is the numeric order of the record numbers (2.2.1.4).</summary>
+    /// one seek of the tree, whose key order is the numeric order of the record numbers.</summary>
     public string Start(string op, long operand)
     {
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ClassifyRedefinesClasses pass: row 14 of the per-unit resolve pipeline (SignResolved to RedefinesClassified).
+/// The ClassifyRedefinesClasses pass of the per-unit resolve pipeline (SignResolved to RedefinesClassified).
 /// </summary>
 internal sealed class ClassifyRedefinesClassesPass : IBindPass
 {
@@ -26,7 +26,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>The clause screens screen the clause: §2023:13.18.44.3 SR5 (sentence 1), SR12, SR14 and
+    /// <summary>The screens of one written REDEFINES clause: §2023:13.18.44.3 SR5 (sentence 1), SR12, SR14 and
     /// SR17, asked once per written REDEFINES clause over its subject <paramref name="item"/> and its direct
     /// data-name-2 <paramref name="target"/>, never the chained anchor. An FD/SD's later level-1 records (§2023:13.18.33.4
     /// GR3) and a SAME RECORD AREA file's record (§2023:12.4.6.4.4 GR2) share the area implicitly: no clause, no operand,
@@ -37,30 +37,25 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // A rule about data-name-2 stands at data-name-2, and one about the subject at the entry.
         DiagnosticCursor PositionOf(DataItem side) => ReferenceEquals(side, target) && item.WrittenDescription?.Get<WrittenRedefinesClause>() is { } clause
             ? clause.DataName2At : item.DeclaredAt;
-        // §2023:13.18.44.3 SR12/SR14 (this screen runs here, per written
-        // entry and BEFORE dissolution, ClassifyRedefinesClasses' dissolve loop removes nested classes, so a per-class
-        // screen would let an inner entry's violation escape the diagnostic and fall to the outer class's
-        // staged-loud arm: same verdict, wrong posture): SR12 bars the subject being of class
-        // object/message-tag/pointer or a strongly-typed group; SR14 bars data-name-2 (the direct
-        // target as written) likewise, plus "subordinate to a strongly-typed group item". These are the
-        // rules' letter (the drafting contrast with SR9's "nor any entry subordinate to it" shows they
-        // name the entry-level items only; a NESTED pointer leaf is §2023:13.18.60.3 SR14's territory) now
-        // screened at its own declaration by CheckUsageDeclarations (COBOL1724), with
-        // ComputeTier's backstop arm kept as the recovery-path guard behind it.
+        // §2023:13.18.44.3 SR12/SR14. This screen runs per written entry, before the loop in Run that dissolves nested
+        // classes: a per-class screen would let an inner entry's violation escape this diagnostic and fall to the outer
+        // class's "not yet implemented" refusal. SR12 bars the subject being of class object, message-tag or pointer, or
+        // a strongly-typed group. SR14 bars data-name-2 (the direct target as written) likewise, and also an item
+        // "subordinate to a strongly-typed group item". Both name the entry-level items only (SR9, by contrast, says
+        // "nor any entry subordinate to it"); a nested pointer leaf falls under §2023:13.18.60.3 SR14, which
+        // CheckUsageDeclarations screens at the leaf's own declaration (COBOL1724).
         if (Sr12Sr14Violation(item, target, binder.Edition.Edition) is { Violating: var violating, Message: var srv })
         {
             using var atViolating = binder.Edition.At(PositionOf(violating));
             binder.Edition.Error(srv);
         }
-        // §2023:13.18.44.3 SR17, the same per-written-entry posture and for the same reason:
+        // §2023:13.18.44.3 SR17, also per written entry and for the same reason:
         // "Neither data-name-2 nor the subject of the entry shall be a variable-length group or a
-        // dynamic-length elementary item." A SYMMETRIC rule, so both sides are tested, the two-arm
-        // discipline applied to the screen itself. It must run here, before the dissolve loop, or a nested
-        // entry's violation escapes into the outer class's staged-loud arm (which is why SR12/SR14 sit here too).
-        // And it closes a silent MIS-MODEL, not just an under-rejection: StorageFormPass.Classify returns
-        // DynamicString for an IsDynamicLength item BEFORE reaching its Tier-B view arm, so such a view got
-        // its own disjoint native string, two storages for one shared area (§2023:13.18.44.4 GR1 says one), with
-        // no diagnostic. Rejecting the entry makes that path unreachable.
+        // dynamic-length elementary item." The rule is symmetric, so both sides are tested, and it must run before
+        // the dissolve loop or a nested entry's violation escapes this diagnostic.
+        // It also prevents a mis-model: StorageFormPass.Classify returns DynamicString for an IsDynamicLength item
+        // before reaching its view arm, so such a view would get its own native string, two storages for one shared
+        // area (§2023:13.18.44.4 GR1 says one). Rejecting the entry keeps that path from a user's program.
         foreach (var (side, sideItem) in new[]
                  { ("the subject of the REDEFINES entry", item), ("data-name-2 of a REDEFINES entry", target) })
             if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem, binder.Edition.Edition) is { } shape)
@@ -68,31 +63,26 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 using var atSide = binder.Edition.At(PositionOf(sideItem));
                 binder.Edition.Error(DiagnosticArms.RedefinesVariableLength.NeitherDataName2NorSubject, sideItem.DisplayName, side, shape);
             }
-        // §2023:13.18.44.3 SR5 SENTENCE 1: the OBJECT side, per written entry like its two neighbours above.
-        // "The data description entry for data-name-2 shall not contain an OCCURS clause." ANY format: the
-        // fixed OCCURS of Format 1, Format 2's occurs-depending table, and Format 4's dynamic-capacity table
-        // are all the OCCURS clause (§2023:13.18.38), so the predicate is `IsTable`, the union. Neither half
-        // alone works, and each is a live trap this repo has already sprung once: `Occurs is not null` is
-        // the FIXED physical capacity and is NULL for a Format-4 table (the CONTROL SR3 arm's defect), while
-        // `OccursSpec is not null` is NULL for a plain keyless fixed table, which OdoBindOccursSpec
-        // deliberately leaves allocation-free (measured: with that spelling `05 T PIC X(3) OCCURS 4. 05 R
-        // REDEFINES T PIC X(12).` still compiled clean, the very shape this screen exists for).
-        // SENTENCE 2 is the limit of this arm: "However, data-name-2 may be subordinate to an item whose
-        // data description entry contains an OCCURS clause." So the test is on data-name-2's own entry,
-        // an ancestor walk here would reject legal source.
-        // And the DEPENDING shape is deliberately excluded, so one entry never draws two diagnostics from
-        // one rule: SENTENCE 4 ("Neither the original definition nor the redefinition shall include an
-        // occurs-depending table") is COBOL0855's, whose population is wider (an ODO table anywhere in
-        // either definition, not merely on data-name-2's own entry) and which already rejects every entry
-        // this arm would also match. One rule, four sentences, two disjoint screens.
+        // §2023:13.18.44.3 SR5 sentence 1, the object side, per written entry like the two screens above:
+        // "The data description entry for data-name-2 shall not contain an OCCURS clause." Any format counts: the
+        // fixed OCCURS of Format 1, Format 2's occurs-depending table and Format 4's dynamic-capacity table are all
+        // the OCCURS clause (§2023:13.18.38), so the predicate is `IsTable`, their union. `Occurs is not null` alone
+        // is null for a Format 4 table, and `OccursSpec is not null` alone is null for a plain keyless fixed table.
+        // Sentence 2 limits this arm: "However, data-name-2 may be subordinate to an item whose data description
+        // entry contains an OCCURS clause." So the test is on data-name-2's own entry; an ancestor walk here would
+        // reject legal source.
+        // The depending shape is deliberately excluded, so one entry never draws two diagnostics from one rule:
+        // sentence 4 ("Neither the original definition nor the redefinition shall include an occurs-depending
+        // table") is COBOL0855's, whose population is wider (an occurs-depending table anywhere in either
+        // definition, not merely on data-name-2's own entry) and already covers every entry this arm would match.
         if (target.IsTable && target.OccursSpec?.DependingOperand is null)
             binder.Edition.Error(DiagnosticArms.RedefinesTargetOccurs.DataDescriptionEntryDataName2, item.DisplayName, target.DisplayName);
     }
 
     /// <summary>Group every redefining entry with the non-redefining anchor it ultimately overlays (SR7/SR11) into a
     /// <see cref="RedefinesClass"/>, mark the anchor canonical and every other member a view, then assign the class a
-    /// tier (D &gt; C &gt; B &gt; A) and its class-max width, and propagate view-suppression to each view's
-    /// subordinates (SR9, no VALUE on a subordinate of a redefiner).</summary>
+    /// tier (<see cref="RedefinesTier"/>: rejected, alias or string-canonical) and its class-max width, and propagate
+    /// view-suppression to each view's subordinates (SR9, no VALUE on a subordinate of a redefiner).</summary>
     public void Run(DataBinder binder)
     {
         var byAnchor = new Dictionary<DataItem, RedefinesClass>();
@@ -109,9 +99,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 if (binder.Edition.ErrorsRecorded != screened) binder.Edition.NoteEntryRefusalReported(item);
             }
             DataItem anchor = item;
-            // Chase data-name-2 to the non-redefining anchor. A chain (X REDEFINES Y, Y REDEFINES Z) is
-            // SR7-ILLEGAL (the skeptic round corrected this comment's SR11 miscitation, SR11 is the
-            // nested-under-a-redefinition permission) and diagnosed at resolve; it reaches here only under
+            // Chase data-name-2 to the non-redefining anchor. A chain (X REDEFINES Y, Y REDEFINES Z) violates
+            // §2023:13.18.44.3 SR7 and is diagnosed when REDEFINES is resolved; it reaches here only under
             // --permissive, where the anchor walk still yields one shared area.
             while (anchor.RedefinesTarget is { } t) anchor = t;
             if (!byAnchor.TryGetValue(anchor, out var cls))
@@ -157,30 +146,20 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // implicit-area arm below, never by the REDEFINES-clause verdicts that follow: those name a clause
             // and a data-name-2 the source does not contain.
             bool implicitArea = cls.Members.Any(m => m.RedefinesImplicitly);
-            // The citation is TWO-SIDED, and this screen covers the subject side only. Three cases:
-            //  1. One citation of SR5 does not serve both sides.
-            //  2. SR5's fourth sentence ("Neither the original definition nor the redefinition
-            //     shall include an occurs-depending table", COBOL0855's rule) does not make the whole rule
-            //     about something else: "no syntax rule literally names" holds only for the subject side.
-            //     SR5's FIRST sentence is "The data description entry for data-name-2
-            //     shall not contain an OCCURS clause", and OCCURS DYNAMIC is Format 4 OF the OCCURS clause
-            //     (§2023:13.18.38), so the OBJECT side is named outright, and is COBOL1701 per written entry.
-            //     Reading one sentence of a four-sentence rule and generalising would cite the right clause number
-            //     with the wrong sentence.
-            //  3. The dynamic-capacity subordinate case is §2023:13.18.44.3 SR17's (a group with such a table
-            //     subordinate is a "variable-length group", §2023:8.5.1.12.1) and is screened per written entry above
-            //     as COBOL1698.
-            // What remains here is the subject that is itself a dynamic-capacity table, and for that side the
-            // "no syntax rule names it" reading holds: §2023:13.18.38.3 carries no REDEFINES restriction, and SR17
-            // does not reach an elementary dynamic table (§2023:8.5.1.12.1's "variable-length group" is defined over
-            // items subordinate to the group). So cite what actually decides it, §2023:13.18.44.4 GR1 ("Storage
-            // association for the subject of the entry starts at the first bit of the data item referenced by
-            // data-name-2 and continues over an area sufficient to contain the number of bits required by the
-            // data item referenced by the subject of the entry") against §2023:8.5.1.9.1's dynamic-capacity model,
-            // whose "physical and logical capacities may vary during execution": there is no fixed area to
-            // associate. A WiseOwl COBOL storage-model rejection, honestly labelled, not a borrowed rule number.
-            // (The message names the offending member, not the class canonical: the canonical may be the ordinary
-            // fixed item while the dynamic table is the redefining entry.)
+            // The dynamic-capacity table as the redefining subject. The object side is §2023:13.18.44.3 SR5's first
+            // sentence, "The data description entry for data-name-2 shall not contain an OCCURS clause" (OCCURS
+            // DYNAMIC is Format 4 of the OCCURS clause, §2023:13.18.38), screened per written entry as COBOL1701.
+            // A group with such a table subordinate is a variable-length group (§2023:8.5.1.12.1), screened per written
+            // entry under SR17 as COBOL1698. That leaves the subject that is itself a dynamic-capacity table, which no
+            // syntax rule names: §2023:13.18.38.3 carries no REDEFINES restriction, and SR17 does not reach an
+            // elementary dynamic table. What decides it is §2023:13.18.44.4 GR1 ("Storage association for the subject
+            // of the entry starts at the first bit of the data item referenced by data-name-2 and continues over an
+            // area sufficient to contain the number of bits required by the data item referenced by the subject of the
+            // entry") against §2023:8.5.1.9.1's dynamic-capacity model, whose "physical and logical capacities may vary
+            // during execution": there is no fixed area to associate. This is a WiseOwl COBOL storage-model rejection,
+            // not a syntax rule.
+            // The message names the offending member, not the class canonical: the canonical may be the ordinary
+            // fixed item while the dynamic table is the redefining entry.
             if (!implicitArea
                 && cls.Members.FirstOrDefault(m => !ReferenceEquals(m, cls.Canonical) && m.IsDynamicTable) is { } dynSubject)
             {
@@ -191,12 +170,11 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
             }
-            // The §2023:13.18.44.3 SR5 sentence-1 tier verdict, same posture as SR12/SR14's and SR17's below (the
-            // diagnostic fired per written entry, before dissolution, no second diagnostic here). The tier
-            // matters on its own: without it the class model is built as though the OCCURS-bearing object were
-            // a legal single area, and the offsets/width walk below lays a view over one occurrence's worth of
-            // storage. The predicate is the rule's (`OccursSpec is not null`, every format) even though the
-            // depending shape's diagnostic belongs to COBOL0855: a tier is not a message.
+            // The tier verdict for §2023:13.18.44.3 SR5 sentence 1. The diagnostic fired per written entry, before
+            // dissolution, so there is no second one here. The tier matters on its own: without it the class model
+            // would treat the OCCURS-bearing object as a legal single area, and the offset and width walk below would
+            // lay a view over one occurrence's worth of storage. The predicate is the rule's (any table format) even
+            // though the depending shape's diagnostic belongs to COBOL0855: a tier is not a message.
             foreach (var m in cls.Members)
                 if (m.RedefinesKind is RedefinitionKind.Clause && m.RedefinesTarget is { IsTable: true } occTarget)
                 {
@@ -206,10 +184,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                             y2002: "§2002:13.16.42.2 SR6",
                             y2014: "§2014:13.18.44.2 SR5")})";
                 }
-            // The SR12/SR14 tier verdict for a retained class (the diagnostic fired per written entry in the
-            // grouping loop above, before dissolution, no second diagnostic here): the class rejects with
-            // the spec-required reason, overriding ComputeTier's staged-loud one (its backstop arm also
-            // matches an entry-level pointer).
+            // The tier verdict for SR12/SR14 on a retained class (the diagnostic fired per written entry in the
+            // grouping loop above): the class rejects with the rule's reason, overriding ComputeTier's "not yet
+            // implemented" one.
             foreach (var m in cls.Members)
                 if (!ReferenceEquals(m, cls.Canonical) && m.RedefinesKind is RedefinitionKind.Clause
                     && m.RedefinesTarget is { } srTarget && Sr12Sr14Violation(m, srTarget, binder.Edition.Edition) is { Message: var srReason })
@@ -217,17 +194,12 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     tier = RedefinesTier.Rejected;
                     reject = srReason.In(binder.Edition.Edition);
                 }
-            // The §2023:13.18.44.3 SR17 tier verdict, same posture as SR12/SR14's above (the diagnostic fired per
-            // written entry, before dissolution, no second diagnostic here).
-            // The tier is belt-and-braces: rejecting the CLASS does not make the disjoint-storage path
-            // structurally unreachable (RedefinesClassificationTests pins this). StorageFormPass.Classify orders its arms (1) IsDynamicTable, (1b)
-            // IsDynamicLength → DynamicString, and only THEN (2) the REDEFINES-view arm, so arm 1b returns
-            // before the tier is ever read, and a Rejected class's dynamic-length view still classifies as
-            // DynamicString. A class DISSOLVED by the nested-anchor loop below bypasses the tier loop entirely,
-            // which is the same hole from the other side. What actually prevents the disjoint storage reaching
-            // a user's program is the COBOL1698 diagnostic, which is fatal. The tier verdict is a second,
-            // independent verdict at the modelling layer (every consumer that asks the CLASS gets the right
-            // answer) but it does not close that path by itself.
+            // The tier verdict for §2023:13.18.44.3 SR17 (the diagnostic fired per written entry, before dissolution).
+            // It does not by itself make the disjoint-storage path unreachable (RedefinesClassificationTests pins
+            // this): StorageFormPass.Classify returns DynamicString for an IsDynamicLength item before the tier is
+            // read, and a class dissolved by the nested-anchor loop above never reaches this tier loop. What keeps the
+            // disjoint storage out of a user's program is the COBOL1698 diagnostic, which is an error. The tier is a
+            // second, independent verdict for every consumer that asks the class.
             if (!implicitArea)
                 foreach (var m in cls.Members)
                     if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(m, binder.Edition.Edition) is { } vlShape)
@@ -236,13 +208,13 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                         reject = $"REDEFINES entry side '{m.DisplayName}' is {vlShape} "
                             + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")";
                     }
-            // The IMPLICIT-AREA arm. No syntax rule forbids a file's records
-            // from being a dynamic-length item, a variable-length group or a pointer (§2023:13.18.33.4 GR3 simply makes
-            // them share one area) and none of those reaches a class at all: they are out-of-line
-            // records (RecordLayout.IsOutOfLineRecord, determination D-FRA), which LinkImplicitRecordArea never links,
-            // and they share the area at the transfer boundary (FileModel.OutOfLineRecords). What can still reach
-            // here Rejected is a ComputeTier residue of a CHARACTER-window record (ByteWindowResidueOf), staged
-            // loud rather than let through. The reason names the rule the program did use, never §2023:13.18.44.
+            // The implicit-area arm. No syntax rule forbids a file's records from being a dynamic-length item, a
+            // variable-length group or a pointer (§2023:13.18.33.4 GR3 simply makes them share one area), and none of
+            // those reaches a class at all: they are out-of-line records (RecordLayout.IsOutOfLineRecord,
+            // determination D-FRA), which LinkImplicitRecordArea never links, and they share the area at the transfer
+            // boundary (FileModel.OutOfLineRecords). What can still reach here rejected is a record that ComputeTier
+            // cannot lay out (RedefinesClassLayout.ByteWindowResidueOf), refused with a diagnostic rather than let
+            // through. The reason names the rule the program did use, never §2023:13.18.44.
             if (implicitArea)
             {
                 // A record with a refused description was reported at that entry.
@@ -282,14 +254,13 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 foreach (var leaf in cls.Members.SelectMany(RecordTree.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
-                        binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records, its display leaves stay TierBWindow)
-                    // A national-form numeric leaf reaches the arm below: its window over the
-                    // one backing is Place.NationalWindow's transcoded CHARACTERS, not its bytes, but the
-                    // image-forced verdict is the same one and this is the arm that already carried it.
+                        binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a pointer-forced string-canonical class deliberately never records; its display leaves stay TierBWindow)
+                    // A national-form numeric leaf takes the arm below: its window over the one backing is
+                    // Place.NationalWindow's transcoded characters, not its bytes, and it is image-forced the same way.
                     else if (leaf.Pic is { HasImageByteForm: true, Usage: not Usage.Display })   // the one image predicate (COMP-5/BINARY-* windows included)
                         // A fixed-point BINARY/PACKED leaf of a Tier-B class is image-stored too: its window over
-                        // the one character area is its BYTES, radix-2 two's complement or BCD, of exactly
-                        // PicInfo.StorageWidth (ISO §2023:13.18.60.4 GR4/GR11 implementor representation; V59).
+                        // the one character area is its bytes, radix-2 two's complement or BCD, of exactly
+                        // PicInfo.StorageWidth (ISO §2023:13.18.60.4 GR4/GR11 implementor representation).
                         // Every accessor threads the leaf's own `_P_` profile
                         // through NumericImage.FormatImage/ParseImage, so no profile rewrite is needed or wanted:
                         // the sign lives in the bytes (two's complement / the sign nibble), and SignKind (a
@@ -300,27 +271,19 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         }
     }
 
-    /// <summary>Assign a redefines class its tier (design §4.2; the Step D arm-1 dissolution made the
-    /// cascade D &gt; B &gt; A, Tier C dissolved into B: every numeric leaf kind's byte form is pinned, so a
-    /// mixed-USAGE pun is an ordinary byte-window class. D rejects the nested pointer/object backstop and the
-    /// NATIONAL residue.</summary>
-    // (A dynamic table's subordinate half is §2023:13.18.44.3 SR17's, screened per written entry through
-    // RecordTree.HasVariableLengthSubordinate, §2023:8.5.1.12.1's own definition of "variable-length group", and its
-    // SELF half is the `m.IsDynamicTable` test at the COBOL1525 arm.)
-
     /// <summary>The §2023:13.18.44.3 SR12/SR14 class test: object, message-tag and pointer classes occupy no
     /// character positions and can neither overlay nor be overlaid.
-    /// <para>CLASS INDEX IS NOT here and must never be added: §2023:13.18.60.3 SR4 is the rule whose list includes
+    /// <para>Class index is not here and must never be added: §2023:13.18.60.3 SR4 is the rule whose list includes
     /// INDEX, and it has its own predicate. §2023:13.18.60.3 SR14's declaration-placement screen
-    /// (<c>CheckUsageDeclarationsPass</c>) does not ask this CLASS question: SR14 is written over the five USAGE
+    /// (<c>CheckUsageDeclarationsPass</c>) does not ask this class question: SR14 is written over the five USAGE
     /// phrases, so it reads the phrase (<c>Sr14PhraseOf</c>), which sees a usage the compiler refuses by name
     /// where a class cannot. <c>UsageDeclarationPlacementDriftTests</c> pins the two readers'
     /// agreement on every profile that has a class.
     /// </para>
-    /// <para>It is the storage predicate too. <see cref="SlotWindow.CarriedBySlot"/> - "does this
-    /// member ride the storage area's MANAGED SLOTS rather than its bytes?":
-    /// is the same population for the same reason: a class object, message-tag or pointer item holds a managed reference and
-    /// no bytes. It is the definition and this is the delegation, so the spellings cannot drift apart.</para></summary>
+    /// <para>It is the storage predicate too. <see cref="SlotWindow.CarriedBySlot"/> asks whether a
+    /// member rides the storage area's managed slots rather than its bytes, and the population is the same for the
+    /// same reason: a class object, message-tag or pointer item holds a managed reference and
+    /// no bytes. That method is the definition and this one delegates to it, so the two cannot drift apart.</para></summary>
     private static bool PointerObjectClass(DataItem d) => SlotWindow.CarriedBySlot(d);
 
     /// <summary>One §2023:13.18.44.3 SR12/SR14 verdict per written entry: <paramref name="subject"/> is the item
@@ -340,7 +303,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// template holding such a REDEFINES conforms. §2023:13.18.57.3 SR4 answers a different question
     /// (the subject of the TYPE entry) which is a different rule from this one;
     /// <c>CheckStrongTypeDeclarations</c> still leaves the internal case to this screen so it is reported once.</para>
-    /// <para>and the external case is SR4'S, NOT THIS SCREEN'S. Where the subject sits outside data-name-2's strong
+    /// <para>The external case belongs to SR4, not to this screen. Where the subject sits outside data-name-2's strong
     /// subtree (<c>01 PRICE TYPE MONEY-T. 01 PRICE-TEXT REDEFINES PRICE PIC X(7).</c>, data-name-2 is itself the TYPE
     /// subject, so the two strong roots differ), the standard states the one restriction twice, as SR14 here and as
     /// §2023:13.18.57.3 SR4 ("the subject of the entry shall not be implicitly or explicitly redefined in whole or in
@@ -380,37 +343,27 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         return PicInfo.SameStoredForm(pa, pb);
     }
 
+    /// <summary>Assign a redefines class its tier: rejected, alias (Tier A) or string-canonical (Tier B). Every numeric
+    /// leaf kind's byte form is pinned, so a mixed-USAGE pun is an ordinary byte-window class. Rejected are a leaf with
+    /// no byte window form, and a pointer-class or dynamic-length leaf in a class that has no storage cell.</summary>
+    // A dynamic table's subordinate half is §2023:13.18.44.3 SR17's, screened per written entry through
+    // RecordTree.HasVariableLengthSubordinate (§2023:8.5.1.12.1's definition of "variable-length group"); its
+    // self half is the `m.IsDynamicTable` test at the COBOL1525 arm in Run.
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
         var leaves = cls.Members.SelectMany(RecordTree.LeavesOf).ToList();
 
-        // There is no TIER-C arm (the Step D arm-1 dissolution): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm, waves
-        // 1-2 + R40), the Tier-B geometry has been byte-form since V59 (§2023:13.18.44.4 GR1 associates storage
-        // at the bit over "the number of bits required"; GR2 grants every entry's name reference to that
-        // storage), and the StoreAsImage loop's HasImageByteForm mark goes live for float/COMP-5/BINARY-*/
-        // INDEX leaves, each lane it feeds carries its own byte-level pin (the windowed-float read/store
-        // arms, the unsigned ParseImage twins, the float seeds, the StorageFormPass canonical promotion).
-        // A mixed class is simply Tier B: one character area is the shared storage area, every member an
-        // (offset, StorageWidth) byte window.
-        // Tier D backstop, a pointer/object-class leaf nested inside a member: NOT
-        // §2023:13.18.44.3 SR12/SR14's letter (those bar the ENTRY-level items, screened per written entry in
-        // ClassifyRedefinesClasses). §2023:13.18.60.3 SR14 makes the nested
-        // declaration itself nonconforming (a pointer/object USAGE is legal only at level 1 or under a
-        // STRONG type, and the strong case trips the entry-level screen via its enclosing group).
-        // That SCREEN IS CheckUsageDeclarations (CheckUsageDeclarationsPass.cs, COBOL1724), which runs
-        // earlier in the pipeline and rejects the declaration itself, so on conforming source this arm is
-        // unreachable-by-construction. It stays as the loud guard for the recovery paths and for any future mode that admits a
-        // nonconforming declaration, and without it such a leaf would reach the byte-window machinery as a
-        // silent zero-width Tier-B alias. Never that.
-        //
-        // Tier D is one call: ByteWindowResidueOf, the shared gate this screen and the cell forcer
-        // (ForceStringCanonical) both route through. Two hand-written lists, one per surface, would drift:
-        // one would admit USAGE BIT leaves and the other not, so the byte-identical
-        // BASED / EXTERNAL / ADDRESS-OF spelling of a conforming record would draw a bind-time reject.
-        // The residue clauses (the pointer/object backstop and the RESIDUE-11 national
-        // layout) live once, so a change that discharges either one opens both surfaces in a single
-        // edit. ByteWindowResidueDriftTests pins the routing.
+        // There is no separate tier for mixed usages: every numeric leaf kind has a pinned byte form (NumericByteForm),
+        // and §2023:13.18.44.4 GR1 associates storage at the bit over "the number of bits required", so a mixed class is
+        // simply Tier B: one character area is the shared storage area, every member an (offset, StorageWidth) byte
+        // window.
+        // The Rejected backstop is a leaf ByteWindowResidueOf refuses: one with no bound representation, or with a
+        // category and usage that have no pinned byte image. It is the gate this screen shares with the cell forcer
+        // (ForceStringCanonical), so the two surfaces cannot drift apart: a BASED, EXTERNAL or ADDRESS-OF spelling of a
+        // record is accepted or refused as its REDEFINES spelling is (ByteWindowResidueDriftTests pins the routing).
+        // A pointer-class leaf passes this gate; its carrier is asked below. A nested pointer declaration that
+        // §2023:13.18.60.3 SR14 forbids is rejected earlier by CheckUsageDeclarations (COBOL1724).
         // The class's area is named by the construct that shares it: a REDEFINES clause, or the file section's
         // implicit redefinition, which has no REDEFINES to name.
         string where = cls.Members.Any(m => m.RedefinesImplicitly)
@@ -424,13 +377,13 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
         // The second, different question: the carrier. ByteWindowResidueOf
         // answers "may this leaf ride a shared byte-window area?", and a pointer-class leaf may: its
-        // bytes are reserved and its VALUE rides the area's managed slots (Place.SlotWindow). Those slots live on
+        // bytes are reserved and its value rides the area's managed slots (Place.SlotWindow). Those slots live on
         // a StorageCell, which the three cell surfaces have (RedefinesClass.IsCellBacked, set by the one forcer
-        // ForceStringCanonical) and a REDEFINES class's plain stored character area does NOT. That is a property
-        // of the carrier, not of the leaf, so it is asked here rather than smuggled back into the shared gate,
-        // which would re-create a two-arm divergence.
+        // ForceStringCanonical) and a REDEFINES class's plain stored character area does not. That is a property
+        // of the carrier, not of the leaf, so it is asked here rather than put back into the shared gate,
+        // which would let the two surfaces diverge.
         // Unreachable through a REDEFINES clause on conforming source, by three rules: §2023:13.18.44.3 SR12 ("The REDEFINES clause shall not be specified for a data item
-        // of class object, message-tag, or pointer or a strongly-typed group item"; SR14) "Data-name-2 shall not
+        // of class object, message-tag, or pointer or a strongly-typed group item"), SR14 "Data-name-2 shall not
         // be of class object, message-tag, or pointer, a strongly-typed group item, or an item subordinate to a
         // strongly-typed group item"; and §2023:13.18.60.3 SR14, which admits a pointer USAGE "only for an elementary
         // data item at level 1 or an elementary data item subordinate to a type declaration that includes the
@@ -460,27 +413,26 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             return RedefinesTier.Rejected;
         }
 
-        // Tier A: every member is an elementary item sharing the canonical's CLR storage type AND its image width:
+        // Tier A: every member is an elementary item sharing the canonical's CLR storage type and its image width:
         // one stored field, the rest pass-throughs (a numeric view reinterprets the shared value via its own scale).
-        // AND THE SAME STORAGE UNIT. CLR type + image width is not enough to prove one field
-        // serves both: a `USAGE BIT` leaf's stored carrier is its PICTURE 1(n) boolean positions while its
-        // ImageWidth is the ceil(n/8) BYTES it occupies (§2023:13.18.60.4 GR5, "bits shall be used"; D19), so
+        // The storage unit must match too. CLR type and image width are not enough to prove one field serves both: a
+        // `USAGE BIT` leaf's stored carrier is its PICTURE 1(n) boolean positions while its ImageWidth is the
+        // ceil(n/8) bytes it occupies (§2023:13.18.60.4 GR5, "bits shall be used"), so
         // `01 A PIC X(1). 01 B REDEFINES A PIC 1(8) USAGE BIT.` matches on both counts (string, width 1) and B
-        // would alias A's one-CHARACTER field, `DISPLAY B` would print `A` where the eight boolean positions
-        // of 0x41 are `01000001`. Two members share one field only when they agree on the UNIT (both bit or
-        // neither) and, being bit, on the boolean-position COUNT: `PIC 1(5)` and `PIC 1(8)` share a byte
-        // ceiling and not a carrier. A mismatched pair drops to Tier B, whose windows carry the unit explicitly.
-        // AND THE SAME UNIT FOR NATIONAL too (this arm is an agreement per UNIT, not a bit special case). A national
-        // leaf's stored carrier is its PICTURE N(n) character positions while it occupies 2n bytes
-        // (§2023:13.18.60.4 GR8 / D-N1), so `01 A PIC X(4). 01 B REDEFINES A PIC N(4).` matches on CLR type (string)
-        // and on ImageWidth (4) and B would alias A's four-CHARACTER field: reading alphanumeric
-        // characters as national ones, the same shape as `01 A PIC X(1). 01 B REDEFINES A PIC 1(8) USAGE BIT.`. Two members share one field only when they agree on the UNIT (all three of bit, national and
-        // byte are units here) and, sharing a non-byte unit, on the POSITION COUNT. Everything else drops to
-        // Tier B, whose windows carry the unit explicitly. The extent test is ByteWidth for the same reason the
-        // class width is.
-        // And no table among them, one of a single occurrence included. OCCURS 1 leaves the entry the canonical's bytes, but a
-        // reference to it carries a subscript, and the canonical's field has no occurrence to select (§2023:13.18.44.3 SR5: data-name-2
-        // has no OCCURS clause). Its occurrence is a window of the one backing, as an occurrence of any other table is.
+        // would alias A's one-character field: `DISPLAY B` would print `A` where the eight boolean positions
+        // of 0x41 are `01000001`. Two members share one field only when they agree on the unit (both bit or
+        // neither) and, being bit, on the boolean-position count: `PIC 1(5)` and `PIC 1(8)` share a byte
+        // ceiling and not a carrier.
+        // National is a unit of its own in the same way. A national leaf's stored carrier is its PICTURE N(n)
+        // character positions while it occupies 2n bytes (§2023:13.18.60.4 GR8 / D-N1), so
+        // `01 A PIC X(4). 01 B REDEFINES A PIC N(4).` matches on CLR type (string) and on ImageWidth (4) and B would
+        // alias A's four-character field, reading alphanumeric characters as national ones. Members sharing a
+        // non-byte unit must also agree on the position count. A mismatched pair drops to Tier B, whose windows carry
+        // the unit explicitly. The extent test is ByteWidth for the same reason the class width is.
+        // No member may be a table, even one of a single occurrence. OCCURS 1 leaves the entry the canonical's bytes,
+        // but a reference to it carries a subscript, and the canonical's field has no occurrence to select
+        // (§2023:13.18.44.3 SR5: data-name-2 has no OCCURS clause). Its occurrence is a window of the one backing, as
+        // an occurrence of any other table is.
         DataItem canon = cls.Canonical;
         static bool IsNatLeaf(DataItem d) => NationalWindow.PositionsOf(d) is not null;
         bool allAlias = canon.IsElementary && cls.Members.All(m =>

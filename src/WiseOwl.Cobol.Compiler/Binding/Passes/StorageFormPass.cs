@@ -6,14 +6,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The LAST data-model pass (rearchitecture phase 05 §2.5 step 10 / PHASE-06 Step 3): the manifest-ordered owner of
-/// the storage-form decision. <see cref="Run"/> computes the canonical <see cref="StorageForm"/> for every
-/// elementary item, once, from the collected image facts (the mutable <c>StoreAsImage</c> flag and its 9
-/// cross-layer write sites are deleted; <see cref="DataItem.StoreAsImage"/> is a read-only projection of the
-/// Storage computed here). Bind-time rules RECORD facts instead of mutating storage state:
+/// The owner of the storage-form decision, run by the group tail after usage collection. <see cref="Run"/> computes
+/// the canonical <see cref="StorageForm"/> for every elementary item, once, from the collected image facts;
+/// <see cref="DataItem.StoreAsImage"/> is a read-only projection of the Storage computed here. Bind-time rules record
+/// facts instead of setting storage state:
 /// <see cref="DataBindState.ImageForcedItems"/> carries the Tier-B/CALL-cell/file-record/print-item/figurative/ref-mod
-/// records at the same instants the legacy writes fired, and the bind-time <c>NumericImagePlace</c> wrap decision
-/// reads it with identical mid-bind timing (<c>DataBindState.ImageForcedItems.RecordedSoFar</c>).
+/// records, and the bind-time <c>NumericImagePlace</c> wrap decision reads it mid-bind
+/// (<c>DataBindState.ImageForcedItems.RecordedSoFar</c>).
 /// <para>The form is the carrier's input, never a second spelling of it: the .NET type an item is
 /// held in is decided once, by <see cref="DataItem.Carrier"/> over <see cref="DataItem.IsStringCarrier"/> and
 /// <see cref="PicInfo.Carrier"/>, which read the form through <see cref="DataItem.StoreAsImage"/>. The pass keeps no
@@ -29,8 +28,8 @@ internal static class StorageFormPass
     /// crosses as is its description's (<see cref="ActivationCrossing.MethodCrossesAsCharacters"/>).</summary>
     public static void Run(GroupBindContext ctx)
     {
-        // 1) The promoted-leaf union from the collected facts, in the legacy write order (the mutable
-        //    flag is gone; StoreAsImage is a read-only projection of the Storage computed here).
+        // 1) The promoted-leaf union from the collected facts (StoreAsImage is a read-only projection of the
+        //    Storage computed here).
         var promoted = ComputePromotedSet(ctx);
 
         // 2) Classify: the canonical StorageForm from (Pic, tier, dynamic) + the promoted union, over the group
@@ -50,11 +49,11 @@ internal static class StorageFormPass
                     temp.Storage = new StorageForm.CharImage(temp.ImageWidth, PicCategory.Numeric);
     }
 
-    /// <summary>The P5.7 promoted-leaf union, every elementary item whose storage is its character image,
-    /// derived from the collected facts in the exact legacy write order: (1) the bind-time
+    /// <summary>The promoted-leaf union, every elementary item whose storage is its character image,
+    /// derived from the collected facts in this order: (1) the bind-time
     /// <see cref="DataBindState.ImageForcedItems"/> records (Tier-B/CALL-cell/file-record/print-item at resolve,
     /// figurative-fill + ref-mod-store at procedure bind); (2) the compiler-temp re-sync (a temp mirrors its
-    /// model's PRE-whole-group state, the fused pipeline's re-sync ordering); (3) the whole-group promotion
+    /// model's state before the whole-group promotion); (3) the whole-group promotion
     /// (§2023:14.9.25.4 MOVE GR4) over <see cref="DataBindState.WholeGroupReferenced"/>; the later arms are stated where they stand.</summary>
     private static HashSet<DataItem> ComputePromotedSet(GroupBindContext ctx)
     {
@@ -101,7 +100,7 @@ internal static class StorageFormPass
         // (5b) the same background over an OO METHOD'S LOCAL-STORAGE (ISO §2023:13.6.4 GR2 → §2023:11.9.10): a
         //      method binds its LOCAL-STORAGE into its own roots, which the program's LocalStorageRoots never list,
         //      and it may carry its own options paragraph, which overrides the class's (§2023:11.9.4 GR1).
-        //      The method's effective clause is the one the emitter seeds with (OoEmitter: MethodOptions, else the
+        //      The method's effective clause is the one the emitter seeds with (MethodEmitter: MethodOptions, else the
         //      unit's), so the promotion decision and the seed read the same clause.
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var root in d.Oo.MethodScopedRoots)
@@ -199,7 +198,7 @@ internal static class StorageFormPass
         foreach (var child in item.Children)
         {
             // A fixed-OCCURS subordinate is part of the whole-group image too (ISO §2023:14.9, every OCCURS
-            // position); same recursion as the legacy MarkStoreAsImage.
+            // position).
             if (child.IsGroup) AddImagePromotableLeaves(child, promoted);
             else if (IsImagePromotable(child))
                 promoted.Add(child);
@@ -235,17 +234,16 @@ internal static class StorageFormPass
     /// ISO §2023:8.8.4.4.4 GR3n.1.c exists to ask about exactly that content: "the content … consists entirely of a
     /// valid representation for the usage and, if a PICTURE clause is specified, the numeric value is within the
     /// range of values implied by the PICTURE clause". A native carrier holds a decoded value (a packed nibble
-    /// A-F or a binary value past the PICTURE's range is normalized away on the way in) so the class condition
-    /// was folded to the constant <c>true</c> and the validate-a-packed-field-after-READ idiom answered NUMERIC
-    /// over garbage. The storage image holds every content, and the class test reads it
+    /// A-F or a binary value past the PICTURE's range is normalized away on the way in), so over a native carrier the
+    /// class condition could only be the constant <c>true</c> and the validate-a-packed-field-after-READ idiom would
+    /// answer NUMERIC over garbage. The storage image holds every content, and the class test reads it
     /// (<c>NumericImage.IsNumericImage</c>, keyed on the byte form). The price is DISPLAY's own: arithmetic on such a
     /// leaf decodes and encodes its image.</para>
-    /// <para>NATIONAL is promoted too. Promotion pins the carrier at the leaf's ImageWidth character
-    /// positions, half of a national leaf's storage (D-N1, two bytes per position), so a group MOVE sized by that position
-    /// count while the group's AsImage serialized national positions as byte pairs would truncate the group across a
-    /// promoted national numeric leaf. A group's ImageWidth is the storage characters of its image
-    /// (<see cref="RecordLayout.ImageWidth"/>), so the carrier of a promoted national numeric leaf (its positions,
-    /// the string the codec serializes as UTF-16BE pairs) and the width every group consumer sizes by agree.
+    /// <para>NATIONAL is promoted too. Promotion holds the leaf at its ImageWidth character positions, which is
+    /// half of a national leaf's storage (D-N1, two bytes per position). A group's ImageWidth is the storage
+    /// characters of its image (<see cref="RecordLayout.ImageWidth"/>), so the carrier of a promoted national numeric
+    /// leaf (its positions, the string the codec serializes as UTF-16BE pairs) and the width every group consumer sizes
+    /// by agree, and a group MOVE does not truncate across such a leaf.
     /// USAGE INDEX is class index, never a numeric operand of a class test, and keeps its IndexCell.
     /// Floating-point leaves keep their native carrier, which holds every IEEE bit pattern its usage can
     /// store.</para></summary>
@@ -253,14 +251,14 @@ internal static class StorageFormPass
 
     /// <summary>Assign <see cref="DataItem.Storage"/> to every elementary item reachable from the binder's roots +
     /// report print items (a group carries no Storage, it emits as a record struct and answers its image facts
-    /// recursively over children). <paramref name="promoted"/> is the P5.7 from-scratch promotion union: the
-    /// classification never reads the legacy flag.</summary>
+    /// recursively over children). <paramref name="promoted"/> is the promotion union of
+    /// <see cref="ComputePromotedSet"/>.</summary>
     private static void Compute(DataBinder data, HashSet<DataItem> promoted)
     {
         var visited = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var root in data.State.Forest.Roots) Walk(root, visited, promoted);
-        // Report print items are synthetic DataItems OFF Roots (they carry image promotions too, a Roots-only
-        // walk would miss them, a parity trap).
+        // Report print items are synthetic DataItems off Roots (they carry image promotions too, a Roots-only
+        // walk would miss them).
         foreach (var report in data.State.Reports.Declared)
             foreach (var group in report.Groups)
                 foreach (var line in group.Lines)
@@ -288,7 +286,7 @@ internal static class StorageFormPass
     /// <summary>The base + image-promoted <see cref="StorageForm"/> of one elementary item.</summary>
     private static StorageForm Classify(DataItem item, HashSet<DataItem> promoted)
     {
-        // (1) OCCURS DYNAMIC: the out-of-line table wraps its element's own form (highest priority; §2023:8.5.1.9.1, D9).
+        // (1) OCCURS DYNAMIC: the out-of-line table wraps its element's own form (highest priority; §2023:8.5.1.9.1).
         // The element is promoted by the same rule as any leaf. An occurrence receives
         // characters exactly as a fixed-table occurrence does, §2023:14.6.9.4's space fill ("each element of the
         // dynamic table is space-filled"), a group MOVE's characters (§2023:14.9.25.4 GR4), INSPECT's retained sign
@@ -307,12 +305,11 @@ internal static class StorageFormPass
         if (item.Class is { Tier: RedefinesTier.StringCanonical } cls && !item.IsCanonical)
             // A Tier-B numeric-DISPLAY / BINARY / PACKED leaf is image-stored (the ClassifyRedefinesClasses
             // fact record) → CharImage(Numeric); a Tier-B group backing or non-numeric-display view → the
-            // typed (offset, width) window. A Ptr-FORCED StringCanonical class records no facts: its
-            // display leaves stay windows, exactly like the legacy flag.
+            // typed (offset, width) window. A leaf no fact names stays a window.
             return promoted.Contains(item)
                 ? new StorageForm.CharImage(item.ImageWidth, PicCategory.Numeric)
                 : new StorageForm.TierBWindow(cls, item.ClassOffset, item.ImageWidth);
-        // A non-canonical member of a Rejected class (Tier-D backstop / NATIONAL residue) falls through to base classify:
+        // A non-canonical member of a Rejected class falls through to base classify:
         // the reference resolver already refuses it (the runtime loud).
 
         // (3) Base classification, then the numeric-image promotion for a whole-group / figurative / ref-mod /
@@ -321,11 +318,10 @@ internal static class StorageFormPass
     }
 
     /// <summary>The numeric-image promotion of one leaf's (or one dynamic-table element's) base form.
-    /// The promotion admits every byte-form NATIVE shape, not only NativeInt (the Step D design scout's
-    /// canonical-vs-view asymmetry: arm 2 of <see cref="Classify"/> promotes ANY promoted view to CharImage,
-    /// while the canonical-side arm promoted only NativeInt, a canonical float/INDEX member of a widened Tier-B
-    /// class kept its native form while its views were image-stored, splitting one storage in two).
-    /// The predicate is the one image predicate: a promoted leaf whose Pic carries a pinned byte form.</summary>
+    /// The promotion admits every native shape (NativeInt, NativeFloat, IndexCell), not only NativeInt: arm 2 of
+    /// <see cref="Classify"/> turns any promoted view into a CharImage, so the canonical side must do the same, or a
+    /// canonical float/INDEX member of a Tier-B class would keep its native form while its views are image-stored,
+    /// splitting one storage in two. Which leaves are promoted is decided by the collected facts.</summary>
     private static StorageForm Promoted(DataItem item, StorageForm form, HashSet<DataItem> promoted) =>
         promoted.Contains(item) && form is StorageForm.NativeInt or StorageForm.NativeFloat or StorageForm.IndexCell
             ? new StorageForm.CharImage(item.ImageWidth, PicCategory.Numeric)

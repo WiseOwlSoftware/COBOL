@@ -17,39 +17,36 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The per-compilation EDITION context: the bind-side half of the four-compilers-in-one mission. As of
-/// rearchitecture phase 02 this is a thin adapter over the two things it always really was: an immutable
-/// <see cref="Editions.EditionInfo"/> value (the single source of the targeted ISO edition, 85 / 2002 / 2014 /
-/// 2023, the CLI's <c>--std</c>, and the strict/permissive <c>--permissive</c> axis) plus the bind's diagnostic sink, which keeps each
-/// diagnostic as a record (<see cref="Records"/>) and renders the <see cref="Diagnostics"/> / <see cref="Warnings"/> channels from them. Splitting the two ends the
-/// triple-sourcing of <c>DialectLevel</c> (P5) and lets the one <see cref="Editions.ConstructRegistry.Check"/>
-/// funnel (now living below the frontend in <c>WiseOwl.Cobol.Editions</c>) report here through
-/// <see cref="IDiagnosticSink"/> without the frontend and the compiler each re-encoding the severity policy.
-/// The public surface is unchanged, so every existing call site compiles untouched (the ~290-site adapter
-/// guarantee; the actual retirement of this adapter is deferred to P7).
+/// The per-compilation edition context: the bind-side half of the four-compilers-in-one design. It combines two
+/// things: an immutable <see cref="Editions.EditionInfo"/> value (the single source of the targeted ISO edition,
+/// 85 / 2002 / 2014 / 2023, the CLI's <c>--std</c>, and the strict/permissive <c>--permissive</c> axis) and the bind's
+/// diagnostic sink, which keeps each diagnostic as a record (<see cref="Records"/>) and renders the
+/// <see cref="Diagnostics"/> / <see cref="Warnings"/> channels from them. The one
+/// <see cref="Editions.ConstructRegistry.Check"/> funnel (in <c>WiseOwl.Cobol.Editions</c>, below the frontend)
+/// reports here through <see cref="IDiagnosticSink"/>, so the frontend and the compiler do not each re-encode the
+/// severity policy.
 /// </summary>
 /// <remarks>
-/// Two channels, one policy seam (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan" P2.1):
+/// Two channels, one policy seam:
 /// <list type="bullet">
-/// <item><see cref="Diagnostics"/> is ERRORS-ONLY, <see cref="CompilerDriver"/> fails the compile on ANY entry,
-/// so nothing below error severity may ever be appended there.</item>
+/// <item><see cref="Diagnostics"/> is errors only: <see cref="CompilerDriver"/> fails the compile on any entry,
+/// so nothing below error severity may ever appear there.</item>
 /// <item><see cref="Warnings"/> is the non-failing channel (obsolete/archaic 0903 flags; removed constructs under
-/// permissive); <see cref="Warning(DiagnosticMessage)"/> is its only writer. The driver surfaces it on every
-/// <see cref="CompilerDriver.Result"/>, success or not.</item>
+/// permissive). The driver surfaces it on every <see cref="CompilerDriver.Result"/>, success or not.</item>
 /// <item><see cref="Removed"/> is the one severity decision for removed-construct gating: error when strict,
-/// warning when permissive, one policy, several emit sites (feedback_one_mechanism_per_job). The layer-neutral twin
+/// warning when permissive, one policy, several emit sites. The layer-neutral twin
 /// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
 public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink, IRefusalLedger
 {
-    /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis (P5).
+    /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis.
     /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
     /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made.</summary>
     public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
 
     /// <summary>This context AS the structured report channel handed to
-    /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to the legacy string channels via
+    /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to this context's diagnostic channels via
     /// <see cref="Report"/>).</summary>
     public IDiagnosticSink Sink => this;
 
@@ -57,13 +54,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public int DialectLevel => Edition.Year;
 
     /// <summary>The gate first and alone: whether construct <paramref name="construct"/>'s edition
-    /// gate reports an ERROR at the edition in force, the construct is not the targeted edition's language, so its gate's
+    /// gate reports an error at the edition in force, the construct is not the targeted edition's language, so its gate's
     /// report is the one report, and no rule of the edition that introduced it is asked of it. The gate's own reading
     /// (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so a stage that stands down never disagrees with the report.</summary>
     public bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Edition, construct) is not null;
 
 
-    /// <summary>The severity axis (VERSION_TEST_MATRIX_DESIGN §10 #1): strict (default) rejects removed
+    /// <summary>The severity axis: strict (default) rejects removed
     /// constructs; permissive accepts them with a warning and the pre-removal semantics (the migration mode).
     /// Introduction gating (a construct NEWER than the edition, 0900) is an error on both axes.</summary>
     public bool Permissive => Edition.Permissive;
@@ -72,7 +69,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// reported: each the front end's <see cref="Diagnostic"/> (code, severity, message and the physical location the cursor
     /// names, which keeps the resultant line it was located from). <see cref="Diagnostics"/> and <see cref="Warnings"/> are
     /// views of them rendered by the one <see cref="Diagnostic.Render"/>, and the source listing places each by its location.
-    /// <see cref="Error(DiagnosticMessage)"/> and <see cref="Warning(DiagnosticMessage)"/> are the only writers.</summary>
+    /// Errors are added only by <see cref="RecordErrorOnce"/> and warnings only by <see cref="AddWarningOnce"/>;
+    /// <see cref="WithdrawWarningsOf"/> and <see cref="WithdrawReportsBehindAGate"/> remove records.</summary>
     public IReadOnlyList<Diagnostic> Records => _records;
 
     private readonly List<Diagnostic> _records = [];
@@ -84,7 +82,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Non-failing edition diagnostics (obsolete/archaic flags; removed constructs under
     /// <see cref="Permissive"/>), rendered (a view of <see cref="Records"/>). Printed to stderr by the CLI, carried on
-    /// <see cref="CompilerDriver.Result"/>; never fails a compile. <see cref="Warning(DiagnosticMessage)"/> is the only writer.</summary>
+    /// <see cref="CompilerDriver.Result"/>; never fails a compile.</summary>
     public IReadOnlyList<string> Warnings => Rendered(DiagnosticSeverity.Warning);
 
     private string[] Rendered(DiagnosticSeverity severity) =>
@@ -101,15 +99,15 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     // ── The diagnostic cursor and the source-line map ──────────────────────────────────────────
     // A bind-time diagnostic carries a file, a line and a column, though the
-    // ~160 report sites pass no location and the channel accepts none. The mechanism is structural: the walkers
+    // report sites pass no location and the channel accepts none. The mechanism is structural: the walkers
     // (StatementBinder per statement, DataBinder per entry, the parse-tree conformance arms per node) position the
-    // cursor with `using var _ = edition.At(ctx)`, and Error/Warning stamp the prefix automatically, no report
-    // site changes and a new one cannot forget. The cursor is in RESULTANT-text space (the ANTLR token line after
-    // COPY / REPLACE / continuation joins); the prefix maps it to the file and line the user edits through
+    // cursor with `using var _ = edition.At(ctx)`, and Error/Warning stamp the location automatically, so a new
+    // report site cannot forget it. The cursor is in resultant-text space (the ANTLR token line after
+    // COPY / REPLACE / continuation joins); the record maps it to the file and line the user edits through
     // LineMap, the origin table the preprocessing chain built (FrontendResult.LineMap). SourceLineOf is the same map for
     // the bound tree's user-facing lines (DEBUG-LINE, EXCEPTION-LOCATION's third part).
 
-    /// <summary>The RESULTANT-line → source-origin map of the compilation unit being bound; the driver sets it from
+    /// <summary>The resultant-line → source-origin map of the compilation unit being bound; the driver sets it from
     /// the frontend. Null = the identity map on <see cref="SourceFile"/> (a unit-test bind without a frontend).</summary>
     public SourceLineMap? LineMap { get; set; }
 
@@ -125,8 +123,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// stands in (<see cref="CopyNameCensus"/>). Empty when the source has no COPY statement or a binder no frontend made.</summary>
     public IReadOnlyList<Frontend.Preprocessor.CopyNameUse> CopyNames { get; set; } = [];
 
-    /// <summary>The compilation's DISPLAY over-punch convention: the CLI's <c>--sign-encoding</c> (
-    /// owner decision; Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b). Not a dialect axis: every
+    /// <summary>The compilation's DISPLAY over-punch convention: the CLI's <c>--sign-encoding</c>
+    /// (Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b). Not a dialect axis: every
     /// edition leaves the representation to the implementor, so the option is orthogonal to <see cref="Edition"/>
     /// exactly as <see cref="LineMap"/> and <see cref="SourceFile"/> are. It rides here because this is the one
     /// per-compilation object <c>CompilerDriver</c> hands to bind, and <c>DataBinder.Edition</c> carries it on to
@@ -188,7 +186,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// conformance tests, whose every compile asks it (<c>CompiledProgramCache.CompileCold</c>).</summary>
     internal ICollection<string>? UnrecordedReferences { get; init; }
 
-    /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON, the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
+    /// <summary>The compilation's §2023:4.2.10 warning mechanism is on, the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or
     /// permissive), and read by <see cref="Extension"/> alone. Off by default, so an unflagged compile emits nothing
@@ -316,7 +314,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     }
 
     /// <summary>The lane a fused parse-tree walk is reporting into (<see cref="FusedRuleWalk"/>): while set,
-    /// every error and warning is held in the lane WITH its cursor instead of reaching the log, so the screens that share one walk can
+    /// every error and warning is held in the lane with its cursor instead of reaching the log, so the screens that share one walk can
     /// be replayed (<see cref="Replay"/>) in the order their separate walks reported in. Null outside such a walk.</summary>
     internal DeferredDiagnostics? DeferTo { get; set; }
 
@@ -366,14 +364,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // (BoundRejected), a refused or unbuilt operand (BoundExprError / BoundOperandError / BoundBoolError), a
     // refused condition (BoundConditionError), is lowered by the emitter to a run-time abort. Such a node is
     // harmless only when the compile fails (a refusal: its error was reported) or when the gap is announced (an
-    // unbuilt shape: COBOL1756). Before this ledger nothing tied the node to either: ~140 sites reported and
-    // then returned an ordinary no-op, and an operand error could be built with no report at all (a STRING
-    // sending ALL literal, §2023:14.9.43.3 SR2, compiled clean and aborted the run unit). Every such node is now
-    // obtainable only through a factory that records itself here, and StatementBinder.BindStatement (the one
+    // unbuilt shape: COBOL1756). Without a tie between the node and either, an operand error built with no report
+    // (a STRING sending ALL literal, §2023:14.9.43.3 SR2) would compile clean and abort the run unit. So every
+    // such node is obtainable only through a factory that records itself here, and StatementBinder.BindStatement (the one
     // funnel every statement passes) reads the ledger: a refusal with no error during the statement fails the
     // compile (COBOL2362), an unbuilt operand in a statement that drew no error is announced (COBOL1756).
 
-    /// <summary>Every <see cref="Error(DiagnosticMessage)"/> call, and every <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
+    /// <summary>The count of errors reported (every error-channel call, <see cref="Error(DiagnosticMessage)"/> among them), plus every
+    /// <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
     /// its report in the ledger, a de-duplicated repeat included, so a
     /// parameterized expansion that re-binds a line and re-finds its error (where the text is
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
@@ -439,10 +437,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     internal bool NoteCauseReportedAtEntry(object? entry) => entry is not null && NoteCauseReportedAtEntry([entry]);
 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked without
-    /// answering for anything: the question a probe asks (R30 purity, a probe records nothing). Two records say so: the ledger
+    /// answering for anything: the question a probe asks (a probe records nothing). Two records say so: the ledger
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
     /// the end of the group bind holds to a report (<c>CompilationGroupBinder.Bind</c>), a class or interface name of its USAGE clause that names
-    /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. Both are READ here, or a REDEFINES class that a refused description leaves
+    /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. Both records are read here, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362.</summary>
     internal bool IsEntryRefusalReported(object entry) =>
         _entryRefusalsReported.Contains(entry)
@@ -480,7 +478,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     private readonly List<string> _expansionDeferred = [];
 
-    /// <summary>The EXPANSION-DEFERRAL ledger. A site binding a parameterized definition as itself
+    /// <summary>The expansion-deferral ledger. A site binding a parameterized definition as itself
     /// that meets a question only an expansion can answer (a method selected through a
     /// parameter-name, the description of what it returns) records it here and answers with no diagnostic, because
     /// ISO §2023:9.3.8.2.4 asks it "as if the actual parameter classes or interfaces were substituted", and every expansion
@@ -567,7 +565,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
-    /// <summary>The EDITION gate's message stands alone. A construct the targeted edition lacks is refused by its gate
+    /// <summary>The edition gate's message stands alone. A construct the targeted edition lacks is refused by its gate
     /// (<see cref="Diagnostic.RefusedByGate"/>), and the syntax rules of that construct are the rules of the
     /// editions that have it, so a report that cites only such rules (<see cref="EditionInfo.CitesOnlyOtherEditions"/>) inside the
     /// same entry or statement states no violation at the targeted edition: it is withdrawn. The binder binds the construct as the edition
@@ -619,7 +617,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The depth of open <see cref="Muted"/> scopes: while it is above zero no diagnostic is recorded.</summary>
     private int _muted;
 
-    /// <summary>Record nothing while the scope is open, when <paramref name="when"/>, for a pass that must still APPLY
+    /// <summary>Record nothing while the scope is open, when <paramref name="when"/>, for a pass that must still apply
     /// the clauses of an entry whose facts another entry already answers for. A TYPE or SAME AS copy
     /// reproduces a description that was screened where it is written (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: "as
     /// though … coded in place"), so a defect inside the copy is the declaration's, reported once, at the declaration;
@@ -706,10 +704,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// is an error under strict, a warning (with the pre-removal semantics preserved) under
     /// <see cref="Permissive"/>. Every removed/reserved-word emit site routes its severity decision through
     /// here, never a local strictness test.</summary>
-    // NOTE (the OVERRIDE/FINAL wave): this seam now also carries DOCUMENTED-DIALECT-LENIENCY
-    // gating (e.g. §2023:11.7.3 SR4a redefinition-without-OVERRIDE, 0837, error strict, warning + the pre-wave
-    // name-match inference under --permissive), not only removed-construct gating: one policy seam, never a
-    // parallel Lenient() method or a local Permissive test (feedback_one_mechanism_per_job).
+    // This seam also carries documented dialect-leniency gating (e.g. §2023:11.7.3 SR4a
+    // redefinition-without-OVERRIDE, 0837: error when strict; warning plus inference of the override by name match
+    // under --permissive), not only removed-construct gating: one policy seam, never a
+    // parallel Lenient() method or a local Permissive test.
     public void Removed(string code, string message)
     {
         if (Permissive) AddWarning(code, message);
@@ -720,7 +718,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// facility this implementation does not claim is named through here, at bind, once per occurrence.
     /// <para>The descriptor's <see cref="DiagnosticDescriptor.Severity"/> chooses the disposition, so the
     /// policy lives in the catalogue (where it is documented and drift-tested) and never in a local test at
-    /// the site: <see cref="DiagnosticSeverity.Warning"/> ⇒ ACCEPT-INERT (the facility is additive, the program
+    /// the site: <see cref="DiagnosticSeverity.Warning"/> ⇒ accept-inert (the facility is additive, the program
     /// compiles, runs, and the facility does nothing: COBOL1778, satisfying §2023:4.2.6 ¶3's
     /// mandatory compile-time warning mechanism for its Annex A.3 element; the descriptor's <c>Annex</c> datum names the licence);
     /// <see cref="DiagnosticSeverity.Error"/> ⇒ refuse (an inert
@@ -728,29 +726,27 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
     /// executable code when unsupported processor-dependent language elements are used" to a
     /// processor-dependent one: COBOL1705/1706).</para>
-    /// <para>the band splits on whether an inert reading exists, not on which annex lists the element, and
+    /// <para>The disposition splits on whether an inert reading exists, not on which annex lists the element, and
     /// that is why there is one method and not two: a facility whose absence leaves every program-visible value
     /// unchanged is accepted-and-named, and one whose absence would change the answer is refused-and-named.
-    /// The rule is NOT "an Annex A.3 processor-dependent facility is accepted-and-warned under §2023:4.2.6,
-    /// while an Annex A.4 optional module that is Not claimed is refused": that describes a
-    /// COINCIDENCE in the rows that exist (every refusal happens to be A.4) as if it were the rule.
-    /// COBOL0806 refutes it: ARITHMETIC IS STANDARD-BINARY is Annex A.3 item 2 and is refused, because an inert
+    /// The rule is not "an Annex A.3 processor-dependent facility is accepted-and-warned under §2023:4.2.6,
+    /// while an Annex A.4 optional module that is Not claimed is refused".
+    /// COBOL0806 is the counterexample: ARITHMETIC IS STANDARD-BINARY is Annex A.3 item 2 and is refused, because an inert
     /// compile would compute by another arithmetic than the one
     /// written. What the annex still decides is the posture
     /// clause the message cites: <see cref="DiagnosticDescriptor.Annex"/> → <c>PostureClause</c>.
     /// Both dispositions are "name the facility, then bind to a no-op or refuse"; only the severity differs, so
     /// the severity lives in the descriptor and every declined site (A.3 and A.4, data surface and statement
     /// surface) calls this, never a local <c>if (severity == …)</c>
-    /// and never a second Report/Declined twin (feedback_one_mechanism_per_job).</para>
-    /// <para>NOT routed through <see cref="Removed"/>: that is the strict/permissive migration seam for
+    /// and never a second Report/Declined twin.</para>
+    /// <para>Not routed through <see cref="Removed"/>: that is the strict/permissive migration seam for
     /// constructs an edition removed. A declined optional element has no pre-removal semantics to preserve, and every
     /// refused decline would REBIND the source to a different construct if it were accepted: an inert FORMAT clause changes
     /// which bytes reach the medium (1705), an inert WRITE FILE writes the wrong record (1706). So <c>--permissive</c>
     /// moves none of them in either direction.</para>
     /// <para><paramref name="seen"/> is the site's naming of which element of the module was written (the
     /// module owns the code, the site owns the spelling); omit it and the descriptor's own
-    /// <see cref="DiagnosticDescriptor.Title"/> is the whole message: the byte-identical shape the
-    /// accept-inert sites emitted before this seam existed.</para>
+    /// <see cref="DiagnosticDescriptor.Title"/> is the whole message.</para>
     /// <para>A site whose binding depends on the posture (it binds the element inert when accepted and drops it
     /// when refused) asks <see cref="Refuses"/>, the same rule this method applies, and never re-reads the
     /// descriptor's severity itself.</para></summary>
@@ -773,12 +769,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// never the descriptor's severity itself.</summary>
     public bool Refuses(DiagnosticDescriptor descriptor) => descriptor.Severity == DiagnosticSeverity.Error;
 
-    /// <summary>The <see cref="IDiagnosticSink"/> bridge: render a structured <see cref="EditionDiagnostic"/>
-    /// back onto the legacy string channels with byte-identical text, an <see cref="DiagnosticSeverity.Error"/>
-    /// goes to <see cref="Error(DiagnosticMessage)"/> (fails the compile), a <see cref="DiagnosticSeverity.Warning"/> to
-    /// <see cref="Warning(DiagnosticMessage)"/>. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/>
-    /// produces exactly the diagnostics the old direct <c>edition.Error/Removed/Warning</c> calls did, each carrying the edition
-    /// flag the verdict made (<see cref="EditionDiagnostic.Flag"/>).</summary>
+    /// <summary>The <see cref="IDiagnosticSink"/> bridge: record a structured <see cref="EditionDiagnostic"/>
+    /// as one of this context's diagnostics: an <see cref="DiagnosticSeverity.Error"/>
+    /// is recorded as an error (fails the compile), a <see cref="DiagnosticSeverity.Warning"/> as
+    /// a warning. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/> reports, each
+    /// diagnostic carrying the edition flag the verdict made (<see cref="EditionDiagnostic.Flag"/>).</summary>
     public void Report(in EditionDiagnostic d)
     {
         switch (d.Severity)
