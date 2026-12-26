@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// EVALUATE selection subject and object and the function argument (DESIGN-architecture-review §8.3). A statement binder
 /// holds only its statement's rules over the bound operand; a change to an address-identifier's own syntax rules is made
 /// here, once.</summary>
-internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder host)
+internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface.</summary>
     private readonly AddressOfOperandScreen _addressScreen = new(ctx);

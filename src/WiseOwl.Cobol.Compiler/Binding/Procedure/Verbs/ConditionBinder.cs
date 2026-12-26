@@ -31,7 +31,7 @@ using Core = CobolParserCore;
 /// The 1511/relational SR bodies live inside this binder. The boolean-operator token set is
 /// <see cref="BooleanOperatorTokens"/>, read by this binder's <c>HasBoolOp</c>, the parser's look-ahead
 /// and the introduction gate alike.</summary>
-internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext host)
 {
     private BooleanExpressionBinder? _boolean;
     /// <summary>The boolean expression, the boolean relation and the simple boolean condition (ISO §2023:8.8.2, §2023:8.8.4.2.2, §2023:8.8.4.3).</summary>

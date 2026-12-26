@@ -5,8 +5,15 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
+
 /// <summary>
-/// D18 — a FUNCTION-IDENTIFIER in a SUBSCRIPT or REFERENCE-MODIFIER position.
+/// The statement site of a unit (<see cref="IStatementSite"/>): what the procedure resolver asks of the statement it resolves for. The
+/// procedure resolver is constructed with it (<see cref="StatementBindContext.Ctx"/>), so it is a procedure resolver from its first
+/// resolution; the DATA-division resolvers are constructed with no site. Two of the answers are its own, the §2023:15.4 temporary of a
+/// position the resolver cannot read and the pin of an occurs-depending extent; the object, intrinsic and EC binders give the others.
+///
+/// <para>D18 — a FUNCTION-IDENTIFIER in a SUBSCRIPT or REFERENCE-MODIFIER position.</para>
 ///
 /// <para><b>The problem.</b> <c>MOVE W-E(FUNCTION INTEGER(3)) TO W-R</c> and
 /// <c>MOVE W-A(FUNCTION INTEGER(3):2) TO W-R</c> are LEGAL SOURCE that compiled clean and threw
@@ -41,8 +48,47 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// (DESIGN-binder-bound-tree.md §3.9): the route is the general arm of the typed position carrier, not a
 /// transitional one.</para>
 /// </summary>
-public sealed partial class StatementBinder
+internal sealed class StatementSite(DataBinder data, StatementBindContext host) : IStatementSite
 {
+    /// <summary>Read at each question: the context is built over the resolver this site is handed to.</summary>
+    private BinderContext Ctx => host.Ctx;
+
+    /// <summary>D18: <see cref="BindPositionTemporary"/>.</summary>
+    SegmentValue IStatementSite.MaterializeSegment(Core.ArithmeticExpressionContext expression, SegmentPosition position,
+        int line) => BindPositionTemporary(expression, position, line);
+
+    /// <summary>§2023:14.6.4 steps 6 → 7: <see cref="FreezeOdoExtentBeforeRefMod"/>.</summary>
+    Place IStatementSite.FreezeOdoExtent(Place inner, int preOpMark, int line) =>
+        FreezeOdoExtentBeforeRefMod(inner, preOpMark, line);
+
+    /// <summary>The literal reference-modification range screen's question, read through
+    /// <c>Ctx.EcState.Turn</c> AT CALL TIME, so an exception-checking PERFORM's GR14 overlay is the state it sees.</summary>
+    bool IStatementSite.RefModCheckingAt(int line) => Ctx.EcState.Turn.Enabled("EC-BOUND-REF-MOD", null, line);
+
+    /// <summary>The object of an object property that a word cannot spell — SELF, SUPER, a view, a function (§2023:8.4.3.1.2
+    /// Format 7): bound by the OO binder, which owns the method context and the view's temporaries.</summary>
+    PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
+        Core.CobolWordContext? superQualifier, bool probe) => host.Oo.OoBindPropertyObject(propertyObject, superQualifier, probe);
+
+    bool IStatementSite.TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver) =>
+        host.Oo.OoTryBindPropertyFunction(written, probe, out receiver);
+
+    /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
+    /// bound by the OO binder like every object view.</summary>
+    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>
+        host.Oo.OoApplyObjectView(subject, view, written, subjectProperties);
+
+    /// <summary>The signature probe of the binder that owns each activation.</summary>
+    DataItem? IStatementSite.ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation) => activation switch
+    {
+        Core.FunctionCallContext call => host.Intrinsic.SignatureOf(call)?.Returning,
+        Core.DataReferenceContext { } reference when reference.cobolWord() is { } word => host.Intrinsic.SignatureOf(word.Start)?.Returning,
+        Core.InlineMethodInvocationContext invocation => host.Oo.InvocationResultOf(invocation),
+        _ => null,
+    };
+
+    IntrinsicSig? IStatementSite.ProbeIntrinsic(Antlr4.Runtime.ParserRuleContext reference) => host.Intrinsic.IntrinsicReferencedBy(reference);
+
     /// <summary>The description of the temporary that holds a materialized segment's ORDINAL POSITION — an
     /// integer, because the integrality rule has already been asked by the time anything is stored in it.
     /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b>. GR1b says a
@@ -83,7 +129,7 @@ public sealed partial class StatementBinder
     /// <para><b>The store is a <see cref="BoundPositionValue"/></b>: the expression renders through the ONE
     /// numeric renderer and the ONE arithmetic store path, but the integrality question is asked of the value on
     /// its own carrier BEFORE the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do. The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
-    private SegmentValue BindPositionTemporary(Frontend.Parsing.CobolParserCore.ArithmeticExpressionContext expr,
+    private SegmentValue BindPositionTemporary(Core.ArithmeticExpressionContext expr,
         SegmentPosition position, int line)
     {
         // ⛔ THE POSITION DECIDES THE CONTEXT. ISO §2023:13.18.38.3 SR7 lists five contexts in
@@ -95,8 +141,8 @@ public sealed partial class StatementBinder
         // r7 screen fires.
         int properties = data.Procedure.PropertyOps.Mark();
         var value = position == SegmentPosition.Subscript
-            ? Expr.BindIndexNameWindowExpr(expr)   // a SUBSCRIPT: r7 yes, SR10 no (R29)
-            : Expr.BindExpr(expr);             // a ref-mod bound is NOT (§2023:8.4.3.3.3 SR4)
+            ? host.Expr.BindIndexNameWindowExpr(expr)   // a SUBSCRIPT: r7 yes, SR10 no (R29)
+            : host.Expr.BindExpr(expr);             // a ref-mod bound is NOT (§2023:8.4.3.3.3 SR4)
         if (value is BoundExprError err)
         {
             // Refused: the expression binder reported it. Unbuilt: an operand of the segment is a deferred shape, so
@@ -111,7 +157,7 @@ public sealed partial class StatementBinder
         var temp = data.Temps.Create(model, "__SUBEXPR-", "__subexpr", $"L{line}");
         if (Ctx.Refs.Places.ResolveItem(temp) is not { } place) return default;
 
-        data.Procedure.PendingPreOps.AddRange(Oo.OoDrainPropertyGets(properties));   // a property the position names has its value before the store
+        data.Procedure.PendingPreOps.AddRange(host.Oo.OoDrainPropertyGets(properties));   // a property the position names has its value before the store
         data.Procedure.PendingPreOps.Add(new BoundPositionValue(value, place, RefMod: position == SegmentPosition.RefMod));
         return new SegmentValue(temp, Unbuilt: false);
     }

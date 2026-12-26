@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 1 and 2, index-name and integer assignment and UP BY / DOWN BY (ISO §2023:14.9.39.3 SR2; §1985:VI.6.23): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, SetFormatSelection fmt)
+internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext host, SetFormatSelection fmt)
 {
     /// <summary>SET Format 1, <c>SET receivers… TO { arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO §2023:14.9.39.2),
     /// once <see cref="SetBinder"/> has selected the format from the receiving list and the classified

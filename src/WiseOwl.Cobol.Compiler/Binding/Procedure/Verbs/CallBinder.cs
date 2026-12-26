@@ -26,7 +26,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// The 0884/0880 gates moved VERBATIM incl. the 0880 bare-GOBACK null-condition that encodes the
 /// 0900-subsumption contract with the VersionConformancePass. The five bound types stayed in
 /// <c>Binding/Bound/BoundCall.cs</c>.</summary>
-internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
+internal sealed class CallBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ WHETHER THIS EDITION HAS PROGRAM-PROTOTYPE-NAMES AT ALL — the ONE edition read that routes a
     /// bare word written where CALL's identifier-1 or CANCEL's identifier-1 stands. ISO/IEC 1989:2002 introduced them
@@ -760,8 +760,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
         void BindExceptionPhrases()
         {
-            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         }
 
         // ⛔ ONE BOOLEAN VALUE CHANNEL for the CALL side, mirroring BoundInvokeArg.ContentBool exactly
@@ -967,8 +967,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (ConditionalPhraseAssociation) admits the 85–2014 format's ON OVERFLOW only ALONE, as that format prints it:
         // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition, nor on a
         // CALL that names a program prototype (the AS phrase or the bare program-prototype-name).
-        var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-        var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
+        var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         bool usedOverflow = onOverflow is not null;
         onExc ??= onOverflow;
 
@@ -1022,7 +1022,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
     /// (<c>UdfBinder</c>) both describe their arguments through it whenever the element they activate is not a definition
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
-    internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
+    internal static BoundCallArg Described(StatementBindContext host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
         Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.RestrictionOf(arg.Address), host.OoClasses),
     };
@@ -1331,7 +1331,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The signature a Format-2 CALL activates, asked WITHOUT binding the statement: the statement funnel
-    /// (<see cref="StatementBinder"/>'s gated-message-tag question) needs it before <see cref="BindCall"/> runs, and a
+    /// (<see cref="GatedMessageTagScreen"/>) needs it before <see cref="BindCall"/> runs, and a
     /// pure question reports nothing. The same three producers <see cref="BindCall"/> reads into <c>callee</c> -- AS NESTED
     /// literal-1 through the contained-program table (§2023:14.9.4.3 SR15), AS program-prototype-name-1 and a bare
     /// program-prototype-name-1 (§2023:14.9.4.4 GR7, spelling (b) of §2023:14.9.4.2) through the prototype table -- so the

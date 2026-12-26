@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetPointerBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The formats this binder binds from a <c>SET … TO</c> statement: 7 (without an ADDRESS phrase), 8, 9 and 17.</summary>
     internal static bool Binds(SetFormat format) => format is SetFormat.F7 or SetFormat.F8 or SetFormat.F9 or SetFormat.F17;
@@ -204,7 +204,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// receivers is refused.</para>
     /// <para>⛔ BELOW 2023 THE STATEMENT DOES NOT REACH HERE WHEN THE GATE REFUSED IT:
     /// <c>StatementBinder.BindStatement</c> binds a statement naming a gated message-tag item to a no-op for every verb and
-    /// every SET format (<c>StatementBinder.NamesGatedMessageTag</c>), so the SR35 class refusals below speak only where the usage
+    /// every SET format (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>), so the SR35 class refusals below speak only where the usage
     /// exists, or where the operand is imported and so ungated (§2023:8.4.3.9.2).</para></summary>
     private BoundStatement BindMessageTagSet(
         IReadOnlyList<Core.DataReferenceContext> receivers, SetSender? sender, bool toNull, string senderText)

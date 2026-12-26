@@ -801,17 +801,20 @@ internal sealed class BinderDriver
         // function definition its OWN name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
         // self-entry a no-op), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 7).
         RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
-        var binder = new StatementBinder(data)
+        var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,
-            // ISO §2023:14.2.2 SR10's enumeration of the five source elements that may carry a Format-1/2 procedure
-            // division — the input to every EXIT / GOBACK placement rule, and the one "am I a function?"
-            // answer of the procedure binders.
-            UnitKind = SourceElementKindOf(unit),
+            Ctx =
+            {
+                // ISO §2023:14.2.2 SR10's enumeration of the five source elements that may carry a Format-1/2 procedure
+                // division — the input to every EXIT / GOBACK placement rule, and the one "am I a function?"
+                // answer of the procedure binders.
+                UnitKind = SourceElementKindOf(unit),
+                // §1985:VII.4.6.4 GR1 — the declaratives of the separately compiled program, a containing program's included, are applicable here.
+                ContainerUses = unit.Parent is null ? null : () => ContainerUsesOf(unit),
+            },
             // §2023:15.65.3 argument rule 1 — MODULE-NAME NESTED requires a contained program.
             InNestedProgram = unit.Parent is not null,
-            // §1985:VII.4.6.4 GR1 — the declaratives of the separately compiled program, a containing program's included, are applicable here.
-            ContainerUses = unit.Parent is null ? null : () => ContainerUsesOf(unit),
             // The AS NESTED callee set (§2023:14.9.4.3 SR15): the caller's directly-contained
             // children, plus every COMMON program contained in a (transitive) ancestor — the §2023:10.7.2
             // visibility the runtime ResolveVisible applies, computed statically so GR9's formal-mode
@@ -823,10 +826,10 @@ internal sealed class BinderDriver
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
         // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
-        binder.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
+        binder.Ec.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).
         InheritStep.BridgeScreenTemps(unit, session.Binders);
-        unit.Bound = binder.Bind(session.Sources.Of(unit));
+        unit.Bound = binder.ProcedureDivision.Bind(session.Sources.Of(unit));
         // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
         // shares with the synthetic unit context its binder is built over (Reparent adopts the children).
         if (session.Sources.Of(unit).identificationDivision() is { } identification)
@@ -847,7 +850,7 @@ internal sealed class BinderDriver
     /// externalized name (<see cref="BoundUnit.ExternalizedName"/>), which a literal names and which is the program-name for a contained program
     /// (§2023:11.10.3 SR2). Null for a name the group does not define: the call reaches a program compiled elsewhere. A function is no program
     /// (§2023:8.4.6.3). A null <paramref name="caller"/> is a method or factory method of a class definition, which contains no program and is
-    /// contained in none, so arm 4 alone reaches. It is every statement binder's <see cref="StatementBinder.ProgramReached"/>.</summary>
+    /// contained in none, so arm 4 alone reaches. It is every statement binder's <see cref="StatementBindContext.ProgramReached"/>.</summary>
     internal static BoundUnit? ProgramVisibleFrom(BoundUnit? caller, ExternalizedProgramName name, IReadOnlyList<BoundUnit> group)
     {
         bool Named(BoundUnit u) => !u.IsFunction && !u.IsPrototype && new ExternalizedProgramName(u.ExternalizedName).Equals(name);

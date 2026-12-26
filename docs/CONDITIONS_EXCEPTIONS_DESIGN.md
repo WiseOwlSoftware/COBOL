@@ -862,7 +862,7 @@ split, so a method with no declaratives emits the bare guard unchanged).
 *METHOD-SCOPED SELECTION.* §2023:14.2.2 SR10 admits the declaratives format in a method definition, and
 §2023:14.9.49.4 GR3/GR4 a) select over "the USE statements in the source element" containing the raising statement — the
 METHOD, which is contained in no source element with a procedure division of its own (§2023:14.2.2 SR12/SR13), so no
-GR4 b) GLOBAL walk exists for it. Binding: `StatementBinder.BindMethodRoster` collects each method's declarative
+GR4 b) GLOBAL walk exists for it. Binding: `ProcedureDivisionBinder.BindMethodRoster` collects each method's declarative
 sections through `ProcedureTableBuilder.CollectMethodDeclaratives` — the SAME `DeclCollectSection` a program's take,
 with the SR7/SR8/SR9/SR14 registers re-made per method procedure division and the sections declared in the method
 scope — at the head of the method's pc slice (`OoMethodBinding.DeclStartPc .. EntryPc−1`, §2023:14.2.3 GR1), onto

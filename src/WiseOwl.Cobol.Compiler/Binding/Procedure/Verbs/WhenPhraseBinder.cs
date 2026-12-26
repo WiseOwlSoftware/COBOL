@@ -17,7 +17,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// classified on Table 15's axes after SR6 and screened by SR10 through <see cref="EvaluateOperandCombinations"/>, then
 /// lowered to a boolean term (§2023:14.9.13.4 GR4); the phrase's match is the terms AND-ed together. A subject is read
 /// only through its <see cref="EvaluateSubjectBinder.SubjectSlot"/>, the one evaluation GR3 assigns it.</summary>
-internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind one WHEN phrase against the statement's subject slots: the SR2 count screen, one term per pair, the
     /// surplus objects of a count breach bound standalone; the terms AND together.</summary>
@@ -415,7 +415,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <summary>§2023:14.9.13.3 SR5: the object's leftmost portion is a relational operator, a class condition without the identifier, or a sign condition without its
     /// operand. The grammar decides it for the forms <c>partialExpression</c> spells; a bare class-name or alphabet-name, alone or leftmost in a <c>condition</c>, is
     /// decided by its symbol. Pure: a statement's subjects ask it before any object is bound.</summary>
-    internal static bool IsPartialExpression(StatementBinder host, Core.EvaluateWhenItemContext item) =>
+    internal static bool IsPartialExpression(StatementBindContext host, Core.EvaluateWhenItemContext item) =>
         item.partialExpression() is not null
         || (item.condition() is { } c ? host.Cond.LeadingBareClassWord(c) is not null : host.Cond.BareClassWord(BareOperand(item)) is not null);
 

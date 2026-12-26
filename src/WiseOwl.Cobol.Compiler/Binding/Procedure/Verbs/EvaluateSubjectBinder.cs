@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// one <see cref="SubjectSlot"/> per subject for the whole statement, its bare-operand resolution, its assigned value or
 /// truth value (§2023:14.9.13.4 GR3) and its Table 15 COLUMN before §2023:14.9.13.3 SR6. The pairing with a WHEN
 /// phrase's objects is <see cref="WhenPhraseBinder"/>'s, which reads a subject only through its slot.</summary>
-internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder host)
+internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind the statement's selection subjects: one slot each, every slot's value (and a condition-1 subject's
     /// truth value) bound before any WHEN arm binds.</summary>

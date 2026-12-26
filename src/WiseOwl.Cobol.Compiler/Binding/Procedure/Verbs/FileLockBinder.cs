@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// route through the runtime's governed entries (ReadShared/ReadKeyedShared/WriteShared/RewriteShared/
 /// DeleteShared). <c>BindRetry</c> stays a shared spine member on the host (OPEN consumes it directly).
 /// </summary>
-internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
+internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind <c>UNLOCK file [RECORD[S]]</c> (ISO §2023:14.9.47): release this connector's record locks on the
     /// file. SR1 — not a sort/merge file.</summary>
@@ -110,8 +110,18 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
             ctx.Data.FileControl.ScreenApplyCommitSubject(file, true, $"{verb} with the {phrase} phrase", applyCommitRule);
     }
 
-    /// <summary>Bind a RETRY phrase on a verb (READ/WRITE/REWRITE/DELETE) — the same shape as OPEN's, and the
-    /// same division of labour: the binder carries the form and its arithmetic expression, and every §2023:14.7.9.3
-    /// general rule is executed once at <c>FileRegistry.RetryLoop</c>. Returns null when absent.</summary>
-    public RetrySpec? BindVerbRetry(Core.RetryPhraseContext? rp) => rp is null ? null : host.BindRetry(rp);
+    /// <summary>The RETRY phrase of a statement (OPEN, READ, WRITE, REWRITE, DELETE), or null when it is not written.</summary>
+    public RetrySpec? BindVerbRetry(Core.RetryPhraseContext? rp) => rp is null ? null : BindRetry(rp);
+
+    /// <summary>Bind a RETRY phrase (ISO §2023:14.7.9) — the FORM and, for the two that carry one, its arithmetic
+    /// expression. NOTHING about the outcome is decided here: §2023:14.7.9 has no Syntax rules clause at all, so a
+    /// non-integer or out-of-range amount is legal source that §2023:14.7.9.3 GR1/GR2/GR4 a) define at RUN time, and
+    /// the one place that executes them is <c>FileRegistry.RetryLoop</c> (docs/FILES_DESIGN.md "D8").
+    /// The three forms stay three: GR1's count is a bounded loop, GR2's timeout period is clamped to this
+    /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
+    /// failure is reported as the §2023:9.1.13.8 GR2 deadlock — collapsing any two of them upstream is the defect.</summary>
+    private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
+        rp.FOREVER() is not null ? new RetrySpec(RetryKind.Forever, null)
+        : rp.SECONDS() is not null ? new RetrySpec(RetryKind.Seconds, host.Expr.BindExpr(rp.arithmeticExpression()))
+        : new RetrySpec(RetryKind.Times, host.Expr.BindExpr(rp.arithmeticExpression()));
 }

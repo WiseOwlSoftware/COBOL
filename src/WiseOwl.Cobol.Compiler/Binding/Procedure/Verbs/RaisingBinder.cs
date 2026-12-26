@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// types the EC binding is split into (DESIGN-architecture-review §8.3); <see cref="EcBinder"/> keeps
 /// the unit's EC configuration, RESUME and SET LAST EXCEPTION.
 /// </summary>
-internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host)
 {
 
     // ── RAISE (§2023:14.9.29) ─────────────────────────────────────────────────────────────────────────────────────

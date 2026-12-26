@@ -51,7 +51,7 @@ using Core = CobolParserCore;
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
 /// and BindFlatSequence chokepoints ask. The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
 /// gate exception (fires on RECOGNITION, pre-hoist), moved VERBATIM.</summary>
-internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
+internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The statement-scoped pre-op list this binder registers each activation on: the shared
     /// <see cref="ProcedureBindState.PendingPreOps"/>, which <see cref="OperandEvaluationWindow"/> marks and drains.</summary>

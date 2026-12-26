@@ -40,7 +40,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// routing gate, and TRIM-arg2 moved VERBATIM (Exec Step E folds the diagnostics; the &lt;2002 routing gate
 /// at the top of <see cref="KeywordOmittedFunction"/> is PARSE-ROUTING behavior and stays a binder switch by
 /// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Frontend.Common.CompilationInputs.CompileClock</c>.</summary>
-internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
+internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>FUNCTION call in an expression position (the <c>BindPrimary</c> hook). A trailing
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2).</summary>
@@ -412,7 +412,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="UserFunctionSignature.Returning"/> is the item whose "description, class, and category" the identifier's
     /// temporary takes (§2023:8.4.3.2.4 GR1), null for a function whose definition has none; its formals are the parameters the
     /// arguments conform to (§2023:14.8.2). Nothing is bound and nothing is reported, so a resolver PROBE may ask it, so may a routing predicate (<see cref="ConditionBinder"/>'s boolean-operand test) and the statement funnel
-    /// (<c>StatementBinder.NamesGatedMessageTag</c>); the activation (<see cref="UdfBinder"/>) reads the same
+    /// (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>); the activation (<see cref="UdfBinder"/>) reads the same
     /// signature when it binds.</summary>
     internal UserFunctionSignature? SignatureOf(Core.FunctionCallContext fc) =>
         fc.functionName() is { } written ? SignatureOf(written.Start) : null;

@@ -16,8 +16,8 @@ using Core = CobolParserCore;
 /// <summary>The statements that end or transfer control, one entry each: STOP (RUN or literal), CONTINUE, GO TO (plain,
 /// DEPENDING, and the ALTER subsystem's delegations), EXIT (paragraph / perform / program / section / method / function) and
 /// IF. The PERFORM statement is <see cref="PerformBinder"/>'s and the termination status of STOP RUN and GOBACK is
-/// <see cref="TerminationStatusBinder"/>'s; <c>StatementBinder</c> composes all three (DESIGN-architecture-review §8.3 (14)).</summary>
-internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
+/// <see cref="TerminationStatusBinder"/>'s; <see cref="StatementBindContext"/> composes all three (DESIGN-architecture-review §8.3 (14)).</summary>
+internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext host)
 {
     public BoundStatement BindStop(Core.StopStatementContext stop)
     {
@@ -320,6 +320,6 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
             if (child is ITerminalNode t && t.Symbol.Type == CobolLexer.ELSE) seenElse = true;
             else if (child is Core.StatementBlockContext sb) (seenElse ? elseBlocks : thenBlocks).Add(sb);
         }
-        return new BoundIf(host.Cond.BindCondition(iff.condition()), host.BindBlocks(thenBlocks), host.BindBlocks(elseBlocks));
+        return new BoundIf(host.Cond.BindCondition(iff.condition()), host.Statements.BindBlocks(thenBlocks), host.Statements.BindBlocks(elseBlocks));
     }
 }

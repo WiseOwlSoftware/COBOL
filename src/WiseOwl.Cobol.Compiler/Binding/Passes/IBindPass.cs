@@ -67,7 +67,7 @@ public enum PassPhase
     /// (<c>MarkFileRecordImageLeavesPass</c>): the per-unit resolve prefix is complete.</summary>
     FileRecordImageLeavesMarked,
     /// <summary>Every unit's PROCEDURE DIVISION is bound to a <c>BoundProgram</c> (the <c>ProcedureBinding</c> group
-    /// pass: the user-function signature table, then <c>StatementBinder.Bind</c> per unit).</summary>
+    /// pass: the user-function signature table, then <c>ProcedureDivisionBinder.Bind</c> per unit).</summary>
     ProcedureBound,
     /// <summary>Whole-group operand references collected from the bound tree (<c>UsageCollectionPass</c>; PHASE-05
     /// Step 5). A group pass.</summary>

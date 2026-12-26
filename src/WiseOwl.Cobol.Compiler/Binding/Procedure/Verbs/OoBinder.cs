@@ -28,11 +28,11 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// (GOBACK/EXIT METHOD → <c>BoundMethodReturn</c>). The ride-along bound records moved to
 /// <c>Binding/Bound/BoundOo.cs</c> (records-only, the established rule). The OO HOST state
 /// (OoClasses/OoCurrentClass/OoInFactory — set by the emitter's OO bind half) stays on
-/// <see cref="StatementBinder"/> (set by <c>Oo/OoDriver</c> since P9 Step 4), read here via host edges that flip
+/// <see cref="StatementBindContext"/> (set by <c>Oo/OoDriver</c> since P9 Step 4), read here via host edges that flip
 /// at 10t; BindMethodRoster (the class-roster entry-point twin of Bind()) stays on the host with the
 /// procedure table until the 10t ProcedureTableBuilder hoist.
 /// </summary>
-internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
+internal sealed partial class OoBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Drain THIS statement's pending object-property ops (registered by the ReferenceResolver
     /// fallback while the statement bound) into the §2023:8.4.3.9.4 GR1–GR3 desugar: classify each temp's store

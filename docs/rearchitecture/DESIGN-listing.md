@@ -1317,7 +1317,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       and the table reads the text it holds, in the referencing element's scope as before. No caller handles the name, so rule (3) has
       nothing to see, and the written word (the USAGE clause's TO phrase, a `ref` slot of the grammar) is the occurrence step 7b records
       where it is declared.
-    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBinder.NestedCallables` is read with the name
+    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBindContext.NestedCallables` is read with the name
       a CALL's literal-1 forms (§2023:14.9.4.3 SR15), compared by the implementor's mapping rule exactly as the run-time program table
       compares it (`ExternalizedNames`, DOC-A.1-68), never a word the program writes. Like slice 2's tables keyed by no COBOL user word,
       it is keyed by a type that says so, `ExternalizedProgramName` (in the model layer, which the bound layer's `StatementBinder` may
@@ -1947,7 +1947,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `BinderDriver.ProgramVisibleFrom`: arms 1 to 3
     are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every
-    statement binder carries that question (`StatementBinder.ProgramReached`): a method or factory method contains no program
+    statement binder carries that question (`StatementBindContext.ProgramReached`): a method or factory method contains no program
     and is contained in none, so its binders (`OoDriver.BindClassBody`) carry arm 4 alone. The occurrence is, where the group defines none, of the group's
     one entry of class `ExternalProgram` of that externalized name (`ListingSymbolKind.ExternalProgram`, declared nowhere, so no `Defined`
     reference and never flagged unreferenced). **Decided (section 6.7 was silent):** an unresolved literal target is an edge to a named

@@ -173,7 +173,7 @@ public sealed record OoMethodSymbol
     public IEnumerable<OoFormal> LinkageFormals => PropertySubject is null && Binding is { } b ? b.Formals : [];
     /// <summary>The AFTER-DATA-BIND half of the description (P9 R7 — phase-explicit): attached by
     /// <c>OoDataBinder.BindMethodData</c> once this method's data has bound; the pc range is stamped into it
-    /// later still by <c>StatementBinder.BindClassBody</c>. Reading it before attach is a null-deref — the
+    /// later still by <c>ProcedureDivisionBinder.BindMethodRoster</c>. Reading it before attach is a null-deref — the
     /// intended type-level ordering guard (never a silent -1 sentinel).</summary>
     public OoMethodBinding? Binding { get; internal set; }
 

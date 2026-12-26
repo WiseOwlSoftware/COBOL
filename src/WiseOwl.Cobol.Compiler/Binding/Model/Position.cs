@@ -220,7 +220,7 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
 /// subscript the direct walk cannot read (a function, a division, a power: the §2023:15.4 temporary) therefore carries the
 /// steps that compute it — the temporary's store and any activation it needs — beside <paramref name="Value"/>, the read of
-/// the temporary. Built by the procedure phase of the clause operands (<c>StatementBinder.BindClauseOccurrences</c>); every
+/// the temporary. Built by the procedure phase of the clause operands (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>); every
 /// step is an operand evaluation of the statement that reads the position, which carries a <c>BoundActivationSite</c>.
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>).</summary>

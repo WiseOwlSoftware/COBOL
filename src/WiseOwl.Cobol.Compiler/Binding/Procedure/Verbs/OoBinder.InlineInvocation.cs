@@ -327,7 +327,7 @@ internal sealed partial class OoBinder
     // ── THE DIAGNOSTIC-FREE PROBE OF THE METHODS AN INVOCATION ACTIVATES ─────────────────────
 
     /// <summary>⛔ THE METHODS AN INLINE METHOD INVOCATION ACTIVATES, SELECTED WITHOUT BINDING OR REPORTING ANYTHING, so a
-    /// statement-level question may ask it (<c>StatementBinder.NamesGatedMessageTag</c>) as
+    /// statement-level question may ask it (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>) as
     /// <see cref="IntrinsicBinder.SignatureOf(Core.FunctionCallContext)"/> answers it for a function. One method per segment,
     /// in order: each segment's identifier-1 is the previous segment's temporary (§2023:8.4.3.1.3 SR1), whose description is
     /// the RETURNING item of the method that segment invoked (§2023:8.4.3.4.4 GR1b), and the first segment's is the written

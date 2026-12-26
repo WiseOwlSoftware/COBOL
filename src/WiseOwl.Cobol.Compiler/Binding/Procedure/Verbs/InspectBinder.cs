@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// SR6/SR9 figurative-expansion operand REWRITE is bind logic and stays here); the 0845 BACKWARD gate moved
 /// VERBATIM (the pass-folding is Exec Step E's scope). The <c>BoundInspect*</c> records/enums stayed in
 /// <c>Binding/Bound/BoundInspect.cs</c> — the Tally/Replace enum ordinals are runtime ABI.</summary>
-internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind INSPECT (ISO §2023:14.9.22): resolve identifier-1 (SR1 — an alphanumeric or national group or an elementary
     /// usage display or national item), flatten the TALLYING/REPLACING operands across all counters in SOURCE order (the GR8a
@@ -163,7 +163,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             && OdoDependence.ReadsDependingObject(target))
         {
             if (DialectBehaviors.IsActive(DialectBehavior.InspectFormat3LengthIdentifiedOnce, ctx.Edition.Edition.Year))
-                target = host.FreezeOdoExtentForStatement(target, ins.Start.Line);
+                target = host.Site.FreezeOdoExtentForStatement(target, ins.Start.Line);
             else
                 lengthAnew = true;
         }

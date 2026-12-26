@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-14.6.8.1",
  "rule-digest": "5034482226ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindRetry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindRetry",
  "test-ref": "conformance:cases/14.6.8@2002-RETRY-phrase/2002-FMT-14_6_8_1",
  "notes": "§2002:14.6.8.1 general format: RETRY {arithmetic-expression-1 TIMES | FOR arithmetic-expression-2 SECONDS | FOREVER}; FOR is not underlined so it is optional (§2002 optional-word convention). Case run at --std 2002 MATCH: WRITE RETRY N + 1 TIMES, WRITE RETRY FOREVER, READ RETRY FOR N - 1 SECONDS and READ RETRY 1 TIMES are all accepted and run. Grammar rule retryPhrase has the three alternatives with arithmeticExpression operands and FOR optional."
 }

@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// comparison any binder builds passes through, with the strong-group screen and the written-operand map its diagnostics
 /// read. One of the four parts <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
+internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindContext host, ConditionBinder cond)
 {
     /// <summary>What a sign condition's operand shall be (§2014:8.8.4.1.6.2 SR1, §2023:8.8.4.7.3 SR1; the 2002 clause prints the format alone).</summary>
     private const string SignOperandWords = "a sign condition's operand shall be \"any single numeric data item described with a usage "

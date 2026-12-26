@@ -22,7 +22,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: owned by <c>UdfBinder</c> it would read as the function binder's private mechanism,
 /// and a property in <c>PERFORM UNTIL P OF S &gt; 3</c> would be fetched once for the whole loop.</para>
 /// </summary>
-internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder host)
+internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>THIS statement's not-yet-hoisted PRE-ops (statement-scoped: BindStatement marks the count on entry
     /// and drains only its own suffix — the property-op discipline).
@@ -162,7 +162,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
             var step = taken[i] with { OperandEvaluation = true };
             if (step is IProfiledStatement a)
             {
-                profile ??= host.StatementLine is { } line ? ctx.EcState.Turn.ProfileAt(line) : EcCheckingProfile.OfEvaluatingStatement;
+                profile ??= host.Statements.StatementLine is { } line ? ctx.EcState.Turn.ProfileAt(line) : EcCheckingProfile.OfEvaluatingStatement;
                 step = a.WithCheckingProfile(profile);
             }
             taken[i] = step;

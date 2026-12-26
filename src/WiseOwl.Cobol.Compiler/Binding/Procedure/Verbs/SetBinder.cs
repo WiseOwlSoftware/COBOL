@@ -30,7 +30,7 @@ using Core = CobolParserCore;
 /// (1, 2), <see cref="SetCapacityBinder"/> (14, 16) and <see cref="SetConditionBinder"/> (4). Switches go via the .AlterSwitches
 /// host edge (10n), objects via the OO host edge (10s). <c>SetBinderFamilyDriftTests</c> keeps the dispatch the only thing
 /// declared here.</para></summary>
-internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE ONE FORMAT SELECTOR. Every shape-sharing SET format is chosen
     /// HERE, from the WHOLE receiving list, before any format's own binder runs — see

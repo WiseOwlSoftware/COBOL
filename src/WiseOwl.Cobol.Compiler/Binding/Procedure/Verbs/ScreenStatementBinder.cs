@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// Each statement names one entry of a screen record; the record's transfers are the record's own, so a statement binds only its
 /// operand, the AT phrase and the exception phrases.
 /// </summary>
-internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>One syntax rule of a screen statement: the statement's clause in each edition and the rule's number, which the three
     /// editions share. The general formats are subclause 2 and the syntax rules subclause 3 in 2023; 1 and 2 in 2002 and 2014.</summary>
@@ -44,7 +44,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     {
         var operands = AcceptOperands(accept);
         // The statements of the two phrases are bound whatever the operands gave, so each keeps the reports of its own.
-        var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
         if (operands is not { } bound) return BoundRejected.Reported(ctx.Edition);
         return new BoundAcceptScreen(bound.Item.Record, bound.Item, bound.Line, bound.Column, onException, notOnException)
         {
@@ -131,7 +131,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     {
         var operands = DisplayOperands(display);
         // As in an ACCEPT: the phrases are bound whatever the operands gave.
-        var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
         if (operands is not { } bound) return BoundRejected.Reported(ctx.Edition);
         return new BoundDisplayScreen(bound.Item.Record, bound.Item, bound.Line, bound.Column, onException, notOnException);
     }

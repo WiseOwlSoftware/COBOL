@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// <see cref="BinderContext"/>, on the shared <c>BoundSearch</c> machinery; the scope-aware index-cell
 /// is the table's own declaration (<c>DataItem.Indexes</c>), the dynamic-table bound the instance path
 /// <see cref="DynamicTablePath"/> builds, every other bound the whole table's own count).</summary>
-internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE. Format 1
     /// and Format 2 print the SAME operand and are bound by the SAME three ALL-FORMATS syntax rules, and they had
@@ -166,7 +166,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens)
     {
         ctx.Validation.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
-        var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.BindBlocks([b]));
+        var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
         // A WHEN condition re-evaluates on every scan pass — §2023:14.9.37.4 GR1, "Any subscripting specified in a
         // WHEN phrase is evaluated each time the conditions in that WHEN phrase are evaluated", over GR4's "The
         // process is then repeated using the new index setting" (Format 1) and per probe of GR9's
@@ -186,7 +186,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                 if (!capture) condition = host.Cond.BindCondition(w.Cond);
                 whenEnclosing ??= named;   // the first WHEN phrase that references the table names the occurrence
                 var cond = host.Window.AttachPerEvaluation(condition, udfMark);
-                return new BoundSearchWhen(cond, host.BindBlocks([w.Arm]));
+                return new BoundSearchWhen(cond, host.Statements.BindBlocks([w.Arm]));
             })
             .ToList();
         return (atEnd, bound, whenEnclosing);
