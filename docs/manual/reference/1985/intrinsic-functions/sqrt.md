@@ -99,11 +99,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/1989-RV-A_2_40_1-p1`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/1989-RV-A_2_40_4-1`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05`
+- `conformance-suite/wiseowl/cases/A.2.6@1985-ANNUITY-FUNCTION/pb9769_decimal_value_of_a_native_function_85`
 <!-- /generated:proven-by -->
