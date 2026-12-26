@@ -168,7 +168,7 @@ public sealed class RollbackOpenStateTests
         {
             Seed(host, org, ["AAAA", "BBBB"]);
             var a = new FileRegistry();
-            Register(a, "F", host, org, FileSharing.AllOther, access: KeyedAccess.Sequential);
+            Register(a, "F", host, org, FileSharing.AllOther, access: FileAccessMode.Sequential);
             a.Transactions.RegisterCommitControl("F");
             Open(a, "F", FileOpenMode.IO);
             Assert.Equal("00", ReadNext(a, "F", out _));

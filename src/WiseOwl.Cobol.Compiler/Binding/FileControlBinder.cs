@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 using Core = CobolParserCore;
 
 /// <summary>
@@ -426,14 +427,14 @@ public sealed class FileControlBinder
     /// the file control entry's SHARING clause (ISO §2023:12.4.5.15) and the OPEN statement's sharing phrase
     /// (§2023:14.9.27.2), which are the same grammar production and therefore the same three words. ONE copy serves both: a
     /// second one in <c>SequentialIoBinder</c> would force a fourth mode word to be added in two places.</summary>
-    internal static SharingMode MapSharing(Core.SharingModeContext m) =>
-        m.READ() is not null ? SharingMode.ReadOnly
-        : m.NO() is not null ? SharingMode.NoOther
-        : SharingMode.AllOther;   // ALL OTHER
+    internal static FileSharing MapSharing(Core.SharingModeContext m) =>
+        m.READ() is not null ? FileSharing.ReadOnly
+        : m.NO() is not null ? FileSharing.NoOther
+        : FileSharing.AllOther;   // ALL OTHER
 
     /// <summary>Map the LOCK MODE clause (ISO §2023:12.4.5.9): MANUAL / AUTOMATIC + single/MULTIPLE granularity.</summary>
     private static LockModeInfo MapLockMode(Core.LockModeClauseContext lm) =>
-        new(lm.AUTOMATIC() is not null ? LockKind.Automatic : LockKind.Manual,
+        new(lm.AUTOMATIC() is not null ? FileLockMode.Automatic : FileLockMode.Manual,
             lm.lockOnPhrase()?.multipleKeyword() is not null);
 
     /// <summary>The ORGANIZATION clause (ISO §2023:12.4.5.10.3 GR2–GR5) → the bound organization. The clause is

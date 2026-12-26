@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class IndexedNationalKeyPadTests
 {
-    private const int Dynamic = 2;   // KeyedAccess.Dynamic
+    private const FileAccessMode Dynamic = FileAccessMode.Dynamic;
     private const int PrimeKey = -1;
 
     /// <summary>One national position, "A" = 0x00 0x41, in a record area whose key spans three positions.</summary>

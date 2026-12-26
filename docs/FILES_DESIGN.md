@@ -333,7 +333,7 @@ changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class t
 
 **No site upstream of `RetryLoop` may restate its outcome.** Splitting the SECONDS arm off the FOREVER arm was a
 one-line change to the code and a change to NOTHING ELSE, and five descriptions of the old arm survived it — in
-`FileLockBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `RetryKind` (`Binding/Bound/BoundFileIo.cs`), `BoundKeyedIo.Retry` and
+`FileLockBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `RetrySpec` (`Binding/Bound/BoundFileIo.cs`), `BoundKeyedIo.Retry` and
 `GovernedStatement.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
 a generated registry. Each of those now POINTS here instead of naming a status, so the next change to the retry
 rules cannot leave a description behind it.
@@ -748,15 +748,14 @@ beside it in the SAME grammar production, would be read by NOBODY. `VersionConfo
 `OPEN INPUT F REVERSED. READ F.` answered the FIRST record where COBOL-85 requires the last.
 A phrase's own boolean is a phrase's own opportunity to be forgotten — the two-arm dispatch one layer up.
 
-**The shape.** ONE enum, three members, four hops: `BoundOpenTapePhrase` on `BoundOpenFile.Tape` →
-`FileOperands.Tape` (the ONE seam between the backend-neutral bound tree and the runtime enum) →
-`OpenTapePhrase` on `CobolFile.OpenTape` / `CobolFile.OpenShared` → `OpenStatement.Execute`'s ONE effect
+**The shape.** ONE enum, three members, three hops: the runtime's `OpenTapePhrase` on `BoundOpenFile.Tape` →
+the same value on `CobolFile.OpenTape` / `CobolFile.OpenShared` → `OpenStatement.Execute`'s ONE effect
 switch, one arm per phrase (`NoRewindPhraseEffect`, `ReversedPhraseEffect`). The syntax rules are DATA:
 `OpenTapePhraseRule` carries a NAMED row per phrase — its organization predicate and its admitted open modes,
 each with the clause and the diagnostic that state it — and `OpenTapePhraseRule.For` is a switch over the enum
 that `CheckOpenTapePhrase` is a lookup into and nothing else. ⛔ NAMED rows behind a switch, not an array
 indexed by the enum's ordinal: an inserted member cannot silently mis-key, and a member with no row throws at
-the first OPEN that writes the phrase. **A third tape phrase is a member on each enum, an arm in the effect switch and a
+the first OPEN that writes the phrase. **A third tape phrase is a member of the enum, an arm in the effect switch and a
 named row with an arm in `For`.**
 
 **REVERSED adds NO retrieval code.** §2023:14.9.30.4 GR21c already defines retrieval in the decreasing direction
@@ -802,8 +801,8 @@ multi-group OPEN exists to open files in differing modes — so the phrases list
 §2023:14.9.27.4 GR23 bounds the other side: *"If there is no SHARING phrase on the OPEN statement, then file
 sharing is completely specified in the file control entry."*
 
-**The design.** `BoundOpenFile(FileModel File, BoundOpenMode Mode, SharingMode? Sharing, RetrySpec? Retry,
-string? Unsupported)` is GR20's normal form written down: `BindOpen` flattens the groups into exactly the
+**The design.** `BoundOpenFile(FileModel File, FileOpenMode Mode, FileSharing? Sharing, RetrySpec? Retry,
+OpenTapePhrase Tape, string? Unsupported)` is GR20's normal form written down: `BindOpen` flattens the groups into exactly the
 separate OPENs the rule names, in source order, and emits ONE `BoundOpen` per file-name inside a
 `BoundImplicitSeries` — GR20's *"the same as if a separate OPEN statement had been written for each
 file-name"* taken literally, so that its next sentence (*"processing resumes at the next implicit OPEN
@@ -824,6 +823,17 @@ to agree, so the test asserts GR20 itself rather than any implementor-defined de
 **This is the carrier the rest of the OPEN work needs.** The NO REWIND phrase (§2023:14.9.27.4 GR11/GR12) and the
 per-file syntax rules §2023:14.9.27.3 SR1/SR2/SR5/SR6 are all written per file-name-1, and each adds a field or a
 screen to `BoundOpenFile` rather than a second statement-level property.
+
+**One enum per file fact, declared in the runtime.** What a file control entry or an I-O statement says and a runtime entry
+takes is one type in `src/WiseOwl.Cobol.Runtime/IO`, and the file model, the binders and the emitters use that type:
+`FileAccessMode` (ACCESS MODE), `FileSharing` (the SHARING clause and phrase), `FileLockMode` (LOCK MODE), `FileOpenMode` (the
+OPEN mode, and the mode a USE statement or a WHEN EXCEPTION phrase names), `FileRecordLock` (`[ WITH LOCK | WITH NO LOCK ]`),
+`FileRetryKind` (RETRY) and `OpenTapePhrase`. An absent clause or phrase is null where the runtime's enum has no member for it:
+`FileModel.Sharing` is a `FileSharing?`, because §2023:9.1.15 specifies three sharing modes and leaves the fourth case to the
+implementor. No emitter maps one enum to another; `Verbs/FileOperands.EnumArg` states a value as the constant of the
+entry's parameter. A fact the runtime does not take as a value keeps its type in the compiler: `FileOrganization`
+(the emitter picks the registration entry by it), `BoundCloseKind` (it picks the CLOSE entry; the runtime's `CloseFormat` is the
+rows of Table 14, where WITH LOCK is none) and `ReadKind`.
 
 ### D13. A syntax rule of the OPEN statement is enforced ONLY in the OPEN binder, with its FULL antecedent — never a second time at the file control entry.
 
@@ -1749,7 +1759,7 @@ FILE STATUS item with it, so the USE procedure these same rules invoke on the ne
 THIS open produced — the `'61'` among them.
 
 **Drift is compile-enforced, not test-enforced.** `EmitImplicitOpen` takes the sharing mode as a parameter
-(`SharingMode?`), so there is no phrase-less implicit-open renderer for a fifth implicit open to reach by accident;
+(`FileSharing?`), so there is no phrase-less implicit-open renderer for a fifth implicit open to reach by accident;
 a new one has exactly one landing place, and it has to say which sharing mode its rule names.
 
 **Rejected alternatives.** *Pass the override through the plain `Open` entry* — the plain entry's whole contract

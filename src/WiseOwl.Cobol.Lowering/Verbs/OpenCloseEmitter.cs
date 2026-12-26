@@ -56,27 +56,27 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
                 // for the same statement once a SHARING phrase was added — the two-arm dispatch this whole
                 // item is an instance of, and the same hole swallowed REVERSED.
                 var open = RuntimeRefs.CobolFile.OpenShared;
-                body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, sharing is not null),
-                    FileOperands.EnumArg(b, open, 3, sharing is { } sm ? FileOperands.Sharing(sm) : FileSharing.AllOther), FileOperands.EnumArg(b, open, 4, retryKind),
-                    retryAmount, FileOperands.EnumArg(b, open, 6, FileOperands.Tape(tape)), assign, b.Constant(Flag, dynamic),
+                body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, mode), b.Constant(Flag, sharing is not null),
+                    FileOperands.EnumArg(b, open, 3, sharing ?? FileSharing.AllOther), FileOperands.EnumArg(b, open, 4, retryKind),
+                    retryAmount, FileOperands.EnumArg(b, open, 6, tape), assign, b.Constant(Flag, dynamic),
                     io.Registration.LinageArg(b, file))));
             }
             else
             {
                 var page = io.Registration.LinageArg(b, file);
-                if (tape is not BoundOpenTapePhrase.None)
+                if (tape is not OpenTapePhrase.None)
                 {
                     var open = RuntimeRefs.CobolFile.OpenTape;
-                    body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), FileOperands.EnumArg(b, open, 2, FileOperands.Tape(tape)),
+                    body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, mode), FileOperands.EnumArg(b, open, 2, tape),
                         assign, b.Constant(Flag, dynamic), page)));
                 }
                 else
                 {
                     var open = mode switch
                     {
-                        BoundOpenMode.Output => RuntimeRefs.CobolFile.OpenOutput,
-                        BoundOpenMode.Extend => RuntimeRefs.CobolFile.OpenExtend,
-                        BoundOpenMode.IO => RuntimeRefs.CobolFile.OpenIO,
+                        FileOpenMode.Output => RuntimeRefs.CobolFile.OpenOutput,
+                        FileOpenMode.Extend => RuntimeRefs.CobolFile.OpenExtend,
+                        FileOpenMode.IO => RuntimeRefs.CobolFile.OpenIO,
                         _ => RuntimeRefs.CobolFile.OpenInput,
                     };
                     body.Add(b.Do(b.Call(open, null, key, assign, b.Constant(Flag, dynamic), page)));
@@ -94,12 +94,12 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     /// a <c>try</c> holding <paramref name="body"/> (the open, its status store and its USE hook), then <c>CobolFile.EndModeScope</c> in the
     /// <c>finally</c>, so a procedure that transfers control away, or a fatal status that ends the run unit, leaves no mode behind. The caller places
     /// the statements returned.</summary>
-    internal ImmutableArray<EmitStmt> EmitOpenScope(FileModel file, BoundOpenMode mode, EmitStmt body)
+    internal ImmutableArray<EmitStmt> EmitOpenScope(FileModel file, FileOpenMode mode, EmitStmt body)
     {
         var (b, self) = Nodes();
         using var family = b.Family(EmitFamily.FileInputOutput);
         var begin = b.Call(RuntimeRefs.CobolFile.BeginOpen, null, UseTierEmitter.FileKey(b, file, self),
-            b.Constant(RuntimeRefs.Types.FileOpenMode, (int)FileOperands.OpenMode(mode)));
+            FileOperands.EnumArg(b, RuntimeRefs.CobolFile.BeginOpen, 1, mode));
         return ModeScope(b, self, file, begin, [body]);
     }
 

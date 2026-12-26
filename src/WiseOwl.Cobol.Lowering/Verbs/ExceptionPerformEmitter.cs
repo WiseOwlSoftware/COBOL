@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -102,11 +103,11 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
         var arms = new List<(ExceptionSelectionTier Tier, int W, int O, Func<EmitExpr> Test, int Imp2Pc)>();
         // The open-mode phrases select on ONE mode, chosen from the set this PERFORM's WHEN phrases name, as the USE switch
         // chooses from its declaratives' set (§2023:14.9.28.4 GR17).
-        int declaredModes = ExceptionSelectionEmitter.DeclaredModes(p.Whens.Select(m => m.ModeIndex).OfType<int>());
+        int declaredModes = ExceptionSelectionEmitter.DeclaredModes(p.Whens.Select(m => m.Mode).OfType<FileOpenMode>());
         for (int wi = 0; wi < p.Whens.Count; wi++)
         {
             var m = p.Whens[wi];
-            if (m.ModeIndex is { } mode)
+            if (m.Mode is { } mode)
             {
                 arms.Add((ExceptionSelectionTier.OpenMode, wi, 0, (Func<EmitExpr>)(() => ExceptionSelectionEmitter.OpenModeTest(b, mode, declaredModes, Ec, File)), m.Imp2Pc));
                 continue;

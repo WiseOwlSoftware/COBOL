@@ -47,7 +47,7 @@ public static class CobolFile
     /// <summary>Register a SELECTed RELATIVE file (emitted at program start).</summary>
     [GeneratedCodeCallable]
     public static void RegisterRelative(string cobolName, string assignTarget, int recordWidth, bool optional,
-        int accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null,
+        FileAccessMode accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null,
         int edition = 2023)
         => _reg.Registration.RegisterRelative(cobolName, assignTarget, recordWidth, optional, accessMode, relativeKeyDigits,
             varyMin, varyMax, selectName, edition);
@@ -55,7 +55,7 @@ public static class CobolFile
     /// <summary>Register a SELECTed INDEXED file (emitted at program start).</summary>
     [GeneratedCodeCallable]
     public static void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
-        int accessMode, KeySegment[] primeKey, int varyMin = -1, int varyMax = -1,
+        FileAccessMode accessMode, KeySegment[] primeKey, int varyMin = -1, int varyMax = -1,
         CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023)
         => _reg.Registration.RegisterIndexed(cobolName, assignTarget, recordWidth, optional, accessMode, primeKey,
             varyMin, varyMax, primeCollation, primeNational, selectName, edition);

@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class WriteWithLockPermanentErrorTests
 {
-    private const int Random = 1;    // KeyedAccess.Random
-    private const int Dynamic = 2;   // KeyedAccess.Dynamic
+    private const FileAccessMode Random = FileAccessMode.Random;
+    private const FileAccessMode Dynamic = FileAccessMode.Dynamic;
     private const string Stuck = FileStatusCode.PermanentBoundary;   // '34'
 
     /// <summary>Hold the connector's maximum number of record locks (§2023:12.4.5.9.4 GR7; fifteen in this implementation).</summary>

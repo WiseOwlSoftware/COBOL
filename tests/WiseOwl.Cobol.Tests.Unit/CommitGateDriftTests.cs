@@ -85,7 +85,7 @@ public sealed class CommitGateDriftTests
         string host = FileHarness.Tmp("rel");
         try
         {
-            var c = new RelativeConnector(host, 8, KeyedAccess.Sequential, 4, varyMin: 4, varyMax: 8);
+            var c = new RelativeConnector(host, 8, FileAccessMode.Sequential, 4, varyMin: 4, varyMax: 8);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Gate(c, refusing: true);
             Assert.Equal(Ceiling, c.Write("AAAAAA"));
@@ -125,7 +125,7 @@ public sealed class CommitGateDriftTests
         string host = FileHarness.Tmp("idx");
         try
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)], varyMin: 6, varyMax: 8);
+            var c = new IndexedConnector(host, 8, FileAccessMode.Dynamic, [new(0, 4)], varyMin: 6, varyMax: 8);
             Assert.Equal("00", c.Open(FileOpenMode.Output));
             Gate(c, refusing: true);
             Assert.Equal(Ceiling, c.Write("AAAA01"));

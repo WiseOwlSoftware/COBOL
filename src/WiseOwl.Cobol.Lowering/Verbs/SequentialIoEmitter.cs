@@ -429,15 +429,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// </list>
     /// Both amounts narrow to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 ONE
     /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) then screened as "negative".</summary>
-    public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => retry switch
+    public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => (retry?.Kind ?? FileRetryKind.None, retry switch
     {
-        null => (FileRetryKind.None, NoRetryAmount(b)),
-        { Kind: RetryKind.Forever } => (FileRetryKind.Forever, NoRetryAmount(b)),
-        { Kind: RetryKind.Seconds } => (FileRetryKind.Seconds, retry.Amount is { } seconds
-            ? NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)) : NoRetryAmount(b)),
-        _ => (FileRetryKind.Times, retry.Amount is { } times
-            ? new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))) : NoRetryAmount(b)),
-    };
+        { Kind: FileRetryKind.Seconds, Amount: { } seconds } => NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)),
+        { Kind: FileRetryKind.Times, Amount: { } times } => new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))),
+        _ => NoRetryAmount(b),
+    });
 
     /// <summary>The amount of a RETRY phrase that states none (no phrase, FOREVER): zero.</summary>
     private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);
