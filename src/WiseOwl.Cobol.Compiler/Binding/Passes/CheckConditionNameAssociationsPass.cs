@@ -55,7 +55,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
                 + $"it follows describes '{variable.DisplayName}', and a {association.Kind} may not be "
                 + $"associated with {excluded.ArticleAt(binder.Edition.Edition)} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
         }
-        foreach (var item in binder.CompositionForest()) ScreenValueSubject(binder, item);
+        foreach (var item in binder.Forests.CompositionForest()) ScreenValueSubject(binder, item);
     }
 
     /// <summary>§2023:13.18.63.3 SR1, an ALL FORMATS rule, of the level-88 entries of the group <paramref name="group"/>: "The subject of the

@@ -323,7 +323,7 @@ public sealed class ReferenceResolver
             // a RESUME lands after (§2023:14.9.33.4 GR2 a); StatementBinder.BindClauseOccurrences).
             if (report && Site is not null && answer.Place is { } place)
             {
-                if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
+                if (_data.DataNameOccurrences.EvaluatedOdoItems.Contains(place.Item) || _data.DataNameOccurrences.IsUnderContainerTableEvaluatedAtReference(place.Item))
                     _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current.PlusClause());
             }
             return answer;
@@ -887,7 +887,7 @@ public sealed class ReferenceResolver
     /// SR30's second sentence makes them told apart by qualification: the registers the written
     /// qualifiers reach in the nearest declaring element are counted, and more than one is §2023:8.4.2.2.3 SR1's
     /// ambiguity (<see cref="CapacityRefFault.Ambiguous"/>), judged by the ONE verdict
-    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>.</para>
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>.</para>
     /// <para>⛔ ACROSS SOURCE ELEMENTS IT IS §2023:8.4.6.2.1. A contained program also sees every
     /// container's GLOBAL record's registers, nearest container first after its own (the symbol table's register table, kb/Work PB5932),
     /// and rule 1 applies "the normal rules for qualification" over that whole set before rule 3 picks the nearest
@@ -1017,7 +1017,7 @@ public sealed class ReferenceResolver
                 // §2023:8.4.2.2.3 SR1, through the ONE verdict every name class shares. Its --permissive disposition
                 // picks the first declared register, which is then judged like a unique reference's: a register
                 // under a table is still COBOL2126, never a null place with no diagnostic.
-                if (_data.UniqueOrReportAmbiguous(cap.Reached, "the CAPACITY register reference", text, out _, report)
+                if (_data.Uniqueness.UniqueOrReportAmbiguous(cap.Reached, "the CAPACITY register reference", text, out _, report)
                     is not { } picked) return null;
                 if (CapacityRegisterPlaceOf(picked) is { } pickedPlace) return pickedPlace;
                 if (report) ReportRegisterUnderATable(text, subject, table);

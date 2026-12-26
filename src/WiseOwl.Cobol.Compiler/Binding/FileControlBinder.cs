@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -49,7 +50,7 @@ public sealed partial class FileControlBinder
     /// <summary>The FILE STATUS, RELATIVE KEY, ASSIGN USING and RECORD DEPENDING ON operands as written (captured in
     /// <see cref="BindFileControl"/> and the file description entry): their subscripts,
     /// which any subscript form may write (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by
-    /// <see cref="DataBinder.ResolveClauseOccurrence"/> once the operand resolves.</summary>
+    /// <see cref="DataNameOccurrences.ResolveClauseOccurrence"/> once the operand resolves.</summary>
     private Dictionary<FileModel, Core.DataReferenceContext> FileStatusWritten { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <inheritdoc cref="FileStatusWritten"/>
@@ -115,8 +116,8 @@ public sealed partial class FileControlBinder
                         : "";   // bare `ASSIGN USING …`: no device-name-1/literal-1 exists — UNASSOCIATED until an OPEN
                     if (asg.dataReference() is { } dyn)
                     {
-                        file.AssignUsingOperand = _host.ClauseDataNameSubscripted(dyn, "ASSIGN USING",
-                            SubscriptedClauseOperand.AssignUsing, _host.OperandSubscriptRule("", "", "", "")).Name;
+                        file.AssignUsingOperand = _host.DataNameOperands.ClauseDataNameSubscripted(dyn, "ASSIGN USING",
+                            SubscriptedClauseOperand.AssignUsing, _host.DataNameOperands.OperandSubscriptRule("", "", "", "")).Name;
                         AssignUsingWritten[file] = dyn;
                         using var __ = Edition.At(dyn);
                         file.AssignUsingAt = Edition.Cursor;   // §2023:12.4.5.2 SR7 reports here, from ResolveFiles
@@ -135,7 +136,7 @@ public sealed partial class FileControlBinder
                 else if (clauses.fileStatusClause()?.dataReference() is { } fs)
                 {
                     FileStatusWritten[file] = fs;
-                    file.FileStatusOperand = _host.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")).Name;
+                    file.FileStatusOperand = _host.DataNameOperands.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")).Name;
                     using var __ = Edition.At(fs);
                     file.FileStatusAt = Edition.Cursor;   // where its post-build resolution reports
                 }
@@ -145,14 +146,14 @@ public sealed partial class FileControlBinder
                     // arm, the SOURCE form FIRST, so neither can fall through this chain unread (PB1099): a null dataReference() taken alone would skip the clause and leave the file KEYLESS.
                     if (rkc.recordKeySourcePhrase() is { } rks)
                     {
-                        file.RecordKeySource = CaptureRecordKeySource(rks, "RECORD KEY", SubscriptedClauseOperand.RecordKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.11.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.12.3 SR1)"));
+                        file.RecordKeySource = CaptureRecordKeySource(rks, "RECORD KEY", SubscriptedClauseOperand.RecordKey, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.11.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.12.3 SR1)"));
                         file.RecordKeyOperand = new WrittenDataName(file.RecordKeySource.Name);
                         using var __ = Edition.At(rks.recordKeyName());
                         file.RecordKeyAt = Edition.Cursor;
                     }
                     else if (rkc.dataReference() is { } rk)
                     {
-                        (file.RecordKeyOperand, file.RecordKeySubscripts) = _host.ClauseDataNameSubscripted(rk, "RECORD KEY", SubscriptedClauseOperand.RecordKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.11.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.12.3 SR1)"));
+                        (file.RecordKeyOperand, file.RecordKeySubscripts) = _host.DataNameOperands.ClauseDataNameSubscripted(rk, "RECORD KEY", SubscriptedClauseOperand.RecordKey, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.11.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.12.3 SR1)"));
                         using var __ = Edition.At(rk);
                         file.RecordKeyAt = Edition.Cursor;   // §2023:12.4.5.12.3 reports here, from ResolveFiles
                     }
@@ -166,8 +167,8 @@ public sealed partial class FileControlBinder
                     var aks = ak.recordKeySourcePhrase();
                     if (aks is not null || ak.dataReference() is not null)
                     {
-                        var source = aks is null ? null : CaptureRecordKeySource(aks, "ALTERNATE RECORD KEY", SubscriptedClauseOperand.AlternateRecordKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.5.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.6.3 SR1)"));
-                        var (an, asub) = source is null ? _host.ClauseDataNameSubscripted(ak.dataReference(), "ALTERNATE RECORD KEY", SubscriptedClauseOperand.AlternateRecordKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.5.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.6.3 SR1)"))
+                        var source = aks is null ? null : CaptureRecordKeySource(aks, "ALTERNATE RECORD KEY", SubscriptedClauseOperand.AlternateRecordKey, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.5.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.6.3 SR1)"));
+                        var (an, asub) = source is null ? _host.DataNameOperands.ClauseDataNameSubscripted(ak.dataReference(), "ALTERNATE RECORD KEY", SubscriptedClauseOperand.AlternateRecordKey, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:12.4.4.5.2 SR1)", "\"Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.6.3 SR1)"))
                             : (new WrittenDataName(source.Name), (IReadOnlyList<int>)[]);
                         using var __ = Edition.At(aks?.recordKeyName() ?? (Antlr4.Runtime.ParserRuleContext)ak.dataReference());
                         var clause = new AlternateKeyClause
@@ -185,7 +186,7 @@ public sealed partial class FileControlBinder
                 else if (clauses.relativeKeyClause()?.dataReference() is { } rlk)
                 {
                     RelativeKeyWritten[file] = rlk;
-                    file.RelativeKeyOperand = _host.ClauseDataNameSubscripted(rlk, "RELATIVE KEY", SubscriptedClauseOperand.RelativeKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.12.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.13.3 SR1)")).Name;   // ISO §2023:12.4.5.13.3 SR3 — outside the record
+                    file.RelativeKeyOperand = _host.DataNameOperands.ClauseDataNameSubscripted(rlk, "RELATIVE KEY", SubscriptedClauseOperand.RelativeKey, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.12.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.13.3 SR1)")).Name;   // ISO §2023:12.4.5.13.3 SR3 — outside the record
                     using var __ = Edition.At(rlk);
                     file.RelativeKeyAt = Edition.Cursor;   // §2023:12.4.5.13.3 reports here, from ResolveFiles
                 }
@@ -364,7 +365,7 @@ public sealed partial class FileControlBinder
 
     /// <summary>Capture the SOURCE phrase of a RECORD KEY (ISO §2023:12.4.5.12.2) or ALTERNATE RECORD KEY (§2023:12.4.5.6.2)
     /// clause AS WRITTEN — record-key-name-1 and its data-name-2 operands in the order specified, each operand
-    /// through the ONE file-clause capture (<see cref="DataBinder.ClauseDataName"/>, which refuses the shapes a data-name-n
+    /// through the ONE file-clause capture (<see cref="DataNameOperands.ClauseDataName"/>, which refuses the shapes a data-name-n
     /// position does not admit) with the cursor its post-build rules report at. The key is resolved in
     /// <see cref="ResolveFiles"/>, as data-name-1's is: "Record-key-name-1 defines a record key consisting of the
     /// concatenation of all occurrences of data-name-2 in the order specified" (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4
@@ -381,7 +382,7 @@ public sealed partial class FileControlBinder
         var operands = new List<KeySourceOperand>();
         foreach (var dref in src.dataReference())
         {
-            var (operand, subscripts) = _host.ClauseDataNameSubscripted(dref, $"{clause} SOURCE", row, subscriptRule);
+            var (operand, subscripts) = _host.DataNameOperands.ClauseDataNameSubscripted(dref, $"{clause} SOURCE", row, subscriptRule);
             using var _ = Edition.At(dref);
             operands.Add(new KeySourceOperand { Operand = operand, Subscripts = subscripts, At = Edition.Cursor });
         }
@@ -399,7 +400,7 @@ public sealed partial class FileControlBinder
             // Each key through the ONE data-name-n capture: qualified names are legal (§2023:8.4.2.2.1),
             // and SR6's "shall not be subscripted" is refused by name there.
             var keys = ctx.dataReference()
-                .Select(d => _host.ClauseDataNameSubscripted(d, "COLLATING SEQUENCE OF", SubscriptedClauseOperand.KeyCollatingSequence, _host.OperandSubscriptRule("", "", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2014:12.4.4.6.2 SR6)", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2023:12.4.5.7.3 SR6)")))
+                .Select(d => _host.DataNameOperands.ClauseDataNameSubscripted(d, "COLLATING SEQUENCE OF", SubscriptedClauseOperand.KeyCollatingSequence, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2014:12.4.4.6.2 SR6)", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2023:12.4.5.7.3 SR6)")))
                 .Select(k => new CollatingKeyOperand { Operand = k.Name, Subscripts = k.Subscripts })
                 .ToList();
             var clause = new KeyLevelCollatingClause(keys, _host.SpecialNames.WrittenAlphabet(ctx.cobolWord(0)), Edition.Cursor);
@@ -554,7 +555,7 @@ public sealed partial class FileControlBinder
                 .Where(i => keys.Any(key => key.Names(i, k.Subscripts)))
                 .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
         if (readings.Count > 0)
-            return _host.UniqueOrReportAmbiguous(readings, $"file '{file.DisplayName}': COLLATING SEQUENCE OF", written, out _) switch
+            return _host.Uniqueness.UniqueOrReportAmbiguous(readings, $"file '{file.DisplayName}': COLLATING SEQUENCE OF", written, out _) switch
             {
                 KeyNameReading.RecordKeyName rk => file.KeyAt(rk.KeyIndex),
                 KeyNameReading.DataName dn => keys.Single(key => key.Names(dn.Item, k.Subscripts)),

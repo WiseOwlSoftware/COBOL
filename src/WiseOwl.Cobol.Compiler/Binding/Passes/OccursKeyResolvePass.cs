@@ -46,7 +46,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// index and each clone must bind its OWN key (§2023:13.18.58.4 GR1), exactly as its DEPENDING ON does.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var table in binder.ClauseResolutionForest())
+        foreach (var table in binder.Forests.ClauseResolutionForest())
         {
             if (table.OccursSpec is not { Keys.Count: > 0 } spec) continue;
             using var _ = binder.Edition.At(table, DataClauseKind.Occurs);
@@ -61,10 +61,10 @@ internal sealed class OccursKeyResolvePass : IBindPass
                 // §2023:13.18.38.2, so a diagnostic about the key never opens with an elided OCCURS.
                 string keyPhrase = $"OCCURS {(key.Descending ? "DESCENDING" : "ASCENDING")} KEY IS";
                 var within = binder.Symbols.IdentifyRegionOperand(table, key.Operand);
-                DataItem? item = binder.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
+                DataItem? item = binder.Uniqueness.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
                     out bool ambiguous);
                 // Below 2002 the candidates are the whole scope's, and the one that survives may lie outside the table.
-                if (item is not null && !DataBinder.IsWithinRegion(item, table)) item = null;
+                if (item is not null && !DataForests.IsWithinRegion(item, table)) item = null;
                 if (item is null && !ambiguous)
                     binder.Edition.Error(DiagnosticCatalog.OccursKeyNotWithinTable,
                         $"{keyPhrase} '{written}' on '{subject}': no data item so named "

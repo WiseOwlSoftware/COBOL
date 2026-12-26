@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
@@ -283,14 +284,14 @@ public sealed partial class FileControlBinder
 
     /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER:
     /// at COBOL-85 a data item of its spelling makes it nonunique (§1985:IV.4.2.2.1.1, §1985:IV.4.3.8.1 SRL2.1), refused by the one
-    /// reporter <see cref="DataBinder.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
+    /// reporter <see cref="ReferenceUniqueness.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
     /// I-O-CONTROL paragraph is screened before the working-storage, local-storage and linkage items are declared.</summary>
     private void ResolveRerunConditions()
     {
         foreach (var condition in _rerunConditions)
             if (_host.Symbols.DataItemsRivalingSwitch(condition.GetText()) is var rivals and > 0)
                 using (Edition.At(condition))
-                    _host.ReportSwitchConditionRivalry(condition.GetText(), rivals);
+                    _host.Uniqueness.ReportSwitchConditionRivalry(condition.GetText(), rivals);
     }
 
     /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3), or null when its I-O-CONTROL
@@ -364,14 +365,14 @@ public sealed partial class FileControlBinder
                     + "MULTIPLE RECORDS applied automatically\"");
                 continue;
             }
-            clause.Identifiers.Add((_host.ClauseDataName(operand, "APPLY COMMIT identifier-1", _host.OperandSubscriptRule("", "", "", "")), Edition.Cursor));
+            clause.Identifiers.Add((_host.DataNameOperands.ClauseDataName(operand, "APPLY COMMIT identifier-1", _host.DataNameOperands.OperandSubscriptRule("", "", "", "")), Edition.Cursor));
         }
     }
 
     /// <summary>Post-build (the data division is bound and indexed), resolve the APPLY COMMIT clause's identifier-1
     /// operands and collect what §2023:12.4.6.3.3 SR9 makes subject to it, asking the syntax rules that need a resolved
     /// item: SR3 (an unreferenced-modified, distinct, non-overlapping 01 or 77 item of the LINKAGE, WORKING-STORAGE or
-    /// LOCAL-STORAGE SECTION; the reference-modified shape is already refused by <see cref="DataBinder.ClauseDataName"/>), SR7 (no
+    /// LOCAL-STORAGE SECTION; the reference-modified shape is already refused by <see cref="DataNameOperands.ClauseDataName"/>), SR7 (no
     /// object reference), SR8 (both or neither of two 01/77 items one of which depends on the other), SR9 (the
     /// implicit items' sections) and SR10 (no BASED item). Called at the end of <see cref="ResolveFiles"/>, whose FILE
     /// STATUS, LINAGE and RECORD DEPENDING resolutions SR9 reads.</summary>
@@ -382,7 +383,7 @@ public sealed partial class FileControlBinder
         foreach (var (operand, at) in clause.Identifiers)
         {
             if (ScreenEnclosingFileOperand(operand, at)) continue;
-            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at, out bool _) is not { } item) continue;
+            if (_host.DataNameOperands.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at, out bool _) is not { } item) continue;
             using var _ = Edition.At(at);
             if (item.Level is not (1 or 77) || item.Section is not (EntrySection.WorkingStorage
                     or EntrySection.LocalStorage or EntrySection.Linkage))
@@ -503,7 +504,7 @@ public sealed partial class FileControlBinder
     /// shall be specified in the FILE-CONTROL paragraph of the source element that contains this clause"</i>.</item>
     /// </list>
     /// Anything else (a container's GLOBAL working-storage item, an ambiguous or undefined reference) resolves as written
-    /// (<see cref="DataBinder.ResolveClauseOperand"/>).</summary>
+    /// (<see cref="DataNameOperands.ResolveClauseOperand"/>).</summary>
     /// <returns>true after reporting — the operand is refused and goes no further.</returns>
     private bool ScreenEnclosingFileOperand(WrittenDataName operand, Editions.DiagnosticCursor at)
     {

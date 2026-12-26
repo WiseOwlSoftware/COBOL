@@ -65,14 +65,14 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// <summary>§2023:13.18.1.3 SR1 — one verdict per offending WRITTEN entry. A violation CLEARS
     /// <see cref="DataItem.IsAligned"/> so the item lays out by the default §2023:8.5.1.6.3 rules under an
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).
-    /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, not <see cref="DataBinder.CompositionForest"/> — this is a
+    /// <para>⛔ Runs over <see cref="DataForests.ConformanceForest"/>, not <see cref="DataForests.CompositionForest"/> — this is a
     /// property of the entry the programmer WROTE, so a TYPEDEF template is judged once at the template rather
     /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change. A SAME AS
     /// copy is silent where the item it copies breaks the rule itself (<see cref="DataItem.FaultIsOfCopySource"/>), so every verdict is
     /// reached before any clause is cleared.</para></summary>
     public void Run(DataBinder binder)
     {
-        var offenders = binder.ConformanceForest().Where(Offends).ToList();
+        var offenders = binder.Forests.ConformanceForest().Where(Offends).ToList();
         // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
         foreach (var item in binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002) ? [] : offenders)
         {

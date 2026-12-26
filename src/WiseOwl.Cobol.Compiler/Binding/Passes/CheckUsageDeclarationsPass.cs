@@ -98,7 +98,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// at level 1/77 or under a STRONG type declaration), SR15 (no USAGE OBJECT REFERENCE in the file section)
     /// and SR4 (none of six usages in or under a CONSTANT RECORD). ONE verdict per offending WRITTEN entry.
     ///
-    /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, NOT <see cref="DataBinder.CompositionForest"/>. These are
+    /// <para>⛔ Runs over <see cref="DataForests.ConformanceForest"/>, NOT <see cref="DataForests.CompositionForest"/>. These are
     /// properties of the WRITTEN clause list, and the forest choice is what makes the verdict once-per-source:
     /// it walks <see cref="ForestSlice.Roots"/> (which already holds the LINKAGE roots) + the TYPEDEF templates in <see cref="ForestSlice.TypeDeclarations"/>
     /// and PRUNES the TYPE-clone subtrees, so <c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> is rejected ONCE at
@@ -123,7 +123,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// (<see cref="ScreenConstantRecordUsage"/>) and §2023:13.18.5.3 SR2 (<see cref="ScreenBasedSubjectShape"/>).</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
             ScreenNoting(binder, item, ScreenWrittenEntry);
 
         // ── THE COMPOSED-ENTRY HALF OF §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 ──────────────────
@@ -154,7 +154,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // §2023:13.18.60.3 SR14 arm B. §2023:13.18.60.3 SR15 is not here because its TYPE twin is a rule of its own
         // (§2023:13.18.57.3 SR8, COBOL2960), and SR14 arm A's subject is a group that WROTE its usage, which a TYPE entry
         // never does.
-        foreach (var item in binder.CompositionForest().Where(i => i.TypeName is not null))
+        foreach (var item in binder.Forests.CompositionForest().Where(i => i.TypeName is not null))
             ScreenNoting(binder, item, ScreenComposedEntry);
     }
 
@@ -254,7 +254,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     {
         using var _ = binder.Edition.At(item);
         string name = item.DisplayName;
-        bool written = item.Parent is null || DataBinder.IsWrittenEntry(item.Parent);
+        bool written = item.Parent is null || DataForests.IsWrittenEntry(item.Parent);
         if (written && ScreenConstantRecordUsage(binder, item, name)) return;
         if (ScreenExternalClassItem(binder, item, name)) return;
         if (ScreenBasedClassObjectItem(binder, item, name)) return;
@@ -375,7 +375,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     }
 
     /// <summary>⛔ A MEMBER A SAME AS COPY REPRODUCED IS JUDGED WHERE IT IS WRITTEN, ONCE (the TYPE twin is
-    /// the pruning of <see cref="DataBinder.ConformanceForest"/>). §2023:13.18.49.4 GR1 makes the copy "as though the data
+    /// the pruning of <see cref="DataForests.ConformanceForest"/>). §2023:13.18.49.4 GR1 makes the copy "as though the data
     /// description identified by data-name-1 had been coded in place", and §2023:13.18.49.3 SR7 limits data-name-1 to an
     /// elementary item or a level 1 group, so a copied member is subordinate to a level-1 group at the source and at the
     /// copy alike: its SR14 placement verdict is the SOURCE member's, and the source member is an entry of the same forest,

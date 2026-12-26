@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.10.3-2",
  "rule-digest": "e65541335c7a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataForests.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-level-77-target; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-another-level",
  "notes": "§1985:VI.5.10.3 SR2: \"The level-numbers of data-name-2 and the subject of the entry must be identical, but must not be 66 or 88.\" Observed at --std 85: 01 over 77, and 66 and 88 with REDEFINES, refused; 77 over 77 accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-2).",
  "next": {

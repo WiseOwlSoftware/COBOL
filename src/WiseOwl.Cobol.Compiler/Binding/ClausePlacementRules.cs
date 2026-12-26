@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 
@@ -19,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 ///
 /// <para><b>The two sites.</b> The entry-local rows (<see cref="ClausePlacementKind.Residence"/>,
 /// <see cref="ClausePlacementKind.DataNameRequired"/>, <see cref="ClausePlacementKind.NotWith"/>) run in
-/// <c>BindEntry</c> through <see cref="ScreenClausePlacement"/>, where the level-number, the entry-name, the
+/// <c>BindEntry</c> through <see cref="EntryClausePlacement.ScreenClausePlacement"/>, where the level-number, the entry-name, the
 /// section and the WRITTEN clause set (<see cref="DataClauseKind"/>) are all known. The
 /// <see cref="ClausePlacementKind.ElementaryOnly"/> rows run over the finished forest
 /// (<see cref="CheckElementaryOnlyClauses"/>), because whether an entry has subordinates is not known until
@@ -163,7 +164,7 @@ internal static class ClausePlacementRules
             [DataClauseKind.AnyLength] = "§2023:13.18.2.3 — ProcedureHeaderBinder.SweepAnyLength (linkage, elementary, level 1)",
             [DataClauseKind.DynamicLength] = "§2023:13.18.19.3 — BindEntry's DYNAMIC LENGTH block",
             [DataClauseKind.GroupUsage] = "§2023:13.18.29.3 SR1 — UsageInheritanceGroup / UsageInheritanceElementary",
-            [DataClauseKind.SelectWhen] = "§2023:13.18.51.3 SR1 — DataBinder.BindSelectWhen (level 01, and not the communication section); SR2 - SR6 are ResolveRecordFormatPass's",
+            [DataClauseKind.SelectWhen] = "§2023:13.18.51.3 SR1 — DataEntryBinder.BindSelectWhen (level 01, and not the communication section); SR2 - SR6 are ResolveRecordFormatPass's",
             [DataClauseKind.Validation] = "§2023:13.18.64 family — validation clauses have no §2023:13.16.3 placement rule",
             [DataClauseKind.Unrecognized] = "not a clause — refused by name (COBOL1941)",
         };

@@ -54,7 +54,7 @@ internal sealed class CheckStorageLimitsPass : IBindPass
     public void Run(DataBinder binder)
     {
         bool refused = false;
-        foreach (var root in binder.State.Forest.Roots.Concat(binder.AllTypeDecls())) refused |= Screen(binder, root);
+        foreach (var root in binder.State.Forest.Roots.Concat(binder.Forests.AllTypeDecls())) refused |= Screen(binder, root);
         if (refused) throw new DataDivisionRefused();
     }
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -60,7 +61,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     /// <summary>The level-88 entry the condition-name of <paramref name="record"/>'s SELECT WHEN clause identifies, or null, reported:
     /// the reference identifies exactly one, its qualifiers applied (§2023:8.4.2.2.3 SR1; COBOL1639, as every other reference), a name no
     /// level-88 entry answers is no condition-name (COBOL7343), and its subscripts are the ones a reference to the conditional variable
-    /// takes (<see cref="DataBinder.ScreenOperandOccurrence"/>). An operand refused when it was captured is silent here.</summary>
+    /// takes (<see cref="DataNameOccurrences.ScreenOperandOccurrence"/>). An operand refused when it was captured is silent here.</summary>
     private static Condition88? Identify(DataBinder binder, DataItem record, SelectWhenSpec sw)
     {
         if (sw.Operand is not { } operand || binder.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return null;
@@ -85,7 +86,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             return null;
         }
         var condition = candidates[0];
-        return DataBinder.ScreenOperandOccurrence(condition.Parent, sw.Subscripts, "SELECT WHEN", sw.Written, edition) ? condition : null;
+        return DataNameOccurrences.ScreenOperandOccurrence(condition.Parent, sw.Subscripts, "SELECT WHEN", sw.Written, edition) ? condition : null;
     }
 
     private static void Screen(DataBinder binder, FileModel file)

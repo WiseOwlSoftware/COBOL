@@ -757,8 +757,8 @@ binder only for what is not SPECIAL-NAMES: the §2023:8.3.2.2 declaration funnel
 Every reader of those facts (picture analysis, the literal binders, the procedure binders and the emitters) reads
 `Data.State.Configuration`, or identifies a name through the symbol table; a contained unit's slice is seeded from its container's by
 `ConfigurationStep` (the one producer, step 5 of the extract), which also hands the container's names down
-(`SymbolTable.InheritConfigurationNames`), so the binder carries no `InheritFrom` and the data binder no `InheritConfiguration`. The REPOSITORY specifier
-screens and the configuration-literal readings are `DataBinder.Configuration.cs`. The emitters read no slice: they read
+(`SymbolTable.InheritConfigurationNames`), so the binder carries no `InheritFrom` and the data binder no `InheritConfiguration`. The REPOSITORY specifiers
+are `RepositorySpecifierBinder` (`DataBinder.RepositorySpecifiers`) and the configuration-literal readings `DataBinder.Configuration.cs`. The emitters read no slice: they read
 `ConfigurationFacts`, the value the slice makes for `DataBindResult` (`ConfigurationSlice.Facts`; the Extract removed the
 emitters' pairs onto `ConfigurationSlice`).
 *`FileControlBinder`'s decomposition.* The built binder below is four binders that share no state, and each
@@ -778,8 +778,8 @@ SELECT-has-a-description screen, §2023:12.4.5.2 SR3) and `FileControlBinder.Res
 key resolutions with the clause syntax rules each applies over the resolved item). It owns `SelectedFiles` (the SELECT-declared files,
 §2023:12.4.5.2 SR2/SR3), `SuppressWhenOperands` and `ApplyCommit`; the files themselves are the `FileSlice` of `DataBindState`
 (`State.Files`), where the FD, the report section and the file resolution reach them. What stays on the data binder is what is not a file
-concern: the clause-operand resolvers every section shares (`ResolveClauseOperand`, `ClauseDataName`, `KeyReference`), the entry
-walk (`BindEntries`) and the VALUE-literal readers. The COLLATING SEQUENCE alphabet class test, shared by the file clause, PROGRAM COLLATING SEQUENCE and SORT/MERGE, is an alphabet
+concern, in types of their own (*The data description entry*, below): the clause-operand resolvers every section shares
+(`DataNameOperands`), the entry walk (`DataEntryBinder`) and the VALUE-literal readers (`ValueOperandReader`). The COLLATING SEQUENCE alphabet class test, shared by the file clause, PROGRAM COLLATING SEQUENCE and SORT/MERGE, is an alphabet
 question and lives with the alphabets, `SpecialNamesBinder.CollatingAlphabetFault`. The data binder declares no member a binder declares (no forwarder), and each binder is made in one place. During
 procedure binding the
 binders read the value slices (frozen, but for the two late doors of `ForestSlice` and `StorageTierSlice` named below), append and early-read the fact sets, and use `ProcedureBindState`'s three
@@ -807,11 +807,12 @@ slices and fact sets as the seam it lacked).
 `internal` so the binders and passes carved from it could reach them. The C# type system says no more than "the
 assembly", so the boundary is a rule: a member of `DataBinder`, of the six binders carved from it (`ConstantEntryBinder`,
 `FileControlBinder`, `LinkageBinder`, `OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) or of the services
-carved from it since (`ValueLiteralScreen`, `TypeExpansion`, `DescriptionInheritance`, `UserWordDeclarations`) that no
+carved from it since (`ValueLiteralScreen`, `TypeExpansion`, `DescriptionInheritance`, `UserWordDeclarations`, and the types of
+`Binding/DataDescription/` with their four neighbours, below) that no
 other type reads is private, and a new reader of a binder's member is a decision written in the change that adds it. The landing made
 the fifteen members no other type read private (among them the constant binder's `ConstantScope`, `DeclaredConstant` and `ConstantBindState`, the
 file binder's `SelectedFiles`, `SuppressWhenOperands`, `ResolveApplyCommit` and `ResolveFileCollating`, and
-`DataBinder.InheritGlobalSubtree`, `SymbolicRaw` and `ImpliedReportPicture`) and moved one to its final owner: the
+`DataBinder.InheritGlobalSubtree`, `ValueOperandReader.SymbolicRaw` and `DataBinder.ImpliedReportPicture`) and moved one to its final owner: the
 §2023:13.18.38.3 SR20 byte-range test `DependingInsideTableRange` is `DependingAdmission`'s, the one admission of an OCCURS
 DEPENDING ON object and its only reader.
 **The data binder's own value slices, as built.** *The estimate above was wrong about what is left:* the usage facts,
@@ -827,7 +828,7 @@ public or internal collection of its own, and a slice's mutator is called only f
   `ScreenNames` (the index-names, CAPACITY register names and type-names are the symbol table's since listing step 6b, kb/Work
   PB5932, the register read gated: a lookup before `CapacityRegistersMinted` throws), and the inheritance
   tier of a container's GLOBAL names (`DeclaringDepth`, `InheritsGlobalData`, `DeclaresOwnDataName`, which read the tier and
-  so live beside it). Its writers are the declaration walk (`DataBinder.RegisterName`, `RegisterCondition`, `BindEntries`,
+  so live beside it). Its writers are the declaration walk (`DataBinder.RegisterName`, `RegisterCondition`, `EntryRunWalk`,
   `InheritGlobalSubtree`, the post-build TYPE copies through the same funnel) and `DynamicResolvePass`, and one LATE door,
   `AddTemporaryRoot`, which `CompilerTemps` uses for the temporaries the PROCEDURE binders mint (see below); every
   insert takes the method scope that owns the record (§2023:11.7.4 GR5), so a name still joins the index of the
@@ -858,8 +859,8 @@ public or internal collection of its own, and a slice's mutator is called only f
 - `ImplicitRegisters` (`State.Implicit`): the X3.23-1985 DEBUG-ITEM family and `EXCEPTION-OBJECT` (§2023:8.4.3.6.3 SR2).
 And `DataBindState` now holds `Reports` (the `ReportScope` of step 7), `SumCounters` (the `FilesResolved`-gated view of it) and the
 pass-completion watermark (`Watermark`, `MarkProduced`, `Require`, the P6 Step-6 gate), which the gated reads of the slices
-consult. What stays private to `DataBinder` is the entry walk's WORKING MEMORY (the VALUE-operand and report-description caches, the
-once-reported sets; the not-yet-bound and bound-ahead entry maps, the open descriptions and the description-completion memos
+consult. What stays private to the entry walk's types and `DataBinder` is the walk's WORKING MEMORY (the VALUE-operand caches of
+`ValueOperandReader`, the report-description caches, the once-reported sets; the not-yet-bound and bound-ahead entry maps, the open descriptions and the description-completion memos
 are `DescriptionDemand`'s, the binder the walk reports each entry to and a constant's length phrase demands of):
 no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
 the final step froze the slices into `DataBindResult` and left the walk's working memory private).
@@ -900,9 +901,9 @@ owns the VALUE-clause literal screen (§2023:13.18.63.3): the one funnel every V
 screen (`ScreenTableValueLiterals`), the PICTURE digit-capacity screen (`ScreenPictureDigitCapacity`) and the fixed-point
 stored shape (`StoredShapeOf`, static, which the §2023:14.7.7 composite reads too). It reads only the `EditionContext`, so the
 entry walk, the condition-name binder, `ReportSectionBinder` and the two VALUE passes share one instance and none of them
-needs a `DataBinder` member for the rule. Reading a literal out of the parse tree (`RawValueOperandText`) and ordering a
-condition-name's values against the collating sequence (`ConditionValueOf`) stay with the entry walk. `ValueLiteralScreen` is
-an owner of `binder-member-readers.json`, so a new reader of the screen is a written decision.
+needs a `DataBinder` member for the rule. Reading a literal out of the parse tree (`RawValueOperandText`) is
+`ValueOperandReader`'s and ordering a condition-name's values against the collating sequence (`ConditionValueOf`)
+`ConditionValueRules`'s.
 *`TypeExpansion` (as built).* `Binding/TypeExpansion.cs`, reached as `DataBinder.Expansion`, owns the
 composition of a data description from another: the TYPE clause (§2023:13.18.57.1) and the SAME AS clause (§2023:13.18.49.1).
 It completes each type declaration as a declaration (`ExpandTemplate`, with its in-progress map that detects the
@@ -912,7 +913,7 @@ the restrictions the two clauses share through one screen each (`CompositionClau
 `ScreenComposedBased`, `ScreenExternalRecordTypes`). It composes over the forest its binder owns, so it takes the binder as
 `LinkageBinder` does; the description copy itself (`DescriptionCopier`, which the compiler temporaries share), the
 clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
-`InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`.
+`InTypeDeclaration`, the model predicate a dozen readers ask, is a static of `DataForests`.
 *`DescriptionInheritance` (as built).* `Binding/DescriptionInheritance.cs`, reached as `DataBinder.Inheritance`,
 owns the inheritance of a data description's USAGE and SIGN clauses: the §2023:13.18.60.4 GR1 usage walk
 (`UsageInheritanceWalk` and its group and elementary arms, with the §2023:13.18.29.3 GROUP-USAGE screens and the one
@@ -921,7 +922,7 @@ derivations both read (`DeclaredUsageOf`, `InheritedUsageAt`, `InheritedSignAt`)
 composition also asks (`ApplyEffectiveUsage`, `ApplyEffectiveSign` through the one `WithInheritedSign`). `UsageInheritancePass`,
 `InheritSignClausesPass` and the description completion ahead of the pipeline (`CompleteDescriptionAhead`, which keeps only its
 memo, asked through `DataBinder.CompletedAhead`) drive it. It takes the binder as `TypeExpansion` does, reading its `Edition`
-and `State`; the §2023:13.16.3 SR8 picture-less verdict (`Sr8PicturelessVerdict`) stays the entry walk's, which asks it too.
+and `State`; the §2023:13.16.3 SR8 picture-less verdict (`Sr8PicturelessVerdict`) is `UsageClauseRules`'s, which the entry asks too.
 *`UserWordDeclarations` (as built).* `Binding/UserWordDeclarations.cs`, reached as `DataBinder.Words`, is
 the one declaration funnel of a user-defined word (§2023:8.3.2.2): `DeclareUserWord` and the rules it asks of a word as
 declared (one type per word, at least one letter, a second unqualifiable declaration, a REPOSITORY intrinsic-function-name
@@ -929,6 +930,38 @@ used as a user-defined word), the recorder of a configuration name's use, the un
 and the REPOSITORY intrinsic membership (`IsRepositoryIntrinsic`, `TryIntrinsicOfThisCompilation`). Every binder, pass and
 driver that declares a word calls `Words.DeclareUserWord`. The census itself (`OwnWords`, `WordCensus`) and the COPY words
 the driver hands over (`CopyWords`) are init-time facts of the binder and stay there.
+*The data description entry (`Binding/DataDescription/`, as built).* Binding one data description entry is three steps, each
+in a type of its own: read the clauses as they are written, screen them, build the item. `DataEntryBinder`
+(`DataBinder.DataEntries`) is the sequence: `BindEntry` calls `EntryClauseReader`, which makes one `EntryClauses` (the clauses
+as written, the only carrier between the steps), then the rule sets in the order in which their diagnostics are reported, then
+`BuildItem` and `CompleteItem`. A new clause is a member of `EntryClauses`, an arm of the reader and a rule in the set that
+owns the clause. The order of the screens is behavior: it decides the order of the diagnostics and of the generated FILLER names.
+A type with a door below derives from `DataDescriptionPart`, which gives it the data binder it works for, and is made once per
+data binder.
+
+| Type (`Binding/DataDescription/`) | Door on `DataBinder` | What it owns |
+|---|---|---|
+| `DataEntryBinder` | `DataEntries` | the entry points of a run of entries (`BindEntries`, `BindRecordOutOfOrder`, `BindSubordinatesOfOpenGroup`), `BindEntry`'s sequence, the item it builds, SELECT WHEN |
+| `EntryRunWalk` | made per run | one run of entries: level numbers to hierarchy, level 66 and 88 entries, table bounds, type declarations, record close |
+| `EntryClauses`, `EntryClauseReader` | made per entry; held by `DataEntryBinder` | the clauses as written, and their one reader |
+| `EntryClausePlacement` | `EntryPlacement` | which clauses an entry may hold together and where (over `ClausePlacementRules`): composition, PROPERTY, leading clauses, CONSTANT RECORD, BASED with REDEFINES |
+| `EntryLevelRules` | `EntryLevels` | what the level number admits: level 77, the first subordinate's level, elementary or group |
+| `UsageClauseRules`, `EntryUsage`, `UsageClausePhrases` | `UsageClauses` | the USAGE clause: its phrases, its restriction (§2023:13.18.60.3 SR18, SR19), the picture-less verdict, message-tag exclusivity |
+| `LengthClauseRules` | `LengthClauses` | ANY LENGTH and DYNAMIC LENGTH |
+| `PictureClauseReader` | `PictureClauses` | the PICTURE clause's locale and editing phrases |
+| `ValueOperandReader`, `LiteralPosition` | `ValueOperands` | one VALUE operand out of the parse tree: raw text, constant-name, symbolic-character, the IN alphabet-name phrase |
+| `ValueClauseReader` | `ValueClauses` | the VALUE clause of a data item and of a table |
+| `ConditionNameEntryBinder`, `ConditionValueRules` | `ConditionNameEntries`, `ConditionValues` | the level-88 entry, and the order and width of its values |
+| `RenamesEntryBinder` | `RenamesEntries` | the level-66 entry |
+| `DataNameOperands`, `DataNameOccurrences` | the same names | a data-name written as a clause operand in any section: its shape and its referent; its subscripts and the occurrence they select |
+
+Four types beside them in `Binding/` hold what is not of one entry: `DataForests` (`Forests`: the enumerations of the item forest, one
+per population a rule names, such as `ConformanceForest` and `PlaceableItems`), `RedefinesClassLayout` (static: the offsets in a
+REDEFINES class), `ReferenceUniqueness` (`Uniqueness`: the one ambiguity report of §2023:8.4.2.2.3) and `RepositorySpecifierBinder`
+(`RepositorySpecifiers`). `DataBinder.cs` keeps the doors, the phases (`BindDeclarations`, `BindResolve`), the
+registration of names in the forest slice, the inherited GLOBAL names and the scopes. The partials that remain are `DataBinder.Configuration.cs`,
+`.EntryOrder.cs`, `.ImpliedPicture.cs`, `.NameUniqueness.cs`, `.Odo.cs`, `.Ptr.cs`, `.ReportItemDescription.cs`, `.SignClause.cs`,
+`.SynchronizedClause.cs` and `ScreenSection/DataBinder.ScreenItemDescription.cs`.
 *Seam:* `IBindPass` over its declared views (value slices and fact sets), `ProcedureBindState`'s three shapes, and
 `DataBindResult`; step 1 carries every field named above.
 *Step 10, `OoDataBinder`, as built.* `DataBinder.Oo.cs` is gone. `Binding/OoDataBinder.cs` holds a class unit's
@@ -936,8 +969,8 @@ OO half, one per binder (`DataBinder.Oo`, made from the init-only `DataBinder.Oo
 (`BoundMethods`), the method-scoped roots, the root-to-method owner map (`RootOwner`), the method declaration context
 (`BindingMethodScope`, `BindingMethod`, `EnterMethodDeclarations`), `BindMethodData` (a method's LINKAGE and
 LOCAL-STORAGE, its header formals), `BindPropertyClauses`, `BindObjectRefDescriptor` and the class-member-name
-reservation. It asks the binder for the entry binding every element kind shares (`BindEntries`, `DeclareDataEntries`,
-`BindRemainingConstants`, `CompleteDescriptionAhead`, `SealLinkageRules`, now `internal`). What the partial held that is
+reservation. It asks the binder for the entry binding every element kind shares (`DataEntryBinder.BindEntries`, and the binder's own `DeclareDataEntries`,
+`BindRemainingConstants`, `CompleteDescriptionAhead`, `SealLinkageRules`). What the partial held that is
 not OO went to its own home: `Binding/OoMethodDataScope.cs` (the per-method name scope; in `Binding/Model/`), `Binding/CompilerTemps.cs`
 (`DataBinder.Temps`: THE ONE constructor of a compiler temporary, the object-reference families that go through it, and
 the clone pairs `StorageFormPass` re-syncs), `Binding/OoPendingPropertyOp.cs` (the entry type of
@@ -1404,10 +1437,10 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    `ProgramPrototypesResolved` and `FunctionPrototypesResolved` (a null signature removes a word no provider answers). The SR1
    fact is `SymbolTable.RepeatOfRepositorySpecification`, which answers the first specification's externalized name and, when the
    repeat differs, the first as written (a text, so the fact gives no binder symbol to a string-taking member, rule (3)); its one
-   reporter is the private `DataBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
+   reporter is the private `RepositorySpecifierBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
    `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `ReportNames.SumCounterOperand85` answers
    the counters the reference names, the candidate set `ReportItemReferences.SumCounterOperand85` (which `OdoResolvePass` asks)
-   hands to the one §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous`. `SymbolTable.ReenteredConstant` answers the re-entered
+   hands to the one §2023:8.4.2.2.3 SR1 verdict, `ReferenceUniqueness.UniqueOrReportAmbiguous`. `SymbolTable.ReenteredConstant` answers the re-entered
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found while building it: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
    the sink's refusal-ledger answer (which counts an error recorded); the table now answers the fact

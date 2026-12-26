@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -21,7 +22,7 @@ internal sealed record SubscriptAdmission(bool Admits, string Rule);
 /// row instead of asking an edition predicate. Where the clause's item is identified each time a statement references it
 /// (<see cref="IdentifiedAtReference"/>), an admitted subscript takes any form a subscript takes (§2002:8.4.1.2.1) and is evaluated
 /// then; elsewhere it is an integer literal (D-CLAUSE-SUBSCRIPT, COBOL7354). A literal is screened against the item it selects by
-/// <see cref="DataBinder.ScreenOperandOccurrence"/>.</para>
+/// <see cref="DataNameOccurrences.ScreenOperandOccurrence"/>.</para>
 /// </summary>
 internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, SubscriptAdmission Y2014, SubscriptAdmission Y2023)
 {

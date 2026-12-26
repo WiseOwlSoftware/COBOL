@@ -565,7 +565,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // 88 alone (SR5). "The same element" is a TIER (a container's switch beside a container's GLOBAL 88 is the same
         // pair), and an 88 of a NEARER element is the item the reference names (§2023:8.4.6.2.1 3 a,
         // §2023:8.4.6.1): both in the one predicate.
-        bool switchCompetes = ctx.Data.SwitchConditionCompetes(dref, matches);
+        bool switchCompetes = ctx.Data.Uniqueness.SwitchConditionCompetes(dref, matches);
         // ⛔ AT COBOL-85 A DATA ITEM OF THE TIER IS ONE MORE CANDIDATE: condition-names, data-names and record-names
         // are one disjoint set (§1985:IV.4.2.2.1.1), so `IF X` over a level-88 X and a data item X is nonunique (SRL2.1); `X OF F`
         // that reaches the level-88 alone is not. Zero at every later edition, where the pair is refused at declaration (COBOL2692).

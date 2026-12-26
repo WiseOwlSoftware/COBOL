@@ -42,7 +42,7 @@ internal sealed class DynamicResolvePass : IBindPass
     /// </summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ClauseResolutionForest())
+        foreach (var item in binder.Forests.ClauseResolutionForest())
         {
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
             // The dynamic-capacity OCCURS phrase is COBOL-2014's: below it the edition gate (COBOL0900) refuses the phrase and its
@@ -76,7 +76,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // ⛔ A TYPE DECLARATION DEFINES NO REGISTER: SR28 above is a fact of the written phrase and is
             // asked of the declaration too (§2023:4.3), but the CAPACITY register is "implicitly defined" by an OCCURS entry that
             // IS placed (SR30), and a type declaration has no storage (§2023:13.18.58.4 GR2) — each clone mints its own.
-            if (DataBinder.InTypeDeclaration(item)) continue;
+            if (DataForests.InTypeDeclaration(item)) continue;
 
             // ⛔ NO GUARD BELONGS HERE FOR A **FORMAT 1** VALUE ON OR UNDER A DYNAMIC ENTRY, AND THE RULE THAT
             //    LOOKS LIKE ONE DOES NOT REACH IT (the fixed-capacity lane makes the same two-arm

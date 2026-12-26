@@ -328,8 +328,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`: its literals are the description's
                     // (DescribeReportItem); the format screen, the connective and the WRITTEN count are the walk's. A clause of another
                     // format is refused whole: neither the connective nor the count of Format 4 is asked of it.
-                    if (_d.ReportValueFormatRefused(value, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'")) continue;
-                    _d.CheckValueConnective(value, pairedConnective: true,
+                    if (_d.ValueClauses.ReportValueFormatRefused(value, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'")) continue;
+                    _d.ValueClauses.CheckValueConnective(value, pairedConnective: true,
                         $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'");
                     valueOpsWritten += value.valueItem().FirstOrDefault()?.valueClauseOperand().Length ?? 0;
                 }
@@ -898,8 +898,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         Editions.DiagnosticCursor dAt = default;
         if (depending is not null)
         {
-            (dn, dSubscripts) = _d.ClauseDataNameSubscripted(depending, $"{where}: OCCURS DEPENDING ON", SubscriptedClauseOperand.OccursDependingOn,
-                _d.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            (dn, dSubscripts) = _d.DataNameOperands.ClauseDataNameSubscripted(depending, $"{where}: OCCURS DEPENDING ON", SubscriptedClauseOperand.OccursDependingOn,
+                _d.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
             dWritten = _d.RunTimeSubscripted(depending, SubscriptedClauseOperand.OccursDependingOn);
             using var _at = Edition.At(depending);
             dAt = Edition.Cursor;

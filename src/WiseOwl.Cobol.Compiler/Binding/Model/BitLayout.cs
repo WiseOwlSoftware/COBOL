@@ -583,7 +583,7 @@ internal static class BitLayout
     /// <summary>The start bit of <paramref name="item"/> within its level-01 record at the occurrence the integer-literal
     /// <paramref name="occurrence"/> subscripts select, outermost first: <see cref="StartBitInRecord(DataItem)"/> plus, for each OCCURS
     /// level, the occurrences before the selected one, each the level's stride (<see cref="StrideBits"/> for a usage bit table, whole
-    /// bytes for any other). The caller has screened the subscripts (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    /// bytes for any other). The caller has screened the subscripts (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public static long? StartBitInRecord(DataItem item, IReadOnlyList<int> occurrence)
     {
         if (StartBitInRecord(item) is not { } bit) return null;
@@ -597,7 +597,7 @@ internal static class BitLayout
     /// <summary>⛔ EVERY DIRECT CHILD'S start bit RELATIVE to <paramref name="group"/>, in <c>group.Children</c>
     /// order, from <see cref="Walk"/> — the one §2023:8.5.1.6.3 placement. A redefining child's entry is its target's
     /// (§2023:13.18.44.4 GR1); -1 marks an unresolvable overlay chain, exactly as <see cref="StartBitWithin"/> reports
-    /// it. The REDEFINES-class walk (<c>DataBinder.AssignClassOffsets</c>) adds the group's own absolute bit
+    /// it. The REDEFINES-class walk (<c>RedefinesClassLayout.AssignClassOffsets</c>) adds the group's own absolute bit
     /// offset to each — it must not run a cursor of its own.</summary>
     public static int[] ChildStarts(DataItem group)
     {
@@ -609,7 +609,7 @@ internal static class BitLayout
     /// <summary>
     /// ⛔ THE ONE §2023:8.5.1.6.3 CURSOR WALK over a group's DIRECT children — <see cref="ExtentBits"/>,
     /// <see cref="StartBitWithin"/> and <see cref="ChildStarts"/> all read it, so a placement is written once. It had
-    /// THREE copies of the loop: the third, in <c>DataBinder.AssignClassOffsets</c>, started its
+    /// THREE copies of the loop: the third, in <c>RedefinesClassLayout.AssignClassOffsets</c>, started its
     /// cursor at the group's ABSOLUTE bit offset and rounded THAT up to a byte before the first child, so a bit group
     /// placed at bit 1 of a byte (§2023:8.5.1.6.3 — "a bit group item immediately following … elementary bit data item …
     /// of the same level") put its first member at bit 8 instead of bit 1, against "the alignment of the start of a

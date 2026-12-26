@@ -116,13 +116,13 @@
     local function (`Lowering.Emit.ClauseSubscriptMembers`), as operand evaluations of the statement that reads the position. That
     statement takes the activation site a RESUME needs (§2023:14.9.33.4 GR2 a)): an input-output statement on the file
     (`StatementValidation.ScreenEvaluatedClauseOccurrences`), a GENERATE or TERMINATE of the report, and a reference under or over the
-    occurs-depending table (`ReferenceResolver`, `DataBinder.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
+    occurs-depending table (`ReferenceResolver`, `DataNameOccurrences.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
     in that statement. A contained program's reference to a GLOBAL file or table evaluates the subscript in the member of the program that
     declares the clause, called on that program's instance (`GlobalClauseOccurrences`, kb/Work PB7670).
-  Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
-  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
+  Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataNameOperands.ScreenDataNameShape`,
+  `DataNameOperands.ClauseDataNameSubscripted`, `DataNameOccurrences.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
-  `LinageOperand.Occurrence`), `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `LinageOperand.Occurrence`), `DataNameOccurrences.ScreenOperandOccurrence`, `DataNameOccurrences.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by

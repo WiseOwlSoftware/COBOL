@@ -65,7 +65,7 @@ using WiseOwl.Cobol.Runtime;
 /// cycle; the operand of an entry is evaluated by <see cref="ConstantOperandEvaluator"/> (AS literal-1, AS
 /// arithmetic-expression-1, FROM) and <see cref="ConstantLengthOperand"/> (LENGTH OF, BYTE-LENGTH OF), which it constructs; an
 /// integer constant-name in an <c>integer-n</c> position or a PICTURE repetition is read by <see cref="IntegerOperandConstants"/>
-/// (<c>DataBinder.IntegerOperands</c>), and the VALUE operand's raw text by <c>DataBinder.ConstantValueRawText</c>.</para>
+/// (<c>DataBinder.IntegerOperands</c>), and the VALUE operand's raw text by <c>ValueOperandReader.ConstantValueRawText</c>.</para>
 /// </summary>
 internal sealed class ConstantEntryBinder(DataBinder owner)
 {

@@ -154,7 +154,7 @@ internal static class SymbolTableFinish
     private static void DeclareTree(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, DataItem item, bool implicitly)
     {
         var at = WrittenAt(item);
-        bool type = DataBinder.InTypeDeclaration(item);
+        bool type = DataForests.InTypeDeclaration(item);
         DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, offsets, ids),
             required: true);
         foreach (var condition in item.Own88s)
@@ -226,7 +226,7 @@ internal static class SymbolTableFinish
     {
         var pic = item.Pic;
         var usage = pic?.Usage ?? item.OwnUsage;
-        bool type = DataBinder.InTypeDeclaration(item);
+        bool type = DataForests.InTypeDeclaration(item);
         bool ownsField = !item.OwnsNoField && !type && item.Section is not EntrySection.Linkage;
         return new DataAttributes(
             Level: item.Level,

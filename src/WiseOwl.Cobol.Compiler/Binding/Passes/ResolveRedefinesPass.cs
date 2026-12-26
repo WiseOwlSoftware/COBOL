@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para>
 /// The REDEFINES clause's ENTRY-level syntax rules (ISO §2023:13.18.44.3) — the ones that ask about the
 /// subject and data-name-2 as WRITTEN, before the storage-class machinery (<c>ClassifyRedefinesClasses</c>) lays the
-/// overlay out: SR1 (position in the entry — <c>ScreenLeadingClausePosition</c>, DataBinder.ClausePlacement.cs, beside
+/// overlay out: SR1 (position in the entry — <c>ScreenLeadingClausePosition</c>, EntryClausePlacement, beside
 /// its §2023:13.16.3 SR4 TYPEDEF twin), SR2 (identical level-numbers), SR3 (not a level-1 file-section entry),
 /// SR8 (the size screen, in BITS, with its level-1-without-EXTERNAL exception), SR10 (no entry that defines new
 /// storage between data-name-2 and the subject), SR13 (data-name-2 is no CONSTANT RECORD) and SR15 (alignment). The clause-placement table had named <c>ResolveRedefines</c> as the home of the
@@ -47,7 +47,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// §2023:13.18.44.3 syntax rules hold of the source as written (§2023:4.3), and a type declaration nothing instantiates is
     /// still source. Walking <see cref="ForestSlice.Roots"/> alone, an unused template's `REDEFINES NOSUCH`, its oversized
     /// redefinition (SR8) or its redefinition of a table (SR5) would compile clean, and a used one would be reported only through
-    /// the copies its TYPE subjects hold. The walk is the <see cref="DataBinder.CompositionForest"/> (the template members are on it)
+    /// the copies its TYPE subjects hold. The walk is the <see cref="DataForests.CompositionForest"/> (the template members are on it)
     /// and only WRITTEN entries are screened, so a type is diagnosed once, at its declaration; a template
     /// gets no storage class (<see cref="ClassifyRedefinesClassesPass.Run"/> asks it only the clause rules).</para></summary>
     public void Run(DataBinder binder)
@@ -58,7 +58,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // CLONE. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
         // WROTE, so only an entry that is no clone (ClonedFrom null) is screened: a type is diagnosed once, at its
         // declaration, used or not. A template's own level-01 entry stays out (it has no siblings to redefine).
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
             if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
             {
                 bool written = item.ClonedFrom is null;
@@ -96,7 +96,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // Each alias is resolved in the scope of its OWNER: the record whose level-66 entries it is, or — for an alias a
         // TYPEDEF brought (CloneRenamesOnto, §2023:13.18.58.4 GR1) — the item the type was applied to, which may be a group
         // inside a record. Storage offsets are always measured from the record's own root (RenamesWindowTiler).
-        foreach (var root in binder.RenamesOwners())
+        foreach (var root in binder.Forests.RenamesOwners())
         {
             RenamesWindowTiler? tiler = null;   // the record's one offset walk, taken once its first THROUGH alias is tiled
             foreach (var ren in root.Renames66)
@@ -128,15 +128,15 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
         using var __q = binder.Edition.At(ren);
         string face = $"'{ren.DisplayName}' RENAMES";
-        info.From = binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
+        info.From = binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
             info.FromOperand.Written, out bool fromAmbiguous);
         bool thruAmbiguous = false;
         info.Thru = info.ThruOperand is { } t
-            ? binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
+            ? binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
             : null;
         // Below 2002 the candidates are the whole scope's: a unique name outside this record is no operand.
-        if (info.From is { } from0 && !DataBinder.IsWithinRegion(from0, root)) info.From = null;
-        if (info.Thru is { } thru0 && !DataBinder.IsWithinRegion(thru0, root)) info.Thru = null;
+        if (info.From is { } from0 && !DataForests.IsWithinRegion(from0, root)) info.From = null;
+        if (info.Thru is { } thru0 && !DataForests.IsWithinRegion(thru0, root)) info.Thru = null;
         if (fromAmbiguous || thruAmbiguous) return;
         if (info.From is null || (info.ThruOperand?.Name is not null && info.Thru is null))
         {
@@ -158,7 +158,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 + $"{binder.Edition.Edition.Citation()})");
             return;
         }
-        // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (DataBinder.RenamesEntry.cs): the
+        // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (RenamesEntryBinder): the
         // candidate set includes the record itself, so an operand is asked its level, its OCCURS and its record.
         bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
         if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");

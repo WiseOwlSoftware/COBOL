@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.14.3-1",
  "rule-digest": "d01567f74ff9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-1",
  "notes": "§2002:13.14.3 GR1: a group subordinate to a bit group that has no GROUP-USAGE BIT clause is implied GROUP-USAGE BIT. In the case, INNER (no clause) sits under BG GROUP-USAGE BIT and receives MOVE B\"10\" as a two-bit bit group, so F1 = B\"1\" and F2 = B\"0\" ('F1 ON', 'F2 OFF'). If INNER were an alphanumeric group, the boolean move would not land bit by bit in F1/F2. The case runs and matches at --std 2002. UsageInheritancePass passes GROUP-USAGE BIT down to subordinate groups."
 }

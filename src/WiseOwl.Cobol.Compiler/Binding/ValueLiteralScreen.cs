@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>It reads nothing but the targeted edition (<see cref="EditionContext"/>: the edition's rules and the
 /// diagnostic sink), so the data binder, the report and screen section binders and the passes share one instance
 /// (<see cref="DataBinder.ValueLiterals"/>) and a rule added here reaches every format by construction. Reading the
-/// literal out of the parse tree (<c>DataBinder.RawValueOperandText</c>) and ordering a condition-name's values
-/// (<c>DataBinder.ConditionValueOf</c>, which reads the program's collating sequence) are not screening and stay
+/// literal out of the parse tree (<c>ValueOperandReader.RawValueOperandText</c>) and ordering a condition-name's values
+/// (<c>ConditionValueRules.ConditionValueOf</c>, which reads the program's collating sequence) are not screening and stay
 /// with the binder that walks the entry.</para>
 /// </summary>
 internal sealed class ValueLiteralScreen(EditionContext edition)
@@ -94,7 +94,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// the USAGE clause") is an <b>ALL FORMATS</b> rule, and SR16 carries SRs 10–15 into FORMAT 2 as well
     /// ("Syntax rules 10, 11,12,13,14,and 15 above apply") — so the format-2 (table) literals are governed exactly
     /// as the format-1 one is. They were not: the four checks below sat INLINE at the format-1 call site, and
-    /// <c>DataBinder.BuildTableValueSpecs</c>' per-occurrence literals reached the emitter unscreened, so
+    /// <c>ValueClauseReader.BuildTableValueSpecs</c>' per-occurrence literals reached the emitter unscreened, so
     /// <c>05 B PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2)</c> compiled clean at strict 2023 where its
     /// format-1 twin is COBOL1657. The <c>feedback_two_arm_dispatch</c> shape on the VALUE clause's own formats;
     /// extracting the screen is the fix, so a rule added here reaches every format BY CONSTRUCTION.</para>
@@ -799,7 +799,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// SR2 — "If the category of the subject of the entry is numeric, all literals in the VALUE clause shall be
     /// numeric and shall be permissible values within the range indicated by the PICTURE clause or the USAGE
     /// clause" — is an ALL FORMATS rule, and SR16 carries SRs 10–15 in as well, so a format-2 literal is governed
-    /// exactly as the format-1 one. It was not: <c>DataBinder.BuildTableValueSpecs</c>' literals went straight to the
+    /// exactly as the format-1 one. It was not: <c>ValueClauseReader.BuildTableValueSpecs</c>' literals went straight to the
     /// emitter, so <c>05 B PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2).</c> compiled clean at strict 2023
     /// where its format-1 twin is COBOL1657. The text the funnel RETURNS is what gets stored — including the
     /// <c>--permissive</c> numeric rewrite of a class-mismatched literal, so the emitter's per-occurrence literal

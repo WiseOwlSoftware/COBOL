@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The DATA DIVISION section a data-description entry is written in — the argument of
-/// <c>DataBinder.BindEntries</c> (the section-scoped placement rules, e.g. CONSTANT RECORD is WS/LS-only, ISO
+/// <c>DataEntryBinder.BindEntries</c> (the section-scoped placement rules, e.g. CONSTANT RECORD is WS/LS-only, ISO
 /// §2023:13.18.15.3 SR1) and, per root, <see cref="DataItem.Section"/> (the section-worded operand rules).</summary>
 public enum EntrySection
 {

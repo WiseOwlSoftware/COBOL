@@ -54,7 +54,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
             if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
             {
                 item.SetRedefinition(
@@ -77,7 +77,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         // The clause finds no entry because an entry's place was refused: the redefined entry is one whose level-number is, or this entry was written
         // below an elementary one. That report is the one diagnostic (kb/Work PB9221).
         if (item.Parent is { Pic: not null } or { DescriptionRefused: true }
-            || binder.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
+            || binder.Forests.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
         {
             binder.Edition.NoteEntryRefusalReported(item);
             return;

@@ -142,7 +142,7 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
 /// program-prototype-name-1"); <paramref name="ByLiteral"/> says which, because beside a literal the name answers none of
-/// §2023:12.3.8.3 SR14's alternatives. Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
+/// §2023:12.3.8.3 SR14's alternatives. Collected by <c>RepositorySpecifierBinder.BindProgramSpecifier</c>; RESOLVED by
 /// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
@@ -372,7 +372,7 @@ internal sealed class LinkageBinder(DataBinder data)
     internal void CallBindLinkage(Core.ProgramUnitContext program, CsNameScope rootNames)
     {
         if (program.dataDivision()?.linkageSection() is { } ls)
-            _roots.AddRange(data.BindEntries(ls.dataDescriptionEntry(), rootNames, EntrySection.Linkage));
+            _roots.AddRange(data.DataEntries.BindEntries(ls.dataDescriptionEntry(), rootNames, EntrySection.Linkage));
 
         // The header's USING and RETURNING phrases: the ONE header binding every arm calls (ProcedureHeaderBinder). The names any ADDRESS OF in this unit or a contained one takes are the SAME scan the pointer pass forces
         // cells from (a GLOBAL formal can be addressed from a contained program).
@@ -492,7 +492,7 @@ internal sealed class LinkageBinder(DataBinder data)
     internal void CallBindExternalAndGlobal(Core.ProgramUnitContext program)
     {
         // ⛔ READ FROM THE BOUND ITEMS, NEVER FROM THE PARSE TREE. The clause-placement
-        // screen (DataBinder.ClausePlacement.cs) has already ADMITTED or REFUSED every EXTERNAL / GLOBAL clause at
+        // screen (EntryClausePlacement) has already ADMITTED or REFUSED every EXTERNAL / GLOBAL clause at
         // its entry — level 1 (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format (SR7), the
         // section (EXTERNAL: working-storage only), and EXTERNAL×REDEFINES/BASED (SR5) — and only an admitted
         // clause is in the written entry. The parse-tree scan this replaces re-derived the rule
@@ -514,7 +514,7 @@ internal sealed class LinkageBinder(DataBinder data)
             if (item.RedefinesTargetName is not null)
                 throw new InvalidOperationException(
                     $"EXTERNAL record '{item.DisplayName}' also redefines '{item.RedefinesTargetDisplayName}' — the §2023:13.16.3 SR5 "
-                    + "clause-placement screen should have refused its EXTERNAL clause (DataBinder.ClausePlacement.cs)");
+                    + "clause-placement screen should have refused its EXTERNAL clause (EntryClausePlacement)");
             CallMakeExternal(item);
         }
 
@@ -644,7 +644,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// FD-record case keys by the FILE's externalized name, §2023:13.18.22.4 GR5; a WS record keys by its own name).
     /// A record with a national or pointer-class leaf cannot be carried by the shared byte cell — rejected
     /// loud, conformant-but-unimplemented. Every NUMERIC leaf rides it on its pinned byte form
-    /// and every BOOLEAN leaf, USAGE BIT included, rides it on the §2023:8.5.1.6.3 packing. The population is <see cref="DataBinder.ByteWindowResidueOf"/>'s, never a second list.</summary>
+    /// and every BOOLEAN leaf, USAGE BIT included, rides it on the §2023:8.5.1.6.3 packing. The population is <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>'s, never a second list.</summary>
     /// <param name="item">The record.</param>
     /// <param name="externalName">The cell's key when it is not the record's own externalized name.</param>
     /// <param name="areaWidth">The fewest bytes the cell holds, for an external file's area; the record's own width otherwise.</param>

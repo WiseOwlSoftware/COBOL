@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -14,7 +15,7 @@ using Core = CobolParserCore;
 /// steps that let a constant entry's length phrase (and a TYPE-typed formal's composition, <c>ProcedureHeaderBinder</c>) measure
 /// an item described later or not yet completed. It holds the entry walk's open descriptions, the records and entries bound out
 /// of source order, the table bounds still pending, and the subtrees completed ahead of the pipeline; the data binder's section
-/// walk (<see cref="DataBinder.BindEntries"/>) reports each entry to it and asks it what was bound ahead. Owned by the data
+/// walk (<see cref="DataEntryBinder.BindEntries"/>) reports each entry to it and asks it what was bound ahead. Owned by the data
 /// binder (<see cref="DataBinder.Demand"/>), like its other carved binders.
 /// <para><b>The order.</b></para>
 /// The ORDER in which the data division's records bind. The binder walks each section's entries in
@@ -25,14 +26,14 @@ using Core = CobolParserCore;
 /// LENGTH OF W. 01 W PIC X(7).</c> describes A as X(7).
 /// <para>So the records bind in DEPENDENCY order and stand in SOURCE order. When a constant's value is demanded and
 /// its operand's record has not been reached, that record — its level-01 or level-77 entry and every entry up to the
-/// next one, its 66 and 88 entries included — is bound then, through the same <see cref="DataBinder.BindEntries"/> walk, and
+/// next one, its 66 and 88 entries included — is bound then, through the same <see cref="DataEntryBinder.BindEntries"/> walk, and
 /// parked (<see cref="_preboundRecordRoots"/>). The section's own walk, on reaching it, places the parked roots
 /// exactly where it would have placed them and skips the entries, so the forest, the file's record list and every
 /// later pass see source order. An item later in a record that is still being described is bound the same way at the
 /// granularity of its own entry (<see cref="BindLaterEntriesOfOpenRecord"/>): the entry, its
 /// subordinates and each group entry between it and its nearest bound ancestor bind now, and the walk attaches them
 /// where they stand — an entry SUBORDINATE to the entry whose OCCURS bound demanded the constant included, since that
-/// entry's item exists before its table bounds bind (<see cref="DataBinder.BindTableBounds"/>). Measuring an item whose own
+/// entry's item exists before its table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>). Measuring an item whose own
 /// description is open — the description that referenced the constant — is the SR4 cycle.</para>
 /// <para><b>The completion.</b></para>
 /// ⛔ A LENGTH PHRASE MEASURES THE COMPLETED DESCRIPTION. §2023:13.10.4 GR5 / GR6 determine a constant's
@@ -66,7 +67,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal sealed record OpenDescription(Core.DataDescriptionEntryContext Entry, Stack<DataItem> Stack, int Level)
     {
         /// <summary>The entry's own item, once it exists while its description is still open: while its table bounds
-        /// bind (<see cref="DataBinder.BindTableBounds"/>).</summary>
+        /// bind (<see cref="EntryRunWalk.BindTableBounds"/>).</summary>
         public DataItem? Item { get; set; }
     }
 
@@ -103,7 +104,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
 
     /// <summary>Is <paramref name="item"/> an ANCESTOR of an entry being bound — a group whose subordinate entries are
     /// still being described? The other half of <see cref="IsDescriptionOpen"/>: an entry's OWN item, open only while
-    /// its table bounds bind (<see cref="DataBinder.BindTableBounds"/>), has every other clause applied already.</summary>
+    /// its table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>), has every other clause applied already.</summary>
     private bool HasSubordinatesBeingDescribed(DataItem item) =>
         _openDescriptions.Any(d => item.Level < d.Level && d.Stack.Contains(item));
 
@@ -111,7 +112,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// (<see cref="DataItem.TableBoundsPending"/>).</summary>
     private readonly Dictionary<DataItem, Core.OccursClauseContext> _pendingTableBounds = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Take <paramref name="item"/>'s OCCURS clause whose bounds are still to bind (<see cref="DataBinder.BindTableBounds"/>):
+    /// <summary>Take <paramref name="item"/>'s OCCURS clause whose bounds are still to bind (<see cref="EntryRunWalk.BindTableBounds"/>):
     /// false when it has none pending.</summary>
     internal bool TakePendingTableBounds(DataItem item, out Core.OccursClauseContext occurs) =>
         _pendingTableBounds.Remove(item, out occurs!);
@@ -131,7 +132,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             int end = start + 1;
             while (end < run.Count && !DataBinder.EndsRecord(run[end])) end++;
             var record = run.Skip(start).Take(end - start).ToList();
-            var roots = owner.BindRecordOutOfOrder(record, section);
+            var roots = owner.DataEntries.BindRecordOutOfOrder(record, section);
             _preboundRecordRoots[run[start]] = roots;
             _preboundEntries.UnionWith(record);
             any = true;
@@ -145,14 +146,14 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// indirectly, upon the value of constant-name-1") is not violated: W's length does not depend on K, so W can be
     /// measured before the walk reaches it.
     /// <para>For every entry declaring <paramref name="name"/> whose bind has not begun inside a record whose walk HAS
-    /// begun: the entry and its subordinate entries are bound now, through the same <see cref="DataBinder.BindEntries"/> walk,
+    /// begun: the entry and its subordinate entries are bound now, through the same <see cref="DataEntryBinder.BindEntries"/> walk,
     /// and so is each group entry between it and its nearest already-bound ancestor (that entry alone — its other
     /// subordinates are the walk's). Each item links to its parent at once, so qualification, the OCCURS depth and the
     /// ancestor screens see the real chain, and the walk ATTACHES it when it reaches the entry
     /// (<see cref="TakePreboundEntry"/>), so the parent's members keep source order. A description that does depend
     /// on the constant meets the constant's own cycle check while it binds here — the SR4 violation, reported as such.</para>
     /// <para>An entry subordinate to the entry whose description is being bound right now links to that entry's item,
-    /// which exists while the entry's table bounds bind (<see cref="DataBinder.BindTableBounds"/>) — the one place an entry with
+    /// which exists while the entry's table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>) — the one place an entry with
     /// subordinates may demand a constant. Before the item exists only the elementary-only clauses read a constant
     /// (PICTURE, VALUE, DYNAMIC LENGTH), so there an entry with a subordinate has no ancestor to link to and its own
     /// clause rule reports the source.</para></summary>
@@ -172,7 +173,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
                 // The operand's own entry carries its subordinate run; an ancestor group entry binds alone.
                 int end = j == index ? SubordinateRunEnd(run, j) : j + 1;
                 var entries = run.Skip(j).Take(end - j).ToList();
-                owner.BindEntriesAheadOfWalk(entries, section, parent);
+                owner.DataEntries.BindEntriesAheadOfWalk(entries, section, parent);
                 if (!_entryItems.TryGetValue(run[j], out var bound)) break;   // the entry described no item (reported)
                 _preboundEntryItems[run[j]] = bound;
                 foreach (var subordinate in entries.Skip(1)) _preboundEntryItems[subordinate] = null;
@@ -198,7 +199,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         if (!_preboundGroups.Remove(group, out var at)) return;
         int end = SubordinateRunEnd(at.Run, at.Index);
         var entries = at.Run.Skip(at.Index + 1).Take(end - at.Index - 1).ToList();
-        owner.BindSubordinatesOfOpenGroup(entries, at.Section, group);
+        owner.DataEntries.BindSubordinatesOfOpenGroup(entries, at.Section, group);
         foreach (var subordinate in entries)
         {
             _preboundEntryItems[subordinate] = null;
@@ -342,7 +343,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     {
         var pending = _entryItems.Values
             .Where(i => (i.TypeRefName is not null || i.SameAs is not null)
-                && !DataBinder.InTypeDeclaration(i) && !HasSubordinatesBeingDescribed(i))
+                && !DataForests.InTypeDeclaration(i) && !HasSubordinatesBeingDescribed(i))
             .ToList();
         foreach (var subject in pending) ComposeAhead(subject);
         return pending.Count > 0;
@@ -388,7 +389,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         var reached = new List<(DataItem Register, DataItem? Table, Core.DataDescriptionEntryContext? Entry, int Distance)>();
         void Reach(DataItem? parent, DataItem? table, Core.DataDescriptionEntryContext? entry, string? spelling)
         {
-            if (parent is null || DataBinder.InTypeDeclaration(parent) || Distance(parent) is not { } distance) return;
+            if (parent is null || DataForests.InTypeDeclaration(parent) || Distance(parent) is not { } distance) return;
             var register = DynamicResolvePass.RegisterOf(parent, table, written.Name, spelling, uid: 0);
             if (owner.Symbols.QualifierChains.QualifierChainMatches(register, written.QualifierWords)) reached.Add((register, table, entry, distance));
         }
@@ -437,7 +438,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
                 owner.Symbols.Entries.Record(owner.Symbols.Entries.EntryOf(table.OccursSpec!.CapacityRegister!), word, report: true);
     }
 
-    // ── The section walk's reports (DataBinder.BindEntries) ───────────────────────────────────────────────────────────
+    // ── The section walk's reports (DataEntryBinder.BindEntries) ───────────────────────────────────────────────────────────
 
     /// <summary>The walk has begun <paramref name="entry"/>'s bind: a record whose first entry is begun is bound or being bound.</summary>
     internal void Begin(Core.DataDescriptionEntryContext entry) => _entriesBound.Add(entry);
@@ -472,7 +473,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal PicInfo? ReportPictureOf(Core.ReportGroupEntryContext entry) => _reportPictures.GetValueOrDefault(entry);
 
     /// <summary>The VALUE operand <paramref name="operand"/> stands for the literal <paramref name="text"/>
-    /// (<see cref="DataBinder.RawValueOperandText"/>).</summary>
+    /// (<see cref="ValueOperandReader.RawValueOperandText"/>).</summary>
     internal void ReadValueOperand(Core.ValueClauseOperandContext operand, string text) => _valueTexts[operand] = text;
 
     /// <summary>The text of the literal the VALUE operand <paramref name="operand"/> stands for (a constant-name's literal, a
@@ -480,7 +481,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal string? ValueTextOf(Core.ValueClauseOperandContext operand) => _valueTexts.GetValueOrDefault(operand);
 
     /// <summary><paramref name="item"/>'s OCCURS clause, whose bounds bind once the item exists and is linked
-    /// (<see cref="DataBinder.BindTableBounds"/>).</summary>
+    /// (<see cref="EntryRunWalk.BindTableBounds"/>).</summary>
     internal void DeferTableBounds(DataItem item, Core.OccursClauseContext occurs) => _pendingTableBounds[item] = occurs;
 
     /// <summary>Is <paramref name="item"/> the root of a subtree completed ahead of the pipeline? Its walks have run there.</summary>

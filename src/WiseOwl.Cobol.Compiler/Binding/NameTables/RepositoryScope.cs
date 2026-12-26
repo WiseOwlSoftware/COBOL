@@ -134,7 +134,7 @@ internal sealed class RepositoryScope
     }
 
     /// <summary>The externalized name the AS phrase of a REPOSITORY specifier gives, or null when it writes none. The literal is
-    /// read by the PURE <see cref="ExternalizedName.Peek"/>: <c>DataBinder.BindSpecifierExternalizedName</c> reports on it, once, and a
+    /// read by the PURE <see cref="ExternalizedName.Peek"/>: <c>RepositorySpecifierBinder.BindSpecifierExternalizedName</c> reports on it, once, and a
     /// rejected literal (null) resolves by the declared word, its own fallback. A constant-name operand (§2023:13.10.3 SR2) is read off
     /// the parse tree, so the question can be asked before any DATA DIVISION is bound.</summary>
     internal static string? ExternalizedLiteralOf(Core.RepositoryEntryContext specifier, DirectiveTimeline<CompilationVariableEvent> variables,

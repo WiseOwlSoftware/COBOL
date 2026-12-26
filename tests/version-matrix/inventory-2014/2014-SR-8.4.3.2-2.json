@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.3.2-2",
  "rule-digest": "56b9a335bdcc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ConditionName.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs",
  "test-ref": "conformance:cases/8.4.4-Condition-name/SR-8_4_4_3-2; conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/pb567-condition-name-misqualified",
  "notes": "§2014:8.4.3.2 SR2 defers to §2014:8.4.1.1 (SR4, SR5 of §2014:8.4.1.1.2). Arms: qualification by conditional variable and group, with subscripts (SR-8_4_4_3-2 'A2 YES'/'B2 NO'); by group, deeper chain, file-name, IN and OF (pb567 Q1-Q8); a qualifier that does not hold the condition-name is refused (pb567-condition-name-misqualified)."
 }

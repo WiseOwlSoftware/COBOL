@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -321,13 +322,13 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ A NAME OPERAND OF SEND OR RECEIVE IS ASKED ITS WRITTEN SHAPE BEFORE IT IS READ. SEND's TO operand (message-server-name-1 or
     /// data-name-2, §2023:14.9.38.2), its RETURNING data-name-1 and RECEIVE's data-name-1 and data-name-2 (§2023:14.9.31.2) are all printed as NAMES: no subscript
     /// (§2023:8.4.2.3.1), no reference modification (§2023:8.4.3.3.3 NOTE) and no special register (§2023:8.4.3.1.2 Format 10 / 11 are identifiers). The grammar's one
-    /// <c>dataReference</c> alternative parses every such shape. The question is the ONE data-name-n shape screen, <see cref="DataBinder.ScreenDataNameShape"/>
+    /// <c>dataReference</c> alternative parses every such shape. The question is the ONE data-name-n shape screen, <see cref="DataNameOperands.ScreenDataNameShape"/>
     /// (COBOL2024), the same one the SORT and MERGE keys and the file clauses ask; a qualifier is a name's own form (§2023:8.4.2.2.2 Format 1) and passes.</summary>
     /// <returns>true when the operand is written as a name; false after reporting it.</returns>
     /// <param name="clause">the ONE clause whose general format prints this operand — <see cref="SendClause"/> or <see cref="ReceiveClause"/> — quoted in the
     /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's.</param>
     private bool ScreenName(Core.DataReferenceContext dref, string face, string clause) =>
-        ctx.Data.ScreenDataNameShape(dref, face,
+        ctx.Data.DataNameOperands.ScreenDataNameShape(dref, face,
             $"a name is what the statement's general format prints here ({clause})");
 
     /// <summary>⛔ §2023:14.9.38.2 prints `END-SEND` on its own line with NO brackets in BOTH formats, and Format 1's `RETURNING data-name-1` line with none either,

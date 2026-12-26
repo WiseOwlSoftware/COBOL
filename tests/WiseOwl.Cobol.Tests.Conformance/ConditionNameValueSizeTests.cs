@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// SR33 makes that level-88 entry the subject; §2023:8.5.1.3.2 GR3 gives a condition-name entry "no true concept of
 /// level", so it is neither of §2023:8.5.1.3.1's record subdivisions; and §2023:13.18.63.4 GR19 gives it its conditional
 /// variable's characteristics only IMPLICITLY — which is what "explicit" excludes. The three level-88 call sites
-/// in <c>DataBinder.BindCondition</c> nevertheless handed the screen the CONDITIONAL VARIABLE's size, so all three
+/// in <c>ConditionNameEntryBinder.BindCondition</c> nevertheless handed the screen the CONDITIONAL VARIABLE's size, so all three
 /// arms rejected legal source.</para>
 ///
 /// <para>⛔ THIS CLASS HOLDS BOTH ARMS OF THE DISPATCH IN ONE PLACE — the withheld size for a condition-name

@@ -170,7 +170,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             : mode.OUTPUT() is not null ? CommunicationFormat.Output
             : CommunicationFormat.InputOutput;
         var names = ReadClauses(entry, name, format, out int? destinationTable, out var indexNames);
-        var records = host.BindEntries(entry.dataDescriptionEntry(), rootNames, EntrySection.Communication);
+        var records = host.DataEntries.BindEntries(entry.dataDescriptionEntry(), rootNames, EntrySection.Communication);
         host.State.Forest.AddWorkingStorageRoots(records);
         var written = records;
         bool anyClause = entry.cdClause().Length > 0 || entry.cdSeriesName().Length > 0;

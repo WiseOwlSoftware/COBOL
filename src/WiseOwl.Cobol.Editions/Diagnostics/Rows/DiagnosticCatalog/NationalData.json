@@ -21,7 +21,7 @@
     "byte surfaces, the SORT/MERGE keys, and §2023:13.18.60.3 SR12's",
     "national-form numeric, numeric-edited and boolean. ONE caller remains,",
     "GateFileRecordByteSurfacePass, and its residue clause now names only what",
-    "DataBinder.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60",
+    "RedefinesClassLayout.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60",
     "USAGE band — USAGE FUNCTION-POINTER / MESSAGE-TAG, which gain no PicInfo at all). The id stays",
     "\"national-data\" because it is a PUBLISHED diagnostic key; the TEXT says what it reports."
   ]

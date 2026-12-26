@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -104,7 +105,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// its own paragraph overrides its class's for the method's whole source element, its LOCAL-STORAGE and LINKAGE entries
     /// included): the model of the method whose data division is being bound
     /// (<see cref="BindingMethod"/>, folded over the class's by <see cref="BindMethodData"/>), else the unit's own. THE one
-    /// answer every OPTIONS fact an entry's description reads comes from (<see cref="DataBinder.BindEntry"/>: the
+    /// answer every OPTIONS fact an entry's description reads comes from (<see cref="DataEntryBinder.BindEntry"/>: the
     /// FLOAT-BINARY endianness a standard binary floating-point item without an endianness-phrase takes, §2023:11.9.8.3 SR2/SR3);
     /// the statement half of the same override is <see cref="ProcedureBindState.Options"/>, the emission half
     /// <c>EmitContext.Options</c>.</summary>
@@ -360,12 +361,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     // answering — into the method's local roots: recovery only (the compile has failed), so the method
                     // body's references to these names do not draw a cascade of "not defined" errors that would bury the
                     // real one. There is no static-field mapping of method data any more.
-                    m.Binding!.LocalRoots.AddRange(data.BindEntries(ws.dataDescriptionEntry(), data.RootNames));
+                    m.Binding!.LocalRoots.AddRange(data.DataEntries.BindEntries(ws.dataDescriptionEntry(), data.RootNames));
                 }
                 if (dd.localStorageSection() is { } ls)
-                    m.Binding!.LocalRoots.AddRange(data.BindEntries(ls.dataDescriptionEntry(), data.RootNames, EntrySection.LocalStorage));
+                    m.Binding!.LocalRoots.AddRange(data.DataEntries.BindEntries(ls.dataDescriptionEntry(), data.RootNames, EntrySection.LocalStorage));
                 if (dd.linkageSection() is { } lk)
-                    m.Binding!.LinkageRoots.AddRange(data.BindEntries(lk.dataDescriptionEntry(), data.RootNames, EntrySection.Linkage));
+                    m.Binding!.LinkageRoots.AddRange(data.DataEntries.BindEntries(lk.dataDescriptionEntry(), data.RootNames, EntrySection.Linkage));
                 data.Constants.BindRemainingConstants();
             }
         }
@@ -491,7 +492,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     }
 
     /// <summary>§2023:13.18.42.3 SR1, "The PROPERTY clause may be specified only in the working-storage section of a factory
-    /// definition or an instance definition", refused at an entry that writes the clause (<c>DataBinder.BindEntry</c>) or whose TYPE or
+    /// definition or an instance definition", refused at an entry that writes the clause (<c>DataEntryBinder.BindEntry</c>) or whose TYPE or
     /// SAME AS clause, <paramref name="copiedBy"/>'s, brings it in (<see cref="BindPropertyClauses"/>).</summary>
     internal void RefusePropertyPlacement(string entryWhere, string place, DataItem? copiedBy = null) =>
         Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause "

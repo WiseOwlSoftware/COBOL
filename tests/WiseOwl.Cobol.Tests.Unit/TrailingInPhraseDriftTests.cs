@@ -33,9 +33,9 @@ public sealed class TrailingInPhraseDriftTests
         string grammar = Regex.Replace(GrammarSource.Read(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Frontend", "Grammar",
             "Core", "CobolExpressions.g4"))), @"//[^\r\n]*", "");
         Assert.Matches(new Regex(@"\bvalueRange\s*:[^;]*\(\s*IN\?\s+cobolWord\s*\)\?"), grammar);
-        string binder = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs")));
+        string binder = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataDescription", "ValueOperandReader.cs")));
         int at = binder.IndexOf("RangeAlphabetPhraseOf(Core.ValueClauseContext", StringComparison.Ordinal);
-        Assert.True(at >= 0, "DataBinder.RangeAlphabetPhraseOf — the VALUE clause's IN-omitted peel — is gone");
+        Assert.True(at >= 0, "ValueOperandReader.RangeAlphabetPhraseOf — the VALUE clause's IN-omitted peel — is gone");
         string body = binder.Substring(at, Math.Min(2500, binder.Length - at));
         Assert.Contains("IsAlphabetName(", body);
         Assert.Contains("value.IN() is not null", body);

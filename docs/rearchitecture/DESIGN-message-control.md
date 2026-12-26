@@ -287,7 +287,7 @@ no parse alternative reads.
 
 - **`PicCategory.MessageTag`** (`Binding/Model/PicInfo.cs`): a PICTURE-less elementary category beside `ProgramPointer` and
   `FunctionPointer`, whose value rides a managed slot of its 8 character positions (DOC-A.1-212). `PictureAnalyzer.ParseUsage` keeps returning
-  `Usage.MessageTag` and loses its COBOL1943 refusal; `DataBinder.BindEntry`'s usage chain, which binds
+  `Usage.MessageTag` and loses its COBOL1943 refusal; `DataEntryBinder.BindEntry`'s usage chain, which binds
   `PicInfo.MessageTagRecovery()` today, binds a new `PicInfo.MessageTagItem()` factory beside
   `PicInfo.FunctionPointerItem`. `PicInfo.MessageTagRecovery` and its recovery comments are deleted (in `DataBinder`,
   `ItemCategory`, `IntrinsicArgumentRules` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
@@ -357,7 +357,7 @@ name are Format 2's; both is COBOL5488; a bare name that is no message-tag item 
 then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's message-server-name-1 never does (it is
 "the name of a message server run unit", no data item). The screens, in order:
 
-1. The name shape of every data-name operand (`DataBinder.ScreenDataNameShape`, COBOL2024), as today.
+1. The name shape of every data-name operand (`DataNameOperands.ScreenDataNameShape`, COBOL2024), as today.
 2. SEND SR1: literal-1 is alphanumeric or national.
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.

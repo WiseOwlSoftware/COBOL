@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.44.1",
  "rule-digest": "3e3136e342fb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#redefinesClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#RedefinesTarget; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RedefinesDataName2; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#redefinesClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#RedefinesTarget; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#RedefinesDataName2; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
  "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-FMT-13_16_42_1; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-entry-rules-ws; conformance:cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf09_01; conformance:cases/13.16-Data-description/pb1280-redefines-after-picture",
  "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: data-name entry: 2002-FMT-13_16_42_1; no entry-name clause: g2-redefines-cd-entry-rules-ws; FILLER: g85_bf09_01; REDEFINES not right after the level-number and entry-name refused: pb1280-redefines-after-picture."
 }

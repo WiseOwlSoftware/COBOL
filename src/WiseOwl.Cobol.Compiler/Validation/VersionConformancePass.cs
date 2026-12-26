@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;        // Place subtypes (RefModPlace, …), PicCategory, Usage
 using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03); CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
@@ -53,7 +54,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// literal gate + the §2023:8.9 funnel to the parse-arm (14h.1 foundation → 14h.4b), so the binder holds ZERO
 /// statement-level edition Checks. Step 14g is relocating the DATA/PICTURE/OO gates: <b>14g.1 (DONE)</b> moved the 8
 /// PicInfo USAGE / PICTURE-category gates to the bound-arm <see cref="GateData"/> enumerator over
-/// <c>DataBinder.ConformanceForest()</c>; <b>14g.2 (DONE)</b> moved all four data-description-clause gates
+/// <c>DataForests.ConformanceForest()</c>; <b>14g.2 (DONE)</b> moved all four data-description-clause gates
 /// (BASED/TYPE/PROPERTY/TYPEDEF) to the parse-arm on RECOGNITION — none needs a resolved fact, and a bound-arm home
 /// drops the 0900 on a declaration-error path (the review correction, DEVLOG 734: even init-only <c>IsTypedef</c>
 /// fails, because the typedef ITEM is discarded from the forest when RegisterTypeDecl rejects it or it binds into
@@ -410,7 +411,7 @@ internal sealed class VersionConformancePass
     // and so never gated). An item a SAME AS clause copied is gated only for a construct its source does not have (DataItem.FaultIsOfCopySource).
     private void GateData(DataBinder data)
     {
-        foreach (var item in data.ConformanceForest())
+        foreach (var item in data.Forests.ConformanceForest())
             GateDataItem(item, $"data item '{item.DisplayName}'");
         // Report printable items are SYNTHETIC DataItems in the RD model (off the forest) — their national/boolean
         // PICTURE gates fired in Analyze with the report where-string (ReportSectionBinder.cs); reproduce that here.
@@ -878,13 +879,13 @@ internal sealed class VersionConformancePass
         /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para>
         /// <para>⛔ EACH PHRASE IS GATED ON THE USAGES THAT PRINT IT ALONE. On any other usage no edition has the construct, so
         /// "requires COBOL-2023" would be false of it; the binder's one screen refuses the phrase there by its own code
-        /// (<see cref="DataBinder.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
+        /// (<see cref="UsageClauseRules.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
         public override object? VisitUsageClause(CobolParserCore.UsageClauseContext ctx)
         {
-            if (ctx.noSignPhrase() is not null && DataBinder.UsagePrints(ctx, UsagePhrase.NoSign))
+            if (ctx.noSignPhrase() is not null && UsageClauseRules.UsagePrints(ctx, UsagePhrase.NoSign))
                 Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
             if (Array.Exists(ctx.floatFormatPhrase(), p =>
-                    DataBinder.UsagePrints(ctx, p.encodingPhrase() is null ? UsagePhrase.Endianness : UsagePhrase.Encoding)))
+                    UsageClauseRules.UsagePrints(ctx, p.encodingPhrase() is null ? UsagePhrase.Endianness : UsagePhrase.Encoding)))
                 Check(Constructs.UsageFloatFormatPhrase2014,
                     "the USAGE clause's endianness-phrase / encoding-phrase");
             return base.VisitChildren(ctx);
@@ -1372,7 +1373,7 @@ internal sealed class VersionConformancePass
         /// tracks the corresponding argument at runtime, GR1). Parse-arm (recognition) like the BASED gate:
         /// <c>DataItem.IsAnyLength</c> is cleared by the binder on every SR1/SR2/SR3/SR4 shape violation, so a
         /// bound-arm home would drop the 0900 on exactly the declaration-error paths. The §2023:13.18.2 placement SRs
-        /// stay bind-time (DataBinder.BindEntry + the unit/method sweeps).</summary>
+        /// stay bind-time (DataEntryBinder.BindEntry + the unit/method sweeps).</summary>
         public override object? VisitAnyLengthClause(CobolParserCore.AnyLengthClauseContext ctx)
         {
             if (InGatedDataEntry(ctx)) Check(Constructs.AnyLengthClause2002, "the ANY LENGTH clause");
@@ -1383,7 +1384,7 @@ internal sealed class VersionConformancePass
         /// variable-length, minimum-length-zero PIC X/N elementary string). Parse-arm (recognition) like the ANY
         /// LENGTH gate: <c>DataItem.IsDynamicLength</c> is cleared by the binder on every SR1/SR18 shape violation,
         /// so a bound-arm home would drop the 0900 on exactly the declaration-error paths. The §2023:13.18.19.3 /
-        /// §2023:13.16.3 SR18 shape SRs stay bind-time (DataBinder.BindEntry, COBOL1561/1563/2258).</summary>
+        /// §2023:13.16.3 SR18 shape SRs stay bind-time (DataEntryBinder.BindEntry, COBOL1561/1563/2258).</summary>
         public override object? VisitDynamicLengthClause(CobolParserCore.DynamicLengthClauseContext ctx)
         {
             if (InGatedDataEntry(ctx)) Check(Constructs.DynamicLengthItem2014, "the DYNAMIC LENGTH clause");
@@ -1925,7 +1926,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>Whether <paramref name="ctx"/> (a data-description clause) sits inside a real
         /// <c>dataDescriptionEntry</c> whose level is NEITHER 66 nor 88 — i.e. exactly the entries the binder routes
-        /// through <c>DataBinder.BindEntry</c>'s storage-clause loop (the former gate site). It excludes two families:
+        /// through <c>DataEntryBinder.BindEntry</c>'s storage-clause loop (the former gate site). It excludes two families:
         /// (1) a level-66 RENAMES / level-88 condition-name entry, which <c>BindEntries</c> intercepts BEFORE the
         /// clause loop (<c>lvl is 66 or 88</c> → continue), so a clause mis-attached to one was never gated; and
         /// (2) — the 14g.3-review correction (DEVLOG 736) — a report-group or screen-section entry, which reuse the

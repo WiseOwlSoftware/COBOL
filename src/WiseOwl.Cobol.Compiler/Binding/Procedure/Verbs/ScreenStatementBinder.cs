@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -237,7 +238,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         // takes no subscript and no reference modifier.
         if (reference.dataReferenceSuffix().Any(suffix => suffix.qualification() is null))
             return Refuse("a screen-name takes no subscript and no reference modifier");
-        var name = DataBinder.KeyReference(reference);
+        var name = DataNameOperands.KeyReference(reference);
         var found = ctx.Data.State.Screens.Resolve(name.Name, name.Qualifiers);
         // An entry of a SCREEN SECTION that was refused where it stands (in a method, §2023:13.9.3 SR1), or one refused by its
         // level-number (§2023:13.18.33.3 SR6), is bound to no record: the statement is the consequence of that report.
