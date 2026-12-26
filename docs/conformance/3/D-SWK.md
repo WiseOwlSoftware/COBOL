@@ -29,12 +29,12 @@
   before the sequence phase, which only unchecked EC-FLOW-RETURN admits (§2023:14.9.34.4 GR1), finds the file at end; a
   RELEASE executed after it, which only unchecked EC-FLOW-RELEASE admits (§2023:14.9.32.4 GR1), releases to no phase and
   the record is not returned. **(f) A record holding managed slots** — a strongly-typed SD record with a
-  message-tag, object-reference or pointer leaf, which has no byte form (D-SLOT, A.1 item 210) — is stored as its one-way
+  message-tag or pointer leaf (the file section admits no object reference, §2023:13.18.60.3 SR15), which has no byte form (D-SLOT, A.1 item 210) — is stored as its one-way
   transfer image, the positions the keys are windows over, and the slot values themselves stay RESIDENT for the
   statement's life, one small array per such record (`SortWork._carried`), because a managed reference cannot be written
   to a run file; the record's frame, which can spill, holds only the index of its array, and RETURN gives the array back
   with the record (§2023:14.9.32.4 GR2, §2023:14.9.34.4 GR3, GR5 b)). The memory limit of (a) therefore bounds the records' characters
-  and not these arrays. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
+  and not these arrays. A variable-length SD record with such leaves is not admitted and the statement is refused. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
   carries each pointer or message-tag leaf as its 8-position token (A.1 items 212/216), so USING decodes the record into
   the SD record and releases the slot vector beside its image (`SortTransferEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
   GIVING writes the stored image, which is that token. Witnesses: `conformance-test:SortWorkSpillConformanceTests`

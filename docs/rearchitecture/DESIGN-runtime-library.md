@@ -2720,8 +2720,8 @@ second path:
   (46) record sizes 0 and the key count (50) 0, so it has no key descriptors and no alternate roots; `MetaPage.Decode` reads `M` with
   any other value in those four fields as a slot that does not validate (null), as an unknown organization byte always was. The
   work slot's classification (R6) treats a different kind as FOREIGN, as it treats conflicting attributes. `MetaPage.Describes`
-  answers `StoreFormat.Message` for a committed `M` slot (a keyed OPEN reads it as a conflict, a sequential I-O or EXTEND OPEN as a paged store), so a COBOL OPEN of it answers '39' (§2023:14.9.27.4 GR10's conflict), never a
-  misread; `PagedFile.Open(..., messageStore:)` adopts only a store of its own family and answers '30', writing nothing, for the other
+  answers `StoreFormat.Message` for a committed `M` slot (a keyed OPEN reads it as a conflict, a sequential I-O or EXTEND OPEN as a paged store), so a RELATIVE or INDEXED OPEN of it other than OUTPUT, and a sequential OPEN I-O or EXTEND, answer '39' (§2023:14.9.27.4 GR10's conflict); a sequential
+  OPEN INPUT reads bytes and OPEN OUTPUT replaces the file; `PagedFile.Open(..., messageStore:)` adopts only a store of its own family and answers '30', writing nothing, for the other
   (a keyed file someone put at `mcs.store`; the MCS answers it 92 until `cobol mcs reset`). No format version change: a build before
   this one decodes an `M` slot as no slot, finds the magic and answers '30' (`StoreFormat.Damaged`).
 - **The statement core.** `Store/StatementLanding.Complete(file, trees, ordinals, drawnTransaction, addition)` is the
