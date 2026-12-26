@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-/// <summary>⛔ THE BINDER'S IDENTIFICATION POINT (ISO §2023:14.6.4 GR7; DESIGN-binder-bound-tree.md "Identification points"): one
-/// statement's operands identified ONCE, in the order the caller offers them (SOURCE order). Each operand is rewritten by
+/// <summary>The binder's identification point (ISO §2023:14.6.4 GR7): one
+/// statement's operands identified once, in the order the caller offers them (source order). Each operand is rewritten by
 /// <see cref="ItemIdentification.Freeze(Place, IIdentificationHoist)"/>, which hands every run-time address fragment to this hoist; the hoist mints
 /// a <see cref="StatementLocal"/> (<see cref="StatementLocalRole.IdentifiedOperand"/>, ordinal from the unit's
 /// <c>ProcedureBindState.NextIdentifiedOperand</c>) and records the <see cref="IdentifiedFragment"/>. <see cref="Queue"/>
@@ -17,7 +17,7 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     private ProcedureBindState State => data.Procedure;
 
     /// <summary>The place with its run-time fragments identified into locals. A place with none is returned as it is: the symbol table links a written
-    /// reference's place INSTANCE to its occurrence (<c>ReferenceResolver.Linked</c>), so the listing's use of the reference (written, modified, read) is found
+    /// reference's place instance to its occurrence (<c>ReferenceResolver.Linked</c>), so the listing's use of the reference (written, modified, read) is found
     /// by that instance; an identified place is a new instance and takes the original's link (<c>EntryStore.Relink</c>).</summary>
     public Place Identify(Place place)
     {
@@ -52,7 +52,7 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     }
 
     /// <summary>A BY REFERENCE argument's place identified (§2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter
-    /// occupies the same storage area as the argument"). ⛔ EVERY ACTIVATION PASSES ITS BY REFERENCE ARGUMENTS HERE, whatever its written
+    /// occupies the same storage area as the argument"). Every activation passes its by reference arguments here, whatever its written
     /// form, and the argument's storage must be the cell the two elements share. That was decided before the procedure division was bound, from the
     /// parse (<see cref="StorageClaimScan"/>); an argument it did not claim would cross as a copy evaluated only when the formal is used, a
     /// wrong answer with no diagnostic, so the compilation stops. Not asked of a formal, whose storage is its own argument's, of a compiler
@@ -65,7 +65,7 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
         var root = place.Item.Root;
         if (root.Section is not (null or EntrySection.Linkage) && root.Class is not { IsCellBacked: true } && DataBinder.CellCanCarry(root))
             throw new InvalidOperationException($"'{place.Item.DisplayName}' is passed BY REFERENCE and its storage is no cell: the storage-claim "
-                + "scan does not read this form of an activation (StorageClaimScan, PB8060)");
+                + "scan does not read this form of an activation (StorageClaimScan)");
         var identified = Freeze(place);
         bool own = ItemIdentification.TestsBounds(identified);
         Test(own ? identified.Undecorated : identified);

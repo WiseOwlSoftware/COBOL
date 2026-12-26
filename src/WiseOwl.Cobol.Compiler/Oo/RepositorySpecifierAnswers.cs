@@ -17,8 +17,8 @@ internal enum SpecifierOutcome { Answered, Unanswered, Refused }
 internal sealed record SpecifierAnswer(SpecifiedUnit Unit, SpecifierOutcome Outcome);
 
 /// <summary>
-/// ⛔ THE §2023:12.3.8.3 SR6 / SR9 / SR16 ANSWERS FOR THE REPOSITORY SPECIFIERS OF A COMPILATION GROUP (DESIGN-external-repository §8.4,
-/// §8.5; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (13)): whether a CLASS, INTERFACE or PROPERTY specifier
+/// The §2023:12.3.8.3 SR6 / SR9 / SR16 answers for the REPOSITORY specifiers of a compilation group:
+/// whether a CLASS, INTERFACE or PROPERTY specifier
 /// written without EXPANDS names something "there shall be information in the external repository" for, asked of the built class table
 /// (<see cref="OoClassTable"/>: its name tier and its importer) in the scope of the specifier's source element
 /// (<see cref="SourceElementScopes.RepositoryScopeFor"/>). One per bind session (<c>BindSession.RepositoryAnswers</c>), constructed over
@@ -27,8 +27,8 @@ internal sealed record SpecifierAnswer(SpecifiedUnit Unit, SpecifierOutcome Outc
 /// </summary>
 internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceElementScopes elements)
 {
-    /// <summary>⛔ ISO §2023:12.3.8.3 SR6 AND SR9 FOR ONE CLASS-SPECIFIER OR INTERFACE-SPECIFIER WITHOUT EXPANDS (DESIGN-external-repository
-    /// §8.4): "there shall be information in the external repository for the class" (the interface) the specifier names — one the
+    /// <summary>ISO §2023:12.3.8.3 SR6 and SR9 for one class-specifier or interface-specifier without EXPANDS:
+    /// "there shall be information in the external repository for the class" (the interface) the specifier names, one the
     /// group defines, the standard class BASE (always there, §2023:16.1), a parameterized definition of the group or of the repository
     /// (an EXPANDS operand, expanded here or not), or one the external repository publishes (<see cref="ObjectClassNames.Specified"/>, the one answer).
     /// Null when the specifier was asked before: it is answered once (<paramref name="specifier"/>, the entry), however many source
@@ -53,8 +53,8 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _specifiersAsked = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The PROPERTY specifiers awaiting <see cref="CheckPropertySpecifiers"/>, each once: a property is "part of one of the
-    /// classes or interfaces that are declared in this REPOSITORY paragraph" (§2023:12.3.8.3 SR16), and a class's accessors — a
-    /// PROPERTY clause's synthesized pair included — exist only once its data has bound, so the question is asked
+    /// classes or interfaces that are declared in this REPOSITORY paragraph" (§2023:12.3.8.3 SR16), and a class's accessors (a
+    /// PROPERTY clause's synthesized pair included) exist only once its data has bound, so the question is asked
     /// when every roster is complete.</summary>
     private readonly List<(Core.RepositoryEntryContext Entry, string Word, string? Externalized)> _propertySpecifiers = [];
 
@@ -65,11 +65,11 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         if (_propertySpecifiers.All(p => !ReferenceEquals(p.Entry, entry))) _propertySpecifiers.Add((entry, word, externalized));
     }
 
-    /// <summary>⛔ ISO §2023:12.3.8.3 SR16, for every PROPERTY specifier recorded: "a) If literal-4 is specified, there shall be information
+    /// <summary>ISO §2023:12.3.8.3 SR16, for every PROPERTY specifier recorded: "a) If literal-4 is specified, there shall be information
     /// in the external repository for the property literal-5 that is part of one of the classes or interfaces that are declared in this
-    /// REPOSITORY paragraph" and "b) … for the property property-name-1" otherwise — a class (a definition of the group or an import,
-    /// base chain and implemented interfaces included) or an interface (its inherited ones included) of THIS paragraph with an accessor
-    /// of the property <c>literal-4 ?? word</c> (DESIGN-external-repository §8.5, determination D-R5). None is REPO-1 at the specifier,
+    /// REPOSITORY paragraph" and "b) … for the property property-name-1" otherwise, a class (a definition of the group or an import,
+    /// base chain and implemented interfaces included) or an interface (its inherited ones included) of this paragraph with an accessor
+    /// of the property <c>literal-4 ?? word</c>. None is REPO-1 at the specifier,
     /// reported through <paramref name="report"/>, which is handed the text of what was searched.</summary>
     internal void CheckPropertySpecifiers(Action<Core.RepositoryEntryContext, string, string?> report)
     {
@@ -81,7 +81,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
             foreach (var other in (entry.Parent as Core.RepositoryParagraphContext)?.repositoryEntry() ?? [])
             {
                 // A parameterized definition's own paragraph declares its formals (§2023:11.3.3 SR8): which class or interface each
-                // stands for, and so which property it has, is each expansion's (§2023:9.3.12) — whose re-parsed paragraph this rule asks.
+                // stands for, and so which property it has, is each expansion's (§2023:9.3.12), whose re-parsed paragraph this rule asks.
                 if (other.className() is { } formalClass && other.CLASS() is not null && scope.IsFormal(formalClass.GetText())
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;

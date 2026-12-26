@@ -16,8 +16,8 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     /// <summary>The stream's shape is checked again before the next pass trusts the memo.</summary>
     internal void Reset() => _referencesMemoCurrent = false;
 
-    /// <summary>⛔ A RESERVED WORD IS READ AS A PROCEDURE HEADER'S NAME ONLY WHERE THE HEADER IT WOULD BEGIN IS WRITTEN
-    /// — the predicate on the two definition slots, <c>paragraphName</c> (<paramref name="follower"/>
+    /// <summary>A reserved word is read as a procedure header's name only where the header it would begin is written:
+    /// the predicate on the two definition slots, <c>paragraphName</c> (<paramref name="follower"/>
     /// the separator period) and <c>sectionName</c> (the word SECTION). ISO §2023:14.4.3: "A paragraph consists of a
     /// paragraph-name followed by a separator period"; the general formats of §2023:14.2.1 write a section header as
     /// <c>section-name-1 SECTION.</c> A procedure-name is a user-defined word, so a word §2023:8.9 reserves at this edition stands there only as
@@ -26,9 +26,9 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     /// <c>RECEIVE SECTION.</c> are headers naming a reserved word. Where the header does not follow, the word is its
     /// keyword: <c>END-DISPLAY MOVE 2 TO W-K.</c> at the start of a sentence is a scope terminator no statement owns
     /// (§2023:14.5.3.2, COBOL0306), exactly as <c>END-ADD</c> there is, and <c>CONSTANT MOVE 1 TO W-N.</c> at --std 2002 a
-    /// reserved word where the header's user word stands (COBOL0901 at the word). Without this the gated word was the
-    /// only reading the prediction had left, so the header was taken and the parse died at the next token with
-    /// "a period may be missing" — and the period it advised turned the terminator into a paragraph-name.
+    /// reserved word where the header's user word stands (COBOL0901 at the word). Without this predicate the gated word would be
+    /// the only reading the prediction has left: the header would be taken, the parse would die at the next token with
+    /// "a period may be missing", and the period it advises would turn the terminator into a paragraph-name.
     /// <para>Only a reservation-gated word §2023:8.9 reserves here (<see cref="EditionWordPredicates.ReservedGatedWord"/>): a free gated word is the
     /// user-defined word the reservation gate retypes, and every other word's header reading is untouched. A statement VERB
     /// alone before the period (<c>FREE.</c>, <see cref="IsBareVerbSentence"/>) is a header only where the program names the
@@ -37,34 +37,34 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     internal bool procedureHeaderHere(int follower)
         => TokenStream.LT(1) is not { } word || parser.EditionWords.ReservedGatedWord(word) is null
            || (TokenStream.LA(2) == follower
-               // ⛔ A BARE VERB IS A HEADER ONLY WHERE THE PROGRAM NAMES IT AS ONE: `FREE.` is the paragraph
+               // A bare VERB is a header only where the program names it as one: `FREE.` is the paragraph
                // header of a reserved name only when a procedure reference elsewhere uses the word; with none it is the verb's
                // statement lacking its operand, whose own report the sentence gets (the always-reserved verbs' rule,
                // ReservedProcedureName). A word no statement begins with (END-DISPLAY) has no statement reading to yield to.
                && (follower != CobolLexer.DOT || !SentenceIsTheVerbsStatement(word)));
 
-    /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN WHERE A PROCEDURE-NAME STANDS — the word and its §2023:8.9
-    /// message when the sentence the syntax error at <paramref name="offending"/> falls in reads COMPLETELY with one
+    /// <summary>A word §2023:8.9 reserves, written where a procedure-name stands: the word and its §2023:8.9
+    /// message when the sentence the syntax error at <paramref name="offending"/> falls in reads completely with one
     /// reserved word of it taken as a user-defined word, and that word then stands in a procedure-name slot
     /// (<c>procedureName</c>, a definition or a reference); else null. ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used
     /// as user-defined words or system-names", and a procedure-name is a user-defined word (§2023:8.3.2.2).
-    /// <para>A word reserved at EVERY edition (READ, DISPLAY, EXIT) is a keyword token, which no name slot can take, so
+    /// <para>A word reserved at every edition (READ, DISPLAY, EXIT) is a keyword token, which no name slot can take, so
     /// the parse reads it as the keyword and dies after it: <c>PERFORM READ.</c> is an inline PERFORM whose READ statement
     /// refuses the period, <c>GO TO READ.</c> a target-less GO TO and a READ statement, <c>DISPLAY SECTION.</c> a DISPLAY
-    /// of the word SECTION where a section header stands — each a COBOL0001 that never names the word. A
+    /// of the word SECTION where a section header stands, and the parse error alone (COBOL0001) never names the word. A
     /// reservation-gated word has a name-slot alternative of its own (<c>reservedGatedWord</c>); a word
     /// reserved everywhere cannot have one, because a keyword alternative in <c>procedureName</c> would compete with every
     /// statement and header reading it is one of. So the question is asked after the fact, and only of an error: the
     /// candidates are the offending token and the first token of every open rule and of the rule each matched last (the
     /// misread statement begins at the word), each re-read with the word retyped to <c>IDENTIFIER</c>, from the sentence's first token through its
-    /// separator period, as a <c>sentence</c> and — when the word begins the sentence and the sentence is not a bare verb
-    /// (<see cref="IsBareVerbSentence"/>) that no other sentence names as a procedure (<see cref="NamedAsAProcedureElsewhere"/>)
-    /// — as a <c>sectionDefinition</c> and a <c>paragraphDefinition</c>, whose
+    /// separator period, as a <c>sentence</c> and, when the word begins the sentence and the sentence is not a bare verb
+    /// (<see cref="IsBareVerbSentence"/>) that no other sentence names as a procedure (<see cref="NamedAsAProcedureElsewhere"/>),
+    /// as a <c>sectionDefinition</c> and a <c>paragraphDefinition</c>, whose
     /// header it then names. A reading that parses the whole span with the word under <c>procedureName</c> is the one the
     /// source means; a genuine fault elsewhere fails every re-read, and its own report stands. <c>Through</c> is the stream
     /// index of the span's last token (its separator period): the one fault covers the sentence the re-read judged.
     /// <paramref name="mayName"/> is the caller's veto on a candidate: the error strategy keeps an explicit scope terminator
-    /// out (§2023:14.5.3.2: written where a statement may end it IS the terminator, so <c>PERFORM END-PERFORM</c> stays the
+    /// out (§2023:14.5.3.2: written where a statement may end it is the terminator, so <c>PERFORM END-PERFORM</c> stays the
     /// empty inline PERFORM, COBOL2072).</para></summary>
     internal (IToken Word, string Message, int Through)? ReservedProcedureName(IToken offending, Func<IToken, bool> mayName)
     {
@@ -80,13 +80,13 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
                 && !candidates.Contains(last))
                 candidates.Add(last);
             if (ctx.RuleIndex == CobolParserCore.RULE_sentence) { first = ctx.Start; break; }
-            // ⛔ IN THE PROCEDURE DIVISION, OR JUST PAST ITS END. A word no statement begins with and no
+            // In the PROCEDURE division, or just past its end. A word no statement begins with and no
             // header takes (`ZERO.`, `FILLER.` after `STOP RUN.`) ends the division's paragraph list, so the parser has
             // returned from procedureDivision when the error is read; the division it completed last is the fact that
             // survives, and the word stands where its next paragraph header would.
             inProcedureDivision |= ctx.RuleIndex == CobolParserCore.RULE_procedureDivision || EndsWithAProcedureDivision(ctx);
         }
-        // A prediction that failed BETWEEN sentences (`ALTER READ TO P1.`: neither a sentence nor a procedure header
+        // A prediction that failed between sentences (`ALTER READ TO P1.`: neither a sentence nor a procedure header
         // survived READ) stands at the first token of the sentence the source writes, which no sentence context holds yet.
         if (first is null && inProcedureDivision && TokenStream.LT(1) is { } next)
         {
@@ -128,8 +128,8 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
         return parser.Readings.Reading(copies, rule, out _) is { Next: TokenConstants.EOF } reading && NamesAProcedure(reading.Tree, asName);
     }
 
-    /// <summary>⛔ IS THE RESERVED WORD NAMED AS A PROCEDURE BY ANOTHER SENTENCE OF THE PROGRAM? The one piece
-    /// of evidence that decides a bare <c>VERB.</c> sentence (<see cref="IsBareVerbSentence"/>): ISO §2023:8.3.2.1 SR1) ("Reserved
+    /// <summary>Is the reserved word named as a procedure by another sentence of the program? The one piece
+    /// of evidence that decides a bare <c>VERB.</c> sentence (<see cref="IsBareVerbSentence"/>): ISO §2023:8.3.2.1 SR1 ("Reserved
     /// words shall not be used as user-defined words or system-names") is broken by a USE of the word as a name, and a
     /// procedure reference (<c>PERFORM VERB.</c>, <c>GO TO VERB.</c>) elsewhere is what shows the sentence is that name's
     /// paragraph header. With none, nothing written shows a use, and the sentence is the verb's statement lacking its operand.
@@ -149,9 +149,9 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     }
 
     /// <summary>The stream index of every token of <paramref name="type"/> whose sentence, read with that token as a user-defined
-    /// word, names a procedure with it: the evidence <see cref="NamedAsAProcedureElsewhere"/> asks, gathered ONCE per word
+    /// word, names a procedure with it: the evidence <see cref="NamedAsAProcedureElsewhere"/> asks, gathered once per word
     /// (a legal <c>GOBACK.</c> reaches the question at every <c>GOBACK.</c> sentence, so a
-    /// per-token scan of the whole stream was quadratic in them). A token that is itself a bare verb sentence
+    /// scan of the whole stream per token would be quadratic in them). A token that is itself a bare verb sentence
     /// (<see cref="IsBareVerbSentence"/>) is no reference without a read: <c>VERB.</c> is no <c>sentence</c> when the word is
     /// a user-defined one, so the commonest legal case costs two neighbour lookups per sentence, never a parse.</summary>
     private List<int> ProcedureReferencesToTheWord(int type)
@@ -184,7 +184,7 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
 
     /// <summary>The memo for the stream as it stands now: the one kept from an earlier pass when the stream is the same object with
     /// every token's type and channel unchanged, else a new one. Checked once per pass (<see cref="_referencesMemoCurrent"/>, cleared by
-    /// <see cref="CobolParserCoreBase.Reset"/>), as a token the parse itself retypes during a pass is read the way the memo has always read it.</summary>
+    /// <see cref="CobolParserCoreBase.Reset"/>), so a token the parse itself retypes during a pass does not rebuild the memo.</summary>
     private ReferencesMemo ReferencesMemoForThisPass()
     {
         var shape = new long[TokenStream.Size];
@@ -203,7 +203,7 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
     /// <summary>Whether <paramref name="word"/> is a statement verb that is its sentence's only word: the separator period
     /// stands before it and after it (<c>STOP.</c>, <c>DISPLAY.</c>, <c>MOVE.</c>, <c>PERFORM.</c>, <c>READ.</c>, <c>FREE.</c>),
     /// which the parse took as that statement and refused at the period or at the word (a reservation-gated
-    /// verb), the error strategy reporting both at the period. That text is ALSO a paragraph header (§2023:14.4.3: "A paragraph consists of a paragraph-name followed
+    /// verb), the error strategy reporting both at the period. That text is also a paragraph header (§2023:14.4.3: "A paragraph consists of a paragraph-name followed
     /// by a separator period"), and no token of it says which the source meant. The evidence is elsewhere in the program
     /// (<see cref="NamedAsAProcedureElsewhere"/>): a reference makes it the header of a reserved paragraph-name (COBOL0901), and
     /// none leaves the operand the statement lacks, a fault the source certainly holds, with its own report, as every other
@@ -214,15 +214,15 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
            && TokenSpan.PreviousDefault(TokenStream, word.TokenIndex) is { } before && TokenSpan.EndsSentence(before)
            && TokenSpan.NextDefault(TokenStream, word.TokenIndex) is { } after && TokenSpan.EndsSentence(after);
 
-    /// <summary>⛔ ONE DECISION FOR A BARE VERB: is <paramref name="word"/> a verb that is its sentence's
+    /// <summary>One decision for a bare verb: is <paramref name="word"/> a verb that is its sentence's
     /// only word (<see cref="IsBareVerbSentence"/>) with no procedure reference elsewhere to make it a header
-    /// (<see cref="NamedAsAProcedureElsewhere"/>)? Then the sentence is the verb's STATEMENT, whole or lacking its operand, and
+    /// (<see cref="NamedAsAProcedureElsewhere"/>)? Then the sentence is the verb's statement, whole or lacking its operand, and
     /// the header reading, the reserved-procedure-name reading and the reserved-word report each yield to it.</summary>
     internal bool SentenceIsTheVerbsStatement(IToken word)
         => IsBareVerbSentence(word) && !NamedAsAProcedureElsewhere(word);
 
-    /// <summary>⛔ THE VERB'S STATEMENT LACKING ITS OPERAND, NEVER A COMPLETE ONE:
-    /// <see cref="SentenceIsTheVerbsStatement"/> and the verb alone is no statement. <c>FREE.</c> lacks the data-name §2023:14.9.15.2
+    /// <summary>Is the sentence the verb's statement lacking its operand, not a complete one?
+    /// <see cref="SentenceIsTheVerbsStatement"/> holds and the verb alone is no statement. <c>FREE.</c> lacks the data-name §2023:14.9.15.2
     /// prints and <c>DISPLAY.</c> the operand of §2023:14.9.11.2 Format 1, but <c>GOBACK.</c> (§2023:14.9.18), <c>COMMIT.</c> (§2023:14.9.7) and
     /// <c>ROLLBACK.</c> (§2023:14.9.36) are complete with none, and a legal sentence is never faulted. Asked of the grammar
     /// (<see cref="VerbAloneIsAStatement"/>), never of a list of verbs.</summary>

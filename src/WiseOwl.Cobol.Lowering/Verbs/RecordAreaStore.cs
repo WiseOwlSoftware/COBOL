@@ -9,17 +9,15 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE INPUT-OUTPUT STORE PRIMITIVES AS EMIT-TREE NODES (kb/Work PB6999; DESIGN-emit-tree.md sections 4 and 9): the store of a record image into a record area
+/// The input-output store primitives as emit-tree nodes: the store of a record image into a record area
 /// (<see cref="SequentialIoEmitter.ImageInto"/>) and of a file's I-O status into its FILE STATUS item (<see cref="SequentialIoEmitter.EmitStoreFileStatus"/>), built from
-/// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime member, with no text of its own. Each primitive returns the statement these build, and
-/// writes the text it always wrote, as one recorded run, only for a place this class refuses: a REDEFINES view's window, a level-66 alias, a group with no image (the loud
-/// Tier-C island), a native numeric record (its decode is <c>NumericRenderer.CarrierOfImage</c>'s), a unit with no program class, and an unresolvable FILE STATUS item. So an
-/// emitter that converts receives a node from the primitive whatever the place, and the text arms shrink as <see cref="PlaceTree"/> states the forms it refuses.
+/// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime member. Each primitive answers false for a place it states no store for, and its
+/// caller (<see cref="SequentialIoEmitter"/>) then emits the loud statement for a group with no image (the Tier-C island) or refuses with the reason.
 /// </summary>
 internal static class RecordAreaStore
 {
     /// <summary>The statement that stores the record image <paramref name="image"/> into the record area <paramref name="record"/>, or false when a place has no tree.
-    /// A group record takes the WHOLE image, fitted to the record's BYTE extent (§2023:14.9.30.4 GR14, GR15 measure a record in bytes), through
+    /// A group record takes the whole image, fitted to the record's BYTE extent (§2023:14.9.30.4 GR14, GR15 measure a record in bytes), through
     /// <see cref="PlaceTree.WriteRecordAreaImage"/>. An elementary record decodes its storage bytes (§2023:14.9.30.4 GR13c; §2023:14.9.34.4 GR3) through
     /// <see cref="ReceivingStore.StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>: a national record is not fitted first, because the decode fills a position the image
     /// is too short to hold with the national space (§2023:14.9.30.4 GR15); every other one is fitted to its bytes. <paramref name="storesIntoOwnItem"/> is
@@ -51,7 +49,7 @@ internal static class RecordAreaStore
     /// <summary>The statement that stores <paramref name="file"/>'s two-character I-O status into its FILE STATUS item <paramref name="place"/> (ISO §2023:12.4.5.8.4 GR1;
     /// §2023:9.1.13.1), or false when the place has no tree. The status is fitted to the item's width (<c>CobolString.Store</c>); a group item (an alphanumeric group of two
     /// characters, §2023:12.4.5.8.3 SR2) takes it as its whole image (<see cref="PlaceTree.WriteFullGroupImage"/>), an elementary one as its value. A group with no image
-    /// is refused: its store is the loud Tier-C island the primitive's text writes.</summary>
+    /// is refused (false): the caller emits the loud Tier-C island statement for it.</summary>
     public static bool TryFileStatus(TreeEmission tree, FileModel file, Place place, DataItem item, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;

@@ -19,8 +19,8 @@
   "citation": "§2023:12.3.7.3 SR2/SR3",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2644 — an OO definition's environment division carries a part its kind may not.",
-    "ONE code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter."
+    "COBOL2644: an OO definition's environment division carries a part its kind may not.",
+    "It is one code for the one placement table, <c>OoEnvironmentRules.Screen</c>, its only reporter."
   ],
   "arms": [
     {

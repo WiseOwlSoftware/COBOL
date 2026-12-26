@@ -17,12 +17,12 @@ using Core = CobolParserCore;
 /// paragraph's syntax rules.</summary>
 internal static class ProgramIdParagraphBinder
 {
-    /// <summary>Build one <see cref="BoundUnit"/> from a program unit's IDENTIFICATION DIVISION: the DECLARED
-    /// name (program-name-1 / user-function-name-1), the EXTERNALIZED name the <c>AS</c> phrase gives it, and the
-    /// COMMON / INITIAL / RECURSIVE attributes with their per-edition + placement gates (§2023:11.10.3 SR4–6).
-    /// <para>ISO §2023:11.10.4 GR1 keeps the two names DISTINCT — "Program-name-1 names the program declared by this
+    /// <summary>Build one <see cref="BoundUnit"/> from a program unit's IDENTIFICATION DIVISION: the declared
+    /// name (program-name-1 / user-function-name-1), the externalized name the <c>AS</c> phrase gives it, and the
+    /// COMMON / INITIAL / RECURSIVE attributes with their per-edition + placement gates (§2023:11.10.3 SR4-6).
+    /// <para>ISO §2023:11.10.4 GR1 keeps the two names distinct ("Program-name-1 names the program declared by this
     /// program definition. Literal-1, if specified, is the name of the program that is externalized to the
-    /// operating environment" — so this keeps them in separate fields: one field would
+    /// operating environment") so this keeps them in separate fields: one field would
     /// break §2023:10.7.3 SR2's END PROGRAM match, §2023:14.9.4.3 SR15's AS NESTED lookup and the §2023:15.65.4 RV4 MODULE-NAME
     /// determination.</para></summary>
     internal static BoundUnit Bind(
@@ -38,11 +38,11 @@ internal static class ProgramIdParagraphBinder
         // stand-in for a character the edition does not fold).
         string written = CobolWordRule.WrittenSpelling(nameWord, name);
         bool isFunction = pid is null && fid is not null;
-        // A signature-only prototype unit — a FUNCTION-ID prototype (M2-UDF-3) or a §2023:11.10.2 Format-2 PROGRAM-ID
-        // prototype (§2023:11.10.4 GR6 — program-prototype-name-1 identifies the prototype, literal-1
-        // its externalized name, which the AS arm below already reads for either paragraph). ONE grammar node,
+        // A signature-only prototype unit, a FUNCTION-ID prototype or a §2023:11.10.2 Format-2 PROGRAM-ID
+        // prototype (§2023:11.10.4 GR6, program-prototype-name-1 identifies the prototype, literal-1
+        // its externalized name, which the AS arm below already reads for either paragraph). One grammar node,
         // `prototypePhrase`, answers for both kinds. The COBOL-2002 introduction gates are
-        // VersionConformancePass.Run (bound-arm over group.Units — BoundUnit.IsPrototype is drop-proof).
+        // VersionConformancePass.Run (bound-arm over group.Units, BoundUnit.IsPrototype is drop-proof).
         bool isPrototype = (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null;
         string what = $"{(isFunction ? "FUNCTION-ID" : "PROGRAM-ID")} '{written}'{(isPrototype ? " IS PROTOTYPE" : "")}";
         var unitKind = SourceUnitShape.KindOf(isFunction, isPrototype);
@@ -50,17 +50,17 @@ internal static class ProgramIdParagraphBinder
         if (!SourceUnitShape.GateRefuses(unitKind, edition))
         {
             if (isPrototype)
-                // §2023:10.6.2 SR4 — the BODY of a prototype, one screen for every prototype kind.
+                // §2023:10.6.2 SR4: the body of a prototype, one screen for every prototype kind.
                 PrototypeUnitRules.ScreenBody(what,
                     idBody?.identificationParagraph().Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null),
                     ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), methodPrototype: false, edition);
-            // §2023:10.6.1 — the SHAPE of EVERY unit kind (containment, end marker, the procedure-division bracket), one
+            // §2023:10.6.1: the shape of every unit kind (containment, end marker, the procedure-division bracket), one
             // table.
             SourceUnitShape.Screen(what, unitKind,
                 parent is null ? null : SourceUnitShape.KindOf(parent.IsFunction, parent.IsPrototype), ctx, edition);
         }
-        // §2023:11.10.2 Format 1's attribute group is a §2023:5.2.6.4 choice-indicator group — any order, each alternative at
-        // most ONCE — and the grammar's `programIdAttribute+` is the superset the only-once half is read from.
+        // §2023:11.10.2 Format 1's attribute group is a §2023:5.2.6.4 choice-indicator group (any order, each alternative at
+        // most once) and the grammar's `programIdAttribute+` is the superset the only-once half is read from.
         var attributes = pid?.programIdAttributes()?.programIdAttribute() ?? [];
         string group = $"PROGRAM-ID '{written}'";
         using var attributePosition = edition.At(pid);   // the PROGRAM-ID paragraph, for the repeat / 0886 / 0887 messages
@@ -78,8 +78,8 @@ internal static class ProgramIdParagraphBinder
             ConstructRegistry.Row(Constructs.ProgramIdRecursive2002));
         bool initial = initialAttr is not null, common = commonAttr is not null, recursive = recursiveAttr is not null;
 
-        // §2023:11.10.3 SR5 / SR6 — the CONTAINER chain ("directly or indirectly contains this program"). SR5 reads the
-        // container's EFFECTIVE recursive attribute (the one §2023:11.10.4 GR4 hands down is still "a recursive program");
+        // §2023:11.10.3 SR5 / SR6: the container chain ("directly or indirectly contains this program"). SR5 reads the
+        // container's effective recursive attribute (the one §2023:11.10.4 GR4 hands down is still "a recursive program");
         // SR6 reads a container's INITIAL clause, which is never inherited. The nearest offending container is named.
         if (initialAttr is not null)
             for (var anc = parent; anc is not null; anc = anc.Parent)
@@ -98,7 +98,7 @@ internal static class ProgramIdParagraphBinder
                     break;
                 }
 
-        // §2023:11.10.2 / §2023:11.5.2's `[ AS literal-1 ]` — the externalized name. Absent, §2023:8.3.2.2 2)
+        // §2023:11.10.2 / §2023:11.5.2's `[ AS literal-1 ]`: the externalized name. Absent, §2023:8.3.2.2 2)
         // externalizes the user-defined word itself, so the two names coincide.
         string externalized = name;
         if ((pid?.externalizedNamePhrase() ?? fid?.externalizedNamePhrase()) is { } asPhrase)
@@ -106,7 +106,7 @@ internal static class ProgramIdParagraphBinder
             using var _ = edition.At(asPhrase);
             string kind = isFunction ? "FUNCTION-ID" : "PROGRAM-ID";
             string rule = isFunction ? edition.Edition.CiteRule("§2023:11.5.3 SR1", "§2023:11.5.3 SR1", y2002: "§2002:11.4.2 SR1", y2014: "§2014:11.5.2 SR1") : edition.Edition.CiteRule("§2023:11.10.3 SR1", "§2023:11.10.3 SR1", y2002: "§2002:11.9.2 SR1", y2014: "§2014:11.10.2 SR1");
-            // §2023:11.10.3 SR2 — FORMAT 1 only: "Literal-1 shall not be specified in a program that is contained
+            // §2023:11.10.3 SR2: FORMAT 1 only: "Literal-1 shall not be specified in a program that is contained
             // within another program." §2023:8.3.2.2 2) externalizes "program-names of OUTERMOST programs", so a
             // containee has no externalized name for the phrase to give. §2023:11.5.3 states no such rule (a
             // function definition is never contained), so the gate keys on the containment, not the kind.
@@ -122,26 +122,26 @@ internal static class ProgramIdParagraphBinder
                 externalized = lit1;
         }
 
-        // program-id-recursive-2002: the pass owns the edition gate (Exec Step E).
+        // program-id-recursive-2002: the pass owns the edition gate.
         if (initial && recursive)
             edition.Error(DiagnosticArms.ProgramInitialRecursiveExclusive.InitialRecursiveMutuallyExclusiveDefinitionFormat, written);
         if (common && parent is null)
             edition.Error(DiagnosticArms.CommonProgramNotContained.CommonMaySpecifiedOnlyContainedProgram, written);
 
-        // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
-        // function always possesses the recursive attribute and may call itself" — implicit, never the
-        // explicit PROGRAM-ID attribute, so it rides AFTER the 0885/0886 gates. Registering Recursive here
+        // §2023:8.6.6 "Functions and methods are always recursive" / §2023:9.4 "a user defined
+        // function always possesses the recursive attribute and may call itself": implicit, never the
+        // explicit PROGRAM-ID attribute, so it is set after the INITIAL / RECURSIVE gates above. Registering Recursive here
         // is what keeps ProgramTable's §2023:14.9.4.4 GR3f re-entry rejection (EC-PROGRAM-RECURSIVE-CALL) from
-        // firing on a function's self-activation and selects the per-activation instance model (D3/D4).
+        // firing on a function's self-activation and selects the per-activation instance model.
         if (isFunction) recursive = true;
-        // §2023:11.10.4 GR4: "The RECURSIVE clause specifies that the program AND ANY PROGRAMS
-        // CONTAINED WITHIN IT are recursive" — the attribute inherits down the containment tree (parents are
+        // §2023:11.10.4 GR4: "The RECURSIVE clause specifies that the program and any programs
+        // contained within it are recursive": the attribute inherits down the containment tree (parents are
         // built before their children, so one parent read cascades transitively). The inherited attribute is
         // what SR5 reads of a container ("a recursive program"), so an INITIAL containee of a recursive
-        // container is the nonconforming source SR5 refuses above — never a legal program carrying both
+        // container is the nonconforming source SR5 refuses above, never a legal program carrying both
         // attributes. This is what lets the legal
-        // R→C→R→C cycle through GR3f's re-entry check and lets a contained program call ITSELF (§2023:8.4.6.3 SR1's "in
-        // the program itself") — both drew EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND without it.
+        // R→C→R→C cycle through GR3f's re-entry check and lets a contained program call itself (§2023:8.4.6.3 SR1's "in
+        // the program itself"), both would draw EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND without it.
         if (parent is { Recursive: true }) recursive = true;
 
         string baseName = "_PRG_" + CsNames.WordIdentifier(name);

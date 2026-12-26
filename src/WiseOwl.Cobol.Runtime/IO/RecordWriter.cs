@@ -7,20 +7,20 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE WRITER OF A SEQUENTIAL CONNECTOR: ITS INPUT-OUTPUT AREAS, OUT OF WHICH ONLY WHOLE RECORDS GO
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.5; the determination is docs/conformance/7/DOC-A.1-164.md). A WRITE appends the
-/// pieces of its record — an advance, a frame head, the data, a delimiter — and says the record is whole
-/// (<see cref="EndRecord"/>); only then may its bytes reach the operating environment, in ONE write with the whole records that
+/// <summary>The writer of a sequential connector: its input-output areas, out of which only whole records go
+/// (the determination is docs/conformance/7/DOC-A.1-164.md). A WRITE appends the
+/// pieces of its record (an advance, a frame head, the data, a delimiter) and says the record is whole
+/// (<see cref="EndRecord"/>); only then may its bytes reach the operating environment, in one write with the whole records that
 /// waited before it. So a process that dies leaves a file that ends at a record boundary: the records still in the areas are not in
 /// it, and no record is there in part (a record torn at the end of a full buffer would shift every record the next OPEN EXTEND adds).
 /// <para>Records go out when the next one would pass the areas' size (<see cref="IoAreaSizing.InputOutputAreaBuffer"/>), at once for a
 /// record as large as the areas (one write), and at every <see cref="Flush"/>: the CLOSE, the COMMIT, a release another connector may
 /// observe, the points where the run unit waits or opens a file (<c>FileRegistry.ReleaseWaitingRecords</c>), and a termination
 /// signal (<see cref="ReleaseAll"/>).</para>
-/// <para>⛔ A REFUSED WRITE KEEPS WHAT WAS PROMISED AND WITHDRAWS WHAT WAS NOT. The records whose WRITE answered '00' stay in the
+/// <para>A refused WRITE keeps what was promised and withdraws what was not. The records whose WRITE answered '00' stay in the
 /// areas for the next attempt; the record of the refused WRITE is withdrawn (<see cref="Withdraw"/>), because its statement was
 /// unsuccessful. What the host took of a refused write is cut off again where the file is this connector's alone.</para>
-/// <para>⛔ TWO THREADS: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
+/// <para>Two threads: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
 /// records out. Everything that moves bytes to the host or changes the marks holds <see cref="_gate"/>, and an append touches only
 /// bytes past the last mark, which the signal thread never reads.</para></summary>
 internal sealed class RecordWriter : IDisposable
@@ -190,8 +190,8 @@ internal sealed class RecordWriter : IDisposable
             if (!writer.TrySendWholeRecords()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
     }
 
-    /// <summary>What ends a process without unwinding it — an interrupt from the terminal, a termination request, a terminal or
-    /// session that goes away, an exception no one handles — watched once per process and left to their default action after the records went out.</summary>
+    /// <summary>What ends a process without unwinding it (an interrupt from the terminal, a termination request, a terminal or
+    /// session that goes away, an exception no one handles) watched once per process and left to their default action after the records went out.</summary>
     private static class UnwoundlessEnds
     {
         private static readonly object Watching = new();

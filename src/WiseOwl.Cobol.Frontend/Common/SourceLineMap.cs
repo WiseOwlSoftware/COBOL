@@ -4,14 +4,14 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Frontend.Common;
 
-/// <summary>Where a line of RESULTANT text came from: the file it was read from and its 1-based
-/// physical line in that file — the main source file, or a copybook incorporated by COPY (ISO §2023:7.2 text
+/// <summary>Where a line of resultant text came from: the file it was read from and its 1-based
+/// physical line in that file, the main source file, or a copybook incorporated by COPY (ISO §2023:7.2 text
 /// manipulation: the compiler compiles the resultant text; the user edits the source files). A LINE only: the column
 /// a resultant position stands at in that line is the <see cref="LineOrigin"/>'s to say.</summary>
 public readonly record struct SourceOrigin(string File, int Line)
 {
     /// <summary>This origin as a diagnostic <see cref="SourceLocation"/> (whose line is 0-based; the origin's is the
-    /// 1-based physical line) at 0-based physical <paramref name="column"/> — the ONE conversion, so no reporter
+    /// 1-based physical line) at 0-based physical <paramref name="column"/>: the one conversion, so no reporter
     /// re-derives the off-by-one.</summary>
     public SourceLocation ToLocation(int column) => new(File, 0, Math.Max(Line - 1, 0), column);
 }
@@ -19,7 +19,7 @@ public readonly record struct SourceOrigin(string File, int Line)
 /// <summary>One stretch of a resultant line piece: the characters from 0-based resultant column
 /// <see cref="ResultColumn"/> up to the next span's came from <see cref="Origin"/>, the first of them at 0-based
 /// PHYSICAL column <see cref="SourceColumn"/> of that line and each next one a column further. A physical column is a
-/// CHARACTER POSITION of the line as the file holds it — before the line-entry stage expanded its tabs, so a TAB counts
+/// CHARACTER POSITION of the line as the file holds it, before the line-entry stage expanded its tabs, so a tab counts
 /// one, as in every editor, and a supplementary-plane character counts one, whereas a resultant column
 /// is a UTF-16 index of the resultant text, which is what the parser reports. The spans carry that conversion: the
 /// reference-format stage that bears them splits a span at each tab and at each supplementary-plane character, so within
@@ -27,9 +27,9 @@ public readonly record struct SourceOrigin(string File, int Line)
 /// <para>A stretch is <see cref="Placed"/> when a text stage wrote it in place of text the user wrote (a REPLACE or COPY REPLACING
 /// replacement, a COPY statement left in place): its characters are at no column of the line, so every one of them stands at the
 /// position of the text it replaces, <see cref="SourceColumn"/>.</para>
-/// <para><see cref="Layout"/> is where the stretch's text was WRITTEN, when that is not where it stands: the
+/// <para><see cref="Layout"/> is where the stretch's text was written, when that is not where it stands: the
 /// words of a pseudo-text-2 that a COPY or REPLACE replacement places into the resultant text stand at the position of the
-/// text they replace — their <see cref="Origin"/>, which every diagnostic and EXCEPTION-LOCATION names —
+/// text they replace (their <see cref="Origin"/>, which every diagnostic and EXCEPTION-LOCATION names)
 /// but each "begins in the same area of the resultant program as it appears in pseudo-text-2" (§1985:XII.2.4 GR9), so the
 /// reference-format area of the text is that of the place it was written. Null when the two are one place.</para></summary>
 public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, int SourceColumn, SourcePoint? Layout = null, bool Placed = false)
@@ -48,11 +48,11 @@ public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, 
 public readonly record struct SourcePoint(SourceOrigin Origin, int Column);
 
 /// <summary>
-/// THE ORIGIN OF ONE RESULTANT LINE PIECE: its spans in resultant-column order. The resultant text is
-/// not the text the user wrote — the fixed-form logical conversion drops positions 1–7 and joins a continuation line's
+/// The origin of one resultant LINE piece: its spans in resultant-column order. The resultant text is
+/// not the text the user wrote, the fixed-form logical conversion drops positions 1-7 and joins a continuation line's
 /// text onto the latest logical line (§2023:6.5), COPY splices library text into a line, REPLACE substitutes text of another
-/// length (§2023:7.2) — so a resultant line maps to its source as a list of stretches, each at its own physical line and
-/// column, and the LINE that names the piece (<see cref="Origin"/>) is the origin of its FIRST stretch.
+/// length (§2023:7.2), so a resultant line maps to its source as a list of stretches, each at its own physical line and
+/// column, and the line that names the piece (<see cref="Origin"/>) is the origin of its first stretch.
 /// The spans are born where the reference format reads the physical lines and carried by <see cref="OriginWriter"/>
 /// through every later stage; <see cref="Locate"/> is the one place a resultant column becomes a physical one.
 /// </summary>
@@ -71,10 +71,10 @@ public sealed class LineOrigin
     {
         _fate = fate;
         if (spans.Length == 0)
-            throw new ArgumentException("a line piece has at least one origin span (kb/Work PB1801)", nameof(spans));
+            throw new ArgumentException("a line piece has at least one origin span", nameof(spans));
         for (int i = 1; i < spans.Length; i++)
             if (spans[i].ResultColumn <= spans[i - 1].ResultColumn)
-                throw new ArgumentException("origin spans are in strictly increasing resultant-column order (kb/Work PB1801)", nameof(spans));
+                throw new ArgumentException("origin spans are in strictly increasing resultant-column order", nameof(spans));
         _spans = spans;
     }
 
@@ -82,17 +82,17 @@ public sealed class LineOrigin
     public SourceOrigin Origin => _spans[0].Origin;
 
     /// <summary>Whether a text stage OMITTED the line this piece stands for: the stage dropped it from the
-    /// resultant text, which holds an empty piece in its place — the lines of a false <c>&gt;&gt;IF</c> or <c>&gt;&gt;WHEN</c>
+    /// resultant text, which holds an empty piece in its place, the lines of a false <c>&gt;&gt;IF</c> or <c>&gt;&gt;WHEN</c>
     /// branch (ISO §2023:7.3.16.4 GR 3). The compiler never read what the line holds, so a question about the line is asked of
     /// nothing: a diagnostic that explains a syntax error by the text of a line (<c>IMarginRCutLocator</c>) skips it. The
-    /// stage that omits a line BORN-marks its origin (<see cref="AsOmitted"/>) and every stage after carries it with the origin
+    /// stage that omits a line marks its origin there (<see cref="AsOmitted"/>) and every stage after carries it with the origin
     /// (<see cref="From"/>), so a new kind of omission is one call at the stage that drops, and no reader keeps a list.</summary>
     public bool Omitted => _fate == LineFate.Omitted;
 
     /// <summary>This piece, marked as a line a text stage omitted (<see cref="Omitted"/>).</summary>
     public LineOrigin AsOmitted() => Omitted ? this : new LineOrigin(_spans, LineFate.Omitted);
 
-    /// <summary>This piece, marked as a compiler directive line a text stage CONSUMED, leaving an empty piece in its place
+    /// <summary>This piece, marked as a compiler directive line a text stage consumed, leaving an empty piece in its place
     /// (<see cref="StandsAlone"/>).</summary>
     public LineOrigin AsConsumedDirective() => new(_spans, LineFate.ConsumedDirective);
 
@@ -124,15 +124,15 @@ public sealed class LineOrigin
         return _spans[k].Advanced(Math.Max(column - _spans[k].ResultColumn, 0), column);
     }
 
-    /// <summary>The diagnostic location of 0-based resultant <paramref name="column"/> of this piece — the file, line
-    /// AND column the user edits.</summary>
+    /// <summary>The diagnostic location of 0-based resultant <paramref name="column"/> of this piece: the file, line
+    /// and column the user edits.</summary>
     public SourceLocation Locate(int column)
     {
         var at = PointAt(column);
         return at.Origin.ToLocation(at.SourceColumn);
     }
 
-    /// <summary>This piece from resultant <paramref name="column"/> on, rebased so that column is column 0 — the origin of
+    /// <summary>This piece from resultant <paramref name="column"/> on, rebased so that column is column 0: the origin of
     /// a sub-text that begins inside the piece (<see cref="MappedText.Slice"/>).</summary>
     public LineOrigin From(int column)
     {
@@ -145,11 +145,11 @@ public sealed class LineOrigin
 }
 
 /// <summary>
-/// The RESULTANT-line → SOURCE-origin map of one compilation unit — the <c>#line</c>-style table
+/// The RESULTANT-line → SOURCE-origin map of one compilation unit, the <c>#line</c>-style table
 /// the preprocessing chain builds (fixed-form continuation joins, conditional compilation, COPY expansion, REPLACE) and
 /// every user-facing position consumes: the parser's diagnostic positions, the binder's diagnostic cursor, and
-/// <c>FUNCTION EXCEPTION-LOCATION</c>'s line identifier. Internal anchors that must stay in RESULTANT space (the
-/// &gt;&gt;TURN / &gt;&gt;FLAG event lines compared with token lines) never go through it.
+/// <c>FUNCTION EXCEPTION-LOCATION</c>'s line identifier. Internal anchors that must stay in resultant space (the
+/// &gt;&gt;TURN / &gt;&gt;flag event lines compared with token lines) never go through it.
 /// </summary>
 public sealed class SourceLineMap
 {
@@ -164,7 +164,7 @@ public sealed class SourceLineMap
 
     /// <summary>This map's identity as a numbering of resultant lines, never 0: each map numbers the lines of one text, and a
     /// location it produces (<see cref="Locate(int, int, string)"/>) names it (<see cref="SourceLocation.Frame"/>), so a reader
-    /// of a location's resultant line knows which text's line it is (DESIGN-listing.md section 6.3).</summary>
+    /// of a location's resultant line knows which text's line it is.</summary>
     public int Frame { get; }
 
     private static int s_frames;
@@ -180,11 +180,11 @@ public sealed class SourceLineMap
     /// <summary>How many resultant lines the map holds (line 1 through this).</summary>
     public int Count => _origins.Length;
 
-    /// <summary>The file and physical line of RESULTANT line <paramref name="line"/> (1-based, the ANTLR token line), or
+    /// <summary>The file and physical line of resultant line <paramref name="line"/> (1-based, the ANTLR token line), or
     /// null when the line is outside the mapped text (a synthetic position).</summary>
     public SourceOrigin? Origin(int line) => line >= 1 && line <= _origins.Length ? _origins[line - 1].Origin : null;
 
-    /// <summary>The first RESULTANT line (1-based) whose origin is <paramref name="origin"/>, or 0 when no line of the map has it.
+    /// <summary>The first resultant line (1-based) whose origin is <paramref name="origin"/>, or 0 when no line of the map has it.
     /// What a position known only as a place the user wrote (a COPY statement's file and line) is placed at in the resultant text,
     /// where the lines a statement leaves behind (the framing lines of its library text) keep its origin.</summary>
     public int ResultantLineOf(SourceOrigin origin)
@@ -200,11 +200,11 @@ public sealed class SourceLineMap
 
     private Dictionary<SourceOrigin, int>? _firstLineOf;
 
-    /// <summary>Whether a text stage omitted RESULTANT line <paramref name="line"/> (1-based; <see cref="LineOrigin.Omitted"/>);
+    /// <summary>Whether a text stage omitted resultant line <paramref name="line"/> (1-based; <see cref="LineOrigin.Omitted"/>);
     /// false for a line outside the map.</summary>
     public bool IsOmitted(int line) => line >= 1 && line <= _origins.Length && _origins[line - 1].Omitted;
 
-    /// <summary>THE diagnostic location of RESULTANT line <paramref name="line"/> (1-based) at 0-based resultant
+    /// <summary>The diagnostic location of resultant line <paramref name="line"/> (1-based) at 0-based resultant
     /// <paramref name="column"/>: the physical file, line and column it came from, or
     /// <paramref name="fallbackFile"/> at that same line and column when the line is outside the map.</summary>
     /// <remarks>A location inside the map keeps the resultant line it was located from and this map's <see cref="Frame"/>
@@ -214,22 +214,22 @@ public sealed class SourceLineMap
             ? _origins[line - 1].Locate(column).LocatedFrom(line, Frame)
             : new SourceOrigin(fallbackFile, line).ToLocation(column);
 
-    /// <summary>The stretches of RESULTANT line <paramref name="line"/> (1-based), in resultant-column order, each with its physical
+    /// <summary>The stretches of resultant line <paramref name="line"/> (1-based), in resultant-column order, each with its physical
     /// origin (<see cref="LineOrigin.Spans"/>); empty when the line is outside the map. What maps a stretch of resultant text that
-    /// crosses origins (a token continued onto another physical line) to each physical line it came from (DESIGN-listing.md
-    /// section 7.2).</summary>
+    /// crosses origins (a token continued onto another physical line) to each physical line it came from.
+    /// </summary>
     public ReadOnlySpan<OriginSpan> SpansAt(int line) =>
         line >= 1 && line <= _origins.Length ? _origins[line - 1].Spans : [];
 
-    /// <summary>The stretch that holds 0-based resultant <paramref name="column"/> of RESULTANT line <paramref name="line"/>
-    /// (1-based), rebased to start there (<see cref="LineOrigin.PointAt"/>) — its origin AND the place it was laid out at
+    /// <summary>The stretch that holds 0-based resultant <paramref name="column"/> of resultant line <paramref name="line"/>
+    /// (1-based), rebased to start there (<see cref="LineOrigin.PointAt"/>): its origin and the place it was laid out at
     /// (<see cref="OriginSpan.LaidOutAt"/>); null when the line is outside the map.</summary>
     public OriginSpan? PointAt(int line, int column) =>
         line >= 1 && line <= _origins.Length ? _origins[line - 1].PointAt(column) : null;
 }
 
 /// <summary>Text under transformation together with its per-line origins: <see cref="Lines"/>
-/// has one entry per piece of <c>Text.Split('\n')</c> — the invariant every mapped stage preserves.</summary>
+/// has one entry per piece of <c>Text.Split('\n')</c>, the invariant every mapped stage preserves.</summary>
 public sealed class MappedText
 {
     public string Text { get; }
@@ -241,7 +241,7 @@ public sealed class MappedText
         foreach (char c in text) if (c == '\n') pieces++;
         if (lines.Length != pieces)
             throw new InvalidOperationException(
-                $"MappedText: {lines.Length} origin(s) for {pieces} line piece(s) — a preprocessing stage broke the line-origin invariant (kb/Work PB82)");
+                $"MappedText: {lines.Length} origin(s) for {pieces} line piece(s) — a preprocessing stage broke the line-origin invariant");
         Text = text;
         Lines = lines;
     }
@@ -271,8 +271,8 @@ public sealed class MappedText
         return lo;
     }
 
-    /// <summary>The physical origin of character position <paramref name="pos"/>: its file, line and column
-    /// — what text a stage WRITES in place of the text at <paramref name="pos"/> (a REPLACE replacement, the
+    /// <summary>The physical origin of character position <paramref name="pos"/>: its file, line and column,
+    /// what text a stage writes in place of the text at <paramref name="pos"/> (a REPLACE replacement, the
     /// text of a COPY statement) takes as its own.</summary>
     public LineOrigin PointAt(int pos)
     {
@@ -280,7 +280,7 @@ public sealed class MappedText
         return new LineOrigin([Lines[k].PointAt(pos - LineStarts[k]) with { ResultColumn = 0 }]);
     }
 
-    /// <summary>THE diagnostic location of character position <paramref name="pos"/> — the file, line and column the
+    /// <summary>The diagnostic location of character position <paramref name="pos"/>: the file, line and column the
     /// user edits. Every preprocessing stage that reports at a position of its text asks this.</summary>
     public SourceLocation LocateAt(int pos)
     {
@@ -288,7 +288,7 @@ public sealed class MappedText
         return Lines[k].Locate(pos - LineStarts[k]);
     }
 
-    /// <summary>A sub-text (<paramref name="start"/>, <paramref name="length"/>) with the origins of its own pieces — the
+    /// <summary>A sub-text (<paramref name="start"/>, <paramref name="length"/>) with the origins of its own pieces: the
     /// first rebased to begin where the sub-text does.</summary>
     public MappedText Slice(int start, int length)
     {
@@ -319,8 +319,8 @@ public sealed class MappedText
 /// line pieces. Every character written keeps the physical position it came from: a slice of a
 /// mapped input carries the input's spans, rebased to the column it lands on, and text a stage writes itself (a REPLACE
 /// replacement, a COPY statement left in place) stands at the one position of the text it replaces (<see cref="OriginSpan.Placed"/>). An output line piece is
-/// named by the origin of the FIRST content written into it, so a COPY statement's leading text, the copybook's lines,
-/// and the trailing remainder each keep their own file, line and column — the splice points of
+/// named by the origin of the first content written into it, so a COPY statement's leading text, the copybook's lines,
+/// and the trailing remainder each keep their own file, line and column: the splice points of
 /// <c>ExpandCopiesOneLevel</c> and the replacements of <c>ApplyReplacements</c>.</summary>
 public sealed class OriginWriter
 {
@@ -328,9 +328,9 @@ public sealed class OriginWriter
     private readonly List<LineOrigin> _lines = new();
     private readonly List<OriginSpan> _spans = new();   // the spans of the piece being written
     private int _column;                                  // the resultant column the next character lands on
-    private LineOrigin? _open;                            // the input piece an EMPTY run was written for: names the open piece should it end with no content
+    private LineOrigin? _open;                            // the input piece an empty run was written for: names the open piece should it end with no content
 
-    /// <summary>The number of line pieces completed so far — the 0-based index of the piece the next content opens
+    /// <summary>The number of line pieces completed so far: the 0-based index of the piece the next content opens
     /// when the current piece is empty (just after a newline).</summary>
     public int LineCount => _lines.Count;
 
@@ -356,9 +356,9 @@ public sealed class OriginWriter
         }
     }
 
-    /// <summary>Append <paramref name="written"/>, text written ELSEWHERE that this stage places at <paramref name="at"/>:
+    /// <summary>Append <paramref name="written"/>, text written elsewhere that this stage places at <paramref name="at"/>:
     /// every piece originates at <paramref name="at"/>, as <see cref="Append"/>'s text does, and each
-    /// character is laid out where <paramref name="written"/> holds it (<see cref="OriginSpan.Layout"/>) — the words of a
+    /// character is laid out where <paramref name="written"/> holds it (<see cref="OriginSpan.Layout"/>), the words of a
     /// pseudo-text-2 a replacement places, which keep the areas they were written in (§1985:XII.2.4 GR9).</summary>
     public void AppendLaidOut(MappedText written, LineOrigin at)
     {
@@ -373,7 +373,7 @@ public sealed class OriginWriter
         }
     }
 
-    /// <summary>Append a slice of a mapped input — every character keeps its input origin.</summary>
+    /// <summary>Append a slice of a mapped input: every character keeps its input origin.</summary>
     public void AppendSlice(MappedText input, int start, int length)
     {
         int piece = input.LineIndexAt(start);
@@ -401,7 +401,7 @@ public sealed class OriginWriter
         }
     }
 
-    /// <summary>Append a whole mapped text — its characters keep their origins.</summary>
+    /// <summary>Append a whole mapped text: its characters keep their origins.</summary>
     public void AppendMapped(MappedText input) => AppendSlice(input, 0, input.Text.Length);
 
     /// <summary>End a line: a newline whose piece, if still empty, originates at <paramref name="origin"/>.</summary>
@@ -474,7 +474,7 @@ public sealed class OriginWriter
         _spans.Add(span);
     }
 
-    /// <summary>End the piece being written: named by its first content, or — when it holds none — by
+    /// <summary>End the piece being written: named by its first content, or (when it holds none) by
     /// <paramref name="origin"/> at <paramref name="column"/>, where the newline that ends it came from.</summary>
     private void EndPiece(LineOrigin origin, int column)
     {

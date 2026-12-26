@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// too. The format 1 VALUEs of a CONSTANT RECORD's own entries are the record's content (the CONSTANT RECORD clause,
 /// §2023:13.18.15) and stay legal.</para>
 ///
-/// <para>⛔ <b>SR12 bars the redefining entry, never the redefined one.</b> The entry a REDEFINES clause names keeps
+/// <para><b>SR12 bars the redefining entry, never the redefined one.</b> The entry a REDEFINES clause names keeps
 /// its VALUE, so the predicate is the written clause on the subject or an ancestor (<see cref="DataItem.RedefinesTargetName"/>),
 /// never the storage fact <see cref="DataItem.RedefinesTarget"/>: the file section's implicit redefinitions
 /// (§2023:13.18.33.4 GR3) and a SAME RECORD AREA record (§2023:12.4.6.4.4 GR2) write no clause and are not SR12's subject,
@@ -102,8 +102,9 @@ internal sealed class CheckValuePlacementPass : IBindPass
         }
     }
 
-    /// <summary>The clause that tells the user which entry to edit when <paramref name="item"/> or, for the subject of a TYPE or
-    /// SAME AS clause itself, the clause at fault (<paramref name="clauseCopied"/>) was copied in.</summary>
+    /// <summary>The message suffix that tells the user which entry to edit when what is at fault was copied in:
+    /// <paramref name="item"/>'s <see cref="DataItem.ViaReference"/> when it has one; else, when <paramref name="clauseCopied"/>
+    /// (the subject of a TYPE or SAME AS clause, holding a clause that clause brought in), a suffix naming the subject; else empty.</summary>
     internal static string Via(DataItem item, bool clauseCopied) =>
         item.ViaReference is { Length: > 0 } via ? via
         : clauseCopied ? $" — part of the description '{item.DisplayName}' copies in through its TYPE or SAME AS clause"

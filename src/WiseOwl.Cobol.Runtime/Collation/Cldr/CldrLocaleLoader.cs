@@ -7,21 +7,21 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
-/// The CLDR LOCALE LOADER: finds and parses the CLDR collation data of a locale — from a site directory
+/// The CLDR locale loader: finds and parses the CLDR collation data of a locale, from a site directory
 /// (<c>WISEOWL_COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
 /// mirror), else from the pack of CLDR release files embedded in this assembly
 /// (<c>Collation/CLDR/Data/cldr-collation.zip</c>, built by <c>scripts/collation/pack-cldr-collation.py</c> from the
-/// pinned <c>data/unicode/cldr/</c>) — and resolves WHICH collation of which file a locale tag means
+/// pinned <c>data/unicode/cldr/</c>), and resolves which collation of which file a locale tag means
 /// (<see cref="ResolveCollation"/>: the BCP 47 <c>-u-co-</c> type, the parent chain, the <c>-u-</c> settings keys).
 /// Parsed files are cached per process.
 /// <para><b>Fallback chain.</b> A tag's file is looked for under its own name (<c>de_AT</c>), then along CLDR's
 /// locale inheritance: the explicit parent when <c>supplementalData.xml</c>'s <c>&lt;parentLocales&gt;</c> (packed
-/// with the data) names one — the <c>component="collations"</c> table (<c>yue</c> → <c>zh_Hant</c>) and the general
+/// with the data) names one, the <c>component="collations"</c> table (<c>yue</c> → <c>zh_Hant</c>) and the general
 /// table's plain entries (<c>nb</c> → <c>no</c>), but not its <c>localeRules="nonlikelyScript"</c> entries, which
-/// LDML reserves for the main component (so <c>zh_Hant</c>'s collation parent stays <c>zh</c>) — else with the last
+/// LDML reserves for the main component (so <c>zh_Hant</c>'s collation parent stays <c>zh</c>), else with the last
 /// subtag dropped (<c>sr_Latn_RS</c> → <c>sr_Latn</c> → <c>sr</c>), then <c>root</c>. A collation TYPE is looked for along the same chain: the
 /// first file that defines it wins; a type no file defines falls back to the chain's default type; and a locale with
-/// no file at all collates by the root order (which IS the CLDR order for English, French, German, Dutch, Italian,
+/// no file at all collates by the root order (which is the CLDR order for English, French, German, Dutch, Italian,
 /// Portuguese …).</para>
 /// </summary>
 public static class CldrLocaleLoader
@@ -47,10 +47,10 @@ public static class CldrLocaleLoader
 
     private static readonly Lazy<HashSet<string>> s_collationTypes = new(ReadCollationTypes, LazyThreadSafetyMode.ExecutionAndPublication);
 
-    /// <summary>The collation TYPES the BCP 47 <c>co</c> key admits (CLDR <c>bcp47/collation.xml</c> in the embedded pack —
+    /// <summary>The collation types the BCP 47 <c>co</c> key admits (CLDR <c>bcp47/collation.xml</c> in the embedded pack,
     /// every <c>&lt;type name=…&gt;</c> and its <c>alias</c>: standard, phonebk/phonebook, trad/traditional, pinyin, stroke,
     /// zhuyin, unihan, dict/dictionary, search, eor, emoji, …), lower-case. Used by <c>LocaleIdentification.Normalize</c>
-    /// (DESIGN-locale-facility L1) to decide whether a POSIX <c>@modifier</c> is a collation type.</summary>
+    /// to decide whether a POSIX <c>@modifier</c> is a collation type.</summary>
     public static bool IsCollationType(string type) => type is not null && s_collationTypes.Value.Contains(type.ToLowerInvariant());
 
     private static HashSet<string> ReadCollationTypes()
@@ -74,7 +74,7 @@ public static class CldrLocaleLoader
         return set;
     }
 
-    /// <summary>The data of EXACTLY this locale (no parent fallback), or null when no file exists for it.</summary>
+    /// <summary>The data of exactly this locale (no parent fallback), or null when no file exists for it.</summary>
     /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed.</exception>
     public static CldrLocaleData? LoadExact(string localeName)
     {
@@ -122,7 +122,7 @@ public static class CldrLocaleLoader
         bool typeFellBack = false;
         if (hit is null && !type.Equals("standard", StringComparison.OrdinalIgnoreCase))
         {
-            // The type exists nowhere in the chain: a LOCALE TAG falls back to the default type (ICU does the same).
+            // The type exists nowhere in the chain: a locale tag falls back to the default type (ICU does the same).
             // An [import] never does: it asks FindCollation for exactly its type.
             typeFellBack = true;
             foreach (var d in chain)
@@ -135,11 +135,11 @@ public static class CldrLocaleLoader
         return new CldrCollationSelection(tag, hit?.Found, hit?.Collation, type, unsupported);
     }
 
-    /// <summary>The collation of EXACTLY <paramref name="type"/> along the parent chain of <paramref name="localeName"/>
-    /// (the most specific file that defines it), or null when no file of the chain does — never the chain's default
+    /// <summary>The collation of exactly <paramref name="type"/> along the parent chain of <paramref name="localeName"/>
+    /// (the most specific file that defines it), or null when no file of the chain does, never the chain's default
     /// type. This is what an <c>[import locale-u-co-type]</c> names (UTS #35 Part 5 <c>[import]</c>; ICU's importer
     /// loads exactly that type and fails on a missing one): a type the chain lacks imports nothing and is reported
-    /// by the builder, where a locale TAG's unknown type falls back (<see cref="ResolveCollation"/>).</summary>
+    /// by the builder, where a locale tag's unknown type falls back (<see cref="ResolveCollation"/>).</summary>
     public static (CldrLocaleData Found, CldrCollation Collation)? FindCollation(string localeName, string type) =>
         FindAlong(LoadChain(localeName), type);
 
@@ -163,7 +163,7 @@ public static class CldrLocaleLoader
         if (Directory.Exists(app)) yield return app;
     }
 
-    /// <summary>Every locale a file exists for — the site directories' plus the pack's (CLDR spelling, distinct, sorted).</summary>
+    /// <summary>Every locale a file exists for: the site directories' plus the pack's (CLDR spelling, distinct, sorted).</summary>
     public static IReadOnlyList<string> AvailableLocales()
     {
         var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -187,11 +187,11 @@ public static class CldrLocaleLoader
     /// and keep the tables).</summary>
     internal static void ClearCache() => s_cache.Clear();
 
-    /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a
+    /// <summary>Find and parse one locale file: a site directory's first, else the pack's. The one boundary where a
     /// CLDR file's data problem becomes the <see cref="LocaleCollationException"/> the resolution path raises:
     /// the parser's own <see cref="FormatException"/> (a negated or property UnicodeSet, a malformed rule), the
     /// XML or JSON reader's, and an unreadable file or directory, each named by its source. None may escape as a bare
-    /// FormatException, which a malformed site <c>hu.xml</c> would turn into a crashed COMPILE of a legal ORDER TABLE program.</summary>
+    /// FormatException, which a malformed site <c>hu.xml</c> would turn into a crashed compile of a legal ORDER TABLE program.</summary>
     private static FileRead ReadFile(string fileName)
     {
         string source = fileName;
@@ -266,8 +266,8 @@ public static class CldrLocaleLoader
                 foreach (var pl in table.Elements("parentLocale"))
                 {
                     // LDML: the localeRules="nonlikelyScript" entries (zh_Hant → root, sr_Latn → root …) serve the
-                    // main component only — "not used [for] components where text is not mixed, such as the
-                    // collations component" — so zh_Hant's collation parent stays zh (where its stroke order lives);
+                    // main component only ("not used [for] components where text is not mixed, such as the
+                    // collations component") so zh_Hant's collation parent stays zh (where its stroke order lives);
                     // the plain entries (nb → no) apply to collation as they do to everything (ICU: %%Parent{"no"}).
                     if (component is null && pl.Attribute("localeRules") is not null) continue;
                     string parent = pl.Attribute("parent")?.Value ?? "root";
@@ -320,7 +320,7 @@ public static class CldrLocaleLoader
             return CldrParser.ParseXml(ms, "cldr:" + entryName);
         }
 
-        /// <summary>The raw bytes of a pack entry (the bcp47 key file, for the drift test).</summary>
+        /// <summary>The raw bytes of a pack entry, or null when the pack has no entry of that name.</summary>
         public byte[]? ReadRaw(string entryName)
         {
             using var zip = new ZipArchive(new MemoryStream(_bytes, writable: false), ZipArchiveMode.Read);
@@ -333,13 +333,13 @@ public static class CldrLocaleLoader
         }
     }
 
-    /// <summary>The raw bytes of an entry of the embedded pack ("bcp47/collation.xml"), or null — for tests and diagnostics.</summary>
+    /// <summary>The raw bytes of an entry of the embedded pack ("bcp47/collation.xml"), or null, for tests and diagnostics.</summary>
     public static byte[]? ReadPackEntry(string entryName) => s_pack.Value.ReadRaw(entryName);
 }
 
 /// <summary>What <see cref="CldrLocaleLoader.ResolveCollation"/> decided for a locale tag.</summary>
 /// <param name="Tag">The parsed tag (base tag, <c>-u-co-</c> type, settings keys).</param>
-/// <param name="Found">The file the collation was taken from, or null when no file of the chain has any collation of the type.</param>
+/// <param name="Found">The file the collation was taken from, or null when the chain has no collation to use (→ the root order).</param>
 /// <param name="Collation">The collation, or null (→ the root order).</param>
 /// <param name="Type">The type in effect.</param>
 /// <param name="Unsupported">What the tag asked for that the engine does not honor (settings keys, a type that fell back).</param>
@@ -357,11 +357,11 @@ public sealed record CldrCollationSelection(CldrLocaleTag Tag, CldrLocaleData? F
 }
 
 /// <summary>
-/// A locale tag as the collation subsystem reads it: the base BCP 47 tag ("de-AT", CLDR spelling normalized —
+/// A locale tag as the collation subsystem reads it: the base BCP 47 tag ("de-AT", CLDR spelling normalized,
 /// language lower-case, script title-case, region upper-case, "_" accepted for "-") plus the Unicode locale extension
 /// keys of collation (<c>-u-co-phonebk-ka-shifted-kf-upper-ks-level2-kv-space-kb-true</c>; CLDR
 /// <c>bcp47/collation.xml</c>): <c>co</c> the collation type, and the settings keys mapped onto
-/// <see cref="CldrSettings"/> — <c>ka</c> alternate, <c>kb</c> backwards, <c>kc</c> caseLevel, <c>kf</c> caseFirst,
+/// <see cref="CldrSettings"/>, <c>ka</c> alternate, <c>kb</c> backwards, <c>kc</c> caseLevel, <c>kf</c> caseFirst,
 /// <c>kh</c> hiraganaQ, <c>kk</c> normalization, <c>kn</c> numeric, <c>kr</c> reorder codes, <c>ks</c> strength,
 /// <c>kv</c> maxVariable. A key or value that is not a collation key is listed in <see cref="Unsupported"/>; a key the
 /// engine reads but does not implement (<c>kh</c>) is reported with the effective settings (<see cref="CldrSettings.UnsupportedSettings"/>).
@@ -430,8 +430,8 @@ public sealed class CldrLocaleTag
                 }
             }
         }
-        // A setting the engine recognizes but does not implement is NOT listed here: whether it is in force is a question
-        // of the EFFECTIVE settings (the collation's, overridden by this tag's), which the builder answers once.
+        // A setting the engine recognizes but does not implement is not listed here: whether it is in force is a question
+        // of the effective settings (the collation's, overridden by this tag's), which the builder answers once.
         return new CldrLocaleTag(localeName ?? "", tag.Base, type, settings, unsupported);
     }
 

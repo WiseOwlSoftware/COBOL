@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>Which open statement owns an explicit scope terminator (<see cref="ParserGrammarFacts.ScopeTerminator"/>).</summary>
 internal static class ScopeTerminatorOwnership
 {
-    /// <summary>The explicit scope terminator (ISO §2023:14.5.3.2) a token TYPE is when no open statement owns it: keyed on
+    /// <summary>The explicit scope terminator (ISO §2023:14.5.3.2) a token type is when no open statement owns it: keyed on
     /// the type and on the statement rules the ATN says can match it, never on the word's spelling, so
     /// END-SEARCH closes both SEARCH rules and a word that closes no statement (END-OF-PAGE, a user word spelled END-…)
     /// is no terminator at all. Null where the type is no terminator, an open rule (<paramref name="openRules"/>, the

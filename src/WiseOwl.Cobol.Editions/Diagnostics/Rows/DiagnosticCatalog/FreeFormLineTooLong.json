@@ -15,9 +15,9 @@
     "an edition gate and cites the edition where free form begins (COBOL-2002)."
   ],
   "doc": [
-    "COBOL2653 — a free-form line longer than 255 character positions. §2023:6.1 SR3a bounds",
+    "COBOL2653: a free-form line longer than 255 character positions. §2023:6.1 SR3a bounds",
     "the number of positions on a free-form line at 255; only a fixed-form line logically converted to free form may",
-    "be longer (§2023:6.1 GR2b). Asked on the EXPANDED line — a tab counts the positions it advances over",
-    "(DOC-A.1-157) — once per offending line; the line is still read in full after the diagnostic."
+    "be longer (§2023:6.1 GR2b). Asked on the expanded line (a tab counts the positions it advances over,",
+    "DOC-A.1-157), once per offending line; the line is still read in full after the diagnostic."
   ]
 }

@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE METHOD ABI AS NODES (kb/Work PB7251 wave C1; ISO §2023:9.3.8.2.1, §2023:13.18.2.4 GR1b): the one place the signature of an object-oriented method is stated as
+/// The METHOD ABI as nodes (ISO §2023:9.3.8.2.1, §2023:13.18.2.4 GR1b): the one place the signature of an object-oriented method is stated as
 /// <see cref="EmitType"/>s and <see cref="ParameterDecl"/>s, for the class method, the interface prototype, the class interface member, the SUPER entry and the covariant adapter alike,
-/// so none of them can drift from another. Each formal crosses as the triple <c>ManagedPointer&lt;T&gt; carrier, CellPointer? area, bool omitted</c> (OO_DESIGN D6; §2023:14.9.23.4 GR9: a
+/// so none of them can drift from another. Each formal crosses as the triple <c>ManagedPointer&lt;T&gt; carrier, CellPointer? area, bool omitted</c> (§2023:14.9.23.4 GR9: a
 /// by-reference value has no omitted state, so the pair is the state), an ANY LENGTH RETURNING item adds the activator's receiver length as one trailing <c>int</c>, a result of which only a part can be in use adds the activator's question how much
 /// (<see cref="ResultLengthParam"/>), and a method whose name can stand for several
 /// signatures takes the invocation last (<see cref="InvocationParam"/>).
@@ -21,9 +21,9 @@ internal static class OoSignatureNodes
     private static readonly PrimitiveType Str = new(Primitive.String);
     public static readonly EmitType Void = new PrimitiveType(Primitive.Void);
 
-    /// <summary>⛔ THE ONE CROSSING TYPE of an OO boundary item — the dispatch every signature, property accessor, box lane and marshaling arm reads, so the forms cannot drift: the
+    /// <summary>The one crossing type of an OO boundary item, the dispatch every signature, property accessor, box lane and marshaling arm reads, so the forms cannot drift: the
     /// variable-length group's §2023:8.5.1.12 carrier, the strong group's leaf vector, characters (<see cref="ActivationCrossing.MethodCrossesAsCharacters"/>) or the native carrier
-    /// of the item's description. ⛔ A function of the DESCRIPTION alone, never of how an element stores the item: separately compiled classes, interfaces and invoking elements each
+    /// of the item's description. A function of the description alone, never of how an element stores the item: separately compiled classes, interfaces and invoking elements each
     /// build this type from the description they hold, their own or the external repository's (§2023:8.13), and the CLR binds them by it.</summary>
     public static EmitType CrossingType(DataItem item) =>
         VarGroupCarried(item) ? RuntimeRefs.Types.CobolVarGroup
@@ -32,15 +32,15 @@ internal static class OoSignatureNodes
         : item.Pic is { Category: PicCategory.Numeric } numeric ? CarrierTypes.Of(numeric.Carrier)
         : item.ElementTreeType();
 
-    /// <summary>⛔ THE CROSSING TYPE OF A METHOD FORMAL. An ACTIVE-CLASS formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e) —
-    /// a property of the ACTIVATION, not of the description (§2023:9.3.8.2.3 GR2d compares only the phrase and the FACTORY presence) — so it crosses the method ABI as the
+    /// <summary>The crossing type of a METHOD formal. An ACTIVE-CLASS formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e),
+    /// a property of the activation, not of the description (§2023:9.3.8.2.3 GR2d compares only the phrase and the FACTORY presence), so it crosses the method ABI as the
     /// universal object type, whatever class the method is written in: one wire type for the method, for every override of it and for the interface prototype that has no class
     /// at all. The body views the formal as its containing class through the checked cast of its copy-in (<see cref="MethodEmitter"/>). Every other formal crosses as
     /// <see cref="CrossingType"/>.</summary>
     public static EmitType FormalCrossingType(DataItem formal) =>
         IsActiveClassFormal(formal) ? new NullableType(RuntimeRefs.Types.CobolObject) : CrossingType(formal);
 
-    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD: <see cref="CrossingType"/> of its RETURNING item, except that a method whose returning item is an object reference returns
+    /// <summary>The C# RETURN TYPE OF A METHOD: <see cref="CrossingType"/> of its RETURNING item, except that a method whose returning item is an object reference returns
     /// the type of the method at the root of its override chain (<see cref="OoMethodSymbol.OverriddenRoot"/>). §2023:9.3.8.2.3 GR5 admits in it a returning item that conforms to the
     /// overridden method's (§2023:11.7.3 SR9), and the CLR member the two share answers with either: a class whose method and an inherited one differ in their returning items
     /// presents both under that member (<see cref="MethodInvocation"/>), so the member's type is the one every method of the chain conforms to, and the activating
@@ -53,12 +53,12 @@ internal static class OoSignatureNodes
         return m is { ReturnsVaryingObject: true, OverrideOf: not null } ? ReturnProjection(m.OverriddenRoot) : CrossingType(ret);
     }
 
-    /// <summary>The return type of <paramref name="m"/> and its nullability: a possibly null return is the annotation of the declaration, never part of the type (rule D10).</summary>
+    /// <summary>The return type of <paramref name="m"/> and its nullability: a possibly null return is the annotation of the declaration, never part of the type.</summary>
     public static (EmitType Type, Nullability Nullability) Return(OoMethodSymbol m) =>
         ReturnProjection(m) is var type && type is NullableType nullable ? (nullable.Inner, Nullability.Nullable) : (type, Nullability.Oblivious);
 
-    /// <summary>⛔ THE SLOT OF <paramref name="m"/> THAT THE INTERFACE <paramref name="face"/> STATES: the signature of <paramref name="typed"/> (the method itself, or the root of its override chain whose
-    /// return type the interface member takes), public. Every class that lists the interface implements it (rule D22), and its body answers when the module of the class or of a superclass has been
+    /// <summary>The slot of <paramref name="m"/> that the INTERFACE <paramref name="face"/> states: the signature of <paramref name="typed"/> (the method itself, or the root of its override chain whose
+    /// return type the interface member takes), public. Every class that lists the interface implements it, and its body answers when the module of the class or of a superclass has been
     /// recompiled without the method, or is not deployed: EC-OO-METHOD at the invocation (ISO §2023:14.9.23.4 GR7b), where a slot with no body would leave a class the CLR refuses to load.</summary>
     /// <param name="b">The builder.</param>
     /// <param name="face">The interface.</param>
@@ -84,7 +84,7 @@ internal static class OoSignatureNodes
     /// invocation whose result carries its own count, or has one length, asks nothing.</summary>
     public const string ResultLengthParam = "__resultLength";
 
-    /// <summary>⛔ WHICH METHODS CAN BE ASKED THE LENGTH OF THEIR RESULT: every one whose result crosses in a form a group can cross in (<see cref="CrossingType"/>), whether its own
+    /// <summary>Which methods can be asked the length of their result: every one whose result crosses in a form a group can cross in (<see cref="CrossingType"/>), whether its own
     /// RETURNING item is an occurs-depending group or not. A method and the prototype, interface method or overridden method it is reached through share one CLR signature, and
     /// the conformance between them compares neither the OCCURS clause nor, for an alphanumeric group, whether the item is a group at all (§2023:9.3.8.2.3), so the
     /// parameter depends on the CLR return type the two share and on nothing else.</summary>
@@ -101,7 +101,7 @@ internal static class OoSignatureNodes
 
     /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length, the question of the result's length and
     /// the invocation. With the method's repository
-    /// <paramref name="record"/> each formal's attributes sit on its carrier, the one that names the formal (DESIGN-external-repository §6.2 "Anchoring").</summary>
+    /// <paramref name="record"/> each formal's attributes sit on its carrier, the one that names the formal.</summary>
     public static ImmutableArray<ParameterDecl> Parameters(EmitBuilder b, OoMethodSymbol m, MethodRecord? record)
     {
         var formals = m.Binding!.Formals;
@@ -137,9 +137,9 @@ internal static class OoSignatureNodes
         };
     }
 
-    /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier — the THIRD
+    /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier: the third
     /// crossing form, the exact twin of <see cref="ActivationCrossing.Of(Place)"/>'s variable-length arm at the CALL
-    /// boundary. §2023:14.9.23.3 contains no prohibition on such an operand and §2023:14.8.2.2 / §2023:14.8.3.2 ADMIT it
+    /// boundary. §2023:14.9.23.3 contains no prohibition on such an operand and §2023:14.8.2.2 / §2023:14.8.3.2 admit it
     /// subject to compatibility, so an INVOKE crossing one is conforming source.</summary>
     public static bool VarGroupCarried(DataItem item) => item.CurrentExtentImageCapable;
 
@@ -147,7 +147,7 @@ internal static class OoSignatureNodes
     public static bool IsActiveClassFormal(DataItem formal) =>
         formal.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { IsActiveClass: true } };
 
-    /// <summary>True when the method's RETURNING item is described with ANY LENGTH — the one test that adds
+    /// <summary>True when the method's RETURNING item is described with ANY LENGTH: the one test that adds
     /// <see cref="RetLenParam"/> to the signature, the typed INVOKE, the covariant adapter and the seed.</summary>
     public static bool ReturnsAnyLength(OoMethodSymbol m) => m.Binding!.Returning is { IsAnyLength: true };
 

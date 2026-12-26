@@ -17,10 +17,10 @@ internal readonly record struct ElementaryRun(DataItem Item, DynamicTableLayout?
 internal sealed record DynamicTableLayout(ElementaryLayout Element);
 
 /// <summary>
-/// ⛔ THE ELEMENTARY ITEMS OF A DATA DESCRIPTION, EACH AT ITS PLACE: what ISO §2023:8.5.3.1 (§2014:8.5.3, §2002:8.5.3) compares of two type
+/// The elementary items of a data description, each at its place: what ISO §2023:8.5.3.1 (§2014:8.5.3, §2002:8.5.3) compares of two type
 /// declarations, "for each elementary item in one type declaration there is a corresponding elementary item in the other type
 /// declaration, starting at the same relative byte or bit position and having the same length in bytes or bits".
-/// <para>⛔ A TABLE'S OCCURRENCES ARE ITEMS. "Elements of tables may be elementary items or groups" (§2023:8.5.1.3.3), and "all data
+/// <para>A table's occurrences are items. "Elements of tables may be elementary items or groups" (§2023:8.5.1.3.3), and "all data
 /// description clauses associated with an item whose description includes an OCCURS clause apply to each occurrence of the item described"
 /// (§2023:13.18.38.4 GR1). So <c>05 G OCCURS 3. 10 F PIC X(2).</c> has three elementary items, at characters 1, 3 and 5, and corresponds to
 /// <c>05 F PIC X(2) OCCURS 3.</c> and to three entries <c>PIC X(2)</c>, never to one <c>PIC X(2)</c> nor to two. The OCCURS clause itself is

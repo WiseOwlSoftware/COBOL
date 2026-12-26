@@ -6,10 +6,10 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE LINUX HOST OF <see cref="RunUnitFileLock"/>: each column is one byte of the physical file,
-/// published as a SHARED open-file-description lock through a read-only descriptor of its own
+/// The linux host of <see cref="RunUnitFileLock"/>: each column is one byte of the physical file,
+/// published as a shared open-file-description lock through a read-only descriptor of its own
 /// (<see cref="OfdRegionLocks"/>), at <c>2^62 +</c> the column's <see cref="RunUnitFileLock.WireNumber"/>. Publishing
-/// first and then asking <c>F_OFD_GETLK</c> — which never reports a lock the asking description holds itself — is what
+/// first and then asking <c>F_OFD_GETLK</c> (which never reports a lock the asking description holds itself) is what
 /// makes two simultaneous OPENs unable to pass each other without a mutex, and the lock dies with its descriptor, so a
 /// run unit that is killed releases it.
 /// </summary>
@@ -19,7 +19,7 @@ internal sealed class OfdColumnLockHost : ColumnLockProtocol
 
     private static readonly int ColumnCount = Enum.GetValues<ExistingSharingColumn>().Length;
 
-    /// <summary>The byte a column is published on. ⛔ A WIRE VALUE (see <see cref="RunUnitFileLock.WireNumber"/>).</summary>
+    /// <summary>The byte a column is published on. A WIRE VALUE (see <see cref="RunUnitFileLock.WireNumber"/>).</summary>
     private static long ByteOf(ExistingSharingColumn column) => HostRegionLocks.RegionBase + RunUnitFileLock.WireNumber(column);
 
     /// <summary>A request through a description of its own, or through a superseded hold's: <c>F_OFD_GETLK</c> never reports a

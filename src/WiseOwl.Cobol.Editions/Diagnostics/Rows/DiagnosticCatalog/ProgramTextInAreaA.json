@@ -13,7 +13,7 @@
   "citation": "ANSI X3.23-1985 reference format (area B); ISO §2023:6.3.1, §2023:6.3.5",
   "rule1985": "§1985:IV.7.3.3 / §1985:IV.7.2.2",
   "doc": [
-    "COBOL3735 — at COBOL-85, fixed-form program text that begins its line in AREA A but is not an",
+    "COBOL3735: at COBOL-85, fixed-form program text that begins its line in AREA A but is not an",
     "area-A item or a level-number: a statement, a sentence, a clause or entry continued on a new",
     "line, a period. ANSI X3.23-1985 writes everything else in area B (positions 12 to margin R); ISO/IEC 1989:2002",
     "removed the areas (ISO §2023:6.3.5 continues an entry \"in the program-text area of a subsequent line\"), so the rule is",

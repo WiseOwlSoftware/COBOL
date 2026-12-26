@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ A BOUND NODE THAT HOLDS OPERANDS ITS SOURCE STATEMENT NEVER WROTE (X3.23-1985 USE FOR DEBUGGING general rule 5: a debugging section
-/// runs for a statement that "explicitly references identifier-1"; docs/CONTROL_FLOW_DESIGN.md D20). The binder lowers a written
-/// statement into a richer one — it expands MOVE CORRESPONDING into its pairs, it makes the RELATIVE KEY item the key of a START that
+/// A bound node that holds operands its source statement never wrote (X3.23-1985 use for debugging general rule 5: a debugging section
+/// runs for a statement that "explicitly references identifier-1"). The binder lowers a written
+/// statement into a richer one, it expands MOVE CORRESPONDING into its pairs, it makes the RELATIVE KEY item the key of a START that
 /// wrote no KEY phrase, it sends the record area through the implicit move of READ INTO, it reads a condition-name's conditional
-/// variable — and each of those operands is in the tree because the statement MEANS it, not because the program SAID it.
+/// variable, and each of those operands is in the tree because the statement means it, not because the program said it.
 /// <para><see cref="BoundReferences"/> reads every operand a node stores and leaves out exactly the ones a node names here, by
 /// identity (the node, place or operand object itself), so the answer is the written statement's however the lowering grows.</para>
 /// </summary>
@@ -18,16 +18,16 @@ public interface IBoundImplicitOperands
 }
 
 /// <summary>
-/// A statement leaf that UNCONDITIONALLY transfers control out of the statement sequence it stands in (GO TO, EXIT PARAGRAPH, EXIT SECTION,
+/// A statement leaf that unconditionally transfers control out of the statement sequence it stands in (GO TO, EXIT PARAGRAPH, EXIT SECTION,
 /// EXIT PERFORM, NEXT SENTENCE, STOP RUN, GOBACK, EXIT METHOD): the emitter's <c>Visit</c> for it returns <c>true</c>. A debugging section a
-/// statement enclosing it owes AFTER that statement (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c) runs before the transfer
+/// statement enclosing it owes after that statement (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c) runs before the transfer
 /// (<c>DebugTriggerEmitter.LandBeforeTransfer</c>), because no code after the transfer is reached.
 /// <para>A transfer that depends on a run-time fact (GO TO DEPENDING ON, EXIT PROGRAM) is no such leaf: its emitter lands the same sections on the
 /// arm that jumps, so the arm that falls through reaches the ordinary after-statement fires.</para>
 /// </summary>
 public interface IBoundTransfersControl;
 
-/// <summary>⛔ A LAYER OF ONE WRITTEN STATEMENT: a node that is no statement of its own but holds the statement it stands for, with what a bind-time desugar or a check put round it (a
+/// <summary>A layer of one written statement: a node that is no statement of its own but holds the statement it stands for, with what a bind-time desugar or a check put round it (a
 /// hoisted operand evaluation, a receiver's accessors, the scope of enabled checking, an operand's activation landing, a debugging section), or the implicit statements one written
 /// statement is made of. A walk that asks something of the written statement goes through every layer by this interface and names a layer only for a policy of its own, so a new layer is
 /// covered by declaring it. A statement written inside another (an IF's branch, a PERFORM's body) is no layer.</summary>

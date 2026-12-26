@@ -13,17 +13,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE BINDING OF AN IDENTIFIER IN A SENDING POSITION — the grammar's <c>sendingIdentifier</c>, and
+/// <summary>The one binding of an identifier in a sending position: the grammar's <c>sendingIdentifier</c>, and
 /// <c>sendingOperand</c>, which writes a literal beside it. ISO §2023:8.4.3.1.3 SR1 makes such an identifier "any of the formats
 /// for an identifier", so the format it is written in is resolved here, once, and never by a statement: a function-identifier
 /// with or without the word FUNCTION (§2023:8.4.3.2.3 SR2 makes the two spellings one reference), an inline method invocation,
 /// an object-view, SELF, an address-identifier, and every form of data reference.
-/// <para>What a position ADMITS is not asked here. A statement's syntax rule names a class, a category or an integer, so
+/// <para>What a position admits is not asked here. A statement's syntax rule names a class, a category or an integer, so
 /// it is asked of the bound operand (<see cref="OperandClassScreen"/>, or the statement's own screen) and refused there with the
 /// statement's own message and citation. The operand is one the screens already read: an address-identifier, like a user-defined
 /// function's or a method's result, "creates a unique data item" (§2023:8.4.3.11.4 GR1), so it is that item's field operand, of
 /// class pointer, and a rule that refuses a pointer data item refuses it.</para>
-/// <para>A position whose rules give a BARE WORD another meaning first (CALL's program-prototype-name, SET LOCALE's locale-name,
+/// <para>A position whose rules give a bare word another meaning first (CALL's program-prototype-name, SET LOCALE's locale-name,
 /// INSPECT's receiving identifier-1) asks <see cref="Temporary(Core.SendingIdentifierContext, string)"/>, which answers only an
 /// identifier that references a temporary item, and reads the data reference itself.</para></summary>
 internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindContext host)
@@ -42,8 +42,8 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindCo
     internal BoundOperand BindFormat(ParserRuleContext format, string site) =>
         format is Core.DataReferenceContext dref ? host.Operand.FieldOperand(dref) : OfFormat(format, site);
 
-    /// <summary>The operand of an identifier that references a TEMPORARY item — a function-identifier in either spelling, an inline method
-    /// invocation, an object-view, SELF, an address-identifier, a counter register — or null when it is a reference to a declared item.</summary>
+    /// <summary>The operand of an identifier that references a temporary item (a function-identifier in either spelling, an inline method
+    /// invocation, an object-view, SELF, an address-identifier, a counter register) or null when it is a reference to a declared item.</summary>
     internal BoundOperand? Temporary(Core.SendingIdentifierContext identifier, string site) =>
         identifier.dataReference() is { } dref ? TemporaryNamed(dref) : OfFormat(FormatOf(identifier), site);
 

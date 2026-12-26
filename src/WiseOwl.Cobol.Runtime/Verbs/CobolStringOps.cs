@@ -5,57 +5,57 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The STRING (ISO/IEC 1989:2023 §2023:14.9.43) and UNSTRING (§2023:14.9.48) runtime kernels over the typed-native string
 /// substrate: values come in and go out as .NET <see cref="string"/>s; the POINTER item travels as a 1-based
-/// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the ONE working image the
+/// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the one working image the
 /// statement holds; one
 /// <see cref="UnstringExtract"/> call per UNSTRING receiving area (plus one <see cref="UnstringSkipRun"/> after its
-/// INTO store when the statement has an ALL delimiter) — the emitter unrolls the operand lists and stores the
+/// INTO store when the statement has an ALL delimiter): the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolStringOps
 {
     /// <summary>
-    /// Transfer ONE STRING sending operand into the receiver image (§2023:14.9.43.4 GR3–GR8). The receiver travels as
-    /// its full character image in the statement's ONE working buffer <paramref name="image"/>, which the emitter makes
+    /// Transfer one STRING sending operand into the receiver image (§2023:14.9.43.4 GR3-GR8). The receiver travels as
+    /// its full character image in the statement's one working buffer <paramref name="image"/>, which the emitter makes
     /// once per statement and turns into the receiver's content once after the last transfer, so a statement of k sending
-    /// operands into an n-character receiver costs O(n), not O(k·n). Only the touched positions change —
+    /// operands into an n-character receiver costs O(n), not O(k·n). Only the touched positions change,
     /// no space filling is ever applied (GR3a / GR7: every untouched position keeps its prior content). A <see langword="null"/> or zero-length
-    /// <paramref name="delimiter"/> means DELIMITED BY SIZE (SR9 / GR3c — a zero-length delimiter item behaves as
-    /// SIZE); otherwise the transfer stops BEFORE the first occurrence of the delimiter in the sender, and the
-    /// delimiter characters are not transferred (GR3b; a delimiter that never occurs — including one longer than
-    /// the sender — moves the whole sender). Characters move one at a time at position <paramref name="pointer"/>,
-    /// which increments after each character and is changed by nothing else (GR6); before EACH move, a pointer
-    /// &lt; 1 or &gt; the receiver size sets <paramref name="overflow"/> and stops all transfer (GR8a/b — note the
+    /// <paramref name="delimiter"/> means DELIMITED BY SIZE (SR9 / GR3c, a zero-length delimiter item behaves as
+    /// SIZE); otherwise the transfer stops before the first occurrence of the delimiter in the sender, and the
+    /// delimiter characters are not transferred (GR3b; a delimiter that never occurs, including one longer than
+    /// the sender, moves the whole sender). Characters move one at a time at position <paramref name="pointer"/>,
+    /// which increments after each character and is changed by nothing else (GR6); before each move, a pointer
+    /// &lt; 1 or &gt; the receiver size sets <paramref name="overflow"/> and stops all transfer (GR8a/b, note the
     /// &lt; 1 arm: a zero/negative POINTER overflows without writing). An
-    /// already-set <paramref name="overflow"/> short-circuits: GR8a terminates transfer for the REST of the
+    /// already-set <paramref name="overflow"/> short-circuits: GR8a terminates transfer for the rest of the
     /// statement, not just the current operand. A sending operand with nothing to move performs no pointer check
-    /// (GR8 guards each character move — zero moves, zero checks, no overflow).
+    /// (GR8 guards each character move, zero moves, zero checks, no overflow).
     /// </summary>
     [GeneratedCodeCallable]
     public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = Moved(image.Length, source, delimiter, ref pointer, ref overflow, out int at);
-        moved.CopyTo(image.AsSpan(at));                              // GR7 — only referenced positions change
+        moved.CopyTo(image.AsSpan(at));                              // GR7: only referenced positions change
     }
 
-    /// <summary>⛔ THE ONE RULE OF WHAT A STRING SENDING OPERAND MOVES, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of
+    /// <summary>The one rule of what a STRING sending operand moves, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of
     /// <paramref name="size"/> positions, from the zero-based position <paramref name="at"/> on, with <paramref name="pointer"/> and <paramref name="overflow"/> advanced as
     /// <see cref="StringTransfer"/> states.</summary>
     internal static ReadOnlySpan<char> Moved(int size, string? source, string? delimiter, ref long pointer, ref bool overflow, out int at)
     {
         at = 0;
-        if (overflow) return default;                                // GR8a — no further data is transferred
+        if (overflow) return default;                                // GR8a: no further data is transferred
         ReadOnlySpan<char> moved = source;                           // SIZE / no delimiter: the whole sender (GR3c)
         if (delimiter is { Length: > 0 })
         {
             int cut = moved.IndexOf(delimiter);
-            if (cut >= 0) moved = moved[..cut];                      // GR3b — stop at, and exclude, the delimiter
+            if (cut >= 0) moved = moved[..cut];                      // GR3b: stop at, and exclude, the delimiter
         }
         if (moved.IsEmpty) return default;                           // no character to move, so no check of the pointer (GR8)
-        if (pointer < 1 || pointer > size) { overflow = true; return default; }   // GR8 — before the first move
+        if (pointer < 1 || pointer > size) { overflow = true; return default; }   // GR8: before the first move
         at = (int)pointer - 1;
-        if (moved.Length > size - at) { moved = moved[..(size - at)]; overflow = true; }   // GR8 — before the move past the last position
-        pointer += moved.Length;                                     // GR6 — incremented per character moved
+        if (moved.Length > size - at) { moved = moved[..(size - at)]; overflow = true; }   // GR8: before the move past the last position
+        pointer += moved.Length;                                     // GR6: incremented per character moved
         return moved;
     }
 
@@ -65,31 +65,31 @@ public static class CobolStringOps
     public static bool StringAccepts(int size, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= size;
 
     /// <summary>
-    /// Examine the UNSTRING sending field for ONE receiving area (§2023:14.9.48.4 GR11) starting at the 1-based
-    /// <paramref name="pointer"/> (GR11a; the caller has already established pointer ≥ 1 — the initiation
+    /// Examine the UNSTRING sending field for one receiving area (§2023:14.9.48.4 GR11) starting at the 1-based
+    /// <paramref name="pointer"/> (GR11a; the caller has already established pointer ≥ 1, the initiation
     /// range check is GR15a/GR16a, performed once per statement before any receiver). Returns the number of
     /// characters examined excluding delimiter characters (the COUNT IN value, GR11e / GR4), with the examined
     /// characters in <paramref name="field"/> (GR11c) and one occurrence of the matched delimiter in
-    /// <paramref name="delimiter"/> (GR11d; empty when the delimiting condition was the end of the sender — the
-    /// caller space-fills via the MOVE). Returns −1 when the sender is already exhausted: this receiver is NOT
-    /// acted upon (GR11g ends the repetition; exhaustion alone is not an overflow, GR15) — the caller leaves the
+    /// <paramref name="delimiter"/> (GR11d; empty when the delimiting condition was the end of the sender, the
+    /// caller space-fills via the MOVE). Returns −1 when the sender is already exhausted: this receiver is not
+    /// acted upon (GR11g ends the repetition; exhaustion alone is not an overflow, GR15), the caller leaves the
     /// receiver, its DELIMITER IN / COUNT IN, and the tally untouched.
     /// <para>Delimiter selection (GR9/GR10): a zero-length delimiter is ignored; every delimiter is applied in
-    /// statement order and the EARLIEST match in the sender wins, a same-position tie going to the first listed;
+    /// statement order and the earliest match in the sender wins, a same-position tie going to the first listed;
     /// a multi-character delimiter matches only contiguous, in-order characters; when ALL delimiters are
     /// zero-length the statement behaves as if DELIMITED were absent. The matched delimiter's position in the list
     /// is returned in <paramref name="matched"/> (−1 when the examination ended at the end of the sender, so nothing
-    /// was matched) — exact, never guessed back from the text. Only ONE occurrence of the matched delimiter is
+    /// was matched): exact, never guessed back from the text. Only one occurrence of the matched delimiter is
     /// consumed here: with the ALL phrase the contiguous repeats (GR7) are consumed by
-    /// <see cref="UnstringSkipRun"/>, which the caller runs AFTER the receiving area's INTO store, because an
-    /// identifier delimiter that store overwrote governs the run (GR18, docs/CONFORMANCE.md D-UNS2). With no (effective) delimiters,
-    /// exactly <paramref name="receiverSize"/> characters are examined — the receiving area's size in character
-    /// positions, one less when its sign occupies a separate position (GR11b, computed by the binder) — or fewer
+    /// <see cref="UnstringSkipRun"/>, which the caller runs after the receiving area's INTO store, because an
+    /// identifier delimiter that store overwrote governs the run (GR18, docs/conformance D-UNS2). With no (effective) delimiters,
+    /// exactly <paramref name="receiverSize"/> characters are examined, the receiving area's size in character
+    /// positions, one less when its sign occupies a separate position (GR11b, computed by the binder), or fewer
     /// when the sender ends first.</para>
     /// <para><paramref name="initiating"/> marks the first receiving area of the statement (GR13: "When the UNSTRING statement is
     /// initiated, the current receiving area is the data item referenced by identifier-4. Data is transferred"): it is acted upon even
     /// when the sender has no character to examine.</para>
-    /// <para>On return <paramref name="pointer"/> has advanced by every character examined INCLUDING the one
+    /// <para>On return <paramref name="pointer"/> has advanced by every character examined including the one
     /// consumed delimiter occurrence (GR13).</para>
     /// </summary>
     [GeneratedCodeCallable]
@@ -105,12 +105,12 @@ public static class CobolStringOps
     /// or two or more contiguous occurrences of literal-1 … or the content of the data item referenced by
     /// identifier-2 are treated as if they were only one occurrence"), starting at the 1-based
     /// <paramref name="pointer"/> that <see cref="UnstringExtract"/> left just past that first occurrence. Run by the
-    /// emitter AFTER the receiving area's INTO store and BEFORE its DELIMITER IN and COUNT IN stores, over the
+    /// emitter after the receiving area's INTO store and before its DELIMITER IN and COUNT IN stores, over the
     /// sender and the delimiter as that store left them (libcob <c>cob_unstring_into</c>: the repeat loop follows the
     /// <c>cob_memcpy</c> into the receiving area and compares against the delimiter item's own storage), so an INTO
     /// store into the delimiter or the sender changes the run (GR18, Annex A.2 item 61; D-UNS2). Does nothing for a
     /// delimiter that is not an ALL delimiter (<paramref name="matched"/> −1, or its flag false) or one that is now
-    /// zero-length — an empty delimiter would match without end.
+    /// zero-length: an empty delimiter would match without end.
     /// </summary>
     [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)

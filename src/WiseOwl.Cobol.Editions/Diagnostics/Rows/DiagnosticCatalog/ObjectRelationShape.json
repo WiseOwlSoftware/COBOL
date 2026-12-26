@@ -7,13 +7,11 @@
   "citation": "§2023:8.4.3.9",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0868 — the OBJECT-REFERENCE RELATION band: the fourth bare-string code of the sweep above,",
-    "missed because its only site was inside <c>ConditionBinder</c>'s relation arm rather",
-    "than a verb binder (that site is at the ONE relation checkpoint). It is",
-    "the class-OBJECT half of ISO §2023:8.8.4.2.2's Format 3 (message-tag-object-or-pointer-reference relation",
+    "COBOL0868: the object-reference relation condition. It is reported by <c>RelationConditionRules</c>, and it is",
+    "the class-object half of ISO §2023:8.8.4.2.2's Format 3 (message-tag-object-or-pointer-reference relation",
     "condition): that format prints only <c>IS [NOT] EQUAL TO</c> / <c>=</c> / <c>&lt;&gt;</c>, and",
     "§2023:8.8.4.2.3 SR5 requires both operands to be of class message-tag, object or pointer and of the same",
-    "category. The predefined object reference NULL rides (§2023:8.4.3.9; §2023:8.4.3.10.3 SR1)."
+    "category. The predefined object reference NULL is admitted (§2023:8.4.3.9; §2023:8.4.3.10.3 SR1)."
   ],
   "arms": [
     {

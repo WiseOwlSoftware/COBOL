@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The screen of one terminal and its screen mode (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The screen belongs
+/// The screen of one terminal and its screen mode. The screen belongs
 /// to the terminal, not to a run unit: every run unit that has the same <see cref="ITerminal"/> object draws on the one
 /// <see cref="VirtualScreen"/>, which is what the operator sees. A run unit joins at its first screen statement and leaves when it
 /// ends. The first to join begins with a new screen, and the terminal is taken out of screen mode when the last one leaves, so the
@@ -40,8 +40,8 @@ internal sealed class TerminalSession
     }
 
     /// <summary>The screen at the start of a screen statement of a run unit that joined: of the terminal's size now, which fixes
-    /// the statement's placement (rows I12 and U10), with the terminal in screen mode. False when the terminal could not be put in
-    /// screen mode (row I7): the statement then draws on the screen and nothing is shown, and the next statement asks the
+    /// the statement's placement, with the terminal in screen mode. False when the terminal could not be put in
+    /// screen mode: the statement then draws on the screen and nothing is shown, and the next statement asks the
     /// terminal again. A terminal that enters screen mode shows nothing of the screen yet, so every cell of the screen is
     /// changed then: after a device failure the session enters again with the screen it has, and the whole of it is shown.</summary>
     public bool Begin(out VirtualScreen screen)
@@ -66,7 +66,7 @@ internal sealed class TerminalSession
         }
     }
 
-    /// <summary>The device failed while a statement used it (row I7). The terminal is taken out of screen mode, which gives a
+    /// <summary>The device failed while a statement used it. The terminal is taken out of screen mode, which gives a
     /// console its modes and its streams back, and the next screen statement asks it to enter again. A device that failed may
     /// fail at leaving as well: the statement has reported the failure already.</summary>
     public void DeviceFailed()

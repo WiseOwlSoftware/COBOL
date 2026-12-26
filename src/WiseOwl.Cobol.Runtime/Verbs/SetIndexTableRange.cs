@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE COBOL-2002 TABLE RANGE OF A SET OF AN INDEX-NAME. COBOL-2002 makes an occurrence number outside the
+/// The COBOL-2002 table range of a SET of an index-name. COBOL-2002 makes an occurrence number outside the
 /// table an invalid subscript of the SET statement (§2002:14.8.35.3 GR2a.1 for Format 1, GR3b for Format 2): the EC-BOUND-SUBSCRIPT
 /// exception condition of §2002:8.4.1.2.3 GR2, the SET unsuccessful and the index unchanged. COBOL-2014 and later state the
 /// implementor index range alone (<see cref="CobolIndex"/>), so the emitter calls this only where
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class SetIndexTableRange
 {
-    /// <summary>⛔ THE COBOL-2002 TABLE-RANGE ARM OF SET FORMAT 1: the occurrence number an arithmetic-expression
+    /// <summary>The COBOL-2002 table-range arm of SET format 1: the occurrence number an arithmetic-expression
     /// landed as is "a subscript … as described in 8.4.1.2" only inside 1 through <paramref name="highest"/>, the highest
     /// permissible occurrence number (§2002:14.8.35.3 GR2a.1, §2002:8.4.1.2.3 GR2); outside it the EC-BOUND-SUBSCRIPT exception
     /// condition exists, "the execution of the SET statement is unsuccessful and the content of the receiving operand is
@@ -34,7 +34,7 @@ public static class SetIndexTableRange
 
     /// <summary>The COBOL-2002 table-range arm of SET Format 2: the index incremented (UP BY) or decremented
     /// (DOWN BY) is "a valid subscript for the table" or "the EC-BOUND-SUBSCRIPT exception condition is set to exist, the execution
-    /// of the SET statement is unsuccessful, and the content of the receiving operand is unchanged" (§2002:14.8.35.3 GR3b) —
+    /// of the SET statement is unsuccessful, and the content of the receiving operand is unchanged" (§2002:14.8.35.3 GR3b),
     /// so with checking enabled this returns <paramref name="index"/> itself on that leg. With checking not enabled the outcome is
     /// implementor-defined and this is <see cref="CobolIndex.Augment"/> (D-SET-INDEX-UNCHECKED). PERFORM VARYING and SEARCH, which the
     /// 2002 text gives no such rule, keep calling <see cref="CobolIndex.Augment"/> alone.</summary>

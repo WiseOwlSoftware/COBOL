@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// What ONE physical line of a source or library text is, as the §2023:6.5 logical conversion decided while it read the
-/// line (docs/rearchitecture/DESIGN-listing.md section 4.4.1). The conversion is the one place that reads
+/// What one physical line of a source or library text is, as the §2023:6.5 logical conversion decided while it read the
+/// line. The conversion is the one place that reads
 /// the indicator area (<see cref="FixedFormLine"/>) and the program text of a line, so it records its
-/// answer here and every later reader (the source listing) reads the RESULT, never the columns a second time
+/// answer here and every later reader (the source listing) reads the result, never the columns a second time
 /// (<see cref="ReferenceFormatMap.KindAt"/>).
 /// <para>One byte per physical line, written for every compilation (the conversion decides it anyway).</para>
 /// </summary>
@@ -38,7 +38,7 @@ public enum PhysicalLineKind : byte
     CommentEntry,
 
     /// <summary>A line of a comment-entry paragraph the conversion could not place (the division was not known), carried for
-    /// <c>CommentEntryResolver</c> to decide after COPY (docs/CONFORMANCE.md D-CE2): a reader settles it from the parse.</summary>
+    /// <c>CommentEntryResolver</c> to decide after COPY (docs/conformance D-CE2): a reader settles it from the parse.</summary>
     CommentEntryCandidate,
 
     /// <summary>A line the NIST CCVS column-7 conventions exclude (the <c>--nist</c> dialect only).</summary>

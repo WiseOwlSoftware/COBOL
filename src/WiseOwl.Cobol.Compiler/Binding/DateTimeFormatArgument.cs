@@ -4,10 +4,10 @@ using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE DATE AND TIME FORMAT A FUNCTION TAKES AS ARGUMENT-1 (§2023:15.3 argument type 4): the kinds of format its argument rule 2
+/// <summary>The date and time format a function takes as ARGUMENT-1 (§2023:15.3 argument type 4): the kinds of format its argument rule 2
 /// admits, that rule, and, for the two functions with an offset-from-UTC argument, the argument's zero-based position and the rule that
 /// bars it beside a local time format. One row of facts for the binder's screens, so a function that takes a format states all of them.
-/// <para>The kinds are a SET, because four of the seven rules name more than one: §2023:15.92.3 AR2 admits "either a date format, a time
+/// <para>The kinds are a set, because three of the seven rules name more than one: §2023:15.92.3 AR2 admits "either a date format, a time
 /// format, or a combined date and time format".</para></summary>
 /// <param name="Kinds">The kinds argument rule 2 admits.</param>
 /// <param name="LiteralRule">Argument rule 1 of the function: "Argument-1 shall be a national or alphanumeric literal."</param>

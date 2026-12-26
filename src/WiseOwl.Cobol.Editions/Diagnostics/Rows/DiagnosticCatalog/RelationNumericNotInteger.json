@@ -17,11 +17,8 @@
   ],
   "rule1985": "§1985:VI.6.3.1.1.2",
   "comment": [
-    "§2023:8.8.4.2.1's CLOSED \"Comparisons are defined for the following:\" list over the general relation,",
-    "asked of the ONE table RelationComparability at the ONE relation checkpoint. Before it, a COMP /",
-    "packed / float / non-integer / arithmetic-expression operand against an alphanumeric one compiled clean and ran",
-    "as an undocumented character comparison, and an index-name against an alphanumeric operand compiled clean and",
-    "aborted the run unit (\"computed expression in a string context\")."
+    "§2023:8.8.4.2.1's closed \"Comparisons are defined for the following:\" list over the general relation, ",
+    "asked of the one table RelationComparability at the one relation checkpoint."
   ],
   "arms": [
     {

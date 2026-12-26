@@ -11,35 +11,34 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The OO bind driver (P9 R1 — the OO orchestration is a real BINDER collaborator, owned and sequenced by
-/// <c>CompilationGroupBinder.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is DELETED): binds each
+/// The OO bind driver, a binder collaborator owned and sequenced by <c>CompilationGroupBinder.Bind</c>: binds each
 /// INTERFACE's prototype formals, each class's OBJECT + FACTORY data halves and method signatures (pass-1
-/// discipline — every signature before any body, deep-dive D1), and each class's method bodies into the
-/// class's one pc-dispatch space. Consumes ONLY binder state (<see cref="BindSession"/> + the binder types);
-/// it emits nothing — emission renders the bound facts from <c>BoundCompilation</c>.
+/// discipline, every signature before any body), and each class's method bodies into the
+/// class's one pc-dispatch space. Consumes only binder state (<see cref="BindSession"/> + the binder types);
+/// it emits nothing: emission renders the bound facts from <c>BoundCompilation</c>.
 /// </summary>
 internal sealed class OoDriver(BindSession session)
 {
-    /// <summary>Bind one INTERFACE's prototype formals (§2023:10.6.2 SR4 — LINKAGE-only data divisions; the
+    /// <summary>Bind one INTERFACE's prototype formals (§2023:10.6.2 SR4, LINKAGE-only data divisions; the
     /// prototypes reuse the whole OoDataBinder.BindMethodData machinery with no bodies).</summary>
     public void BindInterfaceData(OoInterfaceSymbol iface) => session.Binders.AddInterface(iface, BindInterface(iface));
 
-    /// <summary>⛔ A PARAMETERIZED definition binds AS ITSELF, for its own rules, and nothing emits the result
-    /// (OO deep-dive D12). §2023:9.3.12 makes it a skeleton whose expansions are the classes, but it
-    /// is a class definition all the same: every syntax rule of its data, environment and method headers — a BASED
+    /// <summary>A parameterized definition binds as itself, for its own rules, and nothing emits the result.
+    /// §2023:9.3.12 makes it a skeleton whose expansions are the classes, but it
+    /// is a class definition all the same: every syntax rule of its data, environment and method headers, a BASED
     /// entry's level (§2023:13.16.3 SR16), a data-division section's placement (§2023:13.7.3 SR1), a duplicate METHOD-ID, a USAGE
-    /// the targeted edition does not have — governs its text whether or not anything expands it, and without this bind
+    /// the targeted edition does not have, governs its text whether or not anything expands it, and without this bind
     /// those rules would be asked of an expansion only, so an unexpanded definition would compile whatever its body held. Its
     /// parameter-names resolve through the one funnel as formals (<c>OoNameResult.IsFormal</c>), and a
     /// reference typed by a formal takes the alternative its REPOSITORY specifier declares, marked
     /// <see cref="ObjectRefDescriptor.Formal"/>: what the formal names is known only in an expansion, where §2023:9.3.8.2.4
     /// asks every question that turns on it "as if the actual parameter classes or interfaces were substituted". The
     /// uid band it draws is its own and comes after every emitted class's, so emission is unchanged. The bound forests
-    /// are KEPT (<see cref="SkeletonClasses"/>, <see cref="SkeletonInterfaceData"/>); no pass that produces code sees
-    /// them. Its method BODIES bind through <see cref="BindClassBody"/> too, after every emitted class's
+    /// are kept (<see cref="SkeletonClasses"/>, <see cref="SkeletonInterfaceData"/>); no pass that produces code sees
+    /// them. Its method bodies bind through <see cref="BindClassBody"/> too, after every emitted class's
     /// (<c>CompilationGroupBinder.Bind</c>): a statement that selects a method through a formal is each expansion's
     /// (<c>BoundDeferredToExpansion</c>), every other statement rule is asked here, and the edition pass walks the
-    /// result (D12 determination 6).</summary>
+    /// result.</summary>
     public void BindParameterized(OoClassSymbol skeleton)
     {
         var unit = new OoClassUnit { Symbol = skeleton };
@@ -67,11 +66,10 @@ internal sealed class OoDriver(BindSession session)
         var definition = session.Sources.Of(iface);
         var data = ElementBinder(definition, definition, ownerClass: null, session.Sources.ExpansionOf(iface));
         data.CallSeedUids(session.TakeUidBand());
-        // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds
-        // — unbound, its clauses would have no effect on the prototypes AND, because OptionsBinder is where the
+        // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds.
+        // Left unbound, its clauses would have no effect on the prototypes and, because OptionsBinder is where the
         // processor-dependence screens live, an interface could select a declined arithmetic mode in silence
-        // (every optionsParagraph-bearing production is bound this way,
-        // not only the METHOD one).
+        // (every optionsParagraph-bearing production is bound this way, not only the METHOD one).
         ConfigurationStep.Produce(new ConfigurationSource.Own(definition.optionsParagraph()), data, session.DebuggingMode.IsOn(definition));
         OoEnvironmentRules.Screen(OoDefinition.Interface, $"interface '{iface.DisplayName}'",
             definition.environmentDivision(), session.Edition);
@@ -84,13 +82,13 @@ internal sealed class OoDriver(BindSession session)
         return data;
     }
 
-    /// <summary>Phase A of class binding — the DATA + SIGNATURES: the OBJECT paragraph's data division binds
-    /// through the STANDARD DataBinder over a synthetic program-unit context (the <c>CallReparent</c>
-    /// discipline — direct-children accessors see exactly the class's own divisions) producing INSTANCE
+    /// <summary>Phase A of class binding, the DATA + signatures: the OBJECT paragraph's data division binds
+    /// through the standard DataBinder over a synthetic program-unit context (<see cref="OoReparent"/>:
+    /// direct-children accessors see exactly the class's own divisions) producing instance
     /// fields; each METHOD's LINKAGE/LOCAL-STORAGE/WS sections and PD USING/RETURNING formals bind between
-    /// the declaration and resolve halves (slice 2 — <c>OoDataBinder.BindMethodData</c>). Runs for EVERY class
+    /// the declaration and resolve halves (<c>OoDataBinder.BindMethodData</c>). Runs for every class
     /// before ANY body binds, so a method of class A INVOKEing class B sees B's full signature regardless of
-    /// source order (the pass-1 discipline, deep-dive D1).</summary>
+    /// source order (the pass-1 discipline).</summary>
     public void BindClassData(OoClassUnit cls)
     {
         var edition = session.Edition;
@@ -108,11 +106,11 @@ internal sealed class OoDriver(BindSession session)
             classCtx.factoryParagraph()?.dataDivision(), edition);
         OoDefinitionRules.Screen(OoDefinition.Instance, $"class '{cls.Symbol.DisplayName}' OBJECT paragraph",
             classCtx.objectParagraph()?.dataDivision(), edition);
-        // ⛔ THE CLASS DEFINITION IS A SOURCE ELEMENT OF ITS OWN. §2023:10.5: "A source element is a source
+        // The CLASS definition is a source element of its own. §2023:10.5: "A source element is a source
         // unit excluding any contained source units", and the factory and instance definitions are source units the
         // class definition contains (§2023:3.165). So the words of the class definition's environment division (its
-        // REPOSITORY specifiers, its SPECIAL-NAMES names) and its CLASS-ID are declared ONCE, here, in the class's
-        // §2023:8.3.2.2 census, and the factory and instance binders INHERIT the configuration they establish (§2023:12.3.4
+        // REPOSITORY specifiers, its SPECIAL-NAMES names) and its CLASS-ID are declared once, here, in the class's
+        // §2023:8.3.2.2 census, and the factory and instance binders inherit the configuration they establish (§2023:12.3.4
         // GR1; ConfigurationStep.Produce, the contained-program model) without declaring a word
         // of it: §2023:8.4.6.1 lets a contained source element "use identical user-defined words to name items independent
         // of the use of these user-defined words by other source elements". A half that bound the class's
@@ -135,7 +133,7 @@ internal sealed class OoDriver(BindSession session)
         classData.BindResolve(classSynthetic);
         var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
 
-        // The INSTANCE half: the OBJECT paragraph's own source element.
+        // The instance half: the OBJECT paragraph's own source element.
         var obj = classCtx.objectParagraph();
         var data = ElementBinder(obj, classCtx, cls.Symbol, expansion);
         data.CallSeedUids(session.TakeUidBand());
@@ -144,13 +142,13 @@ internal sealed class OoDriver(BindSession session)
         var synthetic = OoReparent(obj?.environmentDivision(), obj?.dataDivision());
         data.Oo.ReserveClassMemberNames(cls.Symbol.ClrName.Name, cls.Symbol.Methods);   // one C# class holds the object data AND the methods
         data.BindDeclarations(synthetic);
-        foreach (var m in cls.Symbol.Methods.ToList())   // snapshot — property synthesis appends accessors
+        foreach (var m in cls.Symbol.Methods.ToList())   // snapshot: property synthesis appends accessors
             data.Oo.BindMethodData(m, session.Sources.Of(m));
         data.BindResolve(synthetic);
         data.Oo.BindPropertyClauses(cls.Symbol, factory: false);   // over the composed data: a TYPE or SAME AS clause brings PROPERTY clauses in
         session.Binders.AddObject(cls, data);
 
-        // The FACTORY half (§2023:11.4; brief D11/D13): its OWN forest + uid band — factory data names are
+        // The FACTORY half (§2023:11.4): its own forest + uid band, factory data names are
         // invisible to instance methods and vice versa (separate source elements, §2023:10.6), realized exactly
         // like method scoping: a second binder, never a merged namespace. SR 10 (INVOKE-argument ban on
         // factory WS) works free: the factory binder's WS roots are not method-scoped → OoDataBinder.IsObjectData.
@@ -168,18 +166,18 @@ internal sealed class OoDriver(BindSession session)
         session.Binders.AddFactory(cls, fdata);
     }
 
-    /// <summary>Phase B — the method BODIES bind into the class's one pc space (per-method paragraph AND data
-    /// scopes — §2023:11.7; <c>ProcedureDivisionBinder.BindMethodRoster</c>). Runs after every program unit's DATA division and
+    /// <summary>Phase B, the method bodies bind into the class's one pc space (per-method paragraph AND data
+    /// scopes, §2023:11.7; <c>ProcedureDivisionBinder.BindMethodRoster</c>). Runs after every program unit's DATA division and
     /// the group's REPOSITORY tables (<see cref="BindSession.Repository"/>): the class definition's REPOSITORY
     /// paragraph applies to its factory, its object and every method (ISO §2023:12.3.4 GR1: "The entries explicitly or
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to
     /// each directly or indirectly contained source unit"), so a method's function-identifier and CALL
-    /// program-prototype-name resolve through the SAME two lookups a program's do.</summary>
+    /// program-prototype-name resolve through the same two lookups a program's do.</summary>
     public void BindClassBody(OoClassUnit cls, IReadOnlyList<BoundUnit> group)
     {
         var repository = session.Repository;
         // §2023:12.3.8.4 GR10a / GR11 a): "specified PREVIOUSLY" is relative to the class definition whose REPOSITORY
-        // paragraph holds the specifier — an expansion's text starts where its skeleton does.
+        // paragraph holds the specifier, an expansion's text starts where its skeleton does.
         int position = session.Sources.Of(cls.Symbol).Start.StartIndex;
         var data = session.Binders.ObjectOf(cls).Data;
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
@@ -189,7 +187,7 @@ internal sealed class OoDriver(BindSession session)
         var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,
-            OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
+            OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
@@ -200,7 +198,7 @@ internal sealed class OoDriver(BindSession session)
         cls.Bound = binder.ProcedureDivision.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
 
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
-        // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW" — OoInFactory).
+        // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW", OoInFactory).
         var fdata = session.Binders.FactoryOf(cls).Data;
         RepositoryPrototypeBinder.ResolveFunctions(fdata, unit: null, repository, position, session.Binders);
         var fbinder = new StatementBindContext(fdata)
@@ -232,7 +230,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the
-    /// per-element DataBinder (the CallReparent pattern — the generated accessors scan DIRECT children only, so the
+    /// per-element DataBinder (the generated accessors scan direct children only, so the
     /// binder sees exactly this element's environment and data divisions): a class, factory, instance or interface
     /// definition. A containing definition's environment division is never one of them: its configuration reaches
     /// the element through <c>ConfigurationStep.Produce</c> (§2023:12.3.4 GR1).</summary>
@@ -250,7 +248,7 @@ internal sealed class OoDriver(BindSession session)
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClass"/> what USAGE OBJECT REFERENCE [FACTORY OF]
-    /// ACTIVE-CLASS binds to — §2023:13.18.60.4 GR22e, the class of the object that invoked the containing method;
+    /// ACTIVE-CLASS binds to, §2023:13.18.60.4 GR22e, the class of the object that invoked the containing method;
     /// null for an interface; <paramref name="expansion"/> what made the definition an expansion, if it is one.</summary>
     private DataBinder ElementBinder(Antlr4.Runtime.RuleContext? element, Antlr4.Runtime.ParserRuleContext definition,
         OoClassSymbol? ownerClass, ExpansionOrigin? expansion) =>

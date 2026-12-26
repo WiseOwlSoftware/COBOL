@@ -14,7 +14,7 @@
   "citation": "ISO §2023:8.4.3.11.4 GR1; §2023:8.8.1.1; §2023:13.18.60.3 SR9",
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL9590 — a data-, program- or function-address-identifier written as an operand of an arithmetic expression, or in a",
+    "COBOL9590: a data-, program- or function-address-identifier written as an operand of an arithmetic expression, or in a",
     "statement whose operand is of no pointer class (GO TO … DEPENDING ON, SEND … FROM, PERFORM VARYING … FROM, RAISE): the identifier is",
     "well formed and the position takes no item of class pointer."
   ]

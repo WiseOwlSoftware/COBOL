@@ -18,16 +18,14 @@
   ],
   "rule1985": "§1985:VI.5.9.3 SR4",
   "doc": [
-    "COBOL2146 — character-string-1 is longer than the characters ISO §2023:13.18.40.3 SR4 allows the",
+    "COBOL2146: character-string-1 is longer than the characters ISO §2023:13.18.40.3 SR4 allows the",
     "edition (63 from COBOL-2014, 50 at COBOL-2002, 30 at COBOL-85)."
   ],
   "comment": [
-    "COBOL2146 / COBOL2147 / COBOL2148 — THE PICTURE CHARACTER-STRING'S OWN SHAPE, before any",
-    "symbol is read. All three are ONE error surface in",
-    "PictureCharacterString.TryExpandRepeats / Analyze's prologue: the string is measured, every repetition factor",
-    "is parsed ONCE and validated, and the expansion is bounded — so neither the literal `9(n)` spelling nor",
-    "the constant-name spelling (DataBinder.IntegerOperands.ExpandPicConstants rewrites it to `(integer)` and",
-    "hands it to the same expander) can reach an unchecked `StringBuilder.Append(char, int)`."
+    "COBOL2146, COBOL2147 and COBOL2148 judge the PICTURE character-string's own shape, before any symbol is ",
+    "classified: PictureAnalyzer.Analyze measures the string, and PictureCharacterString.TryExpandRepeats validates every ",
+    "repetition factor and bounds the expansion. The literal `9(n)` spelling and the constant-name spelling ",
+    "(DataBinder.IntegerOperands.ExpandPicConstants rewrites it to `(integer)`) go through the same checks."
   ],
   "arms": [
     {

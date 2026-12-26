@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1615 — §2023:14.9.24.3 SR1: a MERGE in imperative-statement-1 of an exception-checking PERFORM",
+    "COBOL1615: §2023:14.9.24.3 SR1: a MERGE in imperative-statement-1 of an exception-checking PERFORM",
     "(its other two regions are COBOL2700 and COBOL1572)."
   ],
   "arms": [

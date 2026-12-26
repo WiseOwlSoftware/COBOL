@@ -8,17 +8,17 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ <b>THE ONE PLACE A RECEIVER'S OBJECT-PROPERTY ACCESSORS ARE PLACED</b>. A statement whose binder
-/// CLAIMED its receivers (<c>ProcedureBindState.ClaimInterleavedReceiver</c>) places each claimed receiver's
-/// <see cref="ReceiverBracket"/> — identifier-3's evaluation into the identified-object temporary and the §2023:8.4.3.9.4 GR1
-/// GET (the OPEN steps), the GR2 SET (the CLOSE steps) — where the statement's own rules identify and store that receiver,
+/// <b>The one place a receiver's object-property accessors are placed</b>. A statement whose binder
+/// claimed its receivers (<c>ProcedureBindState.ClaimInterleavedReceiver</c>) places each claimed receiver's
+/// <see cref="ReceiverBracket"/>, identifier-3's evaluation into the identified-object temporary and the §2023:8.4.3.9.4 GR1
+/// GET (the OPEN steps), the GR2 SET (the CLOSE steps), where the statement's own rules identify and store that receiver,
 /// and nowhere else. Two timings exist, and each statement's emitter states which is its own:
 /// <list type="bullet">
-///   <item><b>Identified as it is stored</b> — <see cref="Receive"/> opens the bracket just before the receiver's
+///   <item><b>Identified as it is stored</b>, <see cref="Receive"/> opens the bracket just before the receiver's
 ///     access-and-store and closes it just after: ISO §2023:14.7.7 GR4b) ("Item identification for the receiving data items is
 ///     done as each data item is accessed"), §2023:14.9.25.4 GR1 (MOVE, so every implicit move), §2023:14.9.39.4 GR2 (SET), the
 ///     PERFORM VARYING induction variable (§2023:14.9.28.4 GR12).</item>
-///   <item><b>Identified at the start of the statement</b> — <see cref="Identify"/> opens the brackets of the statement's
+///   <item><b>Identified at the start of the statement</b>, <see cref="Identify"/> opens the brackets of the statement's
 ///     receivers before its first operation (§2023:14.6.4 GR7, the default: STRING, UNSTRING, CALL), and the receiver's store is then
 ///     closed by <see cref="Receive"/> (which does not open it twice) or, for a statement whose receivers are all stored
 ///     at one moment, by <see cref="Settle"/>. The SET then still runs before the statement's own phrase bodies (ON
@@ -26,12 +26,12 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// <para>A size error ends the receiver's participation: §2023:14.7.7 GR4b leaves "only that data item … unchanged", so the
 /// SET does not run for a receiver whose store raised one (<paramref name="sizeErrorFlag"/>, the statement's flag).</para>
-/// <para>⛔ THE SAME PLACEMENT SERVES A DATA-ITEM RECEIVER WHOSE IDENTIFICATION EVALUATES SOMETHING: a subscript or
+/// <para>The same placement serves a data-item receiver whose identification evaluates something: a subscript or
 /// reference modifier lowered to a §2023:15.4 temporary is that receiver's bracket, keyed on its written reference
 /// (<see cref="WrittenReceiverKey"/>) and opened by the same <see cref="Receive"/>, so a statement that identifies the receiver
 /// as it stores it (MOVE, the arithmetic statements, READ / RETURN … INTO) evaluates the subscript after the earlier stores of
 /// the statement and, for INTO, after the record has been read.</para>
-/// <para>The scope is opened by <see cref="StatementEmitter"/> for a <see cref="BoundReceiverBrackets"/> and CLOSED
+/// <para>The scope is opened by <see cref="StatementEmitter"/> for a <see cref="BoundReceiverBrackets"/> and closed
 /// loudly: a claimed bracket no <see cref="Receive"/> or <see cref="Settle"/> placed means an emitter forgot the call, and
 /// a dropped GET or SET would be a silent wrong answer.</para>
 /// </summary>
@@ -77,7 +77,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
 
     /// <summary>The statement identifies its receivers as its first operation (ISO §2023:14.6.4 GR7): the OPEN steps of the
     /// brackets of <paramref name="receivers"/>, placed now, in the order given (the statement's left-to-right order), so a later
-    /// change to a subscript of identifier-3 — an earlier receiver of the same statement, a BY REFERENCE argument — does not
+    /// change to a subscript of identifier-3 (an earlier receiver of the same statement, a BY REFERENCE argument) does not
     /// move the receiver. A receiver that is no claimed object property (a data item, null for an absent phrase) has
     /// nothing to open. The receivers are named, never "every bracket in scope": a statement nested in another's phrase
     /// body runs inside that statement's scope, whose brackets are not its own.</summary>
@@ -148,7 +148,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     }
 
     /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> would
-    /// return statements for it): a converted store that cannot place them keeps the text (kb/Work PB6874).</summary>
+    /// return statements for it).</summary>
     public bool HasBrackets(Place receiver) => Find(receiver).Count > 0;
 
     /// <summary><see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> for a SET-family receiver: an index-name is no data item and
@@ -172,7 +172,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         return body.ToImmutable();
     }
 
-    /// <summary>Whether <see cref="Settle"/> on <paramref name="receivers"/> would return any CLOSE step — so a statement whose
+    /// <summary>Whether <see cref="Settle"/> on <paramref name="receivers"/> would return any CLOSE step, so a statement whose
     /// settlement must be guarded (a CALL's: only a successful activation stores, and the SET runs outside the activation's
     /// own exception partition) emits its guard only when there is something to guard.</summary>
     public bool Settles(IEnumerable<Place?> receivers) =>
@@ -182,7 +182,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     private List<(Scope Scope, ReceiverBracket Bracket)> Unsettled(Place? receiver) =>
         receiver is null ? [] : [.. Find(receiver).Where(f => f.Scope.Opened.Contains(f.Bracket) && !f.Scope.Placed.Contains(f.Bracket))];
 
-    /// <summary>EVERY bracket, of any scope in force, that has one for <paramref name="receiver"/>, outermost first: an object
+    /// <summary>Every bracket, of any scope in force, that has one for <paramref name="receiver"/>, outermost first: an object
     /// property's own bracket (<see cref="PropertyReceiverKey"/>) encloses the bracket that evaluates the
     /// receiver's subscript or reference modifier (<see cref="WrittenReceiverKey"/>), because the property's
     /// identified object is evaluated and fetched before the modifier of its data item is. A function in a reference modifier

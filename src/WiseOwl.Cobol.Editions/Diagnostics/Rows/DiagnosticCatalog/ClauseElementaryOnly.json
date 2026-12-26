@@ -11,15 +11,14 @@
   "citation": "ISO §2023:13.16.3 SR11 / §2023:13.18.32.3 SR1",
   "rule1985": "§1985:VI.5.3.4 GR1",
   "doc": [
-    "§2023:13.16.3 SR11 — \"The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an",
+    "§2023:13.16.3 SR11: \"The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an",
     "elementary data item.\" The JUSTIFIED and BLANK WHEN ZERO halves (the PICTURE half is COBOL2191,",
-    "§2023:13.18.40.3 SR1). Recorded on a GROUP entry, both clauses would be silently ignored: the group's MOVE would be",
+    "§2023:13.18.40.3 SR1). Recorded on a group entry, both clauses would be silently ignored: the group's MOVE would be",
     "neither right-justified nor blanked, and nothing would tell the programmer the clause is illegal.",
     "Unchanged in all four editions."
   ],
   "comment": [
-    "The data-description CLAUSE-PLACEMENT screen. One table —",
-    "DataClausePlacement.Rules in the binder — reports through these three codes plus COBOL2191 (the",
-    "PICTURE row, which predates the table)."
+    "The data-description clause-placement screen. One table, ClausePlacementRules.Rules in the binder,",
+    "names each rule and the diagnostic that reports it; the PICTURE row has its own code, COBOL2191."
   ]
 }

@@ -12,7 +12,7 @@ using System.Xml.Linq;
 namespace WiseOwl.Cobol.Listing.Json;
 
 /// <summary>
-/// ⛔ THE JSON LISTING'S SCHEMA (DESIGN-listing.md section 7.3): GENERATED from the one serialization contract
+/// The JSON listing's schema: generated from the one serialization contract
 /// (<see cref="ListingJson"/>) by <see cref="JsonSchemaExporter"/>, with each description taken from the model's XML
 /// documentation, and committed as <c>Json/listing-v1.schema.json</c>, which this assembly embeds (<see cref="Committed"/>).
 /// The schema therefore cannot drift from the writer: the Unit assembly's <c>ListingJsonSchemaDriftTests</c> regenerates it
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Listing.Json;
 /// </summary>
 public static class ListingJsonSchema
 {
-    /// <summary>The committed schema's file name; the major is in the name (DESIGN-listing.md section 7.3).</summary>
+    /// <summary>The committed schema's file name; the major is in the name.</summary>
     public const string FileName = "listing-v1.schema.json";
 
     /// <summary>The JSON Schema dialect the exporter writes.</summary>

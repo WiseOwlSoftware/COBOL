@@ -5,8 +5,8 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE SPELLING OF A STATEMENT'S NAME FROM ITS RULE, the name §2023:14.5.1 Table 12 gives it: <c>ifStatement</c> → IF,
-/// <c>goToStatement</c> → GO TO. The binder's statement names are these (<c>Table12StatementNames</c>), the parse-error diagnoses name statements by it, and so does the re-simulation walk that
+/// <summary>The one spelling of a statement's name from its rule, the name §2023:14.5.1 Table 12 gives it: <c>ifStatement</c> → if,
+/// <c>goToStatement</c> → go to. The binder's statement names are these (<c>Table12StatementNames</c>), the parse-error diagnoses name statements by it, and so does the re-simulation walk that
 /// finds the statement an empty block belongs to (<see cref="ResimulationWalk.EmptyBlockOwner"/>).</summary>
 public static class StatementNames
 {
@@ -18,12 +18,12 @@ public static class StatementNames
         return Irregular.TryGetValue(stem, out string? name) ? name : SplitCamelCase(stem).ToUpperInvariant();
     }
 
-    /// <summary>The rules whose NAME differs from their Table 12 row, never a rule whose projection already matches: a rule for one
+    /// <summary>The rules whose name differs from their Table 12 row, never a rule whose projection already matches: a rule for one
     /// format of a statement (DELETE FILE, SEARCH ALL, ACCEPT MESSAGE COUNT), and a rule whose affix tells it from another in the
     /// grammar (the messaging, communication, VALIDATE, COMMIT and ROLLBACK arms).</summary>
     private static readonly FrozenDictionary<string, string> Irregular = new Dictionary<string, string>
     {
-        ["acceptMessageCount"] = "ACCEPT",    // ISO/IEC 1989:2002 A.2.1 — the communication facility's format of ACCEPT
+        ["acceptMessageCount"] = "ACCEPT",    // ISO/IEC 1989:2002 A.2.1: the communication facility's format of ACCEPT
         ["communicationReceive"] = "RECEIVE", // ISO/IEC 1989:2002 A.2.5
         ["communicationSend"] = "SEND",       // ISO/IEC 1989:2002 A.2.6
         ["deleteFile"] = "DELETE",            // §2023:14.9.10.1

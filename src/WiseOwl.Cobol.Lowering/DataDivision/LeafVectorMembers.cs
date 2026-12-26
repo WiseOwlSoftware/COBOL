@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>⛔ THE FORM OF AN ELEMENTARY ITEM IN A LEAF VECTOR IS A FUNCTION OF ITS DESCRIPTION ALONE, for both producers of a vector (<c>RecordStructEmitter.LeafMembers</c> for a
+/// <summary>The form of an elementary item in a leaf vector is a function of its description alone, for both producers of a vector (<c>RecordStructEmitter.LeafMembers</c> for a
 /// record struct, <c>PlaceTree.CellLeaves</c> for a group in a storage cell) and both consumers. The two sides of a crossing are of one strong type (§2023:14.8.2.2, §2023:14.8.3.2),
 /// so they agree on every description, and on nothing else: whether a numeric field holds a native carrier or its storage image is each record's own storage decision
 /// (<see cref="DataItem.StoreAsImage"/>), taken from how that record is used. So a numeric item's entry is its storage image, the one form each storage form converts to and from
@@ -27,14 +27,14 @@ internal sealed partial class RecordStructEmitter
     private static readonly ArrayType LeafVector = new(NullableObject);
 
     /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> gives each PHYSICAL field an entry
-    /// in declaration order — an elementary field in the form <see cref="LeafEntry"/> states (an object reference as the reference, a number as its storage image), a fixed table of
+    /// in declaration order, an elementary field in the form <see cref="LeafEntry"/> states (an object reference as the reference, a number as its storage image), a fixed table of
     /// elementary items as an array of those, a nested group by its own vector, a table of groups as an array of their
-    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms
-    /// — and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
+    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms,
+    /// and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
     /// strong type have corresponding physical fields (§2023:8.5.3.1: the same elementary items at the same relative
-    /// positions with the same clauses), so a vector made by one is read by the other field for field — the copy-in
+    /// positions with the same clauses), so a vector made by one is read by the other field for field, the copy-in
     /// and copy-out of a BY REFERENCE crossing, the copy of a BY CONTENT one, a RETURNING delivery and a group MOVE.
-    /// <para>⛔ AN INSTANCE METHOD, BECAUSE A DYNAMIC-CAPACITY TABLE IS RECREATED IN ITS RECEIVER'S DESCRIPTION (ISO
+    /// <para>An instance method, because a dynamic-capacity table is recreated in its receiver's description (ISO
     /// §2023:14.6.9.2: "The operation recreates or overwrites the receiving table with a copy of the sending table"):
     /// the receiving struct's own table states the FROM minimum, the expected capacity and the seed of every element it
     /// creates, which a vector cannot carry, so the store asks the receiver's table for a recreated copy
@@ -42,7 +42,7 @@ internal sealed partial class RecordStructEmitter
     private IEnumerable<EmitMember> LeafMembers(StructScope s, DataItem item)
     {
         var b = s.B;
-        // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
+        // A stored implicit filler is no member (Physical.FillerBits) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
         // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
         // boolean positions per entry of BitLayout.FillersOf, in that list's order: the cell-backed twin builds the
         // same entries from BitLayout.WindowFillersOf, which enumerates the same positions.
@@ -53,14 +53,14 @@ internal sealed partial class RecordStructEmitter
         var members = item.Children.Where(c => c.IsGroup || c.IsElementary).ToList();
         if (members.Count != fs.Count)
             throw new InvalidOperationException(
-                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members (kb/Work PB1116)");
+                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members");
         using var family = b.Family(EmitFamily.GroupRecords);
         var self = s.Self;
 
         // AsLeaves
         var elements = fs.Select((f, i) => Out(s, f, members[i])).Concat(fillers.Select(f => ToObject(b, SeedNodes.StrStore(b, s.Read(s.StringPlace(f.ClrName)), f.Bits, '0')))).ToImmutableArray();
         var asLeaves = s.Returning(RecordStructMembers.AsLeavesName, LeafVector, b.ArrayInit(NullableObject, elements));
-        yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("kb/Work PB1116", CommentPlacement.OwnLine))] });
+        yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("", CommentPlacement.OwnLine))] });
 
         // WithLeaves
         var vector = s.Param("__l", LeafVector);
@@ -144,7 +144,7 @@ internal sealed partial class RecordStructEmitter
                 : FieldOf(s, m, p, type);
             var store = b.Lambda(null, [element, part], b.Block(b.Return(b.Conditional(b.IsNull(p), e, stored))),
                 new GenericInstance(RuntimeRefs.Types.Func_3, [type, NullableObject, type]), isStatic: true);
-            // the table is a class: the receiver is the field's value, the reference (rule B23)
+            // the table is a class: the receiver is the field's value, the reference
             yield return s.Assign(field, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.Recreated.On(type), [NullableObject]),
                 b.Load(field), b.Convert(Leaves(), new GenericInstance(RuntimeRefs.Types.IReadOnlyList_1, [NullableObject]), ConversionKind.Reference), b.Constant(NullableObject, null), store));
             yield break;

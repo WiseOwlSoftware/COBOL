@@ -16,9 +16,9 @@
   ],
   "rule1985": "§1985:VI.6.13.3 SR4",
   "doc": [
-    "COBOL2107 — the EVALUATE range-expression OPERAND band: §2023:14.9.13.3 SR4 (the two ends shall be",
+    "COBOL2107: the EVALUATE range-expression operand rules, §2023:14.9.13.3 SR4 (the two ends shall be",
     "of the same class, and of none of four excluded classes) and SR9 (neither end shall reference a",
-    "variable-length group). One band, because one screen over the range PAIR answers both and the rules are",
+    "variable-length group). One code, because one screen over the range pair answers both and the rules are",
     "about the same two operands."
   ],
   "arms": [

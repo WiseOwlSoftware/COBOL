@@ -16,12 +16,12 @@
   "citation": "ISO §2023:14.9.30.3 SR2 / §2023:14.9.34.3 SR3",
   "no1985Reason": "No1985Type",
   "doc": [
-    "COBOL1995 — a STRONGLY-TYPED identifier-1 on an INTO phrase whose file description entry has",
-    "the wrong NUMBER of record areas: ISO §2023:14.9.30.3 syntax rule 2 for READ (\"at most one\"), §2023:14.9.34.3 syntax",
-    "rule 3 for RETURN (\"exactly one\"). The COUNT obligation only; each rule's second sentence",
-    "(the record area shall be a strongly-typed group item of the SAME type) is the same predicate over the",
-    "same pair that §2023:14.9.25.3 SR2 applies to the implicit move's sender, and is reported there — COBOL1533",
-    "— rather than written down a second time."
+    "COBOL1995: a strongly-typed identifier-1 on an INTO phrase whose file description entry has",
+    "the wrong number of record areas: ISO §2023:14.9.30.3 syntax rule 2 for READ (\"at most one\"), §2023:14.9.34.3 syntax",
+    "rule 3 for RETURN (\"exactly one\"). This is the count obligation only; each rule's second sentence",
+    "(the record area shall be a strongly-typed group item of the same type) is the same predicate over the",
+    "same pair that §2023:14.9.25.3 SR2 applies to the implicit move's sender, and is reported there (COBOL1533)",
+    "rather than written down a second time."
   ],
   "arms": [
     {

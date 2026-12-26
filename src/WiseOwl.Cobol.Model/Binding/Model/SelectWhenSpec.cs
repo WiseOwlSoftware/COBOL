@@ -30,6 +30,6 @@ public sealed class SelectWhenSpec
     /// <summary>Where the clause is written, for the screens that refuse it.</summary>
     public DiagnosticCursor At { get; init; }
 
-    /// <summary>The condition-name's level-88 entry — null for OTHER, and for a name that did not resolve (already reported).</summary>
+    /// <summary>The condition-name's level-88 entry: null for OTHER, and for a name that did not resolve (already reported).</summary>
     public Condition88? Condition { get; set; }
 }

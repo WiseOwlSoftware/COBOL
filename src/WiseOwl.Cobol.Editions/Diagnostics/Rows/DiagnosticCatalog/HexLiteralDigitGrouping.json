@@ -13,11 +13,9 @@
   "citation": "ISO §2023:8.3.3.2.3 SR6 / §2023:8.3.3.5.3 SR5",
   "no1985Reason": "No1985Hex",
   "comment": [
-    "A SYNTAX RULE violation that would otherwise produce a SILENT WRONG ANSWER rather than any diagnostic: the hex",
-    "decoders answer \"\" for a malformed digit count and every caller took that as the literal's value, so",
-    "`FUNCTION LENGTH(X\"414\")` said 1. Three formats state the grouping rule and they differ — §2023:8.3.3.2.3 SR6",
-    "(alphanumeric, pairs), §2023:8.3.3.5.3 SR5 (national, four for the D-N1 UTF-16 unit) — while §2023:8.3.3.4.3 SR3",
-    "states NO grouping rule for BX at all, because §2023:8.3.3.4.4 GR5 maps each digit on its own. The check is",
-    "therefore per-format, and BX is deliberately unscreened."
+    "A syntax rule violation that must be diagnosed: a hex literal with a malformed digit count has no value.",
+    "The formats that state a grouping rule differ: §2023:8.3.3.2.3 SR6 (alphanumeric, pairs) and §2023:8.3.3.5.3 SR5",
+    "(national, four for the UTF-16 unit). §2023:8.3.3.4.3 SR3 states no grouping rule for BX, because",
+    "§2023:8.3.3.4.4 GR5 maps each digit on its own. The check is therefore per format, and BX is deliberately unscreened."
   ]
 }

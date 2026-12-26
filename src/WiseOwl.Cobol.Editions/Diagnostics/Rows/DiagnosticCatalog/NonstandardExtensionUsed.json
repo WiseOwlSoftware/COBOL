@@ -12,7 +12,7 @@
   "citation": "ISO §2023:4.2.10",
   "rule1985": "§1985:I.1.5.2.5.2",
   "comment": [
-    "§2023:4.2.10's WARNING MECHANISM: emitted by EditionContext.Extension, and only under",
+    "§2023:4.2.10's warning mechanism: emitted by EditionContext.Extension, and only under",
     "--flag-extensions, so a compile that did not ask for it is byte-identical to one that never had the option."
   ]
 }

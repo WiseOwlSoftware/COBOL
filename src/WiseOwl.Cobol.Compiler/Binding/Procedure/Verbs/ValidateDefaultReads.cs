@@ -23,7 +23,7 @@ internal readonly record struct ReferenceRead(Place? Read, IReadOnlyList<BoundSt
 }
 
 /// <summary>
-/// ⛔ §2002:13.16.16.3 GR1 IN WHAT THE VALIDATE STATEMENT EVALUATES: where a default value is established for an element of the operand,
+/// §2002:13.16.16.3 GR1 in what the VALIDATE statement evaluates: where a default value is established for an element of the operand,
 /// "any subsequent reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the
 /// actual content of the item". A WHEN phrase of a content-validation entry (stage three) and an INVALID clause (stage four) are evaluated after
 /// stage one, so each reference they make to such an element reads the default where GR1's circumstance holds for the occurrence it names, and the

@@ -9,12 +9,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>The bodies of one function stand together, one per carrier, named as <see cref="NumericFunctions"/> names them. The variadic
 /// <c>…Scaled</c> and <c>…Wide</c> entries take arguments the emitter has aligned to one scale, so arithmetic on the unscaled values is arithmetic on the
 /// values. MEAN has no aligned body: its value is a quotient, the SDIDI's in every mode (<see cref="MeanDec"/>).</para>
-/// <para>WHAT THE NATIVE BODIES ROUND, ONCE. A computed value (a sum, a difference, a quotient) is rounded to the SDIDI's 34 digits in
+/// <para>What the native bodies round, once. A computed value (a sum, a difference, a quotient) is rounded to the SDIDI's 34 digits in
 /// the native intermediate rounding mode; the median of an odd count is the content of the selected argument, every digit of it (§2023:15.61.1). SUM,
 /// RANGE, MEAN, MIDRANGE and MEDIAN are exact at any size the arbitrary-precision form holds (|value| &lt; 10^6145); VARIANCE and
 /// STANDARD-DEVIATION take the 256-bit wide form first and, where their work leaves it, the same identity on the arbitrary-precision form. A
 /// 34-digit mean is no approximation of a variance: a mean off by δ adds exactly δ².</para>
-/// <para>⛔ THE binary64 LIST BODIES FORM THEIR EQUIVALENT ARITHMETIC EXPRESSION IN THE binary64 INTERMEDIATE, so a sum or a half-sum that leaves
+/// <para>The binary64 list bodies form their equivalent arithmetic expression in the binary64 intermediate, so a sum or a half-sum that leaves
 /// binary64's range is §2023:14.7.5 case 5 (EC-SIZE-OVERFLOW, or EC-SIZE-UNDERFLOW for a nonzero value rounded to zero) through the one check the
 /// checked native operators and FUNCTION EXP use (<see cref="CobolFloat.InBinary64Range"/>), never a silent ±Infinity. A list with a non-finite
 /// argument keeps its DOC-A.1-70 disposition (<see cref="ListInRange"/>), exactly as a non-finite operand does.</para>
@@ -24,12 +24,12 @@ public static class StatisticalFunctions
 {
     // ── SUM (ISO §2023:15.88) ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>SUM (§2023:15.88.4): Σ arguments, at the common scale, EXACT in Int128 or not at all. (MEAN's numerator is
+    /// <summary>SUM (§2023:15.88.4): Σ arguments, at the common scale, exact in Int128 or not at all. (MEAN's numerator is
     /// not this body's: MEAN is the SDIDI quotient in every mode - <see cref="MeanDec"/>.)</summary>
-    /// <remarks>The accumulator is <c>checked</c> under ONE try for the whole loop (entering a try region is free;
+    /// <remarks>The accumulator is <c>checked</c> under one try for the whole loop (entering a try region is free;
     /// a per-iteration guard would not be). §2023:15.88.3 AR1 admits any class-numeric argument list, so the aligned
-    /// values are bounded only by <see cref="NumericRenderer"/>'s PER-ARGUMENT escape — which says nothing about
-    /// their SUM: three aligned 38-digit arguments exceed the carrier while each one passes. See
+    /// values are bounded only by <see cref="NumericRenderer"/>'s per-argument escape, which says nothing about
+    /// their sum: three aligned 38-digit arguments exceed the carrier while each one passes. See
     /// <see cref="NumericResults.SizeEscape"/> for why a wrap is never the answer.</remarks>
     [GeneratedCodeCallable]
     public static Int128 SumScaled(params ReadOnlySpan<Int128> xs)
@@ -54,7 +54,7 @@ public static class StatisticalFunctions
         return ListInRange(t, xs, nonzero: false, "SUM");
     }
 
-    /// <summary>§2023:15.88 SUM — the §2023:15.88.4 RV1 addition chain, per-op intermediate rounding.</summary>
+    /// <summary>§2023:15.88 SUM: the §2023:15.88.4 RV1 addition chain, per-op intermediate rounding.</summary>
     [GeneratedCodeCallable]
     public static CobolDec SumDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -102,9 +102,9 @@ public static class StatisticalFunctions
 
     // ── RANGE (ISO §2023:15.76) ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>RANGE (§2023:15.76.4 RV1): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale. The SUBTRACTION is
-    /// the escape: both operands are argument CONTENTS that individually passed the per-argument escape, and their
-    /// difference is up to twice the larger — a positive maximum less a negative minimum wrapped to a NEGATIVE
+    /// <summary>RANGE (§2023:15.76.4 RV1): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale. The subtraction is
+    /// the escape: both operands are argument contents that individually passed the per-argument escape, and their
+    /// difference is up to twice the larger, so a positive maximum less a negative minimum could wrap to a negative
     /// range, a value §2023:15.76.4 RV1 cannot produce.</summary>
     [GeneratedCodeCallable]
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
@@ -113,14 +113,14 @@ public static class StatisticalFunctions
         return NumericResults.ExactSub(MaxScaled(xs), MinScaled(xs), "RANGE");
     }
 
-    /// <summary>The greatest of scale-ALIGNED values: RANGE's and MIDRANGE's operand (§2023:15.76.4 RV1, §2023:15.62.4 RV1). FUNCTION MAX
+    /// <summary>The greatest of scale-aligned values: RANGE's and MIDRANGE's operand (§2023:15.76.4 RV1, §2023:15.62.4 RV1). FUNCTION MAX
     /// itself is a selection that compares each argument at its own scale (<see cref="SelectionFunctions.MaxAt"/>).</summary>
     private static Int128 MaxScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), true, "MAX")];
 
-    /// <summary>The least of scale-ALIGNED values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="SelectionFunctions.MinAt"/>.</summary>
+    /// <summary>The least of scale-aligned values: RANGE's and MIDRANGE's operand. FUNCTION MIN itself is <see cref="SelectionFunctions.MinAt"/>.</summary>
     private static Int128 MinScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), false, "MIN")];
 
-    /// <summary>§2023:15.76 RANGE — MAX minus MIN.</summary>
+    /// <summary>§2023:15.76 RANGE: MAX minus MIN.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
@@ -128,7 +128,7 @@ public static class StatisticalFunctions
         return ListInRange(SelectionFunctions.MaxReal(xs) - SelectionFunctions.MinReal(xs), xs, nonzero: false, "RANGE");
     }
 
-    /// <summary>§2023:15.76 RANGE — MAX − MIN (§2023:15.76.4 RV1), exact-aligned subtraction.</summary>
+    /// <summary>§2023:15.76 RANGE: MAX − MIN (§2023:15.76.4 RV1), exact-aligned subtraction.</summary>
     [GeneratedCodeCallable]
     public static CobolDec RangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -163,7 +163,7 @@ public static class StatisticalFunctions
 
     // ── MEAN (ISO §2023:15.60) ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.60 MEAN — the arithmetic mean of the arguments.</summary>
+    /// <summary>§2023:15.60 MEAN: the arithmetic mean of the arguments.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MeanReal(params ReadOnlySpan<double> xs)
     {
@@ -174,7 +174,7 @@ public static class StatisticalFunctions
         return ListInRange(t / xs.Length, xs, nonzero: t != 0, "MEAN");
     }
 
-    /// <summary>§2023:15.60 MEAN — Σ / n (§2023:15.60.4 RV1), the one division in SDIDI form.</summary>
+    /// <summary>§2023:15.60 MEAN: Σ / n (§2023:15.60.4 RV1), the one division in SDIDI form.</summary>
     [GeneratedCodeCallable]
     public static CobolDec MeanDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -182,7 +182,7 @@ public static class StatisticalFunctions
         return ar.Div(SumDec(ar, xs), CobolDec.From(xs.Length, 0));
     }
 
-    /// <summary>MEAN (§2023:15.60.4 RV1): <c>(argument-11 + … + argument-1n) / n</c>, the exact sum divided ONCE — the SDIDI quotient every
+    /// <summary>MEAN (§2023:15.60.4 RV1): <c>(argument-11 + … + argument-1n) / n</c>, the exact sum divided once, the SDIDI quotient every
     /// lane forms (<see cref="MeanWide"/> is the same quotient over a wide sum); the binary64 mean when an
     /// argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
     [GeneratedCodeCallable]
@@ -194,12 +194,12 @@ public static class StatisticalFunctions
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
-    /// <summary>⛔ MEAN (§2023:15.60.4 RV1) OVER THE EXACT WIDE SUM, ONE SDIDI QUOTIENT: the arguments' exact sum
-    /// divided by their count and rounded ONCE to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
-    /// <paramref name="mode"/> — the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
-    /// rounds once (§2023:14.7.4.3). The arguments arrive ALREADY ALIGNED by the emitter to the common <paramref name="scale"/>. Lowering
-    /// each argument to its round-to-odd image first and dividing that sum rounded twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
-    /// 3-digit items showed …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
+    /// <summary>MEAN (§2023:15.60.4 RV1) over the exact wide sum, one SDIDI quotient: the arguments' exact sum
+    /// divided by their count and rounded once to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
+    /// <paramref name="mode"/>, the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
+    /// rounds once (§2023:14.7.4.3). The arguments arrive already aligned by the emitter to the common <paramref name="scale"/>. Lowering
+    /// each argument to its round-to-odd image first and dividing that sum would round twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
+    /// 3-digit items would show …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
     [GeneratedCodeCallable]
     public static CobolDec MeanWide(CobolRounding mode, int scale, params ReadOnlySpan<CobolWide> xs)
     {
@@ -209,7 +209,7 @@ public static class StatisticalFunctions
 
     // ── MIDRANGE (ISO §2023:15.62) ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c> — returned at scale common+1 ((max+min) × 5, exact),
+    /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c>: returned at scale common+1 ((max+min) × 5, exact),
     /// through <see cref="NumericResults.ExactMul"/> for the headroom reason documented there.</summary>
     [GeneratedCodeCallable]
     public static Int128 MidrangeScaled(params ReadOnlySpan<Int128> xs)
@@ -218,7 +218,7 @@ public static class StatisticalFunctions
         return NumericResults.ExactMul(NumericResults.ExactAdd(MaxScaled(xs), MinScaled(xs), "MIDRANGE"), 5, "MIDRANGE");
     }
 
-    /// <summary>§2023:15.62 MIDRANGE — the mean of the greatest and least arguments.</summary>
+    /// <summary>§2023:15.62 MIDRANGE: the mean of the greatest and least arguments.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
@@ -226,7 +226,7 @@ public static class StatisticalFunctions
         return HalfSumInRange(SelectionFunctions.MaxReal(xs), SelectionFunctions.MinReal(xs), xs, "MIDRANGE");
     }
 
-    /// <summary>§2023:15.62 MIDRANGE — (MAX + MIN) / 2 (§2023:15.62.4 RV1).</summary>
+    /// <summary>§2023:15.62 MIDRANGE: (MAX + MIN) / 2 (§2023:15.62.4 RV1).</summary>
     [GeneratedCodeCallable]
     public static CobolDec MidrangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -266,8 +266,8 @@ public static class StatisticalFunctions
     // ── MEDIAN (ISO §2023:15.61) ──────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>MEDIAN (§2023:15.61.4): odd count ⇒ the middle of the sorted arguments (rule 1); even count ⇒ the mean
-    /// of the two middles, <c>(b + c) / 2</c> (rule 2). Returned at scale common+1 — the ×10 makes the halving
-    /// EXACT in both branches (odd: middle × 10; even: (b + c) × 5), so no rounding decision is buried here.
+    /// of the two middles, <c>(b + c) / 2</c> (rule 2). Returned at scale common+1: the ×10 makes the halving
+    /// exact in both branches (odd: middle × 10; even: (b + c) × 5), so no rounding decision is buried here.
     /// The scale bump costs a decimal digit of carrier headroom, which is why both branches go through
     /// <see cref="NumericResults.ExactMul"/> rather than multiplying raw.</summary>
     [GeneratedCodeCallable]
@@ -282,7 +282,7 @@ public static class StatisticalFunctions
             : NumericResults.ExactMul(NumericResults.ExactAdd(sorted[mid - 1], sorted[mid], "MEDIAN"), 5, "MEDIAN");
     }
 
-    /// <summary>§2023:15.61 MEDIAN — the middle value of the sorted arguments; the mean of the two middle values when
+    /// <summary>§2023:15.61 MEDIAN: the middle value of the sorted arguments; the mean of the two middle values when
     /// the count is even (§2023:15.61.4).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MedianReal(params ReadOnlySpan<double> xs)
@@ -294,7 +294,7 @@ public static class StatisticalFunctions
         return (s.Length & 1) == 1 ? s[m] : HalfSumInRange(s[m - 1], s[m], xs, "MEDIAN");
     }
 
-    /// <summary>§2023:15.61 MEDIAN — the middle value in sorted order, or the mean of the two middles (§2023:15.61.4).</summary>
+    /// <summary>§2023:15.61 MEDIAN: the middle value in sorted order, or the mean of the two middles (§2023:15.61.4).</summary>
     [GeneratedCodeCallable]
     public static CobolDec MedianDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -312,16 +312,16 @@ public static class StatisticalFunctions
     [GeneratedCodeCallable]
     public static CobolExact MedianExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Median(xs, mode);
 
-    /// <summary>MEDIAN (§2023:15.61.4) EXACTLY, never cut to the SDIDI's 34 digits: the lane of a list that aligns an argument of unknown
+    /// <summary>MEDIAN (§2023:15.61.4) exactly, never cut to the SDIDI's 34 digits: the lane of a list that aligns an argument of unknown
     /// bound, whose value the Int128 body holds whole before the alignment could leave it.</summary>
     [GeneratedCodeCallable]
     public static CobolExact MedianWhole(params ReadOnlySpan<CobolExact> xs) => Median(xs, null);
 
-    /// <summary>⛔ MEDIAN (§2023:15.61.4), ONE BODY FOR BOTH LANES. An odd count returns the middle argument whole,
-    /// as its own kind (§2023:15.61.4 RV1). An even count is the mean of the two middle values (§2023:15.61.4 RV2), a new value: when a MIDDLE value
+    /// <summary>MEDIAN (§2023:15.61.4), one body for both lanes. An odd count returns the middle argument whole,
+    /// as its own kind (§2023:15.61.4 RV1). An even count is the mean of the two middle values (§2023:15.61.4 RV2), a new value: when a middle value
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an engine's approximation, written or returned by a nested
     /// selection, which only the run time knows) the mean is evaluated in binary64 (§2023:15.4.1: "an implementor-defined approximation of the value
-    /// of that expression"; docs/CONFORMANCE.md DOC-A.1-92b), as <see cref="MedianReal"/> forms it for a count the binder knows, and is itself a
+    /// of that expression"; docs/conformance DOC-A.1-92b), as <see cref="MedianReal"/> forms it for a count the binder knows, and is itself a
     /// binary64 of the kind its middles have (<see cref="CobolExact.OfBinary64Result"/>); when both middles are fixed-point it is their exact mean, a binary64 elsewhere
     /// in the list being no operand of it, rounded once in <paramref name="sdidi"/> when the lane returns the SDIDI. Equal values keep their
     /// written order, so the middle values are the ones <c>FunctionValueField.Median</c> picks for DISPLAY.</summary>
@@ -345,7 +345,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>MEDIAN (§2023:15.61.4): the middle of the sorted arguments for an odd count, the mean of the two middles for an even
-    /// one — returned at the common scale PLUS ONE, so the halving is exact in both branches (odd: × 10; even: the sum × 5), as
+    /// one, returned at the common scale plus one, so the halving is exact in both branches (odd: × 10; even: the sum × 5), as
     /// <see cref="MedianScaled"/> does.</summary>
     [GeneratedCodeCallable]
     public static CobolWide MedianWide(params ReadOnlySpan<CobolWide> xs)
@@ -367,7 +367,7 @@ public static class StatisticalFunctions
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
-        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3: at least one argument
         double mean = 0;
         foreach (double x in xs) mean += x;
         mean /= xs.Length;
@@ -379,38 +379,36 @@ public static class StatisticalFunctions
         return ListInRange(v, xs, nonzero: v == 0 && !AllEqual(xs), "VARIANCE");
     }
 
-    // ── The VARIADIC exact-intake bodies ──────────────────────────────────────────────
-    // ⛔ THE ARGUMENT LIST IS NOT NARROWED BEFORE IT CANCELS, AND NOT ROUNDED EITHER. The exact-intake rule of NumericFunctions holds
-    // for a LIST too: §2023:15.4.1 licenses an approximation of the RETURNED value of the equivalent arithmetic expression, not of
-    // each argument, and these three EAEs subtract arguments from one another — §2023:15.98.4's deviations
-    // argument-1ᵢ − FUNCTION MEAN (argument-list), §2023:15.86.4's SQRT over them, §2023:15.74.4's Σ of signed amounts — so
-    // narrowing each exact argument first cancels its low digits away: VARIANCE(100000000000000001
-    // 100000000000000002) answered 0 where the value is 0.25, STANDARD-DEVIATION 0 where it is 0.5, and
-    // PRESENT-VALUE(0 100000000000000001 −100000000000000000) 0 where it is 1. The 34-digit SDIDI
-    // evaluation that replaced the narrowing still lost the value under native arithmetic: its 34-digit mean and term
-    // quotients made VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9. So
-    // an all-exact list enters as its EXACT values (CobolExact) and the EAE is formed exactly and divided ONCE by the ONE
+    // ── The variadic exact-intake bodies ──────────────────────────────────────────────
+    // The argument list is not narrowed before it cancels, and not rounded either. The exact-intake rule of NumericFunctions holds
+    // for a list too: §2023:15.4.1 licenses an approximation of the returned value of the equivalent arithmetic expression, not of
+    // each argument, and these three EAEs subtract arguments from one another, §2023:15.98.4's deviations
+    // argument-1ᵢ − FUNCTION MEAN (argument-list), §2023:15.86.4's SQRT over them, §2023:15.74.4's Σ of signed amounts, so
+    // narrowing each exact argument first would cancel its low digits away: VARIANCE(100000000000000001
+    // 100000000000000002) would answer 0 where the value is 0.25, STANDARD-DEVIATION 0 where it is 0.5, and
+    // PRESENT-VALUE(0 100000000000000001 −100000000000000000) 0 where it is 1. A 34-digit SDIDI
+    // evaluation would still lose the value under native arithmetic: its 34-digit mean and term
+    // quotients would make VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9. So
+    // an all-exact list enters as its exact values (CobolExact) and the EAE is formed exactly and divided once by the one
     // native body of each function (VarianceExact, StdDevExact, FinancialFunctions.PresentValueExact: the
-    // bodies an SDIDI or wide argument reaches through IntrinsicRenderer's native Dec arm), and only that RESULT is
-    // narrowed, once, range-checked (NarrowResult). The binary64 bodies above stay for a list with a FLOATING argument,
-    // whose EAE is evaluated in binary64 (CONFORMANCE.md DOC-A.1-92b, the exact family's determination for the same case).
+    // bodies an SDIDI or wide argument reaches through IntrinsicRenderer's native Dec arm), and only that result is
+    // narrowed, once, range-checked (NarrowResult). The binary64 bodies above stay for a list with a floating argument,
+    // whose EAE is evaluated in binary64 (docs/conformance DOC-A.1-92b, the exact family's determination for the same case).
 
     /// <summary>§2023:15.98 VARIANCE of an all-exact argument list: §2023:15.98.4's EAE on the exact values, then narrowed.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
-        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3: at least one argument
         return NumericResults.NarrowResult(VarianceExact(mode, xs), "VARIANCE");
     }
 
-    /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL — Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
-    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.
-    /// ⚠ Not §2023:15.97, which is UPPER-CASE: re-derive a clause number rather than inheriting it
-    /// (CLAUDE.md rule 1).</summary>
+    /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL: Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
+    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.</summary>
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3: at least one argument
         CobolDec mean = MeanDec(ar, xs);
         CobolDec acc = CobolDec.From(0, 0);
         foreach (CobolDec x in xs)
@@ -422,21 +420,21 @@ public static class StatisticalFunctions
         return ar.Div(acc, CobolDec.From(xs.Length, 0));
     }
 
-    /// <summary>⛔ VARIANCE (§2023:15.98.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE: the mean of the squared deviations from
-    /// the EXACT mean. With every argument aligned to the common scale s as an integer Xᵢ and shifted by the first, dᵢ = Xᵢ − X₁ (the
+    /// <summary>VARIANCE (§2023:15.98.4 RV1) of the exact arguments, divided once: the mean of the squared deviations from
+    /// the exact mean. With every argument aligned to the common scale s as an integer Xᵢ and shifted by the first, dᵢ = Xᵢ − X₁ (the
     /// variance of a list does not move with it, and the shift makes the differences small exactly where the expression cancels),
     /// Σ(xᵢ − mean)² / n is algebraically <c>(n·Σdᵢ² − (Σdᵢ)²) / (n²·10^(2s))</c>: one numerator and one denominator on the wide form,
     /// divided once (<see cref="CobolWide.QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>). The 34-digit mean of <see cref="VarianceDec"/> is no approximation of it
     /// under native arithmetic: a mean off by δ adds exactly δ² (the cross term Σ(xᵢ − m) is 0), so VARIANCE (P, P − 1) of a 39-digit
-    /// P answered 10^10 for 0.25, and VARIANCE of 10^30, 10^30 + 1, 10^30 + 1 answered 0.2222223333 for 2/9. Deviations whose squares
+    /// P would answer 10^10 for 0.25, and VARIANCE of 10^30, 10^30 + 1, 10^30 + 1 would answer 0.2222223333 for 2/9. Deviations whose squares
     /// leave the 77 digits take the same identity on the arbitrary-precision form (<see cref="VarianceBig"/>).
-    /// <para>⛔ THE BINARY64 EVALUATION WHEN AN ARGUMENT IS BINARY64 (docs/CONFORMANCE.md DOC-A.1-92b): a nested selection that returned
+    /// <para>The binary64 evaluation when an argument is binary64 (docs/conformance DOC-A.1-92b): a nested selection that returned
     /// a float item's content is binary64, a run-time fact (<see cref="TryBinary64Args"/>), so the variance is formed in binary64 as
     /// <c>VARIANCE (F M)</c> forms it, and is itself an approximation (the floating-math family's value, which lands by its shortest round-trip decimal).</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact VarianceExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
-        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
+        IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3: at least one argument
         return TryBinary64Args(xs, out double[] doubles, out bool floatContent) ? Binary64Result(Variance(doubles), floatContent, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
     }
 
@@ -483,8 +481,8 @@ public static class StatisticalFunctions
 
     /// <summary>STANDARD-DEVIATION (§2023:15.86.4 RV1): the equivalent arithmetic expression is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so it is written here as the two FUNCTION
-    /// bodies composed — <see cref="NumericFunctions.Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
-    /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided.</summary>
+    /// bodies composed, <see cref="NumericFunctions.Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
+    /// §2023:15.84.4 RV4's absolute value are inherited from the one SQRT body rather than re-decided.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
@@ -502,11 +500,11 @@ public static class StatisticalFunctions
         return NumericResults.NarrowResult(StdDevExact(mode, xs), "STANDARD-DEVIATION");
     }
 
-    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s)
-    /// — §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
+    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s):
+    /// §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
-    /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the ONE SQRT body rather than
-    /// re-decided. ⚠ Not §2023:15.85, which is STANDARD-COMPARE.</summary>
+    /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the one SQRT body rather than
+    /// re-decided.</summary>
     [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -515,7 +513,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>STANDARD-DEVIATION (§2023:15.86.4 RV1): <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, the two bodies composed,
-    /// so §2023:15.84.4's square root is the ONE SQRT body's (<see cref="NumericFunctions.SqrtDec"/>). The variance rounded once at 34 digits before the
+    /// so §2023:15.84.4's square root is the one SQRT body's (<see cref="NumericFunctions.SqrtDec"/>). The variance rounded once at 34 digits before the
     /// root is harmless: the square root's condition number is ½.
     /// <para>A binary64 argument (<see cref="TryBinary64Args"/>) takes the binary64 body, <c>StandardDeviation (F M)</c>'s.</para></summary>
     [GeneratedCodeCallable]
@@ -527,7 +525,7 @@ public static class StatisticalFunctions
             : CobolExact.FromDec(NumericFunctions.SqrtDec(DecArithmetic.Sdidi(mode), VarianceOfExact(xs, mode)));
     }
 
-    /// <summary>True when every argument has the first one's value — the only lists whose variance is exactly zero.</summary>
+    /// <summary>True when every argument has the first one's value: the only lists whose variance is exactly zero.</summary>
     private static bool AllEqual(ReadOnlySpan<double> xs)
     {
         foreach (double x in xs) if (x != xs[0]) return false;
@@ -551,7 +549,7 @@ public static class StatisticalFunctions
         return ListInRange(s / 2.0, xs, nonzero: s != 0, function);
     }
 
-    /// <summary>⛔ THE BINARY64 EVALUATION OF AN ARITHMETIC-FAMILY BODY (docs/CONFORMANCE.md DOC-A.1-92b): when ANY argument
+    /// <summary>The binary64 evaluation of an arithmetic-family body (docs/conformance DOC-A.1-92b): when any argument
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an approximation, written, or returned by a nested
     /// selection, which only the run time knows) the function's equivalent arithmetic expression is evaluated in binary64
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a
@@ -576,6 +574,6 @@ public static class StatisticalFunctions
 
     /// <summary>The exact value of a binary64 body's result over <see cref="TryBinary64Args"/>'s arguments: a float item's content lands by its exact expansion unless the function is of
     /// the floating-math family (<paramref name="floatFamily"/>). The caller calls its own body directly: no delegate stands between the exact family and a binary64 body, so a body
-    /// reached from here is one the drift test <c>CorrectlyRoundedDriftTests</c> can read from the IL (kb/Work PB6898).</summary>
+    /// reached from here is one the drift test <c>CorrectlyRoundedDriftTests</c> can read from the IL.</summary>
     internal static CobolExact Binary64Result(double value, bool floatContent, bool floatFamily = false) => CobolExact.OfBinary64Result(value, !floatFamily && floatContent);
 }

@@ -8,40 +8,40 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The runtime base class of every emitted COBOL class (OO deep-dive D2 — <c>class Foo : CobolObject</c>, or
+/// The runtime base class of every emitted COBOL class (<c>class Foo : CobolObject</c>, or
 /// <c>: Base</c> whose own root is CobolObject; ISO/IEC 1989:2023 §2023:11.2/§2023:11.3). One reflection-free home for:
 /// <list type="bullet">
-/// <item>universal/dynamic INVOKE (<see cref="__CobolInvoke"/> — D10: a method-name held in a data item, or a
+/// <item>universal/dynamic INVOKE (<see cref="__CobolInvoke"/>: a method-name held in a data item, or a
 /// universal <c>OBJECT REFERENCE</c> receiver, cannot bind statically; each emitted class overrides with a
 /// switch over its own method roster and chains to <c>base.__CobolInvoke</c>, so the search follows the class
-/// hierarchy exactly like §2023:9.3.6 method resolution — AOT/WASM-safe, no reflection);</item>
-/// <item>the null-receiver guard (<see cref="RequireNonNull"/> — §2023:14.9.23.4 GR5: INVOKE on a null object
-/// reference raises EC-OO-NULL through the landed §2023:14.6.13 EC engine, never a raw
+/// hierarchy exactly like §2023:9.3.6 method resolution, AOT/WASM-safe, no reflection);</item>
+/// <item>the null-receiver guard (<see cref="RequireNonNull"/>, §2023:14.9.23.4 GR5: INVOKE on a null object
+/// reference raises EC-OO-NULL through the §2023:14.6.13 EC engine, never a raw
 /// <see cref="NullReferenceException"/>);</item>
 /// <item>object identity/NULL/<c>IS class</c> semantics ride C# directly (<c>is null</c> /
-/// <c>ReferenceEquals</c> / <c>is Class</c>) — no members needed here.</item>
+/// <c>ReferenceEquals</c> / <c>is Class</c>), no members needed here.</item>
 /// </list>
-/// Rejected alternative (D2): deriving straight from System.Object — universal dispatch would then need
+/// Rejected alternative: deriving straight from System.Object, universal dispatch would then need
 /// reflection or a marker interface, defeating AOT safety.
 /// </summary>
 [GeneratedCodeCallable]
 public abstract class CobolObject
 {
-    /// <summary>Dynamic/universal method dispatch (D10/D-U2; §2023:14.9.23.3 SR6/SR7): each emitted class
-    /// overrides with a switch over the methods it DECLARES that are not overrides (an override wins through
+    /// <summary>Dynamic/universal method dispatch (§2023:14.9.23.3 SR6/SR7): each emitted class
+    /// overrides with a switch over the methods it declares that are not overrides (an override wins through
     /// C# virtual dispatch from the BASE class's case; inherited methods resolve through the <c>default:</c>
-    /// base chain — the chain IS §2023:9.3.6 resolution order). A generated case first decides whether its method
-    /// MATCHES the invocation (§2023:9.3.6 match rules: argument count, RETURNING presence both directions, each
+    /// base chain, the chain IS §2023:9.3.6 resolution order). A generated case first decides whether its method
+    /// matches the invocation (§2023:9.3.6 match rules: argument count, RETURNING presence both directions, each
     /// <see cref="CobolInvokeArg"/>'s descriptor); a method that does not match hands the search to its base, and
-    /// only a BOUND method's residual violation is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Reaching THIS root means no
-    /// class in the hierarchy declares a MATCHING method of that name → EC-OO-METHOD (§2023:9.3.6 6); GR7b).
+    /// only a bound method's residual violation is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Reaching this root means no
+    /// class in the hierarchy declares a matching method of that name → EC-OO-METHOD (§2023:9.3.6 6); GR7b).
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING. <paramref name="name"/> is the key the search goes by
-    /// (<see cref="NormalizeMethodName"/>), <paramref name="written"/> the method-name as the INVOKE wrote it or identifier-2 holds it, which only a message shows.</summary>
+    /// (<see cref="NormalizeMethodName"/>), <paramref name="written"/> the method-name as the INVOKE wrote it or identifier-2 holds it, which only a message shows.
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
     /// condition raised (<see cref="ExceptionEngine.Violation"/>).</para>
     /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
-    /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para>
+    /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para></summary>
     [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) => throw NoMethod(written);
 
@@ -54,7 +54,7 @@ public abstract class CobolObject
                 : $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' "
                   + "(ISO §2002:9.3.5 GRL2.2; §2002:14.8.22.3 GR7b)");
 
-    /// <summary>⛔ WHETHER THE CLASS OF THIS OBJECT RESOLVES THE METHODS OF <paramref name="name"/> BY A SEARCH OF ITS OWN. A typed invocation calls the CLR member of the method that the
+    /// <summary>Whether the class of this object resolves the methods of <paramref name="name"/> by a search of its own. A typed invocation calls the CLR member of the method that the
     /// described class has, and CLR dispatch runs the object's override of it. That is §2023:9.3.6's answer for every class whose methods of the name share the member. A class that
     /// inherits methods of the name whose signatures do not conform to each other has a member for each, and "it is the class of the actual object referenced at runtime that is used
     /// in resolving a method invocation to a particular method implementation": such a class answers true here, and the invocation goes by the name, to <see cref="__CobolInvoke"/>.
@@ -91,7 +91,7 @@ public abstract class CobolObject
 
     private const string FactoryPrefix = "__FACTORY_";
 
-    /// <summary>The FACTORY type of the class this INSTANCE object belongs to — overridden by every emitted instance class,
+    /// <summary>The FACTORY type of the class this instance object belongs to: overridden by every emitted instance class,
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
     /// its factory type). ISO §2023:9.3.6 match rule 3 d) 5. asks it of the object a method is invoked on: an ACTIVE-CLASS
     /// FACTORY formal "shall evaluate to an object reference to the factory of the class specified in the invocation"
@@ -99,19 +99,19 @@ public abstract class CobolObject
     [GeneratedCodeCallable]
     protected internal virtual Type? __FactoryClassType => null;
 
-    /// <summary>The INSTANCE type of the class this FACTORY object belongs to — overridden by every emitted factory
+    /// <summary>The instance type of the class this FACTORY object belongs to: overridden by every emitted factory
     /// class. Null for an instance object (whose own type is its class). §2023:9.3.6 match rule 3 d) 4.: an ACTIVE-CLASS
     /// formal "shall evaluate to an object reference of the same class specified in the invocation".</summary>
     [GeneratedCodeCallable]
     protected internal virtual Type? __InstanceClassType => null;
 
-    /// <summary>Normalize an identifier-2 method-name value (§2023:14.9.23.4 GR2a): the content IS a
-    /// user-defined word — formed by the one externalized-name rule (<see cref="ExternalizedNames.Form"/>: leading
+    /// <summary>Normalize an identifier-2 method-name value (§2023:14.9.23.4 GR2a): the content is a
+    /// user-defined word, formed by the one externalized-name rule (<see cref="ExternalizedNames.Form"/>: leading
     /// and trailing spaces, which include the PIC X padding, are not part of the name) and case-insensitive
-    /// (§2023:8.3.2.2) by the ONE Annex C fold, <see cref="CobolNames.Fold(string)"/> (not the host's
-    /// case mapping, which disagrees with Annex C on the extended letters). The ONE word mapping: the
+    /// (§2023:8.3.2.2) by the one Annex C fold, <see cref="CobolNames.Fold(string)"/> (not the host's
+    /// case mapping, which disagrees with Annex C on the extended letters). The one word mapping: the
     /// INVOKE literal is normalized through it at bind time, and every generated case label is the method's
-    /// EXTERNALIZED name through it (<c>OoMethodSymbol.DispatchKey</c>). The fold is 2023's at every edition, so an
+    /// externalized name through it (<c>OoMethodSymbol.DispatchKey</c>). The fold is 2023's at every edition, so an
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
     /// (<see cref="ExternalizedNames.FormInEdition"/>), as the
     /// literal does through <c>InvokeOperandRules.OoMethodNameOf</c>.</summary>
@@ -129,7 +129,7 @@ public abstract class CobolObject
 
     /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
     /// (ISO §2023:9.3.10, §2023:9.3.11). The class deployed may have been compiled again without it. No statement that converts a reference has an exception condition for that, so the run unit ends
-    /// with the reason, before the object is used as what it is not (DESIGN-external-repository §15.4).</summary>
+    /// with the reason, before the object is used as what it is not.</summary>
     [GeneratedCodeCallable]
     public static T Conforming<T>(object? reference) where T : class =>
         reference is null ? null! : reference as T ?? throw NotConforming(reference.GetType(), typeof(T));
@@ -146,18 +146,18 @@ public abstract class CobolObject
         return name;
     }
 
-    /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation (D10) into a receiving item of type
+    /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation into a receiving item of type
     /// <typeparamref name="T"/>. The delivery follows the SET rules (§2023:14.8.3.3), and through a universal receiver the
-    /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationMatch.ReturningMatches"/>)
-    /// already refused a method whose returning item's DESCRIPTION a SET could not send into the receiving item (an
+    /// class of the object is a runtime fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationMatch.ReturningMatches"/>)
+    /// already refused a method whose returning item's description a SET could not send into the receiving item (an
     /// unrelated class, an interface the class does not implement), but a returning item described
-    /// ACTIVE-CLASS — the standard class BASE's New and FactoryObject among them (§2023:16.2) — references an object of the
-    /// class the method was invoked on (§2023:13.18.60.4 GR22e), which only the object can answer. This is the FLOOR under
+    /// ACTIVE-CLASS, the standard class BASE's New and FactoryObject among them (§2023:16.2), references an object of the
+    /// class the method was invoked on (§2023:13.18.60.4 GR22e), which only the object can answer. This is the floor under
     /// the conformance rules, never the rule: §2023:14.8.3.3 rule 2 conformance of an ACTIVE-CLASS item is decided by how the
     /// method was invoked, before the method runs (<see cref="UniversalInvocation.Binds"/>), and this
     /// delivery runs for the invocation that proceeds because no checking was enabled. A non-conforming object
     /// is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL when the activator checks for it,
-    /// and otherwise still cannot proceed into typed code (<see cref="CobolImplementorFatalException"/>) — never an
+    /// and otherwise still cannot proceed into typed code (<see cref="CobolImplementorFatalException"/>), never an
     /// unchecked cast's InvalidCastException.
     /// <para>The SET of a typed object reference from EXCEPTION-OBJECT, which is a universal object reference (§2023:8.4.3.6.3
     /// SR2), narrows through here too: its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
@@ -173,16 +173,16 @@ public abstract class CobolObject
         throw new CobolImplementorFatalException(detail);
     }
 
-    /// <summary>⛔ THE OBJECT-VIEW'S RUN-TIME CONFORMANCE CHECK (ISO §2023:8.4.3.5.4 GR2–GR6): the object
+    /// <summary>The object-view's run-time CONFORMANCE check (ISO §2023:8.4.3.5.4 GR2-GR6): the object
     /// <paramref name="value"/> references, seen through an AS phrase whose description emits as
-    /// <typeparamref name="T"/> — an instance class (GR2), a factory class (GR3, the D11 sibling singleton type), an
-    /// interface (GR6) — and, with <paramref name="exactClass"/> (the ONLY phrase, GR4/GR5), of exactly that class.
-    /// A null reference references no object, so there is nothing for GR2–GR6 to find non-conforming.
+    /// <typeparamref name="T"/>, an instance class (GR2), a factory class (GR3, the factory object's own singleton type), an
+    /// interface (GR6), and, with <paramref name="exactClass"/> (the ONLY phrase, GR4/GR5), of exactly that class.
+    /// A null reference references no object, so there is nothing for GR2-GR6 to find non-conforming.
     /// <para>A non-conforming object sets EC-OO-CONFORMANCE (Table 13 fatal) when the condition is enabled
     /// (§2023:14.8.1 NOTE 3). With checking off the standard sets nothing and the view proceeds: an object that is
     /// still a <typeparamref name="T"/> (it failed only ONLY's exact-class test) is viewed as one; an object of an
     /// unrelated class cannot be held by typed code at all, so the run unit stops with an implementor-defined fatal
-    /// error — the <see cref="NarrowUniversal{T}"/> posture, never an unchecked cast's InvalidCastException.</para>
+    /// error, the <see cref="NarrowUniversal{T}"/> posture, never an unchecked cast's InvalidCastException.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static T? ObjectView<T>(object? value, bool exactClass, string what) where T : class
@@ -196,28 +196,28 @@ public abstract class CobolObject
         throw new CobolImplementorFatalException(detail);
     }
 
-    // ── Per-object instance-file connectors (M2-OO-1i, ISO §2023:9.3.1) ──────────────────────────────────────────
+    // ── Per-object instance-file connectors (ISO §2023:9.3.1) ──────────────────────────────────────────
     // An OBJECT- or FACTORY-paragraph (non-EXTERNAL) file connector belongs to its object (an instance, or a factory object, §2023:9.3.9): it is minted per object
-    // (CobolFile.MintInstanceKey), registered in the emitted ctor, tracked here, and implicitly CLOSED when the
-    // object is deleted (§2023:9.1.4 — the runtime executes an implicit CLOSE "for file connectors in an object when
+    // (CobolFile.MintInstanceKey), registered in the emitted ctor, tracked here, and implicitly closed when the
+    // object is deleted (§2023:9.1.4, the runtime executes an implicit CLOSE "for file connectors in an object when
     // the object is deleted"; the §2023:9.1.4 NOTE licenses this happening during garbage collection). The run-unit
     // FileRegistry.CloseAll() at run-unit termination remains the backstop for objects not yet finalized.
 
     /// <summary>The minted connector keys of this object's instance files (null until the emitted ctor tracks the
-    /// first one). Each class's ctor tracks its OWN files, so an inherited-plus-own object accumulates the whole
+    /// first one). Each class's ctor tracks its own files, so an inherited-plus-own object accumulates the whole
     /// chain here (the finalizer closes them all).</summary>
     private System.Collections.Generic.List<string>? __instFiles;
 
-    /// <summary>The file registry of the RUN UNIT that created this object — the registry its instance files were
+    /// <summary>The file registry of the run unit that created this object: the registry its instance files were
     /// registered in, captured on the constructing thread when the first one is tracked. The finalizer enqueues
-    /// its closes HERE: it runs on the GC finalizer thread, where the ambient
+    /// its closes here: it runs on the GC finalizer thread, where the ambient
     /// <see cref="RunUnit.Current"/> (an <see cref="System.Threading.AsyncLocal{T}"/>) is empty, so resolving the
-    /// registry there reached a fresh ORPHAN run unit whose queue nothing drains, and the file stayed open until
+    /// registry there would reach a fresh orphan run unit whose queue nothing drains, and the file would stay open until
     /// run-unit termination (a later OPEN OUTPUT of the same physical file: status 61).</summary>
     private FileRegistry? __instFilesOwner;
 
-    /// <summary>Every COBOL object suppresses finalization by default — the overwhelming common case owns no files,
-    /// and a finalizer on the universal object root would put EVERY object on the GC finalization queue. Only an
+    /// <summary>Every COBOL object suppresses finalization by default: the overwhelming common case owns no files,
+    /// and a finalizer on the universal object root would put every object on the GC finalization queue. Only an
     /// object that actually tracks an instance file re-registers (<see cref="__TrackInstanceFile"/>), so the §2023:9.1.4
     /// deletion-time CLOSE burdens the GC for exactly the objects that need it.</summary>
     [GeneratedCodeCallable]
@@ -239,8 +239,8 @@ public abstract class CobolObject
     }
 
     /// <summary>The §2023:9.1.4 implicit CLOSE at object deletion: request close of every instance-file connector this
-    /// object owns. This runs on the GC finalizer THREAD, so it must NOT touch the single-thread file registries
-    /// directly — it only ENQUEUES each key on the OWNING run unit's registry (<see cref="__instFilesOwner"/>;
+    /// object owns. This runs on the GC finalizer thread, so it must not touch the single-thread file registries
+    /// directly: it only ENQUEUES each key on the owning run unit's registry (<see cref="__instFilesOwner"/>;
     /// <see cref="FileRegistry.EnqueueInstanceClose"/>, lock-free), never on whatever run unit the finalizer thread
     /// happens to resolve. The mutator thread performs the actual close when it next drains, at
     /// its next OPEN or at run-unit termination (§2023:9.1.4's NOTE licenses this GC-deferred timing). Reached only for

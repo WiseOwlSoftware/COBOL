@@ -16,7 +16,7 @@ internal static class ParseErrorReport
     /// the generic COBOL0001 sentence alone.</summary>
     internal static ParseError BuildMessage(IToken token, ErrorKind kind, List<DiagnosticHint> hints)
     {
-        // ⛔ The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
+        // The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
         // Text (CobolWordsRewriter.Plan.Apply, ISO §2023:7.3.10.4 GR2, GR4), and a sentence naming SECTION where the source
         // wrote SECT names a word the programmer never wrote there.
         string written = FaultTokenFacts.Truncate(WrittenSource.Of(token), 40);
@@ -32,7 +32,7 @@ internal static class ParseErrorReport
         if (hints.Count == 0)
             return new ParseError(Diagnostics.DiagnosticDescriptors.COBOL0001.Code, baseMsg);
 
-        // Deduplicate by code prefix (first 8 chars), sort by rank, cap at 2
+        // Sort by rank, keep the first hint of each code prefix (first 8 chars), cap at 2.
         var seen = new HashSet<string>();
         var filtered = new List<DiagnosticHint>();
         foreach (var h in hints.OrderBy(h => h.Rank))

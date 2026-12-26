@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Runtime.Screens;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 
-/// <summary>One screen record: a level-1 screen description entry and its subordinates (§2023:13.17). It is a description, not storage
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 3): the only data it owns are the compiler temporaries of its transfers.</summary>
+/// <summary>One screen record: a level-1 screen description entry and its subordinates (§2023:13.17). It is a description, not storage:
+/// the only data it owns are the compiler temporaries of its transfers.</summary>
 public sealed class ScreenModel
 {
     /// <summary>The record's screen-name, or null for FILLER.</summary>

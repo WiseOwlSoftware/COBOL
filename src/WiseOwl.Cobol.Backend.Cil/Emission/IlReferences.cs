@@ -12,18 +12,19 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ HOW THE IL PRINTER NAMES A TYPE OR A MEMBER (the plan's section 2.1 "Members by exact identity"; DESIGN-backend-abstraction section 3.6): an emit-tree
-/// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes the seam's reference.
+/// How the IL printer names a type or a member: an emit-tree
+/// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes a reference of the IL model that the writers
+/// serialize (the writer seam: <see cref="IlType"/>, <see cref="IlMethod"/>, <see cref="IlField"/>).
 /// <list type="bullet">
 /// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlEmitter"/> made from its <see cref="TypeDecl"/>.</item>
 /// <item>An object class or interface another assembly declares (a <see cref="ModuleType"/> of <see cref="EmitModule.OoTypes"/>, imported from the external repository) is a
 /// reference to its home, and a member of it is found by the same identity a runtime member is, in the canonical text that assembly's metadata states
-/// (<see cref="ReferencedAssemblyCatalog"/>, DESIGN-external-repository §10.2), so the reference repeats the definition's signature as Roslyn's does.</item>
+/// (<see cref="ReferencedAssemblyCatalog"/>), so the reference repeats the definition's signature as Roslyn's does.</item>
 /// <item>A runtime or base-library member is a <b>catalogue entry</b> (<see cref="RuntimeMembers"/>, imported through <see cref="ReferenceImporter"/>), found by the member's identity
 /// as the tree states it: declaring definition, name, generic arity, parameter and return types. The tree states no custom modifier (an <c>in</c> parameter's
 /// <c>modreq(InAttribute)</c>) and no value-type mark, so the lookup key is the catalogue's canonical text without them; the import then reads the entry's full text, so the
 /// reference carries the modifiers the definition states. A member the catalogue does not hold is a defect of the lowering or of the catalogue, and it throws: the printer
-/// never makes a reference by name or by reflection (D3).</item>
+/// never makes a reference by name or by reflection.</item>
 /// <item>A runtime type that stands alone (a field's, a local's, a cast's) is read from the catalogue's type entries, or from the text of a member that names it, which says
 /// whether it is a value type.</item>
 /// </list>
@@ -42,7 +43,7 @@ internal sealed partial class IlReferences
 
     /// <summary>What each type, call target, constructor and field node of the tree names, by the node: the answer is a function of the node's value (every reference it
     /// makes is the module's interned one, and every module member is declared before a body names it), and the runtime's are shared nodes (<c>RuntimeRefs</c>) that a
-    /// program names thousands of times, whose catalogue key would otherwise be spelled again at each (kb/Work PB7254). A module type's name is read in its scope, so the
+    /// program names thousands of times, whose catalogue key would otherwise be spelled again at each. A module type's name is read in its scope, so the
     /// answers are those of the scope in force (<see cref="Enter"/>).</summary>
     private readonly Dictionary<EmitType, IlType> _typeNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<MethodTarget, IlMethod> _methodNodes = new(ReferenceEqualityComparer.Instance);
@@ -159,7 +160,7 @@ internal sealed partial class IlReferences
 
     // ── types ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The seam's type for <paramref name="type"/>. A nullability annotation is metadata the seam does not carry (DESIGN-emit-tree section 2).</summary>
+    /// <summary>The seam's type for <paramref name="type"/>. A nullability annotation is metadata the seam does not carry.</summary>
     public IlType Type(EmitType type)
     {
         if (!_typeNodes.TryGetValue(type, out IlType? made)) _typeNodes.Add(type, made = TypeOf(type));
@@ -184,7 +185,7 @@ internal sealed partial class IlReferences
         // Int128, UInt128 and decimal are value types of the core library, no CLI built-in (ECMA-335 II.23.1.16).
         : Runtime(new TypeRef("System.Runtime", "System", kind.ToString(), 0));
 
-    /// <summary>⛔ THE CLI BUILT-IN TYPE OF A TREE PRIMITIVE (ECMA-335 II.23.1.16): one map for every reference to the type and every attribute value of it; null for
+    /// <summary>The CLI built-in type of a tree primitive (ECMA-335 II.23.1.16): one map for every reference to the type and every attribute value of it; null for
     /// <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, which are value types of the core library.</summary>
     public static IlPrimitive? CliPrimitiveOf(Primitive kind) => kind switch
     {
@@ -254,7 +255,7 @@ internal sealed partial class IlReferences
         return target.TypeArguments.IsDefaultOrEmpty ? made : _module.MethodInstance(made, [.. target.TypeArguments.Select(Type)]);
     }
 
-    /// <summary>⛔ THE TARGET OF A BASE CALL (C# <c>base.M(…)</c>, ECMA-334 clause 12.8.15): the implementation of <c>M</c> the direct base class of <paramref name="self"/> has,
+    /// <summary>The target of a BASE call (C# <c>base.M(…)</c>, ECMA-334 clause 12.8.15): the implementation of <c>M</c> the direct base class of <paramref name="self"/> has,
     /// the nearest declaration or override on its base chain. The tree names the slot by its declaration (<c>CobolObject.__CobolInvoke</c>), and <c>call</c> runs the method it
     /// names as declared (ECMA-335 III.3.19), so naming that declaration would skip every override between it and the caller (the standard class BASE's New and
     /// FactoryObject arms, an intermediate class's dispatch). A module class on the chain that declares the method is its definition; a class another assembly declares
@@ -350,7 +351,7 @@ internal sealed partial class IlReferences
     /// <summary>The home of a type a referenced assembly names.</summary>
     private static TypeRef HomeOf(ReferencedTypeName type) => new(type.Assembly, type.Namespace, type.Name, 0);
 
-    /// <summary>Whether the method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23; ECMA-335 II.10.3), a module
+    /// <summary>Whether the method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (ECMA-335 II.10.3), a module
     /// method by its definition, a method of an object type another assembly declares by that assembly's metadata.</summary>
     public bool IsOverridable(MethodTarget target)
     {
@@ -363,7 +364,7 @@ internal sealed partial class IlReferences
 
     /// <summary>The seam's types of the interfaces that <paramref name="declared"/> inherit, at any distance, and do not themselves include, each once: a type lists every interface it
     /// has, not only those its declaration names (ECMA-335 II.12.2, as C# lists them). An object is then of an inherited interface whatever becomes of the
-    /// interface that inherits it, which another module may declare (§2023:9.3.10, DESIGN-external-repository §15.4).</summary>
+    /// interface that inherits it, which another module may declare (§2023:9.3.10).</summary>
     public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
         var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);

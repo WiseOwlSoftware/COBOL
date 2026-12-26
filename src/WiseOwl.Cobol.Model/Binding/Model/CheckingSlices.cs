@@ -14,21 +14,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="Operand">A condition other than a size error: what the evaluation of a data item can raise (<c>OperandUnit</c>).</param>
 /// <param name="Function">Any condition: the evaluation of a function can raise every one, a size error of an argument's arithmetic among them, so its
 /// place among the operands can be told (<c>OperandUnit</c>, <c>OperandOrder</c>).</param>
-/// <param name="DataConversion">EC-DATA-CONVERSION (docs/CONFORMANCE.md DOC-A.1-31): the gate for telling the run time where an argument is evaluated
+/// <param name="DataConversion">EC-DATA-CONVERSION (docs/conformance DOC-A.1-31): the gate for telling the run time where an argument is evaluated
 /// (<c>ArgumentConditions</c>).</param>
 public readonly record struct CheckingReach(bool OdoReference, bool OperandBounds, bool Operand, bool Function, bool DataConversion);
 
-/// <summary>The checking facts of ONE program unit or class half (docs/rearchitecture/DESIGN-architecture-review.md §8.3
-/// (1)): a value slice of <c>DataBindState</c> whose one producer is <c>CheckingFold</c>,
+/// <summary>The checking facts of one program unit or class half:
+/// a value slice of <c>DataBindState</c> whose one producer is <c>CheckingFold</c>,
 /// written after the unit's data phases and before its procedure division binds. Code generation and the reference
 /// resolver read it; codegen owns no <c>TurnState</c>, so every <c>&gt;&gt;TURN</c> and <c>&gt;&gt;PROPAGATE</c>
 /// query a unit's emitted checks depend on is answered here once.</summary>
-/// <param name="ExternalCheckMask">The unit's before-Environment-division EC-EXTERNAL enablement mask (ISO §2023:14.8.4.1 —
+/// <param name="ExternalCheckMask">The unit's before-Environment-division EC-EXTERNAL enablement mask (ISO §2023:14.8.4.1,
 /// the ACTIVATED-element half of the both-elements rule; <c>ExternalChecks</c> bits): the group TurnState folded at the
 /// unit's first post-Identification division header, emitted as the selfMask of the activation-entry
 /// <c>ExternalStore.Describe</c> registrations. An element with a zero mask registers its descriptions too: a later activated
 /// element, of this compilation group or of another, is checked against them (§2023:14.8.4).</param>
-/// <param name="ArgMismatchChecking">§2023:14.9.4.4 GR3d's ACTIVATED half: the unit's
+/// <param name="ArgMismatchChecking">§2023:14.9.4.4 GR3d's activated half: the unit's
 /// EC-PROGRAM-ARG-MISMATCH enablement at its PROCEDURE DIVISION header (§2023:7.3.25.4 GR6 / GR8;
 /// <c>TurnState.EnabledAtHeader</c>), registered with the program table so a dynamic CALL's count check
 /// can apply the enabled-in-both gate.</param>
@@ -45,15 +45,15 @@ public sealed record UnitChecking(
     public static UnitChecking None { get; } = new(0, false, default, false);
 }
 
-/// <summary>The checking facts of ONE method (DESIGN-architecture-review §8.3 (1)): the method twin of <see cref="UnitChecking"/>, written by
+/// <summary>The checking facts of one method: the method twin of <see cref="UnitChecking"/>, written by
 /// <c>CheckingFold</c> once every method symbol exists (after <c>OverrideResolver.ResolveOverrides</c>) and before any
-/// method body binds, and read by <c>OoEmitter</c> through <c>OoMethodSymbol.Checking</c>.</summary>
+/// method body binds, and read by the binder and the lowering through <c>OoMethodSymbol.Checking</c>.</summary>
 /// <param name="OoUniversalChecking">§2023:14.9.23.4 GR7c's METHOD-side half: EC-OO-UNIVERSAL enabled at the method's
-/// PROCEDURE DIVISION HEADER, the query point of the <c>__CobolInvoke</c> prologue's conformance checks (§2023:7.3.25.4 GR6 /
+/// procedure division header, the query point of the <c>__CobolInvoke</c> prologue's conformance checks (§2023:7.3.25.4 GR6 /
 /// GR8). A method with no procedure division answers at its METHOD-ID line.</param>
 /// <param name="ExternalCheckMask">§2023:14.8.4.1's ACTIVATED-method half: the EC-EXTERNAL conditions enabled
-/// "before the Environment division" of the method — its first division after METHOD-ID, the fold a program unit takes at
-/// its own — baked as the self mask of the method activation's external-item registrations (§2023:14.9.23.4 GR7d).</param>
+/// "before the Environment division" of the method (its first division after METHOD-ID, the fold a program unit takes at
+/// its own) baked as the self mask of the method activation's external-item registrations (§2023:14.9.23.4 GR7d).</param>
 /// <param name="AutomaticPropagation">Automatic propagation of exception conditions for the METHOD (§2023:7.3.21.4 GR1/GR3),
 /// folded at its METHOD-ID line; §2023:7.3.21.3 SR1 keeps the directive out of the class, so that is also the
 /// CLASS-ID's state.</param>

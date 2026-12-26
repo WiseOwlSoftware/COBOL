@@ -14,10 +14,10 @@
   "citation": "§2023:14.9.51.4",
   "rule1985": "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.2 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2",
   "doc": [
-    "COBOL0862 — the I-O STATEMENT OPERAND/PHRASE band: a START or WRITE statement writes an",
-    "operand or a phrase its own syntax rules do not admit. Covers ISO §2023:14.9.41.3 (START — the access mode,",
+    "COBOL0862: the operands and phrases of the I-O statements START and WRITE. The statement writes an",
+    "operand or a phrase its own syntax rules do not admit. Covers ISO §2023:14.9.41.3 (START: the access mode,",
     "the relational operator, the WITH LENGTH phrase, the FIRST/LAST requirement on a sequential-organization",
-    "file, and what data-name-1 may name on each organization) and §2023:14.9.51.3 with §2023:14.9.51.4 (WRITE — the",
+    "file, and what data-name-1 may name on each organization) and §2023:14.9.51.3 with §2023:14.9.51.4 (WRITE: the",
     "ADVANCING phrase's operand and the malformed BEFORE/AFTER pair). Two statements, one shape: the operand",
     "or phrase is syntactically present and semantically inadmissible, so the diagnosis is a rule name."
   ],

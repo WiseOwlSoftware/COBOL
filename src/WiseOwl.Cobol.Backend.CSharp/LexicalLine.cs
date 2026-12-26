@@ -3,15 +3,15 @@
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// ⛔ THE SEQUENCE POINT OF A LINE THE WRITER ITSELF EMITTED, READ WITHOUT A PARSE (DESIGN-listing.md section 6.9).
+/// The sequence point of a line the writer itself emitted, read without a parse.
 /// <see cref="CSharpDirectiveWriter"/> must know where the first code of each line that Roslyn gives a sequence point begins and ends, and which
 /// locals a declaration with a constant initializer declares. The emitters write each line from a closed set of shapes, so the writer
 /// reads those shapes by their own text: the keyword a line begins with, the closing parenthesis of a header, the first semicolon outside
-/// a string, a declaration's name and its initializer. A parse of every line with Roslyn (and a second of every statement that declares
-/// a constant local) was most of a second parse of the generated file.
-/// <para>THE CONTRACT IS EXACTNESS OR REFUSAL: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
+/// a string, a declaration's name and its initializer. Parsing every line with Roslyn (and, a second time, every statement that declares
+/// a constant local) would cost most of a second parse of the generated file.
+/// <para>The contract is exactness or refusal: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
 /// same answer Roslyn's parser gives (<c>CSharpDirectiveWriter.ParsedSequencePoint</c>); any other line (a lambda, a switch expression, an
-/// interpolated or verbatim string, a comment before the point's end, a brace, a generic or array or nullable type, a keyword statement it
+/// interpolated or verbatim string, a comment before the point's end, a brace within a line of code, a generic or array or nullable type, a keyword statement it
 /// does not name) is left to the parser. <c>CSharpDirectiveWriterTests</c> holds the two equal on every line of real programs' generated source and
 /// on every shape, so a new emitter shape that the reading answers wrongly fails there and never reaches a PDB.</para>
 /// </summary>
@@ -45,7 +45,7 @@ internal static class LexicalLine
 
         if (text[start] is '{' or '}')
         {
-            // The braces the writer's own Block and CloseBrace write, alone on their line: no code, no point.
+            // The braces the printers write around a block, alone on their line: no code, no point.
             foreach (char c in text.AsSpan(start))
                 if (c is not (' ' or '{' or '}')) return false;
             return true;
@@ -391,8 +391,9 @@ internal static class LexicalLine
                 int end = at + local.Length;
                 if (at > 0 && (IsIdentifierStart(text[at - 1]) || char.IsAsciiDigit(text[at - 1]))) continue;   // the end of another name
                 if (end < text.Length && (IsIdentifierStart(text[end]) || char.IsAsciiDigit(text[end]))) continue;   // a longer name
-                // The name stands where a statement or an argument begins, or the reading does not answer: after `.`, `->` or `::` it is a
-                // member of another object (whose name Roslyn also reads), after a cast or an operator an operand; the parser decides.
+                // The reading answers only a name that stands where a statement or an argument begins. Elsewhere it may be a member of
+                // another object (after `.`, `->` or `::`, a name Roslyn also reads) or an operand (after a cast or an operator), so answer
+                // true and let the parser decide.
                 if (!BeginsOperand(text, at)) return true;
                 int next = end;
                 while (next < text.Length && text[next] == ' ') next++;

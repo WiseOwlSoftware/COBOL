@@ -9,16 +9,16 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ WHAT AN ARITHMETIC STATEMENT WITH A SIZE ERROR PHRASE EVALUATES WHILE IT IDENTIFIES ITS OPERANDS. "Any exception condition, including EC-SIZE, that is raised during
+/// What an arithmetic statement with a size error phrase evaluates while it identifies its operands. "Any exception condition, including EC-SIZE, that is raised during
 /// item identification for the operands … is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the phrase takes a size
 /// error only "other than during item identification" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). Identification includes a function's evaluation (§2023:14.6.4
-/// step 2), its arguments' arithmetic with it. So each intrinsic function of the statement is evaluated into a local AHEAD of the statement's size-error try
+/// step 2), its arguments' arithmetic with it. So each intrinsic function of the statement is evaluated into a local ahead of the statement's size-error try
 /// (<see cref="Hold(BoundIntrinsicCall, ReceiverContext, Func{NumX})"/>) after every operand written before it whose evaluation can raise a condition
 /// (<see cref="Hold(EmitExpr)"/>, <see cref="OperandUnit.IdentifyWritten"/>), and the steps that identify a receiver inside that try, a subscript's evaluation or an object property's accessors, run while <see cref="Running"/>
 /// is set, which the try's catches refuse (docs/conformance/3/D-SIZE-ERROR-IN-IDENTIFICATION.md). The binder's pre-operations (a sending subscript, a user function, an
 /// inline invocation) stand ahead of the statement already.
 /// <para>What the statement evaluates outside those steps is its operation. One nonfatal condition arises there: EC-DATA-CONVERSION, of the storage image of an operand's own
-/// content (docs/CONFORMANCE.md DOC-A.1-31). It is no condition of identification, so it does not end the statement (§2023:14.6.13.1.4 3) and 4)): where it is checked
+/// content (docs/conformance DOC-A.1-31). It is no condition of identification, so it does not end the statement (§2023:14.6.13.1.4 3) and 4)): where it is checked
 /// (<paramref name="contentCanRaise"/>) the run time's <c>ExceptionState.IdentificationEndsStatement</c> stands while the statement identifies and not while it operates
 /// (<see cref="Operating"/>).</para>
 /// <para>COBOL-85 has no item identification and no such paragraph: its phrase takes every size error (<c>DialectBehavior.SizeErrorPhraseExcludesItemIdentification</c>), and

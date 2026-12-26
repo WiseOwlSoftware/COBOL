@@ -12,26 +12,26 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ <c>--repository-check</c>: ISO §2023:8.13's "mechanism that allows the user to specify whether to flag differences in
+/// <c>--repository-check</c>: ISO §2023:8.13's "mechanism that allows the user to specify whether to flag differences in
 /// prototypes and definitions in the compilation group from the information in the external repository"
-/// (DESIGN-external-repository §9.2; §2002:8.13 and §2014:8.13 state the same mechanism). Every outermost program or function —
-/// definition or prototype — and every class and interface definition of the group is compared, over the decoded record, against
+/// (§2002:8.13 and §2014:8.13 state the same mechanism). Every outermost program or function,
+/// definition or prototype, and every class and interface definition of the group is compared, over the decoded record, against
 /// <list type="number">
-/// <item>(a) the PREVIOUS BUILD OF THIS OUTPUT — the file callers were compiled against, read once before the new build
-///   replaces it (§7.5); one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
+/// <item>(a) the previous build of this output, the file callers were compiled against, read once before the new build
+///   replaces it;one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
 /// <item>(b) every entry of the search space that publishes a unit of the same externalized name
 ///   (<see cref="RepositoryIndexCache.Publishing"/>), whether or not a specifier of the group names it: a definition that differs from a
 ///   published prototype, a prototype that differs from a published definition, a definition of a name another output publishes.</item>
 /// </list>
 /// What is compared is the information the clause lists that decides what a caller compiled against: the parameters and the returning
-/// item of a program, a function and each method, by the ONE signature comparison (<see cref="PrototypeSignatures.FirstDifference"/>), the
+/// item of a program, a function and each method, by the one signature comparison (<see cref="PrototypeSignatures.FirstDifference"/>), the
 /// unit's other signature facts (<see cref="UnitSignatureFacts"/>), each method's RAISING phrase, and a class's or an interface's FINAL phrase, superclasses, interfaces and methods (its object properties are
 /// methods: their accessors). "The type of the source unit - program, function, class, or interface" is information of the clause too, so
 /// an entry of another kind than the group's unit of its name is a difference, whatever else it records: "all instances of a given name that
 /// is externalized to the operating environment shall identify the same kind of entity or item" (§2023:8.3.2.2). An expansion's own staleness is <see cref="ExpansionPlacementPass"/>'s.
-/// <para>A difference is REPO-9, a WARNING: a signature change is a normal event, this compilation is the update, and §2023:10.6.2
+/// <para>A difference is REPO-9, a warning: a signature change is a normal event, this compilation is the update, and §2023:10.6.2
 /// SR2 / SR3's "shall" is scoped to one compilation group. The cost is one prefetched read of the previous output when it
-/// exists, one listing of the search space, and the records of the entries that publish a compared name (§16).</para>
+/// exists, one listing of the search space, and the records of the entries that publish a compared name.</para>
 /// </summary>
 internal static class RepositoryCheck
 {
@@ -53,7 +53,7 @@ internal static class RepositoryCheck
         var subjects = Subjects(units, classes, table, sources, session).ToLookup(s => CobolNames.Fold(s.ExternalizedName));
         if (subjects.Count == 0) return;
         var records = new List<(string Source, RepositoryRecord Record, bool Previous)>();
-        // The previous build is the compilation's OWN output path, which the compilation then replaces. A finding against it
+        // The previous build is the compilation's own output path, which the compilation then replaces. A finding against it
         // marks the input record as a repository read, so a result that reports one is never replayed; a result that reports
         // none is replayed only over no previous build or over its own output byte for byte (CompiledProgramCache.TryHit),
         // where a cold compile reports none either.
@@ -64,7 +64,7 @@ internal static class RepositoryCheck
             .Select(e => ($"the repository entry '{e.Path}'", e.Record, false)));
 
         // What the records describe is compared, never joined to the group's types (a signature identity is a function of
-        // the signature alone, so a decoded pointer and a group pointer of one signature compare equal, DESIGN-external-repository §6.4).
+        // the signature alone, so a decoded pointer and a group pointer of one signature compare equal).
         foreach (var (source, record, previous) in records)
         {
             if (FamilyOf(record.Kind) is not { } family) continue;
@@ -159,7 +159,7 @@ internal static class RepositoryCheck
     }
 
     /// <summary>The kind of unit an index row or a record describes, a definition and its prototype alike, or null for a kind the check
-    /// does not compare: an expansion and a parameterized definition (§10.5).</summary>
+    /// does not compare: an expansion and a parameterized definition.</summary>
     private static RepositoryFamily? FamilyOf(RepositoryUnitKind kind) => kind switch
     {
         RepositoryUnitKind.Program or RepositoryUnitKind.ProgramPrototype => RepositoryFamily.Program,

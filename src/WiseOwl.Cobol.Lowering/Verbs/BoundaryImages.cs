@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE ONE READ AND THE ONE STORE OF A PLACE AT THE ACTIVATION BOUNDARY (ISO §2023:14.2.3 GR8 and GR9): the image a BY REFERENCE argument's storage is, the content a sending operand
+/// The one read and the one store of a place at the activation boundary (ISO §2023:14.2.3 GR8 and GR9): the image a BY REFERENCE argument's storage is, the content a sending operand
 /// has, the copy an activation returns and the store of a result, with the checked view of an occurrence that may not exist. CALL, INVOKE, an activated element's formals and a
 /// report's CONTROL items read and store through it.
 /// </summary>
@@ -21,12 +21,12 @@ internal sealed class BoundaryImages(EmitContext ctx, NumericRenderer num)
 
     private EmitBuilder B => Tree.Builder;
 
-    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY: a reference-modified operand's slice (an elementary alphanumeric item over the slice,
-    /// §2023:8.4.3.3.4 GR6, never the group arm), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
-    /// item"), a group's FULL storage image — not its operand value, and not an occurs-depending group's current extent: a BY REFERENCE formal "occupies the same storage area as
-    /// the argument" (§2023:14.2.3 GR8) — an image-carried numeric leaf's storage bytes (GR9 moves the argument "without conversion"), and otherwise the item's operand text.
+    /// <summary>The string image a place contributes across the activation boundary: a reference-modified operand's slice (an elementary alphanumeric item over the slice,
+    /// §2023:8.4.3.3.4 GR6, never the group arm), a bit or national group's elementary value (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
+    /// item"), a group's full storage image, not its operand value, and not an occurs-depending group's current extent: a BY REFERENCE formal "occupies the same storage area as
+    /// the argument" (§2023:14.2.3 GR8), an image-carried numeric leaf's storage bytes (GR9 moves the argument "without conversion"), and otherwise the item's operand text.
     /// <see cref="BoundaryStore"/> is its mirror, arm for arm.
-    /// <para>⛔ A CROSSING BY REFERENCE REFERENCES NO CONTENT. An identifier is a sending operand of the CALL only where BY REFERENCE is neither specified nor implied (§2023:14.9.4.3
+    /// <para>A crossing by reference references no content. An identifier is a sending operand of the CALL only where BY REFERENCE is neither specified nor implied (§2023:14.9.4.3
     /// SR4), so <paramref name="sending"/> checks nothing here (§2023:14.6.13.2 GR1) and content that is not valid reaches the formal as it stands: the activated element's class
     /// condition is what tells it. <see cref="ContentImage"/> passes the ordinary reference.</para></summary>
     public EmitExpr BoundaryImage(Place p, SendingRef sending = SendingRef.NotReferenced)
@@ -41,7 +41,7 @@ internal sealed class BoundaryImages(EmitContext ctx, NumericRenderer num)
         return new OperandCharacters(num).FieldImage(p, sending: sending);
     }
 
-    /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="BoundaryImage"/>, except that an OCCURS DEPENDING group sends only its current extent
+    /// <summary>The BY CONTENT read of a character-image argument, <see cref="BoundaryImage"/>, except that an OCCURS DEPENDING group sends only its current extent
     /// (§2023:14.8.2.2: "For an occurs-depending group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a sending data item").</summary>
     public EmitExpr ContentImage(Place p)
     {
@@ -49,7 +49,7 @@ internal sealed class BoundaryImages(EmitContext ctx, NumericRenderer num)
         return Tree.Places.SendingGroupValue(p);
     }
 
-    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view and a formal's copy-in: <see cref="BoundaryStore"/>,
+    /// <summary>A boundary copy of a character image into its storage, the write half of a BY REFERENCE argument's view and a formal's copy-in: <see cref="BoundaryStore"/>,
     /// except that a GROUP of a cell-backed class takes the image as the copy it is, which records no receiving reference (a group's write half is a whole-image copy at the
     /// return, whichever occurrences the activated element stored into).</summary>
     public EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
@@ -57,8 +57,8 @@ internal sealed class BoundaryImages(EmitContext ctx, NumericRenderer num)
             ? Tree.Places.WriteGroupCopy(v, value)
             : BoundaryStore(p, value);
 
-    /// <summary>⛔ THE BOUNDARY WRITE HALF (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
-    /// its slice back, a bit or national group distributes its elementary value, a group its FULL image, and an image-carried numeric leaf stores the text as it stands, fitted
+    /// <summary>The boundary WRITE half (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
+    /// its slice back, a bit or national group distributes its elementary value, a group its full image, and an image-carried numeric leaf stores the text as it stands, fitted
     /// to its character positions (content in, content out: §2023:14.2.3 GR8, §2023:14.6.5).</summary>
     public EmitStmt BoundaryStore(Place p, EmitExpr value)
     {

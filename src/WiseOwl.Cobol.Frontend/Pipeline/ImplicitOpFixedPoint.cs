@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// ⛔ THE §2023:14.9.28.4 GR14 IMPLICIT-OP FIXED POINT: the text stages (<see cref="TextStages"/>) and the parse
+/// The §2023:14.9.28.4 GR14 implicit-op fixed point: the text stages (<see cref="TextStages"/>) and the parse
 /// (<see cref="GroupParse"/>) re-run, each pass with the implicit PUSH ALL / POP ALL the previous parse placed, until the parse places the
 /// program they were run with. The one home of the loop and its speculation bound (<see cref="EndPerformLocator"/> finds an END-PERFORM the
 /// pass read in the wrong format); <see cref="FrontendDriver"/> composes it.
@@ -35,19 +35,19 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
     {
         // ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL … is assumed at the end of
         // imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL". ALL is
-        // EVERY pushable directive (§2023:7.3.22.4 GR2), and each stage of the front end holds its own share of that state
+        // every pushable directive (§2023:7.3.22.4 GR2), and each stage of the front end holds its own share of that state
         // BEFORE the parse that can place the two ops: the reference-format normalizer holds the SOURCE FORMAT in force,
-        // the conditional-compilation driver the compilation-variable table and the frontend-inline FLAG options. A
+        // the conditional-compilation driver the compilation-variable table and the frontend-inline flag options. A
         // >>DEFINE or >>SOURCE FORMAT written in a WHEN phrase would therefore outlive END-PERFORM. The stages re-run with
-        // the ops the previous parse placed — each keyed in ITS frame: to the driver's state encounters
+        // the ops the previous parse placed, each keyed in its frame: to the driver's state encounters
         // (ConditionalCompilationResult.KeyImplicitOps) and to the physical lines of the file the normalizer reads
-        // (ImplicitFormatOps.Place) — until the parse places the same program they were run with. Both keyings keep only
+        // (ImplicitFormatOps.Place), until the parse places the same program they were run with. Both keyings keep only
         // brackets that enclose a state change, so an ordinary source converges on the FIRST pass. Convergence: the ops of
         // a pass change only the text AFTER the first directive whose state they change, so each pass settles at least
         // one more directive (an encounter of the driver, a written format directive of the normalizer).
         IReadOnlyList<KeyedDirectiveOp> implicitOps = [];
         var formatOps = ImplicitFormatOps.None;
-        // The FIRST pass that did not parse, whose errors are the answer when no run settles.
+        // The first pass that did not parse, whose errors are the answer when no run settles.
         (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
         // A line that the format in force and the other one both read, the second as an END-PERFORM (EndPerformLocator), is read as the
         // first; a reading that is no legal text is taken back to the last such line before its failure, which is then the phrase, and so
@@ -62,8 +62,8 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
         for (int pass = 1; ; pass++)
         {
             Passes++;
-            // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
-            // are the compilation's (a DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate
+            // Every stage from the normalizer on reports into this pass's bag; only the converged pass's diagnostics
+            // are the compilation's (a DEFINE's SR2 redefinition, a flag warning or a line's reference-format gate
             // depends on the state in effect).
             var preprocessSpan = PhaseTimings.Begin(CompilePhase.Preprocess);
             var (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace) =
@@ -75,7 +75,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
             var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens, offenders) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
-            // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
+            // What the source listing reads of this pass: taken from the same pass as the line map.
             var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
             // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
@@ -90,7 +90,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 { OmittedCobolWords = encounters.OmittedCobolWords };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
-            // The ops are wanted even when the parse reported errors: the state an op restores is what MISREADS the text after it
+            // The ops are wanted even when the parse reported errors: without the state an op restores, the text after it is misread
             // (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM into syntax errors), so the very
             // error that stops the parse is often the symptom of the missing op. The text read in the wrong format may also
             // parse, as other statements than the ones written. So the tokens say whether a phrase was misread, and place the ops
@@ -135,7 +135,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             }
             if (!settled && parsed && firstFailure is null && firstReading is null && otherOps.Count == 0)
                 throw new InvalidOperationException(
-                    "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
+                    "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge — each pass must "
                     + "settle at least one more directive");
             // The run that settles read every line in the format in force there, so its errors are the source's own. A text no
             // run of which settles has no reading at all (the line of a COPY statement whose library text holds the phrase that would
@@ -160,8 +160,8 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
         }
     }
 
-    /// <summary>How many passes the §2023:14.9.28.4 GR14 fixed point may take: each settles at least one more directive — an
-    /// encounter of the conditional-compilation driver or a written format directive of the normalizer — plus the final
+    /// <summary>How many passes the §2023:14.9.28.4 GR14 fixed point may take: each settles at least one more directive (an
+    /// encounter of the conditional-compilation driver or a written format directive of the normalizer) plus the final
     /// confirming pass and one for the unrestored first run.</summary>
     private static int SpeculationBound(ConditionalCompilationResult encounters) =>
         encounters.Encounters.Count + encounters.InclusionFormats.Values.Sum(f => f.DirectiveLines.Count) + 2;

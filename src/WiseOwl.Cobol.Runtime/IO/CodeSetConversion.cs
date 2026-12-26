@@ -3,38 +3,38 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE ONE ISO §2023:13.18.13.4 GR6 CODE-SET CONVERSION — "<i>On input, each coded character from the storage
+/// The one ISO §2023:13.18.13.4 GR6 CODE-SET conversion: "<i>On input, each coded character from the storage
 /// medium is replaced with its associated native coded character as defined in the alphabet being used</i>"
 /// (GR6 a) and "<i>On output, each native coded character in the record is replaced for the storage medium with
 /// its associated coded character as defined in the alphabet being used</i>" (GR6 b). One instance per file
-/// connector, or NULL — §2023:13.18.13.4 GR7, "<i>If the CODE-SET clause is not specified, the native character set
+/// connector, or null: §2023:13.18.13.4 GR7, "<i>If the CODE-SET clause is not specified, the native character set
 /// is assumed for data on the external media</i>", which is the identity and costs nothing.
 /// <para><b>The correspondence is the compiler's</b>, not the runtime's: the ALPHABET clause's coded character
-/// set decides it (§2023:12.3.7.4 GR7 c for STANDARD-1 / STANDARD-2, GR7 i for a code-name —
+/// set decides it (§2023:12.3.7.4 GR7 c for STANDARD-1 / STANDARD-2, GR7 i for a code-name,
 /// <c>WiseOwl.Cobol.Compiler.Binding.CodedCharacterSet.MediumCorrespondence</c>) and the emitter hands the finished table down as
 /// a literal, exactly as it hands down a collating sequence's weights. The table has one entry per character of
 /// the coded character set: 256 for a complete single-byte code (EBCDIC), 128 for ISO/IEC 646 (STANDARD-1,
 /// STANDARD-2, ASCII). This type holds no code page and knows no alphabet name.</para>
-/// <para><b>Two questions, answered separately.</b> (1) <see cref="Represents"/> —
-/// MEMBERSHIP: does a native character have an "<i>associated coded character</i>" in this set at all? GR6 b can
+/// <para><b>Two questions, answered separately.</b> (1) <see cref="Represents"/>,
+/// membership: does a native character have an "<i>associated coded character</i>" in this set at all? GR6 b can
 /// replace only a character that has one, so a record holding a character that does not is refused by the output
-/// STATEMENT, before anything reaches the medium — the ONE screen every organization's WRITE and REWRITE asks
+/// STATEMENT, before anything reaches the medium: the one screen every organization's WRITE and REWRITE asks
 /// (<c>FileConnector.RecordHasCharacterWithoutByteImage</c>, I-O status '91'). (2) <see cref="ToNative"/> /
-/// <see cref="ToMedium"/> — the ENCODING of a record image across the one-byte record channel, a BIJECTION over
+/// <see cref="ToMedium"/>: the encoding of a record image across the one-byte record channel, a bijection over
 /// that channel: a medium code unit the set does not define is carried as the native character of the same value
 /// on input and back to the same code unit on output, so a relative or indexed store that re-persists every record
 /// at CLOSE rewrites a record it never changed byte-exactly. Membership is the statement's question; the encoding
 /// is the boundary's, and after the screen it is total.</para>
-/// <para><b>What is converted, and what is not.</b> GR6 speaks of the characters of the RECORD; §2023:13.18.13.4 GR3
+/// <para><b>What is converted, and what is not.</b> GR6 speaks of the characters of the record; §2023:13.18.13.4 GR3
 /// applies "<i>the specified alphabet … for code-set conversion of all data items in each record</i>". The
-/// framing this processor adds around a record — the §2023:9.1.7.2 record-length header of a VARYING or keyed file,
-/// and a line sequential file's line delimiter — is not data of the record and stays in the native encoding;
+/// framing this processor adds around a record (the §2023:9.1.7.2 record-length header of a VARYING or keyed file,
+/// and a line sequential file's line delimiter) is not data of the record and stays in the native encoding;
 /// §2023:9.1.7.2 leaves that framing implementor-defined ("<i>any information the implementor may add to the record on
 /// the physical storage medium (such as record length headers)</i>"), and keeping it native is what lets one
 /// framing serve a converted and an unconverted file alike. The determination is published in
-/// <c>docs/CONFORMANCE.md</c> DOC-A.3-27.</para>
+/// <c>docs/conformance</c> DOC-A.3-27.</para>
 /// <para><b>The boundary.</b> Conversion happens where the record's characters physically cross to or from the
-/// medium and NOWHERE else, so a record area, a key value, a comparison and a lock identity are always in the
+/// medium and nowhere else, so a record area, a key value, a comparison and a lock identity are always in the
 /// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk, its record form's
 /// <see cref="RecordCodec.ReadPhysicalRecord"/>) and its
 /// <c>EmitRecord</c>/<c>EmitRecordLine</c> twins on the write side, and <see cref="RecordFraming"/>'s store
@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 public sealed class CodeSetConversion
 {
     /// <summary>The width of the record channel this conversion serves: one byte per character position, so
-    /// medium code units — and the native characters a record of this class can hold on the medium — are
+    /// medium code units (and the native characters a record of this class can hold on the medium) are
     /// 0…255.</summary>
     public const int ChannelUnits = 256;
 
@@ -54,7 +54,7 @@ public sealed class CodeSetConversion
     /// <summary>The inverse over the whole channel (GR6 b), indexed by native character 0…255: the medium code
     /// unit that native character is written as. A native character that is a member of the set maps to its
     /// associated code unit (below <c>_toNative.Length</c>); one that is not, to the channel code unit of the same
-    /// value, which lies outside the set (see the type remarks — the encoding is a bijection, membership is
+    /// value, which lies outside the set (see the type remarks, the encoding is a bijection, membership is
     /// <see cref="Represents"/>).</summary>
     private readonly char[] _toMedium;
 
@@ -63,7 +63,7 @@ public sealed class CodeSetConversion
     /// <exception cref="ArgumentException">The correspondence is not one this record channel can invert: it has no
     /// characters or more than the channel's 256, or two code units share a native character, or a native
     /// character it names lies outside the one-byte record channel, or a member's native character is the value of
-    /// a code unit OUTSIDE the set (the channel bijection would then give two medium units one native character).
+    /// a code unit outside the set (the channel bijection would then give two medium units one native character).
     /// A registered single-byte code page and the ISO/IEC 646 identity satisfy all four; the check states the
     /// requirement rather than trusting the caller.</exception>
     internal CodeSetConversion(char[] toNative)
@@ -100,16 +100,16 @@ public sealed class CodeSetConversion
         }
     }
 
-    /// <summary>§2023:13.18.13.4 GR6 b's MEMBERSHIP question — true when <paramref name="native"/> has an "<i>associated
+    /// <summary>§2023:13.18.13.4 GR6 b's membership question: true when <paramref name="native"/> has an "<i>associated
     /// coded character as defined in the alphabet being used</i>", i.e. is a character of this coded character
-    /// set. A native character above the one-byte channel never is — except the HIGH-VALUE character, which every
-    /// coded character set represents by its HIGHEST code unit (<see cref="HighUnit"/>).</summary>
+    /// set. A native character above the one-byte channel never is, except the HIGH-VALUE character, which every
+    /// coded character set represents by its highest code unit (<see cref="HighUnit"/>).</summary>
     internal bool Represents(char native) =>
         native == NativeCollatingSequence.HighValue || (native < ChannelUnits && _toMedium[native] < _toNative.Length);
 
-    /// <summary>⛔ THE MEDIUM'S HIGH-VALUE: the highest code unit of the coded character set — 0xFF for a complete
-    /// single-byte code (EBCDIC), 0x7F for ISO/IEC 646. Owner decision kb/Work R51 item 4: HIGH-VALUE "crosses a byte
-    /// medium as that medium's extreme byte"; the native HIGH-VALUE is U+FFFF (R52), which no alphabet's
+    /// <summary>The medium's HIGH-VALUE: the highest code unit of the coded character set, 0xFF for a complete
+    /// single-byte code (EBCDIC), 0x7F for ISO/IEC 646. HIGH-VALUE crosses a byte
+    /// medium as that medium's extreme byte; the native HIGH-VALUE is U+FFFF, which no alphabet's
     /// correspondence names, so GR6 b's replacement of it is this unit and GR6 a reads this unit back as it. The
     /// cost is the one the native medium pays for U+00FF (DOC-A.1-31): the native character the alphabet itself
     /// assigns to this unit (U+009F under CCSID 37, DEL under ISO/IEC 646) reads back as HIGH-VALUE.</summary>
@@ -120,8 +120,8 @@ public sealed class CodeSetConversion
     internal char MediumUnit(char native) => native == NativeCollatingSequence.HighValue ? HighUnit : _toMedium[native];
 
     /// <summary>True when <paramref name="record"/> holds at least one character this coded character set does
-    /// not represent (<see cref="Represents"/>) — GR6 b cannot replace it, so the output statement is
-    /// unsuccessful. The ONE predicate behind '91' (and '71' / '09' on a line sequential file) for a file with
+    /// not represent (<see cref="Represents"/>): GR6 b cannot replace it, so the output statement is
+    /// unsuccessful. The one predicate behind '91' (and '71' / '09' on a line sequential file) for a file with
     /// a CODE-SET conversion.</summary>
     internal bool HasCharacterWithoutImage(ReadOnlySpan<char> record)
     {
@@ -130,7 +130,7 @@ public sealed class CodeSetConversion
         return false;
     }
 
-    /// <summary>GR6 a — the native form of a record image just read from the storage medium.</summary>
+    /// <summary>GR6 a: the native form of a record image just read from the storage medium.</summary>
     internal string ToNative(string mediumImage)
     {
         if (mediumImage.Length == 0) return mediumImage;
@@ -141,10 +141,10 @@ public sealed class CodeSetConversion
             {
                 char u = src[i];
                 // A code unit outside the set has no associated native character; it is left as it stands rather
-                // than mapped to something it is not — the medium held a byte this coded character set does not
+                // than mapped to something it is not, the medium held a byte this coded character set does not
                 // define, which is a property of the FILE, not an error this READ may invent a status for
                 // (§2023:13.18.13.4 names no condition for it; the one exception is a line sequential file, whose
-                // character set it is outside of — '09', SequentialConnector.RecordAreaOutsideLineCharacterSet).
+                // character set it is outside of, '09', SequentialConnector.RecordAreaOutsideLineCharacterSet).
                 // It is not a member (Represents), so a WRITE or REWRITE of it is refused like any other
                 // non-member, and ToMedium carries it back to the same unit when a store re-persists the record.
                 // Unreachable for a complete single-byte page.
@@ -153,10 +153,10 @@ public sealed class CodeSetConversion
         });
     }
 
-    /// <summary>GR6 b — the storage-medium form of a record image about to be written. The output statement
+    /// <summary>GR6 b: the storage-medium form of a record image about to be written. The output statement
     /// has already refused a record holding a non-member (<see cref="HasCharacterWithoutImage"/>), so every
     /// character here is a member, or a channel unit the medium itself supplied (see the type remarks).</summary>
-    /// <exception cref="InvalidOperationException">A character above the one-byte channel reached the medium —
+    /// <exception cref="InvalidOperationException">A character above the one-byte channel reached the medium:
     /// a write path skipped the statement's screen. Like <see cref="FileCharacterSet.Medium"/>'s exception
     /// fallback for a file with no CODE-SET, it fails loudly rather than write a silent substitute.</exception>
     internal string ToMedium(string nativeImage)

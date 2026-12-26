@@ -5,22 +5,22 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE SORT-MERGE STORE'S MEMORY LIMIT AND WORK DIRECTORY (docs/CONFORMANCE.md §3 D-SWK). The
+/// The sort-merge store's memory limit and work directory (docs/conformance/3 D-SWK). The
 /// standard says what a sort-merge file does, never where its records live (§2023:13.4.6.1: the SD entry "furnishes
 /// information concerning the physical structure pertaining to a sort or merge file"), so the storage is the
-/// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1): a SORT or MERGE keeps at most
+/// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2: a SORT or MERGE keeps at most
 /// <see cref="LimitBytes"/> of records in memory and writes what exceeds it as sorted runs in
-/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read ONCE per run unit, at its first SORT or MERGE
+/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read once per run unit, at its first SORT or MERGE
 /// (<see cref="SortFileTable.Memory"/>), so a run unit's answer cannot change under an executing statement.
 /// </summary>
 /// <param name="LimitBytes">The most bytes of records (by <see cref="SortWork"/>'s resident estimate) one statement keeps
-/// in memory — never below <see cref="MinimumLimitBytes"/>.</param>
+/// in memory, never below <see cref="MinimumLimitBytes"/>.</param>
 /// <param name="Directory">Where the statement's temporary run files are created.</param>
 internal sealed record SortMemory(long LimitBytes, string Directory)
 {
     /// <summary>The environment variable that sets <see cref="LimitBytes"/>: a byte count with an optional <c>K</c>,
-    /// <c>M</c> or <c>G</c> suffix (powers of 1024, case-insensitive) — GnuCOBOL's <c>COB_SORT_MEMORY</c> vocabulary.
-    /// ⛔ <c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: that prefix is the §2023:12.3.7 external-switch family
+    /// <c>M</c> or <c>G</c> suffix (powers of 1024, case-insensitive), GnuCOBOL's <c>COB_SORT_MEMORY</c> vocabulary.
+    /// <c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: that prefix is the §2023:12.3.7 external-switch family
     /// (<see cref="SwitchStore.Prefix"/>; the reason <see cref="FileRegistration.KeyCheckVariable"/> gives).</summary>
     public const string MemoryVariable = "WISEOWL_COBOL_SORT_MEMORY";
 
@@ -36,18 +36,18 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
     /// <summary>The smallest limit: a smaller request is raised to it, so a run holds more than a handful of records.</summary>
     public const long MinimumLimitBytes = 64L * 1024;
 
-    /// <summary>The bytes of one run file's read buffer (<see cref="SortRunFile.BufferBytes"/>) — what the return
+    /// <summary>The bytes of one run file's read buffer (<see cref="SortRunFile.BufferBytes"/>): what the return
     /// phase spends per run it merges.</summary>
     private const long ReadBufferBytes = SortRunFile.BufferBytes;
 
-    /// <summary>The most runs one merge reads at once: the limit over four read buffers, between 2 and 16 — so the
+    /// <summary>The most runs one merge reads at once: the limit over four read buffers, between 2 and 16, so the
     /// return phase's buffers stay within a quarter of the limit and a statement holds a bounded number of
     /// temporary files open.</summary>
     public int FanIn => (int)Math.Clamp(LimitBytes / (4 * ReadBufferBytes), 2, 16);
 
     /// <summary>The run unit's configuration: <see cref="MemoryVariable"/> and <see cref="DirectoryVariable"/> over
-    /// the defaults. ⛔ A <see cref="MemoryVariable"/> set to a value that is not a size STOPS THE RUN
-    /// (<see cref="EnvironmentSetting.Unreadable"/>): keeping the default for it sorted under a limit nobody
+    /// the defaults. A <see cref="MemoryVariable"/> set to a value that is not a size stops the run
+    /// (<see cref="EnvironmentSetting.Unreadable"/>): keeping the default for it would sort under a limit nobody
     /// asked for, with no message. Read at the run unit's first SORT or MERGE (<see cref="SortFileTable.Memory"/>), inside
     /// the activation boundary that reports the stop.</summary>
     public static SortMemory FromEnvironment() =>

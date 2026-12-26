@@ -4,8 +4,8 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.Mcs;
 
-/// <summary>The kinds of <see cref="McsFrame"/>: one enumeration for both messaging facilities (docs/rearchitecture/DESIGN-message-control.md §6).
-/// <see cref="Ring"/> is the only kind a bell receives; the rest are the 2023 facility's (§2023:5.3), whose payloads
+/// <summary>The kinds of <see cref="McsFrame"/>: one enumeration for both messaging facilities.
+/// <see cref="Ring"/> is the only kind a bell receives; the rest are the 2023 facility's, whose payloads
 /// <c>PeerFrameCodec</c> (Runtime/Messaging) encodes.</summary>
 internal enum McsFrameKind : byte
 {
@@ -35,8 +35,8 @@ internal enum McsFrameKind : byte
 }
 
 /// <summary>
-/// ⛔ THE ONE FRAME CODEC OF THE TWO MESSAGING FACILITIES (docs/rearchitecture/DESIGN-message-control.md §6): <c>u32 length | u8 kind |
-/// payload</c>, little-endian, where <c>length</c> is the PAYLOAD's byte count (the kind byte is not counted) and a payload of
+/// The one frame codec of the two messaging facilities: <c>u32 length | u8 kind |
+/// payload</c>, little-endian, where <c>length</c> is the payload's byte count (the kind byte is not counted) and a payload of
 /// 2^31 bytes or more is refused on both sides (the guard). A reader that meets a kind it does not expect closes the link:
 /// <see cref="Read"/> answers the kind and the caller compares it, and a byte that names no <see cref="McsFrameKind"/>, a truncated
 /// frame and an oversize length are all <see cref="InvalidDataException"/>, which the caller answers by closing the link.

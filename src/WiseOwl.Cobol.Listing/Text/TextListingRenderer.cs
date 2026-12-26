@@ -6,23 +6,23 @@ using System.Text;
 namespace WiseOwl.Cobol.Listing.Text;
 
 /// <summary>
-/// The paginated text listing (DESIGN-listing.md sections 6.1, 6.2 and 7.1): UTF-8, LF line ends, a form feed before every
-/// page after the first. It reads ONLY the model: what is listed and where a page starts were decided by the builder
+/// The paginated text listing: UTF-8, LF line ends, a form feed before every
+/// page after the first. It reads only the model: what is listed and where a page starts were decided by the builder
 /// (<see cref="ListingLine.Printing"/>, <see cref="ListingLine.PageBreakBefore"/>), and the compiled text of a replaced line
 /// is the model's (<see cref="ListingLine.Replaced"/>).
 /// <para>A source row, at the default width 132: columns 1-6 the listing line number, column 8 the inclusion depth (blank
 /// at 0, 1-9, '+' beyond), column 9 the marker (<see cref="MarkerOf"/>), columns 11-16 the physical line number in its
 /// file, columns 18-97 the line as written (a fixed-form line's 80 positions; anything longer wraps onto rows marked '+').
-/// Columns 100-132 are the embedded margin of later steps.</para>
-/// <para>Under a printed line, each diagnostic placed on it (DESIGN-listing.md section 6.3): a caret row under its column when the
+/// Columns 100-132 are the embedded margin (<see cref="WithMargin"/>).</para>
+/// <para>Under a printed line, each diagnostic placed on it: a caret row under its column when the
 /// line is printed whole as written (<see cref="CaretRow"/>), then <c>==&gt; severity CODE (col n): message</c> from the source
 /// text's column, wrapped at the page width (<see cref="DiagnosticRows"/>). After the source section, on a page of its own, the
 /// summary: the counts by severity, then every diagnostic in listing order with its listing line, file, line and column, then the
 /// table of flagged constructs by edition (<see cref="SummaryRows"/>).</para>
 /// <para>Under a line a replacing action changed (marked 'R'), its compiled text in rows marked 'R' (<see cref="ReplacedRows"/>);
 /// after a DISPLAY directive's line, whether or not that line is printed, each transfer to the listing as
-/// <c>DISPLAY: text</c> (<see cref="DisplayRows"/>; DESIGN-listing.md section 6.10).</para>
-/// <para>The sections are printed in <see cref="ListingSections.Order"/>, each starting a page (section 7.1), each visited through
+/// <c>DISPLAY: text</c> (<see cref="DisplayRows"/>).</para>
+/// <para>The sections are printed in <see cref="ListingSections.Order"/>, each starting a page, each visited through
 /// <see cref="IListingSectionVisitor{T}"/>. This class composes the pages and prints the source section and the diagnostics
 /// summary; each other section's rows are its own class's
 /// (<see cref="OptionsText"/>, <see cref="ProgramMapText"/>, <see cref="StatisticsText"/>, <see cref="DataMapText"/>,
@@ -63,9 +63,9 @@ public static class TextListingRenderer
         }
     }
 
-    /// <summary>The text listing's rows of each produced section (DESIGN-listing.md section 7): the source section's here, the
+    /// <summary>The text listing's rows of each produced section: the source section's here, the
     /// diagnostic summary's here, each other section's its own class's. A page outside the source section names the first
-    /// outermost program (section 6.1).</summary>
+    /// outermost program.</summary>
     private sealed class Sections(ListingDocument document, ListingRequest request) : IListingSectionVisitor<IEnumerable<ListingRow>>
     {
         private readonly string? _firstProgram = document.Programs.FirstOrDefault(p => p.Depth == 0)?.Name;
@@ -98,7 +98,7 @@ public static class TextListingRenderer
             : throw new InvalidOperationException("the object-code section is produced but the document holds no object-code map"));
     }
 
-    /// <summary>The source section's rows (DESIGN-listing.md section 6.2): each listed line, the banner of each inclusion, the
+    /// <summary>The source section's rows: each listed line, the banner of each inclusion, the
     /// compiled text under a replaced line, each diagnostic under its line and each DISPLAY transfer at its directive.</summary>
     private static IEnumerable<ListingRow> SourceRows(ListingDocument document, ListingRequest request)
     {
@@ -124,7 +124,7 @@ public static class TextListingRenderer
             bool breakBefore = line.PageBreakBefore;
             if (banners.TryGetValue(line.Number, out var inclusion))
             {
-                // The banner opens the inclusion (DESIGN-listing.md section 6.2): a page the first line starts begins at the banner.
+                // The banner opens the inclusion: a page the first line starts begins at the banner.
                 // It is text in the source columns like any line, so a long path wraps as a long line does.
                 bool firstPiece = true;
                 foreach (string piece in Wrap(Banner(inclusion, files)))
@@ -155,13 +155,13 @@ public static class TextListingRenderer
         }
     }
 
-    /// <summary>The 1-based column the embedded margin starts in (DESIGN-listing.md section 6.2: columns 100 to 132).</summary>
+    /// <summary>The 1-based column the embedded margin starts in (columns 100 to 132).</summary>
     public const int MarginColumn = 100;
 
-    /// <summary>The narrowest page that prints the margin (DESIGN-listing.md section 7.1: below 132 the margin is not printed).</summary>
+    /// <summary>The narrowest page that prints the margin (below 132 the margin is not printed).</summary>
     public const int MarginPageWidth = 132;
 
-    /// <summary>⛔ THE MARGIN OF A SOURCE ROW (DESIGN-listing.md section 6.2): <paramref name="row"/> padded to column
+    /// <summary>The margin of a source row: <paramref name="row"/> padded to column
     /// <see cref="MarginColumn"/> and the line's margin as the builder computed it (<see cref="ListingLine.Margin"/>: a data
     /// definition line's offset, length and usage), on a page at least <see cref="MarginPageWidth"/> wide; the row as it is
     /// otherwise. Never wider than the page.</summary>
@@ -192,7 +192,7 @@ public static class TextListingRenderer
         return row.ToString();
     }
 
-    /// <summary>The rows under a line a replacing action changed (DESIGN-listing.md section 6.2): each line of its compiled text
+    /// <summary>The rows under a line a replacing action changed: each line of its compiled text
     /// <paramref name="replaced"/> in the source columns, marked 'R' in the marker column, a long one wrapped onto '+' rows; an
     /// empty compiled text (the replacement removed what the line held) is one empty 'R' row.</summary>
     public static IEnumerable<string> ReplacedRows(string replaced)
@@ -208,7 +208,7 @@ public static class TextListingRenderer
         }
     }
 
-    /// <summary>The rows of one DISPLAY directive transfer (DESIGN-listing.md section 6.10): <c>DISPLAY: text</c> in the source
+    /// <summary>The rows of one DISPLAY directive transfer: <c>DISPLAY: text</c> in the source
     /// columns, a long one wrapped onto '+' rows.</summary>
     public static IEnumerable<string> DisplayRows(ListingDisplay display)
     {
@@ -223,7 +223,7 @@ public static class TextListingRenderer
     /// <summary>One DISPLAY directive transfer as every renderer prints it: <c>DISPLAY: text</c>.</summary>
     public static string DisplayText(ListingDisplay display) => "DISPLAY: " + display.Text;
 
-    /// <summary>The rows of one diagnostic under its line (DESIGN-listing.md section 6.3): a caret under its column when
+    /// <summary>The rows of one diagnostic under its line: a caret under its column when
     /// <paramref name="wholeText"/> (the line's text, printed whole as written) is given, then <c>==&gt; severity CODE (col n):
     /// message</c> from the source text's column, its further rows indented under the message, none wider than
     /// <paramref name="width"/>.</summary>
@@ -254,9 +254,9 @@ public static class TextListingRenderer
     /// <summary>The marker that opens a diagnostic row.</summary>
     public const string Arrow = "==> ";
 
-    /// <summary>The summary of every diagnostic (DESIGN-listing.md section 6.3): the counts by severity, then each diagnostic in listing
+    /// <summary>The summary of every diagnostic: the counts by severity, then each diagnostic in listing
     /// order, its listing line (or '-') and its file, line and column ahead of its words, then the table of flagged constructs by
-    /// edition (section 6.11, <see cref="FlaggedConstructText.Rows"/>).</summary>
+    /// edition (<see cref="FlaggedConstructText.Rows"/>).</summary>
     public static IEnumerable<string> SummaryRows(ListingDocument document, int width)
     {
         yield return CountsText(document.Diagnostics);
@@ -296,8 +296,8 @@ public static class TextListingRenderer
         _ => throw new ArgumentOutOfRangeException(nameof(severity), severity, "a severity with no word"),
     };
 
-    /// <summary>The note each part read off a parse that recovered from a syntax error prints (DESIGN-listing.md sections 6.5
-    /// and 6.8; <see cref="ListingParse.Recovered"/>): <paramref name="what"/> holds only what the recovery kept.</summary>
+    /// <summary>The note each part read off a parse that recovered from a syntax error prints (<see cref="ListingParse.Recovered"/>):
+    /// <paramref name="what"/> holds only what the recovery kept.</summary>
     public static string RecoveredNote(string what) =>
         $"the parse recovered from a syntax error: {what} are only those it kept, none from source it skipped";
 
@@ -337,12 +337,12 @@ public static class TextListingRenderer
     /// <summary>The spaces a row is indented by, as wide as the widest page.</summary>
     private static readonly string Blanks = new(' ', ListingRequest.MaximumPageWidth);
 
-    /// <summary>The first heading line (DESIGN-listing.md section 6.1), <paramref name="width"/> columns at most: the compiler,
+    /// <summary>The first heading line, <paramref name="width"/> columns at most: the compiler,
     /// the edition, the program the page names (§1985:VI.3.3.4 GR1: the program-name "identifies the source program, the
     /// object program, and all listings pertaining to a particular program"), the compilation instant (§1985:VI.3.4.1, the
     /// date "in the Identification Division source program listing"; §1989:A.2.46.3 RV3) and the page number, which ends at
     /// column <paramref name="width"/>.
-    /// <para>⛔ WHAT YIELDS WHEN THE LINE DOES NOT FIT, in this order: the compiler's version, cut at its end (a release build's
+    /// <para>What yields when the line does not fit, in this order: the compiler's version, cut at its end (a release build's
     /// is <c>30.0.0+</c> and a 40-character commit, so its build metadata goes first), then the edition, cut at its end, then
     /// the program-name, cut at its end. The instant and the page number never yield: the instant and its separator take 28
     /// columns and the page label at most 15, and the narrowest page has <see cref="ListingRequest.MinimumPageWidth"/>. The
@@ -377,7 +377,7 @@ public static class TextListingRenderer
     /// <summary>The separator between the fields of a heading line.</summary>
     private const string Separator = "  ";
 
-    /// <summary>The marker column of a row (DESIGN-listing.md section 6.2): 'X' omitted by conditional compilation, 'E' the
+    /// <summary>The marker column of a row: 'X' omitted by conditional compilation, 'E' the
     /// DATE-COMPILED replacement, 'R' changed by REPLACE or COPY REPLACING, '/' a page-eject comment line, '*' a comment line,
     /// 'D' a debugging line, '&gt;' a compiler directive line, '-' a continuation line; a space otherwise.</summary>
     public static char MarkerOf(ListingLine line) => line switch
@@ -401,7 +401,7 @@ public static class TextListingRenderer
 
     /// <summary>The file-line column of a source row: the line's physical line in its file, printed only where it says something the
     /// listing number does not. Until a program's first inclusion the two are the same number, and printing it twice on every line
-    /// read as a duplicate; after an inclusion, and on every line of one, they differ and the column names the line
+    /// would read as a duplicate; after an inclusion, and on every line of one, they differ and the column names the line
     /// in the file the programmer edits.</summary>
     public static string FileLineColumn(ListingLine line) =>
         line.FileLine == line.Number ? "" : line.FileLine.ToString(CultureInfo.InvariantCulture);
@@ -412,7 +412,7 @@ public static class TextListingRenderer
 
     private static string ContinuationRow(string text) => new string(' ', 8) + "+" + new string(' ', TextColumn - 10) + text;
 
-    /// <summary>The banner that opens an inclusion's lines (DESIGN-listing.md section 6.2): the COPY statement's names, the file read
+    /// <summary>The banner that opens an inclusion's lines: the COPY statement's names, the file read
     /// and the depth.</summary>
     public static string Banner(ListingInclusion inclusion, IReadOnlyDictionary<int, string> files) =>
         string.Create(CultureInfo.InvariantCulture,

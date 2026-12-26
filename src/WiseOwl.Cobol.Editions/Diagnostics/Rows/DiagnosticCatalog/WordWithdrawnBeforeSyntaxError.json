@@ -14,9 +14,8 @@
   "citation": "ISO §2023:7.3.10.4 GR3; §2023:7.3.10.4 GR4",
   "no1985Reason": "No1985Directive",
   "comment": [
-    "`>>COBOL-WORDS UNDEFINE \"DISPLAY\"` then `DISPLAY \"X\"` drew a bare COBOL0001 that never named the",
-    "directive: the word is a user-defined word in this compilation group, so the statement is not one. The syntax error",
-    "stands (the source is not a statement); this NOTE beside it names the user's own directive as the likely cause, as",
+    "After `>>COBOL-WORDS UNDEFINE \"DISPLAY\"`, `DISPLAY \"X\"` is not a statement: the word is a user-defined word in this",
+    "compilation group. The syntax error stands; this warning beside it names the user's own directive as the likely cause, as",
     "COBOL5776 does for a withdrawn intrinsic function name. Emitted by the front end's CobolErrorListener."
   ]
 }

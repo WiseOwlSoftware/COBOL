@@ -10,7 +10,7 @@
   ],
   "rule1985": "§1985:XIII.3.18.3 SR2",
   "doc": [
-    "COBOL2770 — a SOURCE clause identifier-1 violates one of its operand syntax rules:",
+    "COBOL2770: a SOURCE clause identifier-1 violates one of its operand syntax rules:",
     "the implicit MOVE of §2023:13.18.53.4 GR1 from identifier-1 to the printable item is not a valid MOVE (§2023:13.18.53.3",
     "SR2), or identifier-1 references a variable-length group (SR8). One code for the rule family; the message names",
     "the rule and carries the §2023:14.9.25.3 refusal that made the MOVE invalid."

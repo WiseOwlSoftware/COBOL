@@ -29,7 +29,7 @@ internal sealed class OperandEvaluationEmitter(EmitContext ctx, EcState ecState,
             : [];
     }
 
-    /// <summary>⛔ ONE OPERAND-EVALUATION STEP, lowered by <paramref name="lower"/>, with what the run time needs to know of the arguments it evaluates (<see cref="ArgumentConditions"/>):
+    /// <summary>One operand-evaluation step, lowered by <paramref name="lower"/>, with what the run time needs to know of the arguments it evaluates (<see cref="ArgumentConditions"/>):
     /// the step is itself part of an argument (<see cref="BoundStatement.ArgumentEvaluation"/>), or it activates a function or a method and evaluates that element's arguments first,
     /// until <see cref="ElementReturned"/>.</summary>
     public Lowered Step(BoundStatement step, Func<Lowered> lower)

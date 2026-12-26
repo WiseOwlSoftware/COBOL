@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ A REPEAT-EXPANDED PICTURE CHARACTER-STRING AS ITS RUNS OF IDENTICAL CHARACTERS. A repetition factor is
-/// a count: §2023:13.18.40.3 SR4 (§1985:VI.5.9.3 SR4) bounds character-string-1 AS WRITTEN, so <c>PIC X(67108864)</c> is
+/// A repeat-expanded PICTURE character-string as its runs of identical characters. A repetition factor is
+/// a count: §2023:13.18.40.3 SR4 (§1985:VI.5.9.3 SR4) bounds character-string-1 as written, so <c>PIC X(67108864)</c> is
 /// a legal eleven-character string whose expansion holds 64 M characters. Every question the PICTURE rules ask of the
 /// expansion (does it contain a symbol, how many of one, do all of them belong to a set, where is the first or last of
 /// one) is a question about which characters occur and in what order, so it is answered over the runs, whose number is
-/// bounded by the written string, never by a factor. Asked of the 64 M characters one at a time, the eleven such passes
-/// of <c>PictureAnalyzer.Analyze</c> and the composition rules cost a 30-second compile.
+/// bounded by the written string, never by a factor. Asked of the 64 M characters one at a time, the many such passes
+/// of <c>PictureAnalyzer.Analyze</c> and the composition rules would make such a compile take many seconds.
 /// <para>Built once from the expansion with a vectorized scan (<see cref="MemoryExtensions.IndexOfAnyExcept{T}(ReadOnlySpan{T}, T)"/>),
 /// which is the one pass over the characters; <c>PictureCharacterString.TryExpandRepeats</c> still builds the string, because
 /// the edit mask, the clause identity and the run-time image are per-position by nature and as large as the item.</para>

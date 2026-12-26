@@ -13,7 +13,7 @@
   "citation": "ISO §2023:13.18.38.2; §2023:5.2.1",
   "rule1985": "§1985:VI.5.8.2",
   "doc": [
-    "COBOL2789 — a data description entry's OCCURS clause matches none of the data division's general",
+    "COBOL2789: a data description entry's OCCURS clause matches none of the data division's general",
     "formats: TO without DEPENDING or DEPENDING without TO, a STEP phrase (report writer only), or a",
     "Format 4 phrase repeated or out of order. Bound in <c>DataBinder.NarrowToDataDivisionFormats</c>; the report",
     "section's Format 3 arm is COBOL2021's."

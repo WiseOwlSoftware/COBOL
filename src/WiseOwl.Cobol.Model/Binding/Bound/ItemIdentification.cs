@@ -16,8 +16,8 @@ internal interface IIdentificationHoist
 }
 
 /// <summary>
-/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4): the structural half, which the binder asks and every back
-/// end drives. <see cref="Freeze"/> walks a <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a
+/// Item identification, done once (ISO §2023:14.6.4): the structural half, which the binder asks and every back
+/// end drives. <see cref="Freeze"/> walks a <see cref="Place"/> whose address is computed from run-time values (a subscript, a
 /// reference-modification start or length, a Tier-B window offset, a storage cell) and hands each such fragment to a back end's
 /// <see cref="IIdentificationHoist"/>, returning the place rewritten to read the locals; <see cref="IdentifiesAtRunTime(Place)"/>
 /// is the same walk asked whether it finds any. A fragment that is self-evaluating is left alone. A place kind this does not
@@ -26,7 +26,7 @@ internal interface IIdentificationHoist
 /// </summary>
 internal static class ItemIdentification
 {
-    /// <summary>⛔ DOES IDENTIFYING THIS OPERAND EVALUATE ANYTHING AT RUN TIME? — the question a sender-first store
+    /// <summary>Does identifying this operand EVALUATE anything at run time?: the question a sender-first store
     /// asks of each side. A field operand answers by its <see cref="Place"/>; a literal, a figurative constant, the
     /// predefined NULL and an operand already refused evaluate nothing; every other operand (a function-identifier's
     /// value, an arithmetic expression, a record area) is evaluated when it is read, and answers true.</summary>
@@ -40,16 +40,16 @@ internal static class ItemIdentification
 
     /// <summary>True when identifying <paramref name="place"/> evaluates something at run time: an address fragment
     /// <see cref="Freeze(Place, IIdentificationHoist)"/> would hoist (a subscript, a reference modifier, a window
-    /// offset — asked of Freeze itself, so the two cannot drift), an occurs-depending length (§2023:14.6.4 step 6, which
+    /// offset, asked of Freeze itself, so the two cannot drift), an occurs-depending length (§2023:14.6.4 step 6, which
     /// reads the DEPENDING ON item and may raise EC-BOUND-ODO), a reference modification's range test, or the guard
     /// of a formal that may be omitted (EC-PROGRAM-ARG-OMITTED).
-    /// <para>⛔ A REFERENCE MODIFICATION IS RANGE-TESTED AT RUN TIME WHATEVER ITS POSITIONS. ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
+    /// <para>A reference modification is range-tested at run time whatever its positions. ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
     /// equal to the number of positions in the data item referenced by identifier-1", and every read and splice of a
-    /// <see cref="RefModPlace"/> tests it when it executes (<c>StrRefMod</c> / <c>StrSpliceInto</c>), raising
+    /// <see cref="RefModPlace"/> tests it when it executes (<c>CobolString.RefMod</c> / <c>CobolString.SpliceInto</c>), raising
     /// EC-BOUND-REF-MOD. Integer-literal positions are no exception: over a DYNAMIC LENGTH or ANY LENGTH identifier-1
-    /// the number of positions is the item's current one, so <c>MOVE DL(1:5) TO T(I)</c> with DL holding two
-    /// characters failed the sender's test only after the receiver's subscript, and over a fixed-size item a literal
-    /// out of range binds (with its warning) where EC-BOUND-REF-MOD checking is on
+    /// the number of positions is the item's current one, so in <c>MOVE DL(1:5) TO T(I)</c> with DL holding two
+    /// characters the sender's test fails, and it has to fail before the receiver's subscript is evaluated; and over a fixed-size item a
+    /// literal out of range binds (with its warning) where EC-BOUND-REF-MOD checking is on
     /// (<c>RefModBinder.LiteralRefModRangeViolation</c>). Answering "can this test fail?" would restate that
     /// screen here; a test that cannot fail costs the hoist one block-scoped local, so the answer is the rule's,
     /// true.</para></summary>
@@ -61,13 +61,13 @@ internal static class ItemIdentification
     }
 
     /// <summary>The run-time steps of identification that leave no fragment for <see cref="Freeze(Place,
-    /// IIdentificationHoist)"/> to hoist. ⛔ A LITERAL SUBSCRIPT IS STILL TESTED AT RUN TIME WHERE THE TABLE'S EXTENT IS: §2023:13.18.38.4 GR7 — "At the time the subject of entry is referenced or any data item subordinate or
+    /// IIdentificationHoist)"/> to hoist. A literal subscript is still tested at run time where the table's extent is: §2023:13.18.38.4 GR7, "At the time the subject of entry is referenced or any data item subordinate or
     /// superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall
-    /// fall within the bounds from integer-1 through integer-2" — is tested by the table step itself
+    /// fall within the bounds from integer-1 through integer-2", is tested by the table step itself
     /// (<see cref="OdoReferenceCheck"/>), and an OCCURS DYNAMIC element is located against the table's current capacity
-    /// (§2023:8.5.1.9.3), so <c>MOVE N (I) TO O (1)</c> over an occurs-depending O raised the receiver's EC-BOUND-ODO before
-    /// the sender's EC-BOUND-SUBSCRIPT while Freeze, which leaves a bare literal alone, answered "nothing".
-    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a
+    /// (§2023:8.5.1.9.3). Freeze leaves a bare literal alone, so without this question <c>MOVE N (I) TO O (1)</c> over an occurs-depending O
+    /// would answer "nothing" for the receiver and raise its EC-BOUND-ODO before the sender's EC-BOUND-SUBSCRIPT.
+    /// <para>One arm per Place kind, no discard: a new kind is a
     /// compile error here, never a silent "nothing evaluates".</para></summary>
     private static bool EvaluatesBesidesItsAddress(Place place) => place switch
     {
@@ -141,35 +141,35 @@ internal static class ItemIdentification
         MemberPlace m => m with { Path = FreezePath(m.Path, hoist) },
         DynTablePlace d => d with { Path = FreezePath(d.Path, hoist) },
         RedefViewPlace v => FreezeView(v, hoist),
-        // The decorations that carry an address of their own: the slice, and the occurs-depending wrapper whose INNER
+        // The decorations that carry an address of their own: the slice, and the occurs-depending wrapper whose inner
         // is the addressed storage. A reference modifier is evaluated AFTER its identifier's subscripts (§2023:14.6.4
-        // steps 6/7), so the inner is frozen first.
+        // steps 6 and 7), so the inner is frozen first.
         RefModPlace r => FreezeRefMod(r, hoist),
         OdoGroupPlace o => o with { Inner = Freeze(o.Inner, hoist) },
         // The other decorations (a table(ALL) enumeration, a storage-form view) answer a question about the operand, not
         // its address.
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace => place,
-        // The kinds with no run-time address fragment of their own. ⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5): a new kind that carries a run-time subscript is a compile error here,
-        // where a discard returned it unfrozen and IdentifiesAtRunTime answered false for it.
+        // The kinds with no run-time address fragment of their own. One arm per Place kind, no discard: a new kind that carries a run-time
+        // subscript is a compile error here, where a discard would return it unfrozen and IdentifiesAtRunTime would answer false for it.
         RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
             or ExceptionObjectPlace => place,
     };
 
-    /// <summary>A window's address fragments, and — for a window over a class's own STORAGE CELL — the CELL ITSELF.
-    /// ⛔ THE CELL A CLASS LIVES IN IS A RUN-TIME ADDRESS FRAGMENT TOO. The root that names it is a
+    /// <summary>A window's address fragments, and (for a window over a class's own storage cell) the cell itself.
+    /// The cell a class lives in is a run-time address fragment too. The root that names it is a
     /// member the activation machinery RE-SEATS: a method's per-activation cell (LOCAL-STORAGE claimed onto a cell) and an
     /// area formal's data-address pointer are instance members saved and re-seeded at every activation of the method
-    /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access therefore
-    /// followed it: an INVOKE of the same method, while the argument's view was still live as the formal of the
-    /// activated element, redirected the view to the INNER activation's storage — although ISO §2023:14.2.3 GR8 makes the
+    /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access would therefore
+    /// follow it: an INVOKE of the same method, while the argument's view is still live as the formal of the
+    /// activated element, would redirect the view to the inner activation's storage, although ISO §2023:14.2.3 GR8 makes the
     /// formal occupy "the same storage area as the argument", the area identified when the statement began (§2023:14.6.4 7;
-    /// §2023:14.9.23.4 GR7a / §2023:14.9.4.4 GR3a). So the cell is held in a statement-local, and the backing — the cell's image,
-    /// <c>Ref</c>, in every cell-backed class — and every coding that names the same cell are re-anchored on it. A
+    /// §2023:14.9.23.4 GR7a / §2023:14.9.4.4 GR3a). So the cell is held in a statement-local, and the backing (the cell's image,
+    /// <c>Ref</c>, in every cell-backed class) and every coding that names the same cell are re-anchored on it. A
     /// formal's *-ARG-OMITTED guard stays on the new root (the hoist reads the cell without it, because §2023:14.9.4.4 GR12 /
     /// §2023:14.9.23.4 GR10 exempt a reference "as an argument", and an omitted formal's cell is a real, blank one), so a
     /// reference through the place is still checked where it was. A cell reached through a dynamic-capacity table's
     /// element (more than a root) keeps its own rendering: its receiving accessor grows the table (§2023:8.5.1.9.3). A cell
-    /// rooted at a method LOCAL (<see cref="LocalRootSegment"/>: a cell this hoist already holds, a recreated table's
+    /// rooted at a method local (<see cref="LocalRootSegment"/>: a cell this hoist already holds, a recreated table's
     /// element cell) is no member any activation re-seats, so it is the statement's own already and is not hoisted again.</summary>
     private static RedefViewPlace FreezeView(RedefViewPlace v, IIdentificationHoist hoist)
     {
@@ -204,8 +204,8 @@ internal static class ItemIdentification
         return r with { Inner = inner, Start = start, Length = length };
     }
 
-    /// <summary>A cell window's own address fragments: the cell path — which, inside a
-    /// dynamic-capacity table's element, carries that table's subscript — and the component ordinal, which carries a
+    /// <summary>A cell window's own address fragments: the cell path (which, inside a
+    /// dynamic-capacity table's element, carries that table's subscript) and the component ordinal, which carries a
     /// subscript term per enclosing fixed table. A <see cref="BitWindow"/>'s position is hoisted like the byte <see cref="RedefViewPlace.Offset"/>
     /// every other coding reads: a bit group with a run-time subscript is an operand of MOVE CORRESPONDING, whose pairs all lie in the
     /// occurrence identified when the statement starts (§2023:14.7.6).</summary>
@@ -239,7 +239,7 @@ internal static class ItemIdentification
     private static Position Hoist(Position position, IIdentificationHoist hoist) =>
         position.IsSelfEvaluating ? position : hoist.Hoist(position);
 
-    /// <summary>⛔ WHETHER <paramref name="place"/> STILL HOLDS A FRAGMENT ITS STATEMENT HAS NOT IDENTIFIED: a run-time address fragment
+    /// <summary>Whether <paramref name="place"/> still holds a fragment its statement has not identified: a run-time address fragment
     /// <see cref="Freeze"/> would hoist that is not already a local the binder's identification point evaluated
     /// (<see cref="StatementLocalRole.IdentifiedOperand"/>, <c>BoundIdentify</c>). A place the binder identified reads only those locals, which
     /// hold the statement's one identification (§2023:14.6.4 GR7), so a reader that freezes the place again (a debugging section's

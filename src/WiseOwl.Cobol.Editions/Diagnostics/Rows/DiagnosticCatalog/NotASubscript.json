@@ -14,7 +14,7 @@
   "comment": [
     "The reference resolver's segment materializer is the adjudicator of what may stand in a",
     "subscript or reference-modifier position; a segment that is not an arithmetic expression must not come back",
-    "null UNREPORTED, or `DISPLAY E(\"A\")` would compile with a \"not implemented\" warning and abort at run time."
+    "null without a diagnostic, or `DISPLAY E(\"A\")` would compile with a \"not implemented\" warning and abort at run time."
   ],
   "arms": [
     {

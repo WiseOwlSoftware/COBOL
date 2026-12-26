@@ -14,24 +14,24 @@ using Core = CobolParserCore;
 internal enum SourceUnitKind { ProgramDefinition, ProgramPrototype, FunctionDefinition, FunctionPrototype }
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF A SOURCE UNIT'S SHAPE — ISO §2023:10.6.1.
-/// The grammar parses every PROGRAM-ID / FUNCTION-ID unit with ONE superset rule (<c>programUnit</c> /
+/// The one screen of a SOURCE unit's shape: ISO §2023:10.6.1.
+/// The grammar parses every PROGRAM-ID / FUNCTION-ID unit with one superset rule (<c>programUnit</c> /
 /// <c>nestedProgram</c>: any division, <c>nestedProgram*</c>, an optional end marker of either keyword), because
 /// ANTLR cannot make the four formats differ by the kind of the paragraph that opens them. What the formats say is
-/// therefore read HERE, from <see cref="FormatOf"/>, for EVERY unit kind — not only the two prototype kinds
+/// therefore read here, from <see cref="FormatOf"/>, for every unit kind, not only the two prototype kinds
 /// asked: otherwise a function nested in a program, a function without its end marker, <c>END FUNCTION</c> closing a
-/// program and a program that contains programs but owns no procedure division all compile clean.
+/// program and a program that contains programs but owns no procedure division would all compile clean.
 /// <para>The four formats differ in exactly the dimensions of <see cref="Format"/>: whether the unit can be a
 /// contained program-definition, whether it has the <c>[ procedure-division [ program-definition ] … ]</c> slot,
 /// which keyword closes it, and whether the end marker is bracketed. A fifth kind, or a fifth dimension, is one row
-/// or one column of THAT table.</para></summary>
+/// or one column of that table.</para></summary>
 internal static class SourceUnitShape
 {
     /// <summary>One row of §2023:10.6.1: <paramref name="Noun"/> names the kind in a message;
-    /// <paramref name="MayBeContained"/> — the kind is a <c>program-definition</c> and so fits another program
-    /// definition's contained slot; <paramref name="MayContain"/> — the format prints that slot;
-    /// <paramref name="EndsWithProgram"/> — the end marker is <c>END PROGRAM</c> (else <c>END FUNCTION</c>);
-    /// <paramref name="EndMarkerRequired"/> — the end marker is printed unbracketed.</summary>
+    /// <paramref name="MayBeContained"/>, the kind is a <c>program-definition</c> and so fits another program
+    /// definition's contained slot; <paramref name="MayContain"/>, the format prints that slot;
+    /// <paramref name="EndsWithProgram"/>, the end marker is <c>END PROGRAM</c> (else <c>END FUNCTION</c>);
+    /// <paramref name="EndMarkerRequired"/>, the end marker is printed unbracketed.</summary>
     private sealed record Format(string Noun, bool MayBeContained, bool MayContain, bool EndsWithProgram,
         bool EndMarkerRequired, string? Introduction = null);
 
@@ -44,7 +44,7 @@ internal static class SourceUnitShape
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    /// <summary>⛔ A KIND THE EDITION GATE ALREADY REFUSES IS NOT ASKED AGAIN. A unit kind a later edition introduced
+    /// <summary>A kind the edition gate already refuses is not asked again. A unit kind a later edition introduced
     /// (<see cref="Format.Introduction"/>) is refused whole by the version-conformance pass's error, so this edition has no format for
     /// it: the shape screen, and the §2023:10.6.2 SR4 body screen that shares the verdict, would only add a second and third error
     /// citing rules (§1985:X.2.5.4) of a construct that edition does not have. True when that gate's report is an error; a permissive
@@ -62,7 +62,7 @@ internal static class SourceUnitShape
             (true, true) => SourceUnitKind.FunctionPrototype,
         };
 
-    /// <summary>⛔ WHERE THE CONTAINED SLOT STANDS IS AN EDITION FACT. ISO/IEC 1989:2002 and §2023:10.6.1 nest it
+    /// <summary>Where the contained slot stands is an edition fact. ISO/IEC 1989:2002 and §2023:10.6.1 nest it
     /// inside the procedure-division bracket, `[ procedure-division [ program-definition ] … ]`; X3.23-1985 prints the two as
     /// separate brackets, `[ procedure-division ] [ source-program ] …` (§1985:X.2.3.1), so a COBOL-85 program with no
     /// procedure division may still contain programs.</summary>
@@ -84,16 +84,16 @@ internal static class SourceUnitShape
             edition.Error(message);
         }
 
-        // Positioned on the identification division: a CONTAINED unit's context is the synthetic programUnit
+        // Positioned on the identification division: a contained unit's context is the synthetic programUnit
         // SourceUnitForest.Reparent builds, whose own Start token is null.
         ParserRuleContext at = (ParserRuleContext?)unit.identificationDivision() ?? unit;
 
-        // The unit as a CONTAINEE: only a program-definition fits the contained slot of a program definition.
+        // The unit as a containee: only a program-definition fits the contained slot of a program definition.
         if (container is not null && !format.MayBeContained)
             Refuse(at, DiagnosticArms.SourceUnitFormat.SourceUnitCompilationGroupItselfProgram.With(what, format.Noun));
 
-        // The unit as a CONTAINER: only a program-definition prints the slot, and the slot is inside the
-        // procedure-division bracket — `[ procedure-division [ program-definition ] … ]` — from 2002 on.
+        // The unit as a container: only a program-definition prints the slot, and the slot is inside the
+        // procedure-division bracket (`[ procedure-division [ program-definition ] … ]`) from 2002 on.
         var nested = unit.nestedProgram();
         foreach (var contained in nested)
             if (!format.MayContain)

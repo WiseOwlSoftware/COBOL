@@ -8,7 +8,7 @@
     "\"Data-name-3 shall not be defined elsewhere in the source element.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1523 — capacity register name duplicated.",
+  "doc": "COBOL1523: the data-name-3 of a CAPACITY IN phrase duplicates another data-name or capacity register (§2023:13.18.38.3 SR30).",
   "arms": [
     {
       "name": "DataName3ImplicitlyDefinedOccurs",

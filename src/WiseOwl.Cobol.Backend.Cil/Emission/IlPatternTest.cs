@@ -85,7 +85,7 @@ internal sealed class IlPatternTest(IlBodyFrame frame, IlExprEmitter expressions
         return default;
     }
 
-    /// <summary>A type: <c>isinst</c>, null (no match) for a null subject or one of another type (rule B13).</summary>
+    /// <summary>A type: <c>isinst</c>, null (no match) for a null subject or one of another type.</summary>
     public Unit Visit(TypePattern n)
     {
         _il.Emit(IlOp.Ldloc, subject);
@@ -110,7 +110,7 @@ internal sealed class IlPatternTest(IlBodyFrame frame, IlExprEmitter expressions
         return default;
     }
 
-    /// <summary>A var pattern stands only as the whole pattern of a designated test (rule B16), which <see cref="IlExprEmitter.Visit(IsPattern)"/> stores.</summary>
+    /// <summary>A var pattern stands only as the whole pattern of a designated test, which <see cref="IlExprEmitter.Visit(IsPattern)"/> stores.</summary>
     public Unit Visit(VarPattern n) => throw new IlModelException("a var pattern stands other than as the whole pattern of a designated pattern test (rule B16)");
 
     /// <summary>The <c>Nullable&lt;T&gt;</c> subject's <c>HasValue</c>, by its address, then <paramref name="jump"/> to the failure.</summary>

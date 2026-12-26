@@ -8,16 +8,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Frontend.Expressions;
 
-/// <summary>The selection-operand facts EVALUATE's two sides share: the ONE bare-operand
+/// <summary>The selection-operand facts EVALUATE's two sides share: the one bare-operand
 /// classification on Table 15's axes (§2023:14.9.13.3 SR10), which <see cref="EvaluateSubjectBinder"/> maps to a
-/// COLUMN and <see cref="WhenPhraseBinder"/> reads as a ROW, and the ONE binding of a <c>valueOperand</c> subject or
-/// object operand. One home, so the subject and the object cannot classify or bind the same shape two ways
-///.</summary>
+/// column and <see cref="WhenPhraseBinder"/> reads as a row, and the one binding of a <c>valueOperand</c> subject or
+/// object operand. One home, so the subject and the object cannot classify or bind the same shape two ways.</summary>
 internal static class EvaluateOperands
 {
-    /// <summary>⛔ THE ONE bare-operand classification, named on Table 15's ROW axis and mapped to the COLUMN
-    /// axis for a selection subject. A bare word that RESOLVES to a level-88 (§2023:8.8.4.2.7 GR2) or a switch-status
-    /// (§2023:8.8.4.6) condition-name IS a condition, not an identifier; a single literal is a literal whatever its class (GR1);
+    /// <summary>The one bare-operand classification, named on Table 15's row axis and mapped to the column
+    /// axis for a selection subject. A bare word that resolves to a level-88 (§2023:8.8.4.2.7 GR2) or a switch-status
+    /// (§2023:8.8.4.6) condition-name is a condition, not an identifier; a single literal is a literal whatever its class (GR1);
     /// any other boolean operand (§2023:8.8.2) is a boolean expression; everything else is <see cref="OperandKindOf"/>'s
     /// syntactic question. SR6's change for one WHEN phrase is the pair's (<c>WhenPhraseBinder.ClassifyPair</c>).</summary>
     /// <param name="written">The whole operand as written, its parentheses included; <paramref name="vo"/> is what they enclose.</param>
@@ -28,7 +27,7 @@ internal static class EvaluateOperands
             BareOperandForm.ConditionName or BareOperandForm.SwitchStatus => EvaluateObjectOperand.Condition,
             BareOperandForm.Boolean or BareOperandForm.Value when IsSingleLiteral(host, written, vo) => EvaluateObjectOperand.Literal,
             BareOperandForm.Boolean => EvaluateObjectOperand.BooleanExpression,
-            // §2023:14.9.13.3 SR5 — "a class condition without the identifier": a bare class-name / alphabet-name is a
+            // §2023:14.9.13.3 SR5: "a class condition without the identifier": a bare class-name / alphabet-name is a
             // partial-expression by its resolved SYMBOL, the spelling the grammar hands to valueOperand.
             BareOperandForm.ClassName => EvaluateObjectOperand.PartialExpression,
             _ => OperandKindOf(vo),
@@ -47,15 +46,15 @@ internal static class EvaluateOperands
     }
 
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the
-    /// shape is not one of those with certainty — §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE
+    /// shape is not one of those with certainty, §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE
     /// statement consists of a single literal, that operand is treated as a literal, not as an expression."
     /// <c>SoleOperand.FormOf</c> answers the "consists of a single literal" half, sign included
-    /// (§2023:8.3.3.3.2 SR2), which is what makes <c>-5</c> a literal and the SEPARATED <c>- 5</c> an arithmetic
+    /// (§2023:8.3.3.3.2 SR2), which is what makes <c>-5</c> a literal and the separated <c>- 5</c> an arithmetic
     /// expression.</summary>
     private static EvaluateObjectOperand? OperandKindOf(Core.ValueOperandContext vo)
     {
-        // NULL is the grammar's `predefinedNull` arm of nonNumericLiteral only as a parse CARRIER; it is an
-        // IDENTIFIER (ISO §2023:8.4.3.1.2 identifier Format 8, predefined-address), so Table 15 reads it in the Identifier
+        // NULL is the grammar's `predefinedNull` arm of nonNumericLiteral only as a parse carrier; it is an
+        // identifier (ISO §2023:8.4.3.1.2 identifier Format 8, predefined-address), so Table 15 reads it in the Identifier
         // row/column, never as a literal.
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1
@@ -71,7 +70,7 @@ internal static class EvaluateOperands
 
     /// <summary>Bind a <c>valueOperand</c> (an arithmetic expression or a non-numeric literal) as an EVALUATE subject
     /// or object operand. §2023:14.9.13.4 GR4a.6 says the pair "is considered to be a conditional expression" of the
-    /// form <c>selection-subject = selection-object</c>, so the binding IS the relation operand's, <see cref="RelationConditionBinder.ComparisonOperandOf"/>. This
+    /// form <c>selection-subject = selection-object</c>, so the binding is the relation operand's, <see cref="RelationConditionBinder.ComparisonOperandOf"/>. This
     /// method is not an arm-for-arm copy of that dispatch (a copy would drift on the HEXLIT arm and on arm order, and
     /// both copies would map a parenthesized operand to the item it encloses); one body answers both. NULL is admitted as on the
     /// relation side: §2023:14.9.13.3 SR7a makes a
@@ -80,7 +79,7 @@ internal static class EvaluateOperands
         host.Cond.Relation.ComparisonOperandOf(vo, "EVALUATE operand");
 
     /// <summary><see cref="BindValueOperand(StatementBindContext, Core.ValueOperandContext)"/> of the operand its classification bound already as a boolean one
-    /// (<paramref name="bare"/>). ⛔ AN ACTIVATION THE OPERAND WRITES HAS ITS STEPS PENDING FROM THAT BIND, so the item it references is the operand and nothing is bound again: a
+    /// (<paramref name="bare"/>). An activation the operand writes has its steps pending from that bind, so the item it references is the operand and nothing is bound again: a
     /// function-identifier is evaluated once where it is written (§2023:8.4.3.2.4 GR1), and a second bind would activate it twice. An operand that activates nothing is bound as the
     /// relation's.</summary>
     internal static BoundOperand BindValueOperand(StatementBindContext host, Core.ValueOperandContext vo, in BareOperandAnalysis bare)

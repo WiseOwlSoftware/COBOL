@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The OdoResolve pass: row 19 of the per-unit resolve pipeline (CapacityRegistersMinted to OccursResolved).
+/// The OdoResolve pass of the per-unit resolve pipeline (CapacityRegistersMinted to OccursResolved).
 /// </summary>
 internal sealed class OdoResolvePass : IBindPass
 {
@@ -29,26 +29,26 @@ internal sealed class OdoResolvePass : IBindPass
     /// <summary>
     /// Post-build OCCURS DEPENDING ON pass (runs once the whole forest and the redefines classes exist): resolve
     /// each Format-2 table's data-name-1 and enforce the structural syntax rules the GR8 character-prefix model
-    /// relies on, each with its ISO citation — SR16 bounds, SR17 integer data-name-1, SR2 unsubscripted
+    /// relies on, each with its ISO citation, SR16 bounds, SR17 integer data-name-1, SR2 unsubscripted
     /// data-name-1, SR1(b)/SR10 no "complex ODO" (an occurs-depending table never nests under another OCCURS, at
-    /// EVERY edition — the legacy comment claiming 2002+ legality was wrong), §2023:13.18.44 SR no ODO inside an
+    /// every edition), §2023:13.18.44 SR no ODO inside an
     /// explicit REDEFINES, SR22 trailing table, SR20 data-name-1 placement. Violations are bind-time rejections
-    /// (<c>Edition.Error</c> fails the compile) — never a silently mis-sized table (SSOT §1.4).
+    /// (<c>Edition.Error</c> fails the compile), never a silently mis-sized table.
     /// </summary>
     public void Run(DataBinder binder)
     {
         // §2023:13.18.38.3 SR10 / §2023:8.4.2.3.3 SR3: "as long as the number of subscripts required does not
-        // exceed seven" — a table nested under seven others needs eight. Reported ONCE, at the first entry that
+        // exceed seven", a table nested under seven others needs eight. Reported once, at the first entry that
         // exceeds it (an eighth dimension), not again for everything beneath it.
-        // ⛔ THE DEPTH IS A PROPERTY OF THE COMPOSED ENTRY (the CompositionForest's contract): a TYPE or
+        // The depth is a property of the composed entry (the CompositionForest's contract): a TYPE or
         // SAME AS subject placed under seven tables makes the copied table an eighth dimension though its declaration
-        // holds one. A copy whose IMMEDIATE source already reaches eight is reported there (or, when the source is itself
+        // holds one. A copy whose immediate source already reaches eight is reported there (or, when the source is itself
         // a copy, one level further back: the induction ends at the written entry), so it is not reported again; a copy
-        // that reaches eight only by where it is PLACED is reported at the entry that placed it. The immediate source, not
+        // that reaches eight only by where it is placed is reported at the entry that placed it. The immediate source, not
         // the written definition: a copy of a copy whose eighth dimension arises one level up is reported there.
         foreach (var table in binder.Forests.CompositionForest())
         {
-            // The ONE arity walk (DataItem.SubscriptArity — SubscriptAdmissionDriftTests pins that it is written nowhere else).
+            // The one arity walk (DataItem.SubscriptArity).
             if (!table.IsTable || !SubscriptLimit.FirstBeyond(table.SubscriptArity)) continue;
             if (table.ClonedFrom is { } source && SubscriptLimit.FirstBeyond(source.SubscriptArity)) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
@@ -62,14 +62,14 @@ internal sealed class OdoResolvePass : IBindPass
             string depName = dependingOperand.Name;
             using var _ = binder.Edition.At(item);
             string subject = item.DisplayName;
-            // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
-            // so every rule that is a fact of the declaration alone — SR16's bounds, the counter's own SR17/SR2 when it
-            // resolves — is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE
+            // A TYPE declaration is screened, not placed. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
+            // so every rule that is a fact of the declaration alone (SR16's bounds, the counter's own SR17/SR2 when it
+            // resolves) is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE
             // clause "as though the data description … had been coded in place", so data-name-1 is looked up where the
-            // description is PLACED (§2023:8.4.2.2.1 SR5: the groups superordinate to the subject): a name the declaration
+            // description is placed (§2023:8.4.2.2.1 SR5: the groups superordinate to the subject): a name the declaration
             // and the program do not define may be a sibling of the use site, and an unused library type whose counter
-            // each user supplies is legal source. A name the declaration does not define is therefore NOT an error here — the clone
-            // that places it reports it (COBOL0851) — and the rules that read the PLACEMENT (SR18/SR21's GLOBAL and
+            // each user supplies is legal source. A name the declaration does not define is therefore not an error here, the clone
+            // that places it reports it (COBOL0851), and the rules that read the placement (SR18/SR21's GLOBAL and
             // EXTERNAL attributes of the record, SR20's range across the records of one storage area) are the clone's to
             // ask; SR20 and SR22 over the declaration's own entries are asked here.
             bool declaration = DataForests.InTypeDeclaration(item);
@@ -82,45 +82,45 @@ internal sealed class OdoResolvePass : IBindPass
             // §2023:8.4.2.2.1 SR5 makes the groups superordinate to both the data-name and the subject IMPLICIT
             // qualifiers of a data-name referenced in a data description entry clause. That is also what binds a
             // TYPEDEF clone's internal DEPENDING to the clone's own sibling (§2023:13.18.57.4
-            // GR1 — the type is "coded in place"). (The own-record preference does not rest on
+            // GR1, the type is "coded in place"). (The own-record preference does not rest on
             // "§2023:13.18.38.3 SR20, data-name-1 lies within the same record": SR20 forbids data-name-1 a byte position
             // between the OCCURS entry and the end of its record and places no counter anywhere.)
-            // Otherwise the scope-aware set (M2-OO-1h): a method table's data-name-1 resolves in the owning
+            // Otherwise the scope-aware set: a method table's data-name-1 resolves in the owning
             // method's scope first (§2023:11.7.4 GR5), then a visible object/program item.
-            // A data-name-1 the capture REFUSED (§2023:13.18.38.3 SR2 — subscripted, or not a data-name at all) was
+            // A data-name-1 the capture refused (§2023:13.18.38.3 SR2, subscripted, or not a data-name at all) was
             // reported there; one fault, one verdict.
             if (binder.State.Clauses.RefusedClauseOperands.Contains(depName)) continue;
-            // ⛔ THE SET IS COUNTED — one survivor, or §2023:8.4.2.2.3 SR1's ambiguity through the ONE
-            // verdict; never the first declared (`cands[0]`): with
+            // The set is counted: one survivor, or §2023:8.4.2.2.3 SR1's ambiguity through the one
+            // verdict; never the first declared: with
             // CNT declared under two groups, taking the first would let `OCCURS 1 TO 9 DEPENDING ON CNT` compile clean and run on it.
             string writtenDep = dependingOperand.Written;
             string depFace = $"OCCURS DEPENDING ON data-name-1 of '{subject}'";
             var tier = binder.Symbols.IdentifyDependingOperand(item, dependingOperand, binder.ScopeOf(item.Root));
-            // A declaration's counter is judged here only when the DECLARATION defines it: an item of the same name
+            // A declaration's counter is judged here only when the declaration defines it: an item of the same name
             // elsewhere in the program is not where a use site will find it (§2023:8.4.2.2.1 SR5 qualifies from the
-            // placement), so neither its ambiguity nor its SR17 category is a fact of the declaration (train 1055
-            // review: an unused template beside two unrelated CNTs drew COBOL1639).
+            // placement), so neither its ambiguity nor its SR17 category is a fact of the declaration (an unused
+            // template beside two unrelated CNTs must not draw COBOL1639).
             if (declaration) tier = tier.Where(c => ReferenceEquals(c.Root, item.Root));
 
-            // ⛔ EVERY RULE FROM HERE DOWN IS A FACT OF THE PLACEMENT: the counter is found from where the
-            // description is PLACED (above), and the nesting, REDEFINES and trailing-storage rules ask what surrounds
+            // Every rule from here down is a fact of the placement: the counter is found from where the
+            // description is placed (above), and the nesting, REDEFINES and trailing-storage rules ask what surrounds
             // it. A table a TYPE or SAME AS clause copies in is legal in its declaration and wrong at the reference, so
             // these are positioned at the entry that wrote the clause (DataItem.ReferenceSite), never at the
             // declaration. SR16 above is a fact of the written phrase and stays at the entry that holds it.
             var placedAt = item.ReferenceSite;
             using var __ = binder.Edition.At(placedAt, ReferenceEquals(placedAt, item) ? DataClauseKind.Occurs : DataClauseKind.Type | DataClauseKind.SameAs);
             string via = item.ViaReference;
-            // ⛔ A FACT OF THE DECLARATION IS NOT REPORTED AGAIN AT A LEGAL REFERENCE. The
-            // copied description is itself screened — a TYPE declaration above, a SAME AS source as the written record it is
-            // — so a fault whose every involved entry lies inside this one copy is reported where it is written; the
+            // A fact of the declaration is not reported again at a legal reference. The
+            // copied description is itself screened (a TYPE declaration above, a SAME AS source as the written record it is)
+            // so a fault whose every involved entry lies inside this one copy is reported where it is written; the
             // reference that merely copies it (legal) would otherwise carry the same error a second time. A fault that
-            // involves the reference's own entry, or anything outside the copy, is the PLACEMENT's and is reported here.
+            // involves the reference's own entry, or anything outside the copy, is the placement's and is reported here.
             bool DeclarationFact(params DataItem[] involved) =>
                 item.IsCopiedUnder(placedAt) && Array.TrueForAll(involved, i => i.IsCopiedUnder(placedAt));
             // A name the report section declares is not undefined: §2023:13.8.6.2.3 bars this clause, of a
             // section other than the report section, from referring to a report item. Asked for a reference that reaches no
             // data item or several (a declaration's is asked by each clone, below), before the ambiguity, which it leaves
-            // standing unless a report entry of a NEARER source element hides the data items (the order the lookup itself keeps,
+            // standing unless a report entry of a nearer source element hides the data items (the order the lookup itself keeps,
             // ISO §2023:8.4.6.2.1 GR3a).
             // At COBOL-85 that rule is not the edition's: §1985:XIII.3.9.3 SR10d lets a sum counter be referenced, wherever the
             // reference is written, so a counter is data-name-1.
@@ -129,7 +129,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (!declaration && tier.Count == 0)
                 counter = binder.ReportReferences.SumCounterOperand85(dependingOperand,
                     $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", out counterAmbiguityReported);
-            if (counterAmbiguityReported) continue;   // the ONE verdict of the reference
+            if (counterAmbiguityReported) continue;   // the one verdict of the reference
             if (counter is null && !declaration && tier.Count != 1
                 && binder.ReportReferences.ReportEntryReferenceRefused(tier, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", depName, dependingOperand.Qualifiers))
                 continue;
@@ -159,10 +159,10 @@ internal sealed class OdoResolvePass : IBindPass
             if ((counter ?? binder.Uniqueness.UniqueOrReportAmbiguous(tier, depFace, writtenDep, out bool _, report: !ambiguityIsDeclarationFact))
                 is not { } dep) continue;
 
-            // ⛔ THE LINK IS RECORDED ONLY WHEN data-name-1 IS WHAT §2023:13.18.38.3 REQUIRES OF IT: an
+            // The link is recorded only when data-name-1 is what §2023:13.18.38.3 requires of it: an
             // integer (SR17), not subscripted (SR2), and outside the range from the table's first byte to its record's
-            // last (SR20). Every OccursSpec.Depending consumer — the GR8 group-operand slice
-            // (PlaceBuilder.WrapIfOdoGroup), the extent freeze (SendingValueTemp), the GR7 counts — resolves
+            // last (SR20). Every OccursSpec.Depending consumer, the GR8 group-operand slice
+            // (PlaceBuilder.WrapIfOdoGroup), the extent freeze (SendingValueTemp), the GR7 counts, resolves
             // data-name-1's own place, and that resolution wraps a GROUP holding an occurs-depending table again. A
             // group data-name-1 that contains its table (DEPENDING ON the record that holds it) therefore resolved
             // itself without end: the binder died of a stack overflow before these diagnostics reached the user. An
@@ -194,28 +194,28 @@ internal sealed class OdoResolvePass : IBindPass
             var (notInteger, subscripted, inTableRange) = admission;
             if (admission.Admitted) spec.Depending = dep;
 
-            // SR17: data-name-1 shall describe an integer — §2023:5.5 SR2b.2), so a trailing-P PIC 99P is one (an index
-            // item is NOT an integer data item). A data-name-1 whose own description was refused describes no category, so the
-            // refusal at its entry is the one diagnostic (the link is still not recorded; kb/Work PB7383).
+            // SR17: data-name-1 shall describe an integer, §2023:5.5 SR2b.2), so a trailing-P PIC 99P is one (an index
+            // item is not an integer data item). A data-name-1 whose own description was refused describes no category, so the
+            // refusal at its entry is the one diagnostic (the link is still not recorded).
             if (notInteger && !DeclarationFact(dep) && dep.Pic is not { IsRecovery: true })
                 binder.Edition.Error(DiagnosticArms.OccursDependingObjectNotInteger.DataName1DescribeInteger, dependingOperand.SpelledName,
                     subject, via);
 
-            // SR18 / SR21: data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
+            // SR18 / SR21: data-name-1 must share the table record's scope and residence attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
-            // (GLOBAL) or that is not shared with it (EXTERNAL — two run-unit programs would disagree about the
-            // record's length), AND be described in the SAME DATA DIVISION. That second half does NOT hold by
+            // (GLOBAL) or that is not shared with it (EXTERNAL, two run-unit programs would disagree about the
+            // record's length), and be described in the same data division. That second half does not hold by
             // construction: a contained program's binder inherits its containers' GLOBAL names before this pass runs
-            // (DataBinder.InheritContainerGlobalData), so data-name-1 may resolve to a container's item —
+            // (DataBinder.InheritContainerGlobalData), so data-name-1 may resolve to a container's item,
             // DependingAttributeFault asks whether it did.
             if (!declaration && DependingAttributeFault(binder, item, dep) is { } attributeFault)
                 binder.Edition.Error(DiagnosticArms.OccursDependingAttributeMismatch.OccursDepending, writtenDep, subject, attributeFault,
                     via);
 
-            // SR2: data-name-1 shall not be subscripted (it cannot lie within any table, nor BE one: a table's own
-            // entry is referenced with a subscript too). A TABLE is any OCCURS — a Format-4 DYNAMIC one
-            // leaves Occurs null — and "is or lies within a table" is the ONE arity answer,
-            // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
+            // SR2: data-name-1 shall not be subscripted (it cannot lie within any table, nor be one: a table's own
+            // entry is referenced with a subscript too). A TABLE is any OCCURS (a Format-4 DYNAMIC one
+            // leaves Occurs null) and "is or lies within a table" is the one arity answer,
+            // DataItem.SubscriptArity (a walk written nowhere else); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
             // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
             // SubscriptedClauseOperand.OccursDependingOn).
@@ -223,21 +223,21 @@ internal sealed class OdoResolvePass : IBindPass
                 binder.Edition.Error(DiagnosticArms.OccursDependingObjectSubscripted.DataName1NotSubscripted, dependingOperand.SpelledName,
                     subject, via);
 
-            // SR1(b)/SR10: "complex ODO" is illegal at every edition — tables may be nested only when the
+            // SR1(b)/SR10: "complex ODO" is illegal at every edition, tables may be nested only when the
             // DEPENDING phrase is absent, and no OCCURS subject may have an occurs-depending table beneath it. The
-            // nearest enclosing table (DYNAMIC included — an `Occurs is not null` test would let an ODO table nest under OCCURS
+            // nearest enclosing table (DYNAMIC included, an `Occurs is not null` test would let an ODO table nest under OCCURS
             // DYNAMIC) is the last of the parent's subscript levels.
             if (item.Parent is { SubscriptArity: > 0 } enclosing && !DeclarationFact(enclosing.SubscriptLevels()[^1]))
                 binder.Edition.Error(DiagnosticArms.OccursDependingTableNested.TablesMayNestedOnlyWhenDepending, subject,
                     enclosing.SubscriptLevels()[^1].DisplayName, via);
 
             // §2023:13.18.44 SR: neither the redefined item nor a redefinition may include an occurs-depending table.
-            // (The FD multi-record shared AREA is §2023:9.1.2 record sharing — synthesized with no written REDEFINES
-            // clause — and is exempt: only an explicitly-written REDEFINES anywhere in the class trips this.)
+            // (The FD multi-record shared AREA is §2023:9.1.2 record sharing, synthesized with no written REDEFINES
+            // clause, and is exempt: only an explicitly-written REDEFINES anywhere in the class trips this.)
             for (DataItem? a = item; a is not null; a = a.Parent)
                 if (InRedefinesArea(a))
                 {
-                    // The declaration reports it only when ITS copy of this entry trips the same test: a SAME AS source
+                    // The declaration reports it only when its copy of this entry trips the same test: a SAME AS source
                     // is a written record whose REDEFINES classes exist, a TYPE declaration's members have none, so the
                     // reference is the one place the rule is asked of a copied TYPE description. The climb goes on past a
                     // skipped one, for a REDEFINES area above the copy is the placement's.
@@ -246,11 +246,11 @@ internal sealed class OdoResolvePass : IBindPass
                         continue;
                     binder.Edition.Error(DiagnosticArms.OccursDependingTableInRedefinesArea.NeitherOriginalNorRedefinitionMayInclude,
                         subject, via);
-                    binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5; kb/Work PB7440)
+                    binder.Edition.NoteEntryRefusalReported(a);   // the area's class is refused (SR5)
                     break;
                 }
 
-            // SR22: within its record the subject may be followed only by entries subordinate to it — the
+            // SR22: within its record the subject may be followed only by entries subordinate to it, the
             // variable tail is the record's TRAILING storage (the GR8 character-prefix model relies on this).
             // A later sibling that itself REDEFINES an earlier one adds no storage and does not violate SR22.
             for (DataItem? n = item; n is { Parent: { } parent }; n = parent)
@@ -276,19 +276,19 @@ internal sealed class OdoResolvePass : IBindPass
         }
     }
 
-    /// <summary>Is <paramref name="a"/> a REDEFINES entry, or a member of a REDEFINES class that holds one — the entries
+    /// <summary>Is <paramref name="a"/> a REDEFINES entry, or a member of a REDEFINES class that holds one: the entries
     /// §2023:13.18.44.3 SR5 forbids to include an occurs-depending table. The FD multi-record shared area (§2023:9.1.2) is a class
     /// with no written REDEFINES, so it is not one.</summary>
     private static bool InRedefinesArea(DataItem a) =>
         a.RedefinesTargetName is not null || (a.Class is { } cls && cls.Members.Any(mm => mm.RedefinesTargetName is not null));
 
     /// <summary>The §2023:13.18.38.3 SR18 / SR21 screen of data-name-1's ATTRIBUTES against the table's record; null when they agree.
-    /// <para>SR18 — "If the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause,
+    /// <para>SR18: "If the OCCURS clause is specified in an entry subordinate to one containing the GLOBAL clause,
     /// data-name-1, if specified, shall be a global name and shall reference a data item that is described in the
     /// same data division". The entry containing the OCCURS clause is never level 1 (SR1 a)), so it is subordinate to
     /// its record, and to the FD of a file-section record: §2023:13.18.27.3 SR1 admits GLOBAL on both.
     /// <see cref="DataItem.IsGlobalName"/> is "a global name" for data-name-1 (§2023:8.4.6.2.2).</para>
-    /// <para>SR21 — "If the OCCURS clause is specified in a data description entry included in a record description
+    /// <para>SR21: "If the OCCURS clause is specified in a data description entry included in a record description
     /// entry containing the EXTERNAL clause, data-name-1 shall reference a data item possessing the external
     /// attribute that is described in the same data division". The TABLE's side is the record entry's own clause
     /// (or the EXTERNAL type it is "subject to the same rules" as, §2023:13.18.22.4 GR3); data-name-1's is the

@@ -9,21 +9,19 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// ⛔ THE §2023:8.3.2.1 WORD-LENGTH CEILING, IN ONE PLACE — because it was in one place (the VersionConformancePass
-/// <c>VisitCobolWord</c> funnel, which walks the MAIN parse tree) and that place cannot see DIRECTIVE-carried
-/// words: a 44-character exception-name in <c>&gt;&gt;TURN</c> and a 44-character compilation-variable-name in
-/// <c>&gt;&gt;DEFINE</c> both compiled clean at <c>--std 2002</c> while the same word in a RAISE statement was
-/// correctly rejected (found by kb/Work R05's own conformance fact — the evidence ledger's "correctly rejected
-/// with COBOL1567" was measured on the statement spelling only). §2023:8.3.2.1 covers every COBOL word — "a
+/// The §2023:8.3.2.1 word-length and character rules, in one place, because two kinds of stage apply them: the
+/// compiler's conformance walk over the parse tree (<c>CobolWordGate</c>), which cannot see directive-carried words,
+/// and the directive stages, for a word such as an exception-name in <c>&gt;&gt;TURN</c> or a
+/// compilation-variable-name in <c>&gt;&gt;DEFINE</c>. §2023:8.3.2.1 covers every COBOL word, "a
 /// compiler-directive word, a context-sensitive word, an intrinsic-function-name, a reserved word, a
-/// system-name, or a user-defined word" — so the directive stages enforce the SAME rule through the SAME text,
-/// reporting on their own channels. (&gt;&gt;COBOL-WORDS asks it of the fresh word of each entry — SR4 requires "a
-/// COBOL word that meets the requirements for a user-defined data-name" — because a word no statement uses never
-/// reaches the tree funnel.)
+/// system-name, or a user-defined word", so both enforce the same rule through the same text,
+/// reporting on their own channels. (&gt;&gt;COBOL-WORDS asks it of the fresh word of each entry, SR4 requires "a
+/// COBOL word that meets the requirements for a user-defined data-name", because a word no statement uses never
+/// reaches the tree walk.)
 ///
-/// <para>The ceiling: 63 at COBOL-2023 (Annex E.3.3 item 11 — a RELAXATION, so firing below 2023 for a 32..63
+/// <para>The ceiling: 63 at COBOL-2023 (Annex E.3.3 item 11, a relaxation, so firing below 2023 for a 32..63
 /// word is a length error, not an introduction gate), 31 at 2002/2014, 30 at 1985. Above 63 is a hard cap at
-/// every edition. The CHARACTER half of §2023:8.3.2.1 is here too: from 2002 each character outside the
+/// every edition. The character half of §2023:8.3.2.1 is here too: from 2002 each character outside the
 /// basic repertoire must be where the edition's Annex B.3 permits it, and at every edition one that no Annex B holds is
 /// refused (<see cref="CharacterViolation"/>, COBOL2773); the below-2002 gates of the underscore and
 /// the extended letters are asked with it by <see cref="Parsing.WordCharacterScreen"/> over the lexer's words (parse or
@@ -57,8 +55,8 @@ public static class CobolWordRule
             : text;
     }
 
-    /// <summary>The user-defined word <paramref name="word"/> (a token's or a node's text, the lexer's edition spelling) AS THE PROGRAMMER
-    /// WROTE IT: the input from <paramref name="node"/>'s first token to its last when the word holds a character the edition spells
+    /// <summary>The user-defined word <paramref name="word"/> (a token's or a node's text, the lexer's edition spelling) as the programmer
+    /// wrote it: the input from <paramref name="node"/>'s first token to its last when the word holds a character the edition spells
     /// otherwise (<see cref="CobolNames.EditionSpelling"/>: a stand-in, or a final sigma written as sigma), else <paramref name="word"/> itself.
     /// A word of basic characters has one spelling at every edition, so it reads and allocates nothing. The one reader of a printed
     /// name's spelling for a listing and a diagnostic.</summary>
@@ -89,7 +87,7 @@ public static class CobolWordRule
         EditionInfo.Of(dialectLevel).MaxWordLength;
 
     /// <summary>The COBOL1567 message when <paramref name="word"/> exceeds the ceiling; null when legal.
-    /// One text for every reporting channel — the tree funnel and the directive stages. The length is counted in
+    /// One text for every reporting channel: the tree funnel and the directive stages. The length is counted in
     /// CHARACTERS, not UTF-16 units (<see cref="CobolCharacterRepertoire.LengthInCharacters"/>): a supplementary-plane
     /// letter is one character, a combining character is one of its own (§2023:8.1.3.2 GR4c).</summary>
     public static string? LengthViolation(string word, int dialectLevel)
@@ -111,8 +109,8 @@ public static class CobolWordRule
     /// every edition), or a character the edition's Annex B does not permit where it stands
     /// (<see cref="CobolCharacterRepertoire.Violation"/>); null when every character is legal. From COBOL
     /// 2002, which introduced extended letters, that is the edition's own Annex B. Below it there is no Annex B, and
-    /// ANY character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
-    /// the caller asks instead — except a character no edition's Annex B holds (U+00A0, the euro
+    /// any character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
+    /// the caller asks instead, except a character no edition's Annex B holds (U+00A0, the euro
     /// sign), which is no extended letter, so it is COBOL2773 at every target
     /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>).</summary>
     public static string? CharacterViolation(string word, int dialectLevel) =>
@@ -132,7 +130,7 @@ public static class CobolWordRule
         word.Any(CobolCharacterRepertoire.IsLetter) ? null
             : DiagnosticArms.UserWordWithoutLetter.NoLetter.With(type, word);
 
-    /// <summary>Every violation of a directive-carried word that is a USER-DEFINED word of the type spelled <paramref name="type"/>, a
+    /// <summary>Every violation of a directive-carried word that is a user-defined word of the type spelled <paramref name="type"/>, a
     /// compilation-variable-name: those of any COBOL word (<see cref="DirectiveWordViolations"/>) and the letter it shall contain
     /// (<see cref="LetterViolation"/>).</summary>
     public static IEnumerable<(string Code, string Message, EditionFlag? Flag)> UserDefinedWordViolations(string word, string type, EditionInfo edition)
@@ -142,8 +140,8 @@ public static class CobolWordRule
     }
 
     /// <summary>True when <paramref name="word"/>'s character violation at <paramref name="dialectLevel"/> is one the
-    /// COBOL 2002/2014 Annex B did not have — Annex E.2 item 4 deleted U+037A and made U+30FB medial at 2023 — so the
-    /// word is the REMOVED construct <c>user-word-character-removed-2023</c> (COBOL0902; a warning that keeps the 2014
+    /// COBOL 2002/2014 Annex B did not have (Annex E.2 item 4 deleted U+037A and made U+30FB medial at 2023) so the
+    /// word is the removed construct <c>user-word-character-removed-2023</c> (COBOL0902; a warning that keeps the 2014
     /// rule under <c>--permissive</c>) rather than COBOL2773. A hyphen or underscore at an edge is no 2023 removal: the
     /// 2014 rule is violated too, so it asks <see cref="CharacterViolation"/> at 2014, not the Annex B table alone.</summary>
     public static bool RemovedAt2023(string word, int dialectLevel) =>
@@ -151,7 +149,7 @@ public static class CobolWordRule
         && CharacterViolation(word, 2014) is null;
 
     /// <summary>Every §2023:8.3.2.1 violation of a DIRECTIVE-carried word (a <c>&gt;&gt;DEFINE</c> name, a <c>&gt;&gt;TURN</c>
-    /// operand), whatever kind of word it is — the length and the Annex B characters — as (code, message), for the directive stages to report on
+    /// operand), whatever kind of word it is (the length and the Annex B characters) as (code, message), for the directive stages to report on
     /// their own channels. Every directive is itself a COBOL-2002 introduction, so the below-2002 extended-letter gate
     /// never applies to one. A 2023 removal (<see cref="RemovedAt2023"/>) carries the code and the edition flag of the verdict of
     /// registry row <c>user-word-character-removed-2023</c> (<see cref="ConstructRegistry.VerdictAt"/>), as the word screen's

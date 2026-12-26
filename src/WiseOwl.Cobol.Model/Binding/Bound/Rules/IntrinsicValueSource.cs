@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>⛔ WHAT FIXES A FUNCTION'S RETURNED VALUE: the type 6 classifier reads two references of a function as ONE
+/// <summary>What fixes a function's returned value: the type 6 classifier reads two references of a function as one
 /// term only when its arguments fix its value (<c>TypeSixClassifier.SameTerm</c>), so <c>FUNCTION SQRT (N) - FUNCTION SQRT (N)</c>
 /// cancels and <c>FUNCTION RANDOM - FUNCTION RANDOM</c> does not. Every catalogued function is held to a reviewed source by
 /// <c>IntrinsicValueSourceDriftTests</c>, so a function added later states it.</summary>

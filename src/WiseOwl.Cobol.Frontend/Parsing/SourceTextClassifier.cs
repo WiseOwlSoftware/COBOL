@@ -9,12 +9,12 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE CLASSIFICATION OF THE LEXER'S TOKENS FOR THE SOURCE LISTING (DESIGN-listing.md section 7.2). The
+/// The one classification of the lexer's tokens for the source listing. The
 /// listing colours its source from what the compiler READ, never from a pattern over the text: each token of the final stream of
 /// the listed pass (after every retype: the §2023:8.9 reservation gate's, the COBOL-WORDS directive's, the debugging lines', the
 /// embedded blocks') is classified by its TYPE (<see cref="FixedClassOf"/>), refined by the parse that read it (the rule that
 /// holds it: a name slot, a figurative constant, a level-number, a comment-entry) and, for a word the compiler read as a keyword,
-/// by the reserved words of the EDITION IN FORCE. So a word a later edition reserves, written as a name in a 1985 program, is the
+/// by the reserved words of the edition in force. So a word a later edition reserves, written as a name in a 1985 program, is the
 /// gate's <c>IDENTIFIER</c> in a name slot and is a user-defined word, and the same word read as a keyword at 2002 is reserved.
 /// <para>Every token type the lexer or a rewriter makes has its answer: <see cref="FixedClassOf"/> names the types that are no
 /// word, and every other type is a keyword token (<c>SourceTextClassDriftTests</c> proves each from the vocabulary), so a new token
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 internal static class SourceTextClassifier
 {
-    /// <summary>The class a token of <paramref name="type"/> has whatever reads it, or null for a WORD: an <c>IDENTIFIER</c> or a
+    /// <summary>The class a token of <paramref name="type"/> has whatever reads it, or null for a word: an <c>IDENTIFIER</c> or a
     /// keyword token, whose class the parse and the edition decide (<see cref="Classify"/>). A switch over every type that is no
     /// word; <c>SourceTextClassDriftTests</c> holds that each other type is a keyword token.</summary>
     internal static SourceTextClass? FixedClassOf(int type) => type switch
@@ -56,7 +56,7 @@ internal static class SourceTextClassifier
 
     /// <summary>The keyword token types the vocabulary publishes no spelling for: DEFINED, a keyword only inside a directive
     /// expression (the lexer retypes the word there), PIC_IS, the IS of a PICTURE clause in the PICTURE mode, and PERFORM_INLINE, a
-    /// PERFORM while the parse runs (<see cref="InlinePerformReading"/>). With the types the vocabulary spells, they are every word type <see cref="FixedClassOf"/> leaves to the parse (the drift test's proof).</summary>
+    /// PERFORM verb a parse round retypes so that only the inline format takes it (<see cref="InlinePerformReading"/>). With the types the vocabulary spells, they are every word type <see cref="FixedClassOf"/> leaves to the parse (the drift test's proof).</summary>
     internal static readonly IReadOnlySet<int> UnspelledKeywords = new HashSet<int>
         { CobolLexer.DEFINED, CobolLexer.PIC_IS, CobolParserCore.PERFORM_INLINE };
 

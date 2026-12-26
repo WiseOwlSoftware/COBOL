@@ -14,7 +14,7 @@
     "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite ",
     "(the facility begins in COBOL-2002)."
   ],
-  "doc": "COBOL1505 — user function prototype unresolved.",
+  "doc": "COBOL1505: a REPOSITORY function with no earlier definition or prototype in the compilation group (§2023:12.3.8.4 GR11).",
   "arms": [
     {
       "name": "DefinitionFollowsElementNotSpecifiedPreviously",

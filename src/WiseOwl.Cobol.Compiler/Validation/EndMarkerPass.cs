@@ -12,34 +12,33 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF ISO §2023:10.7.3 — every end marker of every source unit, asked once, over the raw parse tree.
+/// The one screen of ISO §2023:10.7.3: every end marker of every source unit, asked once, over the raw parse tree.
 /// The general format (§2023:10.7.2) prints nine alternatives; the syntax rules pair each with the ID
 /// paragraph of the definition it ends:
 /// <list type="bullet">
-/// <item>SR1 — "An end marker shall be present in every source unit that contains, is contained in, or precedes
+/// <item>SR1, "An end marker shall be present in every source unit that contains, is contained in, or precedes
 /// another source unit."</item>
-/// <item>SR2 / SR7 / SR8 / SR9 — program-name-1, user-function-name-1, program-prototype-name-1 and
+/// <item>SR2 / SR7 / SR8 / SR9, program-name-1, user-function-name-1, program-prototype-name-1 and
 /// function-prototype-name-1 "shall be identical to" the name the PROGRAM-ID / FUNCTION-ID paragraph declared;
 /// SR4 / SR6 the same of END CLASS and END INTERFACE.</item>
-/// <item>SR3 — the END PROGRAM marker of a program whose PROGRAM-ID is stated inside another program "shall
+/// <item>SR3, the END PROGRAM marker of a program whose PROGRAM-ID is stated inside another program "shall
 /// precede" the container's.</item>
-/// <item>SR5 — "Method-name-1 shall be identical to the method-name declared in the corresponding METHOD-ID
+/// <item>SR5, "Method-name-1 shall be identical to the method-name declared in the corresponding METHOD-ID
 /// paragraph. If the PROPERTY phrase is specified in the METHOD-ID paragraph, method-name-1 shall be
 /// omitted."</item>
 /// </list>
-/// <para>A MISSING MARKER IS NAMED BY THE PROGRAM THAT LACKS IT. The grammar gives a contained program the next marker
+/// <para>A missing marker is named by the PROGRAM that lacks it. The grammar gives a contained program the next marker
 /// whatever it names, so <c>A</c> containing <c>B</c> with <c>END PROGRAM A</c> alone parses as B ended by A's marker and A
 /// without one. <see cref="ScreenPrograms"/> reads the markers again as a sequence, each against the programs still open.</para>
-/// <para>WHY ONE WALK, PRE-BIND. The grammar pairs every marker with the innermost open definition, so a wrong
-/// name, a reversed nesting or a missing marker parses — §2023:10.7.4 GR1 ("An end marker indicates the end of the
-/// specified source unit") then means the program does not say what the parse assumed. The rule lives here alone:
-/// written in five places (END CLASS and END METHOD twice in <c>OoClassTableBuilder.Build</c>, END INTERFACE there and
-/// again for parameterized skeletons in <c>OoExpansion</c>), it would miss the interface's method prototypes and every PROPERTY
-/// method, and nothing would read a PROGRAM or FUNCTION marker's name at all. A pure syntax
+/// <para>Why one walk, pre-bind. The grammar pairs every marker with the innermost open definition, so a wrong
+/// name, a reversed nesting or a missing marker parses: §2023:10.7.4 GR1 ("An end marker indicates the end of the
+/// specified source unit") then means the program does not say what the parse assumed. The rule lives here alone, for every
+/// kind of definition: programs and functions, classes, interfaces, and methods (the interface's method prototypes and
+/// PROPERTY methods included). A pure syntax
 /// rule over the tree needs nothing the binder produces, so it runs beside <see cref="LevelNumberPass"/>, before
-/// binding — over EVERY definition the source states, parameterized skeletons included (an expansion is renamed
+/// binding: over every definition the source states, parameterized skeletons included (an expansion is renamed
 /// at both ends, so it is never asked again).</para>
-/// <para>The marker's KEYWORD (END PROGRAM versus END FUNCTION) and the presence of the unconditionally printed
+/// <para>The marker's keyword (END PROGRAM versus END FUNCTION) and the presence of the unconditionally printed
 /// markers of the prototype and function formats are §2023:10.6.1's, asked by <c>SourceUnitShape</c>; SR1 here is the
 /// positional rule a program definition's bracketed marker answers to.</para>
 /// </summary>
@@ -79,7 +78,7 @@ internal static class EndMarkerPass
     private sealed record Unit(Core.ProgramNameContext Declared, ParserRuleContext Paragraph, bool IsProgram, bool IsPrototype,
         IReadOnlyList<Core.ProgramNameContext> Contained)
     {
-        /// <summary>SR1 is asked of a program DEFINITION alone: its format brackets the end marker (§2023:10.6.1); the other three
+        /// <summary>SR1 is asked of a program definition alone: its format brackets the end marker (§2023:10.6.1); the other three
         /// formats print it unconditionally, and <c>SourceUnitShape</c> asks that.</summary>
         public bool AnswersToTheMarkerRule => IsProgram && !IsPrototype;
     }
@@ -203,7 +202,7 @@ internal static class EndMarkerPass
     }
 
     /// <summary>SR5, for a method of a class's factory or object definition and for an interface's method prototype
-    /// alike — one rule, one arm. With a property selector, <c>methodName()</c> holds only the END METHOD name;
+    /// alike: one rule, one arm. With a property selector, <c>methodName()</c> holds only the END METHOD name;
     /// without one, [0] is the METHOD-ID's and [1] (if written) the end marker's.</summary>
     private static void ScreenMethod(Core.MethodDefinitionContext m, EditionContext edition)
     {
@@ -219,7 +218,7 @@ internal static class EndMarkerPass
                 WrittenSource.Of(names[0])), edition);
     }
 
-    /// <summary>Report one end-marker rule. <paramref name="rule1985"/> is where COBOL-85 states it (kb/Work PB4950); null for a
+    /// <summary>Report one end-marker rule. <paramref name="rule1985"/> is where COBOL-85 states it; null for a
     /// rule COBOL-85 has no counterpart of (the class, interface, method and function markers, which COBOL-2002 introduced),
     /// whose message then cites the COBOL-2002 rule at COBOL-85 too. The rule numbers are the same in every edition's
     /// end-marker syntax rules (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3); each edition cites its own clause.</summary>

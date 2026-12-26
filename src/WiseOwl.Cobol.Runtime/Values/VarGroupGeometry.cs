@@ -55,7 +55,7 @@ internal sealed class VarGroupGeometry
     private CobolVarGroup?[]? _blanks;
     private bool _blanksKnown;
 
-    /// <summary>⛔ THE SPACE-FILLED FIXED RUN OF THIS SHAPE. §2023:14.9.25.4 GR9b fills the excess part of a longer receiver so: a dynamic-length item
+    /// <summary>The space-filled fixed run of this shape. §2023:14.9.25.4 GR9b fills the excess part of a longer receiver so: a dynamic-length item
     /// is empty, a dynamic-capacity table's elements are space filled, and "All other character positions are filled with space characters".
     /// A position of a national item, one in a table's group element included, takes the national space (§2023:8.1.2). Every other position is
     /// one alphanumeric space, the bytes of a bit or numeric item among them: neither has a space of its own, and the rule fills positions, not values.
@@ -75,7 +75,7 @@ internal sealed class VarGroupGeometry
         return sb.ToString();
     }
 
-    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled CONTENT (<see cref="Content"/>) of atom
+    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled content (<see cref="Content"/>) of atom
     /// <paramref name="a"/>, a table's occurrences end to end. An occurrence of fewer bits than its bytes hold has the space's leading bits.</summary>
     public static string SpaceFill(GroupAtom a, int from, int to) =>
         a.ElementBits == 0 ? RunSpaces(a, from, to)
@@ -190,7 +190,7 @@ internal sealed class VarGroupGeometry
         return v with { Components = components };
     }
 
-    /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
+    /// <summary>The pair plans already worked out, keyed by the two atom arrays' references (weakly: a plan lives as long as
     /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
     private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], GroupPair>>
         s_pairPlans = new();
@@ -201,7 +201,7 @@ internal sealed class VarGroupGeometry
     /// <summary>The geometry of <paramref name="atoms"/>, worked out once per array.</summary>
     public static VarGroupGeometry Of(GroupAtom[] atoms) => s_geometries.GetValue(atoms, static a => new VarGroupGeometry(a));
 
-    /// <summary>The correspondence of two compatible layouts, in the form the pair takes them — the segment boundaries of
+    /// <summary>The correspondence of two compatible layouts, in the form the pair takes them: the segment boundaries of
     /// <see cref="VarGroupConversion.Reshape"/>, <see cref="VarGroupConversion.Overlay"/> and
     /// <see cref="VarGroupComparison.Compare"/>. Worked out once per pair of arrays (<see cref="s_pairPlans"/>); a pair that
     /// is not compatible is never cached, it is the internal fault below.</summary>
@@ -217,8 +217,8 @@ internal sealed class VarGroupGeometry
         return pair;
     }
 
-    /// <summary>⛔ THE ONE TEST FOR A NESTED COMPONENT: a dynamic-capacity table whose element is
-    /// itself a variable-length group — its element atoms hold a component. The emitted composer carries exactly these
+    /// <summary>The one test for a nested component: a dynamic-capacity table whose element is
+    /// itself a variable-length group, its element atoms hold a component. The emitted composer carries exactly these
     /// tables in <see cref="VarComponent.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
     public static bool IsNested(GroupAtom t) =>
         t.Kind is GroupAtomKind.DynamicTable && t.Element is { } e && GroupCompatibility.HasComponent(e);
@@ -237,7 +237,7 @@ internal sealed class VarGroupGeometry
     /// <summary>The shape of an elementary national element, once per length (<see cref="ElementShape"/>).</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, GroupAtom[]> s_nationalElements = new();
 
-    /// <summary>The fixed-run characters of atoms [<paramref name="from"/>, <paramref name="to"/>) — contiguous,
+    /// <summary>The fixed-run characters of atoms [<paramref name="from"/>, <paramref name="to"/>): contiguous,
     /// because the components among them contribute nothing to the fixed run.</summary>
     public string FixedSlice(CobolVarGroup v, int from, int to)
     {
@@ -254,7 +254,7 @@ internal sealed class VarGroupGeometry
     /// <summary>The character count of atoms [<paramref name="from"/>, <paramref name="to"/>) in the fixed run.</summary>
     public int FixedChars(int from, int to) => _fixedAt[to] - _fixedAt[from];
 
-    /// <summary>Where atom <paramref name="i"/> starts in the group's STORAGE — its fixed run with each dynamic-capacity
+    /// <summary>Where atom <paramref name="i"/> starts in the group's storage, its fixed run with each dynamic-capacity
     /// table's one-element reservation in place (§2023:8.5.1.12.3: such a table counts "the length of a single element";
     /// <c>StorageCell.RunOf</c> cuts the reservations out of a cell's image): the positions a receiving reference is
     /// recorded in (<see cref="ReceivingReferences"/>).</summary>
@@ -266,14 +266,14 @@ internal sealed class VarGroupGeometry
     }
 
     /// <summary>Atom <paramref name="i"/>'s content: a component's carried string (null when the carrier did not
-    /// carry it), a fixed table's characters of the fixed run, the occurrences of a <see cref="GroupAtom.Packed"/> one at whole bytes each. A NESTED component has no characters; read through a
-    /// shape that does not say so, its empty string would compare or move as if the table were empty — loud instead.</summary>
+    /// carry it), a fixed table's characters of the fixed run, the occurrences of a <see cref="GroupAtom.Packed"/> one at whole bytes each. A nested component has no characters; read through a
+    /// shape that does not say so, its empty string would compare or move as if the table were empty: loud instead.</summary>
     public string? Content(CobolVarGroup v, int i) =>
         _atoms[i].IsComponent
             ? !v.HasDyn(Ordinal[i]) ? null
               : v.ElementsAt(Ordinal[i]) is not null && !IsNested(_atoms[i])
                   ? NotImplemented.Value<string>("a table of variable-length elements inside a variable-length group "
-                      + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3; kb/Work PB2496)")
+                      + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3)")
               : v.Components[Ordinal[i]].Content
             : _atoms[i].Packed ? Unpacked(_atoms[i], FixedSlice(v, i, i + 1), _atoms[i].Kind is GroupAtomKind.OdoTable ? v.TableOccurrences ?? int.MaxValue : int.MaxValue)
             : FixedSlice(v, i, i + 1);
@@ -313,7 +313,7 @@ internal sealed class VarGroupGeometry
 
     /// <summary>Atoms [<paramref name="from"/>, end) of <paramref name="v"/> as the characters they occupy in the
     /// group's contiguous image (§2023:8.5.1.11.2): fixed material, each component's content, each nested table's
-    /// occurrences at their own extents — what the end of a §2023:8.8.4.2.17 comparison compares with the other group's
+    /// occurrences at their own extents, what the end of a §2023:8.8.4.2.17 comparison compares with the other group's
     /// end, and with spaces where that one has ended.</summary>
     public string Contiguous(CobolVarGroup v, int from) => Contiguous(v, from, spaces: false);
 

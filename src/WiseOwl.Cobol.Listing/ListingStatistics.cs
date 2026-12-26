@@ -13,7 +13,7 @@ public enum ListingOptionOrigin
     Host,
 }
 
-/// <summary>One row of the options section (DESIGN-listing.md section 6.4).</summary>
+/// <summary>One row of the options section.</summary>
 /// <param name="Name">The option as the command line spells it (<c>--std</c>), or the name of the fact (<c>source</c>,
 /// <c>compiler</c>).</param>
 /// <param name="Value">Its value, as the command line spells it where it has a spelling; for a default that is derived from
@@ -21,7 +21,7 @@ public enum ListingOptionOrigin
 /// <param name="Origin">Default, specified, or a fact of the compiler or the host.</param>
 public sealed record ListingOption(string Name, string Value, ListingOptionOrigin Origin);
 
-/// <summary>The statistics section (DESIGN-listing.md section 6.8). It holds no timing, so two listings of one source differ
+/// <summary>The statistics section. It holds no timing, so two listings of one source differ
 /// only where the compilations did.</summary>
 /// <param name="Lines">Every line of the listing, counted.</param>
 /// <param name="Files">The lines of each file read, counted, in the order of the files: a library text copied twice counts
@@ -57,7 +57,7 @@ public sealed record ListingFileStatistics(int File, ListingLineCounts Lines);
 /// <param name="Count">The diagnostics of that severity.</param>
 public sealed record ListingSeverityCount(ListingSeverity Severity, int Count);
 
-/// <summary>What the parse read: programs, statements and verbs (DESIGN-listing.md section 6.8). Read off the parse tree, so
+/// <summary>What the parse read: programs, statements and verbs. Read off the parse tree, so
 /// the verbs are counted as the programmer wrote them, and they are there when the bind failed.</summary>
 /// <param name="Programs">The source units of the program map (<see cref="ListingDocument.Programs"/>).</param>
 /// <param name="Statements">The statements, a statement nested in another counted as well.</param>

@@ -17,13 +17,13 @@ using Core = CobolParserCore;
 /// <param name="ByIn">True for a qualifier written with the word IN rather than OF.</param>
 internal readonly record struct WrittenPart(ParserRuleContext Node, bool ByIn = false);
 
-/// <summary>⛔ A <c>dataReference</c> AS WRITTEN, THE FUNNEL'S INPUT: its head word, then every qualifier, subscript list, reference
+/// <summary>A <c>dataReference</c> as written, the input of reference resolution: its head word, then every qualifier, subscript list, reference
 /// modifier and property object in the order the source spells them, before any name is looked up. An immutable value
 /// that <see cref="ReferenceResolver.ReadWritten"/> reads once; an unqualified, unsubscripted reference allocates nothing.
 /// <para>The <b>written</b> reference is a thing in its own right, and it is what a statement's own syntax
 /// rules are about. ISO §2023:14.9.37.3 SR1 ("Identifier-1 shall not be reference-modified"), SR2 ("… shall not be
 /// subscripted at the level for which the SEARCH is applicable") and SR3 ("… contained within one or more
-/// other tables, for which the subscripting is still required") are three predicates over THIS, not over the
+/// other tables, for which the subscripting is still required") are three predicates over this, not over the
 /// resolved item and not over a rendered access path.</para>
 /// <para>A member that takes a <see cref="WrittenReference"/> takes a parsed reference as it stands: the conversion is the one
 /// decomposition.</para></summary>
@@ -177,7 +177,7 @@ internal readonly struct WrittenReference
     public Core.PropertyObjectContext? PropertyObject => First<Core.PropertyObjectContext>();
 
     /// <summary>How many reference modifications the whole reference carries: §2023:8.4.3.3.3 SR3
-    /// admits at most one, and the count is the only way to see a second one. ⛔ REF-MODS ONLY: a subscript followed by a
+    /// admits at most one, and the count is the only way to see a second one. Ref-mods only: a subscript followed by a
     /// ref-mod (<c>T(I) (2:3)</c>) is the legal §2023:8.4.3.1.4 GR1 a→g order.</summary>
     public int RefModCount
     {

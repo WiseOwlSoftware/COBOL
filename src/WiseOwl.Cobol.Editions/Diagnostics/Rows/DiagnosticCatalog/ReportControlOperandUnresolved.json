@@ -6,11 +6,8 @@
   "title": "A CONTROL operand does not resolve to a data item.",
   "rule1985": "§1985:IV.4.3.8",
   "comment": [
-    "⛔ CITATION REPAIRED. This descriptor and its two message sites all cited",
-    "\"ISO §2023:13.18.16.3 SR3\" for an UNRESOLVABLE CONTROL operand — a REAL clause answering a DIFFERENT",
-    "question: SR3 is \"Data-name-1 shall not be subject to any OCCURS clauses.\" Nothing in §2023:13.18.16.3",
-    "governs resolution failure; that is ordinary name resolution, §2023:8.4.2.1. `cite.py --check` on the",
-    "clause NUMBER alone would have passed either way — the exact failure mode CLAUDE.md rule 1 names."
+    "Nothing in §2023:13.18.16.3 governs a CONTROL operand that does not resolve: that is ordinary name resolution, ",
+    "§2023:8.4.2.1."
   ],
   "arms": [
     {

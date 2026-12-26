@@ -11,7 +11,7 @@
   "citation": "ISO §2023:9.1.20",
   "no1985Rule": "§1985:XI.4.2.3 SR2 places a RELEASE within the range of a SORT statement's input procedure, which COBOL7081 reports",
   "doc": [
-    "COBOL7681 — from COBOL 2002, a RELEASE statement whose record belongs to a merge file: a sort-merge file that a MERGE",
+    "COBOL7681: from COBOL 2002, a RELEASE statement whose record belongs to a merge file: a sort-merge file that a MERGE ",
     "statement and no SORT statement of the compilation group names. §2023:9.1.20 p2 (§2002:9.1.17 p2, §2014:9.1.17 p2): \"The only",
     "statements that may reference a merge file are the RETURN and MERGE statements.\" A RELEASE references the file of its record",
     "(§2023:9.1.19 p2 lists it among the statements that may reference a sort file). A file a SORT statement also names is a sort",

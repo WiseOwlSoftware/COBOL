@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The SPECIAL-NAMES clauses <c>CURSOR IS data-name-1</c> and <c>CRT STATUS IS data-name-2</c> of one source unit (ISO §2023:12.3.7;
-/// docs/rearchitecture/DESIGN-screen-facility.md section 2.7) and the data items they name. The paragraph is walked before any data
+/// The SPECIAL-NAMES clauses <c>CURSOR IS data-name-1</c> and <c>CRT STATUS IS data-name-2</c> of one source unit (ISO §2023:12.3.7)
+/// and the data items they name. The paragraph is walked before any data
 /// item is declared, so <see cref="Write"/> keeps the clause and <see cref="Resolve"/> names its item once the unit's data division is
 /// bound, judging it by the clause's syntax rules: the item's description (§2023:12.3.7.3 SR29 for data-name-1, SR30 for data-name-2)
 /// and the GLOBAL clause of a program that contains programs (SR4). A contained program shares its container's instance

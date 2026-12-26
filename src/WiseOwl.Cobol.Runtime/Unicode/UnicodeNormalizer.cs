@@ -6,22 +6,22 @@ using WiseOwl.Cobol.Runtime.Collation;
 namespace WiseOwl.Cobol.Runtime.Unicode;
 
 /// <summary>
-/// The PUBLIC, stable Unicode normalization surface of WiseOwl COBOL — putting text into one of the two canonical
+/// The public, stable Unicode normalization surface of WiseOwl COBOL: putting text into one of the two canonical
 /// forms (<see cref="UnicodeNormalizationForm.NFD"/>, <see cref="UnicodeNormalizationForm.NFC"/>) so that two
 /// spellings of the same characters can be recognized as the same text. See <c>Unicode/README.md</c> for the why.
 /// <para><b>NFD is computed by the collation engine's own table-driven decomposition</b>
-/// (<c>Collation/Normalizer.cs</c> over <see cref="CollationTable.Root"/>) — there is exactly ONE NFD in this
+/// (<c>Collation/Normalizer.cs</c> over <see cref="CollationTable.Root"/>), there is exactly one NFD in this
 /// runtime and this class does not add a second. That decomposition reads the canonical decomposition mappings and
-/// combining classes baked into the derived collation table, so its answer is the SAME on every host and depends
-/// only on the Unicode version the table was generated from (<see cref="NfdUnicodeVersion"/> — 17.0.0), never on
+/// combining classes baked into the derived collation table, so its answer is the same on every host and depends
+/// only on the Unicode version the table was generated from (<see cref="NfdUnicodeVersion"/>, 17.0.0), never on
 /// the host's ICU. That independence is not theoretical: the development host's bundled ICU predates Unicode 16
 /// (<c>Collation/README.md</c> §1/§4).</para>
-/// <para><b>NFC is the host's</b> — <see cref="string.Normalize(NormalizationForm)"/> — because composition needs
+/// <para><b>NFC is the host's</b> (<see cref="string.Normalize(NormalizationForm)"/>) because composition needs
 /// data the derived table does not carry (the composition mappings plus <c>Full_Composition_Exclusion</c>, which
 /// NFD never consults). Its Unicode version is therefore the host's, and on a host built with
 /// <c>InvariantGlobalization</c> there is no normalizer at all: <see cref="IsNfcAvailable"/> reports that once per
 /// process and <see cref="Normalize"/> then returns the text unchanged rather than throwing. This asymmetry is
-/// acceptable because NOTHING in the compiler or the runtime needs NFC to be correct — collation, sort keys,
+/// acceptable because nothing in the compiler or the runtime needs NFC to be correct: collation, sort keys,
 /// indexed-file keys and canonical equivalence are all decided in NFD by the table's own data; NFC is offered for
 /// callers that must hand text to the outside world in its composed spelling. <b>Upgrade path:</b> teach
 /// <c>scripts/collation/generate-collation-table.py</c> to emit the canonical composition pairs and the
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Runtime.Unicode;
 /// </summary>
 public static class UnicodeNormalizer
 {
-    /// <summary>"e" + COMBINING ACUTE ACCENT — a two-code-point text whose NFC is the single code point U+00E9.
+    /// <summary>"e" + Combining ACUTE ACCENT: a two-code-point text whose NFC is the single code point U+00E9.
     /// A host that composes it has a real normalizer; a host without one either throws or leaves it alone.</summary>
     private const string NfcProbeText = "e\U00000301";
 
@@ -45,17 +45,17 @@ public static class UnicodeNormalizer
     /// computed from the collation table's own data.</para></summary>
     public static bool IsNfcAvailable => s_nfcAvailable.Value;
 
-    /// <summary>The Unicode version whose data decides <see cref="UnicodeNormalizationForm.NFD"/> here — the derived
-    /// collation table's (<see cref="CollationTable.UcaVersion"/>). NFC follows the HOST's Unicode version instead,
+    /// <summary>The Unicode version whose data decides <see cref="UnicodeNormalizationForm.NFD"/> here: the derived
+    /// collation table's (<see cref="CollationTable.UcaVersion"/>). NFC follows the host's Unicode version instead,
     /// which is why the two forms may disagree about a character added after the host's ICU was built.</summary>
     public static string NfdUnicodeVersion => CollationTable.Root.UcaVersion;
 
     /// <summary>The <paramref name="form"/> of <paramref name="input"/>.
     /// <para>NFD is the collation table's own decomposition (host-independent, <see cref="NfdUnicodeVersion"/>);
-    /// a text that is already its own NFD is returned BY REFERENCE, unchanged and without allocating.</para>
+    /// a text that is already its own NFD is returned by reference, unchanged and without allocating.</para>
     /// <para>NFC is the host's composition. On a host that cannot normalize (<see cref="IsNfcAvailable"/> false) the
     /// input is returned unchanged. Ill-formed UTF-16 (an unpaired surrogate) is also returned unchanged rather than
-    /// throwing — NFD passes such a code unit through as itself, and this keeps the two forms consistent.</para></summary>
+    /// throwing: NFD passes such a code unit through as itself, and this keeps the two forms consistent.</para></summary>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static string Normalize(string input, UnicodeNormalizationForm form)
@@ -69,10 +69,10 @@ public static class UnicodeNormalizer
         };
     }
 
-    /// <summary>Is <paramref name="input"/> already in <paramref name="form"/> — i.e. would
+    /// <summary>Is <paramref name="input"/> already in <paramref name="form"/>: i.e. would
     /// <see cref="Normalize"/> return it unchanged? For NFD this is decided by the collation table's data (and
     /// answered without allocating for the common text that holds no decomposable character and no combining mark);
-    /// for NFC it is the host's answer, and TRUE on a host that cannot normalize (there, NFC is the identity).</summary>
+    /// for NFC it is the host's answer, and true on a host that cannot normalize (there, NFC is the identity).</summary>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static bool IsNormalized(string input, UnicodeNormalizationForm form)
@@ -83,7 +83,7 @@ public static class UnicodeNormalizer
             case UnicodeNormalizationForm.NFD:
             {
                 var table = CollationTable.Root;
-                // Nothing decomposable and no combining mark ⇒ the text IS its own NFD, with no work done.
+                // Nothing decomposable and no combining mark ⇒ the text is its own NFD, with no work done.
                 if (!Normalizer.NeedsNfd(input, table, forIdentical: true)) return true;
                 // A combining mark alone does not make a text un-normalized: it may already be decomposed AND in
                 // canonical order. Only the decomposition itself can say.
@@ -100,14 +100,14 @@ public static class UnicodeNormalizer
     }
 
     /// <summary>Normalize both texts to <paramref name="form"/> and compare them with the collation engine
-    /// (<see cref="Collator.Root"/> — the CLDR root order). Null is the empty string.
-    /// <para><b>This is not how canonical equivalence is achieved</b> — the engine already gives canonically
+    /// (<see cref="Collator.Root"/>, the CLDR root order). Null is the empty string.
+    /// <para><b>This is not how canonical equivalence is achieved</b>: the engine already gives canonically
     /// equivalent texts the same place in the order, because it decomposes with the table's own data whenever a
     /// text holds a combining mark (and, at <see cref="CollationStrength.Identical"/>, whenever it holds any
     /// decomposable character). The value of this helper is (a) an NFC-normalized comparison for a caller whose
-    /// semantics are stated in composed form, and (b) an EXPLICIT, host-visible normalization step, so that what
+    /// semantics are stated in composed form, and (b) an explicit, host-visible normalization step, so that what
     /// the comparison saw is the text the caller can also print, log or store.</para>
-    /// <para>Consequently it returns the same SIGN as <see cref="Collator.Root"/>'s comparison on the
+    /// <para>Consequently it returns the same sign as <see cref="Collator.Root"/>'s comparison on the
     /// unnormalized texts for every canonically equivalent pair (asserted by
     /// <c>UnicodeNormalizerTests.CompareNormalized_AgreesWithTheEngine_OnACorpus</c>).</para></summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
@@ -116,11 +116,11 @@ public static class UnicodeNormalizer
 
     // ---- the two forms ------------------------------------------------------------------------------------------
 
-    /// <summary>NFD through the collation engine's table-driven decomposition — the ONE NFD in this runtime.</summary>
+    /// <summary>NFD through the collation engine's table-driven decomposition: the one NFD in this runtime.</summary>
     private static string ToNfd(string input)
     {
         var table = CollationTable.Root;
-        // Fast path: no decomposable code point, no Hangul syllable, no combining mark ⇒ the input IS its NFD.
+        // Fast path: no decomposable code point, no Hangul syllable, no combining mark ⇒ the input is its NFD.
         return Normalizer.NeedsNfd(input, table, forIdentical: true) ? Normalizer.ToNfd(input, table) : input;
     }
 
@@ -130,14 +130,14 @@ public static class UnicodeNormalizer
         if (input.Length == 0 || !IsNfcAvailable) return input;
         try { return input.Normalize(NormalizationForm.FormC); }
         catch (NotSupportedException) { return input; }     // PlatformNotSupportedException: no normalizer on this host
-        catch (ArgumentException) { return input; }         // ill-formed UTF-16 — NFD passes it through, so does this
+        catch (ArgumentException) { return input; }         // ill-formed UTF-16: NFD passes it through, so does this
     }
 
     private static bool ProbeNfc()
     {
         try
         {
-            // Not merely "did it return" — a usable host actually COMPOSES: two code points become U+00E9.
+            // Not merely "did it return": a usable host actually composes: two code points become U+00E9.
             return NfcProbeText.Normalize(NormalizationForm.FormC) == "\U000000E9";
         }
         catch (NotSupportedException) { return false; }

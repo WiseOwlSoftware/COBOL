@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 internal sealed record ListingWritten(ListingDocument Document, IReadOnlyList<string> Files, IReadOnlyList<Frontend.Diagnostics.Diagnostic> Errors);
 
 /// <summary>
-/// ⛔ THE LISTING'S ONE EXIT from a compilation (DESIGN-listing.md section 4.6): <c>CompilerDriver.Compile</c> asks it once the
+/// The listing's one exit from a compilation: <c>CompilerDriver.Compile</c> asks it once the
 /// body has returned, whatever return the body took. With no source text deposited there is no listing (null); with source,
-/// the listing is built ONCE (<see cref="ListingBuilder"/>) and each requested format renders that one document
+/// the listing is built once (<see cref="ListingBuilder"/>) and each requested format renders that one document
 /// (<see cref="ListingOutput.Write"/>), streamed into <c>BASE</c> plus the format's extension, unless the request writes no file. A
 /// listing file the host refuses to write is one error, which the driver answers with <c>OutputNotWritable</c>; the other formats are still written.
 /// </summary>
@@ -30,7 +30,7 @@ internal static class ListingWriter
             string path = outputBase + ListingOutput.Extension(format);
             try
             {
-                // The DEFAULT place is the output assembly's own directory, which the backend makes when the compilation gets
+                // The default place is the output assembly's own directory, which the backend makes when the compilation gets
                 // that far; a compilation that stops in the front end or the bind never does, and the listing is what such a
                 // compilation is read for. The user named no place, so the directory is the compilation's to
                 // make. An explicit --listing-output names the place: a missing directory there is a refused write, below.

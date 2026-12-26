@@ -14,8 +14,9 @@
   "citation": "ISO §2023:5.2.1",
   "rule1985": "§1985:VI.4.5.2 / §1985:VII.2.10.2 / §1985:IV.4.2.1 SR3",
   "doc": [
-    "A separator period inside an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph ends a sentence the",
-    "general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods."
+    "COBOL3407: an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph has a separator period its general format does not ",
+    "print, either one that splits the paragraph between two entries or one that closes no entry. ",
+    "<c>ClosedFormatPass</c> reports it, reading the paragraph's sentences through <c>ParagraphPeriods</c>."
   ],
   "arms": [
     {

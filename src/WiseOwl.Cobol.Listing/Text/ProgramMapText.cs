@@ -4,11 +4,11 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The program map of the text listing (DESIGN-listing.md section 6.5): one row per source unit, indented by its
+/// <summary>The program map of the text listing: one row per source unit, indented by its
 /// nesting.</summary>
 public static class ProgramMapText
 {
-    /// <summary>The program map's rows (DESIGN-listing.md section 6.5): each source unit in text order, its id, kind, first and
+    /// <summary>The program map's rows: each source unit in text order, its id, kind, first and
     /// last listing line, and its name indented two columns per level of nesting, so a contained unit stands under the unit
     /// that contains it, and under a bound program its attributes (<see cref="AttributesText"/>). After a parse that recovered from a syntax error (<paramref name="parse"/>) a last row says the map holds
     /// only the units the recovery kept.</summary>
@@ -32,7 +32,7 @@ public static class ProgramMapText
             yield return row;
     }
 
-    /// <summary>The row under a bound program (DESIGN-listing.md section 6.5): its COMMON, INITIAL, RECURSIVE and PROTOTYPE
+    /// <summary>The row under a bound program: its COMMON, INITIAL, RECURSIVE and PROTOTYPE
     /// attributes, the name it is externalized as, and the .NET type it became.</summary>
     public static string AttributesText(ListingProgramAttributes attributes)
     {

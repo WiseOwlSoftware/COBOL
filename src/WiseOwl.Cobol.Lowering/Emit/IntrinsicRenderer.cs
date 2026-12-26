@@ -12,30 +12,30 @@ using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// Renders a <see cref="BoundIntrinsicCall"/> (ISO §15; INTRINSICS_DESIGN spine 1), dispatching on the
-/// catalog row — the SINGLE render channel (P7 Step 12: the former parallel static evaluator is deleted;
-/// DESIGN-codegen-backend §2.5). Three §2023:15.2-type shapes (deep-dive D1):
+/// Renders a <see cref="BoundIntrinsicCall"/> (ISO §15), dispatching on the
+/// catalog row: the single render channel.
+/// Three §2023:15.2-type shapes:
 /// <list type="bullet">
-///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license) — compute in double; a
-///         FIXED-POINT receiver then quantizes through the ONE <c>NumericResults.FromDouble</c> at the landing
+///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license), compute in double; a
+///         FIXED-POINT receiver then quantizes through the one <c>NumericResults.FromDouble</c> at the landing
 ///         <see cref="ReceiverContext.FloatLanding"/> chooses (the resultant identifier's scale + the statement's
-///         ROUNDED mode when this value IS the transfer — so the arithmetic channel and the MOVE channel land one
-///         returned value identically, §2023:15.4.1; otherwise the ≥9 float floor CAPPED at the
-///         receiver's Int128 headroom, with TRUNCATION, so a saturation can never store silently), while a
-///         FLOAT receiver and a
-///         RECEIVER-LESS context both keep the binary64 value: §2023:15.4.1 leaves the returned value's
-///         representation to the implementor, and with no receiver there is no scale to quantize TO
-///         (P7.3 <c>ReceiverContext.None</c> — IF conditions / EVALUATE subjects / DISPLAY operands);</item>
-///   <item><b>exact numeric / integer</b> — unscaled Int128 values at a known scale, aligned with the same
+///         ROUNDED mode when this value is the transfer, so the arithmetic channel and the MOVE channel land one
+///         returned value identically, §2023:15.4.1; otherwise the ≥9 float floor capped at the
+///         receiver's Int128 headroom, with truncation, so a saturation can never store silently), while a
+///         float receiver and a
+///         receiver-less context both keep the binary64 value: §2023:15.4.1 leaves the returned value's
+///         representation to the implementor, and with no receiver there is no scale to quantize to
+///         (<c>ReceiverContext.None</c>: IF conditions, EVALUATE subjects, DISPLAY operands);</item>
+///   <item><b>exact numeric / integer</b>, unscaled Int128 values at a known scale, aligned with the same
 ///         <see cref="NumericRenderer.Align"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
-///   <item><b>alphanumeric</b> — the INSTANCE string channel (<see cref="RenderStringNode"/>, reached from
+///   <item><b>alphanumeric</b>, the instance string channel (<see cref="RenderStringNode"/>, reached from
 ///         <c>OperandCharacters.AsString</c>): argument shapes render through the
-///         ONE <see cref="NumericRenderer"/> under the default receiver (<see cref="ReceiverContext.None"/> —
-///         a string-channel call has no numeric receiver), so compound arithmetic, division, float items, and
-///         numeric-edited de-edits all render — the former static channel's H3 loud channels are gone.</item>
+///         one <see cref="NumericRenderer"/> under the default receiver (<see cref="ReceiverContext.None"/>,
+/// a string-channel call has no numeric receiver), so compound arithmetic, division, float items, and
+///         numeric-edited de-edits all render.</item>
 /// </list>
 /// Every runtime member is a <c>RuntimeRefs</c> reference. A <see cref="IntrinsicBind.Deferred"/> row (catalogued
-/// later-edition function with no runtime yet) renders a loud not-implemented guard naming the function —
+/// later-edition function with no runtime yet) renders a loud not-implemented guard naming the function,
 /// never a wrong value.
 /// <para>It dispatches and renders no function itself: the recipe of the function (<see cref="FunctionRecipes"/>) and the carrier
 /// <see cref="FunctionCarrierLaw"/> chose name the renderer, <see cref="ScaledFunctionRenderer"/>, <see cref="DecimalFunctionRenderer"/>,
@@ -81,21 +81,21 @@ internal sealed class IntrinsicRenderer
         var sig = ic.Sig;
         if (sig.Bind == IntrinsicBind.Deferred)
             return new NumX(K.Loud(NumNodes.Long, $"FUNCTION {sig.Name} (catalogued, not yet implemented)"), 0);
-        // ⛔ LENGTH / BYTE-LENGTH OF A NUMERIC OR INTEGER FUNCTION MEASURE ITS RETURNED-VALUE TEMPORARY, BEFORE ANY CARRIER ROUTING.
+        // LENGTH / BYTE-LENGTH of a numeric or integer function measure its returned-value temporary, before any carrier routing.
         // §2023:8.4.3.2.4 GR1: a function-identifier references a temporary data item (§2023:15.4); §2023:15.14.4 RV1 measures it in bytes (ByteLength) and
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
         // and never from a width of ours; the argument's value only fills the field, so a binary64 argument (SQRT) is no reason to
         // leave this arm for the float lane below. The binder sends every such argument here (LengthBinder.FunctionResultLength).
         if (sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength && FunctionDeviceText.IsNumericFunctionResult(ic.Args[0]))
             return new NumX(new FunctionDeviceText(_num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
-        // A string-class function result in a NUMERIC context reaches here only under --permissive (the binder's
-        // §2023:8.8.1.1 screen rejects it under strict conformance): the DA6 leniency, the same
-        // digit-character decode an alphanumeric DATA ITEM gets there (NumericText.FromAlphanumeric over the
-        // function's string image, an unsigned integer). A loud RUNTIME value on legal-shaped
+        // A string-class function result in a numeric context reaches here only under --permissive (the binder's
+        // §2023:8.8.1.1 screen rejects it under strict conformance): the permissive leniency (docs/conformance D-RELCLASS), the same
+        // digit-character decode an alphanumeric data item gets there (NumericText.FromAlphanumeric over the
+        // function's string image, an unsigned integer). A loud runtime value on legal-shaped
         // source would be an unhandled exception at the wrong stage.
         if (ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
-            // sending: false — the §2023:8.8.1.1 screen already rejected this shape under STRICT conformance, so
-            // this arm IS the DA6 permissive leniency and not a MOVE; §2023:14.9.25.4 GR6d 1's condition has no
+            // sending: false: the §2023:8.8.1.1 screen already rejected this shape under strict conformance, so
+            // this arm is the permissive leniency and not a MOVE; §2023:14.9.25.4 GR6d 1's condition has no
             // scope over an arithmetic operand.
             return new NumX(K.FromAlphanumeric(RenderStringNode(ic), sending: false), 0);
 
@@ -112,7 +112,7 @@ internal sealed class IntrinsicRenderer
         };
     }
 
-    /// <summary>⛔ THE CARRIER THE CALL'S VALUE IS FORMED ON: <see cref="FunctionCarrierLaw.Decide"/> of the operands as they render. The bound
+    /// <summary>The carrier the call's value is formed on: <see cref="FunctionCarrierLaw.Decide"/> of the operands as they render. The bound
     /// tree alone says whether the call is a binary64 (the lane walk gave its consumer that answer), so a binary64 call renders no operand to
     /// ask, and neither does one the function and the arithmetic mode decide.</summary>
     private CarrierChoice CarrierOf(BoundIntrinsicCall ic)
@@ -129,7 +129,7 @@ internal sealed class IntrinsicRenderer
     /// <summary>The argument <paramref name="bound"/> describes, with what its rendered operand adds: the lane that holds it, its scale and
     /// digit bound on an exact one (none stated is <see cref="IntrinsicCarrierRules.AlignedOperand.Unbounded"/>, a run-time-scaled value has
     /// neither), whether a standard mode's lift rounds it, and whether the unsigned carrier holds it.</summary>
-    /// <remarks>INTAKE(PREDICATE) — reads the RAW operand's facts only; its text is the memoized intake's.</remarks>
+    /// <remarks>INTAKE(predicate), reads the raw operand's facts only; its text is the memoized intake's.</remarks>
     private ArgumentCarrier Rendered(BoundIntrinsicCall ic, int i, ArgumentCarrier bound)
     {
         var carrier = _numbers.ArgCarrier(ic, i, lowered: false);
@@ -151,14 +151,14 @@ internal sealed class IntrinsicRenderer
     }
 
     /// <summary>
-    /// Reference-modify the function RESULT when the reference carried one (ISO §2023:8.4.3.3.3 SR2, fix-queue PB8),
-    /// through the SAME <c>CobolString.RefMod</c> — and therefore the same §2023:8.4.3.3.4 item-5c bounds check and
-    /// EC-BOUND-REF-MOD raise — that a reference-modified data item uses. No second slicer exists.
-    /// <para>⛔ THIS IS THE ONLY EMIT SITE THAT HAS TO HONOUR IT, and that is provable rather than surveyed: SR2
+    /// Reference-modify the function result when the reference carried one (ISO §2023:8.4.3.3.3 SR2),
+    /// through the SAME <c>CobolString.RefMod</c> (and therefore the same §2023:8.4.3.3.4 item-5c bounds check and
+    /// EC-BOUND-REF-MOD raise) that a reference-modified data item uses. No second slicer exists.
+    /// <para>This is the only emit site that has to honour it, and that is provable rather than surveyed: SR2
     /// admits a ref-mod only on an alphanumeric, boolean or national function, and every such result renders
     /// through this one method (reached from <c>OperandCharacters.AsString</c> and from the nested-argument visitor).
-    /// A numeric-result call cannot carry one — the binder rejects it with COBOL1629 — so the numeric and
-    /// folded channels need no arm. Wrapping HERE rather than at each caller is what keeps that true.</para>
+    /// A numeric-result call cannot carry one (the binder rejects it with COBOL1629) so the numeric and
+    /// folded channels need no arm. Wrapping here rather than at each caller is what keeps that true.</para>
     /// </summary>
     public EmitExpr RenderStringNode(BoundIntrinsicCall ic)
     {
@@ -172,11 +172,11 @@ internal sealed class IntrinsicRenderer
     private EmitExpr RefModOf(EmitExpr value, RefModSpec rm) =>
         _ctx.RequiredTree("a reference-modified function result").Places.RefModOfValue(value, rm);
 
-    /// <summary>Render an alphanumeric-result intrinsic as a C# string expression. An INSTANCE channel (P7
-    /// Step 12 — the context-free static twin is deleted): numeric-kind arguments render through the ONE
+    /// <summary>Render an alphanumeric-result intrinsic as a string expression node. An instance channel:
+    /// numeric-kind arguments render through the one
     /// <see cref="NumericRenderer"/> under <see cref="ReceiverContext.None"/> (a string-channel call has no
     /// numeric receiver), so division, float items, nested numeric intrinsics, and numeric-edited de-edits
-    /// all render where the static channel stayed loud (H3 closed).</summary>
+    /// all render.</summary>
     private EmitExpr RenderStringValue(BoundIntrinsicCall ic)
     {
         var sig = ic.Sig;

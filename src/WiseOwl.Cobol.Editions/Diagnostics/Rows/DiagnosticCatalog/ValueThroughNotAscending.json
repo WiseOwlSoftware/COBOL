@@ -15,7 +15,7 @@
   ],
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
-    "COBOL2961 — §2023:13.18.63.3 SR26: a condition-name's VALUE range does not ascend. The",
+    "COBOL2961: §2023:13.18.63.3 SR26: a condition-name's VALUE range does not ascend. The",
     "THROUGH member of the format-3 family beside COBOL2176 (SR31) and COBOL2048 (SR27), and ordered by the",
     "same sequence SR27 b) reads."
   ],

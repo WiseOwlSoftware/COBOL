@@ -13,18 +13,11 @@
   "citation": "ISO §2023:8.3.3.3.2 2)",
   "rule1985": "§1985:IV.4.2.1 SR1 / §1985:IV.4.2.2.2.2 SR2 / §1985:VI.5.15.2",
   "doc": [
-    "A <c>signedIntegerLiteral</c> slot was written with a space between the sign and its digits —",
+    "COBOL2155: a signed literal written with a space between the sign and its digits, as in",
     "`FROM ( + 1 )`. §2023:8.3.3.3.2 SR2: \"A literal shall not contain more than one sign character. If a sign is",
-    "used, it shall appear as the leftmost character of the literal.\" A literal is ONE character-string, so",
+    "used, it shall appear as the leftmost character of the literal.\" A literal is one character-string, so",
     "a separated sign is not part of it. The grammar admits the shape (the sign is its own token in these",
     "slots) and this narrows it by name rather than leaving it to the ANTLR error reporter."
-  ],
-  "comment": [
-    "COBOL2155–COBOL2158 — THE MISSING GRAMMAR SURFACES OF WAVE 39",
-    "Four general formats the printed standard carries that the grammar had never written down, so each was",
-    "a bare ANTLR syntax error on conforming source: the VALUE Format-2 signed subscript, the",
-    "EXTERNAL clause's AS phrase, the §2023:8.4.3.13 program-address-identifier and the USAGE",
-    "clause's MESSAGE-TAG exclusivity rule."
   ],
   "arms": [
     {

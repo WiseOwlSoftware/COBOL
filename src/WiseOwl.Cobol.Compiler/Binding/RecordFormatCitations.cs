@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE RULES OF THE FORMAT AND SELECT WHEN CLAUSES, AS THE EDITION BEING COMPILED NUMBERS THEM. The clauses entered the standard in
+/// The rules of the FORMAT and select when clauses, as the edition being compiled numbers them. The clauses entered the standard in
 /// ISO/IEC 1989:2002 (§2002:13.16.22 and §2002:13.16.49), kept their rules through the 2014 and 2023 editions, and were renumbered
 /// twice: 2002 prints a clause's syntax rules at <c>.2</c> and its general rules at <c>.3</c>, 2014 the same under 13.18, and 2023
 /// inserts a general subclause, so its syntax rules are <c>.3</c> and its general rules <c>.4</c>. A diagnostic cites the number in

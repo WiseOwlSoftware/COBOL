@@ -13,15 +13,15 @@
   ],
   "no1985Reason": "No1985Float",
   "comment": [
-    "§2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's form — and r3's implementor-defined exponent",
-    "range (binary64 for a procedure-division literal, D16; the receiver's binary form for a VALUE on a FLOAT item)."
+    "§2023:8.3.3.3.3 SR2/SR3/SR4 (the floating-point literal's form) and r3's implementor-defined exponent",
+    "range (binary64 for a procedure-division literal; the receiver's binary form for a VALUE on a FLOAT item)."
   ],
   "arms": [
     {
       "name": "ValueLiesOutsideImplementorDefinedExponent",
       "template": [
         "floating-point numeric literal '{0}': its value lies outside the implementor-defined exponent range for a ",
-        "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; CONFORMANCE.md ",
+        "floating-point literal — the decimal128 range, about 1E-6176 to 9.99E+6144 (ISO {cite0}; {cite1} r2; docs/conformance ",
         "§7)"
       ],
       "citations": [

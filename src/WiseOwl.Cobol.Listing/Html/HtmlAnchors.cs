@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Listing.Text;
 namespace WiseOwl.Cobol.Listing.Html;
 
 /// <summary>
-/// The link vocabulary of the HTML listing (DESIGN-listing.md section 7.2): the element id of every record the page anchors, one
+/// The link vocabulary of the HTML listing: the element id of every record the page anchors, one
 /// letter and the record's number, and where the link of a name leads (<see cref="NameHref"/>). A test or a tool addresses the page
 /// by these ids.
 /// </summary>
@@ -52,7 +52,7 @@ public static class HtmlAnchors
     /// <summary>The id of a cross-reference symbol's row (<see cref="ListingSymbol.Id"/>).</summary>
     public static string SymbolId(int symbol) => SymbolPrefix + symbol.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>⛔ WHERE A NAME ON A SOURCE LINE LINKS (DESIGN-listing.md section 7.2): a reference to the line its symbol is defined
+    /// <summary>Where a name on a source line links: a reference to the line its symbol is defined
     /// on when the page holds that line, else to the symbol's cross-reference row; the definition itself to that row, which lists the
     /// symbol's references as links. Null when the page holds neither (a link is written only to an element the page holds).</summary>
     internal static string? NameHref(ListingSymbol symbol, ListingUse use, IReadOnlySet<int> lines, bool rowsHeld) =>

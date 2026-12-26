@@ -9,12 +9,12 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The diagnostics section (DESIGN-listing.md section 6.3): every diagnostic the compilation reported of its source, each placed
+/// The diagnostics section: every diagnostic the compilation reported of its source, each placed
 /// on the listing line it names through the one index (<see cref="ListingLineIndex.Place"/>), its column converted to a position
 /// of the line's listed text, and its citations read from its message by the one reader (<see cref="ListingCitation.Scan"/>).
 /// </summary>
 /// <remarks>A diagnostic names its file as the compilation read it (a front-end or bind diagnostic) or by its full path (a backend's
-/// diagnostic on a line mapped to a COBOL statement, DESIGN-listing.md section 6.9); either finds its listed file, the second through
+/// diagnostic on a line mapped to a COBOL statement); either finds its listed file, the second through
 /// the listing's files by full path (<c>ListingBuilder</c>). A diagnostic whose location is no file the listing lists (a diagnostic about
 /// the compilation as a whole; a backend diagnostic of code no statement owns) is placed on no line and names no file, so the listing
 /// never names generated source; the summary lists it. A diagnostic on a line the listing does not print (one suppressed by a LISTING
@@ -50,7 +50,7 @@ internal static class DiagnosticSectionBuilder
         return diagnostics;
     }
 
-    /// <summary>The table of flagged constructs by edition (DESIGN-listing.md section 6.11): the edition flags of
+    /// <summary>The table of flagged constructs by edition: the edition flags of
     /// <paramref name="diagnostics"/> as the compiler raised them (<see cref="ListingDiagnostic.Flag"/>), never re-derived from a code or
     /// a message, one entry per edition, kind and construct, in that order, each naming its diagnostics in listing order.</summary>
     public static List<ListingFlaggedConstruct> FlaggedConstructs(IReadOnlyList<ListingDiagnostic> diagnostics) =>

@@ -15,12 +15,10 @@
   "citation": "ISO §2023:14.9.28.3 SR4 / SR5 / SR6",
   "rule1985": "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7 / §1985:VI.6.21.3 SR8 / §1985:VI.6.21.3 SR9",
   "doc": [
-    "COBOL2120 — a PERFORM VARYING operand violates one of §2023:14.9.28.3's lettered operand rules:",
-    "SR4 a)/b)/c) (an index-name in the VARYING or AFTER phrase), SR5 a)/b)/c) (an index-name in the FROM",
-    "phrase) or SR6 (the BY literal shall not be zero). The message names the exact rule and quotes it.",
-    "All seven obligations were absent from ONE binder function that applied no operand screen",
-    "at all, and SR5's premise was never even computed. SR6 is the one whose absence changes a program's",
-    "OUTCOME rather than its legality — <c>BY 0</c> is a guaranteed non-terminating loop."
+    "COBOL2120: a PERFORM VARYING operand violates one of §2023:14.9.28.3's operand rules: SR2 (the varied identifier ",
+    "shall reference a numeric elementary item), SR4 a)/b)/c) (an index-name in the VARYING or AFTER phrase), ",
+    "SR5 a)/b)/c) (an index-name in the FROM phrase) or SR6 (the BY literal shall not be zero). The message names the ",
+    "rule. SR6 guards a program's outcome as well as its legality: <c>BY 0</c> never changes the induction variable."
   ],
   "arms": [
     {

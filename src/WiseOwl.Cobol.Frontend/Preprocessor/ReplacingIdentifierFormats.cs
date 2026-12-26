@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE IDENTIFIER FORMATS A COPY REPLACING OPERAND ADMITS: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9 — "Text-1 and text-2 shall be one
+/// The identifier formats a COPY REPLACING operand admits: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9, "Text-1 and text-2 shall be one
 /// of the following formats of identifiers: function-identifier, qualified-data-name-with-subscripts, reference-modification,
 /// qualified-linage-counter, or qualified-report-counter", the same five for "any identifier specified in subscripts, reference
 /// modifiers, or function arguments", and "Function identifiers in text-1 or text-2 shall be intrinsic function references only". The
 /// rule is judged on the operand as written: §2002:7.1 and §2014:7.2 list the COPY statement among what shall be syntactically correct in
-/// the initial source and library text, before any declaration is known, so the screen reads WORDS and refuses what the words alone show:
+/// the initial source and library text, before any declaration is known, so the screen reads words only and refuses what the words alone show:
 /// <list type="bullet">
 /// <item>FUNCTION followed by a word that is no intrinsic function name of the edition (<see cref="IntrinsicFunctionNames"/>): the word is
 /// a user-defined function's name, or a later edition's intrinsic function;</item>

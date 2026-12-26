@@ -10,38 +10,36 @@ using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE SCREEN OF A FILE CONTROL ENTRY: the driver that runs the rows <see cref="FileControlKeyRules.RulesFor"/> holds at the edition compiled, and the general
+/// <summary>The one screen of a file control entry: the driver that runs the rows <see cref="FileControlKeyRules.RulesFor"/> holds at the edition compiled, and the general
 /// format's required clauses (<see cref="FileEntryFormats.RequiredClauses"/>), over one entry. Called once per file from
 /// <c>FileResolver.ResolveFiles</c>; why the rules are the entry's and not a statement's is <see cref="FileControlKeyRules"/>'
 /// opening paragraph.</summary>
 internal static class FileControlKeyScreen
 {
     /// <summary>Screen one file control entry against every rule of its organization. Called once per file from
-    /// <c>FileResolver.ResolveFiles</c>, so a file is reported once however many statements name it — the
-    /// one-report-per-file property the old per-verb memo (<c>_keyedCheckedFiles</c>) existed to provide, now a
-    /// consequence of WHERE the screen runs rather than a set the screen has to carry.</summary>
-    /// <remarks>A key operand already REFUSED and reported while it was resolved (<see cref="FileKeyOperand.Refused"/>) is one no
-    /// rule here may speak about again: a §2023:8.4.2.2.3 SR1 ambiguity (two items ARE described), and an operand the
-    /// capture refused for its written SHAPE (a subscript or reference-modifier, COBOL2024), recorded as written and
+    /// <c>FileResolver.ResolveFiles</c>, so a file is reported once however many statements name it.</summary>
+    /// <remarks>A key operand already refused and reported while it was resolved (<see cref="FileKeyOperand.Refused"/>) is one no
+    /// rule here may speak about again: a §2023:8.4.2.2.3 SR1 ambiguity (two items are described), and an operand the
+    /// capture refused for its written shape (a subscript or reference-modifier, COBOL2024), recorded as written and
     /// so naming no item. Either has no item, and SR2's "references nothing described" would be a false second verdict about it. The
     /// mark is the operand's own, so of two operands that share a spelling only the refused one is skipped.</remarks>
     public static void Screen(FileModel file, EditionContext edition)
     {
-        // ⛔ A SORT-MERGE FILE IS SCREENED, and the rules that speak about it say so in their own ScreenedOn set.
+        // A sort-merge file is screened, and the rules that speak about it say so in their own ScreenedOn set.
         // This method does not open with `if (file.IsSortMerge) return;`: an SD whose
         // SELECT writes ORGANIZATION INDEXED breaks §2023:12.4.5.2 SR8, a rule the table carries,
-        // so a global veto here would silence exactly the two rows written for the case.
-        // The kind is computed ONCE per entry; every row's set is tested against it.
+        // so a global veto here would silence the rows written for the case.
+        // The kind is computed once per entry; every row's set is tested against it.
         var kind = KindOf(file);
         var rules = RulesFor(edition.Edition);
         ScreenAccessMode(file, edition);
         // The clauses an entry may not write after ASSIGN at all come first (the 1985 sort-merge entry, §1985:XI.2.3.3 SR2): the
         // program hears which clauses its entry may not have before anything about the one it may.
         ScreenRole(file, edition, rules, kind, FileKeyRole.ClauseBeyondAssign);
-        // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS: a figurative constant or a numeric literal as
+        // The ASSIGN clause's format-level refusals: a figurative constant or a numeric literal as
         // literal-1 (the two arms of §2023:12.4.5.2 SR4, COBOL2645) and a list the SR5 determination does not allow
-        // (COBOL2256) are 2023 rules. An entry that may write nothing after ASSIGN — the 1985 sort-merge entry, whose row is in
-        // force exactly there — has none of them (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`,
+        // (COBOL2256) are 2023 rules. An entry that may write nothing after ASSIGN (the 1985 sort-merge entry, whose row is in
+        // force exactly there) has none of them (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`,
         // §1985:XI.2.3.3 restricts only what may follow the ASSIGN clause), so the entry's kind decides, here, where it is known.
         if (!HasApplicableRule(rules, file, kind, FileKeyRole.ClauseBeyondAssign))
             foreach (var (cursor, message) in file.EntryShapeFindings)
@@ -49,27 +47,27 @@ internal static class FileControlKeyScreen
                 using var at = edition.At(cursor);
                 edition.Error(message(AssignTargetRule.Rule1985Of(file)));
             }
-        // The entry's REQUIRED members first (§2023:12.4.5.1: a clause printed with no bracket): an entry that lacks its
+        // The entry's required members first (§2023:12.4.5.1: a clause printed with no bracket): an entry that lacks its
         // ASSIGN clause is told so before any rule over the clauses it did write.
         foreach (var required in RequiredClauses)
         {
             if ((required.ScreenedOn & kind) == 0 || !required.Applies(file) || required.Written(file)) continue;
             if (required.Role is { } key) NoteRefusal(file, new FileKeyOperand(key, required.Face, null, null, file.EntryAt, edition.Edition));
-            using var at = edition.At(file.EntryAt);   // the ABSENCE of a clause has nothing but the entry to point at
+            using var at = edition.At(file.EntryAt);   // the absence of a clause has nothing but the entry to point at
             edition.Error(DiagnosticArms.FileControlClauseRequired.ClausePrintedNoBracketAroundEntry, required.KindFace, file.DisplayName,
                 required.Face, FileControlFormat1985(kind), required.FormatsFace);
         }
         foreach (var role in Roles) ScreenRole(file, edition, rules, kind, role);
     }
 
-    /// <summary>⛔ ISO §2023:12.4.5.5.2 SR2 — "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file." The rule
-    /// constrains the ENTRY, whether or not the file is ever read, written or started, and the general format says the same: the
+    /// <summary>ISO §2023:12.4.5.5.2 SR2: "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file." The rule
+    /// constrains the entry, whether or not the file is ever read, written or started, and the general format says the same: the
     /// entry of a sequential file prints ACCESS MODE IS SEQUENTIAL alone.
     /// <para>The organization may be unwritten: "When the ORGANIZATION clause is not specified, sequential organization with the
     /// RECORD SEQUENTIAL phrase is implied" (§2023:12.4.5.10.3 GR6; §1985:VII.2.6.3 GR3), and LINE SEQUENTIAL is a sequential
     /// file (§2023:12.4.5.10.3 GR2, GR3; §2023:12.4.5.2 SR11), so <see cref="FileModel.IsSequential"/> covers the three. The predicate names
     /// the two phrases the rule names and does not negate SEQUENTIAL.</para>
-    /// <para>A SORT-MERGE FILE IS NOT ASKED: its entry has no ACCESS MODE clause at all (§1985:XI.2.3.3 SR2, §2023:12.4.5.2 SR13), and the row
+    /// <para>A sort-merge file is not asked: its entry has no ACCESS MODE clause at all (§1985:XI.2.3.3 SR2, §2023:12.4.5.2 SR13), and the row
     /// for that rule is the one report of the clause. That the file is one is known from its file description entry, which is why this
     /// is asked here and not where the entry's clauses are captured.</para>
     /// <para>Without the rule a sequential file could have the RANDOM access mode, and a READ of it would be bound as a random read of a
@@ -84,7 +82,7 @@ internal static class FileControlKeyScreen
     }
 
     /// <summary>Every row of <paramref name="role"/> in <paramref name="rules"/> over every operand the role contributes. Role-outer:
-    /// each role's operands are enumerated ONCE for all of its rules, so a file control entry costs one iterator per role rather
+    /// each role's operands are enumerated once for all of its rules, so a file control entry costs one iterator per role rather
     /// than one per rule.</summary>
     private static void ScreenRole(
         FileModel file, EditionContext edition, ImmutableArray<FileControlKeyRule> rules, FileKinds kind, FileKeyRole role)
@@ -127,14 +125,14 @@ internal static class FileControlKeyScreen
         };
     }
 
-    /// <summary>The one <see cref="FileKinds"/> member this entry IS. A file described by a sort-merge file
+    /// <summary>The one <see cref="FileKinds"/> member this entry is. A file described by a sort-merge file
     /// description entry is <see cref="FileKinds.SortMerge"/> whatever its ORGANIZATION clause said: §2023:12.4.5.1
     /// Format 4 gives it no organization to be, and every rule that cares about the clause it nonetheless wrote
     /// reads it from the <see cref="FileModel"/> directly.</summary>
     private static FileKinds KindOf(FileModel file) =>
         file.IsSortMerge ? FileKinds.SortMerge : (FileKinds)(1 << (int)file.Organization);
 
-    /// <summary>Whether any rule of <paramref name="role"/> is in force for this entry — the file's kind and the
+    /// <summary>Whether any rule of <paramref name="role"/> is in force for this entry: the file's kind and the
     /// entry-level precondition, both cheap, tested before an operand is materialized.</summary>
     private static bool HasApplicableRule(
         ImmutableArray<FileControlKeyRule> rules, FileModel file, FileKinds kind, FileKeyRole role)
@@ -144,8 +142,8 @@ internal static class FileControlKeyScreen
         return false;
     }
 
-    /// <summary>The roles, in the order a program hears about them — the §2023:12.4.5.1 format order (prime key,
-    /// alternate keys, relative key), with the ENTRY last because its rule is about what the others add up to. The clauses written
+    /// <summary>The roles, in the order a program hears about them: the §2023:12.4.5.1 format order (prime key,
+    /// alternate keys, relative key), with the entry last because its rule is about what the others add up to. The clauses written
     /// past ASSIGN (<see cref="FileKeyRole.ClauseBeyondAssign"/>) are screened before all of them, in <see cref="Screen"/>.</summary>
     private static readonly FileKeyRole[] Roles =
         [FileKeyRole.PrimeRecordKey, FileKeyRole.AlternateRecordKey, FileKeyRole.RelativeKey, FileKeyRole.Entry];

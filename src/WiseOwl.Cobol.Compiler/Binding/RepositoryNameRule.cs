@@ -22,17 +22,17 @@ internal sealed record SpecifiedUnit(string? ExternalizedName, IReadOnlyList<Nam
 }
 
 /// <summary>
-/// ⛔ DETERMINATION D-R3, WRITTEN ONCE (docs/conformance/3/D-R3.md; DESIGN-external-repository §8.3): which unit a REPOSITORY
+/// Determination D-R3, written once (docs/conformance/3/D-R3.md): which unit a REPOSITORY
 /// specifier <c>{PROGRAM | FUNCTION | CLASS | INTERFACE} word [AS literal]</c> names, over the compilation group and the external
-/// repository. The four kinds state one rule in one shape — "Literal-n, if specified, or …-name-1, if literal-n is not specified"
-/// names a unit (§2023:12.3.8.3 SR14, SR10, SR6 and SR9; §2014:12.3.7.2 and §2002:12.2.7.2, the same rules) — so they take one
-/// answer, an EXTERNALIZED name, by which the details are then taken (§2023:12.3.8.4 GR10 and GR11):
+/// repository. The four kinds state one rule in one shape, "Literal-n, if specified, or …-name-1, if literal-n is not specified"
+/// names a unit (§2023:12.3.8.3 SR14, SR10, SR6 and SR9; §2014:12.3.7.2 and §2002:12.2.7.2, the same rules), so they take one
+/// answer, an externalized name, by which the details are then taken (§2023:12.3.8.4 GR10 and GR11):
 /// <list type="number">
 /// <item>the literal, or the word when no literal is written, when a unit of the group or of the repository has that externalized name
 /// (GR10 and GR11 with their NOTEs, GR2);</item>
-/// <item>when none has it and the specifier writes no literal, the externalized name of the unit that DECLARES the word: a program
+/// <item>when none has it and the specifier writes no literal, the externalized name of the unit that declares the word: a program
 /// prototype or definition is one that the word is "the name of" (SR14), whatever its own AS phrase says. Units of one externalized
-/// name are one unit (a prototype and its definition). When units of DIFFERENT externalized names declare the word, no rule says which
+/// name are one unit (a prototype and its definition). When units of different externalized names declare the word, no rule says which
 /// is meant, so none is taken and the specifier is refused (COBOL1508). Beside a literal the word names nothing;</item>
 /// <item>when step 1 answered and a different unit of the kind declares the word, the answer stands and the compilation warns
 /// (<see cref="ReportShadowed"/>), unless a literal picked one of the units that declare the word.</item>

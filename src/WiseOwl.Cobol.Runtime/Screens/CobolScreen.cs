@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The engine of one screen record (docs/rearchitecture/DESIGN-screen-facility.md section 4.3): it places the record, draws its fields
+/// The engine of one screen record: it places the record, draws its fields
 /// on the terminal's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
 /// code that touches COBOL data. An item number is the entry's index in the layout; occurrence numbers count from 1, and are 0 for a
 /// dimension the item does not have.
@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <remarks>
 /// The terminal and the screen are the current run unit's (<see cref="RunUnit.Terminal"/>), found at each statement as the other
 /// runtime verbs find the run unit's clock. The engine does not know whether checking is on: it answers every condition whose event
-/// happened, and the generated code raises those that checking enables (section 2.10).
+/// happened, and the generated code raises those that checking enables.
 /// </remarks>
 [GeneratedCodeCallable]
 public sealed class CobolScreen
@@ -20,8 +20,8 @@ public sealed class CobolScreen
     private const string NormalTermination = "0000";
     private const string NoInputItem = "8000";          // §2023:9.2.3 item 3 a
     private const string InconsistentData = "8001";     // §2023:9.2.3 item 3 b
-    private const string NoKeyboard = "9001";           // row I7
-    private const string NoScreenMode = "9002";         // row I7: the terminal does not show the screen
+    private const string NoKeyboard = "9001";           // the terminal has no keyboard
+    private const string NoScreenMode = "9002";         // the terminal does not show the screen
 
     private readonly ScreenFieldSpec[] _layout;
     private readonly ScreenAttributeSettings _attributes;
@@ -37,7 +37,7 @@ public sealed class CobolScreen
     /// record's entries: it is the generated code's, which keeps it where the source element's static items are, because several
     /// engines of one record (an activation each of a function or of a recursive program) share the one copy
     /// (<see cref="ScreenAttributeSettings"/>). <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
-    /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
+    /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form;
     /// <paramref name="store"/> transfers the field's characters to the receiving item and answers what happened: no condition
     /// when the field is transferred, <see cref="ScreenConditions.DataIncompatible"/> when the argument rule of NUMVAL or NUMVAL-C
     /// refuses the characters, <see cref="ScreenConditions.SizeTruncation"/> when the transfer has a size error where checking for
@@ -45,7 +45,7 @@ public sealed class CobolScreen
     /// for the editor; <paramref name="operand"/>
     /// reads an identifier operand of LINE, COLUMN or a color clause; <paramref name="unchanged"/> (item) is asked in ACCEPT right
     /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
-    /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
+    /// does not change the field: for a numeric-edited item the numeric form of its de-edited value, for every other
     /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
     public CobolScreen(ScreenFieldSpec[] layout, ScreenAttributeSettings attributes, Func<int, int, int, string> load,
@@ -99,7 +99,7 @@ public sealed class CobolScreen
             if ((entry.Behavior & ScreenBehavior.Output) == 0 || entry.Size == 0) continue;
             Shown shown = Show(statement, field);
             Draw(screen, shown, shown.Fitted);
-            // Row U4: the cursor is left after the last character drawn.
+            // The cursor is left after the last character drawn.
             statement.PlaceCursor(field.Line, field.Column + field.VisibleLength);
         }
 
@@ -166,7 +166,7 @@ public sealed class CobolScreen
         {
             statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
             statement.Present();
-            // Row I7: the device failed, so the operator sees nothing of what the keys do. Nothing is transferred.
+            // The device failed, so the operator sees nothing of what the keys do. Nothing is transferred.
             if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
             if (statement.ReadKey() is not { } key)
             {
@@ -174,7 +174,7 @@ public sealed class CobolScreen
                 break;
             }
             if (editor.Apply(key) == EditorAnswer.Refused) statement.Bell();
-            // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
+            // The later field shows over the earlier where two overlap, so every field is drawn again in order.
             foreach ((Shown shown, int input) in shownFields)
             {
                 if (!shown.Secure) Draw(screen, shown, input < 0 ? shown.Fitted : fields[input].Content);
@@ -182,7 +182,7 @@ public sealed class CobolScreen
         }
         statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
 
-        // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
+        // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order. A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
         // the numeric form of that value, so it returns the value even when its positions could not show it
         // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred", and the completion is unsuccessful:
@@ -204,7 +204,7 @@ public sealed class CobolScreen
             if (answer == ScreenConditions.DataIncompatible) crtStatus = InconsistentData;
         }
 
-        // Rows U5 and U6: the cursor locator is stored as the cursor stood, except after 8000 and 9xxx.
+        // The cursor locator is stored as the cursor stood, except after 8000 and 9xxx.
         return statement.End(crtStatus, cursor: terminatorPressed || crtStatus == InconsistentData);
     }
 
@@ -241,7 +241,7 @@ public sealed class CobolScreen
         int to = from;
         while (to < fields.Length && fields[to].Item < end) to++;
         var statement = new Statement(owner, screen, terminal, showing, fields, from, to, Operand) { Log = log };
-        // Row I7: the terminal could not be put in screen mode.
+        // The terminal could not be put in screen mode.
         if (!showing) statement.Log.Add(ScreenConditions.Implementor);
         return statement;
     }
@@ -281,7 +281,7 @@ public sealed class CobolScreen
         statement.Screen.BlankScreen(ScreenAppearance.Foreground(_layout, entry, statement.Operand),
             ScreenAppearance.Background(_layout, entry, statement.Operand));
 
-    /// <summary>The device form of a field (row I4), whole and fitted to its character positions, and how the field looks.</summary>
+    /// <summary>The device form of a field, whole and fitted to its character positions, and how the field looks.</summary>
     private Shown Show(Statement statement, PlacedField field)
     {
         ScreenFieldSpec entry = _layout[field.Item];
@@ -294,8 +294,8 @@ public sealed class CobolScreen
     }
 
     /// <summary>Put the characters of a field's visible positions on the screen. A surrogate pair that the end of the line cuts
-    /// shows a space in its one visible position: half a character is none (row I11), and the field keeps the pair whole in the
-    /// positions beyond the line (row U8).</summary>
+    /// shows a space in its one visible position: half a character is none, and the field keeps the pair whole in the
+    /// positions beyond the line.</summary>
     private static void Draw(VirtualScreen screen, Shown shown, ReadOnlySpan<char> characters)
     {
         PlacedField field = shown.Field;
@@ -308,7 +308,7 @@ public sealed class CobolScreen
     }
 
     /// <summary>
-    /// Fit a device form to the character positions of its field (row I4). A numeric item's form is an argument of NUMVAL: its
+    /// Fit a device form to the character positions of its field. A numeric item's form is an argument of NUMVAL: its
     /// digits, the decimal separator when it has decimal places, a leading minus sign when it is negative. It stands at the right
     /// of the field; when it is longer than the field, leading zeros of its integer part are dropped as far as it needs to fit,
     /// and a form that still does not fit shows an asterisk in every position, which NUMVAL refuses. Every other item's form is
@@ -361,7 +361,7 @@ public sealed class CobolScreen
         public void Bell() => Device(static (device, _) => device.Bell());
 
         /// <summary>A call of the device. An <see cref="IOException"/> is the device failing (a closed pipe, a console that is
-        /// gone): the statement stops showing, EC-SCREEN-IMP is among its conditions (row I7), and the terminal leaves screen
+        /// gone): the statement stops showing, EC-SCREEN-IMP is among its conditions, and the terminal leaves screen
         /// mode until the next screen statement asks it to enter again.</summary>
         private void Device(Action<ITerminal, VirtualScreen> call)
         {
@@ -384,7 +384,8 @@ public sealed class CobolScreen
         public ReadOnlySpan<PlacedField> Range => fields.AsSpan(from, to - from);
 
         /// <summary>Put the cursor at a position of the statement's placement. The placement stands when the terminal's size
-        /// changes during the statement (row U10), so the position is brought into the screen as it is now.</summary>
+        /// changes during the statement (docs/conformance, D-SCREEN-RESIZE), so the position is brought into the screen as it is
+        /// now.</summary>
         public void PlaceCursor(int line, int column)
         {
             screen.CursorLine = Math.Clamp(line, 1, screen.Size.Lines);
@@ -392,15 +393,15 @@ public sealed class CobolScreen
         }
 
         /// <summary>§2023:14.9.11.4 GR13 and §2023:14.9.1.4 GR22: two overlapping items of the statement's kind set
-        /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions (row U7).</summary>
+        /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions.</summary>
         public void TestOverlap(ScreenFieldSpec[] layout, int item, ScreenBehavior kind)
         {
             if (ScreenPlacement.FindOverlap(layout, fields, item, kind).Later >= 0) Log.Add(ScreenConditions.FieldOverlap);
         }
 
-        /// <summary>Show the screen, hand it to the dump of the virtual screen (section 5.2), and answer the outcome. A CRT status
-        /// 9xxx sets EC-SCREEN-IMP to exist (row I7). The cursor locator is answered only when <paramref name="cursor"/> and
-        /// neither number is above 999 (row U6).</summary>
+        /// <summary>Show the screen, hand it to the dump of the virtual screen, and answer the outcome. A CRT status
+        /// 9xxx sets EC-SCREEN-IMP to exist. The cursor locator is answered only when <paramref name="cursor"/> and
+        /// neither number is above 999 (docs/conformance, D-SCREEN-CURSOR-LOCATOR-RANGE).</summary>
         public ScreenOutcome End(string crtStatus, bool cursor)
         {
             if (crtStatus[0] == '9') Log.Add(ScreenConditions.Implementor);

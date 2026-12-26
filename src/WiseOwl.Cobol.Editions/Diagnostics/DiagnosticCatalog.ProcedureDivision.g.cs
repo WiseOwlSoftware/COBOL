@@ -6,8 +6,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
-    // Written exception-name resolution — ONE funnel (EcNameResolution; kb/Work R05). The unknown-name and
-    // introduction-gate texts existed as four verbatim copies each before the funnel.
+    // Written exception-name resolution goes through one place, EcNameResolution.
     public static readonly DiagnosticDescriptor EcNameUnknown = new(
         "COBOL0711", "ec-name-unknown", DiagnosticSeverity.Error,
         "A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic "
@@ -17,7 +16,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:14.6.13.1.1",
         No1985Rule: No1985Exception);
 
-    /// <summary>COBOL0717 — ec user not specified in raising.</summary>
+    /// <summary>COBOL0717: a level-3 EC-USER exception-name is not specified in the RAISING phrase of the header (§2023:14.9.18.3 SR2).</summary>
     public static readonly DiagnosticDescriptor EcUserNotSpecifiedInRaising = new(
         "COBOL0717", "ec-user-not-specified-in-raising", DiagnosticSeverity.Error,
         "A level-3 EC-USER exception-name used by a GOBACK, RAISE, EXIT or STOP statement is not specified in the RAISING "
@@ -28,7 +27,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:14.9.18.3 SR2 / §2023:14.9.14.3 SR3",
         No1985Rule: No1985Exception);
 
-    /// <summary>COBOL0805 — arithmetic composite too wide.</summary>
+    /// <summary>COBOL0805: the composite of operands of an arithmetic statement exceeds 31 digits, 18 at COBOL-85 (§2023:14.7.7).</summary>
     public static readonly DiagnosticDescriptor ArithmeticCompositeTooWide = new(
         "COBOL0805", "arithmetic-composite-too-wide", DiagnosticSeverity.Error,
         "The composite of the operands of an arithmetic statement spans more than 31 digits (18 at COBOL-85). §2023:14.7.7 rule 2 a): \"the "
@@ -39,7 +38,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.7.7"
         + " / §1985:VI.6.4.4 SR2");
 
-    /// <summary>COBOL0858 — raising phrase name invalid.</summary>
+    /// <summary>COBOL0858: a name in a procedure division header's RAISING phrase is not one §2023:14.2.2 SR7, SR8 or SR9 allows:
+    /// a level-3 EC-USER exception-name, or a class or interface of the REPOSITORY paragraph.</summary>
     public static readonly DiagnosticDescriptor RaisingPhraseNameInvalid = new(
         "COBOL0858", "raising-phrase-name-invalid", DiagnosticSeverity.Error,
         "A name in a RAISING phrase is not what §2023:14.2.2 allows. SR7: \"Exception-name-1 shall be a level-3 exception-name "
@@ -58,7 +58,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.6.13.1",
         No1985Rule: No1985Exception);
 
-    /// <summary>COBOL0888 — procedure header item not linkage root.</summary>
+    /// <summary>COBOL0888: a PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry
+    /// (§2023:14.2.2 SR1, SR5).</summary>
     public static readonly DiagnosticDescriptor ProcedureHeaderItemNotLinkageRoot = new(
         "COBOL0888", "procedure-header-item-not-linkage-root", DiagnosticSeverity.Error,
         "A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. §2023:14.2.2 SR1, for USING: "
@@ -67,7 +68,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.2.2 SR1, SR5",
         Rule1985: "§1985:X.5.1");
 
-    /// <summary>COBOL1506 — user function argument rule.</summary>
+    /// <summary>COBOL1506: a user-defined function activation with the wrong number of arguments (§2023:14.8.2.1).</summary>
     public static readonly DiagnosticDescriptor UserFunctionArgumentRule = new(
         "COBOL1506", "user-function-argument-rule", DiagnosticSeverity.Error,
         "The number of arguments of a user-defined function activation differs from the number of its formal parameters, "
@@ -75,7 +76,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.8.2.1",
         No1985Rule: No1985Function);
 
-    /// <summary>COBOL1507 — function id returning required.</summary>
+    /// <summary>COBOL1507: function id returning required.</summary>
     public static readonly DiagnosticDescriptor FunctionIdReturningRequired = new(
         "COBOL1507", "function-id-returning-required", DiagnosticSeverity.Error,
         "A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 "
@@ -86,7 +87,7 @@ public static partial class DiagnosticCatalog
         No1985Rule: "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no "
         + "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002.");
 
-    /// <summary>COBOL1553 — by value formal class.</summary>
+    /// <summary>COBOL1553: a BY VALUE formal parameter is not of class numeric, message-tag, object or pointer (§2023:14.2.2 SR2).</summary>
     public static readonly DiagnosticDescriptor ByValueFormalClass = new(
         "COBOL1553", "by-value-formal-class", DiagnosticSeverity.Error,
         "A BY VALUE formal parameter is not of class numeric, message-tag, object or pointer. §2023:14.2.2 SR2: \"Each "
@@ -127,7 +128,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.8.2 / §2023:14.9.4.3 / §2023:14.9.39.3",
         No1985Rule: "The check is made only when the callee's formal parameters are known at compile time, for AS NESTED or a program prototype (2002 constructs refused at --std 85); the 1985 CALL statement has no compile-time callee signature, and its storage-description rules are general rules of execution, §1985:X.5.2.4 GR13/GR14, not a syntax rule of the CALL general format (§1985:X.5.2.2).");
 
-    /// <summary>COBOL2648 — a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /
+    /// <summary>COBOL2648: a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /
     /// SR5 / SR6 or the §2023:14.2.1 using-phrase format. <c>ProcedureHeaderScreen</c> is its only reporter,
     /// called by the program / function arm and the method arm alike.</summary>
     public static readonly DiagnosticDescriptor ProcedureHeaderParameter = new(
@@ -141,13 +142,13 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.2.1 / §2023:14.2.2 SR1, SR5, SR6",
         Rule1985: "§1985:X.5.1");
 
-    /// <summary>COBOL2796 — a conditional statement (a statement whose conditional phrase is written and whose
+    /// <summary>COBOL2796: a conditional statement (a statement whose conditional phrase is written and whose
     /// explicit scope terminator is not) is written as the operand of a phrase whose general format prints
     /// imperative-statement-n: `READ F AT END IF X = 1 DISPLAY "A" NOT AT END …`. Refused by
     /// <c>ProcedureFormatPass</c> at every edition; IF's statement-1 / statement-2 are the one operand that admits
     /// a trailing conditional statement (§2023:14.9.19.3 SR1). §2023:14.5.3.3 gives a [NOT] phrase to the most recent open
     /// statement that may take it, so in `SUBTRACT … ON SIZE ERROR ADD 1 TO D NOT ON SIZE ERROR …` the NOT phrase is
-    /// the ADD's and the ADD is the conditional statement refused here (kb/Work PB3830).</summary>
+    /// the ADD's and the ADD is the conditional statement refused here.</summary>
     public static readonly DiagnosticDescriptor ConditionalStatementAsImperative = new(
         "COBOL2796", "conditional-statement-as-imperative", DiagnosticSeverity.Error,
         "A conditional statement is written where the general format requires an imperative-statement. Any statement "
@@ -160,7 +161,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.5.1; Table 12; §2023:14.5.3.3; §2023:14.9.19.3 SR1",
         Rule1985: "§1985:IV.6.4.2.1.1 / §1985:IV.6.4.2.3.1");
 
-    /// <summary>COBOL2797 — the procedure division body mixes §2023:14.2.1 Format 1 (with sections) and Format 2
+    /// <summary>COBOL2797: the procedure division body mixes §2023:14.2.1 Format 1 (with sections) and Format 2
     /// (without sections): a sentence or a paragraph outside every section in a division that has
     /// sections or DECLARATIVES, or a second DECLARATIVES portion. Refused by <c>ProcedureFormatPass</c> at every
     /// edition.</summary>
@@ -173,14 +174,14 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.2.1; §2023:14.4.1",
         Rule1985: "§1985:IV.6.4.1.4.2 / §1985:IV.6.4.1.2 / §1985:IV.6.4.1.1");
 
-    /// <summary>COBOL3803 — a <c>RAISE EXCEPTION</c> of a NONFATAL exception-name whose checking is not enabled at
+    /// <summary>COBOL3803: a <c>RAISE EXCEPTION</c> of a nonfatal exception-name whose checking is not enabled at
     /// that statement, so the statement raises nothing. A quality-of-implementation advisory, never a
-    /// refusal: the source is conforming and does exactly what the standard says (kb/Work PB867), but the outcome is
-    /// one a reader of the source does not expect — the standard's own Annex D.2.5 sample program writes eleven such
+    /// refusal: the source is conforming and does exactly what the standard says, but the outcome is
+    /// one a reader of the source does not expect: the standard's own Annex D.2.5 sample program writes eleven such
     /// RAISEs and no TURN directive. "Provably" is exact here: checking is lexical (§2023:7.3.25.4 GR6; an exception-checking
     /// PERFORM's WHEN phrase is an implicit TURN over imperative-statement-1, §2023:14.9.28.4 GR14), so the enablement the
-    /// binder folds at the statement is the one the generated code obeys — the advisory and
-    /// <c>RaiseStatementEmitter.EmitRaise</c>'s nothing-emitted arm read the SAME <c>BoundRaise.Enabled</c>. A FATAL name with
+    /// binder folds at the statement is the one the generated code obeys: the advisory and
+    /// <c>RaiseStatementEmitter.EmitRaise</c>'s nothing-emitted arm read the same <c>BoundRaise.Enabled</c>. A fatal name with
     /// checking off is not advised: it terminates the run unit (the §2023:14.6.13.1.3 GR8 implementor arm),
     /// which no reader misses.</summary>
     public static readonly DiagnosticDescriptor RaiseCheckingNotEnabled = new(
@@ -198,9 +199,9 @@ public static partial class DiagnosticCatalog
         + " / §2023:14.9.29.4 GR1",
         No1985Rule: No1985Exception);
 
-    // procedureName (word [OF|IN word]) is the one production of the two header slots AND every
-    // reference, so `P1 OF S1.` / `S1 OF X SECTION.` parsed, were declared under their glued text (P1OFS1, S1OFX)
-    // and `PERFORM P1OFS1` ran the procedure. ProcedureTableBuilder.HeaderName is the ONE reader of a header's name.
+    // The grammar's procedureName (word [OF|IN word]) is the one production of both header slots and of every
+    // reference, so `P1 OF S1.` and `S1 OF X SECTION.` parse. ProcedureTableBuilder.HeaderName is the reader of a header's
+    // name: it reports the qualifier and declares the head word alone.
     public static readonly DiagnosticDescriptor QualifiedProcedureHeader = new(
         "COBOL5716", "qualified-procedure-header", DiagnosticSeverity.Error,
         "A paragraph header or section header names its procedure with a qualifier (OF / IN). ISO §2023:14.2.1's general "
@@ -212,8 +213,8 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:IV.6.4.1.4.2");
 
     // The ALL operand of the X3.23-1985 USE FOR DEBUGGING names a procedure, where the facility's
-    // `ALL [REFERENCES OF] identifier-1` takes a data item. It was reported as COBOL1571's legal-but-unmodeled data
-    // subject, which told the user the program was right and the compiler incomplete.
+    // `ALL [REFERENCES OF] identifier-1` takes a data item. It has its own code because the program is wrong:
+    // COBOL1571, the legal-but-unmodeled data subject, would tell the user the compiler is incomplete.
     public static readonly DiagnosticDescriptor DebugAllOperandIsProcedure = new(
         "COBOL5848", "debug-all-operand-is-procedure", DiagnosticSeverity.Error,
         "The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item. "
@@ -225,7 +226,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:8.4.2.1",
         Rule1985: "§1985:XV.3.2.2");
 
-    /// <summary>COBOL6827 — the FROM or INTO operand of a READ, RETURN, WRITE, REWRITE or RELEASE is the file's own record area, at
+    /// <summary>COBOL6827: the FROM or INTO operand of a READ, RETURN, WRITE, REWRITE or RELEASE is the file's own record area, at
     /// the editions that forbid it. §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the
     /// record area associated with file-name-1 must not be the same storage area." (READ, RETURN), §1985:IX.4.6.3 SR1: "Record-name-1
     /// and identifier-1 must not reference the same storage area." (WRITE, REWRITE, RELEASE); COBOL-2002 words both as syntax rules

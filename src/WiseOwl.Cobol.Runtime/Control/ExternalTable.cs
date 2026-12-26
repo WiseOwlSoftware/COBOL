@@ -5,23 +5,23 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The run-unit EXTERNAL data store (ISO §2023:8.6.7 / §2023:13.18.22): ONE storage copy per external name for the whole
-/// run unit, represented as the record's character image (the same Tier-B string-canonical shape the data model
-/// uses for shared storage — never a persisted byte substrate). Every program describing the same external name
-/// windows the same cell; CANCEL does NOT reset it (§2023:14.9.5.4 GR8). The §2023:13.18.22.4 GR6 / §2023:14.8.4 conformance checks
-/// run through <see cref="Describe"/> — each describing runtime element registers its compile-time
-/// <see cref="ExternalDescriptor"/> at activation entry and is compared against every OTHER describer already
-/// registered (the run-unit-global SHALLs of §2023:14.8.4.2–.4), raising the paired EC-EXTERNAL condition when the
+/// The run-unit EXTERNAL data store (ISO §2023:8.6.7 / §2023:13.18.22): one storage copy per external name for the whole
+/// run unit, represented as the record's character image (the same character-string form the data model
+/// uses for shared storage, never a persisted byte substrate). Every program describing the same external name
+/// windows the same cell; CANCEL does not reset it (§2023:14.9.5.4 GR8). The §2023:13.18.22.4 GR6 / §2023:14.8.4 conformance checks
+/// run through <see cref="Describe"/>, each describing runtime element registers its compile-time
+/// <see cref="ExternalDescriptor"/> at activation entry and is compared against every other describer already
+/// registered (the run-unit-wide rules of §2023:14.8.4.2 and §2023:14.8.4.4), raising the paired EC-EXTERNAL condition when the
 /// CALL-site/activated-element enablement gate passes (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e).
-/// One INSTANCE per run unit on <see cref="RunUnit"/> ("once per run unit" is the spec's own scoping,
-/// §2023:14.6.2.3.2); the static <see cref="ExternalStore"/> shim keeps the emitted surface unchanged pre-G8.
+/// One instance per run unit on <see cref="RunUnit"/> ("once per run unit" is the spec's own scoping,
+/// §2023:14.6.2.3.2); emitted code reaches it through the static <see cref="ExternalStore"/> facade.
 /// </summary>
 public sealed class ExternalTable
 {
     private readonly Dictionary<string, StorageCell> _cells = new(ExternalizedNames.Comparer);
     // Per external name: each describing element's descriptor, keyed by the describer's unit path. A
     // re-activation re-describes identically (compile-time constants), so same-key replacement is a no-op;
-    // CANCEL does not remove entries (the external storage — and hence its description — persists, §2023:14.9.5.4 GR8).
+    // CANCEL does not remove entries (the external storage, and hence its description, persists, §2023:14.9.5.4 GR8).
     private readonly Dictionary<string, Dictionary<string, ExternalDescriptor>> _describers = new(ExternalizedNames.Comparer);
 
     // The class halves whose descriptions are all registered. The key is the half's literal in the generated code, one string
@@ -50,17 +50,17 @@ public sealed class ExternalTable
     }
 
     /// <summary>Register <paramref name="describer"/>'s description of external <paramref name="name"/> and check
-    /// its conformance against every OTHER describer already registered in the run unit (ISO §2023:14.8.4; raise points
-    /// §2023:14.9.4.4 GR3e / §2023:14.9.23.4 GR7d). <paramref name="gate"/> is the pre-ANDed enablement mask — CALL-site
-    /// mask &amp; activated element's before-Environment-division mask (§2023:14.8.4.1's both-elements rule) — so a
+    /// its conformance against every other describer already registered in the run unit (ISO §2023:14.8.4; raise points
+    /// §2023:14.9.4.4 GR3e / §2023:14.9.23.4 GR7d). <paramref name="gate"/> is the pre-ANDed enablement mask, CALL-site
+    /// mask &amp; activated element's before-Environment-division mask (§2023:14.8.4.1's both-elements rule), so a
     /// zero gate stores without checking (checking not enabled ⇒ the condition is not raised, §2023:14.6.13.1.1).
     /// A detected violation whose bit is in the gate throws <see cref="CobolCallException"/> carrying the Table 13
     /// level-3 name: the activation unwinds to the CALL site ("the program call is not successful", §2023:14.9.4.4 GR3e), where
     /// the ON EXCEPTION phrase or the §2023:14.6.13.1.3 sequence takes it (§2023:14.9.4.4 GR3h).</summary>
     public void Describe(string describer, string name, ExternalDescriptor desc, ExternalChecks gate)
     {
-        // An external FILE CONNECTOR and an external RECORD are different external object classes that may share
-        // one name (an FD IS EXTERNAL externalizes both under the FD name, §2023:13.18.22.4 GR4a/GR4b) — bucket by
+        // An external file connector and an external RECORD are different external object classes that may share
+        // one name (an FD IS EXTERNAL externalizes both under the FD name, §2023:13.18.22.4 GR4a/GR4b): bucket by
         // kind so the two registrations never overwrite or cross-compare.
         string key = desc switch
         {

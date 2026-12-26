@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 
-/// <summary>The external repository one compilation reads (ISO §2023:8.13; DESIGN-external-repository §8.6, §9.3): the
-/// <c>--repository</c> directories in the order given — the output directory when none is given — then the
+/// <summary>The external repository one compilation reads (ISO §2023:8.13): the
+/// <c>--repository</c> directories in the order given (the output directory when none is given) then the
 /// <c>--reference</c> assemblies in order. <paramref name="OutputPath"/> is the assembly this compilation produces, which is
-/// never consulted for resolution (its previous build only by <paramref name="Check"/>'s comparison, §2023:9.2).
+/// never consulted for resolution (its previous build only by <paramref name="Check"/>'s comparison).
 /// <paramref name="DirectoriesNamed"/> is true when the directories were written on the command line, so one that does not
 /// exist is an error (REPO-10) rather than an empty repository. <paramref name="Inputs"/> is the compilation's ambient-input
 /// record: every existence probe of a named place goes through it, and the provider marks it when it consults the

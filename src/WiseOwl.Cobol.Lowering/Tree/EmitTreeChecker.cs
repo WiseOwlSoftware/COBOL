@@ -17,7 +17,7 @@ public sealed record EmitTreeFinding(EmitFamily Family, StatementSpan? Span, str
         $"[{Family}] {Where}{(Span is null ? "" : $" ({Span.File}:{Span.Line})")}: {Message}";
 }
 
-/// <summary>The tree failed its check: an internal error of the lowering, never of the COBOL program (kb/Work PB6838).</summary>
+/// <summary>The tree failed its check: an internal error of the lowering, never of the COBOL program.</summary>
 public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findings)
     : InvalidOperationException($"the emit tree failed its check, {findings.Length} finding(s): {string.Join(" | ", findings.Take(5))}")
 {
@@ -26,12 +26,12 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 }
 
 /// <summary>
-/// ⛔ THE EMIT TREE'S OWN CHECK (kb/Work PB6838, PB6848; the plan's section 3, D7): what the IL emitter would otherwise discover as a corrupt image, found in the tree, in the
+/// The emit tree's own check: what the IL emitter would otherwise discover as a corrupt image, found in the tree, in the
 /// lowering's terms. It checks that
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type or an object type the module does not declare (<see cref="EmitModule.OoTypes"/>);</item>
-/// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state that the narrowed declaration node set can break
-/// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D18 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
+/// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state that the declaration node set can break
+/// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D24 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
 /// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
@@ -43,7 +43,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// </list>
 /// It never throws on a defective tree: it reports, computing every node's type itself (a node's own <c>Type</c> is defined only on a tree that passes).
 /// <see cref="CheckOrThrow"/> is the mode a test host runs on every compile: <c>Lowerer.Lower</c> runs it when the host sets the AppContext switch
-/// <see cref="TestHostSwitch"/>, which <c>tests/Directory.Build.props</c> sets for every test project (the plan's D7).
+/// <see cref="TestHostSwitch"/>, which <c>tests/Directory.Build.props</c> sets for every test project.
 /// </summary>
 public static class EmitTreeChecker
 {
@@ -96,7 +96,7 @@ public static class EmitTreeChecker
             foreach (var method in type.Methods.Where(m => m.HasBody).Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod))
                 .Concat(type.StaticConstructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
-            // a constructor's base call reads its parameters and no instance (rule D23): checked against a static method of them
+            // a constructor's base call reads its parameters and no instance: checked against a static method of them
             foreach (var ctor in type.Constructors.Where(c => c.Base is not null))
                 new EmitBodyChecker(types, findings, qualified + "." + ConstructorDecl.MetadataName + "(base)", qualified, EmitDeclarationChecker.AsMethod(ctor) with { IsStatic = true }, ooTypes)
                     .CheckBaseConstructorCall(ctor.Base!);
@@ -111,7 +111,7 @@ public static class EmitTreeChecker
         if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
     }
 
-    /// <summary>⛔ D18 (kb/Work PB6879): a field's initializer is checked as an expression of no method: of the field's type, naming no <c>this</c>, parameter or local. The findings
+    /// <summary>D18: a field's initializer is checked as an expression of no method: of the field's type, naming no <c>this</c>, parameter or local. The findings
     /// that are no body rule's (B1, B2) are stated as the rule's.</summary>
     private static void CheckInitializer(DeclaredTypes types, List<EmitTreeFinding> findings, string qualified, FieldDecl field, EmitExpr initializer)
     {
@@ -129,7 +129,7 @@ public static class EmitTreeChecker
                 AttributeArgumentConstants(argument, types, findings, where);
     }
 
-    /// <summary>The constants of one attribute argument: the constant itself, or each element of an array argument (kb/Work PB6912); any other expression is D15's.</summary>
+    /// <summary>The constants of one attribute argument: the constant itself, or each element of an array argument; any other expression is D15's.</summary>
     private static void AttributeArgumentConstants(EmitExpr argument, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
         if (argument is Constant constant) DeclaredConstant(constant, types, findings, where);

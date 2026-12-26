@@ -13,23 +13,24 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ WHAT THE GROUP PUBLISHES FOR PARAMETERIZED DEFINITIONS, AND WHERE EACH EXPANSION OF ONE LIVES (ISO §2023:9.3.12, §2023:9.3.13;
-/// DESIGN-external-repository §10.5). It runs once the group is bound — a class's record is its surface, which exists only
-/// then — and does three things in order: it states each skeleton the group writes (its source, formals, the identity every specifier of
+/// What the group publishes for parameterized definitions, and where each expansion of one lives (ISO §2023:9.3.12, §2023:9.3.13).
+/// It runs once the group is bound, a class's record is its surface, which exists only
+/// then, and does three things in order: it states each skeleton the group writes (its source, formals, the identity every specifier of
 /// its own REPOSITORY paragraph stands for, and the <see cref="CompileState"/> it was compiled under); it computes each expansion's
 /// <see cref="ExpansionKey"/> from the records of everything the expansion names; and it places the expansion:
 /// <list type="number">
 /// <item><b>Import before expand.</b> An expansion of its name and key that the search space already holds is the class: the group
 /// emits nothing for its own copy and names the existing types (the copy it bound is the same text over the same surfaces, which is
-/// what the key says) — provided it was made over the assemblies THIS compilation's classes live in, which the key does not say
+/// what the key says), provided it was made over the assemblies this compilation's classes live in, which the key does not say
 /// (it hashes a class's record, not its home): the <see cref="ExpansionIdentity.Homes"/> it recorded equal this compilation's. The home of
-/// a class written here is this group's own output — a reference cycle the CLR and Roslyn accept when a later build imports it — and of an
+/// a class written here is this group's own output, a reference cycle the CLR and Roslyn accept when a later build imports it, and of an
 /// imported class the assembly it came from.</item>
-/// <item><b>Otherwise (a) an assembly of its own</b> when its code names no class or interface of THIS group — every actual and every
+/// <item><b>Otherwise (a) an assembly of its own</b> when its code names no class or interface of this group, every actual and every
 /// resolution lies outside it: the driver compiles the expansion's text under the skeleton's recorded state into
 /// <c>&lt;externalized name&gt;.dll</c> beside the output; <b>or (b) this group's assembly</b>, because an assembly of its own would need
-/// the group's NEW assembly, or because that file holds the same expansion compiled against other assemblies.</item>
-/// <item><b>A stale expansion</b> — the same name and the same definition and actuals under another key — is never imported: it is named
+/// the group's new assembly, because that file holds the same expansion compiled against other assemblies, or because the compilation
+/// writes no assembly at all.</item>
+/// <item><b>A stale expansion</b>, the same name and the same definition and actuals under another key, is never imported: it is named
 /// by REPO-9 with the first component of its key that changed and every assembly of the search space that references it, and replaced.</item>
 /// </list>
 /// </summary>
@@ -40,7 +41,7 @@ internal static class ExpansionPlacementPass
         CompileInputs inputs, ExpansionIdentity? publishAs)
     {
         var expansionFiles = new ExpansionFileInspector(repository);
-        // The compilation of an expansion's own assembly: its text is the expansion's, so the one class or interface it defines IS the
+        // The compilation of an expansion's own assembly: its text is the expansion's, so the one class or interface it defines is the
         // expansion the parent asked for, published under the identity and key the parent computed.
         if (publishAs is not null)
         {
@@ -143,7 +144,7 @@ internal static class ExpansionPlacementPass
             string mine = ExpansionKey.SurfaceText(RecordOf(symbol));
 
             // Import before expand; a stale copy is named and replaced; a same-name expansion of another definition or other actuals is
-            // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an ERROR where the two classes will
+            // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an error where the two classes will
             // necessarily share one: the other lives in an assembly this group references, or is the file placement (a) would overwrite.
             ExpansionPlacement? placement = null;
             // The file placement (a) writes, beside the output; a bind with no output writes no assembly, so it has none (the expansion is
@@ -172,7 +173,7 @@ internal static class ExpansionPlacementPass
                     placement ??= new ExpansionPlacement(identity, ExpansionWhere.Imported, other.From.AssemblyFile, other.From.ClrNamespace,
                         TypesOf(symbol, other.Record.Class!.ClrName));
                 else if (sameClass)
-                    // The same class over the same published surfaces, but made over ANOTHER assembly's classes than the ones this
+                    // The same class over the same published surfaces, but made over another assembly's classes than the ones this
                     // compilation names (or by a compiler that recorded no homes): importing it would type this compilation's callers with classes it does not hold (CS0012, or a type
                     // no argument of this compilation converts to). It is no stale copy and no other class, so nothing is reported; this
                     // compilation makes its own, and never over the file that holds that one.
@@ -266,7 +267,7 @@ internal static class ExpansionPlacementPass
         }
 
         // The simple name of the assembly the class or interface a specifier names lives in, or null for a class the standard supplies: the
-        // assembly it was imported from; else the one that holds the expansion it is; else THIS compilation's output (a class written here).
+        // assembly it was imported from; else the one that holds the expansion it is; else this compilation's output (a class written here).
         string? HomeOf(OoClassSymbol? c, OoInterfaceSymbol? i, object? named) =>
             (c?.Imported ?? i?.Imported) is { } importedFrom ? importedFrom.AssemblyName
             : named is not null && placements.GetValueOrDefault(named) is { HoldingFile: { } held } ? Path.GetFileNameWithoutExtension(held)

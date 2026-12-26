@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE RULE A SENDING OPERAND OF ADD, SUBTRACT, MULTIPLY OR DIVIDE IS REFUSED BY (kb/Work PB8105): the statement's own syntax
+/// The rule a sending operand of ADD, SUBTRACT, MULTIPLY or DIVIDE is refused by: the statement's own syntax
 /// rule for its identifiers and its own rule for its literals, in each edition. Those formats print <c>identifier-1</c> or
 /// <c>literal-1</c>, never an arithmetic expression, so §2023:8.8.1.1 (<see cref="ArithmeticOperandRule"/>) is the rule of COMPUTE and
 /// of every other position that prints an arithmetic expression, and is not cited for these.

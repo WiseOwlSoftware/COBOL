@@ -7,8 +7,8 @@
   "citation": "ISO §2023:8.3.5 3)",
   "rule1985": "§1985:IV.4.2.1 SR3",
   "doc": [
-    "COBOL2632 — a period not followed by a space. §2023:8.3.5 SR3: \"The COBOL character",
-    "period, when followed by a space, is a separator\" — so <c>N.DISPLAY</c> ends no sentence. A period inside a",
+    "COBOL2632: a period not followed by a space. §2023:8.3.5 SR3: \"The COBOL character",
+    "period, when followed by a space, is a separator\", so <c>N.DISPLAY</c> ends no sentence. A period inside a",
     "numeric literal or a PICTURE character-string is part of that character-string, never this token. Decided",
     "post-lex by <c>SeparatorRule</c>."
   ]

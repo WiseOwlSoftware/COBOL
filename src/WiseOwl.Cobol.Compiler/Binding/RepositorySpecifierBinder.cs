@@ -27,27 +27,27 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
     /// <summary>Bind the REPOSITORY paragraph of <paramref name="program"/>.</summary>
     internal void Bind(Core.ProgramUnitContext program)
     {
-        // REPOSITORY PROPERTY specifiers (§2023:12.3.8 :14727-14729) — §2023:8.4.3.9.3 SR1 makes a property-specifier
-        // a PRECONDITION of every object-property reference in the unit; captured here, checked at the
-        // property-reference desugar (0843). FUNCTION specifiers WITHOUT the INTRINSIC phrase declare
-        // user-defined functions (§2023:12.3.8.4 GR12 — the name then refers to the user function, never a
+        // REPOSITORY PROPERTY specifiers (§2023:12.3.8): §2023:8.4.3.9.3 SR1 makes a property-specifier
+        // a precondition of every object-property reference in the unit; captured here, checked at the
+        // property-reference desugar (COBOL0843). FUNCTION specifiers without the INTRINSIC phrase declare
+        // user-defined functions (§2023:12.3.8.4 GR12, the name then refers to the user function, never a
         // same-named intrinsic; the `FUNCTION ALL INTRINSIC` alternative carries no functionName and the
         // per-name INTRINSIC form is excluded by its phrase). CLASS/INTERFACE specifiers stay declarative
         // (names resolve through the group-wide pass-1 table).
-        // The REPOSITORY's own user-defined words, declared AFTER the loop: a specifier written before
+        // The REPOSITORY's own user-defined words, declared after the loop: a specifier written before
         // `FUNCTION ALL INTRINSIC` is inside its scope all the same (§2023:12.3.8.3 SR13).
         var specifierWords = new List<(Antlr4.Runtime.ParserRuleContext At, string Word, UserWordKind Kind)>();
         foreach (var re in program.environmentDivision()?.configurationSection()?.configurationParagraph()
                      .Select(p => p.repositoryParagraph()).FirstOrDefault(r => r is not null)
                      ?.repositoryEntry() ?? [])
         {
-            // REPOSITORY PROPERTY/INTERFACE/CLASS (§2023:12.3.8, OO): the COBOL-2002 introduction gates are now
-            // EnvironmentConstructGate.CheckRepositoryEntry. The PROPERTY name still registers here for
+            // REPOSITORY PROPERTY/INTERFACE/CLASS (§2023:12.3.8, OO): the COBOL-2002 introduction gates are in
+            // EnvironmentConstructGate.CheckRepositoryEntry. The PROPERTY name registers here for
             // reference resolution; INTERFACE/CLASS names are declarative-only in this loop (the pass-1 table resolves
             // them), so they need no branch.
-            // Every specifier's `[ AS literal-n ]` (§2023:12.3.8.2) is screened HERE, once — §2023:12.3.8.3 SR2 (the literal's
-            // class) and SR1 (a repeated name shall be specified identically) — by BindSpecifierExternalizedName;
-            // what each externalized name RESOLVES to is its consumer's.
+            // Every specifier's `[ AS literal-n ]` (§2023:12.3.8.2) is screened here, once, §2023:12.3.8.3 SR2 (the literal's
+            // class) and SR1 (a repeated name shall be specified identically), by BindSpecifierExternalizedName;
+            // what each externalized name resolves to is its consumer's.
             if (re.PROPERTY() is not null && re.propertyName() is { } pn)
             {
                 specifierWords.Add((pn, pn.GetText(), UserWordKind.PropertyName));
@@ -79,7 +79,7 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
             else if (re.FUNCTION() is not null && re.INTRINSIC() is null && re.functionName() is [var fn])
             {
                 specifierWords.Add((fn, fn.GetText(), UserWordKind.FunctionPrototypeName));
-                // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
+                // A refused literal-5 registers no specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText()) is { } functionExternalized)
                     Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re.externalizedNamePhrase() is not null, re));
@@ -90,15 +90,15 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
                 }
             }
             // FUNCTION … INTRINSIC (§2023:12.3.8): `ALL` (GR14) or a LIST of intrinsic-function-names (§2023:12.3.8.2's
-            // `{ intrinsic-function-name-1 } …`) — the §2023:8.4.3.2.3 SR2 keyword-omission enabler
-            // (M2-UDF-4). `FUNCTION ALL INTRINSIC` carries no functionName.
+            // `{ intrinsic-function-name-1 } …`), which lets the FUNCTION keyword be omitted
+            // (§2023:8.4.3.2.3 SR2). `FUNCTION ALL INTRINSIC` carries no functionName.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is not null)
                 BindIntrinsicSpecifier(re);
         }
-        // ⛔ A specifier that names THIS unit is IGNORED (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a
-        // program-specifier — "references … are to the named … definition and this … specifier is ignored"), so it
+        // A specifier that names this unit is ignored (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a
+        // program-specifier, "references … are to the named … definition and this … specifier is ignored"), so it
         // declares nothing: the unit's own PROGRAM-ID / FUNCTION-ID word is the one declaration of that name
-        // (declaring both would make one word a program-prototype-name AND a program-name). SR11 is of the FUNCTION definition
+        // (declaring both would make one word a program-prototype-name and a program-name). SR11 is of the FUNCTION definition
         // and SR15 of the PROGRAM definition, so a function-specifier spelled like the program is a second type of the one word
         // (§2023:8.3.2.2), as a class-specifier so spelled is.
         foreach (var (at, word, kind) in specifierWords)
@@ -108,20 +108,20 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
         }
     }
 
-    /// <summary>Bind ONE <c>PROGRAM program-prototype-name-1 [AS literal-3]</c> entry of the REPOSITORY paragraph
+    /// <summary>Bind one <c>PROGRAM program-prototype-name-1 [AS literal-3]</c> entry of the REPOSITORY paragraph
     /// (ISO §2023:12.3.8.2's program-specifier, PDF page 334). Two declaration rules apply and both are checked here:
-    /// §2023:12.3.8.3 syntax rule 2 (literal-3's class), and syntax rule 1 — "If any … program-prototype-name-1 … is
+    /// §2023:12.3.8.3 syntax rule 2 (literal-3's class), and syntax rule 1, "If any … program-prototype-name-1 … is
     /// specified more than once in the REPOSITORY paragraph, all the specifications for that name shall be
     /// identical", which for a program-specifier means the same externalized name.
-    /// <para>What the specifier RESOLVES to — §2023:12.3.8.4 GR10's a)/b)/c) search of the compilation group, and
-    /// §2023:12.3.8.3 SR15's "this specifier is ignored" for the unit's own or a containing program's name — needs the
+    /// <para>What the specifier resolves to, §2023:12.3.8.4 GR10's a)/b)/c) search of the compilation group, and
+    /// §2023:12.3.8.3 SR15's "this specifier is ignored" for the unit's own or a containing program's name, needs the
     /// unit's identity and its siblings, which this binder does not have. Those run in
     /// <see cref="RepositoryPrototypeBinder.ResolvePrograms"/>, exactly where the function twin's GR11 search runs
-    /// (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
+    /// (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, through <c>RepositoryResolver</c>). Collecting the syntax here and resolving
     /// it there is the same split. The specifier is the symbol table's (<see cref="PrototypeNames.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
-        // A rejected literal-3 registers NO prototype (a CALL through it then draws the
+        // A rejected literal-3 registers no prototype (a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared.
         if (BindSpecifierExternalizedName(re, "PROGRAM", name) is { } externalized)
@@ -133,9 +133,9 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
         }
     }
 
-    /// <summary>Bind ONE class-specifier or interface-specifier of the REPOSITORY paragraph, which declares <paramref name="word"/>.
+    /// <summary>Bind one class-specifier or interface-specifier of the REPOSITORY paragraph, which declares <paramref name="word"/>.
     /// §2023:12.3.8.3 SR6 and SR9: without EXPANDS, "there shall be information in the external repository for the class" (the
-    /// interface) — REPO-1 at the specifier when nothing answers it, COBOL1508 when several declare its word, and COBOL2969 when a second one declares the word (determination
+    /// interface), REPO-1 at the specifier when nothing answers it, COBOL1508 when several declare its word, and COBOL2969 when a second one declares the word (determination
     /// D-R3). The class table resolves the specifier (<see cref="RepositorySpecifierAnswers"/>); a program- or function-specifier waits
     /// for the group's units (<see cref="RepositoryPrototypeBinder"/>).</summary>
     private void BindClassOrInterfaceSpecifier(Core.RepositoryEntryContext re, string word, bool isInterface)
@@ -170,18 +170,18 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
         _ => throw new InvalidOperationException($"a REPOSITORY {kind} specifier writes no AS literal"),
     };
 
-    /// <summary>⛔ THE ONE SCREEN OF A REPOSITORY SPECIFIER'S <c>[ AS literal-n ]</c> — class, interface, program, property and
+    /// <summary>The one screen of a REPOSITORY specifier's <c>[ AS literal-n ]</c>: class, interface, program, property and
     /// user-defined function, numbered by <see cref="SpecifierLiteral"/>.
-    /// Returns the externalized name — the literal's
-    /// value, or the declared name when there is no AS phrase (§2023:12.3.8.4 GR10 NOTE 1 / GR11 NOTE 2) — or null when
+    /// Returns the externalized name, the literal's
+    /// value, or the declared name when there is no AS phrase (§2023:12.3.8.4 GR10 NOTE 1 / GR11 NOTE 2), or null when
     /// the literal was rejected (and reported).
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
-    /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
-    /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c>. SR1 is asked
-    /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/>.</para></summary>
+    /// or national literals and shall be neither figurative constants nor zero-length literals": the same sentence
+    /// the identification paragraphs restate, so the one <c>ExternalizedName.Screen</c>. SR1 is asked
+    /// of the whole specification by <see cref="RepeatedRepositorySpecification"/>.</para></summary>
     private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name)
     {
-        using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position
+        using var _ = Edition.At(re);   // the sink stamps every report below with this entry's position
         string externalized = name;
         if (re.externalizedNamePhrase() is { } asPhrase)
         {
@@ -195,9 +195,9 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
         return RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
     }
 
-    /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE: the table compares the whole specification
+    /// <summary>The one reporter of the §2023:12.3.8.3 SR1 difference: the table compares the whole specification
     /// with the name's first (<see cref="PrototypeNames.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
-    /// FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
+    /// first specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
     private string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
     {
         if (Symbols.Prototypes.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
@@ -210,11 +210,11 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
     /// is specified with.</summary>
     private const string IntrinsicKind = "FUNCTION … INTRINSIC";
 
-    /// <summary>Bind ONE <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c> or <c>FUNCTION ALL INTRINSIC</c> entry of the
+    /// <summary>Bind one <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c> or <c>FUNCTION ALL INTRINSIC</c> entry of the
     /// REPOSITORY paragraph (§2002:12.2.7.1 Format 2; §2014:12.3.7.1; §2023:12.3.8.2). Each intrinsic-function-name-1 is one
-    /// of the names §2023:12.3.8.3 SR1 compares, and each must BE an intrinsic-function-name: "a COBOL word that identifies a
+    /// of the names §2023:12.3.8.3 SR1 compares, and each must be an intrinsic-function-name: "a COBOL word that identifies a
     /// specific intrinsic function. The list of intrinsic function names is given in 8.11" (§2002:8.3.1.1.5; §2014:8.3.1.1.5;
-    /// §2023:8.3.2.6) — the list of the edition in force, as the &gt;&gt;COBOL-WORDS directive left it, which is the one
+    /// §2023:8.3.2.6), the list of the edition in force, as the &gt;&gt;COBOL-WORDS directive left it, which is the one
     /// membership <see cref="UserWordDeclarations.TryIntrinsicOfThisCompilation"/>. A word outside it is refused here, at the
     /// specifier, by <see cref="ScreenIntrinsicFunctionName"/>. ALL names no word: GR14 makes it "as if each of the
     /// intrinsic-function-names defined in 8.11 … were specified", the same edition's list, so it is screened by construction.
@@ -253,7 +253,7 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
             Edition.Error(DiagnosticArms.IntrinsicFunctionUnknown.NotIntrinsicFunctionNameDefinesOne, specifier, upper);
     }
 
-    /// <summary>The canonical text of an EXPANDS phrase — <c>EXPANDS target USING actual …</c>, each word
+    /// <summary>The canonical text of an EXPANDS phrase: <c>EXPANDS target USING actual …</c>, each word
     /// in its one spelling <see cref="CobolNames.UpperFold"/>, so two spellings of one phrase compare equal and two class-names
     /// the edition keeps apart do not.</summary>
     private static string? ExpandsText(Core.ExpandsPhraseContext? ep) => ep is null ? null

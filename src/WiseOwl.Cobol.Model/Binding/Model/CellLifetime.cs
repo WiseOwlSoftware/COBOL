@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The §2023:8.6.4 storage duration of a cell-backed (<c>ADDRESS OF</c>-taken) record, which decides the event that
-/// ENDS its <c>StorageCell</c>'s life — classified once, by <c>DataBinder.LifetimeOfCell</c>.</summary>
+/// ends its <c>StorageCell</c>'s life: classified once, by <c>DataBinder.LifetimeOfCell</c>.</summary>
 internal enum CellLifetime
 {
     /// <summary>One copy per run unit (a RECURSIVE unit's WORKING-STORAGE): ended, and

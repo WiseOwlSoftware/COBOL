@@ -10,7 +10,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// <summary>How far a file-name lookup reaches: <see cref="Visible"/>, the element's own file-names and its containers'
 /// GLOBAL ones (§2023:13.18.27.4 GR1); <see cref="Own"/>, the element's own alone, for a position that names an entry of
 /// this element's own FILE-CONTROL (an FD or SD's file-name, §2023:13.4.5.3 SR1, §2023:13.4.6.3 SR1; the I-O-CONTROL
-/// clauses and APPLY COMMIT's file-names); <see cref="Qualifier"/>, Visible's names HIDDEN OR NOT, for a position where the name
+/// clauses and APPLY COMMIT's file-names); <see cref="Qualifier"/>, Visible's names hidden or not, for a position where the name
 /// is a qualifier of another reference (LINAGE-COUNTER OF file-name, LINE-COUNTER and PAGE-COUNTER OF report-name): "the normal
 /// rules for qualification ... are applied until one or more objects is identified" over the whole set of names (§1985:X.1.3.8.2
 /// GR1) before a nearer declaration of another class is preferred (GR3a), so a contained program's own data-name R1 hides its
@@ -22,7 +22,7 @@ internal enum NameReach
     Qualifier,
 }
 
-/// <summary>The file-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 9): its
+/// <summary>The file-names of one source element: its
 /// own, the containers' GLOBAL ones with the nearer declarations that hide them, every container's file, the SELECTed files
 /// §2023:12.4.5.2 SR2 and SR3 screen, the first description of each file-name, and the record-key-names its file control entries
 /// declare. The element's table composes it (<see cref="SymbolTable.Files"/>); it enters each declaration through the
@@ -95,11 +95,11 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// <summary>The file that holds <paramref name="record"/> (<see cref="FileModel.HoldsRecord"/>: reference identity, never its
     /// spelling): this element's own files in the order declared, then every container's GLOBAL one, so a contained program's
     /// WRITE or REWRITE of a container's record resolves to the container's one connector (§2023:13.18.27.4 GR1 and GR2: the
-    /// record-names of a GLOBAL FD are global names). A container's file whose FILE-NAME is declared again here, or in a
+    /// record-names of a GLOBAL FD are global names). A container's file whose file-name is declared again here, or in a
     /// nearer container, stays the record's file: the record is the item the data-name lookup chose
     /// (§2023:8.4.6.2.1 GR1-GR3; §1985:X.1.3.8.2), and the declaration of a file-name hides a file-name alone. The one
     /// record-to-file question: the binder's record-name-1 rule (<c>FileOperandResolution.ResolveRecordName</c>) and the flag
-    /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included (kb/Work PB5932).</summary>
+    /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included.</summary>
     internal FileModel? FileWhoseRecordIs(DataItem record)
     {
         foreach (var file in files.Declared)
@@ -128,7 +128,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// <summary>Every file of this element and of each containing program, GLOBAL or not, shadowed or not: this element's own
     /// files, then each container's, nearest first. A container's file need not be GLOBAL for an item it names
     /// (its FILE STATUS item, made visible by the item's own GLOBAL clause) to be referenced here, so a question about such
-    /// an item's ROLE reads this chain, not <see cref="VisibleFiles"/>.</summary>
+    /// an item's role reads this chain, not <see cref="VisibleFiles"/>.</summary>
     internal IEnumerable<FileModel> FilesOfContainingChain =>
         files.Declared.Concat(_containerFiles);
 
@@ -167,7 +167,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// <summary>The SELECTed files SR3 screens, with the file-name as the SELECT wrote it.</summary>
     internal IEnumerable<(string Name, FileModel File)> SelectedFiles => _selectedFiles.Select(p => (p.Key.Word, p.Value));
 
-    /// <summary>The file of a CONTAINING source element, described with no GLOBAL clause, that an unqualified clause operand spells
+    /// <summary>The file of a containing source element, described with no GLOBAL clause, that an unqualified clause operand spells
     /// (§2023:12.4.6.3.3 SR1: the APPLY COMMIT clause's file-name-1 "shall be specified in the FILE-CONTROL paragraph of the source
     /// element that contains this clause"), or null. Such a file is not visible here (§2023:8.4.6.2.2), so it names nothing: the
     /// question only words the refusal of an operand that reached no data item.</summary>
@@ -182,7 +182,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
 
     /// <summary>Whether <paramref name="qualifier"/>, the outermost qualifier of a data reference, is the file-name of the file that
     /// holds the record <paramref name="root"/> (the file-report-qualifier, §2023:8.4.2.2.2 Format 1): this element's own file of the
-    /// spelling, or any container's GLOBAL one, HIDDEN OR NOT. Qualification is applied over the whole set of
+    /// spelling, or any container's GLOBAL one, hidden or not. Qualification is applied over the whole set of
     /// names "until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a), so a contained
     /// program's own FD FA hides its container's GLOBAL FA as a reference to the file but not as the qualifier of that file's record:
     /// `FX OF FREC OF FA`, which only the container's FX answers, names it (GR2).</summary>
@@ -212,7 +212,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// statement references (§2023:7.3.25.4 GR6, GR8: a file-scoped directive enables or disables checking for the statements that
     /// reference that file)? The directive stands outside every source element, so its word is no reference this element's table
     /// identifies; the statement's file is already identified, and the question is answered with the table's one name equality
-    /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Equality of COBOL names is private too"; step 6b's remainder slice 5).</summary>
+    /// .</summary>
     internal static bool DirectiveNamesFile(string directiveWord, FileModel file) => NameKeys.Key(directiveWord) == NameKeys.Key(file.CobolName);
 
     /// <summary>The files whose names, records and record-key-names are in the set of names §2023:8.4.6.2.1 GR1 draws on: this
@@ -228,18 +228,17 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
             || file.AlternateKeyNames.Exists(a => a.Source is not null && NameKeys.Key(a.Operand.Name) == key))
         && RecordKeyNameQualifiersAdmit(file, qualifiers);
 
-    /// <summary>The SOURCE-form keys of <paramref name="file"/> that the written reference <paramref name="written"/> names — the ONE
+    /// <summary>The SOURCE-form keys of <paramref name="file"/> that the written reference <paramref name="written"/> names: the one
     /// answer to ISO §2023:14.9.30.3 SR11 / §2023:14.9.41.3 SR7 / §2023:12.4.5.7.3 SR5's "specified as a record-key-name … in the
-    /// file control entry", as a COUNTED set (prime key first, then the alternates in declaration order). A record-key-name is its
+    /// file control entry", as a counted set (prime key first, then the alternates in declaration order). A record-key-name is its
     /// own name class (§2023:8.3.2.2.24), scoped by its file control entry (§2023:8.4.6.2.4), and its declarations are the entry's
-    /// key clauses, so the table reads them off the file that carries them (section 6.7.1, "A name a SYMBOL carries is resolved
-    /// by the table from the symbol"; DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 2"). The reference's IN/OF list:
-    /// §2023:8.4.2.2.2 Format 6 (qualified-record-key-name) qualifies a record-key-name by ONE file-name, so a reference qualified
+    /// key clauses, so the table reads them off the file that carries them. The reference's IN/OF list:
+    /// §2023:8.4.2.2.2 Format 6 (qualified-record-key-name) qualifies a record-key-name by one file-name, so a reference qualified
     /// by anything but this file's own name names no key of it.
-    /// <para>⛔ A SET, NEVER "THE FIRST MATCH". Nothing forbids two of this entry's clauses declaring
+    /// <para>The answer is a set, never the first match. Nothing forbids two of this entry's clauses declaring
     /// the same record-key-name (§2023:8.3.2.2), and Format 6's only qualifier is the file-name both share, so no reference can
     /// single either out: §2023:8.4.2.2.3 SR1's error, reported by the caller's one ambiguity verdict. Returning the first match
-    /// bound such a reference silently to the prime key.</para></summary>
+    /// would bind such a reference silently to the prime key.</para></summary>
     internal NameCandidates<KeyNameReading> RecordKeyNamesOf(FileModel file, WrittenDataName written)
     {
         List<KeyNameReading> named = [];
@@ -253,14 +252,14 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
         return new(named);
     }
 
-    /// <summary>Whether a key clause of <paramref name="file"/>'s entry that did NOT resolve (an operand referencing nothing
+    /// <summary>Whether a key clause of <paramref name="file"/>'s entry that did not resolve (an operand referencing nothing
     /// describable, already reported by that clause's own SR2 row) is the one a key-level COLLATING SEQUENCE operand
-    /// <paramref name="written"/> was written to name — so the operand is not reported a second time as "not a key of this file"
+    /// <paramref name="written"/> was written to name, so the operand is not reported a second time as "not a key of this file"
     /// (one fault, one verdict). A data-name-1 clause matches by spelling (its operand names nothing, so no qualification can be
-    /// judged); a SOURCE-form clause matches its record-key-name under Format 6's qualifier rule. ⛔ A SOURCE-form clause is
-    /// unresolved when one of ITS OPERANDS is — never because <see cref="AlternateKeyClause.Item"/> is null, which it always is for
-    /// that form (every SOURCE alternate read as unresolved, so <c>COLLATING SEQUENCE OF AK IN
-    /// another-file</c> was dropped unreported). A declaration question: no symbol answers.</summary>
+    /// judged); a SOURCE-form clause matches its record-key-name under Format 6's qualifier rule. A SOURCE-form clause is
+    /// unresolved when one of its operands is, never because <see cref="AlternateKeyClause.Item"/> is null, which it always is for
+    /// that form (reading it that way would treat every SOURCE alternate as unresolved, and <c>COLLATING SEQUENCE OF AK IN
+    /// another-file</c> would be dropped unreported). A declaration question: no symbol answers.</summary>
     internal bool DeclaresUnresolvedKeyNamed(FileModel file, WrittenDataName written)
     {
         var key = NameKeys.Key(written.Name);

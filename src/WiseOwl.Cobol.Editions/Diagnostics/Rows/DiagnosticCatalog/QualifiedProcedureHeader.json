@@ -12,9 +12,9 @@
   ],
   "rule1985": "§1985:IV.6.4.1.4.2",
   "comment": [
-    "procedureName (word [OF|IN word]) is the one production of the two header slots AND every",
-    "reference, so `P1 OF S1.` / `S1 OF X SECTION.` parsed, were declared under their glued text (P1OFS1, S1OFX)",
-    "and `PERFORM P1OFS1` ran the procedure. ProcedureTableBuilder.HeaderName is the ONE reader of a header's name."
+    "The grammar's procedureName (word [OF|IN word]) is the one production of both header slots and of every ",
+    "reference, so `P1 OF S1.` and `S1 OF X SECTION.` parse. ProcedureTableBuilder.HeaderName is the reader of a header's ",
+    "name: it reports the qualifier and declares the head word alone."
   ],
   "arms": [
     {

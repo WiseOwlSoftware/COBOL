@@ -15,13 +15,13 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>PICTURE Format 2 (locale), `LOCALE [IS locale-name-1] SIZE IS integer-1` (§2023:13.18.40.2), decoded ONCE for a data
+    /// <summary>PICTURE Format 2 (locale), `LOCALE [IS locale-name-1] SIZE IS integer-1` (§2023:13.18.40.2), decoded once for a data
     /// description entry and a report group entry (§2023:13.15.4 GR2 makes the report entry's PICTURE clause the same clause):
-    /// the locale (SR37 through the ONE undeclared-locale-name path, COBOL1664; absent ⇒ the current locale at each edit,
+    /// the locale (SR37 through the one undeclared-locale-name path, COBOL1664; absent ⇒ the current locale at each edit,
     /// §2023:13.18.40.5 GR11) and SIZE integer-1 (§2023:13.18.40.4 GR17, the item's length). integer-1 is an integer-n, so a
-    /// constant-name may stand for it (§2023:13.10.3 SR2) and the ONE reader asks the value the §2023:5.5 SR1 questions: a ZERO or
+    /// constant-name may stand for it (§2023:13.10.3 SR2) and the one reader asks the value the §2023:5.5 SR1 questions: a zero or
     /// over-limit literal is reported pre-bind by the one integer-n screen (Validation/IntegerOperandPass, COBOL2386), a
-    /// constant is judged here. The analysis is AnalyzeLocaleEdited's (SR33–SR36 + Table 11 →
+    /// constant is judged here. The analysis is AnalyzeLocaleEdited's (SR33-SR36 + Table 11 →
     /// COBOL1673). Null when the clause carries no LOCALE phrase. <paramref name="where"/> names the entry.</summary>
     internal LocaleEditSpec? PictureLocaleOf(Core.PictureClauseContext? pic, string where)
     {
@@ -38,10 +38,10 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
     }
 
     /// <summary>Build the <see cref="EditingPhraseSpec"/> list for a PICTURE clause's EDITING phrases
-    /// (ISO §2023:13.18.40.2 Format 1) — character-1 + DECODED literal text, handed to <see cref="PictureAnalyzer"/>
-    /// for SR8–SR12 validation and render-rule construction. Null when the clause carries no EDITING phrase.
-    /// <para>⛔ character-1 is the BARE word the printed general format writes. The quoted
-    /// spelling still parses, so that it can be REFUSED BY NAME (COBOL2149)
+    /// (ISO §2023:13.18.40.2 Format 1): character-1 + decoded literal text, handed to <see cref="PictureAnalyzer"/>
+    /// for SR8-SR12 validation and render-rule construction. Null when the clause carries no EDITING phrase.
+    /// <para>character-1 is the bare word the printed general format writes. The quoted
+    /// spelling still parses, so that it can be refused by name (COBOL2149)
     /// instead of as an ANTLR syntax error; which spelling was written also decides where literal-1 sits in the
     /// phrase's literal list, so the two are read in one place.</para></summary>
     internal List<EditingPhraseSpec>? BuildEditingSpecs(Core.PictureClauseContext? pic, string where)
@@ -64,7 +64,7 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
             if (ph.editingForPhrase() is { } forp)
             {
                 // FOR (extended sign control): map the literals to NEGATIVE / POSITIVE by keyword position (either
-                // order is legal — §2023:13.18.40.2 choice indicators). The keyword that appears first owns literal[0].
+                // order is legal, §2023:13.18.40.2 choice indicators). The keyword that appears first owns literal[0].
                 var flits = forp.editingLiteral();
                 var neg = forp.NEGATIVE();
                 var pos = forp.POSITIVE();
@@ -84,7 +84,7 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
             }
             else
             {
-                // IS (simple insertion): literal-1 is the phrase's editingLiteral — a node of its own, never
+                // IS (simple insertion): literal-1 is the phrase's editingLiteral, a node of its own, never
                 // counted out of a shared literal list alongside a (refused) quoted character-1.
                 list.Add(new EditingPhraseSpec(char1, Simple: DecodeEditLiteral(ph.editingLiteral(), where),
                     Neg: null, Pos: null, IsForForm: false));
@@ -93,21 +93,21 @@ internal sealed class PictureClauseReader(DataBinder host) : DataDescriptionPart
         return list;
     }
 
-    /// <summary>Decode a PICTURE EDITING literal operand — literal-1, literal-2 or literal-3 of ISO §2023:13.18.40.2
-    /// Format 1 — to its content AND the literal CLASS it was written in, which §2023:13.18.40.3 SR9's first sentence
+    /// <summary>Decode a PICTURE EDITING literal operand (literal-1, literal-2 or literal-3 of ISO §2023:13.18.40.2
+    /// Format 1) to its content AND the literal CLASS it was written in, which §2023:13.18.40.3 SR9's first sentence
     /// is a rule about ("… shall be national literals. Otherwise … shall be alphanumeric literals").
     /// Null when the operand is absent or is no literal at all (already reported).
-    /// <para>⛔ THE OPERAND IS A LITERAL POSITION, so it goes through THE literal-position
-    /// chokepoint the VALUE clause uses — <see cref="ValueOperandReader.RawValueOperandText"/> — never a second copy of its screen or
+    /// <para>The operand is a literal position, so it goes through the literal-position
+    /// chokepoint the VALUE clause uses (<see cref="ValueOperandReader.RawValueOperandText"/>) never a second copy of its screen or
     /// its substitutions: a constant-name (§2023:13.10.3 SR2 admits it, §2023:13.10.4 GR1 substitutes its literal), a
     /// symbolic-character and ALL literal-1 arrive as the literal they stand for, a concatenation expression as
-    /// its folded literal (§2023:8.8.3.3 GR3), and anything else is refused by name there. A KEYWORD figurative constant
-    /// (§2023:8.3.3.6.3 SR1) is ONE character in this context (§2023:8.3.3.6.4 GR3b — the EDITING rules specify no length)
+    /// its folded literal (§2023:8.8.3.3 GR3), and anything else is refused by name there. A keyword figurative constant
+    /// (§2023:8.3.3.6.3 SR1) is one character in this context (§2023:8.3.3.6.4 GR3b, the EDITING rules specify no length)
     /// whose class is the subject's (GR1), so it travels in both representations and the analyzer picks one. A
-    /// numeric or boolean literal — or NULL, which has no character value — is carried as
+    /// numeric or boolean literal (or NULL, which has no character value) is carried as
     /// <see cref="EditLiteralClass.NotAlphanumericOrNational"/> for SR9 to refuse. The narrow
-    /// <c>literal</c> rule would refuse a constant-name at PARSE time, and the figuratives and concatenations it did
-    /// admit would reach the edited item as their SOURCE TEXT (<c>EDITING T IS SPACE</c> would insert "SPACE").</para></summary>
+    /// <c>literal</c> rule would refuse a constant-name at parse time, and the figuratives and concatenations it
+    /// admits would reach the edited item as their source text (<c>EDITING T IS SPACE</c> would insert "SPACE").</para></summary>
     private EditLiteral? DecodeEditLiteral(Core.EditingLiteralContext? lit, string where)
     {
         if (lit?.valueClauseOperand() is not { } op) return null;

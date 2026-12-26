@@ -19,11 +19,11 @@ public readonly struct SourceLocation : IEquatable<SourceLocation>
     /// <summary>Zero-based column offset within the line.</summary>
     public int Column { get; }
 
-    /// <summary>The 1-based RESULTANT line this location was located from (the line of the text the parser read, after COPY,
+    /// <summary>The 1-based resultant line this location was located from (the line of the text the parser read, after COPY,
     /// REPLACE and the reference-format conversion), or 0 when it was not located from a resultant position. Set only by
     /// <see cref="SourceLineMap.Locate(int, int, string)"/>, the one mapping from a resultant position to a physical one, and
     /// meaningful only in <see cref="Frame"/>: a copybook copied twice gives two resultant lines one physical line, and this
-    /// says which of them was meant (DESIGN-listing.md section 6.3).</summary>
+    /// says which of them was meant.</summary>
     public int ResultantLine { get; }
 
     /// <summary>The <see cref="SourceLineMap.Frame"/> of the map that located this location, or 0 when none did. A text stage
@@ -39,7 +39,7 @@ public readonly struct SourceLocation : IEquatable<SourceLocation>
         Column = column;
     }
 
-    /// <summary>This location as located from 1-based RESULTANT <paramref name="resultantLine"/> of the map whose
+    /// <summary>This location as located from 1-based resultant <paramref name="resultantLine"/> of the map whose
     /// <see cref="SourceLineMap.Frame"/> is <paramref name="frame"/>.</summary>
     public SourceLocation LocatedFrom(int resultantLine, int frame) => new(this, resultantLine, frame);
 

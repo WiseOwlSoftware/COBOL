@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<see cref="ParseErrorReport"/>) and the closed-format residue (<see cref="ClosedFormatResidues"/>) all read.</summary>
 internal static class FaultTokenFacts
 {
-    /// <summary>⛔ THE ONE EDITION READ OF THE ERROR STRATEGY (kb/Work PB4950): the edition the parse is diagnosed for,
+    /// <summary>The one edition read of the error strategy: the edition the parse is diagnosed for,
     /// through <see cref="CobolParserCoreBase.Edition"/>. This strategy is installed only on a COBOL parser, so a recognizer
     /// that is not one is an internal error, never a silent later-edition default.</summary>
     internal static EditionInfo EditionOf(Parser recognizer) => recognizer is CobolParserCoreBase parser

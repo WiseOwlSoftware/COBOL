@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Where the reference that names a place is written (kb/Work PB9225). The binder's half of the rule, which places the operands it binds and
+/// <summary>Where the reference that names a place is written. The binder's half of the rule, which places the operands it binds and
 /// positions a rule at them, is <c>WrittenPositions</c>.</summary>
 public static class PlacePositions
 {

@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE COMPILATION-VARIABLE TABLE A PARAMETERIZED DEFINITION IS PUBLISHED WITH (the skeleton's <c>CompileState.CompilationVariables</c>;
-/// ISO §2023:7.3.11.4 GR1, GR2, GR3). A variable's value is POSITIONAL: a definition is in force in "text that follows" its DEFINE (GR1)
+/// The compilation-variable table a parameterized definition is published with (the skeleton's <c>CompileState.CompilationVariables</c>;
+/// ISO §2023:7.3.11.4 GR1, GR2, GR3). A variable's value is positional: a definition is in force in "text that follows" its DEFINE (GR1)
 /// until a later DEFINE of the name replaces it (GR3) or ends it (GR2, the OFF phrase), or a POP restores an earlier table
 /// (§2023:7.3.20.4 GR1/GR3), so a constant entry FROM the name reads the value in force where the entry stands. The skeleton's text
 /// (<see cref="SkeletonText"/>) carries no directive line, so the record states the table at the definition's first token and then each

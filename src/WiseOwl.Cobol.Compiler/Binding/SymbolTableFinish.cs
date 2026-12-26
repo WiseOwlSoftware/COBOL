@@ -13,15 +13,15 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE FINISHING OF THE SYMBOL TABLE (docs/rearchitecture/DESIGN-listing.md section 6.7.1): once the data binding is frozen, the
+/// The finishing of the symbol table: once the data binding is frozen, the
 /// entries the bind made (<see cref="EntryStore"/>: each name entered where the binder declared it) are written into one
 /// <see cref="SymbolTableWriter"/>, element by element in the order the elements are written, and the plain-valued
 /// <see cref="SymbolTableSnapshot"/> the listing reads is made. It is binder-side and below the backend seam: no backend input names it.
 /// <para>It reads the entries the bind made, never declares a name a second time: an entry's class, name and position are the
-/// bind's, and its attributes are read off its symbol once the bind is finished (section 6.6). Every entry of a data description entry
+/// bind's, and its attributes are read off its symbol once the bind is finished. Every entry of a data description entry
 /// (its data-name or FILLER, its condition-names, index-names, CAPACITY register and a type declaration's type-name) is the bind's too,
-/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>EnterConditionName</c>; step 6b's remainder slice 5); the
-/// walk of the frozen forest only PLACES each in the order a record is written, and a drift between the bind's position and the
+/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>ConditionNames.EnterConditionName</c>); the
+/// walk of the frozen forest only places each in the order a record is written, and a drift between the bind's position and the
 /// record's fails loudly (<see cref="DeclareEntered"/>).</para>
 /// </summary>
 internal static class SymbolTableFinish
@@ -73,7 +73,7 @@ internal static class SymbolTableFinish
     }
 
     /// <summary>
-    /// The entries of one source element (docs/rearchitecture/DESIGN-listing.md sections 6.6 and 6.7.1), in definition order: every
+    /// The entries of one source element, in definition order: every
     /// entry its <paramref name="table"/> made while the element bound (its CDs, constant entries, file-names, report description entries
     /// with their report group description entries, procedure-names, configuration-section names, prototype-names, DEBUG-ITEM registers
     /// and VARYING counters), and the entries of every data description entry of every section, placed by a walk of the frozen
@@ -185,7 +185,7 @@ internal static class SymbolTableFinish
         foreach (var alias in item.Renames66) DeclareTree(into, entries, offsets, alias, implicitly);
     }
 
-    /// <summary>⛔ ONE ENTRY OF A RECORD, placed where the record places it: the entry the bind made for <paramref name="symbol"/>
+    /// <summary>One entry of a RECORD, placed where the record places it: the entry the bind made for <paramref name="symbol"/>
     /// (its class and name are the bind's, and its position is the one the record places it at, or the drift between the two fails
     /// loudly), else, for a declaration the bind refused (a CAPACITY register §2023:13.18.38.3 SR30 refused as a duplicate), the entry
     /// declared here from <paramref name="class"/>, <paramref name="name"/> and <paramref name="at"/>. <paramref name="required"/>: the
@@ -205,7 +205,7 @@ internal static class SymbolTableFinish
             into.Declare(symbol, @class, name, at, attributes);
     }
 
-    /// <summary>⛔ WHERE A DATA ENTRY IS WRITTEN, the one answer the table places a data entry by: the entry's own position, or, for
+    /// <summary>Where a data entry is written, the one answer the table places a data entry by: the entry's own position, or, for
     /// an entry a TYPE or SAME AS clause copied in, the position of the entry that wrote that clause
     /// (<see cref="DataItem.ReferenceSite"/>): the clause's effect is as though the description had been coded in place
     /// (ISO §2023:13.18.57.4 GR1), so a copy belongs to the program, the record and the line of its reference, never to the type
@@ -213,14 +213,13 @@ internal static class SymbolTableFinish
     /// same line (<see cref="DeclareTree"/>).</summary>
     private static SymbolPosition WrittenAt(DataItem item) => PositionOf(item.ReferenceSite.DeclaredAt);
 
-    /// <summary>The listed .NET type of an index-name's cell (DESIGN-listing.md section 6.6): the <c>long</c> the record struct
-    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>). It was spelled through a second, test-only
-    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it.</summary>
+    /// <summary>The listed .NET type of an index-name's cell: the <c>long</c> the record struct
+    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>).</summary>
     private const string IndexCellNativeType = "long";
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);
 
-    /// <summary>A data item's attributes (DESIGN-listing.md section 6.6), each read where the binder recorded it. An entry of a
+    /// <summary>A data item's attributes, each read where the binder recorded it. An entry of a
     /// type declaration describes a type and has no storage (ISO §2023:13.18.58.4 GR2: "A type declaration has no storage
     /// associated with it"), so it has no offset, no bytes and no field. A LINKAGE SECTION item describes a formal parameter or
     /// returning item (ISO §2023:13.7.1), whose storage is the activating element's: the compiled code holds no field of its own
@@ -404,7 +403,7 @@ internal static class SymbolTableFinish
 }
 
 /// <summary>
-/// The writer of the finished symbol table (docs/rearchitecture/DESIGN-listing.md section 6.7.1): each element's table
+/// The writer of the finished symbol table: each element's table
 /// declares its names into it (<see cref="SymbolTableFinish"/>), and <see cref="Snapshot"/> makes the plain-valued
 /// <see cref="SymbolTableSnapshot"/> the listing reads. An entry's id is its 1-based declaration order; an attribute that names
 /// another symbol (a parent, a REDEFINES object, a DEPENDING ON object) names that symbol's id, which every element's
@@ -437,8 +436,8 @@ internal sealed class SymbolTableWriter(EntryStore bound)
     /// description entry describes names the entry).</summary>
     public void Alias(object other, object symbol) => _ids.TryAdd(other, _ids[symbol]);
 
-    /// <summary>The finished table: every entry with its attributes, each read now, and the occurrences the bind recorded of it
-    /// (DESIGN-listing.md section 6.7.1), joined by the bind's entry id.</summary>
+    /// <summary>The finished table: every entry with its attributes, each read now, and the occurrences the bind recorded of it,
+    /// joined by the bind's entry id.</summary>
     public SymbolTableSnapshot Snapshot()
     {
         int? IdOf(object symbol) => _ids.TryGetValue(symbol, out int id) ? id : null;

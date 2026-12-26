@@ -12,7 +12,7 @@
   "citation": "ISO §2023:7.3.12.2 / §2023:7.3.12.4 GR5",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL2698 — a DISPLAY directive's UPON phrase: a word that is no OUTPUT-capable",
+    "COBOL2698: a DISPLAY directive's UPON phrase: a word that is no OUTPUT-capable",
     "device-name of the implementor-name table and is not LISTING (§2023:7.3.12.4 GR5b, DOC-A.1-54), or an UPON phrase",
     "that writes LISTING twice or two separate runs of devices (§2023:7.3.12.2's braces carry §2023:5.2.6.4 choice indicators:",
     "each alternative at most once)."

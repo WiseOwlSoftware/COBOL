@@ -6,29 +6,29 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public enum GroupAtomKind
 {
-    /// <summary>An elementary item that is neither a table nor dynamic-length — plain material.</summary>
+    /// <summary>An elementary item that is neither a table nor dynamic-length: plain material.</summary>
     Fixed,
-    /// <summary>A dynamic-length elementary item (§2023:8.5.1.10) — zero bytes for position purposes (§2023:8.5.1.12.3).</summary>
+    /// <summary>A dynamic-length elementary item (§2023:8.5.1.10): zero bytes for position purposes (§2023:8.5.1.12.3).</summary>
     DynamicLength,
     /// <summary>A table with a fixed number of occurrences.</summary>
     Table,
     /// <summary>An OCCURS DEPENDING table, at its maximum length (§2023:14.8.2.2: "the maximum length is used").</summary>
     OdoTable,
-    /// <summary>A dynamic-capacity table (§2023:8.5.1.9) — one element long for position purposes (§2023:8.5.1.12.3).</summary>
+    /// <summary>A dynamic-capacity table (§2023:8.5.1.9): one element long for position purposes (§2023:8.5.1.12.3).</summary>
     DynamicTable,
 }
 
-/// <summary>One positional atom of a group's §2023:8.5.1.12 layout: the group FLATTENED left to right (REDEFINES subtrees
+/// <summary>One positional atom of a group's §2023:8.5.1.12 layout: the group flattened left to right (REDEFINES subtrees
 /// dropped, scalar subordinate groups flattened, a table kept whole), as the compiler's
 /// <c>VariableLengthCompatibility</c> builds it from the data description and the generated code carries it across a
 /// universal dispatch (<see cref="ActivationDescription.Atoms"/>).</summary>
 /// <param name="Kind">Which of the §2023:8.5.1.12 roles the atom plays.</param>
-/// <param name="Bytes">Its contribution to the relative BYTE position under §2023:8.5.1.12.3's conventions (a dynamic-length
-/// item zero, a dynamic-capacity table one element) — the quantity §2023:8.5.1.12.2's correspondence is stated in.</param>
-/// <param name="Chars">Its contribution in CHARACTER positions — the carrier's geometry (<see cref="CobolVarGroup"/>), where
+/// <param name="Bytes">Its contribution to the relative byte position under §2023:8.5.1.12.3's conventions (a dynamic-length
+/// item zero, a dynamic-capacity table one element), the quantity §2023:8.5.1.12.2's correspondence is stated in.</param>
+/// <param name="Chars">Its contribution in character positions, the carrier's geometry (<see cref="CobolVarGroup"/>), where
 /// a national character is two bytes.</param>
 /// <param name="ElementBytes">A table's one-occurrence byte length under §2023:8.5.1.12.3's collapse conventions; zero
-/// otherwise. §2023:8.5.1.12.3 sentence 2 compares it directly only for an ELEMENTARY element: a group element's length for
+/// otherwise. §2023:8.5.1.12.3 sentence 2 compares it directly only for an elementary element: a group element's length for
 /// the pair is measured by the walk over <paramref name="Element"/>.</param>
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
@@ -41,7 +41,7 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     /// <summary>A table of any kind.</summary>
     public bool IsTable => Kind is GroupAtomKind.Table or GroupAtomKind.OdoTable or GroupAtomKind.DynamicTable;
 
-    /// <summary>A variable-length data item (§2023:8.5.1.11.1) — a component of the <see cref="CobolVarGroup"/> carrier;
+    /// <summary>A variable-length data item (§2023:8.5.1.11.1): a component of the <see cref="CobolVarGroup"/> carrier;
     /// every other atom's characters lie in the carrier's fixed run.</summary>
     public bool IsComponent => Kind is GroupAtomKind.DynamicLength or GroupAtomKind.DynamicTable;
 
@@ -68,7 +68,7 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     [GeneratedCodeCallable]
     public bool National { get; init; }
 
-    /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose ELEMENT is a variable-length
+    /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose element is a variable-length
     /// group. It is a table where the other group has a dynamic-capacity table at its position (§2023:8.5.1.12.2 sentence
     /// 2, §2023:8.5.1.12.3 sentence 3: "treated as though it were a dynamic-capacity table"); opposite anything else its
     /// occurrences' items are the group's own items, each at its own relative byte position, and the walk takes them one by
@@ -78,7 +78,7 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
         Kind is GroupAtomKind.Table or GroupAtomKind.OdoTable && Element is { } e && GroupCompatibility.HasComponent(e);
 }
 
-/// <summary>Why two groups are not compatible (§2023:8.5.1.12.1 rules 1–3) — the facts a diagnostic names; the compiler
+/// <summary>Why two groups are not compatible (§2023:8.5.1.12.1 rules 1-3): the facts a diagnostic names; the compiler
 /// renders them with item names, the run time with positions.</summary>
 public enum GroupMismatchKind
 {
@@ -94,7 +94,7 @@ public enum GroupMismatchKind
     /// <summary>Two corresponding tables whose element byte lengths, as the pair measures them, differ (§2023:8.5.1.12.3
     /// sentence 2; <see cref="GroupMismatch.FirstLength"/> and <see cref="GroupMismatch.SecondLength"/>).</summary>
     ElementBytesDiffer,
-    /// <summary>Two corresponding tables whose elements are not compatible (§2023:8.5.1.12.3 sentence 2) — the reason is
+    /// <summary>Two corresponding tables whose elements are not compatible (§2023:8.5.1.12.3 sentence 2): the reason is
     /// <see cref="GroupMismatch.Inner"/>.</summary>
     ElementsIncompatible,
     /// <summary>The inner reason of <see cref="ElementsIncompatible"/> when one element is elementary and the other a
@@ -107,21 +107,21 @@ public enum GroupMismatchKind
 
 /// <summary>The reason two groups are not compatible.</summary>
 /// <param name="Kind">The rule that failed.</param>
-/// <param name="OnFirst">True when <paramref name="Atom"/> is one of the FIRST group's atoms.</param>
+/// <param name="OnFirst">True when <paramref name="Atom"/> is one of the first group's atoms.</param>
 /// <param name="Atom">The atom the reason is about (for a table pair, the first group's table); null for
 /// <see cref="GroupMismatchKind.ElementShapeDiffers"/>, whose tables the outer reason names.</param>
 /// <param name="OtherAtom">The other group's atom of a table pair; null otherwise.</param>
 /// <param name="Position">The relative byte position the reason is stated at.</param>
 /// <param name="Inner">For <see cref="GroupMismatchKind.ElementsIncompatible"/>, the elements' reason.</param>
 /// <param name="FirstLength">For <see cref="GroupMismatchKind.ElementBytesDiffer"/>, the first table's element byte
-/// length as the pair measures it (§2023:8.5.1.12.3 — not its one-occurrence atom when the element holds a dynamic-capacity
+/// length as the pair measures it (§2023:8.5.1.12.3, not its one-occurrence atom when the element holds a dynamic-capacity
 /// table); zero otherwise.</param>
 /// <param name="SecondLength">The other table's element byte length, likewise.</param>
 public sealed record GroupMismatch(GroupMismatchKind Kind, bool OnFirst, GroupAtom? Atom, GroupAtom? OtherAtom, long Position,
     GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0);
 
-/// <summary>⛔ TWO COMPATIBLE GROUPS IN THE FORM THE PAIR TAKES THEM, and their correspondence. Whether a fixed table of
-/// variable-length elements is one table or its occurrences' items is a fact of the PAIR
+/// <summary>Two compatible groups in the form the pair takes them, and their correspondence. Whether a fixed table of
+/// variable-length elements is one table or its occurrences' items is a fact of the pair
 /// (<see cref="GroupAtom.HoldsVariableElements"/>), so the atoms the correspondence is stated over are the pair's:
 /// each group's own atoms with every such table that has no dynamic-capacity table opposite it replaced by its
 /// occurrences' atoms.</summary>
@@ -137,7 +137,7 @@ public sealed record GroupPair(GroupAtom[] First, GroupAtom[] Second, List<(int 
 /// <param name="Position">Its relative byte position in its group (in its element, for a table of a table's element).</param>
 internal readonly record struct UnpairedDynamicTable(bool OnFirst, long Position);
 
-/// <summary>The per-side character tally the walk accumulates — the pair-relative character lengths of two
+/// <summary>The per-side character tally the walk accumulates: the pair-relative character lengths of two
 /// groups (<c>ArgumentConformance.ReferenceGroupViolation</c>).</summary>
 public sealed class GroupCharTally
 {
@@ -148,29 +148,29 @@ public sealed class GroupCharTally
 }
 
 /// <summary>
-/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY WALK, over two groups' atom
+/// The one ISO §2023:8.5.1.12 variable-length-group compatibility walk, over two groups' atom
 /// layouts. The compiler asks it with the atoms it builds from two data descriptions (every bind-time §2023:14.8.2.2 /
 /// §2023:14.8.3.2 / §2023:14.9.25.3 SR9 / relation-condition question, through <c>VariableLengthCompatibility</c>); the run
 /// time asks it with the atoms two independently compiled descriptions carry across a universal dispatch
 /// (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>, <see cref="ActivationSignature"/>) and to reshape one group's carrier into the other's
 /// (<see cref="VarGroupConversion.Reshape"/>). One walk, so the two phases cannot disagree about which pair is compatible.
-/// <para>THE THREE RULES are ONE positional walk because they are three statements about the SAME left-to-right byte
+/// <para>The three rules are one positional walk because they are three statements about the same left-to-right byte
 /// accounting:</para>
 /// <list type="number">
-/// <item>§2023:8.5.1.12.1 GR1 + §2023:8.5.1.12.2 sentence 2 — for each dynamic-capacity table in either group there is a
+/// <item>§2023:8.5.1.12.1 GR1 + §2023:8.5.1.12.2 sentence 2, for each dynamic-capacity table in either group there is a
 /// corresponding table in the other: "Two tables correspond if at least one of them is a dynamic-capacity table and they
 /// occupy the same relative byte positions within their groups".</item>
-/// <item>§2023:8.5.1.12.1 GR2 + §2023:8.5.1.12.3 sentence 2 — "Two corresponding tables match when the byte length of their
-/// elements is equal and their elements are compatible" (the element compatibility recurses HERE).</item>
-/// <item>§2023:8.5.1.12.1 GR3 + §2023:8.5.1.12.2 sentence 1 — "Two dynamic-length elementary items correspond if they start at
+/// <item>§2023:8.5.1.12.1 GR2 + §2023:8.5.1.12.3 sentence 2, "Two corresponding tables match when the byte length of their
+/// elements is equal and their elements are compatible" (the element compatibility recurses here).</item>
+/// <item>§2023:8.5.1.12.1 GR3 + §2023:8.5.1.12.2 sentence 1, "Two dynamic-length elementary items correspond if they start at
 /// the same relative byte positions within their groups"; §2023:8.5.1.12.3 sentence 1 then makes them match "regardless of
 /// their definitions".</item>
 /// </list>
 /// <para>The atoms carry §2023:8.5.1.12.3's two collapse conventions already (<see cref="GroupAtom.Bytes"/>); the one the walk
-/// applies itself is sentence 3 — "If one of the corresponding tables is not a dynamic-capacity table, that table is
+/// applies itself is sentence 3, "If one of the corresponding tables is not a dynamic-capacity table, that table is
 /// treated as though it were a dynamic-capacity table" and the dynamic one is "considered to be the same length as the
-/// corresponding table" — a fact about a PAIR, which no atom can hold. Fixed material between the variable-length items
-/// may differ in shape and, after the last one, in length: the standard constrains the POSITIONS of the variable-length
+/// corresponding table", a fact about a pair, which no atom can hold. Fixed material between the variable-length items
+/// may differ in shape and, after the last one, in length: the standard constrains the positions of the variable-length
 /// items only.</para>
 /// </summary>
 public static class GroupCompatibility
@@ -261,8 +261,8 @@ public static class GroupCompatibility
     }
 
     /// <summary>The walk itself. <paramref name="lengthA"/> / <paramref name="lengthB"/> receive the two groups'
-    /// pair-relative BYTE lengths — each group's length under §2023:8.5.1.12.3's conventions as they apply to THIS pair
-    /// (sentences 3 and 4 decide a corresponding table's length from the pair, not from either table alone) — and are
+    /// pair-relative byte lengths, each group's length under §2023:8.5.1.12.3's conventions as they apply to this pair
+    /// (sentences 3 and 4 decide a corresponding table's length from the pair, not from either table alone), and are
     /// meaningful only when the walk returns null. They are what §2023:8.5.1.12.3 sentence 2's "the byte length of their
     /// elements" means for two group elements (<see cref="Elements"/>).</summary>
     private static GroupMismatch? Walk(Side a, Side b, List<(int First, int Second)>? pairs,
@@ -290,8 +290,8 @@ public static class GroupCompatibility
             }
             var x = a.Current;
             var y = b.Current;
-            // The two sides are walked to the SAME relative byte position before any correspondence is decided:
-            // §2023:8.5.1.12.2 states BOTH correspondences as "the same relative byte positions within their groups".
+            // The two sides are walked to the same relative byte position before any correspondence is decided:
+            // §2023:8.5.1.12.2 states both correspondences as "the same relative byte positions within their groups".
             if (pa < pb)
             {
                 if (x.HoldsVariableElements) { a.Unroll(); continue; }
@@ -317,7 +317,7 @@ public static class GroupCompatibility
                 continue;
             }
             if (y.HoldsVariableElements && !xDyn) { b.Unroll(); continue; }
-            // Rule 3: dynamic-length items correspond by position and then ALWAYS match.
+            // Rule 3: dynamic-length items correspond by position and then always match.
             if (x.Kind is GroupAtomKind.DynamicLength || y.Kind is GroupAtomKind.DynamicLength)
             {
                 if (x.Kind != y.Kind)
@@ -337,9 +337,9 @@ public static class GroupCompatibility
                     return tables ?? new GroupMismatch(GroupMismatchKind.DynamicTableOppositeNonTable, xDyn, xDyn ? x : y, null, pa);
                 // §2023:8.5.1.12.3 sentence 2: "Two corresponding tables match when the byte length of their elements is
                 // equal and their elements are compatible". The element lengths compared are the ones the element walk
-                // MEASURES for the pair: an element holding a dynamic-capacity table has no static
+                // measures for the pair: an element holding a dynamic-capacity table has no static
                 // length for this purpose, because sentence 3 makes that table "the same length as the corresponding
-                // table" — so a dynamic table's element holding `OCCURS DYNAMIC` matches one holding `OCCURS 2` when
+                // table", so a dynamic table's element holding `OCCURS DYNAMIC` matches one holding `OCCURS 2` when
                 // the rest agrees, although their one-element atoms are 1 and 2 bytes.
                 var elementChars = tally is null ? null : new GroupCharTally();
                 var inner = Elements(x, y, elementChars, out long ex, out long ey);
@@ -354,15 +354,15 @@ public static class GroupCompatibility
                     (x.HoldsVariableElements ? a : b).Unroll();
                     continue;
                 }
-                // §2023:8.5.1.12.3 sentence 3: when only ONE of the pair is a dynamic-capacity table, the dynamic one "is
-                // considered to be the same length as the corresponding table"; when BOTH are, sentence 4 makes each
-                // "the length of a single element of that table" — the element length the pair just measured.
+                // §2023:8.5.1.12.3 sentence 3: when only one of the pair is a dynamic-capacity table, the dynamic one "is
+                // considered to be the same length as the corresponding table"; when both are, sentence 4 makes each
+                // "the length of a single element of that table", the element length the pair just measured.
                 bool both = xDyn && yDyn;
                 pa += both ? ex : xDyn ? FixedTable(y, y.Bytes, ey) : FixedTable(x, x.Bytes, ex);
                 pb = pa;
                 if (tally is not null)
                 {
-                    // The same two sentences in CHARACTER positions.
+                    // The same two sentences in character positions.
                     long chars = both ? 0 : xDyn ? FixedTable(y, y.Chars, elementChars!.Second) : FixedTable(x, x.Chars, elementChars!.First);
                     tally.First += both ? elementChars!.First : chars;
                     tally.Second += both ? elementChars!.Second : chars;
@@ -391,7 +391,7 @@ public static class GroupCompatibility
         }
     }
 
-    /// <summary>⛔ THE SECOND CONJUNCT OF THE INTERFACE RULE (ISO §2023:9.3.8.2.3, §2014:9.3.8.1.2): "Variable-length groups conform if they
+    /// <summary>The second conjunct of the interface rule (ISO §2023:9.3.8.2.3, §2014:9.3.8.1.2): "Variable-length groups conform if they
     /// are compatible groups, and all variable-length data items correspond to variable-length data items". Compatibility alone
     /// lets a dynamic-capacity table correspond to a table that is none (§2023:8.5.1.12.3 sentence 3) or, beyond the shorter group's
     /// last character, to "a space-filled fixed-length table" (§2023:8.5.1.12.2); neither of those is a variable-length data item
@@ -438,13 +438,13 @@ public static class GroupCompatibility
         return null;
     }
 
-    /// <summary>The remaining atoms of the LONGER group, from relative byte position <paramref name="p"/>, once the
-    /// other group's atoms are spent at <paramref name="shorter"/> bytes. An atom that still starts INSIDE the shorter
+    /// <summary>The remaining atoms of the longer group, from relative byte position <paramref name="p"/>, once the
+    /// other group's atoms are spent at <paramref name="shorter"/> bytes. An atom that still starts inside the shorter
     /// group (<c>p &lt; shorter</c>: the shorter group's last atom covers it) is opposite material that started
     /// earlier, exactly as in <see cref="Skip"/>, so a variable-length item there fails rule 1 or 3. Past the shorter
-    /// group's last byte §2023:8.5.1.12.2's last sentence grants exactly one latitude — a dynamic-capacity table there "is
-    /// treated as if it corresponds to a space-filled fixed-length table" — and grants it to TABLES ONLY: a trailing
-    /// dynamic-LENGTH item still needs a real counterpart (rule 3), so it fails. <paramref name="length"/> receives
+    /// group's last byte §2023:8.5.1.12.2's last sentence grants exactly one latitude (a dynamic-capacity table there "is
+    /// treated as if it corresponds to a space-filled fixed-length table") and grants it to tables only: a trailing
+    /// dynamic-length item still needs a real counterpart (rule 3), so it fails. <paramref name="length"/> receives
     /// the longer group's byte length.</summary>
     private static GroupMismatch? Tail(Side side, long p, long shorter, GroupCharTally? tally,
         bool first, out long length)
@@ -473,7 +473,7 @@ public static class GroupCompatibility
 
     /// <summary>§2023:8.5.1.12.3 sentence 2 for a pair of corresponding tables: whether "their elements are compatible", and
     /// (<paramref name="xBytes"/> / <paramref name="yBytes"/>) "the byte length of their elements" the caller compares.
-    /// A group element recurses into the SAME relation, which measures the two elements' lengths for the pair; an
+    /// A group element recurses into the same relation, which measures the two elements' lengths for the pair; an
     /// elementary element has no atoms of its own and is its one-occurrence length. <paramref name="chars"/>, when not
     /// null, receives the elements' pair-relative character lengths.</summary>
     private static GroupMismatch? Elements(GroupAtom x, GroupAtom y, GroupCharTally? chars, out long xBytes,
@@ -491,9 +491,9 @@ public static class GroupCompatibility
             : null;
     }
 
-    /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 LAYOUT as the carrier reads it — flat <c>(kind, chars, elementChars)</c>
-    /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s:
-    ///consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
+    /// <summary>The group's §2023:8.5.1.12 layout as the carrier reads it, flat <c>(kind, chars, elementChars)</c>
+    /// triples in character positions, the kinds being <see cref="GroupLayoutKind"/>'s:
+    /// consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
     /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing, and a fixed table of variable-length
     /// elements its occurrences' items. Derived from the atoms, so the layout and the compatibility walk read one
     /// description of the group.</summary>
@@ -541,25 +541,25 @@ public static class GroupCompatibility
         return string.Join(",", parts);
     }
 
-    /// <summary>The atoms of a group that states no layout of its own — one run of plain material of
+    /// <summary>The atoms of a group that states no layout of its own, one run of plain material of
     /// <paramref name="positions"/> character positions (a group whose description carries no atoms: one with a USAGE
     /// BIT leaf, whose shared-byte runs make a character position non-positional, §2023:8.5.1.6.3).</summary>
     public static GroupAtom[] FixedRun(int positions) =>
         s_fixedRuns.GetOrAdd(positions, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n)]);
 
-    /// <summary>⛔ ONE ARRAY PER WIDTH (performance): the memoized pair plans and geometries
-    /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's REFERENCE, so a boundary that
-    /// built a fresh <see cref="FixedRun"/> on every call missed both caches and added an entry each time. The keys here
+    /// <summary>One array per width, for performance: the memoized pair plans and geometries
+    /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's reference, so a fresh
+    /// <see cref="FixedRun"/> array on every call would miss both caches and add an entry each time. The keys here
     /// are the distinct widths of the fixed groups a program describes (a group's image length is a property of its
     /// description), so the set is as small as the program text; the arrays are never mutated.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, GroupAtom[]> s_fixedRuns = new();
 
-    /// <summary>⛔ True when a description with atoms <paramref name="formal"/> can be LAID OVER storage described by
+    /// <summary>True when a description with atoms <paramref name="formal"/> can be laid over storage described by
     /// <paramref name="area"/>: the formal's <see cref="Layout"/> is the area's, or a prefix of it whose
-    /// last fixed run may be shorter — every component, every table and every fixed run before it at the same character
-    /// position and of the same kind and extent — and every pair of tables has elements of the same storage, recursively
+    /// last fixed run may be shorter (every component, every table and every fixed run before it at the same character
+    /// position and of the same kind and extent) and every pair of tables has elements of the same storage, recursively
     /// (an elementary element is the one fixed run of its characters). That is the condition under which each component
-    /// of the formal IS the area's component at the same ordinal, so §2023:14.2.3 GR8's "the formal parameter occupies the same
+    /// of the formal is the area's component at the same ordinal, so §2023:14.2.3 GR8's "the formal parameter occupies the same
     /// storage area as the argument" holds per component; a shorter formal simply describes fewer of the positions. Unlike
     /// <see cref="SameShape"/> it ignores how fixed material is divided into elementary items: storage, not description.</summary>
     public static bool LaysOver(GroupAtom[] formal, GroupAtom[] area) => Overlays(formal, area, prefix: true);
@@ -581,7 +581,7 @@ public static class GroupCompatibility
         return true;
     }
 
-    /// <summary>True when <paramref name="atoms"/> hold a variable-length component — a dynamic-length item or a
+    /// <summary>True when <paramref name="atoms"/> hold a variable-length component: a dynamic-length item or a
     /// dynamic-capacity table, at any depth (§2023:8.5.1.12.1's definition of a variable-length group).</summary>
     public static bool HasComponent(GroupAtom[] atoms) =>
         atoms.Any(x => x.IsComponent || x.Element is { } e && HasComponent(e));
@@ -591,7 +591,7 @@ public static class GroupCompatibility
     [GeneratedCodeCallable]
     public static bool CarriedAlike(GroupAtom[] from, GroupAtom[] to) => SameShape(from, to) && VarGroupGeometry.Of(to).Blanks is null;
 
-    /// <summary>True when the two layouts are the same atom for atom (element atoms included) — a pair whose carriers
+    /// <summary>True when the two layouts are the same atom for atom (element atoms included): a pair whose carriers
     /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
     public static bool SameShape(GroupAtom[] a, GroupAtom[] b)
     {

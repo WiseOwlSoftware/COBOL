@@ -11,15 +11,15 @@
   "citation": "ISO §2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3 / §2023:7.3.14.3 SR1 / §2023:7.3.15.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL2344 — a directive written where the standard admits it only BETWEEN clauses and statements",
+    "COBOL2344: a directive written where the standard admits it only between clauses and statements",
     "of a compilation unit: the ALL form of <c>&gt;&gt;PUSH</c> / <c>&gt;&gt;POP</c> (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3:",
     "\"If ALL is specified, the POP directive shall be specified only in a compilation unit, between clauses in",
     "divisions other than the procedure division, and between statements in the procedure division\"),",
     "<c>&gt;&gt;FLAG-02</c> (§2023:7.3.14.3 SR1) and <c>&gt;&gt;FLAG-14</c> (§2023:7.3.15.3 SR1), and a PUSH or POP that names",
-    "one of those (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Two arms: OUTSIDE every compilation unit (before the first, or",
-    "after an END marker; ALL form only), and INSIDE a clause or statement rather than between two. A WARNING:",
+    "one of those (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Two arms: outside every compilation unit (before the first, or",
+    "after an END marker; ALL form only), and inside a clause or statement rather than between two. A warning:",
     "§2023:4.2.2 requires \"a warning mechanism … to indicate violations of the general formats and the explicit syntax",
-    "rules\", and the directive is processed as written (the D20 disposition of the sibling SR4 bans,",
+    "rules\", and the directive is processed as written (the same disposition as the sibling SR4 bans,",
     "COBOL2187)."
   ],
   "arms": [

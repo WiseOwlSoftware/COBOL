@@ -8,11 +8,11 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ANSWERS THE BACKEND READS OF THE BINDER'S RULE FAMILIES, WRITTEN ONCE OVER THE FINISHED BIND (DESIGN-architecture-review §8; DESIGN-backend-abstraction §1.1). The activation descriptions (<see cref="ActivationDescriptions"/>,
+/// The answers the backend reads of the binder's rule families, written once over the finished bind. The activation descriptions (<see cref="ActivationDescriptions"/>,
 /// whose item half reads the binder's MOVE, Table 16 and prototype-signature rules), the §2023:9.3.8.2.3 pair-mode relation
 /// (<see cref="OoConformance.SignatureDifference"/>), the class table's RAISING resolution and an external file connector's
 /// §2023:12.4.5.3 GR1 identity (<see cref="FileEntryIdentity"/>) are binder questions. A backend renders their answers and never
-/// asks them, so a second backend (direct CIL) needs neither the class table nor the binder's rule families: each answer is a
+/// asks them, so no backend needs the class table or the binder's rule families: each answer is a
 /// value on the node the backend already reads.
 /// <para>It runs at the end of <c>CompilationGroupBinder.Bind</c>, after the group tail, beside the repository records
 /// (<c>RepositoryPublication</c>), so every class fact a description carries (§2023:9.3.6 match rule 6's class lineage) and every
@@ -33,7 +33,7 @@ internal static class BackendAnswers
         {
             bool entry = entries.Contains(unit);
             // The unit's registration states its descriptions only when it checks EC-PROGRAM-ARG-MISMATCH itself (§2023:14.9.4.4
-            // GR3 d)'s activated half); a host entry's arguments always state them (DESIGN-external-repository §4.3).
+            // GR3 d)'s activated half); a host entry's arguments always state them.
             if (entry || !unit.IsPrototype && unit.Data.UnitChecking.ArgMismatchChecking)
             {
                 unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table))];
@@ -71,8 +71,8 @@ internal static class BackendAnswers
     }
 
     /// <summary>The pairs of BY REFERENCE formals (earlier position, later position) whose descriptions are the same in both
-    /// directions of the ONE pair-mode relation (<see cref="OoConformance.SignatureDifference"/>): a host entry gives one variable
-    /// passed to both one storage (DESIGN-external-repository §4.3).</summary>
+    /// directions of the one pair-mode relation (<see cref="OoConformance.SignatureDifference"/>): a host entry gives one variable
+    /// passed to both one storage.</summary>
     private static HashSet<(int Earlier, int Later)> OneDescriptionPairs(IReadOnlyList<LinkageFormal> formals, EditionInfo edition)
     {
         var pairs = new HashSet<(int, int)>();

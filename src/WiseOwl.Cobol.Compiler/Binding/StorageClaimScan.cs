@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>A <c>dataAddressIdentifier</c> head (ISO §2023:8.4.3.11): the data-name and the OF/IN qualifiers written after it, as
-/// written (<see cref="WrittenQualifiedName"/>: the symbol table identifies it, docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+/// written (<see cref="WrittenQualifiedName"/>: the symbol table identifies it).</summary>
 internal readonly record struct AddressTarget(WrittenQualifiedName Written);
 
 /// <summary>The data-name head of one operand an activation may pass BY REFERENCE (or, <paramref name="SlotsOnly"/>, a BY CONTENT
@@ -24,20 +24,20 @@ internal readonly record struct ByReferenceOperand(WrittenQualifiedName Written,
 /// whether the statement stores the part (<paramref name="Stored"/>).</summary>
 internal readonly record struct PartReference(WrittenQualifiedName Written, bool Stored);
 
-/// <summary>⛔ THE ONE WALK OF A COMPILATION'S PARSE TREE FOR THE STORAGE-CLAIM OPERANDS. The pointer pass
+/// <summary>The one walk of a compilation's parse tree for the storage-claim operands. The pointer pass
 /// (<c>PtrBindBasedAndAddressablesPass</c>) and the linkage pass (<c>LinkageBinder.CallBindLinkage</c>) ask, of each source
 /// element, which data-names a data-address-identifier (<c>ADDRESS OF x</c>, ISO §2023:8.4.3.11) takes and which operands an
-/// activation may pass BY REFERENCE (§2023:14.9.4.4 GR5, §2023:14.9.23.4 GR6) — and a CONTAINING element asks the same of every
+/// activation may pass BY REFERENCE (§2023:14.9.4.4 GR5, §2023:14.9.23.4 GR6), and a containing element asks the same of every
 /// program it contains, because a contained program references the container's GLOBAL names without describing them again
-/// (§2023:13.18.27.4 GR2) and the storage they name is the container's. Asked by walking the subtree, that is one re-walk of every
-/// contained program's whole subtree from EVERY container above it: a chain of N nested programs walked N×(N+1)/2 programs,
-/// through a recursive iterator that charged each node its depth in MoveNext calls on top (558 ms at depth 100, 3,640 ms at 200).
-/// <para>This walks the tree ONCE, with an explicit stack, and records the operands in document order together with the span of
-/// them under every <c>dataDivision</c>, <c>procedureDivision</c> and <c>nestedProgram</c> — the regions anything asks about; a data
-/// division holds activations too, in a report's SOURCE, SUM and PRESENT WHEN clauses and in the VALIDATE clauses — so a
+/// (§2023:13.18.27.4 GR2) and the storage they name is the container's. Answering each question by walking the subtree would
+/// re-walk every contained program's whole subtree from every container above it (N×(N+1)/2 program walks for a chain of N
+/// nested programs).
+/// <para>So this walks the tree once, with an explicit stack, and records the operands in document order together with the span of
+/// them under every <c>dataDivision</c>, <c>procedureDivision</c> and <c>nestedProgram</c> (the regions anything asks about; a data
+/// division holds activations too, in a report's SOURCE, SUM and PRESENT WHEN clauses and in the VALIDATE clauses) so a
 /// question is a slice. The tree is found from the region (its root is the top of its parent chain, and every
 /// region of one compilation shares it), so no element needs to be told which walk is its own.</para>
-/// <para>⛔ THE WALK READS EVERY FORM OF AN ACTIVATION THROUGH THE READER ITS BINDER USES, so the two cannot take different operands
+/// <para>The walk reads every form of an activation through the reader its binder uses, so the two cannot take different operands
 /// for its arguments: a CALL's modes are <see cref="CallArgumentModes"/>'s, an INVOKE argument and an inline method invocation's
 /// are <see cref="InvocationArg"/>'s, a function-identifier's list without the word FUNCTION is <see cref="FunctionSuffixes"/>'s. The
 /// binder closes the loop from the other side: <c>OperandIdentification.IdentifyShared</c>, which every activation's BY REFERENCE
@@ -49,9 +49,10 @@ internal sealed class StorageClaimScan
 {
     private readonly Dictionary<IParseTree, TreeScan> _byRoot = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The data-address-identifier heads under <paramref name="region"/> — a <c>dataDivision</c>, a <c>procedureDivision</c> or a
-    /// <c>nestedProgram</c> (a contained program's whole subtree) — in document order. ⛔ A <c>setAddressReceiver</c> (SET Format 7's
-    /// receiving <c>ADDRESS OF data-name-1</c>) is a different rule and is never yielded: it names a BASED item.</summary>
+    /// <summary>The data-address-identifier heads under <paramref name="region"/>, a <c>dataDivision</c>, a <c>procedureDivision</c> or a
+    /// <c>nestedProgram</c> (a contained program's whole subtree), in document order. SET Format 7's receiving
+    /// <c>ADDRESS OF data-name-1</c> (the grammar's <c>setToReceiver</c> rule, not a <c>dataAddressIdentifier</c>) is never yielded:
+    /// it names a BASED item.</summary>
     public IEnumerable<AddressTarget> AddressTargets(IParseTree region)
     {
         var scan = ScanOf(region, out var span);
@@ -64,16 +65,16 @@ internal sealed class StorageClaimScan
     /// rule (<see cref="CallArgumentModes"/>: §2023:14.9.4.4 GR5 in Format 1, GR9 in Format 2) may pass BY REFERENCE, and each argument
     /// of a function-identifier, with or without the word FUNCTION, whose name <paramref name="activatesFunction"/> says is a user-defined
     /// function's or a function-pointer's: its identifier argument is passed by reference whenever
-    /// its formal is — a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that IS
+    /// its formal is, a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that is
     /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce"/>) is recorded: a subscript, a reference
-    /// modifier's operands or an arithmetic expression's terms are SENDING operands of the reference, never passed, and an expression
+    /// modifier's operands or an arithmetic expression's terms are sending operands of the reference, never passed, and an expression
     /// argument is passed by content. Also recorded, <see cref="ByReferenceOperand.SlotsOnly"/>: each CALL USING
-    /// operand passed BY CONTENT and each CALL RETURNING receiver — claimed only when it is a group whose values ride managed slots,
+    /// operand passed BY CONTENT and each CALL RETURNING receiver, claimed only when it is a group whose values ride managed slots,
     /// which crosses only as an area.
-    /// <para>⛔ A CALL'S FORMAT 2 FORMALS ARE BOUND AFTER THIS CLAIM, so a keyword-less identifier of a Format-2 CALL is claimed as
+    /// <para>A Format-2 CALL's formals are bound after this claim, so a keyword-less identifier of a Format-2 CALL is claimed as
     /// GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote: a claim the formal
     /// turns out not to need costs a cell, a missing one breaks §2023:14.2.3 GR8's one storage area.</para>
-    /// <para>Two facts are the ASKING element's, which is why the walk records the operands they decide untested: whether a name
+    /// <para>Two facts are the asking element's, which is why the walk records the operands they decide untested: whether a name
     /// activates a user-defined function (<paramref name="activatesFunction"/>, §2023:8.4.3.2.2: a function-prototype-name of
     /// §2023:8.4.6.6 or a function-pointer data item), and whether the bare word a CALL without the AS phrase names is a program-prototype-name, which makes
     /// it Format 2 (<paramref name="isProgramPrototype"/>, §2023:8.4.6.8; §2023:14.9.4.2 spelling (b), <c>CallBinder.BindCall</c>).</para></summary>
@@ -122,7 +123,7 @@ internal sealed class StorageClaimScan
     public bool DescribesFunctionPointer(IParseTree region) => ScanOf(region, out _).DescribesFunctionPointer;
 
     /// <summary>How many parse trees this instance has walked: one per compilation, however many elements ask and in whatever
-    /// order — the figure a test pins, so the cost stays a count and never a clock.</summary>
+    /// order, the figure a test pins, so the cost stays a count and never a clock.</summary>
     internal int TreesWalked => _byRoot.Count;
 
     private TreeScan ScanOf(IParseTree region, out Span span)
@@ -132,7 +133,7 @@ internal sealed class StorageClaimScan
         if (!_byRoot.TryGetValue(root, out var scan)) _byRoot[root] = scan = TreeScan.Walk(root);
         if (!scan.Spans.TryGetValue(region, out span))
             throw new InvalidOperationException(
-                $"StorageClaimScan was asked about a {region.GetType().Name}; only a data division, a procedure division or a contained program is a region (kb/Work PB4302)");
+                $"StorageClaimScan was asked about a {region.GetType().Name}; only a data division, a procedure division or a contained program is a region");
         return scan;
     }
 
@@ -151,13 +152,14 @@ internal sealed class StorageClaimScan
     private readonly record struct WrittenFunction(IToken Name, IEnumerable<Core.FunctionArgumentContext> Arguments);
 
     /// <summary>A CALL's bare target word, which only the asking element can judge.
-    /// <para>⛔ <paramref name="NamesContainingProgram"/>: the CALL's target word is the program-name of a program CONTAINED in the
+    /// <para><paramref name="NamesContainingProgram"/>: the CALL's target word is the program-name of a program contained in the
     /// asking element that contains the CALL (the CALL's own program among them). §2023:8.4.6.8 makes "the program-name of a
-    /// containing program definition" a program-prototype-name of the REFERENCING source element, and the asker's own scope
-    /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>) holds only the asker and the programs containing it, so a container asking
-    /// about a contained program's <c>CALL INNERP</c> inside INNERP answered Format 1 while INNERP's own CALL bind selected Format 2
-    /// and passed the keyword-less GLOBAL item BY REFERENCE with no cell. The REPOSITORY half needs no
-    /// such fact: a contained program has no configuration section of its own (§2023:12.3.3 SR1) and inherits its container's.</para></summary>
+    /// containing program definition" a program-prototype-name of the referencing source element, and the asker's own scope
+    /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>) holds only the asker and the programs containing it. Without this fact, a
+    /// container asking about a contained program's <c>CALL INNERP</c> inside INNERP would answer Format 1 while INNERP's own CALL
+    /// bind selects Format 2 and passes the keyword-less GLOBAL item BY REFERENCE, which would then have no cell. The REPOSITORY half
+    /// needs no such fact: a contained program has no configuration section of its own (§2023:12.3.3 SR1) and inherits its
+    /// container's.</para></summary>
     private readonly record struct AskedWord(string Word, bool NamesContainingProgram);
 
     private sealed class TreeScan
@@ -201,8 +203,8 @@ internal sealed class StorageClaimScan
             switch (node)
             {
                 case Core.DataAddressIdentifierContext { } dai when dai.dataReference() is { } target:
-                    // The head name + its OF/IN qualifiers for EVERY operand shape: a subscripted operand forces the same containing
-                    // record — the occurrence displacement is a bind-time offset over the ONE cell, never separate storage.
+                    // The head name + its OF/IN qualifiers for every operand shape: a subscripted operand forces the same containing
+                    // record, the occurrence displacement is a bind-time offset over the one cell, never separate storage.
                     if (WrittenQualifiedName.Of(target) is { } head) Addresses.Add(new AddressTarget(head));
                     break;
 

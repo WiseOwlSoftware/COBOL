@@ -14,10 +14,10 @@ internal sealed record SwitchStatusName(string ImplementorName, bool IsOn);
 /// constant"): its one-character value and whether it is of class national.</summary>
 internal sealed record SymbolicCharacterName(string Value, bool National);
 
-/// <summary>The CONFIGURATION SECTION names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3
-/// (10) step 8; DESIGN-listing.md section 6.7.1, "Step 6b, slice 4"): the nine classes ISO §2023:8.4.6.1 lists as "declared within
-/// a configuration section", each a <see cref="ConfigurationClassNames{T}"/>, with the container chain the mnemonic-names are read
-/// through and the symbolic-character hiding. The element's table composes it (<see cref="SymbolTable.Configuration"/>); the tokens
+/// <summary>The CONFIGURATION SECTION names of one source element:
+/// nine classes of the types ISO §2023:8.4.6.1 lists as "declared within
+/// a configuration section" (national alphabet-names counted as their own class), each a <see cref="ConfigurationClassNames{T}"/>
+/// except the mnemonic-names, which are read through the container chain, and the symbolic-character hiding. The element's table composes it (<see cref="SymbolTable.Configuration"/>); the tokens
 /// of <see cref="NameClasses"/> resolve through its typed answers, and it enters each declaration through the element's
 /// <see cref="ElementEntries"/>. <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
 internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
@@ -44,12 +44,12 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
     /// <summary>DYNAMIC LENGTH STRUCTURE declarations (§2023:12.3.7.2).</summary>
     private readonly ConfigurationClassNames<DynamicLengthStructure> _dynamicLengthStructures = new();
 
-    /// <summary>LOCALE locale-names (§2023:12.3.7.2; DESIGN-locale-facility seam S1).</summary>
+    /// <summary>LOCALE locale-names (§2023:12.3.7.2).</summary>
     private readonly ConfigurationClassNames<LocaleSymbol> _locales = new();
 
     /// <summary>The element's own SPECIAL-NAMES mnemonic-names (§2023:12.3.7.2: <c>switch-name-1 IS mnemonic-name-1</c> |
-    /// <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>) and the implementor-name ROW each
-    /// stands for, so every consumer asks the row's KIND, never the entry's spelling (kb/Work PB862). The first declaration of a
+    /// <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>) and the implementor-name row each
+    /// stands for, so every consumer asks the row's kind, never the entry's spelling. The first declaration of a
     /// spelling is kept; a container's entries are read after these (<see cref="_configurationContainer"/>).</summary>
     private readonly Dictionary<CobolName, NameDeclaration<ImplementorName>> _mnemonics = [];
 
@@ -88,7 +88,7 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
         _mnemonics.GetValueOrDefault(key) ?? _configurationContainer?.MnemonicDeclaration(key);
 
     // ---- declarations (the SPECIAL-NAMES binder) --------------------------------------------------------------------------
-    // Each takes the DECLARING WORD's token (the written word travels, never its text, slice 4): the entry stands at it.
+    // Each takes the declaring word's token (the written word travels, never its text): the entry stands at it.
 
     /// <summary>Enter a configuration-section name declared by <paramref name="word"/>: the declaration object its table keeps, whose
     /// identity is the entry's (a value such as <see cref="AlphabetDef.Native"/> or an implementor-name row is shared, so it cannot
@@ -122,7 +122,7 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
     internal void DeclareOrderingName(Antlr4.Runtime.IToken word, string literal9) =>
         _orderTables.Set(NameKeys.Key(word.Text), EnterConfiguration(NameClass.OrderingName, word, literal9));
 
-    /// <summary>Declares a dynamic-length-structure-name, replacing an INHERITED structure of the spelling (§2023:8.4.6.1).</summary>
+    /// <summary>Declares a dynamic-length-structure-name, replacing an inherited structure of the spelling (§2023:8.4.6.1).</summary>
     internal void Declare(Antlr4.Runtime.IToken word, DynamicLengthStructure structure) =>
         _dynamicLengthStructures.Set(NameKeys.Key(structure.Name), EnterConfiguration(NameClass.DynamicLengthStructure, word, structure));
 
@@ -148,7 +148,7 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
         _symbolicCharacters.InheritFrom(container._symbolicCharacters);
         _orderTables.InheritFrom(container._orderTables);
         _dynamicLengthStructures.InheritFrom(container._dynamicLengthStructures);
-        _locales.InheritFrom(container._locales);   // §2023:12.3.7.4 GR1 — locale-names reach contained units
+        _locales.InheritFrom(container._locales);   // §2023:12.3.7.4 GR1: locale-names reach contained units
         _configurationContainer = container;
     }
 

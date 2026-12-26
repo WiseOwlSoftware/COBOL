@@ -9,10 +9,7 @@
     "error."
   ],
   "no1985Reason": "No1985Type",
-  "comment": [
-    "COBOL1535 — the strong-group ordering rule (§2023:8.8.4.2.3 SR4). It once also named the staged",
-    "RENAMES-in-TYPEDEF refusal; that stage is implemented and its descriptor deleted."
-  ],
+  "comment": "COBOL1535: the strong-group ordering rule (§2023:8.8.4.2.3 SR4).",
   "arms": [
     {
       "name": "StronglyTypedGroupContainingBooleanMessage",

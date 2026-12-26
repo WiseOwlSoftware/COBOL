@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>The token → enum mapping for the two float FORMAT phrases of ISO §2023:13.18.60.2 ("where encoding-phrase
-/// is" / "where endianness-phrase is"). ONE definition for every clause that reads them — the OPTIONS FLOAT-BINARY
+/// is" / "where endianness-phrase is"). One definition for every clause that reads them: the OPTIONS FLOAT-BINARY
 /// clause (§2023:11.9.8, endianness) and the USAGE clause's per-item phrases (§2023:13.18.60.2, both). The grammar shares one
 /// <c>encodingPhrase</c>/<c>endiannessPhrase</c> rule pair across those and the OPTIONS FLOAT-DECIMAL clause
 /// (§2023:11.9.9), whose phrases are counted, each at most once, and not mapped because the clause is declined (COBOL2424); this is the rule pair's
-/// binder-side twin, so a further citing site inherits the mapping instead of copying it (the mapping does not live privately in <c>OptionsBinder</c>, or the USAGE arm would be copy #2). It reads the parse
+/// binder-side twin, so a further citing site uses the mapping instead of copying it (<c>OptionsBinder</c> and the USAGE clause both read it). It reads the parse
 /// tree, so it lives with the binders that read those clauses, never beside the <see cref="OptionsModel"/> it fills (the model names no parse context).</summary>
 internal static class FloatFormatPhrase
 {

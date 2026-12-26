@@ -8,10 +8,10 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ WHERE A CLASS OR INTERFACE THE COMPILATION GROUP DOES NOT DEFINE COMES FROM (ISO §2023:12.3.8.3 SR6, SR9: "there shall be
-/// information in the external repository for the class" / "the interface"; DESIGN-external-repository §8.4 step 3, §2023:10.1, §2023:10.6).
-/// The class table asks it for an IDENTITY — the externalized name a class- or interface-specifier states (<c>lit ?? word</c>,
-/// §2023:12.3.8.4 GR2), or the one <see cref="Declaring"/> finds for its word — after the group's own definitions have not claimed it and before the standard class BASE answers its name
+/// Where a class or interface the compilation group does not define comes from (ISO §2023:12.3.8.3 SR6, SR9: "there shall be
+/// information in the external repository for the class" / "the interface"; §2023:10.1, §2023:10.6).
+/// The class table asks it for an identity, the externalized name a class- or interface-specifier states (<c>lit ?? word</c>,
+/// §2023:12.3.8.4 GR2), or the one <see cref="Declaring"/> finds for its word, after the group's own definitions have not claimed it and before the standard class BASE answers its name
 /// (<see cref="ExpansionNames.Specified"/>), and registers what it
 /// answers (<see cref="ObjectClassNames.ImportClass"/>, <see cref="ObjectClassNames.ImportInterface"/>). The one implementation is
 /// <c>ImportedOoSymbols</c>, which reads the compiled assemblies of the search space; it is an interface because the table
@@ -35,9 +35,9 @@ internal interface IOoImporter
     bool Publishes(string identity, bool isInterface);
 
     /// <summary>The parameterized class (or, with <paramref name="isInterface"/>, interface) published under <paramref name="identity"/>
-    /// — its record and the assembly it came from — or null when nothing answers (the provider has reported a finding of its own when
-    /// it refused one). An expansion of it is made in this compilation from the source the record holds (ISO §2023:12.3.8.4 GR5 / GR8;
-    /// DESIGN-external-repository §10.5).</summary>
+    /// (its record and the assembly it came from) or null when nothing answers (the provider has reported a finding of its own when
+    /// it refused one). An expansion of it is made in this compilation from the source the record holds (ISO §2023:12.3.8.4 GR5 / GR8).
+    /// </summary>
     ImportedSkeleton? Skeleton(string identity, bool isInterface);
 
     /// <summary>The kind of the class (or, with <paramref name="isInterface"/>, interface) the repository publishes under the externalized name

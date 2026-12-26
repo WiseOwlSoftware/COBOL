@@ -13,12 +13,11 @@
   "citation": "ISO §2023:4.2.2",
   "no1985Rule": "The exception-checking PERFORM is a COBOL-2023 construct (row perform-exception-checking-2023), refused before this rule is asked; the 1985 PERFORM general format §1985:VI.6.21.2 prints only the procedure and inline (imperative-statement-1 END-PERFORM) forms, with no WHEN or FINALLY phrase.",
   "doc": [
-    "COBOL2118 — an exception-checking (Format-3) PERFORM carries a loop-control phrase.",
-    "§2023:14.9.28.2 Format 3's head is <c>[ WITH LOCATION ]</c> and nothing else: it prints no times-phrase, no",
-    "until-phrase and no varying-phrase. Were both heads one grammar",
-    "alternative with a Format-3 binder that never asks for a control phrase, every one written there would be",
-    "dropped and the body would run exactly ONCE — a programmer who believed exception checking wrapped three",
-    "iterations would get one, silently."
+    "COBOL2118: an exception-checking (Format-3) PERFORM carries a loop-control phrase. ",
+    "§2023:14.9.28.2 Format 3's head is <c>[ WITH LOCATION ]</c> and nothing else: it prints no times-phrase, no ",
+    "until-phrase and no varying-phrase. The grammar parses a superset head for both inline formats and the Format-3 ",
+    "binder asks for no control phrase, so without this diagnostic a phrase written there would be silently dropped ",
+    "and the body would run once."
   ],
   "arms": [
     {

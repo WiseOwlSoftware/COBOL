@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE SAVED STATE OF THE RUN UNIT'S DATA ITEMS UNDER COMMIT CONTROL: what COMMIT saves (ISO §2023:14.9.7.4 GR5) and ROLLBACK restores
+/// The saved state of the run unit's data items under COMMIT control: what COMMIT saves (ISO §2023:14.9.7.4 GR5) and ROLLBACK restores
 /// (§2023:14.9.36.4 GR3).
 /// <para><b>One state per storage, not one per clause.</b> GR3 restores an item to "the state they were in at the execution of the last COMMIT
-/// statement or the start of the run unit". That is a fact of the item's STORAGE, and several clauses can name one storage: an external item, a
+/// statement or the start of the run unit". That is a fact of the item's storage, and several clauses can name one storage: an external item, a
 /// container's global item, an argument and the formal that stands for it. So the state is kept by cell, taken whole the first time any clause names a
 /// position of it after a COMMIT or ROLLBACK, and a clause activated later adds the positions it names and never a second, later state.</para>
 /// <para><b>A linkage item is each argument it has stood for.</b> An activation binds a linkage item to its argument's storage (§2023:14.2.3 GR8), so

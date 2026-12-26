@@ -11,18 +11,10 @@
   "citation": "§2023:9.3.8.2.3",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0829 — an overriding method's procedure division header does not conform to the overridden",
-    "method's, or that of a prototype to the one its interface inherits under the name (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through",
+    "COBOL0829: an overriding method's procedure division header does not conform to the overridden",
+    "method's, or that of a prototype to the one its interface inherits under the name",
+    "(§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through",
     "<c>OoConformance.MethodConformanceMismatches</c>). The message names each mismatch."
-  ],
-  "comment": [
-    "⛔ `OverrideNamedLikeItsClass` (`override-named-like-its-class`, COBOL4213) LIVED HERE AND IS GONE;",
-    "this comment stands so it is not re-added. It refused, as an \"implementation",
-    "restriction\", a class that overrides an inherited method spelled like the class — legal COBOL (the method-name",
-    "and the object-class-name sit in different source elements, §2023:8.3.2.2 / §2023:10.5) — because the override kept the",
-    "base member's C# name, which C# forbids a type to declare (CS0542). OverrideResolver.NameMethodSlots now names every",
-    "method slot (an override chain with the interface prototypes it implements) away from every type that declares",
-    "a member of it. The id is retired, never reallocated."
   ],
   "arms": [
     {

@@ -14,10 +14,9 @@
   "citation": "ISO §2023:13.4.6.3 SR4",
   "no1985Rule": "The rule on an SD record description in an input-output statement is COBOL-2002's (§2002:13.3.5.2 SR4) and ScreenSortMergeRecordReferences returns below 2002; the 1985 SD entry's rule, §1985:XI.3.2.3 SR3, forbids only input-output statements for the sort or merge file itself ('no input-output statements may be executed for this sort or merge file').",
   "comment": [
-    "SR4 was asked only at the WRITE / REWRITE record-name slot (through COBOL1692), so an SD",
-    "record in any other operand position of an input-output statement — the ADVANCING count, a START KEY, a RETRY",
-    "count, a subscript — compiled clean. SortMergeRules.ScreenSortMergeRecordReferences is the ONE screen,",
-    "asked of every input-output statement from StatementBinder.BindStatement."
+    "SR4 covers every operand position of an input-output statement, the record-name, the ADVANCING count, a START KEY,",
+    "a RETRY count and a subscript among them. SortMergeRules.ScreenSortMergeRecordReferences is the one screen, asked of",
+    "every input-output statement from StatementBinder.BindStatement."
   ],
   "arms": [
     {

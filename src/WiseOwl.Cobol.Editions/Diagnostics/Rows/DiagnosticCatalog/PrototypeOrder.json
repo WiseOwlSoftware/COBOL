@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Function",
   "doc": [
-    "COBOL2273 — a program or function prototype follows another kind of source unit in its",
+    "COBOL2273: a program or function prototype follows another kind of source unit in its",
     "compilation group (ISO §2023:10.6.2 SR1)."
   ],
   "arms": [

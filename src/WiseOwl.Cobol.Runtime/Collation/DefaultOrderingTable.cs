@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// and 'ISO 14651_2020_TABLE1' (§2023:15.85.3 AR5). UTS #10, "Synchronization with ISO/IEC 14651", gives the version of the
 /// Unicode Collation Algorithm whose DUCET holds the same weights as each of them - 3.1.1, 6.0.0 and 13.0.0 - and
 /// <see cref="Table"/> is derived from that DUCET (<c>scripts/collation/generate-collation-table.py</c>).
-/// <para>The NAME selects the table, at every edition: the compiler gives a STANDARD-COMPARE that names no ordering table the
+/// <para>The name selects the table, at every edition: the compiler gives a STANDARD-COMPARE that names no ordering table the
 /// name of its edition's (<see cref="For"/>), and an ORDER TABLE clause may name any of them.</para>
 /// <para>A table is decoded on first use, so a program pays for the one its edition names and no other. An edition that names
 /// a later table is one more row of <see cref="All"/> and one more table of the generator.</para>

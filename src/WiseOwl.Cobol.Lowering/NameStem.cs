@@ -27,7 +27,7 @@ internal sealed record NameStem(string Text, NameSequence Sequence, int Indices 
         indices == Indices ? Text : throw new InvalidOperationException($"the stem '{Text}' names a number and {Indices} indices, not {indices}");
 }
 
-/// <summary>The numberings of <see cref="NameStems"/>: each is one counter of a <see cref="NameAllocator"/>, kept so every name keeps the number it has always had.</summary>
+/// <summary>The numberings of <see cref="NameStems"/>: each is one counter of a <see cref="NameAllocator"/>, separate so that numbering one family of names never moves another's.</summary>
 internal enum NameSequence
 {
     /// <summary>GO TO … DEPENDING selectors.</summary>

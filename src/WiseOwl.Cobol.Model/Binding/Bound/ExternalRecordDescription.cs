@@ -7,12 +7,12 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it: the
+/// The one definition of what a source element says of an EXTERNAL RECORD, as the run unit compares it: the
 /// run time's own <see cref="ExternalRecordDescriptor"/>, composed here and nowhere else, whose one agreement rule
 /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask. Two checks read it:
 /// the compile-time agreement of the descriptions in one compilation group (<c>ExternalRecordDescriptionRules</c>,
 /// COBOL7735) and the run-time registration each describer makes at its activation entry
-/// (<see cref="DescribedBy"/>, rendered by <c>OoEmitter.ExternalDescribes</c> and compared by
+/// (<see cref="DescribedBy"/>, rendered by <c>ExternalDescriptionEmitter.ExternalDescribes</c> and compared by
 /// <c>ExternalTable.Describe</c>, EC-EXTERNAL-FORMAT-CONFLICT), so "the same description" means one thing at compile time and at
 /// run time.
 /// <para>The facts are the rule's: the records "must define the same number of standard data format characters"
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// §2014:13.18.22.3 GR4, §2023:13.18.22.4 GR6), and for a strongly typed record "the same corresponding external strong type
 /// declarations and the same presence or absence of the CONSTANT RECORD clause" (§2023:14.8.4.3). The record-name half of
 /// each rule is the key the descriptions are grouped by, the externalized name (§2023:13.18.22.4 GR5).</para>
-/// <para>⛔ AN EXTERNAL FILE'S RECORDS ARE EXTERNAL RECORDS EACH OF ITS OWN NAME. "The data contained in all record description
+/// <para>An EXTERNAL file's records are EXTERNAL records, each of its own name. "The data contained in all record description
 /// entries subordinate to that file description entry is external" (GR4b), and the name externalized for a record is "the
 /// data-name format of the entry-name clause" (GR5), so an entry R1 of 10 bytes and an entry R2 of 100 are two external data
 /// records in one storage area, each compared with the other elements' record of its name and never with the area: an element
@@ -59,7 +59,7 @@ internal static class ExternalRecordDescription
     private static string FileRecordName(string file, string record) => $"{FileRegistryKey.ExternalRecordAreaPrefix}{file}::{record}";
 
     /// <summary>The description a source element gives of its external record <paramref name="record"/>: its size of <paramref name="byteCount"/>
-    /// bytes (null for a variable-length record, <see cref="DefinesItsSize"/>), the record name's OWN VALUE clause specification as a canonical key
+    /// bytes (null for a variable-length record, <see cref="DefinesItsSize"/>), the record name's own VALUE clause specification as a canonical key
     /// (<see cref="ValueSpecificationKey"/>), the identity of the strong type declaration its TYPE clause references, and the CONSTANT RECORD
     /// presence. Two elements have "the same corresponding external strong type declarations" (§2023:14.8.4.3) when the
     /// declarations are equivalent, "for strongly typed external items, the rules in 8.5.3, Types also apply" (§2023:13.18.22.4 GR6):
@@ -78,10 +78,10 @@ internal static class ExternalRecordDescription
     /// its rule 6).</summary>
     public static bool DefinesItsSize(DataItem record) => !RecordLayout.IsVariableLengthRecord(record);
 
-    /// <summary>⛔ THE VALUE-IDENTITY KEY OF A RECORD NAME'S VALUE CLAUSE. §2023:13.18.22.4 GR6 compares the
+    /// <summary>The VALUE-IDENTITY key of a RECORD name's VALUE clause. §2023:13.18.22.4 GR6 compares the
     /// specification, and a literal's CHARACTERS are its content: "ABCD" and "abcd" are two different VALUE clauses. Only the
-    /// WORDS of the clause are case-insensitive — a figurative constant's keyword (SPACE / space, ALL, the N / B / X literal
-    /// prefix) and a hexadecimal literal's digits (X"4a" is X"4A") — so those are folded and a quoted literal's text is kept
+    /// WORDS of the clause are case-insensitive, a figurative constant's keyword (SPACE / space, ALL, the N / B / X literal
+    /// prefix) and a hexadecimal literal's digits (X"4a" is X"4A"), so those are folded and a quoted literal's text is kept
     /// exactly.</summary>
     internal static string ValueSpecificationKey(string raw)
     {

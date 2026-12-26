@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:8.4.2.1; §2023:13.18.38.2 Format 2",
   "rule1985": "§1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:VI.5.8",
-  "doc": "COBOL0851 — occurs depending object undefined.",
+  "doc": "COBOL0851: occurs depending object undefined.",
   "arms": [
     {
       "name": "DataName1",

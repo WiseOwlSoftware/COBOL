@@ -12,7 +12,7 @@
   "citation": "ISO §2023:13.18.43.3 SR6",
   "rule1985": "§1985:VII.3.8.3 SR4",
   "doc": [
-    "COBOL2922 — §2023:13.18.43.3 SR6: the data-name-1 of a Format 2 RECORD clause's DEPENDING phrase is",
+    "COBOL2922: §2023:13.18.43.3 SR6: the data-name-1 of a Format 2 RECORD clause's DEPENDING phrase is",
     "not an elementary unsigned integer described in the working-storage, local-storage or linkage section.",
     "One code for the rule's three obligations, each a row of <c>RecordClauseRules</c>; the",
     "message names the one broken."

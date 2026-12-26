@@ -27,8 +27,8 @@ internal sealed class ExceptionFileBinder(BinderContext ctx, StatementBindContex
         // asked of the argument.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, sig.ArgumentsIntroducedBy!, $"FUNCTION {sig.Name}(file-connector-name)");
         if (ctx.Edition.GateRefuses(sig.ArgumentsIntroducedBy!)) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
-        // The argument is a FILE-NAME, so it is written alone: a qualified, subscripted or
-        // reference-modified reference is refused by the ONE file-name shape rule, never looked up by its glued
+        // The argument is a file-name, so it is written alone: a qualified, subscripted or
+        // reference-modified reference is refused by the one file-name shape rule, never looked up by its glued
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.
         string name;
         Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up
@@ -40,14 +40,14 @@ internal sealed class ExceptionFileBinder(BinderContext ctx, StatementBindContex
         }
         else name = WrittenSource.Of(argCtx);
         // §2023:15.28.3 AR1 / §2023:15.29.3 AR1 (word for word): "Argument-1 is optional and when specified shall be the name of
-        // a file connector that is specified in an FD statement." BOTH halves: the name must be a
-        // file-name, and that file must be FD-described — an SD (a sort-merge file description) or a SELECT with no
+        // a file connector that is specified in an FD statement." both halves: the name must be a
+        // file-name, and that file must be FD-described, an SD (a sort-merge file description) or a SELECT with no
         // description entry at all fails the second half; matching on the bare name only would let
-        // both compile clean and answer r2a's two spaces. The clause cited is the function's OWN.
+        // both compile clean and answer r2a's two spaces. The clause cited is the function's own.
         string clause = sig.Id == IntrinsicFunction.ExceptionFile ? IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.28.3 AR1") : IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.29.3 AR1");
-        // Resolve through SymbolTable.Identify — the ONE file-name resolution every other site uses (scanning ctx.Data.Files,
-        // the program's OWN FD list, would make a contained program naming its
-        // container's GLOBAL FD — visible per §2023:13.18.27.4 GR1–2 — draw "not the name of a file connector" on legal source).
+        // Resolve through SymbolTable.Identify, the one file-name resolution every other site uses (scanning ctx.Data.Files,
+        // the program's own FD list, would make a contained program naming its
+        // container's GLOBAL FD, visible per §2023:13.18.27.4 GR1-2, draw "not the name of a file connector" on legal source).
         if (written is null || ctx.Symbols.IdentifyFile(written, report: true) is not { } file)
         {
             ctx.Edition.Error(DiagnosticArms.ExceptionFileArgumentNotFile.FunctionArgumentNotNameFileConnector, sig.Name, name,
@@ -62,7 +62,7 @@ internal sealed class ExceptionFileBinder(BinderContext ctx, StatementBindContex
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's
-        // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them.
+        // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND, a function argument is none of them.
         if (!ctx.FileOperands.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         host.Ec.EcNoteFunction();

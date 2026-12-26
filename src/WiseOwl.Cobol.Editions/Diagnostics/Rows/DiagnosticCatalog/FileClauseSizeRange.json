@@ -20,22 +20,21 @@
   "citation": "ISO §2023:13.18.43.3 SR5 / SR9",
   "rule1985": "§1985:VII.3.3.3 GR4 / §1985:VII.3.8.3 SR3 / §1985:VII.3.8.4 GR14",
   "doc": [
-    "COBOL2009 — the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5",
+    "COBOL2009: the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5",
     "(\"Integer-3 shall be greater than integer-2\") for Format 2, SR9 (\"Integer-5 shall be greater than",
     "integer-4\") for Format 3. The two rules are the same sentence one format apart, so they share one code",
     "and the message names the operands of the format the program actually wrote.",
-    "<para>⚠ NOT the place for the lower bound itself: §2023:13.18.43.3 SR7/SR8 permit integer-2 / integer-4 to be",
-    "ZERO (\"shall be greater than or equal to zero\" — the express override of §2023:5.5 SR1's nonzero default), so",
-    "<c>RECORD IS VARYING IN SIZE FROM 0</c> is legal COBOL and draws nothing. A NEGATIVE lower bound cannot be",
-    "written at all: §2023:5.5 SR1 makes every <c>integer-n</c> an unsigned literal and the general format spells it",
-    "with the grammar's unsigned <c>integerLiteral</c>, so the minus sign is refused at parse.</para>"
+    "<para>The lower bound itself is not checked here: §2023:13.18.43.3 SR7/SR8 permit integer-2 / integer-4 to be",
+    "zero (\"shall be greater than or equal to zero\", overriding §2023:5.5 SR1's nonzero default), so",
+    "<c>RECORD IS VARYING IN SIZE FROM 0</c> is legal COBOL and draws nothing. A negative lower bound is a signed",
+    "integer operand, which §2023:5.5 SR1 forbids and <c>IntegerOperandPass</c> refuses (COBOL7737).</para>"
   ],
   "comment": [
-    "COBOL2009–2010 — the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3)",
-    "⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and",
-    "SR9 are about the CLAUSE's own pair of integers and are repaired by editing the clause; SR3 and SR4 are",
-    "about a RECORD DESCRIPTION ENTRY disagreeing with the clause and may be repaired at either end. Both arms",
-    "are rows of ONE table, `Binding.RecordClauseRules`, run from `FileResolver.ResolveFiles`."
+    "COBOL2009 and COBOL2010: the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3).",
+    "They are two codes because the violations have different subjects and remedies. SR5 and SR9 are about the",
+    "clause's own pair of integers and are repaired by editing the clause; SR3 and SR4 are about a record",
+    "description entry that disagrees with the clause and may be repaired at either end. Both are rows of one",
+    "table, `Binding.RecordClauseRules`, run from `FileResolver.ResolveFiles`."
   ],
   "arms": [
     {

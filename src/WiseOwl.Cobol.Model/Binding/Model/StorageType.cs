@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE TYPE OF THE STORAGE AN <see cref="AccessSegment"/> REACHES, AS A FACT (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4). The binder knows what each step of a path
+/// The type of the storage an <see cref="AccessSegment"/> reaches, as a fact. The binder knows what each step of a path
 /// holds: the scalar an elementary item is carried in (<see cref="Carrier"/>), the record struct a group is, the table a level with an OCCURS clause is, the cell and the carrier a
-/// storage area or a formal parameter rides. Before it, only the printed text said so, and a backend that is not a printer of C# text had nothing to read. A backend turns one into
+/// storage area or a formal parameter rides. A backend that is not a printer of C# text reads it as data: it turns one into
 /// its own type (the lowering's <c>StorageTypes</c> gives the emit tree's), so the model names no .NET type and no spelling.
 /// </summary>
-/// <remarks>Closed, so a backend's switch over it is total (an added kind is a compile error there). It states the SHAPE of a field the data division declares
-/// (<c>DataItem.EmitFieldType</c> in the lowering): an item's element is <see cref="OfElement"/>, its field is <see cref="OfField"/>.</remarks>
+/// <remarks>Closed, so a backend's switch over it is total (an added kind is a compile error there). It states the shape of a field the data division declares
+/// (<c>StorageTypes.FieldTreeType</c> in the lowering): an item's element is <see cref="OfElement"/>, its field is <see cref="OfField"/>.</remarks>
 public closed record StorageType
 {
     private StorageType() { }
@@ -38,10 +38,10 @@ public closed record StorageType
     /// <summary>The character string that is the image of a cell's area.</summary>
     public static readonly StorageType Characters = new Scalar(Carrier.String);
 
-    /// <summary>The type of ONE occurrence of <paramref name="item"/>: its record struct for a group, else its carrier.</summary>
+    /// <summary>The type of one occurrence of <paramref name="item"/>: its record struct for a group, else its carrier.</summary>
     public static StorageType OfElement(DataItem item) => item.IsGroup ? new Record(item.StructName) : new Scalar(item.Carrier);
 
-    /// <summary>The type of <paramref name="item"/>'s FIELD: a dynamic table, an array for a fixed OCCURS table, else its one occurrence.</summary>
+    /// <summary>The type of <paramref name="item"/>'s field: a dynamic table, an array for a fixed OCCURS table, else its one occurrence.</summary>
     public static StorageType OfField(DataItem item) =>
         item.IsDynamicTable ? new DynTable(OfElement(item))
         : item.Occurs is not null ? new Array(OfElement(item))

@@ -11,10 +11,8 @@
   "citation": "§2023:8.4.2.1",
   "rule1985": "§1985:VI.5.10.3 SR2, SR10, SR11",
   "comment": [
-    "A REDEFINES data-name-2 / RENAMES data-name-2/-3 that names no preceding entry was accepted",
-    "SILENTLY (the program-scope REDEFINES miss left RedefinesTargetName set against a null RedefinesTarget, so the",
-    "layout consumers disagreed; the RENAMES miss just `continue`d). §2023:8.4.2.1: a statement shall contain a reference",
-    "that uniquely identifies the resource — a name that identifies nothing is an error at every edition."
+    "§2023:8.4.2.1: a reference shall uniquely identify its resource, so a REDEFINES data-name-2 that identifies no ",
+    "preceding entry is an error at every edition."
   ],
   "arms": [
     {

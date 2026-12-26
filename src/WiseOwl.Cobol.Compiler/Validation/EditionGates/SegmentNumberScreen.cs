@@ -15,7 +15,7 @@ internal static class SegmentNumberScreen
     /// <summary>The longest spelling of a segment-number: one or two digits (§1985:III.2).</summary>
     private const int MaxSegmentNumberDigits = 2;
 
-    /// <summary>⛔ THE SEGMENTATION MODULE'S RANGES: §1985:XVI.2.3.3 SR1 (SEGMENT-LIMIT, 1 through 49),
+    /// <summary>The segmentation module's ranges: §1985:XVI.2.3.3 SR1 (SEGMENT-LIMIT, 1 through 49),
     /// §1985:XVI.3.2.3 SR1 (a section's segment-number, 0 through 99) and SR3 (a declarative section's, less than 50).
     /// Asked only where the construct row is available (COBOL-85), and for a section's number where --permissive keeps its
     /// meaning (<see cref="Segmentation.MeaningKept"/>): from 2002 the clause and the number are removed (COBOL0902), which
@@ -32,8 +32,8 @@ internal static class SegmentNumberScreen
             ? Segmentation.MeaningKept(edition) : ConstructRegistry.IsAvailable(edition, construct);
         if (!asked) return;
         string text = number.Digits();
-        // THE SPELLING IS PART OF THE RULE: §1985:III.2 "A segment-number may be expressed either as a one or
-        // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their VALUE is in range; the
+        // The spelling is part of the rule: §1985:III.2 "A segment-number may be expressed either as a one or
+        // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their value is in range; the
         // level-number's form rule (LevelNumberPass.OnLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
         // clause and both section-header forms.
         if (text.Length > MaxSegmentNumberDigits)

@@ -23,10 +23,10 @@
   "citation": "§2023:8.4.2.2.3 SR1",
   "rule1985": "§1985:IV.4.3.8.1 / §1985:IV.4.3.8.1 SRL2.1",
   "comment": [
-    "⛔ THE TWO PROCEDURE-NAME UNIQUENESS RULES. COBOL1639 above is \"identifies NO",
-    "resource\"; these two are \"identifies MORE THAN ONE\", and they are separate codes because the two rules",
+    "The two procedure-name uniqueness rules. COBOL1639 is \"identifies no",
+    "resource\"; these two are \"identifies more than one\", and they are separate codes because the two rules",
     "have different repairs: rule-1 ambiguity is cured by writing the qualifier the standard asks for, and an",
-    "SR7 in-section duplicate cannot be qualified at all — the section-name is the only qualifier a",
+    "SR7 in-section duplicate cannot be qualified at all: the section-name is the only qualifier a",
     "paragraph-name takes, and both declarations already carry it, so one of them has to be renamed."
   ],
   "arms": [

@@ -20,13 +20,13 @@
   "citation": "ISO §2023:13.16.3 SR24",
   "rule1985": "§1985:VI.5.3.4 GR2 / §1985:VI.5.14.3 SR7",
   "doc": [
-    "COBOL1976 — the entry a level-88 condition-name entry follows is one ISO §2023:13.16.3 SR24",
-    "EXCLUDES from being a conditional variable. Without this screen, <c>BindCondition</c> (a VALUE decoder) would have",
+    "COBOL1976: the entry a level-88 condition-name entry follows is one ISO §2023:13.16.3 SR24",
+    "excludes from being a conditional variable. Without this screen, <c>BindCondition</c> (a VALUE decoder) would have",
     "no eligibility check, so seven of the rule's eight lettered exclusions would be unenforced and the",
-    "eighth (a) would hold only by construction — <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile AND EVALUATE,",
+    "eighth (a) would hold only by construction: <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile and evaluate,",
     "and the pointer spelling would leak a raw Roslyn <c>CS0103</c> at the user."
   ],
-  "comment": "COBOL1976–1977 — the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)",
+  "comment": "COBOL1976 and 1977: the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)",
   "arms": [
     {
       "name": "EntryFollowsDescribesMayNotAssociated",

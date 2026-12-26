@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ THE CALL STATEMENT'S SYNTAX RULES AS EACH EDITION NUMBERS THEM (a diagnostic cites the rule of the
+/// The CALL statement's syntax rules as each edition numbers them (a diagnostic cites the rule of the
 /// edition the program was compiled under). A CALL message names its rule by its COBOL-2023 number, the number the code's comments
 /// use, and asks <see cref="Rule"/> for the citation the edition in force prints:
 /// <list type="bullet">

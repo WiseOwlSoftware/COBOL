@@ -5,32 +5,32 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE SECOND ROUND OF THE QUESTION "IS THIS FIGURATIVE ZERO AN ARITHMETIC OPERAND?", ASKED OF THE GRAMMAR.
+/// The second round of the question "is this figurative ZERO an arithmetic operand?", asked of the grammar.
 /// <see cref="ZeroTokenRewriter.Rewrite"/> decides from the source characters, before any parse, by the
 /// ZERO's neighbours: an arithmetic operator, the ref-mod colon or a paren pair around it alone. Two positions are
 /// arithmetic expressions that no neighbour can show, because the position is the grammar's:
 /// <list type="bullet">
 ///   <item><b>A figurative ZERO followed by a sign touching its literal</b> (<c>ZERO -1</c>). The rewriter's answer is the
-///         OPERAND-LIST reading (<see cref="ZeroTokenRewriter"/>'s <c>IsSignOfNextLiteral</c>): the ZERO stays figurative
+///         operand-list reading (<see cref="ZeroTokenRewriter"/>'s <c>IsSignOfNextLiteral</c>): the ZERO stays figurative
 ///         and the <c>-1</c> is the next operand. That is right in every operand list (<c>DISPLAY ZERO -1</c>) and wrong
-///         where the grammar puts an ARITHMETIC EXPRESSION (<c>COMPUTE X = ZERO -1</c>, <c>IF X = ZERO -1</c>): there the
+///         where the grammar puts an arithmetic expression (<c>COMPUTE X = ZERO -1</c>, <c>IF X = ZERO -1</c>): there the
 ///         same characters are a subtraction written without its second space, which §2023:8.7.1 refuses by name
 ///         (<c>COBOL2993</c>, <c>SeparatorRule</c>) exactly as it refuses the sibling <c>Y -1</c>. The parse shows it by
 ///         failing at the SIGN.</item>
-///   <item><b>A BARE figurative ZERO in a slot that takes only an arithmetic expression</b> (<c>SET IX UP BY ZERO</c>,
+///   <item><b>A bare figurative ZERO in a slot that takes only an arithmetic expression</b> (<c>SET IX UP BY ZERO</c>,
 ///         <c>SET IX TO ZERO</c>, <c>CONTINUE AFTER ZERO SECONDS</c>, <c>ALLOCATE ZERO CHARACTERS</c>). ISO §2023:8.8.1.1: "An
 ///         arithmetic expression may be [...] the figurative constant ZERO (ZEROS, ZEROES)", and the expression grammar's
 ///         only figurative arm is <c>ZERO_ARITH</c>, so the figurative token is refused in such a slot and the parse fails
-///         AT the ZERO. A slot whose rule also admits the figurative (a MOVE sender, a VALUE operand, a
+///         at the ZERO. A slot whose rule also admits the figurative (a MOVE sender, a VALUE operand, a
 ///         relation operand) parses the figurative and never reaches this round, so the figurative keeps its meaning
 ///         there (§2023:8.3.3.6.4 GR4: the value 0 or the character '0' "depending on context").</item>
 /// </list>
-/// Which slots those are is never listed: the parse that fails is the grammar's own answer, so the NEXT slot typed
+/// Which slots those are is never listed: the parse that fails is the grammar's own answer, so the next slot typed
 /// arithmetic-expression-only is covered without a change here.
 /// <para>One instance serves one whole-group parse (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). After each
 /// pass <see cref="Revise"/> takes the pass's syntax-error offenders: a figurative ZERO offender, or a <c>+</c> or
 /// <c>-</c> offender that stands right after a figurative ZERO, turns that ZERO into <c>ZERO_ARITH</c>, the operand of
-/// an arithmetic expression, and the caller parses again. The arithmetic reading is a HYPOTHESIS: if the next pass
+/// an arithmetic expression, and the caller parses again. The arithmetic reading is a hypothesis: if the next pass
 /// still fails at that ZERO or at the sign that led to it (<c>MOVE ZERO -1 TO X</c>, <c>MOVE X TO ZERO</c>, which no
 /// reading makes legal), the ZERO goes back to its figurative token and is never tried again, so a source that is wrong
 /// either way reports the figurative reading's error. A hypothesis made from the ZERO itself is refuted only at the

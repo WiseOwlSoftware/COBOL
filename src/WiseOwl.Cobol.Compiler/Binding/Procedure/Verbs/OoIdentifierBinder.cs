@@ -11,23 +11,23 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE OO IDENTIFIER FORMATS AS OPERANDS</b> — §2023:8.4.3.1.2 Format 4 (the inline
+/// <b>The OO identifier formats as operands</b>, §2023:8.4.3.1.2 Format 4 (the inline
 /// method invocation), Format 5 (the object-view) and Format 6's SELF / [object-class-name-1 OF] SUPER, written where
 /// the expression tier writes an identifier: a relation operand (§2023:8.8.4.2.15, "An operand of class object may be
 /// compared with another operand of class object"), an argument, a SET sender. §2023:8.4.3.1.3 SR1 makes every such slot
 /// "any of the formats for an identifier", so the grammar's `primaryExpression` carries all three and every consumer of
-/// a SOLE identifier asks ONE door, <see cref="OoBindOoIdentifier"/>, which binds the format to the expression that
+/// a sole identifier asks one door, <see cref="OoBindOoIdentifier"/>, which binds the format to the expression that
 /// reads the temporary item it references.
-/// <para>Each format's own position rules are asked HERE, once: §2023:8.4.3.8.3 SR1 (SELF and SUPER only in a method
-/// definition), SR3 (SUPER only as the object an invocation or an object property applies to — never an operand of
+/// <para>Each format's own position rules are asked here, once: §2023:8.4.3.8.3 SR1 (SELF and SUPER only in a method
+/// definition), SR3 (SUPER only as the object an invocation or an object property applies to, never an operand of
 /// its own), §2023:8.4.3.5.3 SR1 (inside <see cref="OoBindObjectView"/>). The object-reference positions that also admit
 /// SUPER (the INVOKE receiver, the inline receiver) bind it through <c>OoBindByReceiver</c>, never through here.</para>
 /// </summary>
 internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>⛔ AN OBJECT-REFERENCE OPERAND WRITTEN AS A COMPUTED IDENTIFIER — an inline
+    /// <summary>An object-reference operand written as a computed identifier, an inline
     /// method invocation (§2023:8.4.3.1.2 Format 4) or a function-identifier (Format 1, including the keyword-omitted
-    /// spelling §2023:8.4.3.2.3 SR2 parses as a data reference) — bound ONCE to the expression that reads the temporary item
+    /// spelling §2023:8.4.3.2.3 SR2 parses as a data reference), bound once to the expression that reads the temporary item
     /// it references (§2023:8.4.3.4.4 GR1; §2023:8.4.3.2.1). Null when the operand is a data-name, a class-name or a predefined
     /// object reference, which the position's own arms take. Every object-reference position asks it: the INVOKE
     /// receiver, RAISE's identifier-1 and SET Format 5's sender, so no position can admit a format another
@@ -37,7 +37,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
         : OoBindComputedAtom(operand.objectReferenceAtom());
 
     /// <summary>The object-view and function-identifier half of <see cref="OoBindComputedObjectReference"/>, for the
-    /// receiver an inline invocation applies its first <c>::</c> segment to (§2023:8.4.3.1.3 SR1 — identifier-1 is any
+    /// receiver an inline invocation applies its first <c>::</c> segment to (§2023:8.4.3.1.3 SR1, identifier-1 is any
     /// identifier). An object-view (§2023:8.4.3.1.2 Format 5) is an atom because §2023:8.4.3.1.4 GR1c applies it before the
     /// invocation operator (e): it is computed like a function-identifier, to the temporary it references.</summary>
     internal BoundExpr? OoBindComputedAtom(Core.ObjectReferenceAtomContext atom) =>
@@ -51,7 +51,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
         : null;
 
     /// <summary>The temporary item a computed object-reference operand references, when that item is an object
-    /// reference; otherwise null, with the position's own rule reported against the identifier AS WRITTEN — never
+    /// reference; otherwise null, with the position's own rule reported against the identifier as written, never
     /// against the compiler's temporary, whose name the program never wrote. An intrinsic function has no item and
     /// never an object result (§15), so it is refused by the same rule. A bound error was already reported by the
     /// identifier's own binder.</summary>
@@ -66,7 +66,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
         return null;
     }
 
-    /// <summary>Bind one OO-format identifier operand — an inline invocation, an object-view or SELF / SUPER — to the
+    /// <summary>Bind one OO-format identifier operand (an inline invocation, an object-view or SELF / SUPER) to the
     /// expression that reads the temporary it references.</summary>
     internal BoundExpr OoBindOoIdentifier(ParserRuleContext id)
     {
@@ -83,7 +83,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
             $"OoBindOoIdentifier serves ISO §2023:8.4.3.1.2 Formats 4, 5 and 6 only, not {id.GetType().Name}"),
     };
 
-    /// <summary><see cref="OoBindOoIdentifier"/> as an operand — the ONE expression→operand mapping
+    /// <summary><see cref="OoBindOoIdentifier"/> as an operand: the one expression→operand mapping
     /// (<see cref="IntrinsicBinder.OperandOf"/>) turns the temporary into a field operand, so a relation's class
     /// dispatch reads the item's class object (§2023:8.8.4.2.15).</summary>
     internal BoundOperand OoIdentifierOperand(ParserRuleContext id) => IntrinsicBinder.OperandOf(OoBindOoIdentifier(id), functionValue: false);

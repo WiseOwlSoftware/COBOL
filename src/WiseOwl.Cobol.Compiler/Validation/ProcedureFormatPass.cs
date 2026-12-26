@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;                // ConditionalStatements, Table12StatementNames
-using WiseOwl.Cobol.Compiler.Binding.Procedure;      // ProcedureNameShape — the one reader of a procedure-name node
+using WiseOwl.Cobol.Compiler.Binding.Procedure;      // ProcedureNameShape: the one reader of a procedure-name node
 using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; ConditionalPhrases, ConditionalPhraseAssociation
@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE PROCEDURE DIVISION'S GENERAL-FORMAT SCREENS THAT THE SUPERSET GRAMMAR LEAVES TO A NAMED REFUSAL — one
-/// parse-tree pass, run pre-bind beside <see cref="IntegerOperandPass"/> for the same reason: each is a pure SYNTAX
+/// The procedure division's general-format screens that the superset grammar leaves to a named refusal, one
+/// parse-tree pass, run pre-bind beside <see cref="IntegerOperandPass"/> for the same reason: each is a pure syntax
 /// rule over the raw tree, at every edition (the rules are the same in 1985, 2002, 2014 and 2023), and the grammar
-/// admits the superset so the refusal can NAME the rule instead of answering a bare COBOL0001.
+/// admits the superset so the refusal can name the rule instead of answering a bare COBOL0001.
 ///
 /// <list type="number">
 /// <item><b>An imperative-statement operand holds only imperative statements</b> (§2023:14.5.1). Every
@@ -24,18 +24,18 @@ using Core = CobolParserCore;
 /// no END-IF written as a READ's AT END operand, a SEARCH WHEN operand or an EVALUATE WHEN operand would compile. §2023:14.5.1:
 /// "An imperative statement specifies an unconditional action to be taken by the runtime element or is a conditional
 /// statement that is delimited by its explicit scope terminator", and "Any statement with a conditional phrase that is
-/// not terminated by its explicit scope terminator is a conditional statement." The ONE operand that is not an
+/// not terminated by its explicit scope terminator is a conditional statement." The one operand that is not an
 /// imperative-statement is IF's statement-1 / statement-2 (§2023:14.9.19.3 SR1: "either one or more imperative statements or
 /// a conditional statement optionally preceded by one or more imperative statements"), so a <c>statementBlock</c> is
-/// screened unless its parent is the IF statement — a NEW phrase rule is screened automatically, which a list of
+/// screened unless its parent is the IF statement, a new phrase rule is screened automatically, which a list of
 /// phrase rules could never be. The classification is <see cref="ConditionalStatements.IsConditional"/>.</item>
 /// <item><b>Format 1 (with sections) and Format 2 (without sections) are distinct</b> (§2023:14.2.1, §2023:14.4.1).
 /// The grammar parses <c>(declarativePart | sentence)* (paragraphDefinition+ … | sectionDefinition …)?</c> with a trailing <c>(sectionDefinition | declarativePart)*</c>, the union of the two
 /// formats (every paragraph after a section header is that section's, §2023:14.4.2, so a paragraph outside every section is
 /// one written before the first section header). Format 1 prints
-/// nothing between the procedure division header (or END DECLARATIVES) and the first section header, prints ONE
+/// nothing between the procedure division header (or END DECLARATIVES) and the first section header, prints one
 /// bracketed DECLARATIVES portion, and §2023:14.4.1 adds "If one paragraph is in a section, all paragraphs shall be in
-/// sections" — so once a division has a section (a DECLARATIVES portion is made of sections), a sentence or a paragraph
+/// sections", so once a division has a section (a DECLARATIVES portion is made of sections), a sentence or a paragraph
 /// outside every section is refused. §2023:14.3 groups the declarative sections "at the beginning of the procedure
 /// division", so a DECLARATIVES portion after a sentence, a paragraph or a section is refused by that rule.</item>
 /// </list>
@@ -58,7 +58,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         rules.On<Core.ProcedureDivisionContext>(OnProcedureDivision);
     }
 
-    /// <summary>The procedure division's two body formats, in the edition in force (kb/Work PB4950): §2023:14.2.1 prints
+    /// <summary>The procedure division's two body formats, in the edition in force: §2023:14.2.1 prints
     /// the with-sections and the without-sections formats; §1985:IV.6.4.1.4.2 prints the same two as Format 1 and Format 2.</summary>
     private string Formats => edition.Cite("§1985:IV.6.4.1.4.2", "§2023:14.2.1", y2002: "§2002:14.1.1", y2014: "§2014:14.2.1");
 
@@ -82,7 +82,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         bool inAPhrase = phrase != owner;
         // §2023:14.5.3.3 decides whose phrase a [NOT] phrase is, and the reader who wrote `… ON SIZE ERROR ADD … NOT ON SIZE
         // ERROR …` meant it for the outer statement: when the inner statement's phrase is one the outer statement's
-        // format also prints, the message says which statement the rule gave it to (kb/Work PB3830).
+        // format also prints, the message says which statement the rule gave it to.
         string association = InnerPhraseTheOwnerPrints(block, s) is { } inner
             ? $" The {inner} phrase is this {name} statement's, not the {owner} statement's — "
               + edition.CiteRule(
@@ -134,7 +134,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         _ => "",
     };
 
-    /// <summary>The words of the inner statement's first conditional phrase that the OWNING statement's general formats
+    /// <summary>The words of the inner statement's first conditional phrase that the owning statement's general formats
     /// also print (so §2023:14.5.3.3, not the writer's layout, decided it is the inner statement's), or null.</summary>
     private static string? InnerPhraseTheOwnerPrints(Core.StatementBlockContext block, Core.StatementContext inner)
     {
@@ -168,7 +168,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         return "the statement";
     }
 
-    /// <summary>The phrase's keywords as written — the terminal tokens immediately before the operand in its rule
+    /// <summary>The phrase's keywords as written: the terminal tokens immediately before the operand in its rule
     /// (<c>NOT ON SIZE ERROR</c>, <c>AT END</c>, <c>WHEN OTHER</c>), else the rule's first token (an EVALUATE or
     /// SEARCH WHEN operand follows a condition, an inline PERFORM's follows its head).</summary>
     private static string PhraseWords(Core.StatementBlockContext block)

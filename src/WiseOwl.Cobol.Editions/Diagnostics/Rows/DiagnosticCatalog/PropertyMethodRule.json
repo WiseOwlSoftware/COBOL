@@ -13,12 +13,12 @@
   "citation": "§2023:11.7.3 SR6, SR7",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2790 — a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks",
+    "COBOL2790: a GET or SET PROPERTY method (an explicit METHOD-ID, or an interface's prototype) breaks",
     "one of §2023:11.7.3's property-method syntax rules: SR5, an explicit accessor for a data-name of the",
-    "containing object's working storage that carries a PROPERTY clause (ANY PROPERTY clause, WITH NO GET / WITH NO SET",
-    "included — asked by <c>OoDataBinder.BindPropertyClauses</c>); SR6 / SR7, the accessor's BOUND procedure division",
-    "header — the number of USING parameters, the RETURNING phrase, and an ACTIVE-CLASS formal or returning item",
-    "(asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the",
+    "containing object's working storage that carries a PROPERTY clause (any PROPERTY clause, WITH NO GET / WITH NO SET ",
+    "included; asked by <c>OoDataBinder.BindPropertyClauses</c>); SR6 / SR7, the accessor's bound procedure division ",
+    "header: the number of USING parameters, the RETURNING phrase, and, from COBOL-2014, an ACTIVE-CLASS formal or ",
+    "returning item (asked by <c>OoDataBinder.BindMethodData</c>, the first point where the header is resolved). The site names the ",
     "rule it caught."
   ],
   "arms": [

@@ -12,7 +12,7 @@
   ],
   "citation": "ISO §2023:13.18.40.3 / §2023:13.18.40.4 GR13 b / §2023:13.18.40.5 Table 7 / §2023:13.18.40.6",
   "no1985Reason": "No1985Float",
-  "comment": "Data-model design D21: the floating-point numeric-edited PICTURE (the symbol E) — its syntax rules.",
+  "comment": "The syntax rules of the floating-point numeric-edited PICTURE (the symbol E).",
   "arms": [
     {
       "name": "InvalidFloatingPointNumericEditedPicture",

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 /// the <c>WISEOWL_COBOL_COLLATION_DIR</c> environment variable, then in <c>Collation/</c> and <c>Collation/Locales/</c> beside
 /// the running application (<see cref="SearchDirectories"/>), then among the tailorings embedded in this assembly
 /// (<c>Collation/Tailoring/*.tailor</c>: en-US, fr-FR, es-ES, es); then each parent in the CLDR inheritance chain (<see cref="Candidates"/>). A
-/// locale with no file collates by the root order — which is the CLDR order for English, French, German and most
+/// locale with no file collates by the root order, which is the CLDR order for English, French, German and most
 /// European languages.
 /// </summary>
 public static class TailoringSearch
@@ -54,7 +54,7 @@ public static class TailoringSearch
             ? Directory.EnumerateFiles(directory, "*" + FileExtension).Select(f => Path.GetFileNameWithoutExtension(f) ?? "").Where(n => n.Length > 0)
             : [];
 
-    /// <summary>A one-line description of where <see cref="ForLocale"/> looked for a tag — for diagnostics.</summary>
+    /// <summary>A one-line description of where <see cref="ForLocale"/> looked for a tag, for diagnostics.</summary>
     public static string DescribeSearch(string localeTag)
     {
         var dirs = SearchDirectories().ToList();

@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE SUM OF AN ADD OR SUBTRACT STATEMENT, WHICH LOSES NO DIGIT UNDER NATIVE ARITHMETIC. §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4
+/// The sum of an ADD or SUBTRACT statement, which loses no digit under native arithmetic. §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4
 /// (§2014:14.9.2.3 GR4, §2014:14.9.40.3 GR4; §2002:14.8.2.3 GR4, §2002:14.8.40.3 GR4): "When native arithmetic is in effect and none of
 /// the operands is described with usage binary-char, binary-short, binary-long, binary-double, float-short, float-long, or
 /// float-extended, enough places shall be carried so as not to lose any significant digits during execution."
 /// <para>The list names seven usages, and it is the whole exemption. A standard floating-point usage (FLOAT-BINARY-32,
 /// FLOAT-BINARY-64) is not on it, though §2023:14.7.7 SR2 names "a standard floating-point usage" beside the same seven where it means
 /// both; a literal and a function are described with no usage at all. So this is NOT <see cref="Combine"/>, the operation of an
-/// arithmetic EXPRESSION, whose method §2023:8.8.1.3 leaves to the implementor and which D16 evaluates in binary64 when any
+/// arithmetic expression, whose method §2023:8.8.1.3 leaves to the implementor and which this compiler evaluates in binary64 when any
 /// floating-point item takes part and on the 34-digit SDIDI beside a function's value. <see cref="NumericLanes.Sum"/> states the lane:
 /// binary64 only when a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED item (COMP-1 and COMP-2 among them) is an operand of the addition; the
 /// scaled <c>Int128</c> and wide forms when both operands are on them; the run-time-scaled exact value otherwise. The four binary usages
@@ -29,7 +29,7 @@ internal sealed partial class NumericRenderer
     /// <paramref name="rcv"/>. The answer keeps every digit (<see cref="WideCarrier"/>, <see cref="ExactCarrier"/>) and is settled at each
     /// resultant's final transfer. <paramref name="binaryResultants"/> is whether every resultant is a binary floating-point item
     /// (<see cref="SumOperand(BoundExpr, bool)"/>).
-    /// <para>⛔ It saves and restores the ambient receiver, as <see cref="Render"/> does: a public entry that left its receiver latched
+    /// <para>It saves and restores the ambient receiver, as <see cref="Render"/> does: a public entry that left its receiver latched
     /// would give it to the next receiver-less render (<c>DISPLAY FUNCTION SQRT(2)</c> after an ADD would show the ADD's scale).</para></summary>
     public NumX Sum(IReadOnlyList<BoundExpr> addends, in ReceiverContext rcv, bool binaryResultants)
     {
@@ -94,7 +94,7 @@ internal sealed partial class NumericRenderer
 
     /// <summary>An operand of a sum. An item is <see cref="SumOperand(Place)"/>; a value that is no item (a function's) has no usage, so a
     /// binary64 one is the exact value it is.
-    /// <para><paramref name="binaryResultants"/>: the sum goes into binary floating-point items alone, so an APPROXIMATION (an engine's
+    /// <para><paramref name="binaryResultants"/>: the sum goes into binary floating-point items alone, so an approximation (an engine's
     /// binary64, or an SDIDI value a quotient made one: <see cref="FunctionValueLane.DeliversByNearest"/>) enters as the binary64 that is
     /// nearest to it, as <c>COMPUTE F = FUNCTION SQRT (2)</c> delivers it. Its decimal, truncated into the receiver, sits one binary64
     /// below.</para></summary>
@@ -107,7 +107,7 @@ internal sealed partial class NumericRenderer
         return AsSumOperand(x, e is BoundNumRef { Place.Item: var item } && OwnsBinary64Sum(item), binaryResultants);
     }
 
-    /// <remarks>INTAKE(EXACT) — a float item's or a function's binary64 as its exact expansion, an engine's approximation as its shortest
+    /// <remarks>INTAKE(exact): a float item's or a function's binary64 as its exact expansion, an engine's approximation as its shortest
     /// decimal unless the resultants are binary; a value already exact keeps its carrier.</remarks>
     private NumX AsSumOperand(NumX x, bool ownsBinary64, bool binaryResultants) =>
         StandardDecimal || ownsBinary64 ? x

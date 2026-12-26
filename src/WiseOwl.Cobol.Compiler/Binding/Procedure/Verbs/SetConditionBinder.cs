@@ -12,27 +12,26 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Format 4, condition-names TO TRUE or FALSE (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
-/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Format 4, condition-names TO TRUE or FALSE (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to.
+/// The grammar chose the format (<c>setBooleanStatement</c>) before this binder runs.</summary>
 internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly SetConditionRules _rules = new(ctx.Data);
 
     /// <summary><c>SET condition-name+ TO TRUE | FALSE</c> (ISO §2023:14.9.39 Format 4).
-    /// <para>⛔ ONE ARM, NOT TWO. §2023:14.9.39.4 GR6 and GR7 are the SAME sentence with one word changed — "<i>the
+    /// <para>One arm, not two. §2023:14.9.39.4 GR6 and GR7 are the same sentence with one word changed, "<i>the
     /// literal in the VALUE clause</i>" against "<i>the literal in the FALSE phrase of the VALUE clause</i>",
     /// both "<i>placed in the conditional variable according to the rules for the VALUE clause</i>", both with
-    /// the same group-length and zero-length provisos — so the binder resolves the operands once and carries
-    /// WHICH literal as a flag; the emitter has one store path. The FALSE arm does not return
-    /// <c>BoundUnsupported</c> because <c>Condition88</c> has a literal-4 to store, so
-    /// the only thing left to check is §2023:14.9.39.3 SR7 — the phrase has to be there.</para></summary>
+    /// the same group-length and zero-length provisos, so the binder resolves the operands once and carries
+    /// which literal as a flag; the emitter has one store path. <c>Condition88</c> carries the FALSE literal, so
+    /// the only thing left to check for the FALSE arm is §2023:14.9.39.3 SR7: the phrase has to be there.</para></summary>
     internal BoundStatement BindSetCondition(Core.SetBooleanStatementContext b)
     {
         var sets = new List<(Place, Condition88, bool)>();
-        // ⛔ ONE LOOP OVER THE PRINTED GROUPS. §2023:14.9.39.2 Format 4 wraps the whole
+        // One loop over the printed groups. §2023:14.9.39.2 Format 4 wraps the whole
         // `{ condition-name-1 } … TO { TRUE | FALSE }` unit in an outer brace with a trailing `…`, so a
         // statement may write several groups and they need not agree on TRUE/FALSE; the grammar's
-        // `setConditionPhrase` IS that unit, so the grouping is READ rather than re-derived from token
+        // `setConditionPhrase` is that unit, so the grouping is read rather than re-derived from token
         // positions. §2023:14.9.39.4 GR8 makes the flattening exact: "If multiple condition-names are specified,
         // the results are the same as if a separate SET statement had been written for each condition-name-1."
         foreach (var phrase in b.setConditionPhrase())
@@ -41,14 +40,13 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext
             foreach (var dref in phrase.dataReference())
             {
                 using var atName = ctx.Edition.At(dref);
-                // ⛔ SR6 IS DECIDED HERE, SO IT IS REPORTED HERE. "Condition-name-1 shall be
-                // associated with a conditional variable" (ISO §2023:14.9.39.3 SR6) — and the operand that
-                // DISCRIMINATES the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
-                // kind), which the old message denied was a condition-name at all while staging the verdict to
-                // a run-time abort.
+                // SR6 is decided here, so it is reported here. "Condition-name-1 shall be
+                // associated with a conditional variable" (ISO §2023:14.9.39.3 SR6): and the operand that
+                // discriminates the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
+                // kind), which is a condition-name but has no conditional variable.
                 if (host.Cond.ConditionOf(dref) is not { } cond)
                 {
-                    // A DECLARED level-88 the qualifiers do not reach is misqualified, not "not a condition-name"
+                    // A declared level-88 the qualifiers do not reach is misqualified, not "not a condition-name"
                     // (§2023:13.16.3 SR23's negative side, one wording for every site).
                     if (!host.Cond.ReportMisqualifiedCondition(dref))
                         _rules.RejectSetConditionName(WrittenSource.Of(dref), toTrue, host.Alter.SwitchNameOf(dref),
@@ -57,18 +55,18 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext
                             ReferenceResolver.ReadWritten(dref).Qualifiers, NamesProcedure(dref));
                     return BoundRejected.Reported(ctx.Edition);
                 }
-                // The reference's subscripts identify the CONDITIONAL VARIABLE's occurrence (§2023:8.4.2.3 Format 2).
+                // The reference's subscripts identify the conditional variable's occurrence (§2023:8.4.2.3 Format 2).
                 // GR8's separate SET statement of this condition-name identifies it when that statement begins, after the ones before it stored.
                 RefResolution? parentAnswer = null;
                 if (host.Receiving.IdentifiedAtStore(() => (parentAnswer = ctx.Refs.ResolveForItem(dref, cond.Parent)).Place) is not { } parent)
                     return parentAnswer!.Refusal(ctx.Edition);   // the resolver's answer
-                // §2023:14.9.39.3 SR7 — "If the FALSE phrase is specified, the FALSE phrase shall be specified in the
+                // §2023:14.9.39.3 SR7, "If the FALSE phrase is specified, the FALSE phrase shall be specified in the
                 // VALUE clause of the data description entry for condition-name-1." The TRUE arm needs no twin
                 // screen: §2023:13.18.63.3 SR24 already makes a VALUE clause mandatory on a level-88 entry, so
                 // `cond.Values` is never empty where a condition-name exists.
                 if (!toTrue && cond.FalseValue is null)
                 {
-                    // ⛔ BELOW COBOL-2002 THE EDITION GATE IS THE ONE REFUSAL. SET condition-name TO FALSE, and the WHEN SET
+                    // Below COBOL-2002 the edition gate is the one refusal. SET condition-name TO FALSE, and the WHEN SET
                     // TO FALSE phrase SR7 asks for, are 2002 constructs (the `set-condition-false-2002` row, which VersionConformancePass
                     // checks on every FALSE phrase). Where that gate refuses the statement as an error, SR7's screen stands down: a second
                     // refusal for the same construct, from a rule that edition does not have, is noise beside it, and the gate's error already

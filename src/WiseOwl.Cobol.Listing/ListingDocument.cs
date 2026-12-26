@@ -8,15 +8,10 @@ namespace WiseOwl.Cobol.Listing;
 /// The source listing of one compilation: the source as read, with its COPY inclusions and programs. Lines are referred to by
 /// their listing line number and files by their id. Every format (text, JSON) renders this one document.
 /// </summary>
-/// <remarks>⛔ THE ONE LISTING MODEL (docs/rearchitecture/DESIGN-listing.md section 4; kb/Work PB5925): built once by
+/// <remarks>The one listing model: built once by
 /// the compiler's <c>ListingBuilder</c> from the source and the compiler's own data, and read by every renderer. Every type is
 /// an immutable record. The summaries are the JSON schema's descriptions (<see cref="Json.ListingJsonSchema"/>), so they state
-/// what a reader of the listing needs; step notes go in remarks. Step 1 of the design's section 11 built the header, files,
-/// inclusions, lines and programs; step 2 the JSON form; step 3 the diagnostics; step 4a the directive hooks (the LISTING and
-/// PAGE directives, COPY SUPPRESS, the DISPLAY directive's transfers, the lines REPLACE changed); step 5 the options, the
-/// statistics and the verbs, and the choice of sections; step 6 the data map and the file map, the program attributes and the
-/// margin, all from the symbol table; step 8 the object-code map and the object code, from the assembly and its PDB; later steps add
-/// their sections beside them.</remarks>
+/// what a reader of the listing needs; notes for maintainers go in remarks.</remarks>
 /// <param name="Header">The compiler, the edition, the compilation timestamp, the main source and the outcome.</param>
 /// <param name="Files">Every file read: the source and each library text.</param>
 /// <param name="Inclusions">Every COPY statement processed, in text order.</param>
@@ -25,7 +20,7 @@ namespace WiseOwl.Cobol.Listing;
 /// <param name="Programs">Every source unit, in text order, with its nesting and listing line range.</param>
 /// <param name="Diagnostics">Every diagnostic the compilation reported of its source, in listing order: those placed on a line by
 /// line and column, then those placed on none in the order they were reported.</param>
-/// <param name="FlaggedConstructs">The diagnostics section's table of flagged constructs by edition (DESIGN-listing.md section 6.11):
+/// <param name="FlaggedConstructs">The diagnostics section's table of flagged constructs by edition:
 /// one entry per construct an edition flag of <paramref name="Diagnostics"/> names (<see cref="ListingDiagnostic.Flag"/>), by
 /// edition, kind and construct; empty when no diagnostic is an edition flag or the diagnostics section was not asked for.</param>
 /// <param name="Displays">Every transfer of a DISPLAY directive to the listing, in the order the directives were processed.</param>
@@ -41,7 +36,7 @@ namespace WiseOwl.Cobol.Listing;
 /// section was asked for; null when neither the object-code map nor the object code was asked for, or the compilation wrote no
 /// assembly.</param>
 /// <param name="Sections">Each section the listing was asked for, in the order of <see cref="ListingSection"/>: produced, or
-/// why not (DESIGN-listing.md section 4.3). A section not asked for has no entry and its part of the document is empty: the
+/// why not. A section not asked for has no entry and its part of the document is empty: the
 /// lines and the DISPLAY transfers are the source section's, the diagnostics the diagnostics section's. The header, the
 /// files, the inclusions and the programs are always present, since the lines and every page heading refer to them.</param>
 public sealed record ListingDocument(
@@ -60,12 +55,12 @@ public sealed record ListingDocument(
     ListingObjectCodeMap? ObjectCode,
     IReadOnlyList<ListingSectionStatus> Sections)
 {
-    /// <summary>The identifier of the JSON schema's major version 1 (DESIGN-listing.md section 7.3): every JSON listing of this
+    /// <summary>The identifier of the JSON schema's major version 1: every JSON listing of this
     /// major carries it as <c>$schema</c>.</summary>
     public const string SchemaUrn = "urn:wiseowl:cobol:listing:v1";
 
     /// <summary>The schema version this compiler writes, <c>1.&lt;minor&gt;</c>: the minor grows when a property or an enum
-    /// value is added, the major only when one is removed, renamed or changes meaning (DESIGN-listing.md section 7.3).</summary>
+    /// value is added, the major only when one is removed, renamed or changes meaning.</summary>
     public const string CurrentSchemaVersion = "1.0";
 
     /// <summary>The identifier of the schema the document follows: <c>urn:wiseowl:cobol:listing:v1</c> for every version of
@@ -96,11 +91,11 @@ public enum ListingOutcome
     BackendRefused,
 }
 
-/// <summary>The listing's identification (DESIGN-listing.md section 6.1).</summary>
+/// <summary>The listing's identification.</summary>
 /// <param name="CompilerVersion">The compiler's informational version.</param>
 /// <param name="Edition">The edition's year as <c>--std</c> spells it (85, 2002, 2014, 2023).</param>
 /// <param name="EditionName">The edition's name.</param>
-/// <param name="CompiledAt">The compilation's one instant (DESIGN-listing.md section 5): the same instant WHEN-COMPILED and
+/// <param name="CompiledAt">The compilation's one instant: the same instant WHEN-COMPILED and
 /// DATE-COMPILED's replacement denote.</param>
 /// <param name="MainSource">The path of the source file compiled.</param>
 /// <param name="Outcome">How far the compilation got.</param>
@@ -112,7 +107,7 @@ public enum ListingOutcome
 public sealed record ListingHeader(string CompilerVersion, int Edition, string EditionName, DateTimeOffset CompiledAt,
     string MainSource, ListingOutcome Outcome, ListingParse Parse, string? Backend, string? BackendReason);
 
-/// <summary>What the parse made of the source (DESIGN-listing.md section 6.8).</summary>
+/// <summary>What the parse made of the source.</summary>
 public enum ListingParse
 {
     /// <summary>The source was not parsed: the text stages refused it.</summary>
@@ -176,7 +171,7 @@ public enum ListingLineForm
 }
 
 /// <summary>What a physical line is: the front end's <c>PhysicalLineKind</c>, with a comment-entry candidate settled by the
-/// parse (DESIGN-listing.md section 4.4.1). The compiler maps one to the other in ONE switch a drift test holds total.</summary>
+/// parse. The compiler maps one to the other in one switch a drift test holds total.</summary>
 public enum ListingLineKind
 {
     /// <summary>A line of program text.</summary>
@@ -218,7 +213,7 @@ public enum ListingReplacement
     Replacing,
 }
 
-/// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5):
+/// <summary>Whether the source section prints a LINE, the one answer:
 /// <see cref="ListingLine.Printing"/>. The text renderer prints a <see cref="Printed"/> line, the HTML renderer collapses every
 /// other one, and the statistics count every other one as not listed.</summary>
 public enum ListingLinePrinting
@@ -232,7 +227,7 @@ public enum ListingLinePrinting
     ReplacedWithDateCompiled,
 }
 
-/// <summary>One physical line of the source section (DESIGN-listing.md section 4.2).</summary>
+/// <summary>One physical line of the source section.</summary>
 /// <param name="Number">The listing line number, 1-based, unique in the document.</param>
 /// <param name="File">The <see cref="ListingFile.Id"/> the line is read from.</param>
 /// <param name="FileLine">The 1-based physical line of that file.</param>
@@ -265,7 +260,7 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
     ListingReplacement Replacement, string? Replaced, IReadOnlyList<int> Diagnostics, ListingMargin? Margin,
     IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans)
 {
-    /// <summary>⛔ THE ONE ANSWER TO WHETHER THE SOURCE SECTION PRINTS THE LINE (DESIGN-listing.md section 4.5),
+    /// <summary>The one answer to whether the source section prints the line,
     /// read from the two facts the builder recorded: <see cref="Listed"/>, then <see cref="Replacement"/>. It is derived, not
     /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same two facts.</summary>
     [JsonIgnore]
@@ -275,16 +270,16 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
         : ListingLinePrinting.Printed;
 }
 
-/// <summary>One classified stretch of a listing line's text (DESIGN-listing.md section 7.2).</summary>
+/// <summary>One classified stretch of a listing line's text.</summary>
 /// <param name="Column">The 1-based character position in the line's text (<see cref="ListingLine.Text"/>, tabs expanded) of its
 /// first character.</param>
 /// <param name="Length">How many characters it covers.</param>
 /// <param name="Class">What the compiler read the stretch as.</param>
 public readonly record struct ListingSpan(int Column, int Length, ListingSpanClass Class);
 
-/// <summary>What the compiler read a stretch of source text as (DESIGN-listing.md section 7.2): the reference-format areas and the
+/// <summary>What the compiler read a stretch of source text as: the reference-format areas and the
 /// kinds of line as the reference format decided them, and each word, literal and separator as the lexer and the parse read it at
-/// the edition in force. The front end's <c>SourceTextClass</c>, mapped in ONE switch a drift test holds total.</summary>
+/// the edition in force. The front end's <c>SourceTextClass</c>, mapped in one switch a drift test holds total.</summary>
 public enum ListingSpanClass
 {
     /// <summary>The sequence number area of a fixed-form line, positions 1 to 6.</summary>
@@ -351,7 +346,7 @@ public enum ListingProgramKind
     Method,
 }
 
-/// <summary>One source unit of the compilation group (DESIGN-listing.md section 6.5).</summary>
+/// <summary>One source unit of the compilation group.</summary>
 /// <param name="Id">0-based, in text order.</param>
 /// <param name="Name">The name its identification paragraph declares, as written.</param>
 /// <param name="Kind">Program, function, class, ...</param>
@@ -365,7 +360,7 @@ public enum ListingProgramKind
 public sealed record ListingProgram(int Id, string Name, ListingProgramKind Kind, int? Parent, int Depth, int FirstLine, int LastLine,
     ListingProgramAttributes? Attributes);
 
-/// <summary>The sections of a listing (DESIGN-listing.md section 8, <c>--listing-sections</c>). A section joins this enum
+/// <summary>The sections of a listing (<c>--listing-sections</c>). A section joins this enum
 /// with its builder, so a request can name only a section the compiler can produce.</summary>
 public enum ListingSection
 {
@@ -406,7 +401,7 @@ public enum ListingSeverity
     Info,
 }
 
-/// <summary>One diagnostic of the compilation (DESIGN-listing.md section 6.3), placed on the listing line it names.</summary>
+/// <summary>One diagnostic of the compilation, placed on the listing line it names.</summary>
 /// <param name="Id">1-based, in listing order.</param>
 /// <param name="Code">The diagnostic's code (<c>COBOL0001</c>).</param>
 /// <param name="Severity">Error, warning or information.</param>
@@ -423,7 +418,7 @@ public enum ListingSeverity
 public sealed record ListingDiagnostic(int Id, string Code, ListingSeverity Severity, string Message, int? Line, int? File,
     int? FileLine, int? Column, IReadOnlyList<ListingCitation> Citations, ListingFlag? Flag);
 
-/// <summary>What an edition flag says of the construct it names (DESIGN-listing.md section 6.11).</summary>
+/// <summary>What an edition flag says of the construct it names.</summary>
 public enum ListingFlagKind
 {
     /// <summary>The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no
@@ -439,8 +434,8 @@ public enum ListingFlagKind
     Extension,
 }
 
-/// <summary>An edition flag: what a diagnostic says of the construct it names, as the compiler raised it (DESIGN-listing.md
-/// section 6.11).</summary>
+/// <summary>An edition flag: what a diagnostic says of the construct it names, as the compiler raised it.
+/// </summary>
 /// <param name="Kind">Archaic, obsolete, removed or extension.</param>
 /// <param name="Construct">The identifier of the construct in the compiler's register of constructs or of nonstandard
 /// extensions (<c>exit-program-archaic-2023</c>, <c>usage-comp-3</c>).</param>
@@ -449,7 +444,7 @@ public enum ListingFlagKind
 /// removed it; for an extension, the edition compiled to, whose standard does not define it.</param>
 public sealed record ListingFlag(ListingFlagKind Kind, string Construct, string Description, int Edition);
 
-/// <summary>One row of the table of flagged constructs by edition (DESIGN-listing.md section 6.11): a construct, the edition and
+/// <summary>One row of the table of flagged constructs by edition: a construct, the edition and
 /// kind of its flag, and every diagnostic that flags it.</summary>
 /// <param name="Edition">The edition of the flag (<see cref="ListingFlag.Edition"/>).</param>
 /// <param name="Kind">Archaic, obsolete, removed or extension.</param>
@@ -460,13 +455,13 @@ public sealed record ListingFlag(ListingFlagKind Kind, string Construct, string 
 public sealed record ListingFlaggedConstruct(int Edition, ListingFlagKind Kind, string Construct, string Description,
     IReadOnlyList<int> Diagnostics);
 
-/// <summary>One transfer of a DISPLAY directive to the listing (§2023:7.3.12.4 GR1, GR5 a), GR6; DESIGN-listing.md section
-/// 6.10): printed at its directive's place whether or not a LISTING directive suppresses that line (GR2).</summary>
+/// <summary>One transfer of a DISPLAY directive to the listing (§2023:7.3.12.4 GR1, GR5 a), GR6
+/// ): printed at its directive's place whether or not a LISTING directive suppresses that line (GR2).</summary>
 /// <param name="Line">The listing line of the DISPLAY directive.</param>
 /// <param name="Text">The data transferred: each operand's image, in the order written, separated by one space.</param>
 public sealed record ListingDisplay(int Line, string Text);
 
-/// <summary>Whether a section was produced and, when not, why (DESIGN-listing.md section 4.3): a section is never left out
+/// <summary>Whether a section was produced and, when not, why: a section is never left out
 /// silently.</summary>
 /// <param name="Section">The section.</param>
 /// <param name="Produced">Whether the listing holds the section.</param>

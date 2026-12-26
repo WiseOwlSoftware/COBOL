@@ -13,11 +13,11 @@ internal enum StoreStatus
     /// store is damaged beyond repair (both committed slots): '30'.</summary>
     PermanentError,
 
-    /// <summary>A changing statement would take the store past its BOUNDARY (2.2.1.9): its reservation would grow the
+    /// <summary>A changing statement would take the store past its boundary: its reservation would grow the
     /// file past the format's 2^32 pages, or the host refused one of its writes because the file cannot grow further
-    /// (<see cref="MediumSizeLimitException"/>). Nothing the statement did is reachable (R1) and the file is unchanged.
+    /// (<see cref="MediumSizeLimitException"/>). Nothing the statement did is reachable and the file is unchanged.
     /// The page layer does not know the statement; the connector answers by it: a WRITE or REWRITE as §2023:9.1.13.5 GR4's
-    /// '24' with the invalid key condition (§2023:9.1.14), a DELETE as §2023:9.1.13.6 GR1's '30' with NO invalid key condition
+    /// '24' with the invalid key condition (§2023:9.1.14), a DELETE as §2023:9.1.13.6 GR1's '30' with no invalid key condition
     /// (item 4 is an attempt to write; §2023:14.9.10.4 GR3/GR4 give a DELETE that condition only for a record the file does
     /// not contain). Only
     /// <see cref="PagedFile.Begin"/> and a statement's completion answer it: an OPEN, a CLOSE and a promotion have no

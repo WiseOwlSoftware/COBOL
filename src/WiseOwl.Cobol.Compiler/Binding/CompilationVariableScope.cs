@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>THE COMPILATION-VARIABLE TABLE A SOURCE ELEMENT'S TEXT READS, AND WHERE EACH OF ITS TOKENS READS IT (ISO §2023:7.3.11.4 GR1: a
+/// <summary>The compilation-variable table a SOURCE element's text reads, and where each of its tokens reads it (ISO §2023:7.3.11.4 GR1: a
 /// definition is in force in the "text that follows" its DEFINE, and may be used there "in a constant entry where the FROM phrase is
 /// specified"). The group's own text reads the group's timeline at a token's resultant line (<see cref="OfGroup"/>); the text of an
 /// expansion of a skeleton read from the repository reads the table the skeleton recorded at the token's place in the recorded text

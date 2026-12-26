@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// </summary>
 public sealed partial class DataBinder
 {
-    /// <summary>Record where every data description entry under <paramref name="scope"/> stands, BEFORE any of it binds:
+    /// <summary>Record where every data description entry under <paramref name="scope"/> stands, before any of it binds:
     /// the section runs exactly as <see cref="FileSectionBinder.BindFileSection"/>, the WORKING-STORAGE / LOCAL-STORAGE walks and
     /// <see cref="LinkageBinder.CallBindLinkage"/> hand them to <see cref="DataEntryBinder.BindEntries"/>. (An FD or SD with no file-name binds no
     /// records, so it contributes none.)</summary>
@@ -67,7 +67,7 @@ public sealed partial class DataBinder
     internal static int EntryLevel(Core.DataDescriptionEntryContext e) =>
         e.levelNumber().Value() ?? -1;
 
-    /// <summary>Does the entry open a record — a level-01 or level-77 data description entry (a constant entry is
+    /// <summary>Does the entry open a record: a level-01 or level-77 data description entry (a constant entry is
     /// level 01 too, but describes no record and ends the one before it)?</summary>
     internal static bool OpensRecord(Core.DataDescriptionEntryContext e) =>
         EntryLevel(e) is 1 or 77 && e.dataDescriptionBody()?.constantEntryBody() is null;
@@ -87,7 +87,7 @@ public sealed partial class DataBinder
     {
         public Core.ReportGroupEntryContext Entry => Entries[Index];
 
-        /// <summary>An ELEMENTARY report item: no entry follows it at a higher level-number (§2023:13.15 — the level
+        /// <summary>An elementary report item: no entry follows it at a higher level-number (§2023:13.15, the level
         /// hierarchy; the replay subtree of <c>BindReportEntries</c> is measured the same way).</summary>
         public bool IsElementary => Index + 1 >= Entries.Length || ReportEntryLevel(Entries[Index + 1]) <= ReportEntryLevel(Entry);
 
@@ -113,8 +113,8 @@ public sealed partial class DataBinder
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
         e.levelNumber().Value() ?? -1;
 
-    /// <summary>A CLAUSE copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DescriptionCopier.Copy"/>, with
-    /// the PICTURE profile as WRITTEN when a constant's length phrase completed <paramref name="from"/> ahead. The
+    /// <summary>A clause copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DescriptionCopier.Copy"/>, with
+    /// the PICTURE profile as written when a constant's length phrase completed <paramref name="from"/> ahead. The
     /// pipeline expands every clause before the §2023:13.18.60.4 GR1 / §2023:13.18.52.4 GR1 walks, so a copy reads the entry as
     /// it stood before its ancestors' USAGE and SIGN reached it: `01 S SAME AS E.` with E under GROUP-USAGE NATIONAL
     /// stays PIC 9(3) DISPLAY (§2023:13.18.49.4 GR3 transfers a usage only from a group S itself is subordinate to),

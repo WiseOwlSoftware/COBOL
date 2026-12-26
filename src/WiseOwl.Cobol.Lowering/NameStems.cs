@@ -4,8 +4,8 @@
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ EVERY STEM OF THE NAMES THE LOWERING NUMBERS (DESIGN-emit-tree.md §4, "Generated names"), with the sequence each draws from. A stem is declared once, here, and no two
-/// stems can spell one name (<see cref="All"/>; the unit test <c>NameStemsTests</c> holds every pair to it): two stems of one spelling numbered by two sequences met at one
+/// Every stem of the names the lowering numbers, with the sequence each draws from. A stem is declared once, here, and no two
+/// stems can spell one name (<see cref="All"/>; the unit test <c>NameStemsTests</c> holds every pair to it): two stems of one spelling numbered by two sequences could meet at one
 /// number in one function, which C# refuses (CS0128, CS0136) and checker rule B22 refuses under every back end. The bound tree's numbered locals (<c>LocalNames</c>) are
 /// stems here too, so a stem the lowering numbers cannot spell one of theirs.
 /// </summary>
@@ -101,7 +101,7 @@ internal static class NameStems
     public static readonly NameStem ValidateRecord = new("__vr", NameSequence.Exception);
     public static readonly NameStem ValidateRecordLength = new("__vrl", NameSequence.Exception);
     /// <summary>Stage five's kinds of invalidity. Not <c>__vk</c>, the VARYING counter's stem (<see cref="ValidateVaryingCounter"/>): one VALIDATE declares both, and the two
-    /// numberings met (CS0136).</summary>
+    /// numberings could meet (CS0136).</summary>
     public static readonly NameStem ValidateKinds = new("__vkd", NameSequence.Exception);
     public static readonly NameStem ValidateSelected = new("__vx", NameSequence.Exception);
     public static readonly NameStem ValidateStatusDone = new("__vsd", NameSequence.Exception, Indices: 1);
@@ -182,11 +182,11 @@ internal static class NameStems
     public static readonly NameStem TableOccurrences = new("__oc", NameSequence.Sort);
     public static readonly NameStem TableOrder = new("__ix", NameSequence.Sort);
     /// <summary>The elements copied out before they are placed back. Not <c>__cp</c>, a CALL's caught exception (<see cref="CallProgramException"/>): a table SORT and a CALL of
-    /// one paragraph met at one number (CS0136).</summary>
+    /// one paragraph could meet at one number (CS0136).</summary>
     public static readonly NameStem TableCopy = new("__tcp", NameSequence.Sort);
     public static readonly NameStem TableComparer = new("__tc", NameSequence.Sort);
     /// <summary>The count of a shared area's current occurrences. Not <c>__n</c>, a PERFORM TIMES count (<see cref="TimesCount"/>): a table SORT and a PERFORM of one
-    /// paragraph met at one number (CS0128).</summary>
+    /// paragraph could meet at one number (CS0128).</summary>
     public static readonly NameStem TableCount = new("__tn", NameSequence.Sort);
     public static readonly NameStem TableImages = new("__im", NameSequence.Sort);
     public static readonly NameStem TableSlotOccurrence = new("__q", NameSequence.Sort, Indices: 2);

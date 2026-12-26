@@ -13,10 +13,9 @@
   ],
   "rule1985": "§1985:III.2",
   "doc": [
-    "ISO §2023:5.5 SR1 — an <c>integer-n</c> operand of a general format is written as zero where no associated",
-    "rule permits it. The one screen is <c>Validation/IntegerOperandPass</c>, with the per-position exceptions in",
-    "ONE table. Before it, nothing enforced the NONZERO half anywhere: <c>OCCURS 0 TIMES</c>",
-    "compiled and reached Roslyn as CS0029 errors in generated C#."
+    "ISO §2023:5.5 SR1: an <c>integer-n</c> operand of a general format is written as zero where no associated",
+    "rule permits it, for example <c>OCCURS 0 TIMES</c>. The one screen is <c>Validation/IntegerOperandPass</c>,",
+    "with the per-position exceptions in one table."
   ],
   "arms": [
     {

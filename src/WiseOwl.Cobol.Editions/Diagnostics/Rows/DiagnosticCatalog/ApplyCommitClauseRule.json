@@ -18,7 +18,7 @@
   "citation": "ISO §2023:12.4.6.3.3 SR1-SR11 / §2023:9.1.18.6",
   "no1985Reason": "No1985Commit",
   "comment": [
-    "The APPLY COMMIT clause's OWN syntax rules — ApplyCommitBinder.BindApplyCommitClause is the one report",
+    "The APPLY COMMIT clause's own syntax rules: ApplyCommitBinder.BindApplyCommitClause is the one report",
     "(OoEnvironmentRules reports SR6 for the factory and instance definitions, whose I-O-CONTROL no program binder reads)."
   ],
   "arms": [

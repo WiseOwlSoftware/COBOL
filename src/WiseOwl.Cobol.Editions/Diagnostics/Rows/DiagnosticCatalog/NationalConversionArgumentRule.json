@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:15.66.3 rules 1-3; §2023:15.26.3 rules 1, 2",
   "no1985Reason": "No1985National",
-  "doc": "COBOL1546 — national conversion argument rule.",
+  "doc": "COBOL1546: national conversion argument rule.",
   "arms": [
     {
       "name": "Argument1NotZeroLengthLiteral",

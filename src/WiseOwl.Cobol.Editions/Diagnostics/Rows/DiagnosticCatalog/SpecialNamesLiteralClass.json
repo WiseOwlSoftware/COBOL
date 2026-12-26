@@ -8,7 +8,7 @@
     "literal. §2023:12.3.7.3 SR10: \"Literal-4 and literal-9 shall be alphanumeric or national literals.\""
   ],
   "no1985Rule": "Literal-4 and literal-9 are the operands of the LOCALE and ORDER TABLE clauses (the only callers of TryClauseTextLiteral), both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format (§1985:VI.4.5.2) has neither clause.",
-  "doc": "COBOL5987 — special names literal class.",
+  "doc": "COBOL5987: a SPECIAL-NAMES literal-4 or literal-9 that is not an alphanumeric or national literal (§2023:12.3.7.3 SR10).",
   "arms": [
     {
       "name": "LiteralNamesNoConstantEntryWord",

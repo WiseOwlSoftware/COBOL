@@ -13,19 +13,17 @@
   "citation": "ISO §2023:14.9.37.3 SR7",
   "rule1985": "§1985:VI.6.22.3 SR1 / §1985:VI.6.22.3 SR3",
   "doc": [
-    "COBOL1964 — SEARCH ALL of a table whose OCCURS clause has no KEY phrase (§2023:14.9.37.3 SR7).",
+    "COBOL1964: SEARCH ALL of a table whose OCCURS clause has no KEY phrase (§2023:14.9.37.3 SR7).",
     "Reported alone: every other Format-2 rule is written about the key phrase, so continuing would report",
     "each WHEN operand as \"not a key\" for a table that declares no keys at all."
   ],
   "comment": [
-    "COBOL1964–1966 — the SEARCH ALL Format-2 operand rules (ISO §2023:14.9.37.3 SR7–SR13)",
-    "SEVEN consecutive syntax rules that all read the SAME two things — the OCCURS KEY phrase of identifier-1",
-    "in its own order, and the WHEN's decomposed operands — and none of which existed as a model, so all",
-    "seven were unenforced together. The CODES divide the rules by the OPERAND each is",
-    "about, because that is what a user has to go and change: the TABLE's declaration (1964), the KEY side",
-    "of a WHEN comparison (1965), or the SENDING side (1966). A WHEN whose SHAPE is not Format 2 at all —",
-    "an ordering operator, OR, NOT, a class/sign condition, an abbreviated relation — is the EXISTING",
-    "COBOL1757 (an operand the statement's own general format does not admit) and gets no fourth code."
+    "COBOL1964 to COBOL1966 are the SEARCH ALL Format-2 operand rules (ISO §2023:14.9.37.3 SR7 to SR13), seven syntax",
+    "rules that read the same two things: the OCCURS KEY phrase of identifier-1, in its order, and the operands of the",
+    "WHEN phrase. The codes divide the rules by what the user has to change: the table's declaration (1964), the key side",
+    "of a WHEN comparison (1965) or the sending side (1966). A WHEN whose shape is not Format 2 at all (an ordering",
+    "operator, OR, NOT, a class or sign condition, an abbreviated relation) is COBOL1757, an operand the statement's own",
+    "general format does not admit."
   ],
   "arms": [
     {

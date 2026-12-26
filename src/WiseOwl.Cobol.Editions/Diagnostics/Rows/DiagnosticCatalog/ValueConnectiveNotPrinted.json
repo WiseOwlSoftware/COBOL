@@ -15,8 +15,8 @@
   ],
   "rule1985": "§1985:VI.5.15.2",
   "doc": [
-    "COBOL2177 — §2023:13.18.63.2: the VALUE clause's leading words are not a pairing the general",
-    "format prints — <c>VALUE ARE</c> / <c>VALUES IS</c> in any format, or <c>VALUES</c> at all in Format 1."
+    "COBOL2177: §2023:13.18.63.2: the VALUE clause's leading words are not a pairing the general",
+    "format prints: <c>VALUE ARE</c> / <c>VALUES IS</c> in any format, or <c>VALUES</c> at all in Format 1."
   ],
   "arms": [
     {

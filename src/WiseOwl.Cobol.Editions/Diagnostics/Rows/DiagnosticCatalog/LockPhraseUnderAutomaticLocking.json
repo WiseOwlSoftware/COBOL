@@ -9,7 +9,7 @@
     "WITH NO LOCK shall be specified.\"; §2023:14.9.35.3 SR4 and §2023:14.9.51.3 SR22 say the same of REWRITE and WRITE."
   ],
   "no1985Reason": "No1985Locking",
-  "doc": "COBOL5993 — lock phrase under automatic locking.",
+  "doc": "COBOL5993: lock phrase under automatic locking.",
   "arms": [
     {
       "name": "PhraseMayNotSpecifiedWhenFile",

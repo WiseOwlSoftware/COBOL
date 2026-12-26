@@ -15,7 +15,7 @@
   "citation": "§2023:13.18.38.3 SR21",
   "rule1985": "§1985:VI.5.8.3 SR8 / §1985:VI.5.8.3 SR9",
   "doc": [
-    "COBOL2788 — an OCCURS DEPENDING ON data-name-1 lacks the GLOBAL or EXTERNAL attribute the table's",
+    "COBOL2788: an OCCURS DEPENDING ON data-name-1 lacks the GLOBAL or EXTERNAL attribute the table's",
     "record has (§2023:13.18.38.3 SR18 / SR21). Bound in <c>OdoResolvePass</c>."
   ],
   "arms": [

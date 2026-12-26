@@ -4,25 +4,25 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION IDENTITIES AND STATEMENT VALIDITIES THE FOUR ACTIVATION RELATIONS SHARE, one copy each:
+/// The description identities and statement validities the four activation relations share, one copy each:
 /// the ISO §2023:9.3.6 match (<see cref="ActivationMatch"/>), the §2023:9.3.8.2.3 pair-mode identity
 /// (<see cref="ActivationSignature"/>), the §2023:14.8.2 argument conformance (<see cref="ArgumentConformance"/>) and the
 /// §2023:14.8.3 returning conformance (<see cref="ReturningConformance"/>) each compose these over a pair of
-/// <see cref="ActivationDescription"/>s, so a rule two of them read — the clause identity at the formal's length, the
-/// object-reference identity, the SET and MOVE validity of a pair, the §2023:8.5.1.12 walk — is written here once and
+/// <see cref="ActivationDescription"/>s, so a rule two of them read (the clause identity at the formal's length, the
+/// object-reference identity, the SET and MOVE validity of a pair, the §2023:8.5.1.12 walk) is written here once and
 /// never again in one of them. A helper only one relation reads stays private to that relation.
 /// </summary>
 internal static class ActivationClauses
 {
     /// <summary>Which clauses two elementary descriptions differ in, for a refusal's reader: the
     /// <see cref="ActivationDescription.ClausePhrases"/> one side is described with and the other is not, spelled as
-    /// their entries spell them — never the <see cref="ActivationDescription.Clauses"/> identity key, whose segments
+    /// their entries spell them, never the <see cref="ActivationDescription.Clauses"/> identity key, whose segments
     /// are a type declaration's layout or a PICTURE identity's packed fields. Opposite an ANY
     /// LENGTH formal, whose "length is considered to match the length of the corresponding argument" (§2023:14.8.2.3.2
     /// "Additionally" d)), the PICTURE and ANY LENGTH phrases are named only when no other clause differs, so the
-    /// refusal names the clause that differs (JUSTIFIED, USAGE, …) and not the one length the rule relaxes — unless
+    /// refusal names the clause that differs (JUSTIFIED, USAGE, …) and not the one length the rule relaxes, unless
     /// the argument has no ANY LENGTH form (<see cref="ActivationDescription.AnyLengthClauses"/> null: a PICTURE that
-    /// repeats no one symbol, or no PICTURE clause at all), where the PICTURE clause IS what differs. Two data-
+    /// repeats no one symbol, or no PICTURE clause at all), where the PICTURE clause is what differs. Two data-
     /// pointers spelled alike are restricted to two type declarations of one type-name that are not equivalent
     /// (§2023:8.5.3.1). The empty string when the phrases name no difference. <paramref name="argumentRole"/> /
     /// <paramref name="formalRole"/> name the two sides (a returning pair's receiving item stands where the argument
@@ -75,9 +75,9 @@ internal static class ActivationClauses
 
     /// <summary>The clause identity of ISO §2023:9.3.6 match rule 3 e), its ANY LENGTH item read through §2023:14.8.2.3.2
     /// "Additionally" d) and e): "If the formal parameter is described with the ANY LENGTH clause, its length is
-    /// considered to match the length of the corresponding argument" — the argument is compared in the form it would
+    /// considered to match the length of the corresponding argument", the argument is compared in the form it would
     /// have were it described with ANY LENGTH (<see cref="ActivationDescription.AnyLengthClauses"/>; null when its
-    /// PICTURE repeats no one symbol, so no ANY LENGTH formal is its PICTURE clause) — and "If the argument is described
+    /// PICTURE repeats no one symbol, so no ANY LENGTH formal is its PICTURE clause), and "If the argument is described
     /// with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause".
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
     internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
@@ -90,7 +90,7 @@ internal static class ActivationClauses
         && SameAligned(argument, formal, clauses)
         && SameLocaleIdentification(argument, formal);
 
-    /// <summary>⛔ WHETHER A REFERENCE-MODIFIED OPERAND IS DESCRIBED AS <paramref name="item"/> IS, the one statement of it (docs/conformance
+    /// <summary>Whether a reference-modified operand is described as <paramref name="item"/> is, the one statement of it (docs/conformance
     /// D-RM1): the unique data item is elementary, of identifier-1's class, category and usage and without the JUSTIFIED clause (§2023:8.4.3.3.4
     /// GR6), so it is compared as an item whose PICTURE repeats the symbol of its category once a position, with no other clause. Opposite an ANY
     /// LENGTH item every length is the item's (§2023:13.18.2.4 GR1b)); opposite any other the length has to be known and the same. A group has no
@@ -101,13 +101,13 @@ internal static class ActivationClauses
             ? TypeIdentityText.Same(slice.AnyLengthClauses, item.Clauses, clauses)
             : item.AnyLengthClauses is { } ofAnyLength && TypeIdentityText.Same(slice.AnyLengthClauses, ofAnyLength, clauses) && HasLength(slice, item.Positions);
 
-    /// <summary>⛔ WHETHER <paramref name="item"/> IS KNOWN TO HAVE <paramref name="positions"/> POSITIONS: the one answer to every rule that asks for the same
+    /// <summary>Whether <paramref name="item"/> is known to have <paramref name="positions"/> positions: the one answer to every rule that asks for the same
     /// length (§2023:14.8.2.3.2, §2023:14.8.3.2, §2023:14.8.3.3). A slice whose length is a run-time value is not known to have them at compile
     /// time, whatever the most it can have is.</summary>
     internal static bool HasLength(ActivationDescription item, int positions) =>
         item.Slice is not SliceMeasure.MaximumExtent && item.Positions == positions;
 
-    /// <summary>The ALIGNED half of "the same ... clauses" (kb/Work PB7701): the same presence or absence of the clause, asked by the
+    /// <summary>The ALIGNED half of "the same ... clauses": the same presence or absence of the clause, asked by the
     /// rules that name it (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</summary>
     private static bool SameAligned(ActivationDescription a, ActivationDescription b, ConformanceClauses clauses) =>
         a.Aligned == b.Aligned || !clauses.ComparesStrongAndAligned;
@@ -121,7 +121,7 @@ internal static class ActivationClauses
               && LocaleIdentification.SameExternalIdentification(a.LocaleExternal, a.LocaleFromLiteral,
                   b.LocaleExternal, b.LocaleFromLiteral);
 
-    /// <summary>§2023:14.8.2.3.2's object-reference rules 1–3 (and §2023:9.3.6 match rule 3 d) 1.–3., their twin): "If either …
+    /// <summary>§2023:14.8.2.3.2's object-reference rules 1-3 (and §2023:9.3.6 match rule 3 d) 1. to 3., their twin): "If either …
     /// is a universal object reference, the corresponding … shall be a universal object reference"; "… described with an
     /// interface-name, … the same interface-name"; "… described with an object-class-name, … the same object-class-name,
     /// and the FACTORY and ONLY phrases shall be the same". Two ACTIVE-CLASS descriptions are the same description when
@@ -141,7 +141,7 @@ internal static class ActivationClauses
         };
 
     /// <summary>§2023:14.8.3.3's elementary identity of two returning items: the same class and category, the same clause
-    /// identity (<see cref="ActivationDescription.Aligned"/> and <see cref="ActivationDescription.Clauses"/> — ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
+    /// identity (<see cref="ActivationDescription.Aligned"/> and <see cref="ActivationDescription.Clauses"/>, ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
     /// with its currency and DECIMAL-POINT IS COMMA facets, SIGN, USAGE and the LOCALE phrase's SIZE) and the same LOCALE
     /// external identification ("Additionally" a)). A reference-modified receiving item is <paramref name="a"/>.</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b, ConformanceClauses clauses) =>
@@ -151,9 +151,9 @@ internal static class ActivationClauses
         && SameLocaleIdentification(a, b);
 
     /// <summary>Whether a description is an item treated as elementary (§2023:14.8.2.1: a bit or national group is one) that is
-    /// neither of class object or pointer nor a value without storage — a side of a pair whose length the first rule of
+    /// neither of class object or pointer nor a value without storage, a side of a pair whose length the first rule of
     /// §2023:14.8.2.3.2 and of §2023:14.8.2.3.3 measures, and of an elementary returning pair (§2023:14.8.3.3).
-    /// <para>⛔ AN INDEX DATA ITEM IS ONE (kb/Work PB7650). It is a SET receiver (<see cref="SetClass"/>), but the paragraph that
+    /// <para>An index data item is one. It is a SET receiver (<see cref="SetClass"/>), but the paragraph that
     /// sends a pair to rules 1 and 2 names only two classes: "If neither the formal parameter nor the argument is of class
     /// object or pointer, the conformance rules are the following" (§2002:14.7.1.2.1; §2023:14.8.2.3.2 adds message-tag, and
     /// index is still not named). So a BY REFERENCE
@@ -166,7 +166,7 @@ internal static class ActivationClauses
     /// <summary>The class a SET statement receives a description into (§2023:9.3.6 rule 6's "usage OBJECT REFERENCE,
     /// POINTER or INDEX"; POINTER read as the class, §2023:8.5.2.1 Table 2's three pointer categories, since a
     /// program-pointer or function-pointer receiver is no MOVE operand either, §2023:14.9.25.3 SR1): "object", the pointer
-    /// category, "index" — or null for a description a MOVE receives.</summary>
+    /// category, "index", or null for a description a MOVE receives.</summary>
     internal static string? SetClass(ActivationDescription d) =>
         d.Shape is ActivationShape.ObjectReference ? ActivationCategory.Object
         : d.Shape is ActivationShape.Elementary && d.Category is ActivationCategory.DataPointer
@@ -177,28 +177,28 @@ internal static class ActivationClauses
     /// <summary>§2023:9.3.6 rule 6: is a SET of <paramref name="sending"/> into <paramref name="receiving"/> (of SET class
     /// <paramref name="setClass"/>) valid by ISO §2023:14.9.39.3?
     /// <list type="bullet">
-    /// <item>object — Format 5 SR9: "Identifier-4 shall be an object reference", and SR10 / SR12 / SR14's CLASS
-    /// conditions — the sender's class the receiver's class or a subclass, an interface it implements, the ONLY and
-    /// FACTORY phrases — through the ONE table both phases ask (<see cref="ObjectReferenceSet.Refusal"/>), over the class
+    /// <item>object, Format 5 SR9: "Identifier-4 shall be an object reference", and SR10 / SR12 / SR14's CLASS
+    /// conditions, the sender's class the receiver's class or a subclass, an interface it implements, the ONLY and
+    /// FACTORY phrases, through the one table both phases ask (<see cref="ObjectReferenceSet.Refusal"/>), over the class
     /// facts each description carries (<see cref="ActivationDescription.ObjectClasses"/>,
-    /// <see cref="ActivationDescription.ObjectInterfaces"/>). A method returning an object of an UNRELATED class is
+    /// <see cref="ActivationDescription.ObjectInterfaces"/>). A method returning an object of an unrelated class is
     /// therefore not a match, and the search ends in EC-OO-METHOD (§2023:9.3.6 6)).</item>
-    /// <item>index — Format 1 SR2: "Identifier-2 shall reference a data item of class index".</item>
-    /// <item>data-pointer — Format 7 SR17 / SR19: a data-pointer, and a restricted one on either side needs the other
+    /// <item>index, Format 1 SR2: "Identifier-2 shall reference a data item of class index".</item>
+    /// <item>data-pointer, Format 7 SR17 / SR19: a data-pointer, and a restricted one on either side needs the other
     /// "restricted to the same type".</item>
-    /// <item>program-pointer — Format 9 SR21 / SR22: a program-pointer, and a RESTRICTED receiver needs a sender whose
+    /// <item>program-pointer, Format 9 SR21 / SR22: a program-pointer, and a restricted receiver needs a sender whose
     /// program-prototype has the same signature; an unrestricted receiver takes any.</item>
-    /// <item>function-pointer — Format 8 SR20: "The function-prototypes associated with identifier-12 and
+    /// <item>function-pointer, Format 8 SR20: "The function-prototypes associated with identifier-12 and
     /// identifier-13 shall have the same signature".</item>
-    /// <item>⛔ THE PREDEFINED NULL, WHICH IS NO DATA ITEM AND HAS NO CLASS OF ITS OWN HERE (kb/Work PB7700): it is the null object
+    /// <item>the predefined NULL, which is no data item and has no CLASS of its own here: it is the null object
     /// reference opposite an object reference (SR10 to SR14 each list it among their senders) and the null address opposite any
     /// class pointer, restricted or not (SR19, SR20 and SR22: "shall be the predefined address NULL or shall reference ..."), and
     /// no sender of an index item, whose Formats 1 and 2 list none.</item>
     /// </list>
-    /// A pointer's restriction here is what it may CONTAIN, <see cref="ActivationDescription.ContentRestriction"/>
-    /// (<see cref="ActivationDescription.Unrestricted"/> for none): for a prototype pointer the SIGNATURE class of its
+    /// A pointer's restriction here is what it may contain, <see cref="ActivationDescription.ContentRestriction"/>
+    /// (<see cref="ActivationDescription.Unrestricted"/> for none): for a prototype pointer the signature class of its
     /// prototype (§2023:13.18.60.4 GR25 / GR26), so two differently named prototypes of one signature share one restriction
-    /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
+    /// and the pair is admitted, which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending, ConformanceClauses clauses)
@@ -214,19 +214,19 @@ internal static class ActivationClauses
             ActivationCategory.DataPointer or ActivationCategory.FunctionPointer =>
                 SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction, clauses),
             ActivationCategory.Object => ObjectReferenceSet.Refusal(ObjectOperand(sending), ObjectOperand(receiving), ObjectReferenceSet.Rules2023) is null,
-            _ => true,   // index — SR2 asks only the class, which SetClass compared
+            _ => true,   // index: SR2 asks only the class, which SetClass compared
         };
     }
 
-    /// <summary>⛔ THE SET RELATION'S "SAME RESTRICTION" FOR TWO CLASS POINTERS — §2023:14.9.39.3 SR19 ("restricted to the same
+    /// <summary>The SET relation's "same restriction" for two class pointers,§2023:14.9.39.3 SR19 ("restricted to the same
     /// type"), SR20 and SR22 ("the same signature"), over their <see cref="ActivationDescription.ContentRestriction"/>s, and
     /// so the rules that send to SET: §2023:14.8.2.3.3 ("the same as if a SET statement were performed") and §2023:9.3.6 match rules
     /// 4 c), 5 c) and 6: the restrictions are equal. Every prototype a restricted pointer names has a compile-time
-    /// signature — the group's, or the external repository entry's (ISO §2023:12.3.8.4 GR10c / GR11 c), read from the
-    /// assembly that publishes it, DESIGN-external-repository §8.2) — so a program- or function-pointer's restriction is
+    /// signature, the group's, or the external repository entry's (ISO §2023:12.3.8.4 GR10c / GR11 c), read from the
+    /// assembly that publishes it), so a program- or function-pointer's restriction is
     /// always its signature class and a pair is the same exactly when the classes are (there is no
-    /// "no compile-time signature" arm). The identity rules — §2023:14.8.2.3.2's "of the same type"
-    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
+    /// "no compile-time signature" arm). The identity rules, §2023:14.8.2.3.2's "of the same type"
+    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3, compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
     private static bool SamePointerRestriction(string a, string b, ConformanceClauses clauses) => TypeIdentityText.Same(a, b, clauses);
 
@@ -246,7 +246,7 @@ internal static class ActivationClauses
     /// strongly-typed group receiver takes only a group of the same type), SR5's SPACE arm / SR6 / SR7 (SPACE into a
     /// numeric or numeric-edited receiver, a figurative constant into an alphabetic or a boolean receiver), SR8 (a
     /// binary-char/-short/-long/-double sender needs a numeric or numeric-edited receiver), SR9 (a variable-length group
-    /// only to or from a compatible group, §2023:8.5.1.12) and SR10 (Table 16). SR5-SR7, SR8 and SR10 are the ONE copy the
+    /// only to or from a compatible group, §2023:8.5.1.12) and SR10 (Table 16). SR5-SR7, SR8 and SR10 are the one copy the
     /// compiler's MOVE screens read (<see cref="MoveValidity"/>).
     /// Null when the move is valid, else the rule it breaks.</summary>
     internal static string? MoveViolation(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses c)
@@ -305,7 +305,7 @@ internal static class ActivationClauses
     }
 
     /// <summary>§2023:14.8.2.2 / §2023:14.8.3.2: "If either … is a variable length group, … shall be compatible, as described
-    /// in 8.5.1.12" — the ONE §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
+    /// in 8.5.1.12", the one §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
     /// screen asks) over the atoms both descriptions carry. A variable-length group is compatible only with a GROUP
     /// (§2023:8.5.1.12.1: "unless the other operand is a compatible group"). A fixed-length partner is converted over the two
     /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>), so the walk is the whole
@@ -327,7 +327,7 @@ internal static class ActivationClauses
     private static bool IsGroupPartner(ActivationDescription d) =>
         d.Shape is ActivationShape.VariableLengthGroup or ActivationShape.AlphanumericGroup;
 
-    /// <summary>A group description's atoms — one run of its positions when it carries none (a group with a USAGE BIT
+    /// <summary>A group description's atoms: one run of its positions when it carries none (a group with a USAGE BIT
     /// leaf).</summary>
     internal static GroupAtom[] AtomsOf(ActivationDescription d) => d.Atoms ?? GroupCompatibility.FixedRun(d.Positions);
 

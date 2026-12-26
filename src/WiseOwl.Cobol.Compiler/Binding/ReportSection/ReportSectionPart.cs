@@ -5,11 +5,9 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 /// <summary>
-/// ⛔ THE CONTEXT EVERY INSTANCE PART OF THE REPORT SECTION'S BINDER DERIVES FROM (DESIGN-architecture-review.md
-/// §8.3 (12)): the data binder that owns the section's binding (<see cref="_d"/>, its shared helpers), the report scope the parts
-/// write (<see cref="_scope"/>), the edition in force and the edition words every concern shares. A member moved into a part keeps
-/// its text, because the part has the same names the binder had (the decomposition's rule: a member moves with its text
-/// unchanged or is edited where it stands, never both in one step).
+/// The context every instance part of the report section's binder derives from:
+/// the data binder that owns the section's binding (<see cref="_d"/>, its shared helpers), the report scope the parts
+/// write (<see cref="_scope"/>), the edition in force and the edition words every concern shares.
 /// </summary>
 internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
 {
@@ -21,9 +19,9 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
     /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate.</summary>
     private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "", y2002: "", y2014: "");
 
-    /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT:
-    /// "must not exceed three significant digits in length" — the PAGE clause's integer-1
-    /// (§1985:XIII.3.8.3 SR2), the LINE NUMBER clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the NEXT GROUP
+    /// <summary>The COBOL-85 digit limit of the report section's vertical integers, asked by every clause that has it:
+    /// "must not exceed three significant digits in length", the PAGE clause's integer-1
+    /// (§1985:XIII.3.8.3 SR2), the line number clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the next group
     /// clause's (§1985:XIII.3.16.3 SR2). A leading zero is not a significant digit, so the value is what is bounded: 999.
     /// COBOL-2002 replaced the digit count with the page limit, or 9999 (<see cref="ReportModel.VerticalLimit"/>), so the
     /// test is true only below 2002.</summary>

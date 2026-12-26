@@ -5,20 +5,20 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ THE 2023 MESSAGE CONTROL PROTOCOL AS A STATE MACHINE (docs/rearchitecture/DESIGN-message-control.md design 5.2 to design 5.6; ISO §2023:14.9.38.4 SEND, §2023:14.9.31.4
+/// The 2023 message control protocol as a state machine (ISO §2023:14.9.38.4 SEND, §2023:14.9.31.4
 /// RECEIVE, §2023:14.6.11 GR7). It takes the current statement (<see cref="BeginSend"/>, <see cref="BeginSendResponse"/>, <see cref="BeginReceive"/>) and
 /// the events of <see cref="ProtocolEvent"/> (<see cref="Handle"/>), and answers each with the <see cref="ProtocolAction"/>s its peer executes on an
-/// <see cref="IPeerTransport"/>. It calls nothing, owns no thread and reads no clock, so one scripted scheduler can drive every interleaving the
-/// design lists (§2023:7.2 "Protocol"). It runs on the run unit's thread only; at most one statement is current.
-/// <para><b>State, in memory only</b> (design 5.2). A requestor holds <c>Pending</c> (<see cref="SendState"/>, its one SEND in flight), <c>Sent</c> (messages whose
+/// <see cref="IPeerTransport"/>. It calls nothing, owns no thread and reads no clock, so one scripted scheduler can drive every interleaving
+/// of events. It runs on the run unit's thread only; at most one statement is current.
+/// <para><b>State, in memory only.</b> A requestor holds <c>Pending</c> (<see cref="SendState"/>, its one SEND in flight), <c>Sent</c> (messages whose
 /// reply is still due) and <c>Replies</c> (per serial: a reply, or "server ended"); a server holds <c>Offers</c> (per link, oldest first) and <c>Active</c>
 /// (per message taken: requestor, serial, receiving size). A run unit may be both. Links are kept per server across SENDs.</para>
-/// <para><b>Rounds.</b> A requestor numbers the offers it makes: a link is offered the current round once it is ready, the first CLAIM of that round gets
-/// the GRANT and every other offered link a WITHDRAW, so every link offered a round receives one GRANT or WITHDRAW for it before the SEND returns, or ends
-/// (design 5.4.1's invariant). A granted link that ends before ACK means no program saw the message, since a server writes ACK before its RECEIVE returns, so a new
+/// <para><b>Rounds.</b> A requestor numbers the offers it makes: a link is offered the current round once it is ready, the first claim of that round gets
+/// the GRANT and every other offered link a WITHDRAW. The invariant: every link offered a round receives one GRANT or WITHDRAW for it before the SEND
+/// returns, or the link ends. A granted link that ends before ACK means no program saw the message, since a server writes ACK before its RECEIVE returns, so a new
 /// round starts on the links that remain.</para>
-/// <para><b>Frames that cannot be.</b> A frame a role never receives, or one out of order (an OFFER before HELLO), closes the link (design 6: "A reader that meets a kind
-/// it does not expect closes the link"); the protocol treats the link as ended.</para>
+/// <para><b>Frames that cannot be.</b> A frame a role never receives, or one out of order (an offer before HELLO), closes the link; the protocol treats
+/// the link as ended.</para>
 /// </summary>
 internal sealed class MessagingProtocol
 {
@@ -50,7 +50,7 @@ internal sealed class MessagingProtocol
         internal long Serial { get; } = serial;
         internal int Round { get; } = round;
 
-        /// <summary>The RECEIVE that claimed this offer ended before its GRANT, while the server still owed replies on the link (design 5.4.2): the requestor
+        /// <summary>The RECEIVE that claimed this offer ended before its GRANT, while the server still owed replies on the link: the requestor
         /// still answers that claim, so the next RECEIVE adopts the offer, and a GRANT that arrives with no RECEIVE to take it is held here.</summary>
         internal bool InFlight { get; set; }
 
@@ -72,7 +72,7 @@ internal sealed class MessagingProtocol
 
         /// <summary>Servers this SEND does not connect to again: refused (the transport deleted the file), or closed by the protocol after a HELLO or a
         /// frame that cannot be, which a rescan would find again and loop on. A server whose link merely ended is not burned: a killed one's file is
-        /// found by the next enumeration, refused and deleted (design 5.4.1 "The refusal rule").</summary>
+        /// found by the next enumeration, and the refused connect deletes it.</summary>
         internal HashSet<string> Burned { get; } = [];
     }
 
@@ -139,7 +139,7 @@ internal sealed class MessagingProtocol
 
     // ---------------------------------------------------------------- statements
 
-    /// <summary>A run unit that serves a name publishes its listener, then rings the pending bells (design 5.4.1 "The pending bell").</summary>
+    /// <summary>A run unit that serves a name publishes its listener, then rings the pending bells of the requestors waiting for that name.</summary>
     internal IReadOnlyList<ProtocolAction> Serve()
     {
         if (_served is null) throw new InvalidOperationException("this run unit serves no name");
@@ -149,7 +149,7 @@ internal sealed class MessagingProtocol
         return Flush();
     }
 
-    /// <summary>SEND Format 1 (design 5.4.1): <paramref name="server"/> is the name as the program spells it.</summary>
+    /// <summary>SEND Format 1: <paramref name="server"/> is the name as the program spells it.</summary>
     internal IReadOnlyList<ProtocolAction> BeginSend(string server, MessageBody message)
     {
         EnsureIdle();
@@ -157,7 +157,7 @@ internal sealed class MessagingProtocol
         int? maxLength = _definitions(name)?.MaxLength;
         if (message.Image.Length == 0 || (maxLength is { } limit && message.Image.Length > limit))
         {
-            _actions.Add(new Complete(StatementResult.Failed(ExceptionCatalog.McsMessageLength)));   // GR1, §0 Q2: nothing has been published yet
+            _actions.Add(new Complete(StatementResult.Failed(ExceptionCatalog.McsMessageLength)));   // GR1: nothing has been published yet
             return Flush();
         }
         var send = _send = new SendState(++_serial, name, McsServerName.Spell(name), message, ++_roundSequence);
@@ -168,13 +168,13 @@ internal sealed class MessagingProtocol
         return Flush();
     }
 
-    /// <summary>SEND Format 2 (design 5.4.2), tested in general-rule order. It never waits.</summary>
+    /// <summary>SEND Format 2, tested in general-rule order. It never waits.</summary>
     internal IReadOnlyList<ProtocolAction> BeginSendResponse(MessageTag to, MessageBody message, string? raising)
     {
         EnsureIdle();
         StatementResult? refused = null;
         if (message.Image.Length == 0) refused = StatementResult.Failed(ExceptionCatalog.McsMessageLength);
-        // a content this message control system never made (another system's tag, positions no tag was stored in) is of no correct format, whatever party it claims (design 0 Q2)
+        // a content this message control system never made (another system's tag, positions no tag was stored in) is of no correct format, whatever party it claims
         else if (!to.IsNull && !string.Equals(to.Mcs, _mcs, StringComparison.Ordinal)) refused = StatementResult.Failed(ExceptionCatalog.McsInvalidTag);
         else if (to.Party != MessageParty.Requestor) refused = StatementResult.Failed(ExceptionCatalog.McsNoRequester);
         else if (!_active.Remove((to.Name!, to.Message), out _)) refused = StatementResult.Failed(ExceptionCatalog.McsNoRequester);
@@ -191,7 +191,7 @@ internal sealed class MessagingProtocol
         return Flush();
     }
 
-    /// <summary>RECEIVE (design 5.4.2, design 5.4.3): <paramref name="from"/> NULL takes the oldest message from any requestor, a requestor tag the next from that
+    /// <summary>RECEIVE: <paramref name="from"/> NULL takes the oldest message from any requestor, a requestor tag the next from that
     /// requestor, a server tag the reply to that message. <paramref name="capacity"/> is identifier-1's maximum length in character positions.</summary>
     internal IReadOnlyList<ProtocolAction> BeginReceive(MessageTag from, int capacity, MessageWait wait)
     {
@@ -200,9 +200,9 @@ internal sealed class MessagingProtocol
         if (from.IsNull)
         {
             if (_served is null)
-                return Done(StatementResult.Failed(ExceptionCatalog.McsNoRequester));                 // §0 Q2: no requestor can address this run unit
+                return Done(StatementResult.Failed(ExceptionCatalog.McsNoRequester));                 // no requestor can address a run unit that serves no name
             receive = new ReceiveState(++_token, ReceiveKind.AnyRequestor, capacity);
-            if (_serveFailure is not null) return Done(StatementResult.Failed(ExceptionCatalog.McsImp, _serveFailure));   // §0 Q8: no listener, so none can reach this RECEIVE
+            if (_serveFailure is not null) return Done(StatementResult.Failed(ExceptionCatalog.McsImp, _serveFailure));   // no listener, so no requestor can reach this RECEIVE
         }
         else
         {
@@ -229,7 +229,7 @@ internal sealed class MessagingProtocol
         return Flush();
     }
 
-    /// <summary>The run unit ends (design 5.6): each active message is answered with EC-MCS-NORMAL-TERMINATION or EC-MCS-ABNORMAL-TERMINATION and spaces of the
+    /// <summary>The run unit ends: each active message is answered with EC-MCS-NORMAL-TERMINATION or EC-MCS-ABNORMAL-TERMINATION and spaces of the
     /// size its RECEIVE recorded, because "temp is a temporary data item that is the size of the receiving data item in the associated RECEIVE statement"
     /// (ISO §2023:14.6.11 GR7) that no statement set; then the links, the listener and the pending bell are closed, in that order. No statement completes.</summary>
     internal IReadOnlyList<ProtocolAction> End(bool abnormal)
@@ -298,7 +298,7 @@ internal sealed class MessagingProtocol
         }
         _inByLink[link] = new InLink(link);
         _actions.Add(new Write(link, Hello(_served)));
-        if (_send is { Phase: not SendPhase.Activating } send) Scan(send);     // design 5.4.1 step 7: "On BellRang or LinkOpened, repeat step 3"
+        if (_send is { Phase: not SendPhase.Activating } send) Scan(send);     // a new connection is a cue, as a ring is, to enumerate the listeners again
     }
 
     private void OnBell()
@@ -356,11 +356,11 @@ internal sealed class MessagingProtocol
         else
         {
             send.Phase = SendPhase.Scanning;
-            Scan(send);                                            // design 5.4.5: the requestor enumerates again; none found is EC-MCS-NO-SERVER
+            Scan(send);                                            // the server was started: enumerate again; none found is EC-MCS-NO-SERVER
         }
     }
 
-    /// <summary>An action failed (§0 Q8: EC-MCS-IMP for the statement it served). Which answer is owed depends on the action: <see cref="Enumerate"/> and
+    /// <summary>An action failed, which is EC-MCS-IMP for the statement it served. Which answer is owed depends on the action: <see cref="Enumerate"/> and
     /// <see cref="Connect"/> owe one, in issue order, which this event replaces (a failed <see cref="Connect"/> also frees its server for the next SEND);
     /// <see cref="Activate"/> owes its <see cref="ActivationEnded"/>; every other action owes none, so a failure of it is not counted against the answers
     /// still owed. The answers still owed to a SEND that ends here are stale (<see cref="FinishSend"/>).</summary>
@@ -388,7 +388,7 @@ internal sealed class MessagingProtocol
                 break;
             case Deliver deliver:
                 // The ACK was not written, so no program saw the message and the requestor, which never learned it was taken, will send it again: the RECEIVE
-                // that took it is current again, and the link, whose state is unknown, ends below (design 5.4.1 step 9 starts the requestor's new round).
+                // that took it is current again, and the link, whose state is unknown, ends below (the requestor then starts a new round).
                 if (_delivery is { } delivery && ReferenceEquals(delivery.Action, deliver))
                 {
                     _delivery = null;
@@ -397,7 +397,7 @@ internal sealed class MessagingProtocol
                 }
                 break;
             case RingBells:
-                break;                                             // design 5.4.1: a ring decides nothing; a lost one costs one enumeration
+                break;                                             // a ring decides nothing; a lost one costs one enumeration
             case Unpublish:
                 break;                                             // cleanup after the statement it belonged to completed: nothing is left to fail
             default:                                               // the bell's Publish, a Write, a CloseLink
@@ -428,7 +428,7 @@ internal sealed class MessagingProtocol
 
     private HelloFrame Hello(string servedName) => new(PeerFrameCodec.ProtocolVersion, _mcs, _runId, _pid, servedName);
 
-    /// <summary>design 5.4.1 step 3: enumerate the servers' listeners; each answer connects to the entries with no link.</summary>
+    /// <summary>Enumerates the servers' listeners; the answer connects to the entries with no link.</summary>
     private void Scan(SendState send)
     {
         send.Outstanding++;
@@ -443,7 +443,8 @@ internal sealed class MessagingProtocol
         return live;
     }
 
-    /// <summary>Every scan answered: wait while a link is held; none held is step 4 (activate, or EC-MCS-NO-SERVER).</summary>
+    /// <summary>Once every scan is answered: wait while a link is held. With none, activate the server if its definition has a start command and this
+    /// SEND has not activated it yet; otherwise the SEND is EC-MCS-NO-SERVER.</summary>
     private void Quiesce(SendState send)
     {
         if (send.Phase == SendPhase.Activating || send.Outstanding > 0) return;
@@ -462,7 +463,7 @@ internal sealed class MessagingProtocol
         FinishSend(send, StatementResult.Failed(ExceptionCatalog.McsNoServer));      // §2023:14.9.38.4 GR5
     }
 
-    /// <summary>Step 9: no link remains while the SEND waits, so it repeats step 3 once; the scan's answer decides.</summary>
+    /// <summary>When no link remains while the SEND waits, it enumerates the listeners once more; the answer decides.</summary>
     private void AfterLinkLoss(SendState send)
     {
         if (send.Phase == SendPhase.Waiting && send.Outstanding == 0 && LiveLinks(send) == 0)
@@ -501,7 +502,7 @@ internal sealed class MessagingProtocol
                 if (send is not null && send.Name == link.Name && send.Granted is null) OfferTo(send, link);
                 break;
             case ClaimFrame claim when link.Phase != OutPhase.AwaitHello:
-                // The round's first CLAIM is granted; every other offered link has a WITHDRAW, so a CLAIM that crossed it, or is of a past round, is
+                // The round's first claim is granted; every other offered link has a WITHDRAW, so a claim that crossed it, or is of a past round, is
                 // ignored: it is no violation, the server has not yet read the WITHDRAW.
                 if (send is null || link.Phase != OutPhase.Offered || send.Granted is not null
                     || claim.Serial != send.Serial || claim.Round != send.Round) break;
@@ -519,7 +520,7 @@ internal sealed class MessagingProtocol
                 }
                 else if (link.OwedAck == ack.Serial)
                 {
-                    // The ACK of a SEND that ended IMP (design 5.4.1): the link is whole again, and a SEND waiting on it offers it its round.
+                    // The ACK of a SEND that ended EC-MCS-IMP: the link is whole again, and a SEND waiting on it offers it its round.
                     link.OwedAck = null;
                     link.Phase = OutPhase.Ready;
                     if (send is { Granted: null } waiting && waiting.Name == link.Name) OfferTo(waiting, link);
@@ -547,7 +548,7 @@ internal sealed class MessagingProtocol
         }
     }
 
-    /// <summary>A requestor's link is over. A granted link that ends before ACK starts a new round on the links that remain (design 5.4.1 step 9).</summary>
+    /// <summary>A requestor's link is over. A granted link that ends before ACK starts a new round on the links that remain.</summary>
     private void EndOut(OutLink link, bool closeIt)
     {
         if (closeIt) _actions.Add(new CloseLink(link.Id));
@@ -570,8 +571,8 @@ internal sealed class MessagingProtocol
         AfterLinkLoss(send);
     }
 
-    /// <summary>Every completion of the SEND closes its bell and deletes <c>p/&lt;N&gt;/&lt;r&gt;</c> (design 5.4.1), withdraws what is still offered and leaves a link
-    /// still granted owing its ACK: the server holds the GRANT and answers it (or closes the link, design 5.4.2), and the link carries the replies owed to earlier serials meanwhile.</summary>
+    /// <summary>Every completion of the SEND closes its bell and deletes <c>p/&lt;N&gt;/&lt;r&gt;</c>, withdraws what is still offered and leaves a link
+    /// still granted owing its ACK: the server holds the GRANT and answers it (or closes the link), and the link carries the replies owed to earlier serials meanwhile.</summary>
     private void FinishSend(SendState send, StatementResult result)
     {
         if (!ReferenceEquals(_send, send)) return;
@@ -625,7 +626,7 @@ internal sealed class MessagingProtocol
     }
 
     /// <summary>A GRANT answers the claim in flight: write ACK, record the message in <c>Active</c> with identifier-1's maximum length, and only then complete
-    /// with the requestor tag (design 5.4.2). A message longer than identifier-1 is taken and answered EC-MCS-MESSAGE-LENGTH (§0 Q7).</summary>
+    /// with the requestor tag. A message longer than identifier-1 is taken and answered EC-MCS-MESSAGE-LENGTH.</summary>
     private void Take(ReceiveState receive, Offer offer, MessageBody message)
     {
         _offers.Remove(offer);
@@ -644,7 +645,7 @@ internal sealed class MessagingProtocol
 
     /// <summary>A RECEIVE into an area with no allocated maximum (<see cref="AsyncMessaging.UnboundedCapacity"/>) stored the message and the area is now
     /// <paramref name="size"/> characters: the size of "the receiving data item in the associated RECEIVE statement" that the run unit's end answers the message
-    /// with (ISO §2023:14.6.11 GR7)), which only the program knows, because the store recreated the area's dynamic tables to the message (§2023:14.6.9.2's
+    /// with (ISO §2023:14.6.11 GR7), which only the program knows, because the store recreated the area's dynamic tables to the message (§2023:14.6.9.2's
     /// minimum-capacity fill can make it longer than the message). A tag of no active message is ignored: the RECEIVE was unsuccessful or already answered.</summary>
     internal void Received(MessageTag tag, int size)
     {
@@ -668,7 +669,7 @@ internal sealed class MessagingProtocol
     // ---------------------------------------------------------------- receive
 
     /// <summary>Moves the current RECEIVE as far as the state allows: claim the oldest eligible offer; deliver a held reply; or, once the deadline has
-    /// passed with nothing in flight, complete empty (design 5.4.4: at the deadline the holder of the message decides, and a server with a CLAIM in flight waits).</summary>
+    /// passed with nothing in flight, complete empty (at the deadline the holder of the message decides, so a server with a claim in flight waits).</summary>
     private void AdvanceReceive(ReceiveState receive)
     {
         if (!ReferenceEquals(_receive, receive)) return;
@@ -697,8 +698,9 @@ internal sealed class MessagingProtocol
         if (receive.Claim is null && receive.DeadlinePassed) CompleteReceive(receive, StatementResult.TimedOut());
     }
 
-    /// <summary>§0 Q6: the reply moves into identifier-1 and its length into data-name-2, then the RECEIVE is unsuccessful with the exception the server
-    /// raised, or with EC-MCS-ABNORMAL-TERMINATION when the server ended with no reply (design 5.4.3).</summary>
+    /// <summary>The reply moves into identifier-1 and its length into data-name-2. The RECEIVE is unsuccessful with the exception the server raised, if
+    /// any, or with EC-MCS-MESSAGE-LENGTH when the reply was longer than identifier-1 (data-name-2 then stays unchanged). When the server ended with no
+    /// reply, nothing moves and the RECEIVE is EC-MCS-ABNORMAL-TERMINATION.</summary>
     private void DeliverReply(ReceiveState receive, (MessageBody? Body, string? Exception, string Server) reply)
     {
         if (reply.Body is null)
@@ -713,14 +715,13 @@ internal sealed class MessagingProtocol
     }
 
     /// <summary>Ends <paramref name="receive"/> with <paramref name="result"/>. A message taken (<paramref name="taken"/>) owes its ACK first: the RECEIVE completes
-    /// only when that write was performed (<see cref="Deliver"/>), so a requestor that never saw its ACK is not left to send again a message a program holds
-    /// (design 5.4.1 step 9: "a server writes ACK before its RECEIVE returns").</summary>
+    /// only when that write was performed (<see cref="Deliver"/>), so a requestor that never saw its ACK is not left to send again a message a program holds.</summary>
     private void CompleteReceive(ReceiveState receive, StatementResult result, Offer? taken = null)
     {
         if (!ReferenceEquals(_receive, receive)) return;
         _receive = null;
-        // A RECEIVE that ends with a CLAIM in flight (Take and EndIn have cleared theirs) will never read the GRANT, and an unanswered GRANT leaves the requestor
-        // granted forever. design 5.4.1's invariant allows the link to end instead: the requestor, still holding the message, goes on to a new round (step 9).
+        // A RECEIVE that ends with a claim in flight (Take and EndIn have cleared theirs) will never read the GRANT, and an unanswered GRANT leaves the requestor
+        // granted forever. The round invariant allows the link to end instead: the requestor, still holding the message, goes on to a new round.
         // A link on which this server still owes a reply is not ended (the requestor would mark that reply "server ended"): the offer stays claimed for the next RECEIVE.
         if (receive.Claim is { } claimed)
         {
@@ -744,7 +745,7 @@ internal sealed class MessagingProtocol
 
     /// <summary>The server answered the last message it owed <paramref name="requestor"/>: an offer kept InFlight only because that reply was owed is decided now,
     /// as <see cref="CompleteReceive"/> would have decided it, because no RECEIVE is current to take it (<see cref="EnsureIdle"/>) and the requestor stays granted
-    /// to this server until the link ends (design 5.4.2).</summary>
+    /// to this server until the link ends.</summary>
     private void ReleaseKeptOffers(string requestor)
     {
         if (!Owes(requestor) && _inByRequestor.TryGetValue(requestor, out var link) && _offers.Any(o => o.InFlight && o.Link == link))

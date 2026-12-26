@@ -6,17 +6,17 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE BINDER'S IDENTIFICATION OF THE REFERENCES A DEBUGGING SECTION DESCRIBES (X3.23-1985 USE FOR DEBUGGING; DESIGN-binder-bound-tree.md "Identification points"). A
+/// The binder's identification of the references a debugging section describes (X3.23-1985 use for debugging). A
 /// subscript is "evaluated only once as the first operation of the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-n and DEBUG-CONTENTS describe "the occurrence
 /// number of each level" of that reference (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24).
-/// A <see cref="Place"/> reads its subscripts where it is used, so a fire that runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's
-/// place is therefore identified through <see cref="OperandIdentification"/> into statement locals, by ONE <see cref="BoundIdentify"/> that runs before anything of the statement does
+/// A <see cref="Place"/> reads its subscripts where it is used, so a fire that runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the new value of SUB names; each data fire's
+/// place is therefore identified through <see cref="OperandIdentification"/> into statement locals, by one <see cref="BoundIdentify"/> that runs before anything of the statement does
 /// (<see cref="BoundDebugTriggered.Identify"/>).
 /// <para>Not identified: a place the binder already identified (<see cref="ItemIdentification.HoldsUnidentifiedFragment"/>: INSPECT, STRING, UNSTRING, CALL, INVOKE and RECEIVE, whose
 /// <c>BoundIdentify</c> runs inside the statement the wrapper encloses and declares the locals the place reads, so the fire reads the statement's own identification), a loop phase (each
 /// evaluation of a VARYING, AFTER or UNTIL phrase is the statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be
 /// evaluated, and identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).</para>
-/// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule holds "unless otherwise specified by the rules for a
+/// <para>A receiver its statement identifies at its store is identified again there, into the same locals. The statement-start rule holds "unless otherwise specified by the rules for a
 /// statement" (§1985:IV.4.3.8), and MOVE ("Any length evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data
 /// item", §1985:VI.6.19.4 GR2), the arithmetic statements with several results (§1985:VI.6.4.6 GR2), DIVIDE's REMAINDER (§1985:VI.6.11.4 GR4) and SET (§1985:VI.6.23.4 GR3d) specify
 /// otherwise: <c>MOVE 3 TO SUB TE (SUB)</c> stores TE (3), and its section must say so. Each identified reference therefore carries the place its store identifies it through

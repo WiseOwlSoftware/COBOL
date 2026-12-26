@@ -18,14 +18,14 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
     /// argument loop asks (<see cref="Format2OnlySpellingOf"/>).</summary>
     internal IReadOnlySet<Core.CallArgumentContext>? RefusedUpFront(Core.CallStatementContext call)
     {
-        // ⛔ BELOW THE EDITION THAT INTRODUCED THE PROGRAM-PROTOTYPE CALL THERE IS ONE CALL FORMAT.
+        // Below the edition that introduced the program-prototype CALL there is one CALL format.
         // COBOL-85 has no program-prototype-names (ProgramPrototypeNamesExist), so with no AS phrase (itself refused below 2002
-        // by `call-as-phrase-2002`) nothing can select Format 2, and every argument's spelling is judged HERE, each one, before
+        // by `call-as-phrase-2002`) nothing can select Format 2, and every argument's spelling is judged here, each one, before
         // the target or any operand resolves: a CALL whose bind fails on an undefined name, or on an earlier refused argument,
         // still reports every spelling COBOL-85 lacks. From 2002 on the format depends on what the target resolves to (a
-        // program-prototype-name is Format 2), so the judgement stays in the argument loop below. The two answers must
-        // agree, so spelling (b) below asks the same ProgramPrototypeNamesExist: a disagreement would make a bare
-        // self-name at 85 a CALL both judged up front AND Format 2.
+        // program-prototype-name is Format 2), so the judgement stays in the argument loop (CallArgumentBinder). The two answers
+        // must agree, so the bare program-prototype-name spelling (CallTargetResolver.Resolve) asks the same
+        // ProgramPrototypeNamesExist: a disagreement would make a bare self-name at 85 a CALL both judged up front and Format 2.
         if (call.callAsPhrase() is not null || program.ProgramPrototypeNamesExist) return null;
         var refused = new HashSet<Core.CallArgumentContext>();
         foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
@@ -36,7 +36,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
                 Format1Narrowing(spelling);
                 refused.Add(a);
             }
-            // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier." — the operand of
+            // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier.", the operand of
             // both USING phrases, so BY CONTENT as well as the keyword-less argument. The later editions take one in their
             // program-prototype CALL only, as they take a literal, so the edition gate is a construct row, asked here with the other
             // spellings COBOL-85 lacks, and the argument is skipped so the storage-section rule does not refuse it a second time.
@@ -66,7 +66,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
 
     /// <summary>The predefined NULL an argument writes as its operand, in any of the four places the grammar lets an
     /// argument carry one: BY REFERENCE <c>NULL</c>, and the operand ActivationArguments.Reduce reduces BY CONTENT,
-    /// BY VALUE and the bare argument to (§2023:8.4.3.10.3 SR1a); a NULL that reached the boolean node is still the
+    /// BY VALUE and the bare argument to (§2023:8.4.3.10.3 SR1a; a NULL that reached the boolean node is still the
     /// literal). Null = the argument writes no NULL. One reader, so the edition verdict
     /// (<see cref="UnreservedKeywordReference"/>) is asked once per argument, not once per arm.</summary>
     private static Core.PredefinedNullContext? NullSpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare)
@@ -82,20 +82,19 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
 
     /// <summary>True when the argument's NULL is an undeclared user word at this edition: §2023:8.9 reserves NULL from COBOL-2002 only,
     /// so below it <see cref="NullSpellingOf"/> names a token that is no predefined address, no literal-2 and no
-    /// BY REFERENCE address, but identifier-2 (a Format 1 spelling) whose reference §2023:8.4.2.1 refuses. The ONE reader of that
+    /// BY REFERENCE address, but identifier-2 (a Format 1 spelling) whose reference §2023:8.4.2.1 refuses. The one reader of that
     /// verdict: the argument loop reports it, and <see cref="Format2OnlySpellingOf"/> reads it so no pass judges the word as a
     /// literal the edition lacks, in whichever order the passes run.</summary>
     internal bool IsUndeclaredNullWord(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare) =>
         NullSpellingOf(a, bare) is not null && UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition);
 
-    /// <summary>⛔ THE ONE QUESTION "IS THIS ARGUMENT SPELLING FORMAT 2's?", asked once per
+    /// <summary>The one question "is this argument spelling Format 2's?", asked once per
     /// argument before any arm binds it. §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c>
     /// or <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
     /// boolean-expression-1 and literal-2. The grammar parses all of them wide because the formats share
-    /// <c>callArgument</c>, so every alternative is named HERE and refused here, never by the arm that binds it: the
-    /// per-arm narrowing would leave the two OMITTED arms without one. <c>CallArgumentFormatDriftTests</c> pins
-    /// that every alternative of <c>callArgument</c>, <c>callByReference</c>, <c>callByContent</c> and
-    /// <c>callByValue</c> is read here.
+    /// <c>callArgument</c>, so every alternative is named here and refused here, never by the arm that binds it: the
+    /// per-arm narrowing would leave the two OMITTED arms without one. So every alternative of <c>callArgument</c>,
+    /// <c>callByReference</c>, <c>callByContent</c> and <c>callByValue</c> has to be read here.
     /// <para>Null = Format 1 prints the spelling (identifier-2, an address-identifier, a function-identifier, which
     /// §2023:14.9.4.4 GR8 makes an identifier and SR3 then refuses, <see cref="CallOperandScreens.ScreenSoleIdentifier"/>). A NULL the
     /// edition leaves free is none of those but an undeclared identifier-2 (<see cref="IsUndeclaredNullWord"/>), so it is null
@@ -141,8 +140,8 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
             new($"CALL USING {spelling}", DiagnosticArms.CallContentOperandFormat.OmittedPhraseUsingPhraseCallNames.With(spelling, shared), Constructs.OmittedArguments2002);
     }
 
-    /// <summary>The function-identifier argument <paramref name="a"/> writes as identifier-2 — a sole <c>FUNCTION</c> reference
-    /// after BY CONTENT or with no phrase (§2023:14.9.4.4 GR8 regards it as an identifier) — or null. The COBOL-85 question of
+    /// <summary>The function-identifier argument <paramref name="a"/> writes as identifier-2, a sole <c>FUNCTION</c> reference
+    /// after BY CONTENT or with no phrase (§2023:14.9.4.4 GR8 regards it as an identifier), or null. The COBOL-85 question of
     /// §1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier"; BY REFERENCE prints no function
     /// operand in the grammar (<c>receivingIdentifier</c>), and the function-name without the word FUNCTION needs a REPOSITORY
     /// paragraph, which COBOL-85 has not.</summary>
@@ -154,9 +153,9 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
         return operand is null ? null : SoleOperand.FunctionCall(operand);
     }
 
-    /// <summary>⛔ THE ONE FRAMING OF §2023:14.9.4.2 FORMAT 1'S NARROWING, for every spelling <see cref="Format2OnlySpellingOf"/> names, at
-    /// every edition: the edition-conformance pass gates no CALL argument. An error, under <c>--permissive</c> too (owner decision,
-    /// docs/CONFORMANCE.md D-CALLV). Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no
+    /// <summary>The one framing of §2023:14.9.4.2 Format 1's narrowing, for every spelling <see cref="Format2OnlySpellingOf"/> names, at
+    /// every edition: the edition-conformance pass gates no CALL argument spelling. An error, under <c>--permissive</c> too
+    /// (docs/conformance D-CALLV). Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no
     /// program-prototype CALL to point to, so the report is the construct the edition lacks, COBOL0900 through its row.</summary>
     internal void Format1Narrowing(Format2OnlySpelling spelling)
     {

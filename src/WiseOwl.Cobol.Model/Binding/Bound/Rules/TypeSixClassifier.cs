@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>⛔ THE TYPE 6 CLASSIFIER: "is this arithmetic expression always an integer", answered PROVEN, REFUTED or UNDECIDED by a
-/// polynomial normal form (docs/INTRINSICS_DESIGN.md, the type-6 intake, which states the design this
-/// file builds).</summary>
+/// <summary>The classifier for an arithmetic expression at an integer argument position (the integer argument type, §2023:15.3 AR6,
+/// called "type 6" here): "is this arithmetic expression always an integer", answered proven, refuted or undecided. The proof uses a
+/// polynomial normal form of the expression.</summary>
 internal static class TypeSixClassifier
 {
     /// <summary>An arithmetic expression in COBOL notation for a diagnostic, every operation parenthesized but the outermost; an
@@ -31,41 +31,41 @@ internal static class TypeSixClassifier
 
     private static string OperandText(BoundExpr e) => e is BoundBinary or BoundNegate or BoundPower ? $"({ExprText(e)})" : ExprText(e);
 
-    /// <summary>⛔ THE ONE ANSWER TO "IS THIS ARITHMETIC EXPRESSION ALWAYS AN INTEGER" :
+    /// <summary>The one answer to "is this arithmetic expression always an integer":
     /// <c>IntrinsicResultType.IsIntegerArgument</c> reads it for the type tables of the functions whose type depends on their arguments, so
     /// <c>FUNCTION MAX (N * (N + 1) / 2)</c> is an integer function as <c>N * (N + 1) / 2</c> is an integer argument (§2023:15.3 AR6;
-    /// §1989:A.2.2 AR4). Only a PROVEN expression is one; an undecided one is a numeric argument there.</summary>
+    /// §1989:A.2.2 AR4). Only a proven expression is one; an undecided one is a numeric argument there.</summary>
     internal static bool IsAlwaysIntegral(BoundExpr expr, ArithmeticMode arithmetic) =>
         ClassifyTypeSix(expr, arithmetic).Outcome is TypeSixOutcome.Proven;
 
-    /// <summary>Does this argument at an integer position need the run-time check (kb/Work PB5889): an arithmetic expression the
-    /// classifier neither proves an integer nor refutes? The code generator asks it of every integer position it renders
-    /// (<c>IntrinsicRenderer.RawWideArg</c>), so an UNDECIDED argument is tested at its evaluation, naming the function and the
-    /// argument (<c>NumericArguments.CheckedIntegerArgument</c>).</summary>
+    /// <summary>Does this argument at an integer position need the run-time check: an arithmetic expression the
+    /// classifier neither proves an integer nor refutes? The code generator asks it for the arguments at integer positions
+    /// (<c>FunctionIntegerIntake.UndecidedIntegerSite</c>), so an undecided argument is tested at its evaluation, naming the function and the
+    /// argument (the <c>CheckedIntegerArgument</c> methods of <c>NumericArguments</c>).</summary>
     internal static bool NeedsRunTimeIntegerCheck(BoundOperand op, ArithmeticMode arithmetic) =>
         op is BoundComputedOperand { Expr: not BoundIntrinsicCall } computed
         && ClassifyTypeSix(computed.Expr, arithmetic).Outcome is TypeSixOutcome.Undecided;
 
-    /// <summary>⛔ THE TYPE 6 SCREEN OF AN ARITHMETIC-EXPRESSION ARGUMENT HAS THREE OUTCOMES: PROVEN (accept), REFUTED (refuse, naming a value of the operands at which the expression is not an integer) and
-    /// UNDECIDED (accept, and check the value at run time). A refusal needs a counterexample; the absence of a proof is never one.
+    /// <summary>The type 6 screen of an arithmetic-expression argument has three outcomes: proven (accept), refuted (refuse, naming a value of the operands at which the expression is not an integer) and
+    /// undecided (accept, and check the value at run time). A refusal needs a counterexample; the absence of a proof is never one.
     /// <para>§2023:15.3 AR6: "An arithmetic expression that will always result in an integer value or an integer data item shall be
-    /// specified"; §1989:A.2.2 AR4: "An arithmetic expression which will always result in an integer value must be specified" (both
-    /// cite.py --check OK). The requirement is on the PROGRAM and sets no method of proof, and a program that meets it must be accepted
+    /// specified"; §1989:A.2.2 AR4: "An arithmetic expression which will always result in an integer value must be specified". The
+    /// requirement is on the program and sets no method of proof, and a program that meets it must be accepted
     /// (§2023:4.2.2; §1985:I.1.5.2). Detecting a breach is the implementor's (§2023:4.2.2 "it is left to the implementor's discretion to
     /// determine what is syntactically distinguishable"; at 1985 the result is undefined, §1985:I.1.6), and at run time a value that is
     /// not an integer is an incorrect argument (§2023:15.3 AR14, EC-ARGUMENT-FUNCTION; at 1985 Amendment 2 lets the run terminate).</para>
-    /// <para>PROOF (<see cref="Build"/> as the arithmetic computes it): the expression's value as a <see cref="Polynomial"/> in its atoms,
+    /// <para>Proof (<see cref="Build"/>, following the expression as the arithmetic computes it): the expression's value as a <see cref="Polynomial"/> in its atoms,
     /// every intermediate shown exact on the way (<see cref="Intermediate"/>), no real atom left and the polynomial integer-valued
     /// (<see cref="Polynomial.FractionDigits"/> is 0): <c>N * (N + 1) / 2</c> and <c>FUNCTION SQRT (N) - FUNCTION SQRT (N) + 5</c>.</para>
-    /// <para>REFUTATION (<see cref="Refutation"/>): the expression's exact value at a value of its operands, every operand a data item free
+    /// <para>Refutation (<see cref="Refutation"/>): the expression's exact value at a value of its operands, every operand a data item free
     /// to hold it, is not an integer: <c>N / 2</c> at N = 1, <c>N * (N + 1) / 3</c> at N = 1, <c>N ** -1</c> at N = 2, <c>N / M</c> at N = 1,
-    /// M = 2. A value of a FUNCTION or a register is no value of the operands (its range is the function's), so
+    /// M = 2. A value of a function or a register is no value of the operands (its range is the function's), so
     /// <c>FUNCTION ORD (A) / 2</c> and <c>S2 - FUNCTION MAX (S2)</c> are undecided, as is <c>WN / 3 * 3</c> (the proof fails on the inexact
     /// quotient, and the exact value is WN). The verdict is the same at every edition (the requirement is the same in both texts); the
     /// ARITHMETIC in force decides which intermediates are exact.</para></summary>
     internal static TypeSixVerdict ClassifyTypeSix(BoundExpr expr, ArithmeticMode arithmetic)
     {
-        // ⛔ ONCE PER ARGUMENT AND ARITHMETIC (kb/Work PB5889): the binder's screen, the result-type rows and every render of an integer
+        // Once per argument and ARITHMETIC: the binder's screen, the result-type rows and every render of an integer
         // position ask the same bound node, and an undecided one runs the refutation's points; the verdict is a function of the
         // immutable tree and the arithmetic, so it is kept beside the node.
         var known = Verdicts.GetOrCreateValue(expr);
@@ -83,7 +83,7 @@ internal static class TypeSixClassifier
     internal static TypeSixVerdict Classify(BoundExpr expr, ArithmeticMode arithmetic)
     {
         // ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806, ArithmeticModes): no expression is evaluated under it, so nothing
-        // more is said of an argument; asking its intermediate precision would crash the compiler.
+        // more is said of an argument; asking for its intermediate precision would throw.
         if (arithmetic is ArithmeticMode.StandardBinary) return new(TypeSixOutcome.Proven, null);
         var proof = new TypeSixContext(arithmetic);
         if (Build(expr, proof) is { } proved && proved.FirstRealAtom(proof.IsReal) is null && proved.FractionDigits(out _) == 0)
@@ -91,12 +91,12 @@ internal static class TypeSixClassifier
         return Refutation(expr, arithmetic) is { } why ? new(TypeSixOutcome.Refuted, why) : new(TypeSixOutcome.Undecided, null);
     }
 
-    /// <summary>⛔ THE COUNTEREXAMPLE OF THE REFUTED OUTCOME (kb/Work PB5889): a value of the operands at which the expression's EXACT value
-    /// is not an integer, as the diagnostic states it, or null when none is found. The OPERANDS are the expression's data items
-    /// (<see cref="CollectOperands"/>). Its other leaves may be INTEGER terms (an integer function, a counter register, an index-name, a
+    /// <summary>The counterexample of the refuted outcome: a value of the operands at which the expression's exact value
+    /// is not an integer, as the diagnostic states it, or null when none is found. The operands are the expression's data items
+    /// (<see cref="CollectOperands"/>). Its other leaves may be integer terms (an integer function, a counter register, an index-name, a
     /// report VARYING counter, an OCCURS DEPENDING extent), whose range the screen does not know (<c>FUNCTION FACTORIAL (N + 2) / 2</c>
     /// is never odd): at a value of the operands the expression is a polynomial in them (<see cref="ValueAt"/>), and it is refuted there
-    /// only when that polynomial is a non-integer constant plus a part that is an integer for EVERY integer value of those terms
+    /// only when that polynomial is a non-integer constant plus a part that is an integer for every integer value of those terms
     /// (<c>I2 + 0.5 + FUNCTION INTEGER (S2)</c>, <c>LINAGE-COUNTER + 0.5</c>), so no value they could take makes it an integer. A leaf
     /// that is a numeric function leaves no counterexample (<c>S2 - FUNCTION MAX (S2)</c>); a floating-point item is an operand whose value
     /// steps by 0.5 (<c>F + 1</c> at F = 0.5).
@@ -104,8 +104,8 @@ internal static class TypeSixClassifier
     /// (<see cref="AreIndependent"/>): <c>T (1) - T (2) + 1</c> is refuted, <c>T (I) - T (J) + 5</c> is not. The points tried are every
     /// combination of k + 1 consecutive values of each operand's least unit (0, 1, ... unsigned; 0, 1, -1, ... signed; k fits the
     /// description, and at most <see cref="MaxRefutationPoints"/> points), in increasing order, so the first found is the simplest: for
-    /// a polynomial of degree at most k in each operand that grid holds a point where it is not an integer whenever one exists (the
-    /// type-6 intake's rule 3). The value is the algebraic one: an expression whose exact value is not an integer does not "always
+    /// a polynomial of degree at most k in each operand that grid holds a point where it is not an integer whenever one exists.
+    /// The value is the algebraic one: an expression whose exact value is not an integer does not "always
     /// result in an integer value", whatever digits the arithmetic keeps.</summary>
     private static string? Refutation(BoundExpr expr, ArithmeticMode arithmetic)
     {
@@ -196,7 +196,7 @@ internal static class TypeSixClassifier
         }
     }
 
-    /// <summary>The EXACT value of the expression when its operands (<see cref="CollectOperands"/>) hold <paramref name="values"/>, as a
+    /// <summary>The exact value of the expression when its operands (<see cref="CollectOperands"/>) hold <paramref name="values"/>, as a
     /// polynomial in its integer terms (<paramref name="terms"/>' atoms), or null where it has none the walk can state (a division by
     /// zero or by a term, a power whose exponent is no integer constant or is past <see cref="IntegralExpression.MaxFoldedExponent"/>): every concrete
     /// <see cref="BoundExpr"/> kind is named.</summary>
@@ -249,7 +249,7 @@ internal static class TypeSixClassifier
     /// <summary>The three outcomes of the type 6 screen of an arithmetic expression (<see cref="ClassifyTypeSix"/>).</summary>
     internal enum TypeSixOutcome { Proven, Refuted, Undecided }
 
-    /// <summary>An outcome, and for REFUTED the counterexample the diagnostic names.</summary>
+    /// <summary>An outcome, and for refuted the counterexample the diagnostic names.</summary>
     internal readonly record struct TypeSixVerdict(TypeSixOutcome Outcome, string? Refutation);
 
     /// <summary>The atoms of one classification and the arithmetic in force: whether it is a decimal engine (every operation on the
@@ -286,11 +286,11 @@ internal static class TypeSixClassifier
         }
     }
 
-    /// <summary>⛔ THE POLYNOMIAL OF A NODE (docs/INTRINSICS_DESIGN.md, the type-6 intake, rules 1 and 2), or null when it is not shown:
+    /// <summary>The polynomial of a node, or null when it is not shown:
     /// every concrete <see cref="BoundExpr"/> kind is named, and the default is null.</summary>
     private static Polynomial? Build(BoundExpr e, TypeSixContext ctx)
     {
-        // A LITERAL-ONLY SUBTREE is a constant at its exact fold, trusted as the computed value only when the arithmetic stores every
+        // A literal-only subtree is a constant at its exact fold, trusted as the computed value only when the arithmetic stores every
         // quotient in it exactly (`1 / 3 * 3` folds to 1 and the arithmetic stores 0.9999).
         if (IntegralExpression.ExactValue(e) is { } constant)
             return IntegralExpression.QuotientsAreExact(e) ? Polynomial.Constant(constant) : null;
@@ -307,12 +307,12 @@ internal static class TypeSixClassifier
                 if (Build(b.Left, ctx) is not { } l || Build(b.Right, ctx) is not { } r) return null;
                 return l.Multiply(r) is { } product ? Intermediate(e, product, quotient: false, ctx) : Unexpanded(e, ctx);
             }
-            // ⛔ A QUOTIENT BY A NONZERO LITERAL c IS THE PRODUCT BY 1/c, exact when its own value keeps within the guard digits a nested
+            // A quotient by a nonzero literal c is the product by 1/c, exact when its own value keeps within the guard digits a nested
             // quotient keeps (Intermediate): `WN / 2 * 2` and `N * (N + 1) / 2` are proven, `WN / 3 * 3` is not.
             case BoundBinary { Op: '/', Left: var dividend, Right: var divisor } when IntegralExpression.ExactValue(divisor) is { Sign: not 0 } c
                 && IntegralExpression.QuotientsAreExact(divisor):
                 return Build(dividend, ctx) is { } d ? Intermediate(e, d.Scale(ExactRational.One / c), quotient: true, ctx) : null;
-            // ⛔ ANY OTHER QUOTIENT IS NO POLYNOMIAL: a divisor that is an item, a function or an expression moves with
+            // Any other quotient is no polynomial: a divisor that is an item, a function or an expression moves with
             // the valuation (A / A is a size error at A = 0).
             case BoundBinary:
                 return null;
@@ -326,13 +326,13 @@ internal static class TypeSixClassifier
                 if (Build(pw.Base, ctx) is not { } b) return null;
                 return b.Power((int)n.Numerator) is { } power ? Intermediate(e, power, quotient: false, ctx) : Unexpanded(e, ctx);
             }
-            // ⛔ THE ONE RULE OF ANY OTHER INTEGER POWER: an integer-valued base to an exponent that cannot be
+            // The one rule of any other integer power: an integer-valued base to an exponent that cannot be
             // negative, or the literal 1 to an integer exponent, is an integer atom (`N ** U`, `1 ** M`); any other power is not shown.
             case BoundPower pw:
             {
                 if (Build(pw.Base, ctx) is not { } b || !IsIntegerValued(b, ctx)) return null;
                 bool exponentIntegral = Build(pw.Exp, ctx) is { } xv && IsIntegerValued(xv, ctx);
-                // ⛔ THE POWER'S LANE IS THE NODE'S: NumericLanes.LaneOf of the power node, the function the
+                // The power's lane is the node's: NumericLanes.LaneOf of the power node, the function the
                 // renderer asserts its carrier against. A power the renderer may evaluate as a binary64 approximation (an exponent integer
                 // by its polynomial but not by its carrier, `N ** (U / 2 * 2)`, or a wide one, `1 ** (X * X)`) is no integer atom.
                 bool approximate = ctx.LanesOf(e).Any(NumericLanes.IsBinary64);
@@ -340,20 +340,20 @@ internal static class TypeSixClassifier
                     ? Polynomial.OfAtom(ctx.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One)
                     : null;
             }
-            // A FIXED-POINT ITEM of scale s is 10^(−s) × x, x an integer atom below 10^digits; a FLOATING-POINT item is a real atom (its
+            // A fixed-point item of scale s is 10^(−s) × x, x an integer atom below 10^digits; a floating-point item is a real atom (its
             // declared value set holds non-integers, §2023:14.6.8.3) and puts its operation on the binary64 lane.
             case BoundNumRef { Place.DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } p } } item:
                 return p.IsFloat
                     ? Polynomial.OfAtom(ctx.AtomOf(item, integer: false, digits: null, scale: 0), ExactRational.One)
                     : Polynomial.OfAtom(ctx.AtomOf(item, integer: true, p.Usage is Usage.Index ? null : p.Digits, p.Scale),
                         ExactRational.FromScaled(1, -p.Scale));
-            // ⛔ A FUNCTION IS A TERM, judged by its type: an integer function is an integer atom, any other a real atom
+            // A function is a term, judged by its type: an integer function is an integer atom, any other a real atom
             // that must cancel (§2023:8.4.3.2.3 SR11 reads a numeric function's value as no integer, whatever this reference yields).
             case BoundIntrinsicCall { ResultType: IntrinsicType.Integer } call:
                 return Polynomial.OfAtom(ctx.AtomOf(call, integer: true, digits: null, scale: 0), ExactRational.One);
             case BoundIntrinsicCall call:
                 return Polynomial.OfAtom(ctx.AtomOf(call, integer: false, digits: null, scale: 0), ExactRational.One);
-            // A numeric function the binder FOLDED is the same real atom (ExactValue reads no value from it, kb/Work PB7653).
+            // A numeric function the binder folded is the same real atom (ExactValue reads no value from it).
             case BoundNumLiteral { FunctionType: IntrinsicType.Numeric } folded:
                 return Polynomial.OfAtom(ctx.AtomOf(folded, integer: false, digits: null, scale: 0), ExactRational.One);
             // An index-name's value is an occurrence number (§2023:13.18.38); a report VARYING counter and an OCCURS DEPENDING extent are
@@ -369,7 +369,7 @@ internal static class TypeSixClassifier
             // An operand already refused where it was bound: its site reported the rule it breaks, and nothing more is said of it.
             case BoundExprError:
                 return Polynomial.Zero;
-            // ⛔ THE DEFAULT IS NOT SHOWN: a BoundNumRef that is no numeric item, a BoundNumLiteral the fold cannot read, a
+            // The default is not shown: a BoundNumRef that is no numeric item, a BoundNumLiteral the fold cannot read, a
             // register that is no counter register, and any node kind added later.
             case BoundNumRef or BoundNumLiteral or BoundLinageCounterRef or BoundReportCounterRef:
             default:
@@ -377,14 +377,14 @@ internal static class TypeSixClassifier
         }
     }
 
-    /// <summary>⛔ EXACTNESS FIRST, ON THE LANE THE CODE GENERATOR EVALUATES IT ON (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4): the intermediate <paramref name="e"/>, whose exact value is
-    /// <paramref name="value"/>, as <paramref name="lane"/> (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
+    /// <summary>Exactness first, on the lane the code generator evaluates it on: the intermediate <paramref name="e"/>, whose exact value is
+    /// <paramref name="value"/>, as its lane (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
     /// dispatches on) computes it. (a) A real monomial is not shown exact. (b) A quotient's value keeps within the
     /// <see cref="IntegralExpression.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
     /// holds an integer below 10^15 exactly, and rounds a larger one to an integer). (d) On the SDIDI (every operation under a decimal
     /// engine; natively, an operation beside a floating-point literal, a numeric function's value or another SDIDI value) a value with
     /// fraction digits fits the lane's significant digits (<see cref="NumericLanes.SignificantDigits"/>), and an integer that does not
-    /// is rounded to an integer. An integer the arithmetic rounds is a fresh integer atom from here up: its value is SOME integer, no
+    /// is rounded to an integer. An integer the arithmetic rounds is a fresh integer atom from here up: its value is some integer, no
     /// longer the polynomial. The integer-valued test runs only where (b), (c) or (d) reads it, once per polynomial.</summary>
     private static Polynomial? Intermediate(BoundExpr e, Polynomial value, bool quotient, TypeSixContext ctx)
     {
@@ -424,7 +424,7 @@ internal static class TypeSixClassifier
     private static bool IsIntegerValued(Polynomial value, TypeSixContext ctx) =>
         value.FirstRealAtom(ctx.IsReal) is null && value.FractionDigits(out _) == 0;
 
-    /// <summary>⛔ ARE TWO TERMS ONE PURE TERM (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1)? Compared as bound
+    /// <summary>Are two terms one pure term? Compared as bound
     /// trees: the same item reference (<see cref="PlaceIdentity.Same"/>), the same function whose value its arguments fix
     /// (<see cref="IntrinsicSig.ValueSource"/>) over the same arguments, the same operation over the same operands. A kind that carries
     /// activations, an operand already refused and any kind added later are never one term with another: two atoms where there is one

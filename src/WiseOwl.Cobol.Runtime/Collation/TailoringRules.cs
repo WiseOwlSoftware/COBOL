@@ -6,28 +6,28 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// A locale (or user) TAILORING of the derived collation table: a set of code point → collation element overrides read
+/// A locale (or user) tailoring of the derived collation table: a set of code point → collation element overrides read
 /// from a <c>.tailor</c> file. Applying the rules to a table (<see cref="Apply"/> / <see cref="CollationTable.WithTailoring"/>)
-/// yields a NEW table; the base is never mutated. A file that cannot be read or parsed raises <see cref="LocaleCollationException"/>
+/// yields a new table; the base is never mutated. A file that cannot be read or parsed raises <see cref="LocaleCollationException"/>
 /// naming the file and line.
-/// <para><b>File format</b> — one mapping per line, <c>#</c> starts a comment, blank lines are ignored, every number is
-/// HEXADECIMAL and every weight is in the DERIVED scale the table reports (<see cref="CollationTable.Lookup"/> —
+/// <para><b>File format</b>, one mapping per line, <c>#</c> starts a comment, blank lines are ignored, every number is
+/// hexadecimal and every weight is in the derived scale the table reports (<see cref="CollationTable.Lookup"/>,
 /// a root primary is the source value shifted left by <see cref="CollationTable.PrimaryShift"/>, so the values strictly
 /// between two adjacent root primaries are free for a tailoring, except the one just below the digit zero's primary:
 /// that value is the lead of a number under numeric ordering and <see cref="CollationTable.WithTailoring"/> refuses a
 /// primary weight at it, naming the line):</para>
 /// <code>
-/// @version 17.0.0                 # optional — refused when it differs from the base table's UCA version
-/// @locale es-ES                   # optional — names the tailoring
-/// # code point   primary secondary tertiary [variable] [upper]   one element (the owner's minimal form; U+ or 0x prefix)
-/// U+00F1         25718 0020 0002                            # ñ — right after n at level 1
-/// U+00D1         25718 0020 0008                            # Ñ — its tertiary 0008 is an uppercase weight (case bit set)
-/// # several code points (a CONTRACTION) — every code point then needs its U+ prefix
+/// @version 17.0.0                 # optional: refused when it differs from the base table's UCA version
+/// @locale es-ES                   # optional: names the tailoring
+/// # code point   primary secondary tertiary [variable] [upper]   one element (U+ or 0x prefix)
+/// U+00F1         25718 0020 0002                            # ñ: right after n at level 1
+/// U+00D1         25718 0020 0008                            # Ñ: its tertiary 0008 is an uppercase weight (case bit set)
+/// # several code points (a contraction): every code point then needs its U+ prefix
 /// U+006E U+0303  25718 0020 0002
-/// # several elements (an EXPANSION) — bracket each element
+/// # several elements (an expansion): bracket each element
 /// U+00E6         [23EC0 0020 0004] [0000 011F 0004] [24530 0020 0004]
 /// </code>
-/// <para>Weights are in the ROOT scale even when the file is layered over a CLDR-derived table that renumbered
+/// <para>Weights are in the root scale even when the file is layered over a CLDR-derived table that renumbered
 /// (<see cref="CollationTable.WithTailoring"/> maps them). The case bit (<see cref="CaseFirst"/>) of an element is
 /// the DUCET tertiary rule (<see cref="CollationElement.IsUpperTertiary"/>) unless the element ends in <c>upper</c>,
 /// <c>mixed</c> or <c>lower</c>.</para>
@@ -46,7 +46,7 @@ public sealed class TailoringRules
         Entries = [.. entries];
     }
 
-    /// <summary>Where the rules came from (a path or an embedded resource name) — for diagnostics.</summary>
+    /// <summary>Where the rules came from (a path or an embedded resource name), for diagnostics.</summary>
     public string Source { get; }
 
     /// <summary>The <c>@locale</c> tag, if declared.</summary>
@@ -145,8 +145,8 @@ public sealed class TailoringRules
         }
         if (tokens.Count == 0) throw Error(source, lineNo, "empty mapping");
 
-        // Code points: the first token always (U+, 0x or bare hex), then every FURTHER token that carries the U+
-        // prefix (a contraction) — 0x is admitted on the first code point only, so a 0x-prefixed WEIGHT after it
+        // Code points: the first token always (U+, 0x or bare hex), then every further token that carries the U+
+        // prefix (a contraction), 0x is admitted on the first code point only, so a 0x-prefixed weight after it
         // still reads as a weight.
         if (groups.Count > 0 && groups[0].Start == 0) throw Error(source, lineNo, "a mapping starts with its code point, not an element");
         var cps = new List<int> { ParseCodePoint(tokens[0], source, lineNo) };

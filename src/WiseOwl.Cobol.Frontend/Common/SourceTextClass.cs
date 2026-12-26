@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// What a stretch of source text IS to the compiler that read it (DESIGN-listing.md section 7.2): the classes the
+/// What a stretch of source text is to the compiler that read it: the classes the
 /// source listing colours the text by. Each is decided where the compiler decides it, never by a pattern over the text: the
 /// reference-format areas and the kind of each line by the reference format (<see cref="Preprocessor.ReferenceFormatMap"/>), a
 /// word or literal by the lexer's token and the parse that read it, at the edition in force. The character-strings are the
@@ -57,7 +57,7 @@ public enum SourceTextClass
     Unrecognized,
 }
 
-/// <summary>One classified stretch of the RESULTANT text the lexer read (DESIGN-listing.md section 7.2): <paramref name="Length"/>
+/// <summary>One classified stretch of the resultant text the lexer read: <paramref name="Length"/>
 /// UTF-16 units from 0-based <paramref name="Column"/> of 1-based resultant <paramref name="Line"/> (a token's own coordinates),
 /// which the source listing maps to the physical lines through the line map. A stretch may run past its line's end into the next
 /// line of the text (a token the lexer read across a line end).</summary>

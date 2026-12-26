@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ A DIAGNOSTIC NAMES A COBOL CONSTRUCT IN COBOL WORDS, NEVER BY AN ENUM MEMBER'S NAME (WOCA0006, kb/Work PB7470).
-/// An enum value spliced into a string prints the member's C# identifier: <c>$"TYPE {group.Kind}"</c> wrote
+/// <summary>A diagnostic names a COBOL construct in COBOL words, never by an enum member's name (WOCA0006).
+/// An enum value spliced into a string prints the member's C# identifier: <c>$"TYPE {group.Kind}"</c> would print
 /// "TYPE PageHeading" where the program wrote PAGE HEADING (or PH), a word the user never wrote and the standard does not use.
 /// A diagnostic that names its construct in words the program cannot contain does not identify the violation the way §2023:4.2.2
 /// asks. The rule: in the message of a diagnostic, a value of an arm, an interpolation hole or an operand of a string concatenation is not a value of
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Analyzers;
 /// <para><b>What a message is.</b> The values of an arm: each value that a <c>params</c> parameter collects for a method of a type
 /// named <c>DiagnosticArm</c>, or for one that takes a parameter of that type (every report of the edition catalog). Or a string argument of an
 /// invocation whose method also takes a parameter of a type named <c>DiagnosticDescriptor</c>, or of a method of a type named
-/// <c>EditionContext</c> or <c>DiagnosticBag</c>. The string is followed through conditional expressions, string
+/// <c>EditionContext</c> or <c>DiagnosticBag</c>. The string is followed through conditional and <c>??</c> expressions, string
 /// concatenations, parentheses and interpolations to every hole that builds it, and through a local string to its initializer
 /// and every assignment to it in the same body. A message a helper method returns, or a caller passes in as a parameter, is
 /// beyond this rule's reach.</para></summary>
@@ -29,7 +29,7 @@ public sealed class InterpolatedEnumAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor EnumInMessage = new(Id,
         "An enum value spliced into a diagnostic message",
-        "This diagnostic message splices a value of the enum '{0}', which prints the member's C# name; splice its COBOL words (kb/Work PB7470)",
+        "This diagnostic message splices a value of the enum '{0}', which prints the member's C# name; splice its COBOL words",
         "WiseOwl.Messages", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [EnumInMessage];

@@ -7,17 +7,17 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ A REPOSITORY ATTRIBUTE AS AN EMIT-TREE NODE (DESIGN-external-repository §6.2, §17.4; DESIGN-emit-tree.md section 2; kb/Work PB6912 step 2): the compiler's
+/// A repository attribute as an emit-tree node: the compiler's
 /// <see cref="RepositoryAttributes"/> decides each <see cref="AttributeApplication"/> once for every back end, and this class lowers one to the <see cref="AttributeUse"/> a
 /// declaration node carries (<see cref="TypeDecl.Attributes"/>, <see cref="ParameterDecl.Attributes"/>, <see cref="MethodDecl.ReturnAttributes"/>): the attribute type's
 /// constructor from the runtime catalogue (<see cref="RuntimeRefs"/>) and each value a <see cref="Constant"/>, or a one-dimensional array of them an <see cref="ArrayInit"/>.
-/// Its consumers are the host entry class's declarations (kb/Work PB6912 step 4), the OO class halves, their methods and their parameters (kb/Work PB7251 wave D) and the
+/// Its consumers are the host entry class's declarations, the OO class halves, their methods and their parameters and the
 /// interfaces; the C# printer spells each node as attribute text, and RepositoryReaderTests compiles that text and reads every record back equal to its fixture.
 /// </summary>
 internal static class RepositoryAttributeNodes
 {
     /// <summary>One application as a node: the attribute type's one public constructor of the application's argument count (every schema attribute's constructor is
-    /// <c>[GeneratedCodeCallable]</c>, so the runtime catalogue holds it), each positional and named argument the node of its value. Rule D15 holds the positional
+    /// <c>[GeneratedCodeCallable]</c>, so the runtime catalogue holds it), each positional and named argument the node of its value. The declaration checker holds the positional
     /// arguments to the constructor's parameters.</summary>
     internal static AttributeUse Node(EmitBuilder b, AttributeApplication application)
     {

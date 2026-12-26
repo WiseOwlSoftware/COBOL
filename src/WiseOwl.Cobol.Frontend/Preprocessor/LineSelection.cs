@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// LINE SELECTION (DESIGN-compile-time-expressions.md §2): the nesting of the
+/// Line selection: the nesting of the
 /// <c>&gt;&gt;IF/&gt;&gt;ELSE/&gt;&gt;END-IF</c> (ISO §2023:7.3.16) and
 /// <c>&gt;&gt;EVALUATE/&gt;&gt;WHEN/&gt;&gt;END-EVALUATE</c> (§2023:7.3.13) directives of one text-manipulation run, which decides
 /// whether the lines of the text now being read are in a compiled branch. The operands are read and evaluated by
@@ -36,8 +36,8 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     /// <summary>Whether a line written here is in a compiled branch of every directive open around it.</summary>
     public bool Emitting => _stack.Count == 0 || _stack.Peek().Emitting;
 
-    /// <summary>Begin a text. §2023:7.3.16.3 SR7 / §2023:7.3.13.3 SR9: every text the driver renders — the source text and
-    /// each incorporated copybook — is ONE library text, and the directives OPENED in it shall be closed in it. Returns its
+    /// <summary>Begin a text. §2023:7.3.16.3 SR7 / §2023:7.3.13.3 SR9: every text the driver renders (the source text and
+    /// each incorporated copybook) is one library text, and the directives opened in it shall be closed in it. Returns its
     /// identity (1 for the source text) and that of the text around it, which <see cref="LeaveText"/> takes back.</summary>
     public (int Text, int Outer) EnterText()
     {
@@ -46,7 +46,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
         return (_currentText, outer);
     }
 
-    /// <summary>End the text <paramref name="textId"/> and return to <paramref name="outerText"/>. A directive OPENED in this text
+    /// <summary>End the text <paramref name="textId"/> and return to <paramref name="outerText"/>. A directive opened in this text
     /// and still open at its end is unclosed: the source text is a compilation group's end, a copybook's end is the end of its
     /// library text (§2023:7.3.16.3 SR7, §2023:7.3.13.3 SR9). It is popped, so the text that follows the COPY is judged against
     /// the frames it opened itself.</summary>
@@ -68,7 +68,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     /// <summary>A line that is no directive line, <paramref name="trimmed"/>, stands here.</summary>
     public void MeetText(string trimmed)
     {
-        // §2023:7.3.13.2: `>> EVALUATE` is followed directly by its first `>> WHEN` — text-1 belongs to a WHEN phrase,
+        // §2023:7.3.13.2: `>> EVALUATE` is followed directly by its first `>> WHEN`, text-1 belongs to a WHEN phrase,
         // so program text between the two belongs to no phrase of the format (a blank line is no text, a blank debugging line included).
         if (!LogicalLineConverter.HoldsNoProgramText(trimmed) && _stack.Count > 0 && _stack.Peek() is { Phase: FramePhase.EvaluateBeforeWhen } before
             && !before.TextBeforeWhenReported)
@@ -118,7 +118,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
         bool parentActive = Emitting;
         var f = new Frame { Kind = FrameKind.Evaluate, Phase = FramePhase.EvaluateBeforeWhen, TextId = _currentText,
             ParentActive = parentActive, Emitting = false, BranchTaken = false,
-            Start = at, EvaluateFlagOn = flagScan.IsOn(FlagOption.Flag14Evaluate) };   // c anchor (§2023:7.3.15.4 GR4c)
+            Start = at, EvaluateFlagOn = flagScan.IsOn(FlagOption.Flag14Evaluate) };   // FLAG-14 c anchor (§2023:7.3.15.4 GR4c)
         string subj = rest.TrimSpaces();
         if (CobolKeywords.Same(subj, "TRUE")) f.TruthForm = true;
         else f.Subject = evaluator.EvaluateOperandText(subj, ">>EVALUATE", compiled: parentActive);
@@ -132,7 +132,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
         if (PhraseFrame(FrameKind.Evaluate, "WHEN") is { } evalFrame)
         {
             string obj = rest.TrimSpaces();
-            // §2023:7.3.13.3 SR5/SR6: `>>WHEN OTHER` is specified entirely on its line — OTHER and nothing else.
+            // §2023:7.3.13.3 SR5/SR6: `>>WHEN OTHER` is specified entirely on its line, OTHER and nothing else.
             bool isOther = DirectivePhrase.Begins(obj, "OTHER", out string afterOther);
             if (isOther)
             {
@@ -151,8 +151,8 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             else if (evalFrame.Phase == FramePhase.EvaluateOther)
                 diag.Structure($">>WHEN: follows the >>WHEN OTHER of the >>EVALUATE opened at {DescribeStart(evalFrame)} — "
                     + $">>WHEN OTHER is the last phrase before >>END-EVALUATE (ISO {EvaluateFormat})");
-            // c EVALUATE: record the syntactic presence of a >>WHEN / >>WHEN OTHER (independent of which
-            // branch emits) — GR4 c flags a directive containing BOTH.
+            // FLAG-14 c EVALUATE: record the syntactic presence of a >>WHEN / >>WHEN OTHER (independent of which
+            // branch emits), GR4 c flags a directive containing both.
             if (isOther) evalFrame.SawWhenOther = true; else evalFrame.SawWhen = true;
             if (isOther)
             {
@@ -163,9 +163,9 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             else
             {
                 if (evalFrame.Phase == FramePhase.EvaluateBeforeWhen) evalFrame.Phase = FramePhase.EvaluateWhen;
-                // §2023:7.3.13.3 SR3/SR11/SR12/SR14-16 are properties of EVERY >>WHEN of the directive, not of the
+                // §2023:7.3.13.3 SR3/SR11/SR12/SR14-16 are properties of every >>WHEN of the directive, not of the
                 // branch §2023:7.3.13.4 GR4 selects: the operand is parsed and category-checked
-                // whenever the directive itself is being compiled; only the EMIT decision is gated on an earlier match.
+                // whenever the directive itself is being compiled; only the emit decision is gated on an earlier match.
                 // A directive in an omitted branch is asked them of its written form, and selects nothing.
                 bool compiled = evalFrame.ParentActive;
                 bool match = evalFrame.TruthForm
@@ -187,7 +187,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
                 diag.Structure($">>END-EVALUATE: the >>EVALUATE opened at {DescribeStart(endFrame)} has no >>WHEN "
                     + $"{(endFrame.SawWhenOther ? "before its >>WHEN OTHER " : "")}— "
                     + $"the general format writes one or more (ISO {EvaluateFormat})");
-            // c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8) — flag the directive when it carried both a >>WHEN
+            // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8): flag the directive when it carried both a >>WHEN
             // and a >>WHEN OTHER and FLAG-14 EVALUATE was ON at the >>EVALUATE line.
             if (endFrame.SawWhen && endFrame.SawWhenOther && endFrame.EvaluateFlagOn)
                 diag.FlagWarning(FlagOption.Flag14Evaluate, "the >>EVALUATE directive", endFrame.Start);
@@ -196,7 +196,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     }
 
     /// <summary>The frame a phrase directive (<c>&gt;&gt;ELSE</c>, <c>&gt;&gt;END-IF</c>, <c>&gt;&gt;WHEN</c>,
-    /// <c>&gt;&gt;END-EVALUATE</c>) belongs to — the top frame when it is of <paramref name="kind"/> — or null after
+    /// <c>&gt;&gt;END-EVALUATE</c>) belongs to (the top frame when it is of <paramref name="kind"/>) or null after
     /// reporting that there is none (§2023:7.3.16.2 / §2023:7.3.13.2: a phrase follows its own opening directive). A phrase
     /// written in a different library text from its opening directive is reported too, but the frame is still
     /// returned so the stack keeps the nesting the source wrote (§2023:7.3.16.3 SR7, §2023:7.3.13.3 SR9).</summary>
@@ -222,7 +222,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     private static string DescribeStart(Frame f) => $"{f.Start.FileName} line {f.Start.Line + 1}";
 
     /// <summary>Format-1 WHEN match (§2023:7.3.13.4 GR4): subject == object, or (with THROUGH/THRU) the subject in the
-    /// inclusive NUMERIC range [object, object3] (SR12 — a range requires numeric operands). Non-numeric equality
+    /// inclusive numeric range [object, object3] (SR12, a range requires numeric operands). Non-numeric equality
     /// is category-aware and length-sensitive (GR7).</summary>
     /// <param name="subject">The selection subject. One a compilation-variable-name in left-out text decides takes the category of
     /// the first object that has one, since every object is of the subject's category (§2023:7.3.13.3 SR11).</param>
@@ -240,7 +240,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             return false;
         }
         if (evaluator.EvaluateOperandText(loText, ">>WHEN", compiled) is not { } lo) return false;
-        // §2023:7.3.13.3 SR11 — all selection subjects and objects shall be of the same category.
+        // §2023:7.3.13.3 SR11: all selection subjects and objects shall be of the same category.
         if (subject.IsOfAnotherCategoryThan(lo))
         {
             diag.Report(CtDiagCode.DirectiveRule,
@@ -248,9 +248,9 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
             return false;
         }
         if (subject.Category == CtCategory.Unread) subject = CtValue.Unread(lo.Category);
-        if (hiText is null) return subject.RelationalEquals(lo);   // GR4a — subject == object (boolean right-extends, §2023:8.8.4.2.8)
+        if (hiText is null) return subject.RelationalEquals(lo);   // GR4a: subject == object (boolean right-extends, §2023:8.8.4.2.8)
         if (evaluator.EvaluateOperandText(hiText, ">>WHEN", compiled) is not { } hi) return false;
-        // GR4b / SR12 — an inclusive NUMERIC range.
+        // GR4b / SR12: an inclusive numeric range.
         if (subject.IsNonNumeric || lo.IsNonNumeric || hi.IsNonNumeric)
         {
             diag.Report(CtDiagCode.DirectiveRule, $">>WHEN: a THROUGH range requires numeric operands (ISO {EvaluateRule("SR12")})");
@@ -263,7 +263,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
 
     private enum FrameKind { If, Evaluate }
 
-    /// <summary>Where a frame is in its general format — §2023:7.3.16.2: <c>IF [ELSE] END-IF</c>;
+    /// <summary>Where a frame is in its general format, §2023:7.3.16.2: <c>IF [ELSE] END-IF</c>;
     /// §2023:7.3.13.2: <c>EVALUATE WHEN… [WHEN OTHER] END-EVALUATE</c>. Every phrase directive is judged against the
     /// phase of the frame it arrives at, so a second <c>&gt;&gt;ELSE</c> or a <c>&gt;&gt;WHEN</c> after
     /// <c>&gt;&gt;WHEN OTHER</c> is a phase that has no arrow out, not a special case.</summary>
@@ -274,15 +274,15 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     {
         public FrameKind Kind;
         public FramePhase Phase;
-        public int TextId;          // the library text (source text or one copybook incorporation) the directive was OPENED in — §2023:7.3.16.3 SR7 / §2023:7.3.13.3 SR9
+        public int TextId;          // the library text (source text or one copybook incorporation) the directive was opened in: §2023:7.3.16.3 SR7 / §2023:7.3.13.3 SR9
         public bool TextBeforeWhenReported;   // the one "text between EVALUATE and its first WHEN" complaint per directive
         public bool ParentActive;   // is the enclosing context emitting? (a nested directive inside an omitted branch stays omitted)
-        public bool Emitting;       // is THIS branch's text currently being included?
+        public bool Emitting;       // is this branch's text currently being included?
         public bool BranchTaken;    // IF: the IF arm was taken (drives ELSE); EVALUATE: some WHEN already matched (drives later WHEN/OTHER)
         public bool TruthForm;      // EVALUATE: true for Format 2 (>>EVALUATE TRUE), where each WHEN carries a constant-conditional-expression
         public CtValue? Subject;    // EVALUATE Format 1: the selection-subject value
-        // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4c): flag a >>EVALUATE directive that carries BOTH a >>WHEN and a
-        // >>WHEN OTHER — syntactic presence (independent of which branch emits). Captured at the >>EVALUATE line.
+        // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4c): flag a >>EVALUATE directive that carries both a >>WHEN and a
+        // >>WHEN OTHER, syntactic presence (independent of which branch emits). Captured at the >>EVALUATE line.
         public bool SawWhen;
         public bool SawWhenOther;
         public SourceLocation Start;   // where the opening directive is (its source file, physical line and column)

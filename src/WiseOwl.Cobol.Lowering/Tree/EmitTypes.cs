@@ -4,10 +4,10 @@ using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-// ⛔ THE EMIT TREE'S TYPES AND MEMBER REFERENCES (kb/Work PB6838, PB6848; docs/rearchitecture/DESIGN-emit-tree.md §2, §3). They state .NET identity
+// The emit tree's types and member references. They state .NET identity
 // and no spelling: a type is a primitive, a runtime or BCL type by metadata identity, a type this module declares (by its qualified name),
 // an array, a by-ref, a generic instance or a generic parameter. A member is named by its exact signature, so no printer resolves an overload.
-// Equality of a node is NOT structural over its collections (an ImmutableArray compares by reference): two trees are compared by their
+// Equality of a node is not structural over its collections (an ImmutableArray compares by reference): two trees are compared by their
 // canonical text (EmitTreeDump), and two types by EmitTypeText.Same.
 
 /// <summary>
@@ -70,12 +70,12 @@ public sealed record RuntimeType(TypeRef Type) : EmitType;
 
 /// <summary>A generated type by its name, a name and not the declaration, so a type that mentions itself is no cycle of the tree. A type this module declares is named by its qualified name
 /// (<c>Outer.Inner</c>), which <see cref="EmitTreeChecker"/> resolves against the module's <see cref="TypeDecl"/>s. One that another module declares (<paramref name="OfAnotherModule"/>) is named by
-/// its full name in metadata (<c>Cobol.LIB.LEDGER</c>), which <see cref="EmitModule.OoTypes"/> holds the home of; how a language roots and escapes that name is its printer's (kb/Work PB6338).</summary>
+/// its full name in metadata (<c>Cobol.LIB.LEDGER</c>), which <see cref="EmitModule.OoTypes"/> holds the home of; how a language roots and escapes that name is its printer's.</summary>
 public sealed record ModuleType(string QualifiedName, bool OfAnotherModule = false) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
 /// states and an IL emitter drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
-/// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references, kb/Work PB6912),
+/// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references),
 /// and only over a reference type.</summary>
 public sealed record NullableType(EmitType Inner) : EmitType;
 
@@ -185,7 +185,7 @@ public sealed record ParameterDefault(int Position, string Name, object? Value) 
 }
 
 /// <summary>A method by exact identity: parameter types (a <see cref="ByRefType"/> states <c>ref</c>, <c>in</c> and <c>out</c>), return type, staticness and
-/// generic arity. A runtime or BCL member comes from the generated catalogue (<c>RuntimeRefs</c>, kb/Work PB6870), never from text. A member of a generic type
+/// generic arity. A runtime or BCL member comes from the generated catalogue (<c>RuntimeRefs</c>), never from text. A member of a generic type
 /// is held on its open definition (<c>DeclaringType</c> a <see cref="RuntimeType"/>, its parameters <see cref="GenericParameter"/>s); <see cref="On"/> applies it to
 /// the arguments of the receiver it is called on. <c>IsParams</c> states that the last parameter is a <c>params</c> parameter (<c>params ReadOnlySpan&lt;T&gt;</c>, <c>params T[]</c>): a call
 /// then passes that argument either as a value of the parameter's type or as an <see cref="ArrayInit"/> of its element type, the one expanded form (checker rule B3; the C# printer
@@ -245,10 +245,10 @@ public sealed record FieldRef(EmitType DeclaringType, string Name, EmitType Type
 /// <c>modreq(IsExternalInit)</c>, which <paramref name="InitOnly"/> states.</summary>
 public sealed record PropertyRef(EmitType DeclaringType, string Name, EmitType Type, MethodRef? Getter, MethodRef? Setter, bool InitOnly) : EmitValue;
 
-/// <summary>A local variable of a method body: a unique <paramref name="Id"/> within the unit (allocated by <see cref="EmitBuilder"/>) and a name from <c>CsNames</c>.</summary>
+/// <summary>A local variable of a method body: a unique <paramref name="Id"/> within the unit (allocated by <see cref="EmitBuilder"/>) and the name the C# printer writes it by.</summary>
 public sealed record Local(int Id, string Name, EmitType Type) : EmitValue;
 
-/// <summary>A local function of a method body (kb/Work PB6907), by unique <paramref name="Id"/> within the unit: what a <see cref="LocalFunctionDecl"/> declares and a
+/// <summary>A local function of a method body, by unique <paramref name="Id"/> within the unit: what a <see cref="LocalFunctionDecl"/> declares and a
 /// <see cref="LocalFunctionCall"/> names. <paramref name="Return"/> is the type its calls have.</summary>
 public sealed record LocalFunction(int Id, string Name, EmitType Return) : EmitValue;
 
@@ -299,7 +299,7 @@ public static class EmitTypeText
     }
 
     /// <summary>Whether two types are the same type: equal text with the assembly and without annotations (<see cref="TypeTextParts.Assembly"/>), since a reference type's nullable
-    /// annotation (<see cref="NullableType"/>) is metadata no signature or IL holds and C# converts <c>T?</c> and <c>T</c> by identity (kb/Work PB6912: a published record's
+    /// annotation (<see cref="NullableType"/>) is metadata no signature or IL holds and C# converts <c>T?</c> and <c>T</c> by identity (a published record's
     /// <c>CobolVarGroup[]?[]</c> parameter takes the runtime's <c>CobolVarGroup[][]</c>).</summary>
     public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a, TypeTextParts.Assembly) == Format(b, TypeTextParts.Assembly);
 
@@ -333,7 +333,7 @@ public static class EmitTypeText
     /// <summary>Whether the type is a primitive of <paramref name="kind"/>.</summary>
     public static bool Is(EmitType type, Primitive kind) => (type is NullableType n ? n.Inner : type) is PrimitiveType p && p.Kind == kind;
 
-    /// <summary>Whether a value of the type is a reference the tree may assign to <c>object</c> with no conversion: a string, an array, a type this module or the
-    /// runtime declares as a class is unknown here, so only the two sure cases (<c>string</c> and an array) are named.</summary>
+    /// <summary>Whether the type is surely a reference type, whose value the tree may assign to <c>object</c> with no conversion. Only <c>string</c> and arrays answer
+    /// true: whether a type this module or the runtime declares is a class is not known here.</summary>
     public static bool IsKnownReference(EmitType type) => type is ArrayType || Is(type, Primitive.String);
 }

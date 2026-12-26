@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A --repository directory does not exist or cannot be listed, or a --reference file does not exist. The command line names the external repository the compilation reads (DESIGN-external-repository §9.3), so a place it names that cannot be read is an error of the command, not an empty repository.
+A --repository directory does not exist or cannot be listed, or a --reference file does not exist. The command line names the external repository the compilation reads, so a place it names that cannot be read is an error of the command, not an empty repository.
 <!-- /generated:summary -->
 
 ## Cause and fix

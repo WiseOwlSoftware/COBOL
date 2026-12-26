@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE INITIALIZE VERB AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4): the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
+/// The INITIALIZE verb as emit-tree nodes: the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
 /// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
@@ -31,17 +31,17 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     /// <summary>The place tree of the unit the statement stands in, whose stores, reads, counts and positions every step builds.</summary>
     private PlaceTree Places => ctx.RequiredTree("an INITIALIZE statement").Places;
 
-    /// <summary>INITIALIZE (ISO §2023:14.9.20) — render the bind-time expansion: each <see cref="InitializeStore"/> IS
-    /// the spec's implicit elementary MOVE (GR4), emitted through the ONE MOVE store path (<c>EmitMove</c> →
-    /// <c>ElementaryMoveConverter.Convert</c> — so REPLACING/VALUE/default senders get identical conversion, editing, padding and
+    /// <summary>INITIALIZE (ISO §2023:14.9.20), render the bind-time expansion: each <see cref="InitializeStore"/> IS
+    /// the spec's implicit elementary MOVE (GR4), emitted through the one MOVE store path (<see cref="MoveEmitter.Emit"/> →
+    /// <c>ElementaryMoveConverter.Convert</c>, so REPLACING/VALUE/default senders get identical conversion, editing, padding and
     /// truncation to an explicit MOVE; e.g. a numeric sender into a numeric-edited receiver edits, and the GR6c
-    /// ZEROES default produces the EDITED zero, never spaces); each <see cref="InitializeLoop"/> is one OCCURS
-    /// dimension (GR5b2 — every occurrence), nested outermost-first. Actions are already in GR3/GR8 order.</summary>
+    /// ZEROES default produces the edited zero, never spaces); each <see cref="InitializeLoop"/> is one OCCURS
+    /// dimension (GR5b2, every occurrence), nested outermost-first. Actions are already in GR3/GR8 order.</summary>
     public ImmutableArray<EmitStmt> Emit(BoundInitialize ini)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        // Each identifier-1 is its own implicit INITIALIZE statement (GR3), identified where that statement begins — after the
-        // identifier-1s before it stored — so a debugging section that describes it reads that identification, not the written
+        // Each identifier-1 is its own implicit INITIALIZE statement (GR3), identified where that statement begins (after the
+        // identifier-1s before it stored) so a debugging section that describes it reads that identification, not the written
         // statement's start (§1985:XV.3.2.4 GR14, GR24c).
         if (ini.Written is { } written) body.AddRange(debug.IdentifyAgain(written));
         // The group is referenced (§2023:13.18.38.4 GR7), and the stores into its elementary items read no count when data-name-1 is one of them.
@@ -57,17 +57,15 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
 
     public ImmutableArray<EmitStmt> Visit(InitializeStore s)
     {
-        // §2023:14.9.20.4 GR4 — an implicit MOVE, ONE code path, receiver category by receiver category:
+        // §2023:14.9.20.4 GR4, an implicit MOVE, one code path, receiver category by receiver category:
         // "Otherwise, the implicit statement is: MOVE sending-operand TO receiving-operand." The rule
-        // exempts only the five pointer-ish categories (SET, the arms below); a COMP-1/COMP-2/FLOAT-*
-        // receiver is category NUMERIC (§2023:8.5.2), so it takes exactly the path its explicit MOVE takes —
+        // exempts only the five pointer-ish categories (SET, the arms below); a COMP-1/COMP-2/float-*
+        // receiver is category numeric (§2023:8.5.2), so it takes exactly the path its explicit MOVE takes,
         // ElementaryMoveConverter's float-receiver arm in Convert, which owns the GR6 d)4.a EC-DATA-OVERFLOW
-        // check, the single/double store cast, AND the WINDOWED (image-stored, Tier-B) re-encode
-        // `target.StoreAsImage ? NumFormatImageFloat(v) : v`. ⛔ There is deliberately NO float arm here:
-        // the float MOVE path is implemented backend-wide, and a float arm that declines it would make one float leaf
-        // throw at run time for the WHOLE statement.
-        // <c>StaleDeferralDriftTests</c> keeps it that way.
-        // ⛔ The move was BOUND — built here it missed every storage fact the bind collects.
+        // check, the single/double store cast, and the windowed (image-stored, Tier-B) re-encode of an item stored
+        // as its image. There is deliberately no float arm here: the float MOVE path is implemented backend-wide,
+        // and a float arm that declines it would make one float leaf throw at run time for the whole statement.
+        // The move comes from the binder, so it carries the storage facts the bind collects.
         return move.Emit(s.Move);
     }
 
@@ -76,7 +74,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank: the
-        // result the rule asks for is the initial value, so it is the ONE §2023:13.18.63 VALUE recipe's image —
+        // result the rule asks for is the initial value, so it is the one §2023:13.18.63 VALUE recipe's image,
         // the same call the item's declaration, a report field and SET condition-name TO TRUE make.
         return [Places.Write(s.Target, Data.ValueOf(s.Target.Item, s.Raw))];
     }
@@ -86,7 +84,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
-        // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — the
+        // program-pointer → ProgramPointer.Null, object-reference → null). It is a SET, not a MOVE: the
         // item's initial state, matching SetEmitter.EmitSetPointer / ObjectReferenceEmitter.EmitSetObjectRef.
         return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!.InitialState))];
     }
@@ -95,8 +93,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
-        // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as THE SET STATEMENT
-        // renders it for the same operand pair — SetEmitter.EmitSetPointer's straight handle copy for the
+        // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as the SET statement
+        // renders it for the same operand pair, SetEmitter.EmitSetPointer's straight handle copy for the
         // pointer family (§2023:14.9.39 Format 7), ObjectReferenceEmitter's Format-5 cast-and-copy for an object-reference
         // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
         // the category mismatch, so the pair is a valid SET by the time it reaches here. A function-pointer's SET screens
@@ -115,11 +113,11 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
-        // ONE loop over the ONE occurrence-count model: a fixed OCCURS count, an
-        // occurs-depending table's CURRENT count under §2023:13.18.38.4 GR8a, or a dynamic-capacity table's
+        // One loop over the one occurrence-count model: a fixed OCCURS count, an
+        // occurs-depending table's current count under §2023:13.18.38.4 GR8a, or a dynamic-capacity table's
         // current capacity under §2023:14.9.20.4 GR10 ("all the elements of the table up to current capacity
-        // … are initialized … and the current capacity of the table is left unchanged" — the capacity is
-        // untouched because the stores go through RefReceiving WITHIN the bound, which never grows).
+        // … are initialized … and the current capacity of the table is left unchanged", the capacity is
+        // untouched because the stores go through RefReceiving within the bound, which never grows).
         var index = b.NewLocal(LocalNames.Of(l.Var), Long);
         Places.Declare(l.Var, index);
         var count = Places.OccurrenceCount(l.Count);
@@ -133,16 +131,16 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
-        // ISO §2023:14.9.20.4 GR5c.1.c/GR6a3 — the only per-occurrence arm of the expansion: a Format-2 (table)
+        // ISO §2023:14.9.20.4 GR5c.1.c/GR6a3, the only per-occurrence arm of the expansion: a Format-2 (table)
         // VALUE keys a different literal to each occurrence, and the occurrences it does not key are not
-        // receiving-operands under the VALUE phrase at all. The arms come LAST PHRASE FIRST (§2023:13.18.63.4
+        // receiving-operands under the VALUE phrase at all. The arms come last phrase first (§2023:13.18.63.4
         // GR15), so the if/else-if chain's first holding arm is the literal the occurrence takes.
         var arms = new List<(EmitExpr Test, Block Then)>();
         foreach (var arm in sel.Arms)
             arms.Add((OccurrenceTest(b, sel.Occurrences, arm.When), b.Block(EmitAction(arm.Do))));
         Block? otherwise = sel.Otherwise is { } fallback ? b.Block(EmitAction(fallback)) : null;
         if (arms.Count == 0)
-            return otherwise?.Statements ?? [];          // no arm survived — the select degenerates to its tail
+            return otherwise?.Statements ?? [];          // no arm survived: the select degenerates to its tail
         If chain = b.If(arms[^1].Test, arms[^1].Then, otherwise);
         for (int k = arms.Count - 2; k >= 0; k--) chain = b.If(arms[k].Test, arms[k].Then, b.Block(chain));
         return [chain];
@@ -156,8 +154,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     }
 
     /// <summary>The run-time test for one <see cref="InitializeOccurrenceArm"/>: each <see cref="OccurrenceSpan"/>
-    /// the arm covers — the occurrence numbers it pins compared for equality, and the rank its terms weigh tested
-    /// against the phrase's run and residue (<c>CobolTable.InSpan</c>) — disjoined over the spans. Every weight and
+    /// the arm covers, the occurrence numbers it pins compared for equality, and the rank its terms weigh tested
+    /// against the phrase's run and residue (<c>CobolTable.InSpan</c>), disjoined over the spans. Every weight and
     /// bound is a bind-time constant, so nothing but the occurrence numbers is read at run time.</summary>
     private EmitExpr OccurrenceTest(EmitBuilder b, IReadOnlyList<Position> occurrences, IReadOnlyList<OccurrenceSpan> spans)
     {

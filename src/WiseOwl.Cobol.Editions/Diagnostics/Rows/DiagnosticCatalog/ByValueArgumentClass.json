@@ -8,7 +8,7 @@
     "pointer. §2023:8.4.3.2.3 SR10: \"argument-1 shall be of class numeric, object, or pointer.\""
   ],
   "no1985Reason": "No1985Arguments",
-  "doc": "COBOL1554 — by value argument class.",
+  "doc": "COBOL1554: a BY VALUE argument of a user-defined function is not of class numeric, object or pointer (§2023:8.4.3.2.3 SR10).",
   "arms": [
     {
       "name": "FunctionArgumentClassArgumentPassedValue",

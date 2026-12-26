@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>Where a reserved page came from (R2's order).</summary>
+/// <summary>Where a reserved page came from, in the order a reservation takes them.</summary>
 internal enum PageOrigin
 {
     /// <summary>A <c>released</c> page of the ledger.</summary>

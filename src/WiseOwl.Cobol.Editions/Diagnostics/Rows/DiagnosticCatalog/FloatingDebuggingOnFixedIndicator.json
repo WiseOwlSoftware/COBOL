@@ -12,7 +12,7 @@
   "citation": "ISO §2002:6.1.2.1 SR8",
   "no1985Reason": "No1985Floating",
   "doc": [
-    "COBOL5770 — the 2002 floating debugging indicator <c>&gt;&gt;D</c> on a line that holds a fixed debugging",
+    "COBOL5770: the 2002 floating debugging indicator <c>&gt;&gt;D</c> on a line that holds a fixed debugging",
     "indicator or a fixed continuation indicator. ISO/IEC 1989:2002 clause 6.1.2.1 SR8; the 2002 text is",
     "not in the repository."
   ]

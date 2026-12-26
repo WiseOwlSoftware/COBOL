@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-The previous build of this compilation's output was written for another repository schema, runtime major version or call ABI, so --repository-check does not compare this group's signatures against it (ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)'s "flag differences" mechanism has nothing it can read). Every caller compiled against that build must be recompiled with this compiler in any case. The same code reports an expansion's own assembly (DESIGN-external-repository §10.5) that is replaced because it was written for another schema, runtime major version or call ABI.
+The previous build of this compilation's output was written for another repository schema, runtime major version or call ABI, so --repository-check does not compare this group's signatures against it (ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)'s "flag differences" mechanism has nothing it can read). Every caller compiled against that build must be recompiled with this compiler in any case. The same code reports an expansion's own assembly that is replaced because it was written for another schema, runtime major version or call ABI.
 <!-- /generated:summary -->
 
 ## Cause and fix

@@ -12,27 +12,27 @@ using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE SCREENS OVER THE BOUND REPORT GROUPS THAT THE RESOLVE LOOP ASKS (DESIGN-architecture-review.md §8.3 (12), step 7): the §2023:13.18.57.3
+/// The screens over the bound report groups that the resolve loop asks: the §2023:13.18.57.3
 /// SR13 to SR15 census, the group-lines screen, and the §2023:13.18.14.3 SR7 and SR8 column arrangement over the nominal placements, each read
-/// through <see cref="ReportPageGeometry"/>. The report section's binder holds it as <c>_layout</c> until the resolver takes it (step 13).
+/// through <see cref="ReportPageGeometry"/>. <see cref="ReportResolver"/> holds it as <c>_layout</c>.
 /// </summary>
 internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    /// <summary>⛔ THE CENSUS OF A REPORT'S GROUPS (ISO §2023:13.18.57.3 SR13–SR15), asked once every CH/CF
+    /// <summary>The census of a report's groups (ISO §2023:13.18.57.3 SR13-SR15), asked once every CH/CF
     /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
     /// <list type="bullet">
-    /// <item>SR13 — "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
+    /// <item>SR13: "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
     /// in any given report description."</item>
-    /// <item>SR14 — "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data
-    /// item or FINAL of the CONTROL clause for any given report." Counted per RESOLVED level, so an omitted operand
+    /// <item>SR14: "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data
+    /// item or FINAL of the CONTROL clause for any given report." Counted per resolved level, so an omitted operand
     /// (SR11) and a written one naming the same control collide. A CH or CF whose operand SR10/SR11 refused has no
     /// level and is not counted twice.</item>
-    /// <item>SR15 — "Each report description shall include at least one body group", a DETAIL, CONTROL HEADING or
+    /// <item>SR15: "Each report description shall include at least one body group", a DETAIL, CONTROL HEADING or
     /// CONTROL FOOTING (SR15's own definition). SR16 only relaxes it to a CONTROL group alone (a summary report,
     /// GENERATE report-name), so any one body group meets it.</item>
     /// </list>
-    /// The run-time <c>CobolReport.AddGroup</c> keeps one slot per type (per control level), so an unscreened second
-    /// group silently REPLACED the first and its lines were never printed.</summary>
+    /// At run time <c>CobolReport.AddGroup</c> keeps one slot per heading or footing type (per control level), so an
+    /// unscreened second group would replace the first and the first group's lines would never be printed.</summary>
     internal void ScreenReportGroupCensus(ReportModel model)
     {
         var first = new Dictionary<(ReportGroupKindModel Kind, int Level), ReportGroupModel>();
@@ -58,7 +58,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e)), asked once
+    /// <summary>The set of lines of each report group (ISO §2023:13.18.35.3 SR6 a)-e)), asked once
     /// the group is complete and the page regions are known:
     /// <list type="bullet">
     /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
@@ -71,7 +71,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// of zero ("the non-space characters of a relative line specified with an integer-2 of zero will overwrite the
     /// corresponding characters of the preceding line") from the overlap rule altogether.</item>
     /// <item>c) "Any absolute report lines shall be defined in such a way that no line appears above the upper limit
-    /// or below the lower limit allowed for the report group" — <see cref="GroupLimits"/>; only in a report divided
+    /// or below the lower limit allowed for the report group", <see cref="GroupLimits"/>; only in a report divided
     /// into pages, the only report with page regions (§2023:13.18.39.4 GR2).</item>
     /// <item>d) "If the report group consists of one or more absolute lines, not subject to any PRESENT WHEN clause,
     /// and ends in a set of relative lines, or groups of relative lines, they shall not cause the report group's lower
@@ -83,14 +83,14 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>e) "If the description of any absolute line appears later than that of a relative line, they shall each
     /// be subject to a different PRESENT WHEN clause."</item>
     /// </list>
-    /// The pairs of a), b) and e) are over the lines the description DEFINES, in the order it defines them: a repeating entry
+    /// The pairs of a), b) and e) are over the lines the description defines, in the order it defines them: a repeating entry
     /// "define[s] integer-2 distinct report items" (§2023:13.18.38.4 GR10) and a multiple LINE clause stands for such an entry
     /// (§2023:13.18.35.4 GR9), so <c>LINE 3 OCCURS 3 TIMES STEP 2</c> and <c>LINE 3 5 7</c> both define lines 3, 5 and 7, and a
     /// LINE 5 or LINE 6 described after either is out of order. Two lines in consecutive repetitions of an entry with a STEP phrase
     /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) that have one line number are the STEP rule's, §2023:13.18.38.3 SR26
     /// ("sufficient to prevent the overlapping of any line … of any two consecutive repetitions"), as two items that share a column
     /// are (<see cref="ScreenReportColumnArrangement"/>). Repetitions whose lines interleave without sharing one do not overlap:
-    /// relative lines may, and absolute lines are out of order all the same (a). e) is about the DESCRIPTION, so an absolute line
+    /// relative lines may, and absolute lines are out of order all the same (a). e) is about the description, so an absolute line
     /// that merely prints after a relative one of the repetition before is no violation. Each fault is reported once per pair of
     /// written entries, and an integer-3 once per repeating entry, however many lines they define.</summary>
     internal void ScreenReportGroupLines(ReportModel model)
@@ -113,7 +113,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             bool Excused(ReportLineModel li, ReportLineModel lj) =>
                 DifferentPresentWhen(PresentWhenClausesOf(li, Edition.DialectLevel), PresentWhenClausesOf(lj, Edition.DialectLevel));
 
-            // SR26 and b) — the lines that have one line number, over every line. Lines of one repetition can share a line of another
+            // SR26 and b): the lines that have one line number, over every line. Lines of one repetition can share a line of another
             // however far apart the two are (lines 4 and 8 with STEP 2: the first and the third).
             var byNumber = new Dictionary<long, List<ReportLineModel>>();
             foreach (var (lj, at) in placed)
@@ -142,7 +142,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 sharers.Add(lj);
             }
 
-            // a) and e) — the order of the lines, over the occurrences that decide it.
+            // a) and e): the order of the lines, over the occurrences that decide it.
             var lines = placed.FindAll(p => InDecidingOccurrence(p.Line.Repetitions));
             for (int j = 0; j < lines.Count; j++)
                 for (int i = 0; i < j; i++)
@@ -180,19 +180,19 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                     + Edition.Edition.Cite("§1985:XIII.3.8.3 SR8 from the PAGE clause)", "§2023:13.18.57.4 GR7/GR8 from the PAGE clause, §2023:13.18.39.4)", y2002: "§2002:13.16.55.3 GR7/GR8 from the PAGE clause, §2002:13.16.37.3)", y2014: "§2014:13.18.57.3 GR7/GR8 from the PAGE clause, §2014:13.18.39.3)"));
             }
 
-            // §2023:13.18.39.4 GR1/GR2 — a heading or footing group is confined to its region. A group of RELATIVE lines
+            // §2023:13.18.39.4 GR1/GR2: a heading or footing group is confined to its region. A group of RELATIVE lines
             // only has no absolute line for SR6 c) to bound, but where §2023:13.18.35.4 GR5 b puts its first line is a
             // number the description fixes: HEADING + integer-2 − 1 (a report heading, a page heading with no report
             // heading before it), FOOTING + integer-2 (a page footing, a report footing with no page footing before
-            // it) — the seeds MinimumLastLine walks. A page heading after a report heading, a report footing after a page
-            // footing, start LOWER (the previous group's final LINE-COUNTER plus integer-2); at COBOL-85 the description
+            // it), the seeds MinimumLastLine walks. A page heading after a report heading, a report footing after a page
+            // footing, start lower (the previous group's final LINE-COUNTER plus integer-2); at COBOL-85 the description
             // fixes that preceding group, so the walk starts from it (Cobol85FinalLineCounter); from
             // COBOL-2002 PRESENT WHEN makes it conditional and the walk starts from the region. So each of the two
             // questions is answered on every page the group is printed on:
-            //   - its LAST line against the lower limit — GR2 d) "any report heading (when not on a page by itself) or
+            //   - its last line against the lower limit, GR2 d) "any report heading (when not on a page by itself) or
             //     page heading shall be defined so that it terminates before" FIRST DETAIL; GR2 a) "No report line will
             //     appear below" the page limit, which is the lower limit of a page or report footing (GR8 g);
-            //   - its FIRST line against the upper limit (RelativeFirstLine) — GR2 c) "No report line will appear
+            //   - its first line against the upper limit (RelativeFirstLineFloor), GR2 c) "No report line will appear
             //     higher than" the HEADING integer; GR2 g) "Any page footing or report footing (when not on a page by
             //     itself) shall be defined so that it begins after" the FOOTING integer.
             // A body group is confined by the page-fit test it takes at run time (GR4), so it is not asked here.
@@ -235,7 +235,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 }
             }
 
-            // §1985:XIII.3.8.3 SR9 — "All report groups must be described such that they can be presented on one page."
+            // §1985:XIII.3.8.3 SR9: "All report groups must be described such that they can be presented on one page."
             // SR8 c) and d) confine a control heading, detail or control footing group to FIRST DETAIL through LAST DETAIL
             // (FOOTING for the footing), so a group of relative lines whose unconditional lines already reach past that
             // limit, placed from FIRST DETAIL (§1985:XIII.3.10.8, the first body group on a page), fits no page. COBOL-2002
@@ -253,9 +253,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                     + "SR8 c, d)");
             }
 
-            // d) — a group of unconditional absolute lines that ends in relative lines. The tail is every line after
+            // d): a group of unconditional absolute lines that ends in relative lines. The tail is every line after
             // the group's last absolute one; the rule is asked of all of it, unless each tail line carries a PRESENT
-            // WHEN clause the others do not, and then of the vertically largest alone — each in turn, with the
+            // WHEN clause the others do not, and then of the vertically largest alone: each in turn, with the
             // unconditional lines, as the only one present. The report stands at the line the rule is applied to: the
             // largest of those, or the last line of a tail judged whole.
             int lastAbsolute = g.Lines.FindLastIndex(l => l.Kind == ReportLineKindModel.Absolute);
@@ -300,23 +300,23 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     private static string ColumnPresentWhenRule(string rule) =>
         $"are not each subject to a different PRESENT WHEN clause ({EditionInfo.Designated(rule)})";
 
-    /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8), asked
+    /// <summary>The printable items of one report line, taken as a set (ISO §2023:13.18.14.3 SR7, SR8), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
     /// walk is the NOMINAL one (<see cref="NominalPlacements"/>), so a rule is judged on what the entries as
     /// written place, never on one presentation's presence pattern:
     /// <list type="bullet">
-    /// <item>SR7 — "Within a given report line, any two or more absolute items defined using column numbers that are
+    /// <item>SR7, "Within a given report line, any two or more absolute items defined using column numbers that are
     /// not in increasing numerical order shall be subject to a different PRESENT WHEN clause."</item>
-    /// <item>SR8 a) — "If any two or more items overlap each other, they shall each be subject to a different
+    /// <item>SR8 a), "If any two or more items overlap each other, they shall each be subject to a different
     /// PRESENT WHEN clause." The operands of one multiple COLUMN clause that overlap are refused here, having one clause
     /// between them; those that are out of order are the SR10 b) screen's.</item>
-    /// <item>§2023:13.18.38.3 SR26 — integer-3 "shall be sufficient to prevent the overlapping of any … column … of any two
-    /// consecutive repetitions": two items of consecutive repetitions of a STEP'd entry
+    /// <item>§2023:13.18.38.3 SR26, integer-3 "shall be sufficient to prevent the overlapping of any … column … of any two
+    /// consecutive repetitions": two items of consecutive repetitions of an entry with a STEP phrase
     /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) that share a column. An item occupies its own columns and no others,
     /// so repetitions whose items interleave without sharing one do not overlap; absolute items that interleave are out of order
     /// all the same (SR7: the items of every repetition are items of the line, §2023:13.18.38.4 GR10).</item>
-    /// <item>SR8 b) — "The rightmost column positions of all absolute items shall not exceed the page width."</item>
-    /// <item>SR8 c) — "If the report line ends in a set of relative printable items or consists only of such, they shall
+    /// <item>SR8 b), "The rightmost column positions of all absolute items shall not exceed the page width."</item>
+    /// <item>SR8 c), "If the report line ends in a set of relative printable items or consists only of such, they shall
     /// not cause the page width to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in
     /// which case this rule applies only to the largest of them." The tail is the placements after the last absolute
     /// one, judged whole (every item present) unless <see cref="EachDifferentPresentWhen"/>, and then by the one that
@@ -324,7 +324,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// run time, which is what the run-time EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5) and EC-REPORT-COLUMN-OVERLAP (GR4)
     /// are left to report.</item>
     /// </list>
-    /// Reported once per pair of WRITTEN entries (<paramref name="reported"/>), however many lines and repetitions
+    /// Reported once per pair of written entries (<paramref name="reported"/>), however many lines and repetitions
     /// the entries are bound into.</summary>
     internal void ScreenReportColumnArrangement(ReportModel model, ReportLineModel ln,
         HashSet<(ReportEntry?, ReportEntry?, int)> reported)
@@ -362,7 +362,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 var clausesI = PresentWhenClausesOf(pi.Field, Edition.DialectLevel);
                 var clausesJ = PresentWhenClausesOf(pj.Field, Edition.DialectLevel);
                 if (DifferentPresentWhen(clausesI, clausesJ)) continue;
-                // SR26 — said instead of SR7 and SR8 a), whose violation it is the cause of.
+                // SR26: said instead of SR7 and SR8 a), whose violation it is the cause of.
                 if (share && RepetitionsApart(pi.Field.Repetitions, pj.Field.Repetitions) is { } apart && StepSetsApart(apart))
                 {
                     if (reported.Add((apart.First.Entry, null, Sr26)))
@@ -370,7 +370,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                             + $"one repetition and to '{EntryName(pj.Field)}' in the next");
                     continue;
                 }
-                // SR7 — absolute items by their column numbers, in the order they are defined.
+                // SR7: absolute items by their column numbers, in the order they are defined.
                 if (!sameClause && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
                     && pj.Spec.Value <= pi.Spec.Value)
                 {
@@ -393,7 +393,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             }
         }
 
-        // SR8 c) — the relative tail: the placements after the last absolute one, judged as a whole unless each carries
+        // SR8 c), the relative tail: the placements after the last absolute one, judged as a whole unless each carries
         // a different PRESENT WHEN clause, and then by the largest alone: the item that, with every item before the
         // tail present and no other tail item, ends furthest right.
         int lastAbsolute = all.FindLastIndex(p => p.Spec.Kind == ReportColumnKindModel.Absolute);

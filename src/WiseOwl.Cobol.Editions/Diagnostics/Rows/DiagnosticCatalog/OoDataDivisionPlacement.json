@@ -14,8 +14,8 @@
   "citation": "ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, §2023:13.6.3 SR1, §2023:13.7.3 SR1, §2023:13.8.3 SR1, §2023:13.9.3 SR1",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL1519 — a data-division section a class-body definition may not carry (the",
-    "DATA-division twin of <see cref=\"OoEnvironmentPlacement\"/>). ONE code for the one placement table,",
+    "COBOL1519: a data-division section a class-body definition may not carry (the",
+    "DATA-division twin of <see cref=\"OoEnvironmentPlacement\"/>). It is one code for the one placement table,",
     "<c>OoDefinitionRules.Screen</c>, its only reporter: \"Within a class definition, the file section may be",
     "specified only in a factory definition or an instance definition, but not in a method definition.\" (ISO",
     "§2023:13.4.3 SR1; the same sentence for the working-storage, report and screen sections, §2023:13.5.3 SR1, §2023:13.8.3 SR1,",

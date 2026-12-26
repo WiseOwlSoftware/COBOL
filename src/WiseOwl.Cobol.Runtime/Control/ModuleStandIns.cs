@@ -7,13 +7,13 @@ using System.Runtime.Loader;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE MODULES THIS PROCESS NAMES AND CANNOT LOAD (DESIGN-external-repository §15.4): one <see cref="ModuleStandIn"/> for each,
+/// <summary>The modules this process names and cannot load: one <see cref="ModuleStandIn"/> for each,
 /// loaded before any code that names a type of it is compiled. The registration of a module asks every module it names a type of for its versions (<see cref="ProgramCatalog.RegisterModule"/>), so one
 /// that is absent or damaged is met there, once, and a statement pays nothing. The table is the process's and not a run unit's, because an assembly the CLR
 /// has bound stays bound.
-/// <para>The stand-in of an ABSENT module is in the load context of the module that names it. A DAMAGED file cannot be stood in for there: the CLR's own search finds the file first, for every reference
+/// <para>The stand-in of an absent module is in the load context of the module that names it. A damaged file cannot be stood in for there: the CLR's own search finds the file first, for every reference
 /// and for an image given to the context, and answers with its failure. Its stand-in is in a load context of its own, and a module that names it, directly or through another module, runs there
-/// (<see cref="RegisterApart"/>). ⛔ NO MODULE RUNS IN BOTH, or a class would have two factory objects (§2023:8.6.4): where a module runs depends on what its metadata names and
+/// (<see cref="RegisterApart"/>). No module runs in both, or a class would have two factory objects (§2023:8.6.4): where a module runs depends on what its metadata names and
 /// on which files are damaged, and on nothing else. What a module names does not change; a module that has been admitted in the application's context has every module it names bound
 /// there, which the CLR never undoes; and a file once found damaged is taken for damaged from then on (<see cref="RunsApart"/>). <see cref="Admit"/> refuses a module that would break this.</para></summary>
 internal static class ModuleStandIns
@@ -74,7 +74,7 @@ internal static class ModuleStandIns
     /// <summary>Load a stand-in for each module of <paramref name="missing"/>: the module that names it, and the CLR's report that it finds or can load no such
     /// assembly. Returns null, or why one cannot be stood in for: the report names something other than a module whose types the code
     /// names, or the file is damaged and the module that names it is in a load context that a host made, which has its own ways to find a module.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the image loaded names only members that untrimmed modules deployed beside the application name (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the image loaded names only members that untrimmed modules deployed beside the application name.")]
     public static string? Supply(IReadOnlyList<(Assembly Requirer, Exception Report)> missing)
     {
         lock (Gate)
@@ -158,7 +158,7 @@ internal static class ModuleStandIns
 
     /// <summary>Register the module <paramref name="module"/>, whose registration member is that of <paramref name="registrar"/>, as it is loaded in the context where the damaged module has its
     /// stand-in. Returns null, or why it cannot be done.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application.")]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The type is the registrar that is running, found again by its name in the same file.")]
     [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "A module of a single-file application has no file, and the answer says so.")]
     public static string? RegisterApart(Assembly module, string registrar)
@@ -210,7 +210,7 @@ internal static class ModuleStandIns
 
         public void Add(Assembly standIn) => _standIns.Add(standIn.GetName().Name!, standIn);
 
-        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application (DESIGN-external-repository §15.5).")]
+        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the module is an untrimmed assembly deployed beside the application.")]
         protected override Assembly? Load(AssemblyName assemblyName)
         {
             lock (Gate)

@@ -10,10 +10,7 @@
     "no reel or unit to end and receives no rerun information; the integer-1 RECORDS phrase alone admits a ",
     "file-name-2 \"with any organization or access\" (general rule 2d)."
   ],
-  "comment": [
-    "The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`",
-    "compiled clean at --std 85. Emitted by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is."
-  ],
+  "comment": "Reported by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.",
   "arms": [
     {
       "name": "FileName1MustSequentiallyOrganized",

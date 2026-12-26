@@ -17,7 +17,7 @@
   "doc": [
     "The WRITE … ADVANCING count is neither an integer data item (identifier-2, §2023:14.9.51.3 SR14) nor an",
     "integer literal that is positive or zero (integer-1, SR15). identifier-2 is the",
-    "<c>OperandPositions.WriteAdvancingIdentifier</c> row of the ONE operand-class screen."
+    "<c>OperandPositions.WriteAdvancingIdentifier</c> row of the one operand-class screen."
   ],
   "arms": [
     {

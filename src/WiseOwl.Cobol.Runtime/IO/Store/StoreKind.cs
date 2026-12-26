@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ WHAT A PAGED STORE IS, the meta page's organization byte (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4;
-/// DESIGN-communication-facility.md §8): <c>R</c> and <c>I</c> for the RELATIVE and INDEXED files of §2023:9.1.6's organizations,
+/// <summary>What a paged store is, the meta page's organization byte:
+/// <c>R</c> and <c>I</c> for the RELATIVE and INDEXED files of §2023:9.1.6's organizations,
 /// whose <see cref="File"/> attributes the meta records, and <c>M</c> for the message control system's store, which is
 /// no file, has no record frames or keys, and so carries no <see cref="FixedFileAttributes"/>. The engine is one for every
 /// kind (pages, ledger, statement, adoption rule); only the meta page's layout of the kind differs.

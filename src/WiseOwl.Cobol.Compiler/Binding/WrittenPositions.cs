@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE CURSOR STANDS AT THE THING BEING JUDGED (kb/Work PB9225). Two halves of one rule:
+/// <summary>The cursor stands at the thing being judged. Two halves of one rule:
 /// <list type="bullet">
 /// <item><b>The funnels place an operand</b> (<c>PlacedAt</c>): the binder of an operand positions the edition context at the operand while it
 /// binds it, and the node it returns keeps that position. The first funnel to place a node decides, so <c>(A)</c> stands on A.</item>

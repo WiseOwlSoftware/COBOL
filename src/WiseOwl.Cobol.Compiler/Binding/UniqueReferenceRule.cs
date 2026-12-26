@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE RULE THAT A REFERENCE IDENTIFIES ONE RESOURCE, IN THE EDITION IN FORCE (kb/Work PB4950): a message that says a
+/// The rule that a reference identifies one resource, in the edition in force: a message that says a
 /// reference identifies no resource, or the wrong kind of one, cites <see cref="Citation"/> and quotes <see cref="Quote"/>
 /// through <see cref="EditionInfo.Cite"/>, so a program compiled at <c>--std 85</c> reads the 1985 rule and one compiled
 /// later reads its own edition's clause, §2002:8.4.1, §2014:8.4.1 or §2023:8.4.2.1, all three in the same words.
-/// The ONE place the two wordings are written: every undefined-name, wrong-kind-of-name and unidentified-procedure message asks it.
+/// The one place the two wordings are written: every undefined-name, wrong-kind-of-name and unidentified-procedure message asks it.
 /// <para>The 1985 rule is §1985:IV.4.3.8, Uniqueness of Reference: "In order to use a resource, a statement in a COBOL
 /// program must contain a reference which uniquely identifies that resource".</para>
 /// </summary>
@@ -28,7 +28,7 @@ internal static class UniqueReferenceRule
             inOrderTo ? "In order to use a resource, a statement shall contain a reference that uniquely identifies that resource"
                       : "a statement shall contain a reference that uniquely identifies that resource");
 
-    /// <summary><c>ISO §2023:8.4.2.1: "a statement shall contain …"</c>, the colon form every message of the colon arm uses.</summary>
+    /// <summary><c>ISO §2023:8.4.2.1: "a statement shall contain …"</c>, the colon form of a quoted citation.</summary>
     public static string Quoted(this EditionInfo edition) => $"{EditionInfo.Designated(edition.Citation())}: \"{edition.Quote()}\"";
 
     /// <summary><c>§2023:8.4.2.1 — "In order to use a resource, …"</c> (no "ISO" lead-in), the dash form of the procedure-name messages.</summary>

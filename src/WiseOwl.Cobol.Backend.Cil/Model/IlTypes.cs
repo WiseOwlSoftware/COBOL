@@ -5,10 +5,10 @@ using System.Reflection;
 
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
-// THE TYPE, MEMBER AND REFERENCE VOCABULARY OF THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction section 3.5).
+// The type, member and reference vocabulary of the writer seam.
 // Nothing here is a type of System.Reflection.Metadata or of Mono.Cecil, and nothing here is a row number or a token:
-// a writer assigns those. IDENTITY IS THE REFERENCE: every reference object is made by IlModule's interning factories,
-// so one referenced assembly, type, signature shape or member is ONE object, and a writer that caches its handle per
+// a writer assigns those. Identity is the reference: every reference object is made by IlModule's interning factories,
+// so one referenced assembly, type, signature shape or member is one object, and a writer that caches its handle per
 // object (ReferenceEqualityComparer) writes one metadata row for it.
 
 /// <summary>An assembly the module references: its identity, never its file.</summary>
@@ -254,7 +254,7 @@ public abstract class IlMethod
     /// <summary>The name.</summary>
     public abstract string Name { get; }
 
-    /// <summary>The signature as the DEFINITION states it (open, for a member of a generic type or a generic method): a
+    /// <summary>The signature as the definition states it (open, for a member of a generic type or a generic method): a
     /// call site's stack effect is read from it.</summary>
     public abstract IlMethodSignature Signature { get; }
 }

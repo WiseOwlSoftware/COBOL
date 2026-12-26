@@ -11,11 +11,10 @@
   ],
   "rule1985": "§1985:IV.4.3.8.4.2",
   "doc": [
-    "A reference modifier whose leftmost-position is omitted — <c>X (:2)</c>.",
-    "Reported by the ONE reader of the captured reference-modifier group (<c>RefModBinder.ReadRefMod</c>) so",
-    "every surface that reads one — a sending operand, a receiving operand, an ADDRESS OF operand, a function",
-    "result — names the rule. Without it, a sending operand would draw the COBOL2362 internal-error net and a RECEIVING",
-    "operand (<c>MOVE \"A\" TO X (:2)</c>) would be DROPPED from its statement with no diagnostic at all."
+    "COBOL2876: a reference modifier whose leftmost-position is omitted, as in <c>X (:2)</c>. ",
+    "Reported by the one reader of the captured reference-modifier group (<c>RefModBinder.ReadRefMod</c>), so ",
+    "every surface that reads one (a sending operand, a receiving operand, an ADDRESS OF operand, a function ",
+    "result) names the rule."
   ],
   "arms": [
     {

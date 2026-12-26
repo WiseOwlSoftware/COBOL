@@ -10,14 +10,14 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE MODULE'S REGISTRATION SURFACE AND ITS RUN-UNIT ENTRY (DESIGN-architecture-review §8.3, its ProgramEmitter row; deep-dive
-/// D2; DESIGN-external-repository §4.5, §11.2): <c>__CobolModule</c>, which registers every program unit of the module into
+/// The module's registration surface and its run-unit entry:
+/// <c>__CobolModule</c>, which registers every program unit of the module into
 /// the current run unit once, and <c>Program.Main</c>, which runs the group's main program, nothing for a library. The
 /// backend asks <see cref="BoundCompilation.MainUnit"/> for its output kind, so the entry and the output kind cannot disagree.
 /// </summary>
 internal static class ModuleRegistrarEmitter
 {
-    /// <summary>Declare the module registrar and the run-unit entry wrapper (<see cref="EmitModuleRegistrar"/>, then <see cref="EmitMain"/>), returned as declarations of the module its builder places (kb/Work PB6980). <c>Main</c>
+    /// <summary>Declare the module registrar and the run-unit entry wrapper (<see cref="EmitModuleRegistrar"/>, then <see cref="EmitMain"/>), returned as declarations of the module its builder places. <c>Main</c>
     /// runs the first program as main and performs the §2023:14.6.11 implicit CLOSE at run-unit termination; STOP RUN unwinds to here (§2023:14.9.42.4 GR1); a
     /// main-program GOBACK already returned normally through its activation entry. Which unit is the main program is the implementor's to say (§2023:15.65.4 RV5:
     /// "The implementor shall document how a main program is identified"): here the group's first program; a library (<paramref name="mainUnit"/> null) names none,
@@ -49,17 +49,17 @@ internal static class ModuleRegistrarEmitter
     /// <summary>The registrar's own type (<c>__CobolModule</c>), whose members the registrar's nodes name.</summary>
     private static readonly ModuleType Registrar = new(ModuleNamespace.RegistrarClass);
 
-    /// <summary>The module's <c>__CobolModule</c>, the ONE public, well-known registration surface of a compiled module (deep-dive
-    /// D2; DESIGN-external-repository §4.5, §11.2; the generated program classes are internal). Its one public member,
+    /// <summary>The module's <c>__CobolModule</c>, the one public, well-known registration surface of a compiled module (the generated program classes are internal).
+    /// Its one public member,
     /// <c>EnsureRegistered()</c>, is <c>ProgramRegistry.RegisterModule(registrar, runtimeVersion, callAbi, Register)</c>:
-    /// it registers the module into the current run unit ONCE, refusing it when the runtime major or call ABI it was
+    /// it registers the module into the current run unit once, refusing it when the runtime major or call ABI it was
     /// compiled against differs from the running runtime's, or when the module stores signs by another <c>--sign-encoding</c> than the run unit's
     /// modules do (<paramref name="signEncoding"/>, <see cref="ModuleSignEncoding"/>), or when another module already registered one of its
     /// outermost names, or when a module whose types its code names was compiled so (<paramref name="references"/>, the registrar types of
-    /// those modules). Every route reaches a module through it — the own run unit's <c>Main</c>, a CALLing run unit's
+    /// those modules). Every route reaches a module through it, the own run unit's <c>Main</c>, a CALLing run unit's
     /// sibling-assembly probe (the implementor-defined §2023:14.9.4.4 GR3b locate step; §2023:14.6.1: a run unit contains one or
-    /// more runtime modules), and a host composing a run unit — so no path registers a module twice. The private
-    /// <c>Register()</c> registers every program unit, containers before containees (kb/Work PB6902: a declared static class).</summary>
+    /// more runtime modules), and a host composing a run unit, so no path registers a module twice. The private
+    /// <c>Register()</c> registers every program unit, containers before containees (a declared static class).</summary>
     private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, BoundaryItemNodes? items, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var register = new MethodRef(Registrar, "Register", [], Void, true, 0);
@@ -90,9 +90,9 @@ internal static class ModuleRegistrarEmitter
     /// unit that has one.</summary>
     private static IEnumerable<EmitStmt> RegisterUnit(EmitBuilder b, BoundUnit u, int ordinal, BoundaryItemNodes? items)
     {
-        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: EVERY unit registers its count facts and
-        // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
-        // (§2023:14.8.2.1's omissible tail). A unit with NO formals is the case of zero formals, not of no
+        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: every unit registers its count facts and
+        // its activated-half checking bit; the required count excludes the trailing OPTIONAL run
+        // (§2023:14.8.2.1's omissible tail). A unit with no formals is the case of zero formals, not of no
         // facts: registering nothing would let `CALL "NOFORMALS" USING A` run silently under enabled
         // EC-PROGRAM-ARG-MISMATCH checking where §2023:14.8.2.1 says the argument count shall equal the
         // formal count. The RETURNING item rides the same registration, one that states nothing included: whether
@@ -103,16 +103,16 @@ internal static class ModuleRegistrarEmitter
         bool describe = u.Data.UnitChecking.ArgMismatchChecking;
         EmitExpr? retItem = u.Data.Linkage.Returning is { } ri && u.Places.Of(ri) is { } retPlace
             ? Items(items).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) ?? BoundaryItemNodes.UnstatedItem(b) : null;
-        // Each FORMAL's registered description, for §2023:14.8.2's argument comparison at a dynamic
-        // CALL — the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
-        // half) — and each NUMERIC formal's carrier and each non-numeric ELEMENTARY formal's record builder from every
+        // Each formal's registered description, for §2023:14.8.2's argument comparison at a dynamic
+        // CALL, the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
+        // half), and each NUMERIC formal's carrier and each non-numeric elementary formal's record builder from every
         // unit, for §2023:14.2.3 GR9's second regime and GR10 at a CALL whose activating element did not know it. Stated only when some formal states anything. The record builder reads only the formal's own
         // description (its PicInfo carries its currency sign and decimal point), so the current unit's emitters render it for every unit.
         var formalItems = u.Data.Linkage.Formals.Select((f, i) => u.Places.Of(f.Item) is { } fp
             ? Items(items).RegisterFormal(b, fp, describe, describe ? u.FormalDescriptions[i] : null)
             : null).ToList();
-        // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under BOTH
-        // names — Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
+        // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under both
+        // names, Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
         // CALL/CANCEL/ENTRY resolve (§2023:14.9.4.4 GR3b → §2023:8.3.2.2); null when they coincide.
         // A FUNCTION-ID registers with its discriminator (§2023:8.4.6.3's first paragraph:
         // a function-name is not a program-name, so CALL/CANCEL/SET TO ENTRY must not see it and a
@@ -166,16 +166,16 @@ internal static class ModuleRegistrarEmitter
         {
             body.Add(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Reset, null)));
             if (anyFiles) body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.Init, null)));
-            // The run-unit TERMINATION surface is owned by the runtime's RunModule boundary
-            // (ProgramTable.RunModule): the module's OWN registration (EnsureRegistered, which the run unit may refuse, and which
+            // The run-unit termination surface is owned by the runtime's RunModule boundary
+            // (ProgramTable.RunModule): the module's own registration (EnsureRegistered, which the run unit may refuse, and which
             // runs inside the boundary so a version-skew refusal of the main module
             // does not escape as an unhandled .NET exception), the delivery of the run unit's STOP status to the process exit code
             // (§2023:14.9.42.4 GR5: RunModule alone writes Environment.ExitCode, once, when the run unit has ended; the
             // RunUnit.ExitStatus setter is plain run-unit state and a host entry's activation writes nothing, so a second
             // process entry must call RunModule), the §2023:14.6.12 abnormal-termination diagnostic + nonzero exit on a fatal EC, and
-            // the §2023:14.6.11 implicit CLOSE of ALL run-unit connectors. Runtime-side so each applies to the WHOLE run unit —
-            // incl. a separately-compiled CALLed module whose EC/file descriptors this compilation group never
-            // saw — not just this group (SSOT §18.16 keeps the wrapper scaffolding-free). The entry wrapper only
+            // the §2023:14.6.11 implicit CLOSE of all run-unit connectors. Runtime-side so each applies to the whole run unit
+            // (incl. a separately-compiled CALLed module whose EC/file descriptors this compilation group never
+            // saw) not just this group, and the wrapper stays free of scaffolding. The entry wrapper only
             // catches StopRun, the normal STOP RUN / main-program-GOBACK unwind boundary.
             var ensure = b.MethodGroup(new MethodRef(Registrar, "EnsureRegistered", [], Void, true, 0), RuntimeRefs.Types.Action);
             body.Add(b.Try(b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.RunModule, null, ensure, b.Constant(Str, mainUnit.RegistryKey)))),

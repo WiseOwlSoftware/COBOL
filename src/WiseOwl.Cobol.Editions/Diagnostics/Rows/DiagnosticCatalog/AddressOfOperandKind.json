@@ -13,7 +13,7 @@
   ],
   "no1985Reason": "No1985Pointer",
   "doc": [
-    "COBOL2785 — the data-address-identifier's identifier-1 is a kind of data item whose address the",
+    "COBOL2785: the data-address-identifier's identifier-1 is a kind of data item whose address the",
     "standard does not let a program take: an object reference or an elementary item subordinate to a",
     "strongly-typed group (SR2), a CONSTANT RECORD item or one subordinate to it (SR3), a dynamic-length elementary",
     "item, an element of or item under a dynamic-capacity table, or an item under a group that contains a",

@@ -9,7 +9,10 @@
     "character-string-1.\""
   ],
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1593 — picture editing character absent.",
+  "doc": [
+    "COBOL1593: the character-1 of a PICTURE EDITING phrase does not appear in the PICTURE character-string ",
+    "(§2023:13.18.40.3 SR10)."
+  ],
   "arms": [
     {
       "name": "PictureEditingCharacter1DoesNot",

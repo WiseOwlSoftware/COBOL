@@ -8,25 +8,25 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ONE run of the text-manipulation stage (ISO §2023:7.2.1): the walk of a text's lines, INTERLEAVED with COPY expansion, that
-/// meets every compiler directive line. All directive state — the compilation variables, the
-/// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagState.Scan"/>, the shared evaluator —
+/// One run of the text-manipulation stage (ISO §2023:7.2.1): the walk of a text's lines, interleaved with COPY expansion, that
+/// meets every compiler directive line. All directive state (the compilation variables, the
+/// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagState.Scan"/>, the shared evaluator)
 /// lives here so it is threaded through the recursive COPY expansion (a copybook <c>&gt;&gt;DEFINE</c> is visible
-/// to following source, per Step-2 encounter order). <see cref="Render"/> uses a LOCAL output/block buffer per
+/// to following source, per Step-2 encounter order). <see cref="Render"/> uses a local output/block buffer per
 /// call so recursion into a copybook does not clobber the caller's output while sharing this directive state.
 ///
 /// <para>The walk runs on free-form normalized text, before COPY expansion, so an <c>&gt;&gt;IF</c> may gate COPY statements in its
-/// branches ("text-1/text-2" may be any source lines, including un-expanded COPY and, in omitted branches, non-COBOL, so it MUST
+/// branches ("text-1/text-2" may be any source lines, including un-expanded COPY and, in omitted branches, non-COBOL, so it must
 /// precede the main parse). What each directive does is its own type's: <see cref="LineSelection"/> (IF and EVALUATE),
 /// <see cref="DefineDirective"/>, <see cref="DisplayDirective"/>; their operands are read by <see cref="DirectiveEvaluator"/>, whose
 /// ANTLR grammar is the single source of truth for directive-expression syntax.</para>
 ///
-/// <para>Because this is the one place that sees every directive line, it owns THE EDITION GATE of the whole §2023:7.3 family.
-/// §2023:7.3.2 gives ONE general format for every compiler directive —
-/// <c>&gt;&gt;compiler-instruction</c> — and §2023:7.3.3 SR6 opens compiler-instruction with a compiler-directive word
+/// <para>Because this is the one place that sees every directive line, it owns the edition gate of the whole §2023:7.3 family.
+/// §2023:7.3.2 gives one general format for every compiler directive
+/// (<c>&gt;&gt;compiler-instruction</c>) and §2023:7.3.3 SR6 opens compiler-instruction with a compiler-directive word
 /// (§2023:8.12), so "may this word head a <c>&gt;&gt;</c> line at the targeted edition" is one question asked once,
 /// here, against <see cref="CompilerDirectiveCatalog"/> (the <c>directiveWords</c> column of
-/// <c>constructs/</c>, inverted). It answers for the consumed directives, the ones a downstream stage owns,
+/// <c>tests/version-matrix/constructs/</c>, inverted). It answers for the consumed directives, the ones a downstream stage owns,
 /// and the conditional-compilation directives alike. The roster has an edition column, so a directive word is refused
 /// at an edition that lacks it (at <c>--std 85</c>, an edition with no compiler directives at all, every one is).
 /// <c>&gt;&gt;SOURCE FORMAT</c> is
@@ -38,9 +38,9 @@ internal sealed class TextManipulationRun
     private readonly IReadOnlySet<string> _leave;
     private readonly CompilationVariableTable _variables = new();
     private readonly FlagState.Scan _flagScan = new();
-    // §2023:7.3.20 / §2023:7.3.22: THIS stage's share of the directive state a PUSH saves and a POP
-    // restores — the compilation-variable table (every instance at once, §2023:7.3.22.4 GR3) and the running FLAG
-    // options — carried by the ONE DirectiveStateStack mechanism, fed in encounter order so a copybook's
+    // §2023:7.3.20 / §2023:7.3.22: this stage's share of the directive state a PUSH saves and a POP
+    // restores, the compilation-variable table (every instance at once, §2023:7.3.22.4 GR3) and the running flag
+    // options, carried by the one DirectiveStateStack mechanism, fed in encounter order so a copybook's
     // PUSH/POP act where they are met. The unsuccessful-POP warning is not issued here: the post-COPY
     // DirectiveSiteProcessor sees every PUSH/POP of the final text and issues it once, and the format stage a POP SOURCE's.
     private readonly DirectiveStateStack _directiveState = new();
@@ -54,7 +54,7 @@ internal sealed class TextManipulationRun
     private readonly HashSet<string> _alreadyIncluded = new(CobolNames.Comparer);
     private int _depth;
     // the §2023:14.9.28.4 GR14 implicit-op program, keyed to state encounters, and the
-    // encounters themselves (Line = 0-based line in THIS run's output frame). _renderBase is the output-frame line
+    // encounters themselves (Line = 0-based line in this run's output frame). _renderBase is the output-frame line
     // at which the Render now running begins (0 for the source; a copybook's is its splice point), and
     // _flushBase the output-frame line at which the block now being COPY-expanded begins.
     private readonly IReadOnlyList<KeyedDirectiveOp> _implicitOps;
@@ -62,10 +62,10 @@ internal sealed class TextManipulationRun
     private readonly List<StateEncounter> _encounters = [];
     private int _renderBase;
     private int _flushBase;
-    // The LISTING directive's state (§2023:7.3.18.3 GR2: "The default LISTING directive is '>>LISTING ON'"), held by THIS
+    // The LISTING directive's state (§2023:7.3.18.3 GR2: "The default LISTING directive is '>>LISTING ON'"), held by this
     // stage, the one that meets the directive, the PUSH / POP that save and restore it (§2023:7.3.22.4 GR2) and the end of
-    // each library text (§2023:7.2.3.4 GR5). Every change is recorded into the trace, which the listing replays
-    // (DESIGN-listing.md sections 4.4 and 4.5); with no listing (TextStageTrace.None) nothing reads it, as §2023:7.3.18.3 GR1
+    // each library text (§2023:7.2.3.4 GR5). Every change is recorded into the trace, which the listing replays;
+    // with no listing (TextStageTrace.None) nothing reads it, as §2023:7.3.18.3 GR1
     // asks: "If the compiler does not produce a source listing, the LISTING directive shall be ignored".
     private bool _listingOn = true;
     private readonly TextStageTrace _trace;
@@ -75,21 +75,21 @@ internal sealed class TextManipulationRun
     private int _implicitPopLine;
 
     /// <summary>Every <c>&gt;&gt;</c> line met and, with a listing, every library text's start and end, in encounter order;
-    /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
+    /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's output frame.</summary>
     public IReadOnlyList<StateEncounter> Encounters => _encounters;
 
     private readonly List<(int Inclusion, int First, int Count)> _libraryTexts = [];
 
-    /// <summary>Every library text rendered: its inclusion number, and the 0-based line of this run's OUTPUT frame it begins at
+    /// <summary>Every library text rendered: its inclusion number, and the 0-based line of this run's output frame it begins at
     /// and how many it has.</summary>
     public IReadOnlyList<(int Inclusion, int First, int Count)> LibraryTexts => _libraryTexts;
 
     /// <summary>Every change a DEFINE made to the compilation-variable table, in encounter order;
-    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
+    /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's output frame.</summary>
     public IReadOnlyList<CompilationVariableEvent> CompilationVariables => _variables.Events;
 
-    // The targeted edition, which THE compiler-directive introduction/removal gate below reads.
-    // The severity axis rides along because a REMOVED directive is an error strict /
+    // The targeted edition, which the compiler-directive introduction/removal gate below reads.
+    // The severity axis rides along because a removed directive is an error strict /
     // a warning permissive (EditionSeverityPolicy), while an unintroduced one is an error on both.
     private readonly int _dialectLevel;
     private readonly EditionInfo _edition;
@@ -112,7 +112,7 @@ internal sealed class TextManipulationRun
         _diag = new DirectiveDiagnostics(diagnostics, sourcePath, _edition);
         var screen = new DirectiveFragmentScreen(_edition, _flagScan, _variables, _diag);
         var evaluator = new DirectiveEvaluator(_edition, _variables, screen, _diag);
-        // The compilation's ambient-input gateway — a PARAMETER value is read from the
+        // The compilation's ambient-input gateway: a PARAMETER value is read from the
         // environment THROUGH it, so the variable and its value are part of the compilation's recorded inputs.
         inputs ??= new CompilationInputs();
         _selection = new LineSelection(_edition, _flagScan, evaluator, _diag);
@@ -161,12 +161,12 @@ internal sealed class TextManipulationRun
 
     /// <summary>Process <paramref name="input"/> (source or copybook) into the manipulated text, sharing this
     /// run's directive state. Consecutive emitting non-directive lines are accumulated into a block and flushed
-    /// (COPY-expanded) at each directive/omitted-line boundary — a COPY statement always lies
+    /// (COPY-expanded) at each directive/omitted-line boundary: a COPY statement always lies
     /// wholly within one emitting block, so multi-line COPY REPLACING and mid-line COPY are handled by the
     /// copybook engine's char scan. Every output line carries the origin of the input line it came
-    /// from — an omitted or directive line its own, a block its lines', a copybook expansion the copybook's.
-    /// <paramref name="division"/> is the cursor of THIS text — the source text, which begins in an IDENTIFICATION
-    /// DIVISION, or a copybook, which begins in the division its COPY statement stands in — and every block the text
+    /// from: an omitted or directive line its own, a block its lines', a copybook expansion the copybook's.
+    /// <paramref name="division"/> is the cursor of this text (the source text, which begins in an IDENTIFICATION
+    /// DIVISION, or a copybook, which begins in the division its COPY statement stands in) and every block the text
     /// is flushed in reads it in turn, so a COPY after a directive line is judged by the whole text before it.</summary>
     public MappedText Render(MappedText input, DivisionCursor division)
     {
@@ -217,17 +217,17 @@ internal sealed class TextManipulationRun
             var at = origin.Locate(CompilerDirectiveLine.IndicatorIndex(line));
             _diag.StandOn(line, origin, at);
 
-            // §2023:7.3.3 SR8b for the one directive this stage never sees: logical conversion DISCARDED a
+            // §2023:7.3.3 SR8b for the one directive this stage never sees: logical conversion discarded a
             // >>SOURCE FORMAT line (§2023:6.5 GR1) and left this blank one, so the line is asked of the map of the text it
-            // was read from. The block is not flushed — the discarded line takes nothing from the text —
-            // so the question is asked of the statement text WITHOUT consuming it; the next directive line asks it again.
+            // was read from. The block is not flushed (the discarded line takes nothing from the text)
+            // so the question is asked of the statement text without consuming it; the next directive line asks it again.
             if (trimmed.Length == 0 && _copy.IsDiscardedFormatDirective(origin.Origin)
                 && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
                 _diag.WithinStatement(within.Keyword, within.InPseudoText);
 
-            // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (§1985:III.2 GRL4.3): a line there that begins `>>`
-            // and lies inside the pseudo-text of a COPY or REPLACE statement is text — "Any other sequence of contiguous
-            // COBOL characters ... bounded by separators" — which pseudo-text-1 and pseudo-text-2 may hold
+            // COBOL-85 has no compiler directive lines (§1985:III.2 GRL4.3): a line there that begins `>>`
+            // and lies inside the pseudo-text of a COPY or REPLACE statement is text ("Any other sequence of contiguous
+            // COBOL characters ... bounded by separators") which pseudo-text-1 and pseudo-text-2 may hold
             // (§1985:XII.3.3 SR3, SR4), not a directive for §2023:7.3.3 SR8b / §2023:7.2.4.3 SR10 to refuse. Outside
             // pseudo-text the line stays the one this loop gates: COBOL0900 names the directive.
             if (!_edition.HasCompilerDirectives && trimmed.StartsWith(">>", StringComparison.Ordinal)
@@ -259,8 +259,8 @@ internal sealed class TextManipulationRun
             // §2023:7.3.3 SR8b: a compiler directive is not specified "within a source text manipulation
             // statement". The block flushed below ends at this line, so a COPY or REPLACE statement still open at the
             // end of it (no separator period yet) has this directive inside it. The question is asked of the text
-            // since the statement began — carried across directive lines, so a statement split by several is
-            // reported at each — and the directive then takes effect like any other (superset-continue).
+            // since the statement began (carried across directive lines, so a statement split by several is
+            // reported at each) and the directive then takes effect like any other (superset-continue).
             openStatementText = PendingStatementText();
             if (StatementCursor.OpenStatementAt(openStatementText, _edition) is { } open)
             {
@@ -269,12 +269,12 @@ internal sealed class TextManipulationRun
             }
             else openStatementText = "";
 
-            // A directive ends the current emitting block (a COPY can never span a directive line). Flush FIRST
-            // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run — the
+            // A directive ends the current emitting block (a COPY can never span a directive line). Flush first,
+            // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run: the
             // following directive's condition + emitting state see them (ISO §2023:7.2.1 Step-2 encounter order).
             Flush();
             _diag.StandOn(line, origin, at);   // Flush may have re-anchored _diag inside a copybook; restore for this line
-            // §2023:14.9.28.4 GR14: an implicit PUSH ALL / POP ALL a previous parse placed before THIS
+            // §2023:14.9.28.4 GR14: an implicit PUSH ALL / POP ALL a previous parse placed before this
             // directive acts on the state here first, exactly as a written >>PUSH ALL / >>POP ALL would.
             ApplyImplicitOpsBefore(_encounters.Count);
             bool changesState = false;
@@ -292,7 +292,7 @@ internal sealed class TextManipulationRun
                 case "WHEN": _selection.When(rest, line, origin, at); break;
                 case "END-EVALUATE": _selection.EndEvaluate(); break;
                 case "DEFINE":
-                    // A DEFINE in an omitted branch has no effect. One that changed the table is an EVENT of the
+                    // A DEFINE in an omitted branch has no effect. One that changed the table is an event of the
                     // compilation-variable timeline, recorded at this directive's output-frame line (the encounter's,
                     // below) so the CONSTANT FROM and directive-literal uses can read the table as of their own line
                     // (§2023:7.3.11.4 GR1).
@@ -300,7 +300,7 @@ internal sealed class TextManipulationRun
                     changesState = emitting;
                     break;
                 case "DISPLAY":
-                    // §2023:7.3.12.4 GR1: the operands are transferred when the directive is processed — in an emitting branch
+                    // §2023:7.3.12.4 GR1: the operands are transferred when the directive is processed, in an emitting branch
                     // only, like every directive (an omitted branch is not compiled). The line itself is consumed.
                     // In an omitted branch nothing is transferred, and the operands and the UPON phrase are asked their rules (§2023:7.2.1).
                     _display.ApplyDisplay(rest, compiled: emitting, origin.Origin);
@@ -329,9 +329,9 @@ internal sealed class TextManipulationRun
                     break;
                 default:
                     // A >> directive other than the conditional-compilation set handled above. Its edition
-                    // gate already fired above; what is left here is the DISPOSITION of the line.
-                    // A PUSH/POP acts on this stage's share of the directive state where it is met — in an
-                    // emitting branch only, like every other directive — and its line then
+                    // gate already fired above; what is left here is the disposition of the line.
+                    // A PUSH/POP acts on this stage's share of the directive state where it is met (in an
+                    // emitting branch only, like every other directive) and its line then
                     // takes the ordinary disposition below (left for DirectiveSiteProcessor).
                     if (emitting && DirectiveStackOp.TryParse(line, 0, out var stackOp))
                     {
@@ -339,7 +339,7 @@ internal sealed class TextManipulationRun
                         _directiveState.Apply(stackOp);
                         changesState = true;
                     }
-                    // A >> word that is no directive's (a typo like >>IFF), or no word at all, is refused in every branch and
+                    // A >> word that is no directive's (a typo like >>iff), or no word at all, is refused in every branch and
                     // the line consumed: the rule is of the initial source text and library text (§2023:7.2.1). >>IMP is refused
                     // in a compiled branch alone: this implementor defines no IMP directive, but the word is a
                     // compiler-directive word whose syntax the standard leaves to the implementor (§2023:7.3.3 SR9), so
@@ -349,8 +349,8 @@ internal sealed class TextManipulationRun
                     if (!emitting) emit = "";
                     else if (_leave.Contains(keyword))
                     {
-                        // A directive a downstream dedicated stage owns: the line SURVIVES for it. FLAG-02/FLAG-14
-                        // additionally feed the running FLAG state for the frontend-inline options here (the
+                        // A directive a downstream dedicated stage owns: the line survives for it. FLAG-02/FLAG-14
+                        // additionally feed the running flag state for the frontend-inline options here (the
                         // post-COPY FlagDirectiveProcessor builds the bound-option FlagState from the same line).
                         if (FlagDirectiveLine.OfWord(keyword) is { } which and (FlagDirective.Flag02 or FlagDirective.Flag14))
                         {
@@ -365,8 +365,8 @@ internal sealed class TextManipulationRun
                         if (keyword == "COBOL-WORDS") { division.NoteCobolWordsDirective(rest); _diag.NoteCobolWordsDirective(rest); }
                         emit = line;
                     }
-                    // A recognized ISO §2023:7.3 directive with no downstream stage: CONSUME it (the program
-                    // compiles with the default behaviour) — the roster is the construct catalogue rows, never a
+                    // A recognized ISO §2023:7.3 directive with no downstream stage: consume it (the program
+                    // compiles with the default behaviour), the roster is the construct catalogue rows, never a
                     // hand-kept name set. COBOL-85 has no directives: there a line that begins with >> and heads none is
                     // program text (§1985:III.2 GRL4.3), which a REPLACE statement may match, so it stays.
                     else if (!_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsDirective(keyword)) emit = line;
@@ -395,23 +395,23 @@ internal sealed class TextManipulationRun
     }
 
     /// <summary>
-    /// THE edition gate for EVERY compiler directive, and the check of its operand.
-    /// ISO §2023:7.3.2 gives ONE general format for all of them — <c>&gt;&gt;compiler-instruction</c> — and
+    /// The edition gate for every compiler directive, and the check of its operand.
+    /// ISO §2023:7.3.2 gives one general format for all of them (<c>&gt;&gt;compiler-instruction</c>) and
     /// §2023:7.3.3 SR6 opens compiler-instruction with a compiler-directive word (§2023:8.12). So "may this
     /// word head a &gt;&gt; line at the targeted edition" is one question with one answer per directive,
-    /// asked HERE, once, for the whole family: the recognized-and-consumed directives, the ones a
+    /// asked here, once, for the whole family: the recognized-and-consumed directives, the ones a
     /// downstream stage owns (_leave), and the conditional-compilation directives handled by the
-    /// walk's switch alike. It routes through the ONE ConstructRegistry funnel, so the introduction
+    /// walk's switch alike. It routes through the one ConstructRegistry funnel, so the introduction
     /// edge is COBOL0900, a removal COBOL0902 and an obsolete use COBOL0903, with the
-    /// §2023:4.2 severity decided by the ONE EditionSeverityPolicy — never a local <c>if (dialect &lt; N)</c>.
-    /// A directive in an OMITTED branch is not compiled, but its SYNTAX is judged (§2023:7.2.1): the
+    /// §2023:4.2 severity decided by the one EditionSeverityPolicy, never a local <c>if (dialect &lt; N)</c>.
+    /// A directive in an OMITTED branch is not compiled, but its syntax is judged (§2023:7.2.1): the
     /// standard requires "compiler directives" to be "syntactically correct in the initial source text and
-    /// library text", and the false path of an IF or EVALUATE is part of that text. So the WORD is asked there
+    /// library text", and the false path of an IF or EVALUATE is part of that text. So the word is asked there
     /// too: one the targeted edition has no directive for heads no compiler-instruction (SR6), and it is refused
-    /// as in a compiled branch, a word no edition has in the walk's default arm (kb/Work PB8235). An obsolete
-    /// directive is one the edition has, and its COBOL0903 stays with the compiled branches. The OPERAND below is
+    /// as in a compiled branch, a word no edition has in the walk's default arm. An obsolete
+    /// directive is one the edition has, and its COBOL0903 stays with the compiled branches. The operand below is
     /// asked of every directive line whichever branch it is in, and the conditional-compilation arms parse
-    /// their operands in an omitted branch too (they only EVALUATE them in a compiled one).
+    /// their operands in an omitted branch too (they only evaluate them in a compiled one).
     /// </summary>
     private void JudgeDirective(string keyword, string rest, bool emitting)
     {
@@ -419,27 +419,27 @@ internal sealed class TextManipulationRun
         var sink = new BagSink(_bag, _diag.At);
         if (emitting || (_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsInForce(keyword, _edition)))
             CompilerDirectiveCatalog.Check(keyword, _edition, sink);
-        // ── AND THE OPERAND, from the same row ───────────────────────────────
+        // ── And the operand, from the same row ───────────────────────────────
         // §2023:7.3.3 SR6 composes compiler-instruction "as specified in the syntax of each directive",
         // so "may this word head a >> line" and "may these words follow it" are two questions with
         // one answer each per directive, asked at the same point. Both are asked here, so one spelling and
-        // one code serve every stage and the directives this stage consumes are checked too: >>SOURCE
-        // FORMAT UNKNOWN, >>LISTING GARBAGE and >>PUSH GARBAGE are refused.
-        // The closed-word-set rows answer here, through the ONE COBOL1911
+        // one code serve every stage and the directives this stage consumes are checked too: >>source
+        // format unknown, >>LISTING garbage and >>PUSH garbage are refused.
+        // The closed-word-set rows answer here, through the one COBOL1911
         // producer; a row whose operand a downstream stage parses is a declared no-op.
         CompilerDirectiveCatalog.CheckOperand(keyword, rest, _edition, _diag.Position.OperandSink(_bag));
-        // The directives a DOWNSTREAM stage parses never reach that stage from an omitted branch (the line is
+        // The directives a downstream stage parses never reach that stage from an omitted branch (the line is
         // consumed below), so the stage's own syntax-only entry asks their operand here.
         if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.Position, _omittedDirectives);
     }
 
-    /// <summary>Expand the library text of one resolved COPY statement through the SAME driver at <paramref name="depth"/> — its own
+    /// <summary>Expand the library text of one resolved COPY statement through the same driver at <paramref name="depth"/>: its own
     /// directives + nested COPY are processed with this run's shared state; the depth is restored on return so
-    /// the SR1/depth guards stay accurate across sibling copybooks. The copybook's text carries ITS origins
+    /// the SR1/depth guards stay accurate across sibling copybooks. The copybook's text carries its origins
     /// (its path and physical lines). <paramref name="lineOffset"/> is the line of the block's
     /// expansion at which the copybook is spliced, so a directive inside it is recorded at its output-frame
     /// line.
-    /// <para>⛔ THE LINES ARE SELECTED BEFORE THE REPLACING PHRASE COMPARES THEM, as they are before a REPLACE statement does: a
+    /// <para>The lines are selected before the REPLACING phrase compares them, as they are before a REPLACE statement does: a
     /// line of a false path takes no part in the comparison or the replacement (<see cref="ReplaceSelected"/>). COBOL-85 has no
     /// conditional compilation and no directive line (§1985:III.2 GRL4.3), so its library text is replaced first and
     /// read as the text it then is.</para></summary>
@@ -462,7 +462,7 @@ internal sealed class TextManipulationRun
         _libraryTexts.Add((copy.Inclusion, _renderBase, result.Text.Length == 0 ? 0 : result.Lines.Length - (result.Text.EndsWith('\n') ? 1 : 0)));
         if (_trace.Records)
         {
-            _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range (DESIGN-listing.md section 4.4)
+            _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range
             // An implicit op inside the library text after its last directive acts before the text ends, where it stands.
             MeetLibraryTextBoundary(_renderBase + result.Lines.Length);
         }
@@ -505,8 +505,8 @@ internal sealed class TextManipulationRun
         return replaced;
     }
 
-    /// <summary>The listing's record of the lines of <paramref name="text"/> a REPLACING phrase changed (DESIGN-listing.md
-    /// section 4.4); null for a compilation without a listing. A match in the text of a COPY nested in the library text
+    /// <summary>The listing's record of the lines of <paramref name="text"/> a REPLACING phrase changed;
+    /// null for a compilation without a listing. A match in the text of a COPY nested in the library text
     /// (which §2023:7.2.3.4 GR10 forbids) is on no line of this inclusion.</summary>
     private Action<int>? MatchObserver(CopyProcessor.OneCopyResult copy, MappedText text)
         => !_trace.Records ? null : at =>
@@ -515,8 +515,8 @@ internal sealed class TextManipulationRun
             if (origin.File == copy.CopybookPath) _trace.ReplacedByCopy(origin);
         };
 
-    /// <summary>The upper-cased directive keyword and its operand, through the ONE compiler-directive line parse
-    /// (<see cref="CompilerDirectiveLine"/>) — which is also what removes a §2023:7.3.3 SR3/SR4 trailing
+    /// <summary>The upper-cased directive keyword and its operand, through the one compiler-directive line parse
+    /// (<see cref="CompilerDirectiveLine"/>), which is also what removes a §2023:7.3.3 SR3/SR4 trailing
     /// inline comment, so <c>&gt;&gt;IF X *&gt; why</c> reaches the evaluator as <c>X</c>. A line that is not a
     /// directive (a bare <c>&gt;&gt;</c>) yields an empty keyword, which is no directive's.</summary>
     private static (string keyword, string rest) SplitDirective(string trimmed) =>

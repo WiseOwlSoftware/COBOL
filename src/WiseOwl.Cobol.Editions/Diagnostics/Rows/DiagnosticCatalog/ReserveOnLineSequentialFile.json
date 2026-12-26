@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985LineSequential",
   "doc": [
-    "COBOL2921 — §2023:12.4.5.2 SR12: a RESERVE clause in the file control entry of a LINE SEQUENTIAL",
+    "COBOL2921: §2023:12.4.5.2 SR12: a RESERVE clause in the file control entry of a LINE SEQUENTIAL",
     "file. Reported at the RESERVE clause once the whole entry is read, because the",
     "ORGANIZATION clause may follow it."
   ],

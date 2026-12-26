@@ -15,11 +15,9 @@
   ],
   "rule1985": "§1985:IV.4.3.8.2.3 SR4",
   "doc": [
-    "COBOL2270 — §2023:8.4.2.3.3 SR5: a table element referenced with NO subscript outside the seven",
-    "contexts that rule lists. The third member of the written-subscript family 2096/2097 opened,",
-    "screened at the same place: before it, the reference resolver returned an unreported null for the omitted",
-    "list and the statement compiled into a run-time <c>NotImplemented</c> — <c>MOVE E TO B</c> over a table",
-    "element compiled clean at every edition and aborted the run unit when the MOVE executed."
+    "COBOL2270: §2023:8.4.2.3.3 SR5: a table element referenced with no subscript outside the seven",
+    "contexts that rule lists, such as <c>MOVE E TO B</c> where <c>E</c> is a table element. Screened by the reference",
+    "resolver, beside COBOL2096 and COBOL2097."
   ],
   "arms": [
     {

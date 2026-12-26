@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>THE READ PHRASES THAT APPLY TO EVERY ORGANIZATION, BOUND ONCE (ISO §2023:14.9.30). A READ is one
-/// statement whose general rules (GR4b INTO, GR7–GR12 locks, GR19 the format decision) hold for sequential, relative and indexed
+/// <summary>The READ phrases that apply to every organization, bound once (ISO §2023:14.9.30). A READ is one
+/// statement whose general rules (GR4b INTO, GR7-GR12 locks, GR19 the format decision) hold for sequential, relative and indexed
 /// files alike; only the format decision and the KEY phrase depend on the organization. <see cref="SequentialIoBinder"/> and
 /// <see cref="KeyedIoBinder"/> keep those two and ask this binder for the rest, so a new phrase or a changed lock rule is one edit
 /// and cannot reach one organization only (the two-arm hazard).
@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBindContext host, FileLockBinder fileLock)
 {
     /// <summary>READ … INTO is an IMPLICIT MOVE and is bound as one (§2023:14.9.30.4 GR4b): the sender is the record area sliced to its
-    /// §2023:13.18.43.4 GR16 byte count, resolved through the LARGEST record's view (<c>PlaceTable.RecordArea</c>,
+    /// §2023:13.18.43.4 GR16 byte count, resolved through the largest record's view (<c>PlaceTable.RecordArea</c>,
     /// §2023:13.18.33.4 GR3) exactly as the emitter's splice is. A file with no usable record area leaves the move null and the phrase
     /// inert. identifier-1 is identified after the record has been read (GR4b): <c>ResolveReceivingAtStore</c>.</summary>
     public BoundMove? BindInto(Core.ReadStatementContext r, FileModel file) =>
@@ -34,7 +34,7 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBindContext h
         PhraseBlocks.Bind(r.conditionalPhrases(), ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
 
     /// <summary>Bracket 2 of §2023:14.9.30.2, the retention phrase (§2023:14.9.30.3 SR4 → COBOL1512). The two brackets are
-    /// INDEPENDENT (§2023:5.2.6.1) and SR3 tests bracket 1's IGNORING LOCK against this one, so it is bound before
+    /// independent (§2023:5.2.6.1) and SR3 tests bracket 1's IGNORING LOCK against this one, so it is bound before
     /// <see cref="BindBrackets"/>.</summary>
     public FileRecordLock BindRetention(Core.ReadStatementContext r, FileModel file) =>
         fileLock.CheckRecordLockPhrase(file, r.recordLockPhrase(), "READ");
@@ -50,7 +50,7 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBindContext h
 
     /// <summary>The INVALID KEY / NOT INVALID KEY bracket is printed in Format 2 only (§2023:14.9.30.2), and a READ whose format
     /// GR19 decides is Format 1 never conforms with it. The screen routes through <c>EditionContext.Removed</c>, so under
-    /// <c>--permissive</c> it WARNS and the bind stands: the phrase is bound rather than dropped because §2023:14.9.30.4 GR13c gives it
+    /// <c>--permissive</c> it warns and the bind stands: the phrase is bound rather than dropped because §2023:14.9.30.4 GR13c gives it
     /// its only possible meaning (the NOT INVALID KEY imperative runs on a successful read), and the INVALID arm is never rendered,
     /// since a sequential READ raises no '2x' status (§2023:9.1.13.5). <paramref name="why"/> says which reading made the READ Format 1.
     /// The rule is cited as the file's own organization states it at COBOL-85 (§1985:VII.4.4.2, §1985:VIII.4.5.2 and §1985:IX.4.5.2).</summary>

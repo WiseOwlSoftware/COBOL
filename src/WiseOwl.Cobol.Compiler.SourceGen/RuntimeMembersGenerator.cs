@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name
-/// (kb/Work PB6850, plan W1-9), from compiled symbols and never from text:
+/// Emits <c>RuntimeMembers</c>, the catalogue of every runtime and base-library member a lowered CIL module may name,
+/// from compiled symbols and never from text:
 /// <list type="bullet">
 /// <item>every public member (and type) of <c>WiseOwl.Cobol.Runtime</c> marked <c>[GeneratedCodeCallable]</c>, read from the
 /// referenced assembly's symbols (a property's mark covers its accessors);</item>
@@ -18,8 +18,10 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// <see cref="CatalogSignature"/> text; a <c>type </c> prefix names a type), each resolved against the compilation's references,
 /// so a line naming a member no reference defines is a build error, never a lowering that fails when it runs.</item>
 /// </list>
-/// It writes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c> (and no other). Each entry
-/// is the member's canonical signature; <c>ReferenceImporter</c> reads the signature.
+/// The catalogue goes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c>. Each entry
+/// is the member's canonical signature; <c>ReferenceImporter</c> reads the signature. In the compilation that declares
+/// <c>WiseOwl.Cobol.Lowering.Tree.MethodRef</c> the same members are written as <c>RuntimeRefs</c> (<see cref="RuntimeRefsRenderer"/>); any
+/// other compilation gets nothing.
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class RuntimeMembersGenerator : IIncrementalGenerator
@@ -112,7 +114,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             AddType(field.ContainingType);
         }
 
-        // ⛔ AN INTERFACE A GENERATED CLASS IMPLEMENTS NAMES EVERY ONE OF ITS SLOTS (ECMA-334 clause 18.6.5, interface mapping; ECMA-335 II.12.2): a member the generated
+        // An interface a generated class implements names every one of its slots (ECMA-334 clause 18.6.5, interface mapping; ECMA-335 II.12.2): a member the generated
         // code never calls (a default-implemented ICobolProgram.DescribeExternals, the inherited INonfatalSelector.NonfatalDispatch) is still a slot its implementation
         // must take, so a marked interface catalogues every public instance member of itself and of each interface it inherits, and states those base interfaces.
         void AddInterfaceSlots(INamedTypeSymbol face)
@@ -291,7 +293,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     {
         var text = new StringBuilder();
         text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
-        text.Append("/// <summary>THE CATALOGUE of the runtime and base-library members a lowered module names (kb/Work PB6850), generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
+        text.Append("/// <summary>The catalogue of the runtime and base-library members a lowered module names, generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
         text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"" + typeof(RuntimeMembersGenerator).FullName + "\", \"1.0\")]\n");
         text.Append("internal static class RuntimeMembers\n{\n");
 
@@ -341,12 +343,11 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// ⛔ THE NAME OF EACH MEMBER ENTRY OF ONE TYPE IS A FUNCTION OF ITS OWN SIGNATURE, NEVER OF THE ORDER OF ITS OVERLOADS (kb/Work PB6850). A lowering names an entry by its property, so a name that moved to another member would bind the wrong
+    /// The name of each member entry of one type is a function of its own signature, never of the order of its overloads. A lowering names an entry by its property, so a name that moved to another member would bind the wrong
     /// member and still compile. An overloaded member's name adds its parameter types' simple names (and its return type's, for
     /// overloads that share their parameters); when two entries still meet on a name, every one of them takes its parameter and
     /// return types' namespace-qualified names instead; a name that still meets another is a build error, never a number.
     /// Adding an overload can therefore only take a name away (the old name stops compiling), never move one to another member.
-    /// <c>RuntimeMemberNamesDriftTests</c> pins every name the catalogue holds.
     /// </summary>
     internal static List<(KeyValuePair<string, Member> Entry, string Name)> Names(List<KeyValuePair<string, Member>> entries, List<string> errors)
     {

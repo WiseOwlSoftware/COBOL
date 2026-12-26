@@ -23,7 +23,7 @@ public sealed partial class DataBinder
     /// <summary>Bind the SCREEN SECTION (ISO §2023:13.9; §2002:13.8): its entries become the unit's screen records
     /// (<see cref="ScreenSectionBinder"/>). At an edition without screen handling the section's gate is the one report (screen-section-2002,
     /// VersionConformancePass): no entry is bound there and only the screen-names are declared (§2023:8.3.2.2), on the refusal ledger, so a
-    /// reference to one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.</summary>
+    /// reference to one is that report's consequence and no §2023:8.4.2.1 undefined report of its own.</summary>
     private void BindScreenSection(Core.ScreenSectionContext scr)
     {
         if (Edition.GateRefuses(Constructs.ScreenSection2002)) DeclareRefusedScreenSection(scr);

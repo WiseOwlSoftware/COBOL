@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="CldrFiles">The number of locale files in the pack.</param>
 /// <param name="CacheConfig">The key cache configuration new caches take.</param>
 /// <param name="DefaultLocale">The ambient run unit's LC_COLLATE locale.</param>
-/// <param name="DefaultLocaleResolved">Whether the default locale resolved (built) — false with <paramref name="Warning"/> set when it could not.</param>
+/// <param name="DefaultLocaleResolved">Whether the default locale resolved (built): false with <paramref name="Warning"/> set when it could not.</param>
 /// <param name="NfcAvailable">Whether the host can compose (NFC).</param>
 /// <param name="Warmed">Whether the tables and the default locale were loaded eagerly.</param>
 /// <param name="WarmupTime">How long the eager load took (null when not warmed).</param>
@@ -28,30 +28,28 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
     CacheConfig CacheConfig, string DefaultLocale, bool DefaultLocaleResolved, bool NfcAvailable, bool Warmed, TimeSpan? WarmupTime, string? Warning);
 
 /// <summary>
-/// The INITIALIZATION of the text-processing subsystems — collation engine, CLDR locale loader, locale selection,
-/// key cache, normalization, grapheme segmentation — in one place (the "runtime
-/// initialization" of the integration plan). Two levels:
+/// The initialization of the text-processing subsystems (collation engine, CLDR locale loader, locale selection,
+/// key cache, normalization, grapheme segmentation) in one place. Two levels:
 /// <list type="bullet">
-/// <item><see cref="Initialize"/> — CHEAP, idempotent and safe to race (a concurrent caller waits for the winner's
+/// <item><see cref="Initialize"/>, cheap, idempotent and safe to race (a concurrent caller waits for the winner's
 /// configuration and returns only once <see cref="IsInitialized"/> is true); every run-unit activation
 /// boundary calls it first (<c>ProgramTable.RunOnThisThread</c> for a COBOL main, <c>ProgramTable.CallFromHost</c> for a
-/// .NET host), INSIDE the boundary, so a setting it cannot read ends the run unit through the abnormal-termination surface
+/// .NET host), inside the boundary, so a setting it cannot read ends the run unit through the abnormal-termination surface
 /// instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
 /// environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
-/// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and — only when
-/// <c>WISEOWL_COBOL_COLLATION_WARMUP</c> is on — warms up. Nothing else is loaded eagerly: the derived tables decode
-/// lazily on first use (a program that never collates under a locale never pays for them), which is the same
-/// behaviour every table had before this class existed.</item>
-/// <item><see cref="Warmup"/> — EAGER: decodes the root collation table, the grapheme table and the CLDR pack,
-/// resolves and builds the default locale's collation (the ambient run unit's LC_COLLATE — owner decision Q2's
-/// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process culture, else the root) and touches the normalizer, so the first
+/// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and, only when
+/// <c>WISEOWL_COBOL_COLLATION_WARMUP</c> is on, warms up. Nothing else is loaded eagerly: the derived tables decode
+/// lazily on first use (a program that never collates under a locale never pays for them).</item>
+/// <item><see cref="Warmup"/>, eager: decodes the root collation table, the grapheme table and the CLDR pack,
+/// resolves and builds the default locale's collation (the ambient run unit's LC_COLLATE: the
+/// <c>WISEOWL_COBOL_USER_LOCALE</c> variable, else the process culture, else the root) and touches the normalizer, so the first
 /// comparison of a latency-sensitive host pays nothing. Reports what it did; a default locale that cannot be
-/// resolved is a <see cref="CollationRuntimeStatus.Warning"/>, never an exception — the program still runs, under
+/// resolved is a <see cref="CollationRuntimeStatus.Warning"/>, never an exception, the program still runs, under
 /// the root order.</item>
 /// </list>
-/// The COMPILER (<c>cobol.exe</c>) does not call either: compiling never collates. It reaches the same subsystem
-/// only when it VALIDATES a name at compile time — an <c>ORDER TABLE</c> literal (COBOL1662 when
-/// <see cref="Collation.Locale.LocaleCollationResolver.TryGetOrderingTable"/> cannot resolve it) — and that resolution loads what it needs on
+/// The compiler (<c>cobol.exe</c>) does not call either: compiling never collates. It reaches the same subsystem
+/// only when it validates a name at compile time, an <c>ORDER TABLE</c> literal (COBOL1662 when
+/// <see cref="Collation.Locale.LocaleCollationResolver.TryGetOrderingTable"/> cannot resolve it), and that resolution loads what it needs on
 /// demand.
 /// </summary>
 public static class CollationRuntime
@@ -60,8 +58,8 @@ public static class CollationRuntime
     /// activation boundary; unset or off, they load lazily; any other value stops the run.</summary>
     public const string WarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP";
 
-    // Guards the one-shot's WORK: the latch s_initialized is published only after the cache
-    // configuration is in place, and a concurrent caller blocks here until the winner has done it — a caller that
+    // Guards the one-shot's work: the latch s_initialized is published only after the cache
+    // configuration is in place, and a concurrent caller blocks here until the winner has done it, a caller that
     // returns from Initialize, or that reads IsInitialized true, therefore never sees the compiled-in default.
     private static readonly object s_initLock = new();
     private static int s_initialized;
@@ -71,7 +69,7 @@ public static class CollationRuntime
     /// <summary>True after <see cref="Initialize"/> ran.</summary>
     public static bool IsInitialized => Volatile.Read(ref s_initialized) != 0;
 
-    /// <summary>Tell the runtime the host configured the cache itself (before any run unit) — <see cref="Initialize"/>
+    /// <summary>Tell the runtime the host configured the cache itself (before any run unit): <see cref="Initialize"/>
     /// then leaves <see cref="CollationKeyCache.DefaultConfig"/> alone.</summary>
     public static void ConfigureCache(CacheConfig config)
     {
@@ -83,8 +81,8 @@ public static class CollationRuntime
     }
 
     /// <summary>The cheap, idempotent initialization every run-unit activation boundary performs (see the class summary).
-    /// ⛔ A setting it cannot read (<see cref="CacheConfig.SizeVariable"/>, <see cref="CacheConfig.EvictionVariable"/>,
-    /// <see cref="WarmupVariable"/>) STOPS THE RUN (<see cref="EnvironmentSetting"/>) and leaves the latch
+    /// A setting it cannot read (<see cref="CacheConfig.SizeVariable"/>, <see cref="CacheConfig.EvictionVariable"/>,
+    /// <see cref="WarmupVariable"/>) stops the run (<see cref="EnvironmentSetting"/>) and leaves the latch
     /// unpublished, so every later boundary of the process stops the same way rather than running under a default.</summary>
     public static void Initialize()
     {
@@ -95,7 +93,7 @@ public static class CollationRuntime
             if (IsInitialized) return;                              // a racing caller finished while this one waited
             if (!s_hostConfigured) CollationKeyCache.DefaultConfig = CacheConfigurationFromEnvironment();
             warm = EnvironmentSetting.Switch(WarmupVariable, Environment.GetEnvironmentVariable(WarmupVariable), whenUnset: false);
-            Volatile.Write(ref s_initialized, 1);                   // publish AFTER the work (release): see s_initLock
+            Volatile.Write(ref s_initialized, 1);                   // publish after the work (release): see s_initLock
         }
         // The warm-up is an optimization, not configuration, and Warmup itself re-enters Initialize (and may create a
         // run unit), so it runs by the winner alone, outside the lock and past the latch.
@@ -131,7 +129,7 @@ public static class CollationRuntime
             resolved = true;
         }
         // Exactly the two ways a default locale cannot be resolved: it names nothing this system knows, or its site
-        // collation data cannot be used (LocaleCollationException, the ONE failure of the resolution path — a malformed
+        // collation data cannot be used (LocaleCollationException, the one failure of the resolution path, a malformed
         // or stale site file is reported through this filter, never as an InvalidOperationException that would kill the
         // first run unit at start-up). Anything else is a defect of the runtime and is not hidden here.
         catch (Exception ex) when (ex is System.Globalization.CultureNotFoundException or LocaleCollationException)

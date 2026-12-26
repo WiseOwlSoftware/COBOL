@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>The ISO §2023:15.2 function-type classification — THE return-type column of the catalog (deep-dive D1):
+/// <summary>The ISO §2023:15.2 function-type classification, the return-type column of the catalog:
 /// Integer → scale-0 native integer; Numeric → exact NumX (unscaled long + scale) or double for the §2023:15.4.1
 /// floating-math family; Alphanumeric/National → string; Boolean → bool; Index → occurrence number.</summary>
 public enum IntrinsicType { Alphanumeric, Boolean, National, Numeric, Integer, Index }

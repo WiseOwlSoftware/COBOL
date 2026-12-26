@@ -21,7 +21,7 @@ public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : W
 public sealed record WrittenRedefinesClause(DiagnosticCursor DataName2At, DiagnosticCursor At) : WrittenClause(DataClauseKind.Redefines, At);
 
 /// <summary>
-/// The clauses ONE data description entry writes. It is made once, when the entry is bound, and never changes: a rule about what the
+/// The clauses one data description entry writes. It is made once, when the entry is bound, and never changes: a rule about what the
 /// programmer wrote reads it, where the properties of <see cref="DataItem"/> say what the item is described as, which a TYPE clause, a
 /// SAME AS clause or an enclosing group may have supplied.
 /// <para>A clause that the entry's composition or placement screen refused (<c>EntryClausePlacement</c>) is not here: it is

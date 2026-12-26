@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>One complete message (E.5.5: "The message control system logically places in queues or removes from queues only complete
 /// messages"): its segments, whether an EGI ended it, and when the MCS "recognized that the message was complete" (A.1.2.3 GR8, GR9).
-/// The store holds it in the binary codec of <see cref="Encode"/> and <see cref="Decode"/> (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store").</summary>
+/// The store holds it in the binary codec of <see cref="Encode"/> and <see cref="Decode"/>.</summary>
 internal sealed record StoredMessage(IReadOnlyList<string> Segments, bool EndOfGroup, string Date, string Time, string Source)
 {
     internal static StoredMessage Complete(IReadOnlyList<string> segments, bool endOfGroup, DateTimeOffset now, string source = "") =>

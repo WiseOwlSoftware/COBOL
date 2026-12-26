@@ -43,8 +43,8 @@ internal sealed class CommunicationArea(string image)
 
     internal void SetTerminal(string name) => SetText(14, NameLength, name);
 
-    /// <summary>A received message's date and time ("YYMMDD", "HHMMSSTT"), source, text length and end key (GR8-GR12; GR26, GR27,
-    /// GR32, GR33): the two formats lay them out at different positions and in a different order.</summary>
+    /// <summary>A received message's date and time ("YYMMDD", "HHMMSSTT"), source (an input CD's only), text length and end key (GR8-GR12;
+    /// GR26, GR27, GR32, GR33): the two formats lay them out at different positions and in a different order.</summary>
     internal void SetReceived(CommunicationFormat format, string date, string time, string source, int length, char endKey)
     {
         int at = format is CommunicationFormat.Input ? 48 : 0;

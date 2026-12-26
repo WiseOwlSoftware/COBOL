@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ WHAT A PUBLISHED DEFINITION CARRIES (DESIGN-external-repository §10.5; docs/OO_DESIGN.md, "A copy of an imported class"): the
+/// What a published definition carries: the
 /// <see cref="CarriedDefinition"/> of a class this group publishes, and the one resolution of a class-specifier or interface-specifier
 /// that a carried definition records, which a skeleton's carries too (<c>ExpansionPlacementPass</c>). A class carries its definition when
-/// its module is compiled with <c>--repository-definitions on</c> (the design's R1), so that a module compiled later can bind
+/// its module is compiled with <c>--repository-definitions on</c>, so that a module compiled later can bind
 /// it again as a copy in a subclass of several superclasses (§2002:9.3.9).
 /// </summary>
 internal static class CarriedDefinitions

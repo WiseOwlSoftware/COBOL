@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 
 /// <summary>
-/// One EXTENDED GRAPHEME CLUSTER of a text (UAX #29 §3 — what a reader perceives as one character: a base letter with
+/// One extended grapheme cluster of a text (UAX #29 §3, what a reader perceives as one character: a base letter with
 /// its combining marks, a Hangul syllable written as conjoining jamo, an emoji with its modifiers and ZWJ sequence, a
 /// regional-indicator pair, CR+LF, an Indic conjunct …): the slice of the source text it occupies
 /// (<see cref="Source"/>, <see cref="Start"/>, <see cref="Length"/> in UTF-16 code units), read as
@@ -51,7 +51,7 @@ public readonly struct GraphemeCluster : IEquatable<GraphemeCluster>
         }
     }
 
-    /// <summary>The cluster's code points, in order — a fresh array; use <see cref="EnumerateCodePoints"/> to avoid the allocation.</summary>
+    /// <summary>The cluster's code points, in order: a fresh array; use <see cref="EnumerateCodePoints"/> to avoid the allocation.</summary>
     public int[] CodePoints
     {
         get
@@ -65,7 +65,7 @@ public readonly struct GraphemeCluster : IEquatable<GraphemeCluster>
     /// <summary>The first code point (the cluster's base, or its Prepend / the first regional indicator …).</summary>
     public int FirstCodePoint => Length == 0 ? -1 : CodePointAt(Source, Start);
 
-    /// <summary>True when the cluster is a single code point — the common case for Latin, Cyrillic, Han …</summary>
+    /// <summary>True when the cluster is a single code point: the common case for Latin, Cyrillic, Han …</summary>
     public bool IsSingleCodePoint => Length == 1 || (Length == 2 && char.IsHighSurrogate(Source[Start]) && char.IsLowSurrogate(Source[Start + 1]));
 
     /// <summary>The code points, one at a time, allocation-free (an unpaired surrogate is yielded as its own code unit value).</summary>

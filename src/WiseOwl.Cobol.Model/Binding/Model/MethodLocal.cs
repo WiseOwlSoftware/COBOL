@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE IDENTITY OF A METHOD LOCAL, NEVER ITS NAME (DESIGN-backend-abstraction.md §1.2, §1.3 L8). A
-/// statement-local value the generated method holds — a loop counter, a hoisted identification, an index vector — is
-/// referenced from the model and the bound tree by WHO DECLARES IT, and each backend names it where it declares it:
+/// The identity of a method local, never its name. A
+/// statement-local value the generated method holds (a loop counter, a hoisted identification, an index vector) is
+/// referenced from the model and the bound tree by who declares it, and each backend names it where it declares it:
 /// the Roslyn backend spells a C# identifier (<c>Lowering.Roslyn.LocalNames</c>), a CIL backend allocates a slot. A local's
 /// name is no ABI (no other module binds to it), so it is no fact of the neutral tree.
 /// <para>The binder's locals are <see cref="StatementLocal"/>s. A backend that builds model nodes over locals of its own
@@ -51,7 +51,7 @@ public enum StatementLocalRole
     /// <see cref="DataItem.Uid"/>.</summary>
     HeldTableAllIndices,
 
-    /// <summary>The index vector of a WHOLE-TABLE reference (a table written without the subscripts of its own level: SEARCH's
+    /// <summary>The index vector of a whole-table reference (a table written without the subscripts of its own level: SEARCH's
     /// identifier-1, a Format-2 table SORT's data-name-2 and its key data-names), which a debugging section's DEBUG-CONTENTS enumerates; the ordinal is the referenced item's
     /// <see cref="DataItem.Uid"/>.</summary>
     WholeTableIndices,
@@ -64,7 +64,7 @@ public enum StatementLocalRole
     /// counter's compilation-unique <c>ValidateVaryingModel.Uid</c>. A VALIDATE statement declares it once per table loop of each stage.</summary>
     ValidateVaryingCounter,
 
-    /// <summary>A METHOD's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
+    /// <summary>A method's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
     /// if the formal parameter occupies the same storage area as the argument"; <see cref="FormalCarrier.Local"/>):
     /// the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes
     /// through. The ordinal is the formal's <see cref="DataItem.Uid"/>.</summary>
@@ -77,12 +77,12 @@ public enum StatementLocalRole
     IdentifiedOperand,
 }
 
-/// <summary>A method local the BINDER declares: the construct that declares it (<paramref name="Role"/>) and its ordinal among
+/// <summary>A method local the binder declares: the construct that declares it (<paramref name="Role"/>) and its ordinal among
 /// that role's locals of the unit (<paramref name="Ordinal"/>). Two references to the same local are equal values, so the
 /// declaration and every read name the one local.</summary>
 public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : MethodLocal;
 
-/// <summary>⛔ THE STORAGE OF A METHOD'S LEVEL-1 DATA ROOT, a local of the generated method (DESIGN-backend-abstraction §1.2, §1.3 L8): a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
+/// <summary>The storage of a method's level-1 data root, a local of the generated method: a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
 /// allocated and set to initial state each time the runtime element containing them is activated" (ISO §2023:8.6.4), and a
 /// LINKAGE root that holds its own copy for the activation (a formal copied in, the RETURNING item, an unattached record), and a compiler temporary of a method's
 /// statements or of a clause operand's evaluation (<c>CompilerTemps.Create</c>).
@@ -92,20 +92,20 @@ public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : Meth
 /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.AddRoot</c>).</summary>
 public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 
-/// <summary>The ONE character area of a METHOD's Tier-B REDEFINES class whose canonical is a level-1 method root
+/// <summary>The one character area of a method's Tier-B REDEFINES class whose canonical is a level-1 method root
 /// (<see cref="RedefinesClass.BackingLocal"/>): the class's storage area, held by the activation as a local
 /// of the generated method exactly as the root's own storage would be (<see cref="MethodDataLocal"/>), every member a
 /// window over it.</summary>
 public sealed record MethodRedefinesBackingLocal(RedefinesClass Class) : MethodLocal;
 
-/// <summary>⛔ ONE SUBSCRIPT OF A CONTROL OPERAND, HELD FOR ONE GENERATE OR TERMINATE (<c>ReportControlModel.Held</c>): the prior control is saved,
+/// <summary>One subscript of a control operand, held for one GENERATE or TERMINATE (<c>ReportControlModel.Held</c>): the prior control is saved,
 /// tested against, swapped in and restored by one statement (§2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3), so the control data item those acts
 /// address is identified once, as the statement's first act, and the operand's place reads the subscript's value from this variable, which the
 /// report engine's identification assigns (<c>CobolReport.SetControlIdentification</c>). <paramref name="Report"/> is the report's index among the
 /// element's reports, <paramref name="Level"/> the control's level, <paramref name="Subscript"/> the subscript's place in the written list.</summary>
 public sealed record HeldControlPosition(int Report, int Level, int Subscript) : MethodLocal;
 
-/// <summary>⛔ A RUN-TIME POSITION IDENTIFIED AGAIN, AT A STORE, INTO THE STATEMENT LOCAL AN IDENTIFICATION POINT DECLARED (<c>BoundIdentify</c>): read, it evaluates
+/// <summary>A run-time position identified again, at a store, into the statement local an identification point declared (<c>BoundIdentify</c>): read, it evaluates
 /// <paramref name="Fragment"/>, assigns the value to <paramref name="Into"/> and is that value, so the store and every later reader of the identified place (a debugging
 /// section's DEBUG-SUB-n and DEBUG-CONTENTS) describe one identification. A rule that identifies a receiver "immediately before the data is moved to the respective
 /// data item" (§1985:VI.6.19.4 GR2) stores through the place the binder built over it (<c>DebugTriggerIdentification</c>); a backend spells the assignment.</summary>

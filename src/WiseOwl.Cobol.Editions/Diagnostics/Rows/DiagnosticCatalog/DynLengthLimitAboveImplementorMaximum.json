@@ -17,10 +17,10 @@
   "citation": "§2023:13.18.19.4 GR2 / Annex A.1 item 62",
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2027 — the DYNAMIC LENGTH clause's LIMIT phrase asks for more characters than this",
+    "COBOL2027: the DYNAMIC LENGTH clause's LIMIT phrase asks for more characters than this",
     "implementation's maximum for a dynamic-length elementary item (ISO §2023:8.5.1.10.1 / Annex A.1 item 62).",
-    "An out-of-range LIMIT is refused, not dropped by an <c>int.TryParse</c> that would leave the item with",
-    "NO bound at all, which is how a SET SIZE request past 2³² would wrap to its low bits."
+    "An out-of-range LIMIT is refused, not dropped: dropping it would leave the item with no bound at all, and a",
+    "SET SIZE request past 2³² would wrap to its low bits."
   ],
   "arms": [
     {

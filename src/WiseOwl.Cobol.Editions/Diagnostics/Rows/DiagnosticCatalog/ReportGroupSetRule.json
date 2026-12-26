@@ -13,10 +13,10 @@
   ],
   "rule1985": "§1985:XIII.3.20.3 SR2 / §1985:XIII.3.20.3 SR4 / §1985:XIII.3.20.3 SR7",
   "doc": [
-    "COBOL2749 — the report groups of one report description break a census rule of ISO §2023:13.18.57.3: SR13",
+    "COBOL2749: the report groups of one report description break a rule on the set of groups, ISO §2023:13.18.57.3 SR13 ",
     "(a REPORT HEADING, PAGE HEADING, REPORT FOOTING or PAGE FOOTING written more than once), SR14 (more than one",
     "CONTROL HEADING or CONTROL FOOTING for one control data item or FINAL) or SR15 (no body group). Each rule is",
-    "about the SET of groups, not any one group's clauses."
+    "about the set of groups, not any one group's clauses."
   ],
   "arms": [
     {

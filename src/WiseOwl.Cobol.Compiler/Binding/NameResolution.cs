@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>What a written name resolved to as an INDEX-NAME.</summary>
+/// <summary>What a written name resolved to as an index-name.</summary>
 internal enum IndexRefOutcome
 {
-    /// <summary>The spelling names no index-name visible here — resolve it as a data-name.</summary>
+    /// <summary>The spelling names no index-name visible here: resolve it as a data-name.</summary>
     NotAnIndexName,
-    /// <summary>Exactly one declaration survives the qualification — <see cref="IndexRef.Decl"/>.</summary>
+    /// <summary>Exactly one declaration survives the qualification: <see cref="IndexRef.Decl"/>.</summary>
     Resolved,
-    /// <summary>An index-name reference that identifies no single declaration: already REPORTED (or, in a
+    /// <summary>An index-name reference that identifies no single declaration: already reported (or, in a
     /// probe, deliberately not). The caller must not re-resolve it as a data-name, which would report a
     /// second, false "not defined".</summary>
     Failed,
@@ -29,20 +29,20 @@ internal enum IndexRefOutcome
 /// <summary>The outcome of <see cref="ResolveIndexName"/>.</summary>
 internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclaration? Decl)
 {
-    /// <summary>The C# read of the reference: the declaration's cell, or — for a failed reference whose error
-    /// already fails the compile — an inert occurrence number, so the bind continues without a cascade.</summary>
+    /// <summary>The C# read of the reference: the declaration's cell, or (for a failed reference whose error
+    /// already fails the compile) an inert occurrence number, so the bind continues without a cascade.</summary>
     public string Cell => Decl?.Cell ?? "1";
 }
 
 /// <summary>
-/// ⛔ <b>QUALIFICATION: THE NAME A DATA REFERENCE WRITES, RESOLVED OVER THE SYMBOLS</b> (ISO §2023:8.4.2.2,
-/// DESIGN-architecture-review §8.3 (4)). "Qualification is the specification of superordinate names from the hierarchy to which a
+/// <b>Qualification: the name a data reference writes, resolved over the symbols</b> (ISO §2023:8.4.2.2).
+/// "Qualification is the specification of superordinate names from the hierarchy to which a
 /// user-defined name belongs" (§2023:8.4.2.2.1); a reference shall "uniquely identify" its resource, and §2023:8.4.2.2.3 SR1 makes the
 /// written qualifiers establish that. This type asks the candidates of a spelling from <see cref="DataBinder"/>'s symbol tables
 /// (<c>SymbolTable.IdentifyDataName</c>, <c>Symbols</c>), decides uniqueness, and says why when it cannot: the unqualified and qualified
 /// data-name verdict (<see cref="DataItemNamed"/>, over <see cref="SymbolTable.IdentifyDataName"/>'s candidate set), the index-name lookup
 /// (§2023:8.4.2.2.3 SR6, <see cref="ResolveIndexName"/>), the one COBOL1639 report (<see cref="ReportUnidentified"/>, with the
-/// misqualified- and hidden-condition-name wordings) and the §2023:13.7.3 SR4 LINKAGE screens every identifier entry asks.
+/// misqualified condition-name and hidden-name wordings) and the §2023:13.7.3 SR4 LINKAGE screens every identifier entry asks.
 /// <para>It holds no place and no subscript: <see cref="ReferenceResolver"/>'s identification step calls it first and the place
 /// half builds from the <see cref="DataItem"/> it answers. The per-resolution state it shares with the other parts
 /// (<see cref="ReferenceResolver.Probing"/>, the <see cref="ReferenceReports"/> ledger <see cref="ReferenceResolver.ReportOnce"/> asks) is the funnel's.</para>
@@ -54,10 +54,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     private IEnumerable<object> QualifierItems(string qualifier) =>
         data.Symbols.DataNames.TryResolve(NameKeys.Key(qualifier), data.ActiveScope, out var items) ? items : [];
 
-    /// <summary>⛔ THE ONE §2023:8.4.3.2.3 SR4 TEST, "Function-pointer-name-1 shall be defined as a function-pointer data item": the
+    /// <summary>The one §2023:8.4.3.2.3 SR4 TEST, "Function-pointer-name-1 shall be defined as a function-pointer data item": the
     /// FUNCTION-POINTER data item the word <paramref name="written"/> names in the active scope, or null. The name is the word the
     /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName"/>, unqualified: qualification
-    /// is not part of the name form); its candidates are the NEAREST declaring source element's (§2023:8.4.6.2.1 GR3), so a
+    /// is not part of the name form); its candidates are the nearest declaring source element's (§2023:8.4.6.2.1 GR3), so a
     /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
     /// rival, and the function-pointers are picked from that narrowed set. A function-identifier with or without the word FUNCTION asks it
     /// (<c>IntrinsicBinder</c>), and the two readers of a '(' after a name in a list: the subscript segmenter
@@ -81,19 +81,19 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         && data.Symbols.DataNames.RefusedScreenDeclarationOf(written.Name) is null
         && data.Symbols.Reports.RefusedEntriesOf(written.Name).Count == 0;
 
-    /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
+    /// <summary>The COBOL1639 report for a reference no declaration identifies: "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
-    /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the
+    /// ambiguity defeat resolution (§2023:8.4.2.2, qualification shall establish uniqueness). <paramref name="written"/> is the
     /// name <paramref name="reference"/> writes, or null for a reference that writes none (a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER
     /// register, whose source text as written the wording then quotes).</summary>
     internal void ReportUnidentified(WrittenReference reference, WrittenQualifiedName? written)
     {
         string name = written?.Name ?? reference.Text;
         IReadOnlyList<string> qualifiers = written?.QualifierWords ?? [];
-        // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
-        // what it IS. "Not defined" would send the user hunting a declaration that is right there.
+        // A name declared as something other than a data item is not undefined: the one query of
+        // what it is. "Not defined" would send the user hunting a declaration that is right there.
         var nonData = data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope);
-        // ⛔ A NAME WHOSE DECLARATION WAS REFUSED IS THAT ONE REFUSAL'S CONSEQUENCE (kb/Work PB7440): a screen-name of a SCREEN
+        // A name whose declaration was refused is that one refusal's consequence: a screen-name of a SCREEN
         // SECTION refused where it stands (the edition's gate, screen-section-2002; a method, §2023:13.9.3 SR1) or of an entry refused
         // by its level-number (§2023:13.18.33.3 SR6), or a constant-name whose entry yielded no value (a cycle, a bad operand). The
         // declaration's own error is the one diagnostic; the reference answers for its statement through the refusal ledger
@@ -108,11 +108,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         }
         if (!refs.ReportOnce(reference)) return;
         if (nonData is null && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Reports.RefusedEntriesOf(name))) return;
-        // ⛔ A DEBUG-ITEM WORD IS NOT UNDEFINED: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
+        // A DEBUG-ITEM word is not undefined: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
         // them, and the family is activated only inside a debugging section under WITH DEBUGGING MODE. A reference
         // anywhere else is §1985:XV.3.2.3 SR11's violation ("References to the special register DEBUG-ITEM are restricted
         // to references from within a debugging section"), the same COBOL6442 the statement funnel reports over an
-        // activated register — never "not defined" (kb/Work PB7396).
+        // activated register, never "not defined".
         if (nonData is null && NameTables.DebugRegisterNames.IsRegisterWord(WiseOwl.Cobol.Runtime.CobolNames.UpperFold(name), data.Edition.Edition.Year))
         {
             data.Edition.Error(DiagnosticArms.DebugItemOutsideDebuggingSection.StatementReferencesDebugItemSpecialRegister);
@@ -123,27 +123,27 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // for a private-use one (CobolNames.EditionSpelling).
         string spelled = written is { } w ? WrittenSource.Of(w.Head) : name;
         IReadOnlyList<string> spelledQualifiers = written is { } wq ? [.. wq.Qualifiers.Select(WrittenSource.Of)] : qualifiers;
-        // ⛔ A DECLARED INDEX-NAME (the resolver-level twin of SetBinder's screen): `ADD 1 TO IX`
+        // A declared index-name (the resolver-level twin of SetBinder's screen): `ADD 1 TO IX`
         // and `CALL "P" USING IX` put an index-name in an identifier position. §2023:13.18.38.3 SR7 closes the list of
         // contexts an index-name may appear in, and this position is not one, so the reference is refused for the
-        // CATEGORY — the same COBOL1637 DISPLAY / MOVE / COMPUTE already draw.
+        // category, the same COBOL1637 DISPLAY / MOVE / COMPUTE already draw.
         if (nonData is { Kind: DeclarationKind.IndexName })
         {
             data.Edition.Error(DiagnosticArms.IndexNameContext.SubscriptPerformSearchVaryingSetRelation, text,
                 data.Edition.Edition.AdmitsIndexNameOnly());
             return;
         }
-        // ⛔ A DECLARED REPORT SECTION ENTRY IS NOT UNDEFINED EITHER. A printable item, a group entry or a
-        // report group of this source element's reports — or of a container's GLOBAL report — is in no name table the
+        // A declared report section entry is not undefined either. A printable item, a group entry or a
+        // report group of this source element's reports (or of a container's GLOBAL report) is in no name table the
         // lookup above reads, so `MOVE PV TO W` and `DISPLAY DL` were told "no declaration gives the name" about names
         // the REPORT SECTION declares. The reference is refused for its position (§2023:13.8.6.2.3, §2023:13.15.3 SR7); the
-        // admitted ones — a sum counter, resolved before name lookup, and a DETAIL group named by GENERATE — never get here.
-        // ⛔ AN AMBIGUOUS ORDINARY REFERENCE IS TOLD ITS AMBIGUITY FIRST: when the written qualifiers reach
-        // SEVERAL data items, §2023:8.4.2.2.3 SR1 ("uniqueness shall be established through a sequence of qualifiers that precludes
+        // admitted ones (a sum counter, resolved before name lookup, and a DETAIL group named by GENERATE) never get here.
+        // An ambiguous ordinary reference is told its ambiguity first: when the written qualifiers reach
+        // several data items, §2023:8.4.2.2.3 SR1 ("uniqueness shall be established through a sequence of qualifiers that precludes
         // any ambiguity of reference") is the rule the reference breaks whether or not a report entry spells the same, and the data-name candidates are the ones the programmer
         // can write more qualifiers to single out. The report entry is the verdict only when no ambiguity among data items
         // stands in its way: the candidates (SymbolTable.IdentifyDataName) are the ones that rank with the report entries, because
-        // the lookup leaves none that a report entry of a NEARER source element hides (§2023:8.4.6.2.1 GR3a),
+        // the lookup leaves none that a report entry of a nearer source element hides (§2023:8.4.6.2.1 GR3a,
         // NameSet.NearestInNameSet), so the refusal still stands when the data items are ambiguous GLOBAL ones of
         // a farther element and when there is only one.
         var dataItems = written is { } named ? data.Symbols.IdentifyDataName(named, report: false) : new NameCandidates<DataItem>([]);
@@ -156,12 +156,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";
         DiagnosticMessage message;
         // The uniqueness rule is the edition's own: §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
-        // ⛔ A DECLARED CONDITION-NAME: one qualified by a data-name it is NOT subordinate to (`IS-A OF
+        // A declared condition-name: one qualified by a data-name it is not subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
-        // misqualified-condition text. Every other kind — an alphabet-name (GnuCOBOL's INSPECT CONVERTING
+        // misqualified-condition text. Every other kind, an alphabet-name (GnuCOBOL's INSPECT CONVERTING
         // alphabet is an extension no edition admits), a constant-name (`ADDRESS OF C`), a type-name or
-        // a type declaration's member (§2023:13.18.58.4 GR1/GR2) — identifies no data item (§2023:8.4.2.1).
-        // ⛔ BUT AT COBOL-85 A CONDITION-NAME THE QUALIFIERS ALSO REACH BESIDE A DATA ITEM IS THE AMBIGUITY ITSELF:
+        // a type declaration's member (§2023:13.18.58.4 GR1/GR2), identifies no data item (§2023:8.4.2.1).
+        // But at COBOL-85 a condition-name the qualifiers also reach beside a data item is the ambiguity itself:
         // condition-names, data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference names neither.
         if (dataItems.ConditionNameCount > 0)
             message = DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOneDisjointSet.With(text,
@@ -169,7 +169,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 dataItems.ConditionNameCount == 1 ? "" : "s", spelled, qualifiers.Count == 0 ? "" : " the written qualifiers");
         else if (nonData is { Kind: DeclarationKind.ConditionName })
             message = MisqualifiedCondition(text, spelled, spelledQualifiers, data.Edition.Edition);
-        // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER: SPECIAL-NAMES declares it, but it names an
+        // A declared mnemonic-name is not undefined either: SPECIAL-NAMES declares it, but it names an
         // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
         else if (qualifiers.Count == 0 && reference.IsBareWord
                  && data.Symbols.Identify(reference.Head!, NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
@@ -178,7 +178,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         else if (nonData is { } declared)
             message = DiagnosticArms.UndefinedReference.ReferenceIdentifiesNoDataItem.With(text,
                 declared.DeclaredAs(text, spelled, data.Edition.Edition), data.Edition.Edition.Quoted());
-        // ⛔ NOR IS A PROPERTY-NAME THE REPOSITORY PARAGRAPH DECLARES: it is referenced with the object that has the property.
+        // Nor is a property-name the repository paragraph declares: it is referenced with the object that has the property.
         else if (ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002)
                  && data.Symbols.Properties.DeclaresPropertySpecifier(name)
                  && data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 })
@@ -187,7 +187,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 : DiagnosticArms.UndefinedReference.PropertyNameRepositoryParagraphDeclaresNo.With(text, spelled,
                 string.Join(" OF ", spelledQualifiers)));
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
-            // ⛔ NOR IS A SWITCH-STATUS CONDITION-NAME: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
+            // Nor is a switch-status condition-name: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
             // qualifier leaves the reference in no format; written alone where a data item is required, it identifies none.
             message = (written is not null && data.Symbols.Identify(reference.Head!, NameClasses.SwitchCondition, report: false)?.Symbol is { } status
                 ? qualifiers.Count > 0 || !reference.IsBareWord
@@ -216,14 +216,14 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         data.Edition.Error(message);
     }
 
-    /// <summary>⛔ THE ONE WORDING of a reference whose word is a DECLARED level-88 condition-name that the written
-    /// qualifiers do not reach — every site that finds no condition-name under the qualifiers says
+    /// <summary>The one wording of a reference whose word is a declared level-88 condition-name that the written
+    /// qualifiers do not reach: every site that finds no condition-name under the qualifiers says
     /// this, and never "not defined". ISO §2023:13.16.3 SR23: "Each condition-name is subordinate to the data-name with
     /// which it is associated", and §2023:8.4.2.2.3 SR5: "The qualification of a condition-name may include the
     /// conditional variable with which the condition-name is associated, as well as by any name by which that
-    /// conditional variable may be qualified" — in SR4's order of successively more inclusive levels. So a
+    /// conditional variable may be qualified", in SR4's order of successively more inclusive levels. So a
     /// qualifier the conditional variable is not subordinate to, or ancestors written in reversed order, identify
-    /// NO condition-name. Unqualified, the word is a condition-name written where a data item is required.
+    /// no condition-name. Unqualified, the word is a condition-name written where a data item is required.
     /// COBOL-2002 states the condition-name's qualifiers inside SR4; COBOL-2014 adds SR5 as COBOL-2023 does.</summary>
     internal static DiagnosticMessage MisqualifiedCondition(string text, string name, IReadOnlyList<string> qualifiers, EditionInfo edition) =>
         qualifiers.Count == 0
@@ -231,7 +231,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             : DiagnosticArms.UndefinedReference.ConditionNameQualifiedOnlyConditionalVariable.With(text, name,
         qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", qualifiers));
 
-    /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE": what <paramref name="written"/> names in this
+    /// <summary>The one wording of "this name is hidden here": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
     /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>FileOperandResolution.ResolveFileWord</c>, the I-O-CONTROL
@@ -240,9 +240,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         $"'{written}' here names {hider.Placed(edition)}, which hides the GLOBAL {globalKind} '{written}' of a containing program "
         + $"({NearerDeclarationRule(edition)})";
 
-    /// <summary>THE ONE CITATION of the rule a nearer declaration hides a containing program's GLOBAL name by, whatever the classes
+    /// <summary>The one citation of the rule a nearer declaration hides a containing program's GLOBAL name by, whatever the classes
     /// (§1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a), quoted in <paramref name="edition"/>'s own words: the refusals that name a hiding
-    /// declaration (<see cref="HiddenConditionText"/>; the report verbs') each say it.</summary>
+    /// declaration (<see cref="HidingClause"/>; the report verbs') each say it.</summary>
     internal static string NearerDeclarationRule(EditionInfo edition) =>
         edition.CiteRule(
             "§1985:X.1.3.8.2 GR3a: \"If the name is declared in program B, the object in program B is the referenced object\"",
@@ -253,7 +253,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     private const string DeclaredInB =
         "\"If the name is declared in source element B, the item in source element B is the referenced item\"";
 
-    /// <summary>⛔ ISO §2023:13.7.3 SR4 FOR A DATA-NAME REFERENCE: the procedure division may reference a
+    /// <summary>ISO §2023:13.7.3 SR4 for a data-name reference: the procedure division may reference a
     /// linkage item "if, and only if" it is a header operand, under one, a redefinition or renaming of one, or BASED
     /// (<see cref="LinkageBinder.UnreferenceableLinkageRecord"/> is the decision). The reference still resolves, so the
     /// statement binds without a cascade; the compile fails here, once per written reference. The condition-name and
@@ -265,7 +265,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         ReportUnreferenceableLinkage(reference.Text, record);
     }
 
-    /// <summary>⛔ THE SAME RULE FOR AN IMPLICIT REFERENCE. A reference is explicit or implicit, and "Such an
+    /// <summary>The same rule for an implicit reference. A reference is explicit or implicit, and "Such an
     /// implicit reference occurs if and only if the data item contributes to the execution of the statement"
     /// (§1985:IV.4.4.1; §2002:8.4.4 the same sentence; §2023:8.4.5: "it contributes to, or is affected by, the execution of
     /// the statement"). The OCCURS DEPENDING ON object of a table on or beneath the operand contributes to every
@@ -308,11 +308,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     internal static string HeaderAdvice(DataItem record, EditionInfo edition) =>
         $"Name '{record.DisplayName}' in the procedure division header" + edition.Choose(".", ", or describe it BASED.");
 
-    /// <summary>Whether <see cref="ScreenLinkageReference"/> would refuse a reference to <paramref name="item"/>: a caller that QUEUES the screen
+    /// <summary>Whether <see cref="ScreenLinkageReference"/> would refuse a reference to <paramref name="item"/>: a caller that queues the screen
     /// (the subscript walk, which reports only once it commits to a position) asks this before it allocates the entry.</summary>
     internal bool IsUnreferenceableLinkage(DataItem item) => data.Linkage.UnreferenceableLinkageRecord(item) is not null;
 
-    /// <summary>The ONE wording of COBOL2746, whichever kind of name (data-name, condition-name, index-name) the
+    /// <summary>The one wording of COBOL2746, whichever kind of name (data-name, condition-name, index-name) the
     /// written reference is; it cites the rule of the edition compiled at (1985 has no BASED clause).</summary>
     internal void ReportUnreferenceableLinkage(string written, DataItem record) =>
         data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.BelongsLinkageSectionRecordProcedureDivision, written,
@@ -325,21 +325,21 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     + "not a redefinition or renaming of one, and not BASED. Name it in the header, or describe it BASED ("
                     + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ")."));
 
-    /// <summary>⛔ THE ONE VERDICT OVER A WRITTEN DATA-NAME'S CANDIDATE SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
+    /// <summary>The one verdict over a written data-name's candidate SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
     /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName"/>,
     /// the index-name's twin <see cref="ResolveIndexName"/>); this decides what its count means.
-    /// <para>A QUALIFIED reference resolves only when exactly one declaration survives the qualifiers (CANDIDATE-SET matching, inner
+    /// <para>A qualified reference resolves only when exactly one declaration survives the qualifiers (CANDIDATE-SET matching, inner
     /// to outer, §2023:8.4.2.2.2 Format 1, the outermost qualifier optionally the owning FILE, SQ207M's <c>WRITE PRINT-REC IN
-    /// PRINT-FILE</c>). ⛔ THE UNIQUENESS DEMANDED IS OF THE MATCH, NEVER OF A QUALIFIER NAME IN ISOLATION (kb/Work R31):
-    /// §2023:8.4.2.2.1 — "Identical user-defined names may be specified in a source unit; however, uniqueness shall be established
+    /// PRINT-FILE</c>). The uniqueness demanded is of the match, never of a qualifier name in isolation:
+    /// §2023:8.4.2.2.1, "Identical user-defined names may be specified in a source unit; however, uniqueness shall be established
     /// through qualification", so legal <c>Z IN X</c> (two Xs, exactly one holding a Z) resolves. Zero or several survivors is a
-    /// resolution failure the caller reports (kb/Work R30).</para>
-    /// <para>An UNQUALIFIED reference names the nearest declaring source element's items (§2023:8.4.6.2.1 GR3)), and a
+    /// resolution failure the caller reports.</para>
+    /// <para>An unqualified reference names the nearest declaring source element's items (§2023:8.4.6.2.1 GR3), and a
     /// REPORT SECTION entry of the same spelling and element counts with them. Several is
-    /// §2023:8.4.2.2.1's ambiguity (kb/Work R33): "Qualification of a user-defined name is required unless … 1) No other name has
+    /// §2023:8.4.2.2.1's ambiguity: "Qualification of a user-defined name is required unless … 1) No other name has
     /// the identical spelling." Strict: null, and the caller's <see cref="ReportUnidentified"/> words it. <c>--permissive</c>: the
-    /// traditional first-declared match through the ONE ambiguity verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>), warned
-    /// here once per committing resolution (R30 purity: a probe warns nothing).</para>
+    /// traditional first-declared match through the one ambiguity verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>), warned
+    /// here once per committing resolution (a probe warns nothing).</para>
     /// <para>Used by every procedure-division reference (<see cref="ReferenceResolver"/>), the table(ALL) expansion (§2023:15.3) and
     /// the LENGTH OF and storage-claim operands, which read the OCCURS counts or the record before building any place.</para></summary>
     internal DataItem? DataItemNamed(WrittenQualifiedName written)
@@ -354,9 +354,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         return first;
     }
 
-    /// <summary>⛔ THE LOOKUP OF A WRITTEN NAME THAT NAMES A TABLE, REPORTED: <see cref="DataItemNamed"/>, then
+    /// <summary>The lookup of a written name that names a TABLE, reported: <see cref="DataItemNamed"/>, then
     /// the one §2023:8.4.2.2 report when no item is identified (<see cref="ReportUnidentified"/>) and the §2023:13.7.3 SR4 screen
-    /// when one is (<see cref="ScreenLinkageReference"/>) — what <see cref="Identify"/> asks for every identifier, for the
+    /// when one is (<see cref="ScreenLinkageReference"/>), what <see cref="Identify"/> asks for every identifier, for the
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
     /// argument), which read their own subscripts. Resolving without this screen would let `SEARCH L-TABLE`
     /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
@@ -374,24 +374,23 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         return item;
     }
 
-    /// <summary>⛔ THE DECLARATION AN UNQUALIFIED DATA-NAME NAMES, IN THE REFERENCE'S OWN SCOPE —
-    /// for the verbs whose operand is a <i>data-name</i> and whose rule is a predicate over the DECLARATION
+    /// <summary>The declaration an unqualified data-name names, in the reference's own scope,
+    /// for the verbs whose operand is a <i>data-name</i> and whose rule is a predicate over the declaration
     /// rather than over a storage place (SET ADDRESS OF / ALLOCATE's §2023:14.9.39.3 SR18 and §2023:14.9.3.3 SR1 based-item
     /// screen). It is <see cref="DataItemNamed"/> plus this resolver's own §2023:8.4.2.1 report, so such a verb
-    /// inherits EVERY scoping rule the resolver knows — now and later — instead of restating one.
-    /// <para>⛔ THE BYPASS THIS REPLACED ANSWERED A SCOPED QUESTION FROM THE FLAT MAP. <c>PtrResolveBased</c> read
-    /// <c>ctx.Data.ByName</c> directly, which has no notion of a reference's scope, and the based-item verdict
-    /// went wrong in BOTH directions inside a method: a legal method-local <c>01 MB BASED</c> was refused as
-    /// not-BASED (the method's own declaration was invisible), and a method-local NON-based item that legally
-    /// shadows an object-level BASED one was ACCEPTED for rebasing (the object declaration was visible when it
+    /// inherits every scoping rule the resolver knows (now and later) instead of restating one.
+    /// <para>A lookup in a flat name map has no notion of a reference's scope, and inside a method it would get the
+    /// based-item verdict wrong in both directions: a legal method-local <c>01 MB BASED</c> would be refused as
+    /// not-BASED (the method's own declaration invisible), and a method-local non-BASED item that legally
+    /// shadows an object-level BASED one would be accepted for rebasing (the object declaration visible when it
     /// must not be). §2023:11.7.4 GR5 is the rule: "If a given user-defined word is defined in the data division of this method
     /// definition and in the data division of the containing object definition, the use of that word in this method refers to the
-    /// declaration in this method. The declaration in the containing object definition is inaccessible to this method" — which
+    /// declaration in this method. The declaration in the containing object definition is inaccessible to this method", which
     /// the symbol table's lookup (<see cref="SymbolTable.IdentifyDataName"/>) implements.</para>
-    /// <para><paramref name="reference"/> is one word (the caller's own data-name screen). Returns null having REPORTED (COBOL1639) when
-    /// no declaration in scope carries the name or when several do — §2023:8.4.2.2.1's ambiguity is the ordinary qualification
-    /// question and gets the ordinary diagnostic, never the silent first-wins the bypass took. A caller distinguishes "reported"
-    /// from "resolved to the wrong kind of item" with <see cref="WasDiagnosed"/>.</para></summary>
+    /// <para><paramref name="reference"/> is one word (the caller's own data-name screen). Returns null having reported (COBOL1639) when
+    /// no declaration in scope carries the name or when several do: §2023:8.4.2.2.1's ambiguity is the ordinary qualification
+    /// question and gets the ordinary diagnostic, never a silent first-declared pick. A caller distinguishes "reported"
+    /// from "resolved to the wrong kind of item" with <see cref="ReferenceResolver.WasDiagnosed"/>.</para></summary>
     internal DataItem? DeclarationOf(WrittenReference reference)
     {
         var written = WrittenQualifiedName.Of(reference);
@@ -401,8 +400,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         return null;
     }
 
-    /// <summary>⛔ THE ONE RESOLUTION OF A WRITTEN INDEX-NAME REFERENCE — <c>index-name-1 [OF|IN qualifier] …</c>
-    /// (ISO §2023:8.4.2.2.2 Format 3) — for EVERY position that admits one: a subscript (the position walk) and the
+    /// <summary>The one resolution of a written index-name reference, <c>index-name-1 [OF|IN qualifier] …</c>
+    /// (ISO §2023:8.4.2.2.2 Format 3), for every position that admits one: a subscript (the position walk) and the
     /// identifier positions of SET, PERFORM / SEARCH VARYING and the relation condition (through
     /// <c>OperandBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
     /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
@@ -411,9 +410,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <paramref name="writtenAt"/> is the written node each report about this reference is keyed and positioned by (the
     /// <c>dataReference</c>, or the subscript's name token); the count is §2023:8.4.2.2.3 SR1's
     /// ("For each non unique user-defined name that is explicitly referenced, uniqueness shall be established
-    /// through a sequence of qualifiers that precludes any ambiguity of reference"), judged by the ONE verdict
-    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/> — the data-name's own diagnostic (COBOL1639) and
-    /// its <c>--permissive</c> disposition. A spelling that IS an index-name but whose qualifiers name no table
+    /// through a sequence of qualifiers that precludes any ambiguity of reference"), judged by the one verdict
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>: the data-name's own diagnostic (COBOL1639) and
+    /// its <c>--permissive</c> disposition. A spelling that is an index-name but whose qualifiers name no table
     /// declaring it is the same diagnostic's "not defined" arm, citing SR6.</para></summary>
     internal IndexRef ResolveIndexName(WrittenQualifiedName reference, object writtenAt)
     {
@@ -425,14 +424,14 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             data.State.ResolvedOperands.RecordIndexName(indexRef);
         string name = reference.Name;
         var qualifiers = reference.QualifierWords;
-        // Every report about this written reference — the edition gate, the SR6 "not defined", the SR1 ambiguity, the
-        // §2023:13.7.3 SR4e linkage refusal — stands AT the written index-name, not at the SET / SEARCH /
+        // Every report about this written reference (the edition gate, the SR6 "not defined", the SR1 ambiguity, the
+        // §2023:13.7.3 SR4e linkage refusal) stands AT the written index-name, not at the SET / SEARCH /
         // PERFORM / relation statement whose operand it is: the statement can carry several references, and the user
         // edits this one (the data-name's COBOL1639 already stands at its reference).
         using var at = data.Edition.At(WrittenStart(writtenAt));
         // ISO/IEC 1989:2002 Annex F.2 item 108: "Index-names may be qualified in the same manner as data and
-        // condition-names" — a COBOL-2002 relaxation (qualified-index-name-2002). Once per written
-        // reference, never from a probe (R30).
+        // condition-names", a COBOL-2002 relaxation (qualified-index-name-2002). Once per written
+        // reference, never from a probe.
         if (qualifiers.Count > 0 && refs.ReportOnce(writtenAt, ReferenceReportRule.QualifiedIndexGate))
             ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.QualifiedIndexName2002,
                 $"the qualified index-name '{ReferenceUniqueness.WrittenQualified(name, qualifiers)}'");
@@ -441,10 +440,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ScreenLinkageIndex(one, name, qualifiers, writtenAt);
             return new IndexRef(IndexRefOutcome.Resolved, one);
         }
-        // R30 purity: a probe never diagnoses, and of the several asks one written reference gets
-        // (SET classifies its operand, then binds it) only the first committing one reports. The OUTCOME is the
-        // same at every ask — only the report is once (a second ask that answered Failed
-        // handed the backend the inert "1" as a SET receiver, CS0131).
+        // A probe never diagnoses, and of the several asks one written reference gets
+        // (SET classifies its operand, then binds it) only the first committing one reports. The outcome is the
+        // same at every ask, only the report is once (a second ask that answered a different outcome could
+        // hand the backend the inert "1" as a SET receiver, which does not compile).
         bool report = refs.ReportOnce(writtenAt, ReferenceReportRule.IndexName);
         string written = ReferenceUniqueness.WrittenQualified(name, qualifiers);
         if (cands.Count == 0)
@@ -455,14 +454,14 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         }
         if (data.Uniqueness.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)
             return new IndexRef(IndexRefOutcome.Failed, null);
-        // --permissive: warned, and resolved to the first declaration, which is then screened like a unique one —
-        // ambiguity is a fault of the WRITTEN reference and does not excuse the table it resolves to (§2023:13.7.3 SR4e):
+        // --permissive: warned, and resolved to the first declaration, which is then screened like a unique one,
+        // ambiguity is a fault of the written reference and does not excuse the table it resolves to (§2023:13.7.3 SR4e):
         // an index of a linkage record outside the USING phrase is refused as it would be for a unique reference).
         ScreenLinkageIndex(first, name, qualifiers, writtenAt);
         return new IndexRef(IndexRefOutcome.Resolved, first);
     }
 
-    /// <summary>The first token of a written index-name reference — the key <see cref="ResolveIndexName"/> is asked
+    /// <summary>The first token of a written index-name reference, the key <see cref="ResolveIndexName"/> is asked
     /// with: the reference's <see cref="Core.DataReferenceContext"/> or its name <see cref="IToken"/>.</summary>
     private static IToken WrittenStart(object writtenAt) => writtenAt switch
     {
@@ -472,9 +471,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             $"a written index-name reference is a parse context or a token, not {writtenAt.GetType().Name}", nameof(writtenAt)),
     };
 
-    /// <summary>§2023:13.7.3 SR4e: an index-name of a linkage table is referenceable exactly when the table is — the
+    /// <summary>§2023:13.7.3 SR4e: an index-name of a linkage table is referenceable exactly when the table is, the
     /// decision <see cref="ScreenLinkageReference"/> asks of a data-name, asked once per written reference (a probe
-    /// never reports, R30).</summary>
+    /// never reports).</summary>
     private void ScreenLinkageIndex(IndexDeclaration decl, string name, IReadOnlyList<string> qualifiers, object writtenAt)
     {
         if (data.Linkage.UnreferenceableLinkageRecord(decl.Table) is not { } record
@@ -484,9 +483,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>§2023:13.7.3 SR4 (§1985:X.5.1 GR4) for function-pointer-name-1 of a function-identifier (§2023:8.4.3.2.3 SR4),
-    /// written as a word, not a <c>dataReference</c>: the pointer is a data item, referenceable exactly when its record is —
+    /// written as a word, not a <c>dataReference</c>: the pointer is a data item, referenceable exactly when its record is,
     /// the decision <see cref="ScreenLinkageReference"/> asks of a data-name, asked once per written reference (a probe never
-    /// reports, R30).</summary>
+    /// reports).</summary>
     internal void ScreenLinkageFunctionPointer(IToken written, DataItem pointer)
     {
         if (data.Linkage.UnreferenceableLinkageRecord(pointer) is not { } record

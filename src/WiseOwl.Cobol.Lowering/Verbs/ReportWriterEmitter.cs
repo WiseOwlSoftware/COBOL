@@ -16,7 +16,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
 /// The report writer statements (ISO/IEC 1989:2023 §2023:14.9.16 GENERATE, §2023:14.9.21 INITIATE, §2023:14.9.45 SUPPRESS, §2023:14.9.46 TERMINATE) and the
 /// §2023:14.9.49.4 GR4 USE BEFORE REPORTING selectors they hand the engine, as emit-tree nodes of the family <see cref="EmitFamily.ReportWriter"/>. The REPORT SECTION
-/// itself — the engines, their construction, the presence probes and the compose methods the engine runs — is <see cref="ReportSectionEmitter"/>'s.
+/// itself (the engines, their construction, the presence probes and the compose methods the engine runs) is <see cref="ReportSectionEmitter"/>'s.
 /// </summary>
 internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatch, EcState ecState, CheckingScopeEmitter scopes)
 {
@@ -43,15 +43,15 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
             if (unit.Bound.Declaratives is { } ds
                 && ds.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g) && (!globalOnly || d.Global)))
                 return true;
-            if (unit.Data.Reports.Depth(r) == 0) break;   // the declaring program — GR4 b)'s walk ends here
+            if (unit.Data.Reports.Depth(r) == 0) break;   // the declaring program: GR4 b)'s walk ends here
         }
         return false;
     }
 
     /// <summary>The members, for every report <paramref name="unit"/> can see whose GR4 chain has a qualifying
     /// declarative, of the selector the engine asks just before producing each group (§2023:14.9.49.4 GR8): the unit's
-    /// own declarative for the group — any, when the statement is this unit's (GR4 a)); only a GLOBAL one when
-    /// the walk arrived from a contained program (GR4 b)) — run in THIS instance (the declaring program's data,
+    /// own declarative for the group, any, when the statement is this unit's (GR4 a)); only a GLOBAL one when
+    /// the walk arrived from a contained program (GR4 b)), run in this instance (the declaring program's data,
     /// §2023:8.4.6.2), else the next container outward. Records the reports whose statements pass it in
     /// <see cref="DispatchState.BeforeReportingSelectors"/>. Nodes of the program class (<see cref="EmitContext.Tree"/>).</summary>
     public ImmutableArray<EmitMember> EmitBeforeReportingSelectors(BoundUnit unit)
@@ -91,13 +91,13 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         return members.ToImmutable();
     }
 
-    /// <summary>The METHOD's half of §2023:14.9.49.4 GR4: a method is a source element of its own
-    /// (§2023:14.2.2 SR10 admits USE declaratives in a method definition; design SSOT §9.10), so its GENERATE and
-    /// TERMINATE statements select over ITS declaratives — GR4 a) — and, being contained in no source element with a
-    /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
-    /// FUNCTIONS of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
+    /// <summary>The method's half of §2023:14.9.49.4 GR4: a method is a source element of its own
+    /// (§2023:14.2.2 SR10 admits USE declaratives in a method definition), so its GENERATE and
+    /// TERMINATE statements select over its declaratives, GR4 a), and, being contained in no source element with a
+    /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are local
+    /// functions of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
     /// class half owns: the same nodes as a program's, each slot and function named in the method's <see cref="DispatchState.MethodUse"/>, returned as the
-    /// statements of its body in order (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
+    /// statements of its body in order. The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
     public ImmutableArray<EmitStmt> EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls)
     {
         var statements = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -121,7 +121,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         return statements.ToImmutable();
     }
 
-    /// <summary>A selector case: run declarative <paramref name="i"/> and answer what <c>__RunUse</c> returns — the
+    /// <summary>A selector case: run declarative <paramref name="i"/> and answer what <c>__RunUse</c> returns, the
     /// <see cref="DispatchResult"/> action of its RESUME, if one was executed (§2002:14.8.31.3 GR2, GR3), which the engine
     /// turns into the abandonment of the GENERATE or TERMINATE (<c>ReportGroupPresentation.RunBeforeReporting</c>). In a
     /// compilation that uses no part of the EC model <c>__RunUse</c> returns nothing, and no RESUME exists to answer
@@ -133,9 +133,9 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         return ecState.Active ? [b.Return(call)] : [b.Do(call), b.Return(b.Constant(SelectorResult, DispatchResult.Normal))];
     }
 
-    /// <summary>The ONE selector body (programs: a member; methods: a local function): the switch over the groups of
-    /// <paramref name="r"/> that <paramref name="decls"/> name, each case running its declarative through <paramref name="runUse"/> — any
-    /// declarative for a statement of this element, only a GLOBAL one for a walk from a contained program (<c>__globalOnly</c>, GR4 b)) — then
+    /// <summary>The one selector body (programs: a member; methods: a local function): the switch over the groups of
+    /// <paramref name="r"/> that <paramref name="decls"/> name, each case running its declarative through <paramref name="runUse"/>, any
+    /// declarative for a statement of this element, only a GLOBAL one for a walk from a contained program (<c>__globalOnly</c>, GR4 b)), then
     /// <paramref name="tail"/>.</summary>
     private static Block SelectorBody(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, ReportModel r, Func<int, ImmutableArray<EmitStmt>> runUse, EmitStmt tail)
     {
@@ -165,7 +165,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     private static readonly PrimitiveType SelectorInt = new(Primitive.Int32);
     private static readonly PrimitiveType SelectorBool = new(Primitive.Boolean);
 
-    /// <summary>What a selector answers: a <see cref="DispatchResult"/> value — <see cref="DispatchResult.NoHandler"/> when no
+    /// <summary>What a selector answers: a <see cref="DispatchResult"/> value, <see cref="DispatchResult.NoHandler"/> when no
     /// declarative qualified, else the action of the one that ran.</summary>
     private static readonly PrimitiveType SelectorResult = new(Primitive.Int32);
 
@@ -188,7 +188,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         return b.Coalesce(b.Load(Slot()), b.Store(Slot(), b.Lambda(null, [gi], b.Block(b.Return(select)), SelectorDelegate, isStatic: false)));
     }
 
-    /// <summary>The engine of <paramref name="r"/> as THIS unit reaches it — its own field, or the declaring
+    /// <summary>The engine of <paramref name="r"/> as this unit reaches it: its own field, or the declaring
     /// container's through the <c>__outer</c> chain for an inherited GLOBAL report (§2023:13.18.27.4 GR2).</summary>
     private EmitExpr Engine(ReportModel r) =>
         ctx.RequiredTree("ReportWriterEmitter: a report's engine").Places.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r));
@@ -215,8 +215,8 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         using var family = b.Family(EmitFamily.ReportWriter);
         if (s.Detail is { } det && det.Name is null)
         {
-            // A GENERATE-able detail always has a data-name (§2023:13.16.3 SR7) — unreachable unless the binder let
-            // an unnamed group through; loud, never a silent wrong-group generate (§1.4).
+            // A GENERATE-able detail always has a data-name (§2023:13.16.3 SR7): unreachable unless the binder let
+            // an unnamed group through; loud, never a silent wrong-group generate.
             return [LoudStmt(b, $"GENERATE of an unnamed detail group of report {s.Report.Name}")];
         }
         var selector = SelectorArgument(b, s.Report);
@@ -235,8 +235,8 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
 
     private static readonly PrimitiveType SelectorText = new(Primitive.String);
 
-    /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
-    /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
+    /// <summary>The engine call(s) of a presenting statement (a GENERATE or TERMINATE, the two statements that print report
+    /// lines) inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
     /// methods those calls run (<c>ReportClauseEmitter.UnderPresentingChecking</c> and <c>ReportLineEmitter.FieldImage</c>): the compose reads the flags back as the
     /// <see cref="SizeChecks"/> it passes to every checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
     /// transfer's selector. The scope is <see cref="CheckingScopeEmitter.SizeCheckingScope"/>, so a USE BEFORE REPORTING procedure the engine runs between two groups starts
@@ -244,11 +244,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls) => scopes.SizeCheckingScope(calls);
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
-    /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the CURRENT
-    /// instance of that group only when the statement executes during that group's own hook (GR1/GR2)
-    /// — printing, page advance, NEXT GROUP and LINE-COUNTER changes, but NOT the end-of-group sum reset.
+    /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the current
+    /// instance of that group only when the statement executes during that group's own hook (GR1/GR2),
+    /// printing, page advance, NEXT GROUP and LINE-COUNTER changes, but not the end-of-group sum reset.
     /// The argument is the group's ordinal in its report description: the <c>ReportGroup.Index</c> that
-    /// <c>ReportSectionEmitter.EmitReportConstruction</c>'s AddGroup order assigns and the §2023:14.9.49.4 GR3 selector switches on.</summary>
+    /// <c>ReportSectionEmitter.EmitReportConstruction</c>'s AddGroup order assigns and the §2023:14.9.49.4 GR4 selector switches on.</summary>
     public ImmutableArray<EmitStmt> EmitSuppress(BoundSuppress s)
     {
         var b = Builder;

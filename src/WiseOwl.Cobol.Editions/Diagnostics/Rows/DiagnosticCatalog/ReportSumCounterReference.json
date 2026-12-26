@@ -16,11 +16,11 @@
   "citation": "§2023:8.4.2.2.1",
   "rule1985": "§1985:IV.4.3.8.1 SR3 / §1985:XIII.3.19.3 SR5 / §1985:XIII.3.19.4 GR1 / §1985:XIII.3.19.4 GR5",
   "doc": [
-    "COBOL2145 — a procedure division reference to a SUM COUNTER that identifies no single counter:",
+    "COBOL2145: a procedure division reference to a sum counter that identifies no single counter:",
     "the qualifiers written reach no counter of the name, or the name with its qualifiers is established by more",
     "than one entry. ISO §2023:13.18.54.4 GR5 makes the data-name the counter's name and GR12 permits statements to",
-    "read and alter it, but GR1 gives EVERY entry its own counter, so a name two entries share identifies none of",
-    "them (§2023:8.4.2.2.1) until qualification (§2023:8.4.2.2.2 Format 1; §2023:8.4.2.2.3 SR4 — the report group entries the",
+    "read and alter it, but GR1 gives every entry its own counter, so a name two entries share identifies none of",
+    "them (§2023:8.4.2.2.1) until qualification (§2023:8.4.2.2.2 Format 1; §2023:8.4.2.2.3 SR4: the report group entries the",
     "SUM entry is subordinate to, then its report-name) picks one."
   ],
   "arms": [

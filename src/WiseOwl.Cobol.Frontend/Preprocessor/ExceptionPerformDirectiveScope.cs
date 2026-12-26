@@ -11,25 +11,25 @@ using Core = CobolParserCore;
 /// "An implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1.
 /// Immediately preceding the END PERFORM phrase, there is an implicit POP ALL …".
 ///
-/// <para>⛔ ONE MECHANISM. The two ops go through the SAME <see cref="DirectiveStateStack"/> as a written
-/// <c>&gt;&gt;PUSH ALL</c> / <c>&gt;&gt;POP ALL</c> (§2023:7.3.22.4 GR2 / §2023:7.3.20.4 GR3), so EVERY directive state the
-/// stack carries is saved at the end of imperative-statement-1 and restored before END-PERFORM — in ALL THREE places
-/// that state lives: the post-COPY line-scoped timelines (TURN, REF-MOD-ZERO-LENGTH, FLAG-02/14 bound options —
+/// <para>One mechanism. The two ops go through the SAME <see cref="DirectiveStateStack"/> as a written
+/// <c>&gt;&gt;PUSH ALL</c> / <c>&gt;&gt;POP ALL</c> (§2023:7.3.22.4 GR2 / §2023:7.3.20.4 GR3), so every directive state the
+/// stack carries is saved at the end of imperative-statement-1 and restored before END-PERFORM, in all three places
+/// that state lives: the post-COPY line-scoped timelines (TURN, REF-MOD-ZERO-LENGTH, FLAG-02/14 bound options,
 /// <see cref="DirectiveResults.WithStackOps"/>); the reference-format normalizer's SOURCE FORMAT
 /// (<see cref="ImplicitFormatOps"/>, keyed to the physical lines of the file each op was written in); and the
-/// conditional-compilation driver's compilation-variable table and frontend-inline FLAG options
+/// conditional-compilation driver's compilation-variable table and frontend-inline flag options
 /// (<see cref="TextManipulationRun"/>'s implicit-op program, keyed to its state encounters by
 /// <see cref="ConditionalCompilationResult.KeyImplicitOps"/>). Only the parse tree can place the ops, so the front end
-/// collects them after the parse and — when a DEFINE, FLAG or SOURCE FORMAT written inside a bracket would change what
-/// a later directive or line sees — re-runs the stages that hold the state with them
-/// (<c>Frontend.Parse</c>). The "TURN OFF ALL" half of the same sentence is the binder's
+/// collects them after the parse and (when a DEFINE, flag or SOURCE FORMAT written inside a bracket would change what
+/// a later directive or line sees) re-runs the stages that hold the state with them
+/// (<c>ImplicitOpFixedPoint</c>). The "TURN OFF ALL" half of the same sentence is the binder's
 /// <c>TurnState.WithAllDisabledFrom</c>.</para>
 ///
-/// <para>Placement, in the resultant-line frame every directive event uses: the PUSH at the LAST line of
-/// imperative-statement-1 (every directive written after it — a directive occupies its own line — is pushed
+/// <para>Placement, in the resultant-line frame every directive event uses: the PUSH at the last line of
+/// imperative-statement-1 (every directive written after it, a directive occupies its own line, is pushed
 /// over), the POP at the END-PERFORM line (every construct from there on sees the restored state). Ops are
-/// returned in BOUNDARY order (the PUSH after its token, the POP before its), so on a shared line an inner PERFORM's
-/// POP precedes an outer one's PUSH or POP — also when the inner END-PERFORM is the token that ends the outer
+/// returned in boundary order (the PUSH after its token, the POP before its), so on a shared line an inner PERFORM's
+/// POP precedes an outer one's PUSH or POP, also when the inner END-PERFORM is the token that ends the outer
 /// imperative-statement-1.</para>
 /// </summary>
 public static class ExceptionPerformDirectiveScope
@@ -41,22 +41,22 @@ public static class ExceptionPerformDirectiveScope
     {
         var collector = new Collector();
         collector.Visit(tree);
-        // Ordered by KEY, stably (OrderBy), never by an unstable Sort. The key is the BOUNDARY between tokens an op sits
-        // on — the boundary b lies between token b − 1 and token b: a PUSH is "at the end of" imperative-statement-1,
-        // so AFTER its last token (b = token + 1); a POP is "immediately preceding" END-PERFORM, so BEFORE that token
+        // Ordered by KEY, stably (OrderBy), never by an unstable Sort. The key is the boundary between tokens an op sits
+        // on, the boundary b lies between token b − 1 and token b: a PUSH is "at the end of" imperative-statement-1,
+        // so after its last token (b = token + 1); a POP is "immediately preceding" END-PERFORM, so before that token
         // (b = token). That orders an inner construct's POP before the outer PUSH when the inner END-PERFORM is the
-        // very token that ends the outer imperative-statement-1 — a token-index key put the outer PUSH first, so the
-        // stack paired the inner POP with the outer PUSH and dropped the pair.
+        // very token that ends the outer imperative-statement-1. A plain token-index key would put the outer PUSH
+        // first, and the stack would pair the inner POP with the outer PUSH.
         return [.. collector.Ops.OrderBy(o => o.Key).Select(o => o.Op)];
     }
 
-    /// <summary>⛔ THE ONE PAIRING of §2023:14.9.28.4 GR14's implicit ops: each POP of
-    /// <paramref name="ops"/> — a list <see cref="ImplicitOps"/> returned, or a subsequence of it made of whole pairs —
+    /// <summary>The one pairing of §2023:14.9.28.4 GR14's implicit ops: each POP of
+    /// <paramref name="ops"/> (a list <see cref="ImplicitOps"/> returned, or a subsequence of it made of whole pairs)
     /// with the PUSH it closes, as index pairs in the order the POPs stand. The ops nest (every exception-checking PERFORM
     /// contributes a PUSH then a POP, in boundary order), so a stack pairs them; an op without its partner is a broken
-    /// invariant of this class, never source text, and throws. Every consumer — the reference format's placement
+    /// invariant of this class, never source text, and throws. Every consumer, the reference format's placement
     /// (<see cref="ImplicitFormatOps.Place"/>) and boundaries (<see cref="LogicalLineConverter"/>), the conditional-
-    /// compilation driver's keying (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>) — pairs through here and
+    /// compilation driver's keying (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>), pairs through here and
     /// supplies only which pairs it keeps, so the format restore and the directive-state restore agree on every bracket.</summary>
     public static IReadOnlyList<(int Push, int Pop)> Pairs(IReadOnlyList<DirectiveStackOp> ops)
     {
@@ -83,11 +83,11 @@ public static class ExceptionPerformDirectiveScope
 
         public override object? VisitPerformStatement(Core.PerformStatementContext p)
         {
-            // The ONE Format-3 discriminator the binder and the edition gate share (PerformFormat.IsFormat3);
+            // The one Format-3 discriminator the binder and the edition gate share (PerformFormat.IsFormat3);
             // only the inline arm carries statementBlock + END-PERFORM.
             if (p.procedureName().Length == 0 && p.statementBlock() is { Stop: { } imp1End } && PerformFormat.IsFormat3(p))
             {
-                // The two ops are a PAIR — one without the other has nothing to save or restore — so both or neither.
+                // The two ops are a pair (one without the other has nothing to save or restore) so both or neither.
                 (long Key, DirectiveStackOp Op)? pop = null;
                 if (p.END_PERFORM()?.Symbol is { } end)
                     pop = (end.TokenIndex, new DirectiveStackOp(end.Line, DirectiveStackKind.Pop, null));

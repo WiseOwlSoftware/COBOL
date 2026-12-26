@@ -8,12 +8,12 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// THE PORTABLE PDB'S DEBUG TABLES (kb/Work PB6834, PB7250; the Portable PDB v1.0 format specification): one Document row per
+/// The portable PDB's debug tables (the Portable PDB v1.0 format specification): one Document row per
 /// <see cref="IlDocument"/>, and per MethodDef row in order one MethodDebugInformation row (its sequence-points blob) and
 /// its LocalScope and LocalVariable rows. The ImportScope rows are the module's chain (<see cref="IlFinishedModule.ImportScope"/>),
 /// root first, each with its imports blob, added exactly when some body has a local scope; every LocalScope row, nested ones
 /// included, names the chain's innermost scope, as Roslyn writes it. The Cecil writer states the same rows.
-/// System.Reflection.Metadata serializes LocalScope rows in the order they are added and does not check it (D1 rerun: rows
+/// System.Reflection.Metadata serializes LocalScope rows in the order they are added and does not check it (rows
 /// added out of order serialize without error); the bodies' scopes have passed <see cref="IlModuleValidator"/>, which holds
 /// them to the order the format requires, and methods are added in row order.
 /// </summary>

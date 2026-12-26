@@ -9,7 +9,7 @@
     "specified in the associated USE statement.\""
   ],
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0713 — RESUME in a GLOBAL declarative.",
+  "doc": "COBOL0713: RESUME in a declarative procedure whose USE statement carries the GLOBAL phrase (§2023:14.9.33.3 SR2).",
   "arms": [
     {
       "name": "ResumeNotSpecifiedDeclarativeProcedureWhose",

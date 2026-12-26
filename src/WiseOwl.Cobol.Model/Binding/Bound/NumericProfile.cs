@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ WHAT A NUMERIC FUNCTION'S VALUE IS OF ITS ARGUMENTS. What its work adds to them, whether it aligns them to one scale, whether it
+/// <summary>What a NUMERIC function's value is of its arguments. What its work adds to them, whether it aligns them to one scale, whether it
 /// returns one of them and how a standard mode forms it are functions of the shape (<see cref="ValueShapes"/>), each a switch over every
 /// member, so a shape added here fails the build where it has no arm.</summary>
 internal enum ValueShape
@@ -61,12 +61,12 @@ internal enum ValueShape
     /// arguments.</summary>
     /// <remarks>
     /// <list type="bullet">
-    ///   <item>SQRT — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root.</item>
-    ///   <item>FACTORIAL — §2023:15.36.4 RV1c on the SDIDI, each multiplication rounded as the mode rounds it, where a native call's value is
+    ///   <item>SQRT, §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root.</item>
+    ///   <item>FACTORIAL, §2023:15.36.4 RV1c on the SDIDI, each multiplication rounded as the mode rounds it, where a native call's value is
     ///         exact; INTEGER-OF-BOOLEAN the same.</item>
-    ///   <item>ANNUITY, PRESENT-VALUE, VARIANCE, STANDARD-DEVIATION — their equivalent arithmetic expressions DIVIDE, so even an
+    ///   <item>ANNUITY, PRESENT-VALUE, VARIANCE, STANDARD-DEVIATION, their equivalent arithmetic expressions DIVIDE, so even an
     ///         all-fixed-point argument list must evaluate in SDIDI form.</item>
-    ///   <item>COMBINED-DATETIME — §2023:15.17.4 RV1's <c>argument-1 + (argument-2 / 100000)</c> puts up to 36 fraction digits beside a 7-digit
+    ///   <item>COMBINED-DATETIME, §2023:15.17.4 RV1's <c>argument-1 + (argument-2 / 100000)</c> puts up to 36 fraction digits beside a 7-digit
     ///         date (argument-2 has no fraction-digit limit, §2023:15.5.5), more than the intermediate holds, so its addition rounds a
     ///         fixed-point argument too.</item>
     /// </list>
@@ -110,7 +110,7 @@ internal enum ValueBound
     ByBooleanPositions,
 }
 
-/// <summary>⛔ WHAT BECOMES OF A STANDARD INTERMEDIATE DATA ITEM THAT IS AN ARGUMENT UNDER ARITHMETIC IS STANDARD. It is "rounded to 31 digits" when
+/// <summary>What becomes of a standard intermediate data item that is an argument under arithmetic is standard. It is "rounded to 31 digits" when
 /// it "is the argument of a function and there is no equivalent arithmetic expression defined for the rules of the function, unless otherwise
 /// specified in the rules for a function or unless situation 1, above, applies" (§2002:8.8.1.3.1.3 situation 2; §2014:8.8.1.3.1.3.1 the
 /// same). <c>StandardArgumentRoundingDriftTests</c> derives the functions with an equivalent expression from both editions' text.</summary>
@@ -120,7 +120,7 @@ internal enum StandardArgument
     Rounded,
     /// <summary>Kept at 32 digits. The function's 2002 or 2014 returned-value rules give an equivalent arithmetic expression, whose operand the
     /// argument is; or its rules say "When standard arithmetic is specified, argument-1 is not rounded" (SQRT, §2002:15.68.3 RV1, 2014 the
-    /// same); or it COMPARES its arguments, situation 1's exception: "except when the comparison is among the arguments of an intrinsic
+    /// same); or it compares its arguments, situation 1's exception: "except when the comparison is among the arguments of an intrinsic
     /// function, in which case it shall not be rounded and all 32 digits shall be used" (MAX, MIN, ORD-MAX, ORD-MIN).</summary>
     KeepsAllDigits,
     /// <summary>INTEGER, the one edition edge: 2002 says its argument "is not rounded" (§2002:15.34.3 RV1) and 2014 does not
@@ -128,9 +128,9 @@ internal enum StandardArgument
     ByEdition,
 }
 
-/// <summary>⛔ WHAT THE IMPLEMENTOR DETERMINES FOR A NUMERIC FUNCTION, one row per function: the shape of its value and the carriers it has a body
+/// <summary>What the implementor determines for a NUMERIC function, one row per function: the shape of its value and the carriers it has a body
 /// on. <see cref="FunctionCarrierLaw"/> decides from the row which of the columns a call takes, and the lowering has a body for each of them (the
-/// recipe table of <c>IntrinsicRenderer</c>, which is refused when its bodies are not the declared columns).</summary>
+/// recipe table <c>FunctionRecipes</c>, which is refused when its bodies are not the declared columns).</summary>
 /// <param name="Shape">What the value is of the arguments.</param>
 /// <param name="Columns">The carriers the function has a body on.</param>
 /// <param name="Family">The family of the native value.</param>
@@ -245,7 +245,7 @@ internal static class NumericProfiles
 #pragma warning restore CS8524
 }
 
-/// <summary>⛔ THE FACTS THAT FOLLOW FROM A FUNCTION'S SHAPE, each a switch over every <see cref="ValueShape"/>.</summary>
+/// <summary>The facts that follow from a function's shape, each a switch over every <see cref="ValueShape"/>.</summary>
 internal static class ValueShapes
 {
 #pragma warning disable CS8524 // every member is named
@@ -253,7 +253,7 @@ internal static class ValueShapes
     /// (§2023:15.59.4 RV1 / §2023:15.63.4 RV1), ORD-MAX and ORD-MIN its ordinal number (§2023:15.71.4 RV1 / §2023:15.72.4 RV1), and MEDIAN over an
     /// odd count the middle argument (§2023:15.61.1 "returns the content of the argument whose value is the middle value"; the mean an even count
     /// gives is no selection, <see cref="IntrinsicCarrierRules.ReturnsMeanOfMiddlePair"/>). Every comparison is made "according to the rules for
-    /// simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3). A MIXED list is taken
+    /// simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3). A mixed list is taken
     /// to the exact values under native arithmetic, so the compared and the selected argument keep their own carriers.</summary>
     internal static bool Selects(this ValueShape shape) => shape switch
     {
@@ -270,10 +270,10 @@ internal static class ValueShapes
     /// <remarks>
     /// <para>Under a standard mode §2023:15.4.1 r1 makes a function that cross-aligns equal its equivalent arithmetic expression (§2023:15.61.4
     /// MEDIAN, §2023:15.62.4 MIDRANGE, §2023:15.64.4 MOD, §2023:15.76.4 RANGE, §2023:15.77.4 REM, §2023:15.88.4 SUM), and each argument converts to
-    /// the SDIDI INDIVIDUALLY (§2023:8.8.1.5.2 GR1), so no common scale is ever formed. The native Int128 body aligns first, and alignment
-    /// MULTIPLIES: a 31-digit integer beside a scale-18 item needs 49 digits, where the SDIDI holds the answer exactly.</para>
+    /// the SDIDI individually (§2023:8.8.1.5.2 GR1), so no common scale is ever formed. The native Int128 body aligns first, and alignment
+    /// multiplies: a 31-digit integer beside a scale-18 item needs 49 digits, where the SDIDI holds the answer exactly.</para>
     /// <para>MAX, MIN, ORD-MAX and ORD-MIN do not: they compare each argument at its own scale, because §2023:15.59.4, §2023:15.63.4,
-    /// §2023:15.71.4 and §2023:15.72.4 return the CONTENT or the ORDINAL of an argument.</para>
+    /// §2023:15.71.4 and §2023:15.72.4 return the content or the ordinal of an argument.</para>
     /// </remarks>
     internal static bool StandardValueIsTheSdidiBodys(this ValueShape shape) => shape switch
     {
@@ -287,7 +287,7 @@ internal static class ValueShapes
     /// "if the operand value cannot be expressed exactly in an SDIDI, the value is rounded according to the rules in 11.9.11")?</summary>
     /// <remarks>
     /// <para>ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1) and FRACTION-PART (§2023:15.42.4 RV1) have an
-    /// EQUIVALENT ARITHMETIC EXPRESSION over the argument, whose operand it is (§2023:15.4.1 RV1); a selection's argument is converted because
+    /// equivalent arithmetic expression over the argument, whose operand it is (§2023:15.4.1 RV1); a selection's argument is converted because
     /// its comparisons are (§2023:8.8.4.2.4). A 16-byte binary container holds 39 digits, and <c>FUNCTION ABS(S)</c> of S = -2^127 is the
     /// rounded 170141183460469231731687303715884100000, a value its receiver holds.</para>
     /// <para>INTEGER is not one: §2023:15.44.4 RV1 gives it no equivalent arithmetic expression, "the greatest integer less than or equal to the

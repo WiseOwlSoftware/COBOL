@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Where a class, interface or method symbol came from (DESIGN-external-repository §10.1) — the ONE answer to the question every consumer
+/// <summary>Where a class, interface or method symbol came from: the one answer to the question every consumer
 /// asks, "has it a source definition?" (the same for <see cref="OoMethodSymbol"/>).</summary>
 public enum OoSymbolOrigin
 {
@@ -18,12 +18,12 @@ public enum OoSymbolOrigin
     /// <c>ImportedOoSymbols.Class</c> from its record: reached by identity, never emitted.</summary>
     Imported,
 
-    /// <summary>A METHOD the compiler built from other source of the group — a PROPERTY clause's accessor (ISO §2023:13.18.42): emitted like a
+    /// <summary>A METHOD the compiler built from other source of the group, a PROPERTY clause's accessor (ISO §2023:13.18.42): emitted like a
     /// source method, but with no METHOD-ID of its own (<c>SourceMap.Of</c> throws for it). No class is generated.</summary>
     Generated,
 
-    /// <summary>A plain .NET type the CLR type provider answers (DESIGN-external-repository §4.6) — named so the origin set is
-    /// closed; nothing builds one until that provider exists.</summary>
+    /// <summary>A plain .NET type a CLR type provider answers: named so the origin set is
+    /// closed; there is no such provider, so nothing builds one.</summary>
     Clr,
 }
 
@@ -50,22 +50,21 @@ public sealed record MethodSearchByName(bool Factory, IReadOnlyList<OoMethodSymb
     public bool IsApart => !ResultsHeld || Methods.Any(m => m.Slot != Methods[0].Slot);
 }
 
-/// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
-/// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>, §2023:4.5), which is how
-/// <c>ImportedOoSymbols.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
+/// <summary>The assembly an imported class or interface was taken from: its file, its
+/// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>), which is how
+/// <c>ImportedOoSymbols.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace, and its
 /// assembly simple name, which is how another assembly's <c>AssemblyRef</c> table names it (<c>ExpansionPlacementPass</c>: an existing expansion
 /// serves a compilation only when it is compiled against the assemblies that compilation's classes live in; ISO §2023:9.3.12).</summary>
 public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrNamespace, string AssemblyName);
 
 /// <summary>One class of the pass-1 table: identity, base link, and the method roster (name → symbol,
-/// case-insensitive per §2023:8.3.2.2). <see cref="ClrName"/> is the emitted C# type name — the SAME mapping
-/// <c>PicInfo.Carrier</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
+/// case-insensitive per §2023:8.3.2.2). <see cref="ClrName"/> is the emitted C# type name.</summary>
 public sealed class OoClassSymbol
 {
     /// <summary>The key an imported class has in the class table and in every object-reference description naming it
-    /// (<see cref="Name"/>): <c>class "&lt;identity&gt;"</c>, the spelling DESIGN-external-repository §8.7 gives an
-    /// identity no source element has a word for. A word is per source element (§2023:8.4.6.4), so two elements may give one
-    /// identity two words or two identities one word; the key is group-wide and — a quote and a space are in no COBOL word —
+    /// (<see cref="Name"/>): <c>class "&lt;identity&gt;"</c>, a spelling for an identity no source element needs to have
+    /// a word for. A word is per source element (§2023:8.4.6.4), so two elements may give one
+    /// identity two words or two identities one word; the key is group-wide and (a quote and a space are in no COBOL word)
     /// can be neither a group class's word nor another identity's.</summary>
     public static string ImportedKey(string identity) => $"class \"{identity}\"";
 
@@ -96,16 +95,16 @@ public sealed class OoClassSymbol
     /// <summary>The name externalized to the operating environment (ISO §2023:11.3.4 GR1: "literal-1, if
     /// specified, is the name of the class that is externalized to the operating environment"), from the
     /// CLASS-ID <c>AS literal-1</c>; else <see cref="Name"/>. An object-class-name is only ever referenced
-    /// by a user-defined WORD (§2023:8.4.6.4 — the containing definition or a REPOSITORY entry), so nothing
-    /// in COBOL resolves against this, and a written class's <see cref="ClrName"/> does NOT derive from it: a description
+    /// by a user-defined word (§2023:8.4.6.4, the containing definition or a REPOSITORY entry), so nothing
+    /// in COBOL resolves against this, and a written class's <see cref="ClrName"/> does not derive from it: a description
     /// with no type name of its own is typed by the class's word (<see cref="ObjectRefDescriptor.Class"/>). An expansion's does,
     /// because its externalized name is its identity (§2023:9.3.12), and its descriptions carry it (<see cref="DescribedClrName"/>).</summary>
     public string ExternalizedName { get; init; }
 
-    /// <summary>The repository record an IMPORTED class was decoded from (null for a class of this group and for the standard class):
-    /// what an expansion that names the class is keyed on (<c>ExpansionKey</c>, DESIGN-external-repository §10.5).</summary>
+    /// <summary>The repository record an imported class was decoded from (null for a class of this group and for the standard class):
+    /// what an expansion that names the class is keyed on (<c>ExpansionKey</c>).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
-    /// <summary>The CLR type name of the class's OBJECT half — the module's ABI, the same for every backend:
+    /// <summary>The CLR type name of the class's object half, the module's ABI, the same for every backend:
     /// <see cref="CsNames.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
     /// keyword.</summary>
     public ClrTypeName ClrName { get; }
@@ -116,19 +115,19 @@ public sealed class OoClassSymbol
     /// <c>ImportedOoSymbols</c>.</summary>
     public OoSymbolOrigin Origin { get; }
 
-    /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> class was taken from (DESIGN-external-repository
-    /// §2023:10.1); null for every other origin. Its <see cref="ClrName"/> is the type's full name under <c>global::</c>, so the
+    /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> class was taken from;
+    /// null for every other origin. Its <see cref="ClrName"/> is the type's full name under <c>global::</c>, so the
     /// generated code reaches the type without a source declaration of it, and the backend references the assembly
     /// (<c>BackendOptions.RepositoryReferences</c>).</summary>
     public ImportedFrom? Imported { get; init; }
-    /// <summary>The FIRST INHERITS class-name as written — null for a root class.</summary>
+    /// <summary>The first INHERITS class-name as written: null for a root class.</summary>
     public string? BaseName { get; init; }
 
-    /// <summary>The FULL `INHERITS FROM` list as written (§2002:11.2.1, §2023:11.3.2: "INHERITS FROM { object-class-name-2 } …"),
-    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 GRL2.2).</summary>
+    /// <summary>The full `INHERITS FROM` list as written (§2002:11.2.1, §2023:11.3.2: "INHERITS FROM { object-class-name-2 } …"),
+    /// in the order written, the order method resolution inspects them in (§2002:9.3.5 GRL2.2).</summary>
     public IReadOnlyList<string> Bases { get; init; } = [];
 
-    /// <summary>The superclasses the INHERITS clause names, RESOLVED, in the order written (§2002:9.3.9: a subclass "inherits from
+    /// <summary>The superclasses the INHERITS clause names, resolved, in the order written (§2002:9.3.9: a subclass "inherits from
     /// one or more classes"). A name that resolved to nothing, a FINAL class (§2023:11.3.3 SR5) and a link on a
     /// cycle (SR4) are not here. Written by the table that builds the class (<c>OoClassTableBuilder.Build</c>,
     /// <c>ImportedOoSymbols</c>) and read through <see cref="Lineage"/>.</summary>
@@ -138,7 +137,7 @@ public sealed class OoClassSymbol
     /// <summary>Add a resolved superclass in INHERITS order (see <see cref="Superclasses"/>).</summary>
     internal void AddSuperclass(OoClassSymbol superclass) => _superclasses.Add(superclass);
 
-    /// <summary>Drop every superclass link — a class on an INHERITS cycle (§2023:11.3.3 SR4), whose links the table CUTS so
+    /// <summary>Drop every superclass link: a class on an INHERITS cycle (§2023:11.3.3 SR4), whose links the table cuts so
     /// every walk stays finite.</summary>
     internal void CutSuperclasses()
     {
@@ -151,16 +150,16 @@ public sealed class OoClassSymbol
     internal void NoteInheritanceRefused() => _inheritanceRefused = true;
     private bool _inheritanceRefused;
 
-    /// <summary>⛔ DOES THIS CLASS OR A CLASS IT INHERITS FROM HAVE A REFUSED INHERITS CLAUSE? A method, a property or an interface such a class
+    /// <summary>Does this class or a class it INHERITS from have a refused INHERITS clause? A method, a property or an interface such a class
     /// lacks may be one the refused superclass has, so no rule may say that the class does not have it, and none may say that the class has no
-    /// INHERITS clause: the refusal at that clause is the one diagnostic (kb/Work PB9124). Every asker of "is it inherited?" that would refuse
+    /// INHERITS clause: the refusal at that clause is the one diagnostic. Every asker of "is it inherited?" that would refuse
     /// a No asks this first.</summary>
     public bool LineageUndecided => Lineage().Any(static c => c._inheritanceRefused);
 
-    /// <summary>The FIRST superclass the INHERITS clause names (null for a root class): the superclass of a class that has one,
+    /// <summary>The first superclass the INHERITS clause names (null for a root class): the superclass of a class that has one,
     /// and where an unqualified SUPER search starts (§2023:8.4.3.8.4 GR3). Every superclass reaches the class through
-    /// <see cref="Lineage"/>; which one the emitted halves derive from is <see cref="EmittedBase"/> (OO deep-dive, "multiple
-    /// inheritance").</summary>
+    /// <see cref="Lineage"/>; which one the emitted halves derive from is <see cref="EmittedBase"/>.
+    /// </summary>
     public OoClassSymbol? Base => _superclasses.Count > 0 ? _superclasses[0] : null;
 
     /// <summary>The class of this class's lineage whose emitted halves this class's emitted halves derive from (null for a root
@@ -195,7 +194,7 @@ public sealed class OoClassSymbol
     /// (0: the class's own type; k: its k-th copy, <see cref="CopiedSuperclasses"/>): the class interface of each copied class and
     /// the interfaces it IMPLEMENTS, which make an object of this class an object of the copied class (§2023:9.3.9). C# admits an
     /// interface on a type only when every member is that type's or a base's, so a copy's interfaces stand on the copy itself unless
-    /// a class of its lineage is a copy stacked ABOVE it, which happens when this class derives from an ancestor that is not its
+    /// a class of its lineage is a copy stacked above it, which happens when this class derives from an ancestor that is not its
     /// first superclass; then on the highest such copy. Copies stack in lineage order, so in every other
     /// derivation each copy's ancestors stand below it and each copy implements its own.</summary>
     public IEnumerable<OoClassSymbol> CopiesImplementedAt(int position)
@@ -214,7 +213,7 @@ public sealed class OoClassSymbol
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
-    /// inspects BEFORE the copied class defines a method of the same CLR member (<see cref="MethodSlotKey"/>; §2002:9.3.5 GRL2.2 binds that one first). With the first
+    /// inspects before the copied class defines a method of the same CLR member (<see cref="MethodSlotKey"/>; §2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
     public bool CopyRenders(int position, OoMethodSymbol m)
     {
@@ -254,7 +253,7 @@ public sealed class OoClassSymbol
 
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
     /// <paramref name="position"/> of this class's emitted derivation, is a C# base call: the derivation reaches the selected
-    /// method below the caller. Where it does not, the call reaches the selected method's SUPER TARGET (<see cref="SuperTargets"/>)
+    /// method below the caller. Where it does not, the call reaches the selected method's SUPER target (<see cref="SuperTargets"/>)
     /// in the type <see cref="DefinitionSite"/> names.</summary>
     public bool SuperCallReaches(int position, OoMethodSymbol selected) =>
         ReferenceEquals(BaseCallReach(position, selected.Slot), selected);
@@ -272,7 +271,7 @@ public sealed class OoClassSymbol
             : throw new InvalidOperationException($"class '{owner.Name}' is not on the lineage of '{Name}'");
     }
 
-    /// <summary>⛔ THE SUPER TARGETS of this class's emitted derivation: each method, with the position of the type
+    /// <summary>The SUPER targets of this class's emitted derivation: each method, with the position of the type
     /// that defines it (<see cref="DefinitionSite"/>), that some SUPER call selects and reaches by no base call
     /// (<see cref="SuperCallReaches"/>), chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an earlier
     /// lineage also defines (§2023:8.4.3.8.4 GR4). That type renders the method's body under a non-virtual name
@@ -287,9 +286,9 @@ public sealed class OoClassSymbol
         if (!_superTargets.Contains((position, method))) _superTargets.Add((position, method));
     }
 
-    /// <summary>⛔ THE SUPER ENTRIES of this class: one per method-name an UNQUALIFIED SUPER in its method bodies
+    /// <summary>The SUPER entries of this class: one per method-name an unqualified SUPER in its method bodies
     /// searches for, in each half (<see cref="UnqualifiedSuperSearches"/>). §2023:8.4.3.8.4 GR3 bases that search on the
-    /// methods of the RUNTIME class, ignoring this class and its subclasses (<see cref="SuperSearchMethods"/>), so the call is a
+    /// methods of the runtime class, ignoring this class and its subclasses (<see cref="SuperSearchMethods"/>), so the call is a
     /// virtual dispatch through the entry (<see cref="NamingConvention.SuperEntryName"/>), declared where this class's
     /// definitions are emitted, whose body reaches the method this class's superclass resolves the name to
     /// (<see cref="SuperEntryDefaults"/>), and which each runtime class whose answer differs overrides
@@ -304,7 +303,7 @@ public sealed class OoClassSymbol
         _superclasses is [var superclass] ? MethodRoster.Of(superclass, factory).Candidates(key) : [];
 
     /// <summary>The methods the SUPER entry of <paramref name="containing"/> (a class of this class's lineage) resolves an invocation
-    /// among in an object of this class BEFORE this class's own type overrides it: those of the emitted base, as the runtime class,
+    /// among in an object of this class before this class's own type overrides it: those of the emitted base, as the runtime class,
     /// when the entry is declared down its derivation, else the entry's declared ones, for the entry is declared in a copy this class
     /// carries (<see cref="CopiedSuperclasses"/>). Every class that overrides the entry overrides it with its own answer, so
     /// what reaches a class from below is always its emitted base's answer.</summary>
@@ -312,7 +311,7 @@ public sealed class OoClassSymbol
         EmittedBase is { } b && b.ConformsTo(containing) ? b.SuperSearchMethods(containing, key, factory)
             : containing.SuperEntryDefaults(key, factory);
 
-    /// <summary>⛔ THE SUPER ENTRY OVERRIDES of this class's own emitted types: each SUPER entry of a class of its
+    /// <summary>The SUPER entry overrides of this class's own emitted types: each SUPER entry of a class of its
     /// lineage (<see cref="SuperEntries"/>) where this class, as the runtime class, answers the search otherwise than what
     /// reaches it from below (<see cref="SuperSearchMethods"/>, <see cref="SuperEntryBelow"/>), with that answer: chiefly a
     /// diamond's second arm, whose SUPER in an object of the subclass selects the first arm's method. Written once every method
@@ -324,17 +323,17 @@ public sealed class OoClassSymbol
     /// <summary>Record one SUPER entry override (see <see cref="SuperEntryOverrides"/>).</summary>
     internal void RecordSuperEntryOverride(SuperEntryOverride entry) => _superEntryOverrides.Add(entry);
 
-    /// <summary>True when an object of a class that does NOT derive from this class's emitted type can still be an object
-    /// of this class — because some class of the compilation group carries this class as a copy
-    /// (<see cref="CopiedSuperclasses"/>), or because the class is not FINAL and so a class of a module compiled later may
-    /// (docs/OO_DESIGN.md, "A copy of an imported class", R3). A reference to such a class is typed by its class INTERFACE
+    /// <summary>True when an object of a class that does not derive from this class's emitted type can still be an object
+    /// of this class, because some class of the compilation group carries this class as a copy
+    /// (<see cref="CopiedSuperclasses"/>), or because the class is not FINAL and so a class of a module compiled later may.
+    /// A reference to such a class is typed by its class interface
     /// (<see cref="NamingConvention.ClassInterfaceName"/>), which this class and every copy of it implement.
     /// Set once by <c>OoClassTableBuilder.Build</c> (or from an imported class's record), before any data binds.</summary>
     public bool IsCarried { get; internal set; }
 
     /// <summary>For an <see cref="OoSymbolOrigin.Imported"/> class that a class of the compilation carries as a copy
     /// (<see cref="CopiedSuperclasses"/>): the class its carried definition binds to here, whose bound unit renders the copy
-    /// (docs/OO_DESIGN.md, "A copy of an imported class"; §2002:9.3.9 NOTE: "as if their source code had a copy of the superclass
+    /// (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass
     /// definitions"). Null for every other class. Set once by <c>OoClassTableBuilder.Build</c>, before any data binds.</summary>
     public OoClassSymbol? CopySource { get; internal set; }
 
@@ -343,7 +342,7 @@ public sealed class OoClassSymbol
     /// its bound unit renders only the copies of the imported class. Null for every other class.</summary>
     public OoClassSymbol? CopyOf { get; init; }
 
-    /// <summary>The PARAMETER-NAME a parameterized class definition bound as itself names in its INHERITS clause
+    /// <summary>The parameter-name a parameterized class definition bound as itself names in its INHERITS clause
     /// (§2023:11.3.4 GR6 admits one wherever an object-class-name is permitted), else null. Its superclass is
     /// each expansion's actual, so a method this definition does not define itself may be inherited from it, and the
     /// SUPER search that would start there (§2023:8.4.3.8.4 GR3) is the expansion's: <see cref="Base"/> stays null.</summary>
@@ -351,39 +350,38 @@ public sealed class OoClassSymbol
 
     /// <summary>CLASS-ID … IS FINAL (§2023:11.3.4 GR3: a FINAL class shall not be a superclass; an INHERITS naming one
     /// is §2023:11.3.3 SR5, COBOL2791). Emits
-    /// C# <c>sealed</c>; every fresh method slot in it emits NON-virtual (the CS0549 trap — a virtual
-    /// member inside a sealed class is a Roslyn error on emitted code).</summary>
+    /// C# <c>sealed</c>; every fresh method slot in it emits non-virtual (a virtual member inside a sealed class is
+    /// Roslyn error CS0549 on emitted code).</summary>
     public bool IsFinal { get; init; }
 
-    /// <summary>The OBJECT paragraph's IMPLEMENTS interfaces (§2023:11.8.2), resolved at pass-1; the CONFORMANCE
+    /// <summary>The OBJECT paragraph's IMPLEMENTS interfaces (§2023:11.8.2), resolved at pass-1; the conformance
     /// closure (§2023:11.8.4 GR2: direct + interface-INHERITed + class-INHERITed) is computed by
-    /// <c>ValidateImplements</c> — the C# base-list emission carries only the DIRECT list (the closure
+    /// <c>ValidateImplements</c>, the C# base-list emission carries only the direct list (the closure
     /// arrives transitively at the C# level).</summary>
     public List<OoInterfaceSymbol> Implements { get; } = [];
 
-    /// <summary>The FACTORY paragraph's IMPLEMENTS interfaces (§2023:11.8.2 :12755). The factory SINGLETON class
-    /// (brief D11 — real virtual members, post-FACTORY-wave) emits and satisfies them exactly like the
-    /// instance side; the original brief's validate-only posture is SUPERSEDED by D11.</summary>
+    /// <summary>The FACTORY paragraph's IMPLEMENTS interfaces (§2023:11.8.2). The factory singleton class
+    /// (which has real virtual members) emits and satisfies them exactly like the instance side.</summary>
     public List<OoInterfaceSymbol> FactoryImplements { get; } = [];
 
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _methods = [];
 
-    /// <summary>The INSTANCE methods in declaration order (the emitter's roster).</summary>
+    /// <summary>The instance methods in declaration order (the emitter's roster).</summary>
     public IReadOnlyList<OoMethodSymbol> Methods => _methodList;
     private readonly List<OoMethodSymbol> _methodList = [];
 
-    /// <summary>The emitted C# type of this class's FACTORY OBJECT (brief D11 — a REAL sibling singleton
-    /// class, `__FACTORY_FOO : __FACTORY_BASE | CobolObject`, NEVER statics: §2023:8.6.4 gives every class its OWN
+    /// <summary>The emitted C# type of this class's FACTORY OBJECT (a real sibling singleton
+    /// class, `__FACTORY_FOO : __FACTORY_BASE | CobolObject`, never statics: §2023:8.6.4 gives every class its own
     /// copy of inherited factory data; SELF in a factory method is polymorphic §2023:14.9.23.3 SR4f + §2023:8.4.3.8
     /// GR2; factory resolution walks INHERITS §2023:9.3.6. A <see cref="NamingConvention.FactoryClassName"/> prefix
     /// family, which no class-name spells).</summary>
     public ClrTypeName FactoryClrName => NamingConvention.FactoryClassName(ClrName);
 
-    /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
-    /// SORT stores (<c>FileConnectorKeys.QualifyClass</c>) — formed by the run-time table's own former
-    /// (<see cref="ProgramTable.ClassPath"/>) from the EXTERNALIZED name, never from <see cref="ClrName"/>: the C# name
-    /// is a wire contract with <c>PicInfo.Carrier</c> and is the DECLARED name, which two separately compiled modules
+    /// <summary>The root of every run-unit key this class owns, its factory and object file connectors and its
+    /// SORT stores (<c>FileConnectorKeys.QualifyClass</c>), formed by the run-time table's own former
+    /// (<see cref="ProgramTable.ClassPath"/>) from the externalized name, never from <see cref="ClrName"/>: the C# name
+    /// is a wire contract with <c>PicInfo.Carrier</c> and is the declared name, which two separately compiled modules
     /// may both use for different classes (ISO §2023:8.3.2.2 2)).</summary>
     public string RunUnitKey => ProgramTable.ClassPath(ExternalizedName);
 
@@ -391,18 +389,18 @@ public sealed class OoClassSymbol
     /// (<see cref="ProgramTable.ClassHalfPath"/>; ISO §2023:14.8.4).</summary>
     public string HalfKey(bool factory) => ProgramTable.ClassHalfPath(ExternalizedName, factory);
 
-    /// <summary>The emitted C# types a COBOL reference to THIS class selects when the rule names the class
-    /// WITHOUT distinguishing the two object kinds — ISO/IEC 1989:2023 §2023:14.9.49.4 GR14a: "the exception
+    /// <summary>The emitted C# types a COBOL reference to this class selects when the rule names the class
+    /// without distinguishing the two object kinds, ISO/IEC 1989:2023 §2023:14.9.49.4 GR14a: "the exception
     /// object that was raised is a factory object or instance object of object-class-name-1 or of a subclass
-    /// of object-class-name-1". A COBOL class is emitted as TWO DISJOINT C# hierarchies —
-    /// <see cref="ClrName"/> rooted at its base's instance half, <see cref="FactoryClrName"/> at its base's
-    /// FACTORY half — so ONE COBOL class-name is a SET of C# types, never one, and a single
+    /// of object-class-name-1". A COBOL class is emitted as two disjoint C# hierarchies
+    /// (<see cref="ClrName"/> rooted at its base's instance half, <see cref="FactoryClrName"/> at its base's
+    /// FACTORY half) so one COBOL class-name is a set of C# types, never one, and a single
     /// <c>is ClrName</c> test silently answers false for every factory object. Both halves
     /// mirror INHERITS, so the pair of C# type tests covers "or of a subclass" in both hierarchies.
-    /// A rule that names only ONE kind takes the single name it means instead — §2023:13.18.60.4 GR22d.1.b:
+    /// A rule that names only one kind takes the single name it means instead, §2023:13.18.60.4 GR22d.1.b:
     /// "If the FACTORY phrase is not specified, the object referenced by this data item shall be an instance
-    /// object of the specified class or of a subclass of the specified class" (the typed OBJECT REFERENCE
-    /// narrow in <c>OoEmitter.EmitSetObjectRef</c> is instance-only for exactly that reason).</summary>
+    /// object of the specified class or of a subclass of the specified class" (so an OBJECT REFERENCE without
+    /// FACTORY is typed by the instance half alone, <see cref="ObjectRefDescriptor.Class"/>).</summary>
     public IReadOnlyList<ClrTypeName> FactoryOrInstanceClrNames => [ClrName, FactoryClrName];
 
     /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
@@ -410,18 +408,18 @@ public sealed class OoClassSymbol
     internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Imported or OoSymbolOrigin.Standard
         || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != new ClrTypeName(CsNames.WordIdentifier(Name)) ? ClrName : null;
 
-    /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
-    /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported or the runtime's (the
+    /// <summary>The description of a reference to this class, <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
+    /// (§2023:13.18.60.4 GR22 d)), with the class's identity, its CLR name when it is imported or the runtime's (the
     /// standard class BASE, §2023:16.1) and whether it is carried: every reader of the description
     /// (its emitted type, <see cref="ObjectRefDescriptor.Class"/>; the class table's lookups) sees the class it was resolved
     /// to. A declared item (<c>OoDataBinder</c>), the result of <c>INVOKE class-name "NEW"</c> and the factory object a SET
-    /// sends are each described here, so none names BASE as a module type (kb/Work PB7270).</summary>
+    /// sends are each described here, so none names BASE as a module type.</summary>
     public ObjectRefDescriptor Described(bool factory, bool only) =>
         ObjectRefDescriptor.ObjectClass(Name, factory, only)
             .Resolved(ExternalizedName, DescribedClrName)
             with { Carried = IsCarried, DisplayName = DisplayName };
 
-    /// <summary>⛔ THE description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
+    /// <summary>The description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
     /// has too: the class as the table keys it, its externalized name, its C# type when it is imported and whether it is carried. The copy source of an imported class
     /// (<see cref="CopyOf"/>) is that class, and is in no name table, so its text describes the imported one, as every other reference its text makes to its own name does.</summary>
     public ObjectRefDescriptor ActiveClass(bool factory)
@@ -434,9 +432,9 @@ public sealed class OoClassSymbol
     }
 
     /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.Class</c>): its two halves
-    /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
+    /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory interfaces
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
-    /// subclass names. The ONE census of them, for a class of the group and an imported one alike (an imported
+    /// subclass names. The one census of them, for a class of the group and an imported one alike (an imported
     /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).</summary>
     public IReadOnlyList<ClrTypeName> ReferenceClrNames => IsCarried
         ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
@@ -456,8 +454,8 @@ public sealed class OoClassSymbol
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 
-    /// <summary>The FACTORY methods in declaration order (§2023:11.4 — a SEPARATE interface from the instance
-    /// roster; the two may share names: each half describes its own interface, §2002:11.6.2 SR9, kb/Work PB7659).</summary>
+    /// <summary>The FACTORY methods in declaration order (§2023:11.4, a separate interface from the instance
+    /// roster; the two may share names: each half describes its own interface, §2002:11.6.2 SR9).</summary>
     public IReadOnlyList<OoMethodSymbol> FactoryMethods => _factoryMethodList;
     private readonly List<OoMethodSymbol> _factoryMethodList = [];
 
@@ -475,8 +473,8 @@ public sealed class OoClassSymbol
         return true;
     }
 
-    /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS GRAPH: this class, then each superclass the
-    /// INHERITS clause names in the order written, each followed by ITS lineage before the next — "each inherited class
+    /// <summary>The one walk of a class's INHERITS graph: this class, then each superclass the
+    /// INHERITS clause names in the order written, each followed by its lineage before the next, "each inherited class
     /// upward in the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause"
     /// (§2002:9.3.5 GRL2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
     /// the order method resolution inspects the classes in (docs/conformance records the reading). Cycle-safe: each class
@@ -498,7 +496,7 @@ public sealed class OoClassSymbol
     }
 
     /// <summary>The methods a SUPER in this class's method bodies selected (an INVOKE, an inline invocation or an object
-    /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order — what a class with several superclasses checks its emitted
+    /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order: what a class with several superclasses checks its emitted
     /// derivation reaches, or else records as a SUPER target (<c>OoClassTable.ResolveSuperCalls</c>).</summary>
     public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
     private readonly List<OoMethodSymbol> _superSelections = [];
@@ -511,7 +509,7 @@ public sealed class OoClassSymbol
         if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
     }
 
-    /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
+    /// <summary>The method names an unqualified SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
     /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
     /// source class records them as its bodies bind; an imported class's come from its repository entry
     /// (<c>CobolUnitAttribute.SuperSearches</c>), so a subclass compiled later asks the same question
@@ -525,7 +523,7 @@ public sealed class OoClassSymbol
         if (!_unqualifiedSuperSearches.Contains((key, factory))) _unqualifiedSuperSearches.Add((key, factory));
     }
 
-    /// <summary>⛔ THE METHODS AN UNQUALIFIED SUPER SEARCHES IN AN OBJECT OF THIS CLASS (§2023:8.4.3.8.4 GR3: "the method resolution
+    /// <summary>The methods an unqualified SUPER searches in an object of this class (§2023:8.4.3.8.4 GR3: "the method resolution
     /// is based on the set of methods defined within the runtime class of the object … and ignores all the methods defined in
     /// the class containing the invocation and all the methods defined in any subclass of that class"; §2002:8.4.2.8.3 GR3 with
     /// §2002:9.3.5): this class being the runtime class, the methods of <paramref name="key"/> in the half that an invocation can bind
@@ -535,7 +533,7 @@ public sealed class OoClassSymbol
     public IReadOnlyList<OoMethodSymbol> SuperSearchMethods(OoClassSymbol containing, ExternalizedMethodName key, bool factory) =>
         MethodRoster.Distinct(Lineage().Where(c => !c.Lineage().Contains(containing, ReferenceEqualityComparer.Instance)).Select(c => c.OwnMethod(key, factory)));
 
-    /// <summary>⛔ THE NAMES THIS CLASS'S OWN TYPE RESOLVES, for its universal dispatch and, where there are several methods, for the CLR member that
+    /// <summary>The names this class's own type resolves, for its universal dispatch and, where there are several methods, for the CLR member that
     /// presents them to a typed invocation: for each, the methods of the name it asks, in the order §2023:9.3.6
     /// inspects them (<see cref="MethodRoster.Candidates"/>). Any other name is answered by the dispatch below it, the inherited class's.
     /// Written once every body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which makes each method reachable from this class's
@@ -547,7 +545,7 @@ public sealed class OoClassSymbol
     /// <summary>Record one search (see <see cref="UniversalSearches"/>).</summary>
     internal void RecordUniversalSearch(MethodSearchByName search) => _universalSearches.Add(search);
 
-    /// <summary>⛔ THE KEYS WHOSE SEARCH AN OBJECT OF THIS CLASS MAKES ITSELF, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>), each with whether it does:
+    /// <summary>The keys whose search an object of this class makes itself, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>), each with whether it does:
     /// the CLR member the described class's method has does not lead to all its methods (<see cref="MethodSearchByName.IsApart"/>). A class that declares the method itself where its
     /// superclass inherits several overrides them all, and does not.</summary>
     public IEnumerable<(string Key, bool Apart)> SearchedApart(bool factory) =>
@@ -560,7 +558,7 @@ public sealed class OoClassSymbol
     public IEnumerable<ExternalizedMethodName> NamesAnsweredHere(bool factory) =>
         (_superclasses.Count > 1 ? Lineage() : [this]).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
 
-    /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses
+    /// <summary>The method this class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses
     /// not searched, or null: the one step every roster walk takes per class. Read through <see cref="MethodRoster"/>
     /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own.</summary>
     internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
@@ -570,7 +568,7 @@ public sealed class OoClassSymbol
     internal OoMethodSymbol? OwnMethod(MethodSlotKey slot) =>
         OwnMethod(slot.Name, slot.Factory) is { } m && m.Slot == slot ? m : null;
 
-    /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
+    /// <summary>Resolve a FACTORY method by name over this class's <see cref="Lineage"/> (§2023:9.3.6, factory
     /// resolution walks INHERITS exactly like instance resolution, over the factory interface).</summary>
     public OoMethodSymbol? FindFactoryMethod(ExternalizedMethodName name)
     {
@@ -580,8 +578,7 @@ public sealed class OoClassSymbol
         return null;
     }
 
-    /// <summary>Resolve a method by name over THIS class and its base chain (§2023:9.3.6 method resolution, over
-    /// <see cref="Lineage"/>).</summary>
+    /// <summary>Resolve a method by name over this class's <see cref="Lineage"/> (§2023:9.3.6 method resolution).</summary>
     public OoMethodSymbol? FindMethod(ExternalizedMethodName name)
     {
         foreach (var c in Lineage())
@@ -590,12 +587,12 @@ public sealed class OoClassSymbol
         return null;
     }
 
-    /// <summary>True when the standard class BASE is this class or one of its superclasses — i.e. the class has
+    /// <summary>True when the standard class BASE is this class or one of its superclasses: i.e. the class has
     /// BASE's life-cycle methods, New in its factory interface and FactoryObject in its object interface (ISO §2023:16.2;
     /// §2023:9.3.9). The emitter derives the class's two C# halves from the runtime BASE pair exactly when this holds.</summary>
     public bool InheritsStandardBase => Lineage().Any(c => c.Origin is OoSymbolOrigin.Standard);
 
-    /// <summary>True when <paramref name="other"/> is this class or one of its superclasses — the object-view /
+    /// <summary>True when <paramref name="other"/> is this class or one of its superclasses, the object-view /
     /// RETURNING-receiver conformance direction (§2023:14.8: a subclass object conforms to its superclass).</summary>
     public bool ConformsTo(OoClassSymbol other) => Lineage().Any(c => ReferenceEquals(c, other));
 }

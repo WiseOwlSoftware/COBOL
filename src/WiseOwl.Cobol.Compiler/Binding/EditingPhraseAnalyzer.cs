@@ -7,23 +7,23 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The EDITING phrases of a PICTURE clause (ISO §2023:13.18.40.2 Format 1, COBOL-2023): their syntax rules (SR8–SR12), and the
+/// <summary>The EDITING phrases of a PICTURE clause (ISO §2023:13.18.40.2 Format 1, COBOL-2023): their syntax rules (SR8-SR12), and the
 /// render rule of each character-1 with its kind of insertion (§2023:13.18.40.5 rules 3 and 6) and its size (§2023:13.18.40.4 GR14).</summary>
 internal static class EditingPhraseAnalyzer
 {
-    /// <summary>⛔ ISO §2023:13.18.40.4 GR14's 'es' entry — the PICTURE EDITING character-1's contribution to the
+    /// <summary>ISO §2023:13.18.40.4 GR14's 'es' entry: the PICTURE EDITING character-1's contribution to the
     /// item's SIZE, which is the literal's width and not the one character position the symbol occupies in
     /// character-string-1. <see cref="PictureCharacterString.CharacterPositions"/> has already counted each occurrence once, so this is
     /// the REMAINDER, exactly as <c>currencyExtra</c> is for the currency string:
     /// <list type="bullet">
     ///   <item>"If character-1 is a simple insertion symbol or a fixed insertion symbol, the size of literal-1 is
-    ///     counted in the size of the item" — the IS form, at EVERY occurrence;</item>
+    ///     counted in the size of the item", the IS form, at every occurrence;</item>
     ///   <item>"For extended editing sign control symbols with fixed insertion, each occurrence of the
-    ///     character(s) specified in the associated literal are counted in the size of the item" — the FOR form
+    ///     character(s) specified in the associated literal are counted in the size of the item", the FOR form
     ///     with FIXED occurrences, one or several (<c>PIC L999L</c>: two fixed occurrences, the literal at each);</item>
     ///   <item>"For floating inserting, one occurrence of literal-2 or literal-3 is counted in the size of the
-    ///     item plus one character for each repetition of character-1" — the FOR form's FLOATING string (two or
-    ///     more ADJACENT, <see cref="CobolEdit.EditRule.Floating"/>), where exactly ONE occurrence is literal-wide
+    ///     item plus one character for each repetition of character-1", the FOR form's floating string (two or
+    ///     more adjacent, <see cref="CobolEdit.EditRule.Floating"/>), where exactly one occurrence is literal-wide
     ///     and the rest are one character apiece.</item>
     /// </list>
     /// <para>Annex D.24 states the arithmetic for the floating case outright: <c>PIC LLLL9,88 EDITING "L" FOR
@@ -32,7 +32,7 @@ internal static class EditingPhraseAnalyzer
     /// <c>PIC NNTNN EDITING T IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
     internal static int EditingPositions(string expanded, IReadOnlyList<CobolEdit.EditRule>? rules)
     {
-        // Every rule here is ONE kind: a letter holding both a floating string and a fixed occurrence has been
+        // Every rule here is one kind: a letter holding both a floating string and a fixed occurrence has been
         // split by SeparateFixedFromFloating before this is asked.
         if (rules is null) return 0;
         int extra = 0;
@@ -43,10 +43,10 @@ internal static class EditingPhraseAnalyzer
             int occ = 0;
             foreach (char c in expanded) if (char.ToUpperInvariant(c) == c1) occ++;
             if (occ == 0) continue;
-            // ONE fixed/floating decision: a FLOATING string (EditRule.Floating, rule 6's adjacency
+            // One fixed/floating decision: a floating string (EditRule.Floating, rule 6's adjacency
             // test, PictureShape.IsFloating) is one literal-wide occurrence plus one character per
-            // repetition; every other rule — the IS form and a FOR form with FIXED occurrences, PIC L999L —
-            // counts the literal's width at EACH occurrence.
+            // repetition; every other rule (the IS form and a FOR form with FIXED occurrences, PIC L999L)
+            // counts the literal's width at each occurrence.
             extra += (r.Floating ? 1 : occ) * (r.Width - 1);
         }
         return extra;
@@ -54,7 +54,7 @@ internal static class EditingPhraseAnalyzer
 
     /// <summary>Set each extended (FOR-form) character-1's <see cref="CobolEdit.EditRule.Floating"/> from the composition's
     /// resolved <paramref name="shape"/>: §2023:13.18.40.5 GR6 lists "the extended editing sign control symbols, if
-    /// specified" among the floating insertion symbols, and whether a letter forms such a string is the ADJACENCY test
+    /// specified" among the floating insertion symbols, and whether a letter forms such a string is the adjacency test
     /// <see cref="PictureShape.IsFloating"/> answers over the whole string and every character-1. An IS-form character-1 is simple insertion (rule 3) and never floats.</summary>
     internal static void ResolveFloating(CobolEdit.EditRule[]? rules, PictureShape shape)
     {
@@ -63,19 +63,19 @@ internal static class EditingPhraseAnalyzer
             if (!rules[k].SimpleInsertion) rules[k] = rules[k] with { Floating = shape.IsFloating(rules[k].Char1) };
     }
 
-    /// <summary>⛔ ONE EDITING RULE IS ONE KIND OF INSERTION. SR24 counts "extended editing sign
-    /// control symbols" as OCCURRENCES — a FLOATING string of one character-1 is a single symbol (rule 6) and each
-    /// FIXED occurrence another — so <c>PIC LL9L EDITING L FOR NEGATIVE IS "DB "</c> holds a floating string and a
-    /// fixed insertion of the SAME letter, which §2023:13.18.40.6 allows (the extended symbol's order against another
+    /// <summary>One EDITING rule is one kind of insertion. SR24 counts "extended editing sign
+    /// control symbols" as occurrences, a floating string of one character-1 is a single symbol (rule 6) and each
+    /// FIXED occurrence another, so <c>PIC LL9L EDITING L FOR NEGATIVE IS "DB "</c> holds a floating string and a
+    /// fixed insertion of the same letter, which §2023:13.18.40.6 allows (the extended symbol's order against another
     /// currency-like symbol is SR25's, and the floating string stays outside Table 10), and GR14's 'es' sizes
     /// them differently: "one occurrence of literal-2 or literal-3 is counted in the size of the item plus one
     /// character for each repetition" for the floating string, "each occurrence of the character(s) specified in
     /// the associated literal" for the fixed one. The rule table is keyed by the mask character, and
     /// <see cref="CobolEdit.EditRule.Floating"/> is one flag per key, so the mask the runtime reads gives the
-    /// fixed occurrences of such a letter a KEY OF THEIR OWN: a private-use character (never a picture symbol,
+    /// fixed occurrences of such a letter a key of their own: a private-use character (never a picture symbol,
     /// never a declared character-1, which SR8 limits to basic letters) with a twin rule that differs only in
-    /// <c>Floating: false</c>. Everything downstream — GR14's size, the digit-position anchors, the renderer, the
-    /// de-editor — then reads one kind per key, with no second fixed-or-floating decision anywhere.</summary>
+    /// <c>Floating: false</c>. Everything downstream (GR14's size, the digit-position anchors, the renderer, the
+    /// de-editor) then reads one kind per key, with no second fixed-or-floating decision anywhere.</summary>
     /// <returns>The mask to emit and the rules for it; both unchanged when no letter holds both kinds.</returns>
     internal static (string Mask, CobolEdit.EditRule[]? Rules) SeparateFixedFromFloating(string expanded,
         CobolEdit.EditRule[]? rules, PictureShape shape, HashSet<char> char1Set, HashSet<char> char1Extended)
@@ -106,18 +106,18 @@ internal static class EditingPhraseAnalyzer
         return (new string(mask!), [.. rules, .. twins]);
     }
 
-    /// <summary>Validate the PICTURE EDITING phrases (ISO §2023:13.18.40.3 SR8–SR12; COBOL-2023) and build the render
-    /// rules. Emits the SR diagnostics (COBOL1591–1596, COBOL1955). Every legal shape produces a rule: a
+    /// <summary>Validate the PICTURE EDITING phrases (ISO §2023:13.18.40.3 SR8-SR12; COBOL-2023) and build the render
+    /// rules. Emits the SR diagnostics (COBOL1591-1596, COBOL1955). Every legal shape produces a rule: a
     /// literal of any width (SR9 allows 50 characters) and a floating character-1 (the same character-1 appearing
     /// ≥2 times under a FOR phrase, §2023:13.18.40.5 GR6) are rendered by <c>CobolEdit</c>'s variable-width
     /// materialization, not staged. <paramref name="char1Set"/> (uppercased) collects every
     /// accepted character-1 so the SR2 whitelist admits them; <paramref name="char1Extended"/> is the subset
-    /// declared with the FOR phrase, which SR12 makes EXTENDED editing sign control symbols and rule 6 therefore
-    /// lists among the FLOATING insertion symbols — the one fact <c>PictureComposition</c>'s floating-string
+    /// declared with the FOR phrase, which SR12 makes extended editing sign control symbols and rule 6 therefore
+    /// lists among the floating insertion symbols: the one fact <c>PictureComposition</c>'s floating-string
     /// detector cannot derive from the character-string alone. Returns null when there are no phrases or an SR
     /// error.
     /// <para><paramref name="usage"/> is the subject's usage as the entry resolved it, and it is here for SR9's
-    /// first condition alone — "If USAGE IS NATIONAL is specified for the subject of the entry OR if
+    /// first condition alone: "If USAGE IS NATIONAL is specified for the subject of the entry OR if
     /// character-string-1 contains the symbol 'N' …".</para></summary>
     internal static CobolEdit.EditRule[]? ValidateEditing(
         IReadOnlyList<EditingPhraseSpec>? editing, string expanded, Usage usage, EditionContext edition,
@@ -129,24 +129,24 @@ internal static class EditingPhraseAnalyzer
         char1Declared = [];
         if (editing is null || editing.Count == 0) return null;
 
-        // ── ISO §2023:13.18.40.3 SR9, first sentence — the LITERAL CLASS the phrase's literals shall be written in.
+        // ── ISO §2023:13.18.40.3 SR9, first sentence: the literal CLASS the phrase's literals shall be written in.
         // Both halves bind: a national subject takes national literals, any other subject takes alphanumeric
         // ones. The subject is national when the entry says USAGE IS NATIONAL or the character-string holds an
-        // 'N' — which is also exactly the pair of ways §2023:13.18.40.4 GR9/GR10 make a category-national item, so the
+        // 'N', which is also exactly the pair of ways §2023:13.18.40.4 GR9/GR10 make a category-national item, so the
         // condition needs no category and can be asked here, before the category is decided.
         bool nationalSubject = usage is Usage.National || expanded.Contains('N');
 
         // Pre-scan every phrase's character-1. SR12b's "only character-1 and 9 . cs P V Z" names the FOR phrase's own
         // symbol, and SR25 admits two extended editing sign control symbols in one character-string ("the first
         // occurrence of the EDITING phrase shall be for the leftmost symbol ... and the second ... for the rightmost
-        // symbol"), so the test admits the character-1 of EVERY FOR phrase (forChar1) — and no fixed editing sign control
+        // symbol"), so the test admits the character-1 of every FOR phrase (forChar1), and no fixed editing sign control
         // symbol (a literal-1 phrase's character-1, SR12's first sentence), which is on neither list.
         var forChar1 = new HashSet<char>();
         foreach (var ph0 in editing)
             if (ph0.IsForForm && (ph0.Char1Text ?? "") is { Length: 1 } f0 && CobolCharacterRepertoire.IsLetter(f0[0])) forChar1.Add(char.ToUpperInvariant(f0[0]));
-        // The pre-scan records every single LETTER a phrase NAMES as character-1 — an extended letter included, and a
-        // letter SR8 is about to refuse — in <paramref name="char1Declared"/>: SR8 (basic letters only) is asked ONCE,
-        // in the loop below, and the SR2 symbol whitelist beside it reads the DECLARED set, so a refused letter does
+        // The pre-scan records every single letter a phrase names as character-1 (an extended letter included, and a
+        // letter SR8 is about to refuse) in <paramref name="char1Declared"/>: SR8 (basic letters only) is asked once,
+        // in the loop below, and the SR2 symbol whitelist beside it reads the declared set, so a refused letter does
         // not draw a second "not an allowable picture symbol" for the same fault. char1Set, by
         // contrast, holds only the character-1 that passed SR8-SR11.
         foreach (var ph0 in editing)
@@ -154,7 +154,7 @@ internal static class EditingPhraseAnalyzer
 
         var rules = new List<CobolEdit.EditRule>();
         bool error = false;
-        // The character-1 of the EXTENDED (FOR-phrase) editing sign control symbols in PHRASE ORDER — the fact SR25's
+        // The character-1 of the extended (FOR-phrase) editing sign control symbols in phrase ORDER: the fact SR25's
         // second sentence is stated over. It is a property of the phrase LIST, not of any one phrase, so it is asked
         // once after this loop.
         var extended = new List<char>(2);
@@ -162,8 +162,8 @@ internal static class EditingPhraseAnalyzer
         foreach (var ph in editing)
         {
             // character-1 (§2023:13.18.40.3 SR8): a single basic letter, not a CURRENCY-SIGN letter and not one of
-            // A B C D E N P R S V X Z. "Basic" is §2023:8.1.3.1 Table 1's row — the Latin letters A-Z and a-z — and an
-            // extended letter (Annex B) is a DIFFERENT row, so the question is CobolCharacterRepertoire.IsBasicLetter,
+            // A B C D E N P R S V X Z. "Basic" is §2023:8.1.3.1 Table 1's row (the Latin letters A-Z and a-z) and an
+            // extended letter (Annex B) is a different row, so the question is CobolCharacterRepertoire.IsBasicLetter,
             // never char.IsLetter, which admits every Unicode letter.
             string c1 = ph.Char1Text ?? "";
             if (c1.Length != 1 || !CobolCharacterRepertoire.IsBasicLetter(c1[0]))
@@ -193,12 +193,11 @@ internal static class EditingPhraseAnalyzer
                 error = true; continue;
             }
             // SR9, second sentence: "The total number of characters in literal-1, literal-2, or literal-3 shall
-            // not exceed 50." And SR9's FIRST sentence — the literal CLASS — screened against the subject in the
+            // not exceed 50." And SR9's FIRST sentence (the literal CLASS) screened against the subject in the
             // same walk, because they are one rule: a national subject (USAGE IS NATIONAL, or an 'N' in
             // character-string-1) takes NATIONAL literals and every other subject takes ALPHANUMERIC ones. Both
-            // halves were unenforced while national-edited could not be defined at all: the
-            // decoded literal reached here as a bare string with its class discarded, so `PIC NNTNN EDITING T
-            // IS ":"` and `PIC XXTXX EDITING T IS N":"` each bound silently.
+            // halves need the literal's class, which EditLiteral carries: `PIC NNTNN EDITING T IS ":"` and
+            // `PIC XXTXX EDITING T IS N":"` are both refused.
             // A figurative operand takes the subject's class here (§2023:8.3.3.6.4 GR1), before either sentence is asked.
             EditLiteral? simpleLit = ph.Simple?.InContext(nationalSubject);
             EditLiteral? negLitSpec = ph.Neg?.InContext(nationalSubject);
@@ -232,15 +231,15 @@ internal static class EditingPhraseAnalyzer
 
             if (ph.IsForForm)
             {
-                // SR12: "If the FOR phrase is specified, character-1 is an EXTENDED editing sign control symbol"
-                // — so this phrase, and only this form, is one of the two SR25's second sentence orders.
+                // SR12: "If the FOR phrase is specified, character-1 is an EXTENDED editing sign control symbol":
+                // so this phrase, and only this form, is one of the two SR25's second sentence orders.
                 extended.Add(char1);
                 char1Extended.Add(char1);
                 // SR12b: a FOR (extended sign-control) picture may contain only character-1 (an extended symbol; SR25's
-                // second one included, forChar1) and 9 . cs P V Z — where
-                // "the symbol period" is the DECIMAL separator, which DECIMAL-POINT IS COMMA makes the comma
+                // second one included, forChar1) and 9 . cs P V Z, where
+                // "the symbol period" is the decimal separator, which DECIMAL-POINT IS COMMA makes the comma
                 // (SR13: "The rules for the symbol period apply to the symbol comma, and the rules for the symbol
-                // comma apply to the symbol period"). The grouping separator is NOT in the list.
+                // comma apply to the symbol period"). The grouping separator is not in the list.
                 char pointSymbol = PictureComposition.DecimalSeparator(decimalPointIsComma);
                 foreach (char mc in expanded)
                 {
@@ -264,42 +263,42 @@ internal static class EditingPhraseAnalyzer
                 int width = (negLitSpec ?? posLitSpec)?.Text.Length ?? 0;
                 string negLit = negLitSpec?.Text ?? new string(' ', width);
                 string posLit = posLitSpec?.Text ?? new string(' ', width);
-                // FOR = an EXTENDED editing sign control symbol. A FIXED occurrence is rule 5 (Table 8); a STRING of at
-                // least two identical symbols is a FLOATING insertion string — rule 6's first sentence lists "the
+                // FOR = an extended editing sign control symbol. A FIXED occurrence is rule 5 (Table 8); a STRING of at
+                // least two identical symbols is a floating insertion string: rule 6's first sentence lists "the
                 // extended editing sign control symbols, if specified" among the floating insertion symbols and its
                 // second sentence is the ≥2 test, with Table 9 for the result. Which one a letter is depends on the
-                // WHOLE character-string and the full set of character-1 (an IS-form letter embedded in the string is
+                // whole character-string and the full set of character-1 (an IS-form letter embedded in the string is
                 // part of it), so the flag is decided once the composition has resolved the string, from its
-                // PictureShape (ResolveFloating). A literal wider than one character is no GAP
+                // PictureShape (ResolveFloating). A literal wider than one character is no gap
                 // either: §2023:13.18.40.4 GR14's 'es' entry gives the item the literal's width and CobolEdit
                 // materializes it (Annex D.24 demonstrates both shapes, so both are legal source).
                 rules.Add(new CobolEdit.EditRule(char1, negLit, posLit, SimpleInsertion: false, Floating: false));
             }
             else
             {
-                // IS (simple insertion) form — sign-independent (ISO §2023:13.18.40.5 editing rule 3): character-1
+                // IS (simple insertion) form: sign-independent (ISO §2023:13.18.40.5 editing rule 3): character-1
                 // inserts literal-1 at every occurrence, immune to sign, at literal-1's own width (GR14 'es').
                 string lit = simpleLit?.Text ?? "";
-                // IS = SIMPLE insertion (rule 3), so this character-1 joins any zero-suppression or floating
-                // string it is embedded in or immediately right of (rules 6 and 7) — CobolEdit.TrySimpleInsertion.
+                // IS = simple insertion (rule 3), so this character-1 joins any zero-suppression or floating
+                // string it is embedded in or immediately right of (rules 6 and 7): CobolEdit.TrySimpleInsertion.
                 rules.Add(new CobolEdit.EditRule(char1, lit, lit, SimpleInsertion: true, Floating: false));
             }
         }
 
-        // ── SR25's SECOND sentence over the EXTENDED editing sign control symbols as a SET (ISO §2023:13.18.40.3). It is
-        // not askable inside the phrase loop: it is stated over the WHOLE phrase list. (SR24's second sentence, the
+        // ── SR25's second sentence over the extended editing sign control symbols as a SET (ISO §2023:13.18.40.3). It is
+        // not askable inside the phrase loop: it is stated over the whole phrase list. (SR24's second sentence, the
         // bound of one or two symbols, is asked over the PICTURE by PictureComposition.Validate: a count of EDITING
         // phrases misses a repeated fixed occurrence.)
         // SR25: "When extended editing sign control symbols are used and two are specified, the first occurrence of
         // the EDITING phrase shall be for the leftmost symbol in character-string-1 and the second occurrence shall
         // be for the rightmost symbol in character-string-1."
-        // ⛔ DETERMINATION: the sentence is read AS WRITTEN — the first phrase's
-        // character-1 IS character-string-1's leftmost symbol and the second's IS its rightmost. Reading "the
-        // leftmost symbol" as the leftmost OF THE TWO would constrain only the phrase ORDER, on the premise that
+        // Determination: the sentence is read as written. The first phrase's
+        // character-1 is character-string-1's leftmost symbol and the second's is its rightmost. Reading "the
+        // leftmost symbol" as the leftmost of the two would constrain only the phrase ORDER, on the premise that
         // §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' "cannot be applied literally": Table 10's blank
         // leading-currency-before-trailing-currency cell would refuse Annex D.24's `PIC IS L9999.99F`. That premise
-        // is true of the cell and false of the reading — PictureComposition.Precedence applies the sentence to
-        // every symbol BUT another currency-like one, whose order SR25 and SR26 own — so the stricter reading
+        // is true of the cell and false of the reading (PictureComposition.Precedence applies the sentence to
+        // every symbol but another currency-like one, whose order SR25 and SR26 own) so the stricter reading
         // does not reject the standard's own example, and the weaker one would leave `PIC LF$999` (two extended symbols
         // ahead of the currency symbol) and `PIC 9L9F` legal against the words of the rule.
         if (extended.Count == 2
@@ -311,9 +310,9 @@ internal static class EditingPhraseAnalyzer
         }
 
         // An SR error → no rule set is applied (the item still binds numeric-edited; under the doomed emit
-        // character-1 renders verbatim — harmless, the compile has already failed). There is no STAGED
-        // arm: a literal wider than one character and a floating (repeated) character-1 under a FOR phrase are both
-        // rendered, so no legal EDITING phrase is refused.
+        // character-1 renders verbatim, harmless, the compile has already failed). A literal wider than one character
+        // and a floating (repeated) character-1 under a FOR phrase are both rendered, so no legal EDITING phrase is
+        // refused.
         return error || rules.Count == 0 ? null : rules.ToArray();
     }
 }

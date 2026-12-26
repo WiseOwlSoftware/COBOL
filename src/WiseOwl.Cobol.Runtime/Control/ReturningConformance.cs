@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ ISO §2023:14.8.3'S CONFORMANCE OF A PAIR OF RETURNING ITEMS, over two activation descriptions — the one copy
+/// ISO §2023:14.8.3's conformance of a pair of RETURNING items, over two activation descriptions, the one copy
 /// (<see cref="PairViolation"/>) every lane asks, each after its own ANY LENGTH rule: a universal INVOKE's bound method
 /// (<see cref="ReturningViolation"/>, §2023:14.9.23.4 GR7c, a violation being EC-OO-UNIVERSAL, with
 /// <see cref="ActiveClassReturningViolation"/> for an ACTIVE-CLASS returning item) and a CALL whose activated program is
@@ -16,13 +16,13 @@ public static class ReturningConformance
 {
     /// <summary>ISO §2023:14.8.3 for the RETURNING items of a CALL whose activated program is located by name at run time: <paramref name="sending"/> is the activated program's returning item, <paramref name="receiving"/>
     /// the activating element's. §2023:14.8.3 does not split on the program-specifier as §2023:14.8.2 does, so every lane asks the
-    /// one rule — <see cref="PairViolation"/>, with §2023:14.8.3.3 "Additionally" 4) and 5) for ANY LENGTH. Null when
+    /// one rule, <see cref="PairViolation"/>, with §2023:14.8.3.3 "Additionally" 4) and 5) for ANY LENGTH. Null when
     /// the pair conforms, else the reason.</summary>
     public static string? CallReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {
         var c = clauses ?? ConformanceClauses.InForce;
-        // §2023:14.8.3.3's "Additionally" 4) / 5) are rules of an ELEMENTARY pair; opposite a group, §2023:14.8.3.2 governs, where
+        // §2023:14.8.3.3's "Additionally" 4) / 5) are rules of an elementary pair; opposite a group, §2023:14.8.3.2 governs, where
         // an ANY LENGTH sending item is as long as its receiver by §2023:13.18.2.4 GR1b (PairViolation).
         bool elementary = ActivationClauses.IsElementaryData(receiving) && ActivationClauses.IsElementaryData(sending);
         // 4) "If the receiving operand is described with the ANY LENGTH clause, the sending operand shall also be
@@ -31,7 +31,7 @@ public static class ReturningConformance
             return $"the receiving item ({receiving}) is described with the ANY LENGTH clause and the returning item "
                 + $"({sending}) is not (ISO {c.ReturningElementary} \"Additionally\" 4))";
         // 5) "If the sending operand is described with the ANY LENGTH clause, the length of the sending operand is
-        // considered to match the length of the receiving operand" — the LENGTH and nothing else: the receiving item is
+        // considered to match the length of the receiving operand", the LENGTH and nothing else: the receiving item is
         // compared as if it were described with ANY LENGTH, every other clause still compared (the
         // sibling of §2023:14.8.2.3.2 "Additionally" d)). The sending item stands where the relaxed formal stands there.
         if (elementary && sending.AnyLength && !receiving.AnyLength)
@@ -44,7 +44,7 @@ public static class ReturningConformance
         return PairViolation(receiving, sending, c);
     }
 
-    /// <summary>ISO §2023:14.8.3 for the returning item of a method §2023:9.3.6 has BOUND (§2023:14.9.23.4 GR7c):
+    /// <summary>ISO §2023:14.8.3 for the returning item of a method §2023:9.3.6 has bound (§2023:14.9.23.4 GR7c):
     /// <paramref name="sending"/> is the method's returning item, <paramref name="receiving"/> the invocation's. Null when
     /// the pair conforms, else the reason.</summary>
     [GeneratedCodeCallable]
@@ -58,20 +58,20 @@ public static class ReturningConformance
         return PairViolation(receiving, sending, c);
     }
 
-    /// <summary>⛔ ISO §2023:14.8.3.3 rule 2 — the conformance of an ACTIVE-CLASS returning item, which depends on HOW THE METHOD
-    /// WAS INVOKED, for a method invoked through a UNIVERSAL object reference. Rule 2 b) describes the
+    /// <summary>ISO §2023:14.8.3.3 rule 2: the conformance of an ACTIVE-CLASS returning item, which depends on how the method
+    /// was invoked, for a method invoked through a UNIVERSAL object reference. Rule 2 b) describes the
     /// sending operand of the SET it compares by the invocation: 1. an object-class-name, 2. SELF or SUPER, 3. a reference
-    /// described with an interface-name, 4. "any other object reference" — "the sending operand has the same description as
+    /// described with an interface-name, 4. "any other object reference" - "the sending operand has the same description as
     /// that object reference". A universal INVOKE is rule 2 b) 4. with a universal invoking reference, so the sending
     /// operand is a UNIVERSAL object reference, whatever class the object turns out to be (the class of the object is a
     /// run-time fact the rule never asks; the compile-time lane's <c>OoConformance.ReturningSender</c> is the same rule over
     /// the bound description). Its SET into the invocation's returning item is valid only when that item is itself
     /// universal (§2023:14.9.39.3 SR8): SR10, SR12 and SR14 each close their list of senders (an interface-name, an
     /// object-class-name, ACTIVE-CLASS, SELF, NULL) without a universal reference, so a receiving item described with an
-    /// interface-name, an object-class-name or ACTIVE-CLASS does not conform — through the ONE table both phases ask
+    /// interface-name, an object-class-name or ACTIVE-CLASS does not conform, through the one table both phases ask
     /// (<see cref="ObjectReferenceSet.Refusal"/>).
     /// <para>This is the activator's check of §2023:14.9.23.4 GR7c) ("the rules for conformance specified in … 14.8.3 …
-    /// apply"), asked ONLY when the returning item is ACTIVE-CLASS; every other returning item is
+    /// apply"), asked only when the returning item is ACTIVE-CLASS; every other returning item is
     /// <see cref="ReturningViolation"/>. It is a separate relation because its violation, unlike that one's, does not stop
     /// the invocation from proceeding into typed code when no checking is enabled: the delivered object is still narrowed
     /// to the receiving item's class (<see cref="CobolObject.NarrowUniversal{T}"/>), the floor that never lets a
@@ -90,11 +90,11 @@ public static class ReturningConformance
     }
 
     /// <summary>§2023:14.8.3.3 rule 2 b) 4. through a universal invoking reference: "the same description as that object
-    /// reference" — universal, which names no class, interface or phrase.</summary>
+    /// reference", universal, which names no class, interface or phrase.</summary>
     private static readonly ObjectReferenceOperand UniversalInvokedSender =
         new(ObjectReferenceKind.Universal, null, false, false, null, null);
 
-    /// <summary>⛔ ISO §2023:14.8.3's conformance of a pair of returning items, the one copy a universal INVOKE's bound method
+    /// <summary>ISO §2023:14.8.3's conformance of a pair of returning items, the one copy a universal INVOKE's bound method
     /// (<see cref="ReturningViolation"/>) and a CALL (<see cref="CallReturningViolation"/>) both ask; each lane asks its
     /// own ANY LENGTH rule first. Null when the pair conforms, else the reason.</summary>
     private static string? PairViolation(ActivationDescription receiving, ActivationDescription sending,
@@ -103,9 +103,9 @@ public static class ReturningConformance
         // §2023:14.8.3.3: "If either of the operands is an object reference, the corresponding item shall be an object
         // reference", and rule 1: a returning item "not described with an ACTIVE-CLASS phrase" conforms as "if a SET
         // statement were performed in the activated runtime element with the returning item in the activated element as
-        // the sending operand and the corresponding returning item in the activating element as the receiving operand"
-        // — the §2023:14.9.39.3 table over the two descriptions. Rule 2's ACTIVE-CLASS sender is described
-        // by how the method was INVOKED (2 b) 1.–4.), which this pair does not carry: a universal INVOKE is rule 2 b) 4.
+        // the sending operand and the corresponding returning item in the activating element as the receiving operand",
+        // the §2023:14.9.39.3 table over the two descriptions. Rule 2's ACTIVE-CLASS sender is described
+        // by how the method was invoked (2 b) 1., 4.), which this pair does not carry: a universal INVOKE is rule 2 b) 4.
         // and asks ActiveClassReturningViolation, so an ACTIVE-CLASS item conforms here.
         if (receiving.Shape is ActivationShape.ObjectReference || sending.Shape is ActivationShape.ObjectReference)
         {
@@ -127,7 +127,7 @@ public static class ReturningConformance
         if (receiving.Shape is ActivationShape.VariableLengthGroup || sending.Shape is ActivationShape.VariableLengthGroup)
             return ActivationClauses.VariableLengthViolation(receiving, sending, "receiving item", "returning item", c);
         // §2023:14.8.3.2: an alphanumeric group opposite "an alphanumeric group item or an elementary item of category
-        // alphanumeric", and "the receiving operand shall be of the same length as the sending operand" — which an ANY
+        // alphanumeric", and "the receiving operand shall be of the same length as the sending operand", which an ANY
         // LENGTH sending item is by construction: §2023:13.18.2.4 GR1b gives it "n repetitions of the picture symbol …,
         // where n is the length of the corresponding argument or returning item of the activating runtime element".
         if (receiving.Shape is ActivationShape.AlphanumericGroup || sending.Shape is ActivationShape.AlphanumericGroup)
@@ -146,9 +146,9 @@ public static class ReturningConformance
                   + "\"Additionally\" 2) / 3))" + ActivationClauses.LengthDifference(receiving, sending, "receiving item", "returning item");
         // §2023:14.8.3.3: "the receiving operand shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
         // PICTURE, SIGN, and USAGE clauses". A class pointer's USAGE clause carries its TO phrase, compared by the
-        // prototype or type it NAMES (ActivationDescription.Clauses): the standard lists the clause texts that match on
+        // prototype or type it names (ActivationDescription.Clauses): the standard lists the clause texts that match on
         // meaning (currency strings, DECIMAL-POINT IS COMMA, LOCALE) and the TO phrase is not among them, so two
-        // prototypes of one signature — or of a signature only the run unit knows (§2023:12.3.8.4 GR10c) — are two USAGE
+        // prototypes of one signature, or of a signature only the run unit knows (§2023:12.3.8.4 GR10c), are two USAGE
         // clauses. The signature relation is SET's (ActivationClauses.MaySet), which §2023:14.8.3.3 does not send this pair
         // to.
         return ActivationClauses.SameElementaryClauses(receiving, sending, c)

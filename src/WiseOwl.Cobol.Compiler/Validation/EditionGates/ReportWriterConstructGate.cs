@@ -33,7 +33,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
         map.On<CobolParserCore.ReportPageSubclauseContext>(CheckReportPageSubclause);
     }
 
-    /// <summary>The report-group PRESENT WHEN clause (ISO §2023:13.18.41 Format 1) — a COBOL-2002
+    /// <summary>The report-group PRESENT WHEN clause (ISO §2023:13.18.41 Format 1): a COBOL-2002
     /// introduction (the 2002 RW modernization; PRESENT itself is §2023:8.9-reserved "added 2002").
     /// Recognition-based: the rule is report-section-exclusive (never shared with data/screen entries), and
     /// the binder drops the condition on its own staging paths, so recognition is the drop-proof home.</summary>
@@ -42,7 +42,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
         Check(Constructs.ReportPresentWhen2002, "the PRESENT WHEN clause (report group description)");
     }
 
-    /// <summary>The report-group VARYING clause (ISO §2023:13.18.64) — a COBOL-2002 introduction
+    /// <summary>The report-group VARYING clause (ISO §2023:13.18.64): a COBOL-2002 introduction
     /// (the repetition-counter half of the 2002 RW modernization). Recognition-based; report-section-exclusive
     /// rule. The §2023:13.18.64.3 SRs stay bind-time (COBOL1559).</summary>
     private void CheckReportVaryingClause(CobolParserCore.ReportVaryingClauseContext ctx)
@@ -52,7 +52,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
 
     /// <summary>The 2002 COLUMN-clause forms (ISO §2023:13.18.14 Format 1): more than one operand
     /// (the SR10 "multiple COLUMN clause"), a relative PLUS operand, the COL/COLS/COLUMNS/NUMBERS/ARE
-    /// spellings, or the LEFT/CENTER/RIGHT alignment phrase (§2023:13.18.14.4 GR6) — the COBOL-85
+    /// spellings, or the LEFT/CENTER/RIGHT alignment phrase (§2023:13.18.14.4 GR6), the COBOL-85
     /// form was exactly <c>COLUMN NUMBER IS integer-1</c>. ARE needs no test of its own: the grammar admits it
     /// only after COLUMNS, COLS or NUMBERS (§2023:13.18.14.3 SR4), each of which is tested. Fires at
     /// most once per written clause, naming the form that made it 2002; report-section-exclusive rule.</summary>
@@ -71,15 +71,15 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
 
     /// <summary>The 2002 SOURCE-clause forms (ISO §2023:13.18.53.2): more than one operand (the SR6
     /// multi-operand form, distributed over the entry's repetitions by §2023:13.18.53.4 GR4) or the SOURCES/ARE
-    /// spellings — the COBOL-85 form was exactly <c>SOURCE IS identifier-1</c>, matching the single-operand
+    /// spellings, the COBOL-85 form was exactly <c>SOURCE IS identifier-1</c>, matching the single-operand
     /// LINE and COLUMN clauses it repeats with. Fires at most once per written clause; report-section-exclusive
     /// rule, so recognition is the drop-proof home (the CheckReportColumnClause precedent).</summary>
     private void CheckReportSourceClause(CobolParserCore.ReportSourceClauseContext ctx)
     {
         if (ctx.SOURCES() is not null || ctx.ARE() is not null || ctx.reportValueOperand().Length > 1)
             Check(Constructs.ReportMultiSource2002, "the multiple SOURCE operand / SOURCES clause forms (report group description)");
-        // The COBOL-85 operand is `identifier-1` alone: any other operand — an arithmetic
-        // expression, a function, a literal, even a parenthesized identifier — is §2023:13.18.53.2's
+        // The COBOL-85 operand is `identifier-1` alone: any other operand (an arithmetic
+        // expression, a function, a literal, even a parenthesized identifier) is §2023:13.18.53.2's
         // arithmetic-expression-1, and so is the rounded phrase (§2023:13.18.53.3 SR3). The SUM clause shares the
         // operand production but not this clause's edition history, so it is not asked here.
         // A function-identifier or method invocation written as the whole operand is identifier-1, not an
@@ -138,7 +138,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
     /// <summary>The CONTROL clause of a report description entry (ISO §2023:13.18.16). Its crossed spellings CONTROL ARE and
     /// CONTROLS IS are COBOL-2002: §2023:13.18.16.3 SR1 ("CONTROL and CONTROLS are synonyms") with §2023:5.3.2 lets either word
     /// stand in either alternative of the {CONTROL IS | CONTROLS ARE} brace, and §1985:XIII.3.7.2 prints the brace with no
-    /// synonym rule (kb/Work PB7608). Each data-name-1 is a control name, asked by <see cref="CheckCobol85ControlName"/>.</summary>
+    /// synonym rule. Each data-name-1 is a control name, asked by <see cref="CheckCobol85ControlName"/>.</summary>
     private void CheckReportControlClause(CobolParserCore.ReportControlClauseContext ctx)
     {
         if ((ctx.CONTROL() is not null && ctx.ARE() is not null) || (ctx.CONTROLS() is not null && ctx.IS() is not null))
@@ -148,9 +148,9 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
             CheckCobol85ControlName(name, "CONTROL clause operand (report description)", mayBeQualified: true);
     }
 
-    /// <summary>⛔ THE 1985 FORM OF A CONTROL NAME, ASKED IN ONE PLACE FOR EVERY CLAUSE THAT WRITES ONE:
-    /// the CONTROL clause's data-name-1, the TYPE clause's CONTROL HEADING / CONTROL FOOTING operand and the SUM
-    /// clause's RESET ON operand. §1985:III.2: a 'data-name' "must not be reference-modified, subscripted, or qualified unless
+    /// <summary>The 1985 form of a CONTROL name, asked in one place for every clause that writes one:
+    /// the CONTROL clause's data-name-1, the TYPE clause's CONTROL heading / CONTROL footing operand and the SUM
+    /// clause's RESET on operand. §1985:III.2: a 'data-name' "must not be reference-modified, subscripted, or qualified unless
     /// specifically permitted by the rules of the format". The CONTROL clause permits qualification (§1985:XIII.3.7.3 SR1,
     /// "Data-name-1 may be qualified"); the printed TYPE clause (folio XIII-55) permits nothing, its §1985:XIII.3.20.3 SR4
     /// asking only that the operand "must be specified in the CONTROL clause of the corresponding report description entry",
@@ -183,8 +183,8 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
 
     /// <summary>The '+' symbol for PLUS in a relative LINE or NEXT GROUP operand (ISO §2023:13.18.35.3 SR1, §2023:13.18.37.3
     /// SR2: "PLUS and + are synonyms"): ANSI X3.23-1985 prints the word alone and ISO/IEC 1989:2002
-    /// Annex F.2 item 115 lists "PLUS or MINUS can be the symbol '+' or '-'". The ONE production
-    /// <c>reportRelativeSign</c> is every relative operand's spelling, so ONE visit is every clause's
+    /// Annex F.2 item 115 lists "PLUS or MINUS can be the symbol '+' or '-'". The one production
+    /// <c>reportRelativeSign</c> is every relative operand's spelling, so one visit is every clause's
     /// gate. A COLUMN operand is not asked: its relative form is whole a 2002 introduction, gated at the clause
     /// (<c>CheckReportColumnClause</c>), and a second COBOL0900 would say the same thing twice.</summary>
     private void CheckReportRelativeSign(CobolParserCore.ReportRelativeSignContext ctx)
@@ -194,9 +194,9 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
     }
 
     /// <summary>The 2002 LINE-clause forms (ISO §2023:13.18.35 Format 1): more than one operand
-    /// (the SR10 "multiple LINE clause") or the LINES/NUMBERS/ARE spellings — the COBOL-85 form was
-    /// <c>LINE NUMBER IS</c> with ONE operand. Fires at most once per written clause, naming the form that made
-    /// it 2002 — a single-operand <c>LINES 3</c> is reported as the LINES spelling, never as a multiple LINE
+    /// (the SR10 "multiple LINE clause") or the LINES/NUMBERS/ARE spellings, the COBOL-85 form was
+    /// <c>LINE NUMBER IS</c> with one operand. Fires at most once per written clause, naming the form that made
+    /// it 2002: a single-operand <c>LINES 3</c> is reported as the LINES spelling, never as a multiple LINE
     /// clause; report-section-exclusive rule.</summary>
     private void CheckReportLineClause(CobolParserCore.ReportLineClauseContext ctx)
     {
@@ -274,7 +274,7 @@ internal sealed class ReportWriterConstructGate(ConformanceWalk walk) : Construc
     /// <summary>The page width and the omitted page limit of the RD PAGE clause. §1985:XIII.3.8.2
     /// prints <c>PAGE [LIMIT IS | LIMITS ARE] integer-1 [LINE | LINES]</c> and its phrases: integer-1 is required and
     /// there is no width; ISO/IEC 1989:2002 13.16.37.1 adds <c>integer-2 {COLS | COLUMNS}</c>, and its SR2 lets either
-    /// integer stand alone. Only PAGE is underlined in the 1985 bracket (the PDF page rendered), so <c>PAGE IS 20</c> and
+    /// integer stand alone. Only PAGE is underlined in the 1985 bracket, so <c>PAGE IS 20</c> and
     /// <c>PAGE LIMIT 20</c> are COBOL-85 and are not asked. The phrases are
     /// <see cref="CheckReportPageSubclause"/>'s.</summary>
     private void CheckReportPageClause(CobolParserCore.ReportPageClauseContext ctx)

@@ -5,21 +5,21 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE ONE PROTOCOL OF ISO §2023:9.1.15's FILE LOCK BETWEEN RUN UNITS, written once over each host's primitives
+/// The one protocol of ISO §2023:9.1.15's file lock between run units, written once over each host's primitives
 /// (<see cref="RunUnitFileLock"/> is the policy that asks it). Every host keeps the contract of
 /// <see cref="IColumnLockHost.Establish"/> because this is the only implementation of it; a host supplies the one thing that
 /// differs, how a column is published and tested and given back (<see cref="Begin"/>'s <see cref="ColumnRequest"/>):
 /// <list type="number">
-/// <item>BEGIN over the resource the request publishes through: the superseded hold's own (a kept lock's re-OPEN)
+/// <item>begin over the resource the request publishes through: the superseded hold's own (a kept lock's re-OPEN)
 /// or a new one. A host that cannot begin answers its outcome (<see cref="RunUnitFileLock.Outcome.Unavailable"/>, or
 /// <see cref="RunUnitFileLock.Outcome.Refused"/> for a holder that excludes the resource itself).</item>
-/// <item>PUBLISH FIRST, beside the superseded hold, which stays published: a <see cref="ColumnPublication.Conflict"/> is refused,
+/// <item>publish first, beside the superseded hold, which stays published: a <see cref="ColumnPublication.Conflict"/> is refused,
 /// an <see cref="ColumnPublication.Unavailable"/> host is unavailable without a test, and an <see cref="ColumnPublication.Exhausted"/>
 /// publication is still judged by the holders it can see (<see cref="Unpublished"/>).</item>
-/// <item>TEST SECOND, the asker's own publications left out (its new one and the superseded one): two OPENs at the same
+/// <item>test second, the asker's own publications left out (its new one and the superseded one): two OPENs at the same
 /// instant cannot both pass, because whichever publishes second finds the first.</item>
-/// <item>KEEP the request when no other holder stands — only then is what the superseded hold published given back, so the
-/// file is never unlocked between the two — and otherwise ABANDON it, giving back only what this request added.</item>
+/// <item>keep the request when no other holder stands (only then is what the superseded hold published given back, so the
+/// file is never unlocked between the two) and otherwise abandon it, giving back only what this request added.</item>
 /// <item>A host failure to begin, publish, test or give back is <see cref="RunUnitFileLock.Outcome.Unavailable"/>, never an
 /// escaping exception (an OPEN has only I-O statuses as outcomes: SharedExtendOpenDriftTests).</item>
 /// </list>
@@ -65,8 +65,8 @@ internal abstract class ColumnLockProtocol : IColumnLockHost
         catch (NotSupportedException) { return RunUnitFileLock.Outcome.Unavailable; }
     }
 
-    /// <summary>⛔ A REQUEST THAT CANNOT PUBLISH CAN STILL BE REFUSED: a holder another run unit
-    /// has published and Table 19 refuses this request is a conflict this host SEES, so the request is
+    /// <summary>A request that cannot publish can still be refused: a holder another run unit
+    /// has published and Table 19 refuses this request is a conflict this host sees, so the request is
     /// <see cref="RunUnitFileLock.Outcome.Refused"/> (§2023:9.1.13.9 GR1 '61', §2023:14.9.27.4 Table 19 <i>Unsuccessful open</i>), and
     /// with none the OPEN has the share mode alone, <see cref="RunUnitFileLock.Outcome.Unavailable"/>: no request is refused for
     /// failing to publish. The asker's own publications (the superseded hold, and what this request did publish) are no other

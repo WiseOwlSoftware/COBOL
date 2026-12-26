@@ -19,9 +19,9 @@
   ],
   "citation": "§1985:VII.3.2.3 SR3 / §1985:VIII.3.2.3 SR3 / §1985:IX.3.2.3 SR3",
   "doc": [
-    "COBOL1837 — the description half: the two entry kinds whose own syntax rules withdraw the",
+    "COBOL1837: a file description entry with no record description entry. It covers the two entry kinds whose own syntax rules withdraw the",
     "§2023:13.4.5.3 SR3 permission, and every file description entry at --std 85, where the permission does not",
-    "exist. All spell the SAME requirement, so they share one code and the message names the arm",
+    "exist. All spell the same requirement, so they share one code and the message names the arm",
     "that caught it."
   ],
   "arms": [

@@ -14,13 +14,13 @@ using WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// Builds the <see cref="OptionsModel"/> from a source unit's OPTIONS paragraph (ISO/IEC 1989:2023 §2023:11.9). The
-/// paragraph is now structurally parsed (<c>optionsClause+</c>), so each clause maps to a model field with a typed
-/// accessor — no token scanning. An absent paragraph (or clause) leaves the ISO-implied default.
+/// paragraph is structurally parsed (<c>optionsClause+</c>), so each clause maps to a model field with a typed
+/// accessor, no token scanning. An absent paragraph (or clause) leaves the ISO-implied default.
 /// </summary>
 internal static class OptionsBinder
 {
     /// <summary>A program unit's OPTIONS paragraph, written in its identification division, or null. The OO
-    /// definitions carry theirs on the SKELETON (§2023:10.6.1), which <see cref="ConfigurationSlice.OptionsParagraph"/>
+    /// definitions carry theirs on the skeleton (§2023:10.6.1), which <see cref="ConfigurationSlice.OptionsParagraph"/>
     /// and <c>OoDataBinder.BindMethodData</c> hand to <see cref="BindParagraph"/> directly.</summary>
     public static Core.OptionsParagraphContext? ParagraphOf(Core.ProgramUnitContext program) =>
         program.identificationDivision()?.identificationBody()?.identificationParagraph()
@@ -28,12 +28,12 @@ internal static class OptionsBinder
 
     /// <summary>Read a source element's OPTIONS paragraph into an <see cref="OptionsModel"/>. The OPTIONS
     /// paragraph was introduced by ISO/IEC 1989:2002 (§2002:11.8.1 `OPTIONS. [ arithmetic-clause ] [ entry-convention-clause ] .`, with
-    /// the ARITHMETIC clause; §2023:11.9; the edge quoted from the edition texts): targeting 85 REJECTS it with an
+    /// the ARITHMETIC clause; §2023:11.9): targeting 85 rejects it with an
     /// edition diagnostic and the implied defaults (native arithmetic, nearest-away-from-zero bare ROUNDED)
-    /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-DECIMAL,
-    /// INITIALIZE; the STANDARD-BINARY/-DECIMAL keywords) carry per-clause edition rows in the pass (P10 Step 12) —
-    /// a strict compile below a clause's edition fails on those diagnostics before the bound model matters.</summary>
-    /// <param name="baseline">The model the element's clauses override — the CONTAINING element's model (ISO
+    /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-decimal,
+    /// INITIALIZE; the STANDARD-BINARY/-decimal keywords) carry per-clause edition rows in the pass
+    /// (a strict compile below a clause's edition fails on those diagnostics before the bound model matters).</summary>
+    /// <param name="baseline">The model the element's clauses override: the containing element's model (ISO
     /// §2023:11.9.4 GR1: the container's clauses apply "unless overridden by a clause in an OPTIONS paragraph in a
     /// contained source element"), null for an outermost element (the all-defaults model).</param>
     /// <param name="constants">The element's symbol table, whose <c>Identify</c> reads a constant-name: the INITIALIZE
@@ -45,8 +45,8 @@ internal static class OptionsBinder
         var start = baseline ?? OptionsModel.Default;
         if (options is null) return start;
 
-        // options-paragraph-2002: the pass owns the edition gate (Exec Step E); below 2002 the paragraph is
-        // routed INERT (the baseline) — the strict compile fails on the pass's diagnostic before the model matters.
+        // options-paragraph-2002: the pass owns the edition gate; below 2002 the paragraph is
+        // routed inert (the baseline), the strict compile fails on the pass's diagnostic before the model matters.
         if (edition is not null && !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsParagraph2002))
             return start;
 
@@ -82,26 +82,26 @@ internal static class OptionsBinder
         return m;
     }
 
-    /// <summary>The ENTRY-CONVENTION clause (ISO §2023:11.9.7) — screened HERE, at the single construction point every
+    /// <summary>The ENTRY-CONVENTION clause (ISO §2023:11.9.7): screened here, at the single construction point every
     /// options-bearing production reaches (the <see cref="ArithmeticOf"/> precedent), so the clause is read by
     /// something other than the edition gate.
     ///
-    /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD. A clause that passes this screen says COBOL, which is
+    /// <para>The clause has no model field. A clause that passes this screen says COBOL, which is
     /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; a field
     /// holding the written name would be read by nobody. Should an entry-convention-name ever be defined, its field
-    /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
+    /// arrives with its consumer.</para>
     ///
-    /// <para>§2023:11.9.7.3 SR1 — "The ENTRY-CONVENTION clause may be specified only in a class definition, a function
+    /// <para>§2023:11.9.7.3 SR1: "The ENTRY-CONVENTION clause may be specified only in a class definition, a function
     /// definition, a function-prototype definition, an interface definition, a program prototype definition, or a
     /// program definition that is not contained within another program." The clause's source element is read off
     /// the parse tree: a contained program, a method definition, and a class's FACTORY / OBJECT paragraph are the
     /// options-bearing elements the list leaves out.</para>
     ///
-    /// <para>§2023:11.9.7.4 GR3 — "When entry-convention-name-1 is specified, the meaning of the entry convention is
-    /// implementor-defined." This implementation defines NO entry-convention-name (docs/CONFORMANCE.md §7, Annex A.1
+    /// <para>§2023:11.9.7.4 GR3: "When entry-convention-name-1 is specified, the meaning of the entry convention is
+    /// implementor-defined." This implementation defines no entry-convention-name (docs/conformance/7, Annex A.1
     /// item 64): every runtime element is activated through the one COBOL convention, <c>ICobolProgram.Call</c>
     /// with the §2023:8.3.2.2 name mapping (GR2). A name written anyway is refused by name rather than silently activated
-    /// with the COBOL convention — a silently-ignored calling convention is a clean compile and a wrong ABI at the
+    /// with the COBOL convention: a silently-ignored calling convention is a clean compile and a wrong ABI at the
     /// boundary.</para></summary>
     private static void ScreenEntryConvention(Core.EntryConventionClauseContext ec, EditionContext? edition)
     {
@@ -116,7 +116,7 @@ internal static class OptionsBinder
     }
 
     /// <summary>The source element §2023:11.9.7.3 SR1 leaves out that <paramref name="ec"/> is written in, or null when
-    /// the clause is where SR1 permits it. The NEAREST enclosing element decides: a method's OPTIONS paragraph sits
+    /// the clause is where SR1 permits it. The nearest enclosing element decides: a method's OPTIONS paragraph sits
     /// inside a class definition, and it is the method that is the clause's source element.</summary>
     private static string? EntryConventionForbiddenIn(Core.EntryConventionClauseContext ec)
     {
@@ -133,15 +133,15 @@ internal static class OptionsBinder
         return null;
     }
 
-    /// <summary>The ARITHMETIC clause's mode — AND the one place WiseOwl COBOL declines STANDARD-BINARY.
+    /// <summary>The ARITHMETIC clause's mode, and the one place WiseOwl COBOL declines STANDARD-BINARY.
     ///
-    /// <para>⛔ THE SCREEN LIVES HERE BECAUSE THIS IS THE SINGLE CONSTRUCTION POINT. It does not live in
-    /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but NOT a
-    /// method's or an interface's OPTIONS paragraph — so <c>METHOD-ID … OPTIONS. ARITHMETIC IS STANDARD-BINARY.</c>
-    /// would compile with NO diagnostic at all at <c>--std 2014</c>, and the
+    /// <para>The screen lives here because this is the single construction point. It does not live in
+    /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but not a
+    /// method's or an interface's OPTIONS paragraph, so <c>METHOD-ID … OPTIONS. ARITHMETIC IS STANDARD-BINARY.</c>
+    /// would compile with no diagnostic at all at <c>--std 2014</c>, and the
     /// INTERFACE-ID arm would be hollow the same way. Six grammar productions carry <c>optionsParagraph?</c>
     /// (identificationParagraph · classDefinition · factoryParagraph · objectParagraph · interfaceDefinition ·
-    /// methodDefinition) and every one of them reaches THIS method, so screening the clause where it is READ
+    /// methodDefinition) and every one of them reaches this method, so screening the clause where it is READ
     /// makes the next options-bearing production automatic instead of adding a seventh place to remember.
     /// <c>ArithmeticModeScreenDriftTests</c> enumerates the productions out of the grammar and fails when one
     /// is added without a covering fixture.</para>
@@ -149,12 +149,12 @@ internal static class OptionsBinder
     /// <para>The decline is a §2023:4.2.6 processor-dependence choice, not an obsolescence one: A.3 item 2 makes the
     /// clause processor-dependent ("The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is
     /// dependent on the capabilities of the processor"), and §2023:4.2.6 grants the discretion to decline plus the
-    /// obligation to warn and to document. Obsolescence grants nothing — F.2 says a conforming implementation
+    /// obligation to warn and to document. Obsolescence grants nothing: F.2 says a conforming implementation
     /// "shall support obsolete language elements EXCEPT for elements that are also optional or
     /// processor-dependent", so it is the processor-dependence that carries this, and F.2 item 3's
-    /// reevaluation note is why the decline is recorded as REVISITABLE. docs/CONFORMANCE.md DOC-A.3-2.</para>
+    /// reevaluation note is why the decline is recorded as revisitable. docs/conformance DOC-A.3-2.</para>
     ///
-    /// <para>Screening the CLAUSE rather than the resulting model also keeps §2023:11.9.4 GR1 inheritance quiet: a
+    /// <para>Screening the clause rather than the resulting model also keeps §2023:11.9.4 GR1 inheritance quiet: a
     /// contained unit that merely inherits the container's mode has written nothing, and is not diagnosed twice.</para>
     /// </summary>
     private static ArithmeticMode ArithmeticOf(Core.ArithmeticMethodContext m, EditionContext? edition)
@@ -164,9 +164,8 @@ internal static class OptionsBinder
             using var at = edition?.At(m);   // the clause's own position, as DeclineFloatDecimal's
             // STANDARD-BINARY came with COBOL-2014, which lists it as processor-dependent (§2014:A.3 item 2) and not as obsolete;
             // COBOL-2023 adds the obsolescence. Below 2014 the construct gate (COBOL0900) speaks too, so the sentence names the
-            // edition it targets.
-            // the methods the edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD; STANDARD-DECIMAL begins in 2014);
-            // COBOL-85 has no OPTIONS paragraph (COBOL0804)
+            // edition it targets and the methods that edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD;
+            // STANDARD-DECIMAL begins in 2014). COBOL-85 has no OPTIONS paragraph (COBOL0804).
             edition?.NotProvided(DiagnosticArms.ArithmeticStandardBinaryUnsupported.ArithmeticStandardBinaryProcessorDependentLanguage);
             return ArithmeticMode.StandardBinary;
         }
@@ -175,12 +174,12 @@ internal static class OptionsBinder
             : ArithmeticMode.Native;
     }
 
-    /// <summary>The FLOAT-DECIMAL clause (ISO §2023:11.9.9) — DECLINED, accepted inert with the §2023:4.2.6 ¶3 warning
-    /// (COBOL2424, kb/Work R43). Annex A.3 item 13 makes the clause dependent "both on the capabilities of the
+    /// <summary>The FLOAT-DECIMAL clause (ISO §2023:11.9.9): declined, accepted inert with the §2023:4.2.6 ¶3 warning
+    /// (COBOL2424). Annex A.3 item 13 makes the clause dependent "both on the capabilities of the
     /// processor and on support for the standard decimal floating-point usages", and FLOAT-DECIMAL-16/-34 are not
     /// provided (A.3 item 19, refused COBOL1564 in <c>UsageKeywords.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
-    /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
+    /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records nothing: a field this method
     /// filled would be read by nobody, which is what an inert clause's model looks like when it
     /// is honest about it. The general format is still the clause's: §2023:11.9.9.2 encloses encoding-phrase and
     /// endianness-phrase in choice indicators, so each is written at most once, a contradictory pair
@@ -190,8 +189,7 @@ internal static class OptionsBinder
         EditionContext? edition)
     {
         // Below 2014 the clause is not this edition's to decline: the pass's COBOL0900 (options-float-decimal-2014)
-        // is the whole answer, and a COBOL2424 warning beside it would name a 2014 facility to a 2002 program
-        // (StatementBinder.BindDeclinedMcs is the precedent).
+        // is the whole answer, and a COBOL2424 warning beside it would name a 2014 facility to a 2002 program.
         if (edition is null || !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsFloatDecimal2014))
             return m;
         AtMostOnce("encoding-phrase", p => p.encodingPhrase() is not null);
@@ -221,10 +219,10 @@ internal static class OptionsBinder
         // literal-1 written as a constant-name (§2023:13.10.3 SR2: it "may be used anywhere that a format specifies a
         // literal"): the effect "is as if literal-1 … were written where constant-name-1 is written"
         // (§2023:13.10.4 GR1), so SR1 below is asked of the entry's literal-1 exactly as of a written one. SR1 asks the
-        // literal's FORM (hexadecimal-alphanumeric), which the entry's value does not carry (RawText re-quotes it:
+        // literal's form (hexadecimal-alphanumeric), which the entry's value does not carry (RawText re-quotes it:
         // X'2A' is "*"), so it is asked of ConstantDef.WrittenLiteral: literal-1 as written, reached through a
-        // constant-name the entry is written AS (KY AS KX) or the literal a FROM compilation variable was defined as
-        // — never the entry's Specification, which for AS KX is the word KX. An operand
+        // constant-name the entry is written AS (KY AS KX) or the literal a FROM compilation variable was defined as,
+        // never the entry's Specification, which for AS KX is the word KX. An operand
         // of any other shape (a concatenation, an arithmetic expression, a length phrase) has no written literal
         // and is not one hexadecimal-alphanumeric literal: it is refused.
         if (fill.cobolWord() is { } word)
@@ -243,8 +241,8 @@ internal static class OptionsBinder
             string raw = lit.nonNumericLiteral()?.concatenationExpression() is { } ce && edition is not null
                 ? ConcatFolder.Fold(ce, edition, LiteralEnvironment.Unscoped).RawText
                 : lit.GetText();
-            // A figurative constant reaches literal-1 only when it is NOT one of the clause's four fill keywords as
-            // printed — the singular spellings: the diagnostic names the keyword it missed.
+            // A figurative constant reaches literal-1 only when it is not one of the clause's four fill keywords as
+            // printed, the singular spellings: the diagnostic names the keyword it missed.
             return LiteralFill(sections, raw, $"literal {WrittenSource.Of(lit)}", lit.nonNumericLiteral()?.figurativeConstant() is not null, edition);
         }
         OptionsFill kind =
@@ -252,7 +250,7 @@ internal static class OptionsBinder
             : fill.HIGH_VALUES() is not null ? OptionsFill.HighValues
             : fill.LOW_VALUES() is not null ? OptionsFill.LowValues
             : OptionsFill.Spaces;
-        // ⛔ No figurative character is resolved here — see OptionsInitialize.LiteralFillChar. GR5 b/d depend on
+        // No figurative character is resolved here, see OptionsInitialize.LiteralFillChar. GR5 b/d depend on
         // the PROGRAM COLLATING SEQUENCE (§2023:8.3.3.6.4 GR6), which this compiler defines in exactly one place.
         return new OptionsInitialize(sections, kind, null, null);
     }
@@ -268,37 +266,37 @@ internal static class OptionsBinder
             edition?.Error(figurative
                 ? DiagnosticArms.OptionsInitializeFillLiteral.InitializeClauseFillNotOneByte
                 : DiagnosticArms.OptionsInitializeFillLiteral.InitializeClauseFillNotOneByteHexadecimal, described);
-        // Recovery leaves the byte UNRESOLVED (null), never a guessed one off the rejected literal:
+        // Recovery leaves the byte unresolved (null), never a guessed one off the rejected literal:
         // InitialStateBackground then falls back to the §2023:11.9.10.4 GR6 no-clause background, so a rejected
         // clause behaves as though it were absent instead of laying down a character the program did not
         // conformingly ask for.
         return new OptionsInitialize(sections, OptionsFill.Literal, raw, c);
     }
 
-    /// <summary>ISO §2023:11.9.10.3 SR1's decode: literal-1's byte, or null when the literal is not a ONE-BYTE
-    /// HEXADECIMAL-ALPHANUMERIC literal.
+    /// <summary>ISO §2023:11.9.10.3 SR1's decode: literal-1's byte, or null when the literal is not a one-byte
+    /// hexadecimal-alphanumeric literal.
     ///
-    /// <para>⛔ "Hexadecimal-alphanumeric literal" is a DEFINED TERM and this predicate is written to it, not to
-    /// a paraphrase. §2023:8.3.3.2.2 gives the alphanumeric literal exactly two general formats — format 1
-    /// (<c>"…"</c> / <c>'…'</c>) and format 2 (<c>X"…"</c> / <c>X'…'</c>) — and "hexadecimal-alphanumeric" names
+    /// <para>"Hexadecimal-alphanumeric literal" is a DEFINED TERM and this predicate is written to it, not to
+    /// a paraphrase. §2023:8.3.3.2.2 gives the alphanumeric literal exactly two general formats, format 1
+    /// (<c>"…"</c> / <c>'…'</c>) and format 2 (<c>X"…"</c> / <c>X'…'</c>), and "hexadecimal-alphanumeric" names
     /// FORMAT 2. A format-1 literal such as <c>"Z"</c> is therefore NOT admitted however short it is, which is
     /// the one place a natural reading of SR1 ("surely a one-character quoted literal is fine") diverges from
     /// what it says. §2023:8.3.3.2.3 SR5 requires the hex-character-sequence to be composed of hexadecimal digits,
-    /// and ONE BYTE is exactly two of them.</para></summary>
+    /// and one byte is exactly two of them.</para></summary>
     private static char? OneByteHexAlphanumeric(string? raw)
     {
         if (raw is null || raw.Length != 5) return null;                       // X + quote + 2 digits + quote
         if (raw[0] is not ('X' or 'x')) return null;
         if (raw[1] is not ('"' or '\'') || raw[4] != raw[1]) return null;
-        // The ONE hexadecimal-alphanumeric decoder maps the byte to its character by the storage-byte law
-        // (X"FF" is U+FFFF); a private (char)b here was a second copy of that mapping.
+        // The one hexadecimal-alphanumeric decoder maps the byte to its character by the storage-byte law
+        // (X"FF" is U+FFFF), so this uses it rather than keeping a second copy of that mapping.
         return WiseOwl.Cobol.Frontend.Common.CobolLiteral.DecodeHex(raw) is { Length: 1 } one ? one[0] : null;
     }
 
     /// <summary>The storage-section targets of the INITIALIZE clause. ISO §2023:11.9.10.2 encloses
-    /// <c>LOCAL-STORAGE | SCREEN | WORKING-STORAGE</c> in CHOICE INDICATORS inside braces, so §2023:5.2.6.4 admits "any
+    /// <c>LOCAL-STORAGE | SCREEN | WORKING-STORAGE</c> in choice indicators inside braces, so §2023:5.2.6.4 admits "any
     /// single alternative … only once" (in any order): the grammar's <c>optionsInitializeSection+</c> is the
-    /// any-order half and each alternative's once-only half is read by the ONE reader,
+    /// any-order half and each alternative's once-only half is read by the one reader,
     /// <see cref="ChoiceIndicators.AtMostOnce{T}"/> (COBOL2104; a bitwise OR would fold
     /// <c>WORKING-STORAGE WORKING-STORAGE</c> into one target in silence). The first occurrence of each is bound.</summary>
     private static OptionsSections SectionsOf(Core.OptionsInitializeTargetContext target, EditionContext? edition)

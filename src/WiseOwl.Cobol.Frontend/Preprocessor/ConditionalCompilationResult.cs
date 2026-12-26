@@ -4,13 +4,13 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>One point at which the conditional-compilation driver READS the state it holds, in encounter order:
+/// <summary>One point at which the conditional-compilation driver reads the state it holds, in encounter order:
 /// every <c>&gt;&gt;</c> line it meets and, while a source listing is produced, the start and the end of each
-/// library text it incorporates — §2023:7.2.3.4 GR5 reads the LISTING state "in effect for the COPY statement itself" at
+/// library text it incorporates, §2023:7.2.3.4 GR5 reads the LISTING state "in effect for the COPY statement itself" at
 /// the start and puts it back at the end, so an implicit op standing before either is applied there, not at the next
 /// directive. Encounter order is resultant-text order: the driver flushes every COPY before
 /// the directive that follows it.</summary>
-/// <param name="Line">The line the encounter stands on — 1-based in the RESULTANT frame when it comes from
+/// <param name="Line">The line the encounter stands on, 1-based in the resultant frame when it comes from
 /// <see cref="ConditionalCompilationResult"/>; 0-based in the driver's own output frame while the driver runs. A library
 /// text's start is its first line, its end the line after its last (the COPY expansion begins and ends a line).</param>
 /// <param name="ChangesState">True when the directive, in an emitting branch, changed state a PUSH saves and this
@@ -28,9 +28,9 @@ public readonly record struct KeyedDirectiveOp(int BeforeEncounter, DirectiveSta
 
 /// <summary>
 /// The conditional-compilation driver's product (<see cref="TextManipulationDriver.Manipulate"/>): the
-/// resultant text and every state encounter, placed in the resultant frame — what the front end needs to carry
+/// resultant text and every state encounter, placed in the resultant frame (what the front end needs to carry
 /// §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL, which only the parse of this text can place, back into the state
-/// the driver holds — and every change a DEFINE made to the compilation-variable table, placed in
+/// the driver holds) and every change a DEFINE made to the compilation-variable table, placed in
 /// the same frame: the events the front end replays into the table's <see cref="DirectiveTimeline{T}"/> for the uses
 /// that read a compilation variable outside conditional compilation (§2023:7.3.11.4 GR1).
 /// </summary>
@@ -65,15 +65,15 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     }
 
     /// <summary>
-    /// <paramref name="ops"/> — resultant-line PUSH/POP ops in token order
-    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — as the driver's implicit-op program: each op keyed
-    /// to the first STATE ENCOUNTER (<see cref="StateEncounter"/>) on a LATER line: a directive (which occupies its own line,
+    /// <paramref name="ops"/> - resultant-line PUSH/POP ops in token order
+    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>), as the driver's implicit-op program: each op keyed
+    /// to the first state encounter (<see cref="StateEncounter"/>) on a later line: a directive (which occupies its own line,
     /// so none shares an op's line) or, with a listing, a library text's start or end, where §2023:7.2.3.4 GR5 reads the
     /// LISTING state (an op standing before a COPY is applied at the library text's start, not
     /// at the next directive). Only the brackets that matter are kept: a PUSH ALL / POP ALL pair enclosing no encounter that
     /// changed the driver's state restores exactly the state it saved, so it is dropped; the result is therefore
     /// empty for every source whose handlers write no DEFINE, FLAG-02 / FLAG-14 or PUSH / POP, which is what lets
-    /// the front end skip re-running the driver. Equal programs mean equal driver behaviour — the front end's
+    /// the front end skip re-running the driver. Equal programs mean equal driver behaviour: <c>ImplicitOpFixedPoint</c>'s
     /// fixed-point test.
     /// </summary>
     public IReadOnlyList<KeyedDirectiveOp> KeyImplicitOps(IReadOnlyList<DirectiveStackOp> ops)

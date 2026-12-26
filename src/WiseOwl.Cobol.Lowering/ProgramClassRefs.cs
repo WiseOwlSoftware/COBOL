@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// THE REFERENCES INTO A PROGRAM CLASS that its dispatcher, its debug runner and its USE machinery all build nodes with (DESIGN-architecture-review §8.3 (18)): the one
+/// The references into a program class that its dispatcher, its debug runner and its USE machinery all build nodes with: the one
 /// statement of the <c>__Dispatch</c> signature (<see cref="DispatchMethod(ModuleType)"/>), whose segment-entry parameter <see cref="DispatchState"/> decides, the one
 /// statement of its bounded call (<see cref="BoundedDispatch"/>), and the node shorthand for a member of the program class (<see cref="This"/>, <see cref="Field"/>,
 /// <see cref="Param"/>, <see cref="Set"/>) with the primitive emit types they use. <see cref="UnitEmitters"/> builds it over the <see cref="DispatchState"/> it holds and

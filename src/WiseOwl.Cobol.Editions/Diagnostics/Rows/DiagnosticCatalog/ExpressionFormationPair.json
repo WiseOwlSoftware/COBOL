@@ -23,15 +23,15 @@
   "citation": "ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 / §2023:8.8.4.11.3 Table 5",
   "rule1985": "§1985:VI.6.2.3 SR3 / §1985:VI.6.3.2.3 / §1985:IV.4.2.2.2.2 SR2",
   "comment": [
-    "⛔ THE EXPRESSION FORMATION TABLES. §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5 each state which",
-    "ordered pairs of adjacent symbols an expression may contain; a '—' cell is an invalid pair. This code names a pair of",
+    "The expression formation tables. §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5 each state which",
+    "ordered pairs of adjacent symbols an expression may contain; a dash cell is an invalid pair. This code names a pair of",
     "any of the three, whether the grammar refuses it (ExpressionSymbolPairs, over the tokens at the syntax error) or admits it",
     "(ArithmeticFormationRules, over the tree): one rule, \"an invalid adjacent pair\". The rules on the symbol an expression",
     "begins with (§2023:8.8.1.2 GR5, §2023:8.8.2 SR1, Table 5's first column) are named by it too.",
-    "The (unary, unary) cell CANNOT be closed in the grammar:",
-    "§2023:8.3.3.3.2 SR2 makes an ADJACENT sign part of the numeric literal, so `- -2` is the permissible",
-    "(unary, literal) pair while `- - 2` is the invalid (unary, unary) one — and in the default lexer mode both",
-    "emit MINUS MINUS INTEGERLIT, so only the TOKEN POSITIONS separate them. A tier rejecting both would reject",
+    "The (unary, unary) cell cannot be closed in the grammar:",
+    "§2023:8.3.3.3.2 SR2 makes an adjacent sign part of the numeric literal, so `- -2` is the permissible",
+    "(unary, literal) pair while `- - 2` is the invalid (unary, unary) one, and in the default lexer mode both",
+    "emit MINUS MINUS INTEGERLIT, so only the token positions separate them. A tier rejecting both would reject",
     "legal source, the worse failure."
   ]
 }

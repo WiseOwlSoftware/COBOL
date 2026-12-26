@@ -6,28 +6,28 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-/// <summary>⛔ THE §2023:14.9.39.3 RESTRICTION VERDICT OF ONE POINTER STORE — a (receiver, sender) pair whose two items are
+/// <summary>The §2023:14.9.39.3 restriction verdict of one pointer store, a (receiver, sender) pair whose two items are
 /// already of one pointer category, held to the restriction the receiver's USAGE clause gives it (§2023:13.18.60.4
 /// GR23, GR25, GR26): SR19 for a data-pointer, SR20 for a function-pointer, SR22 for a program-pointer. Every route that
 /// performs such a store asks it: the SET Format 7, 8 and 9 binders, and the implicit SET of INITIALIZE … REPLACING
 /// (§2023:14.9.20.4 GR4). It holds pointer rules only, so neither a SET format binder nor INITIALIZE owns a rule the
-/// other asks (DESIGN-architecture-review §8.3).</summary>
+/// other asks.</summary>
 internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>§2023:14.9.39.3 SR19's first and THIRD sentences over ONE identifier-5 receiver of a Format-7
+    /// <summary>§2023:14.9.39.3 SR19's first and third sentences over one identifier-5 receiver of a Format-7
     /// statement whose sender is a pointer item or a data-address-identifier. Both directions are asked here
     /// because they are one rule about one (receiver, sender) pair, and a Format-7 statement may hold
-    /// several receivers — a per-statement screen would have answered for operand zero only.
-    /// <para>⛔ ONE SCREEN, EVERY ARM THAT STORES INTO IDENTIFIER-5. Format 7 reaches the binder
-    /// by TWO routes: <c>PtrBinder.BindSetAddress</c> (a setToStatement that spells an <c>ADDRESS OF</c> on either side) and
+    /// several receivers: a per-statement screen would have answered for operand zero only.
+    /// <para>One screen, every arm that stores into IDENTIFIER-5. Format 7 reaches the binder
+    /// by two routes: <c>PtrBinder.BindSetAddress</c> (a setToStatement that spells an <c>ADDRESS OF</c> on either side) and
     /// <c>SetPointerBinder.BindSetPointer</c> (every other setToStatement, re-routed on the
-    /// receivers' category — the plain <c>SET p TO q</c>). Both routes call THIS method, so an UNRESTRICTED pointer is
-    /// never stored into a RESTRICTED one, which §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
+    /// receivers' category, the plain <c>SET p TO q</c>). Both routes call this method, so an unrestricted pointer is
+    /// never stored into a restricted one, which §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
     /// only the predefined address NULL or the address of a data item of the specified type") forbids. It words the verdict
     /// of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate the argument lane
-    /// (<c>PtrBinder.AddressConformanceReason</c>) asks too. A THIRD route, the implicit SET of
+    /// (<c>PtrBinder.AddressConformanceReason</c>) asks too. A third route, the implicit SET of
     /// INITIALIZE … REPLACING (<see cref="ScreenImplicitSet"/>, §2023:14.9.20.4 GR4), asks it too and
-    /// names the statement and the subordinate receiver through <paramref name="implicitSet"/> — the one place the
+    /// names the statement and the subordinate receiver through <paramref name="implicitSet"/>: the one place the
     /// receiver is not an operand the user wrote.</para></summary>
     /// <param name="implicitSet">The words that lead the diagnostic when the store is an implicit SET (the statement,
     /// the receiver, the sender); null for a written SET, which leads with the offending operand.</param>
@@ -62,26 +62,26 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>Report a restricted-data-pointer type-safety violation. The 0869 pointer band, where the pointer statements
-    /// report every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23) — these are
+    /// report every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23): these are
     /// operand rules of the same statements, so they belong to the same band rather than to new codes.</summary>
     internal void RejectRestriction(string lead, string what) =>
         ctx.Edition.Error(DiagnosticArms.PointerOperandShape.AnnexD922Restricted, lead, what);
 
-    /// <summary>⛔ THE ONE §2023:14.9.39.3 VERDICT FOR A PROGRAM- OR FUNCTION-POINTER IDENTIFIER STORED INTO A POINTER
-    /// RECEIVER — the SET of one (receiver, sender) pair whose two items are already of one pointer category. Asked by
+    /// <summary>The one §2023:14.9.39.3 verdict for a program- or function-pointer identifier stored into a pointer
+    /// receiver: the SET of one (receiver, sender) pair whose two items are already of one pointer category. Asked by
     /// SET Format 8 and Format 9 themselves and by <see cref="ScreenImplicitSet"/> (INITIALIZE … REPLACING); the
     /// BY CONTENT / BY VALUE argument lane, which §2023:14.8.2.3.3 makes "the same as if a SET statement were performed in
     /// the activating runtime element with the argument as the sending operand and the corresponding formal parameter
     /// as the receiving operand", asks the same relations of the run-time description
     /// (<c>ActivationClauses.MaySet</c>), not this member. Null when the SET is valid.
     /// <list type="bullet">
-    /// <item>program-pointer — SR22: a RESTRICTED receiver needs a sender "restricted" to a program-prototype of the
+    /// <item>program-pointer, SR22: a restricted receiver needs a sender "restricted" to a program-prototype of the
     /// same signature (an unrestricted sender is associated with none); an unrestricted receiver takes any
     /// program-pointer (SR21);</item>
-    /// <item>function-pointer — SR20: "The function-prototypes associated with identifier-12 and identifier-13 shall
+    /// <item>function-pointer, SR20: "The function-prototypes associated with identifier-12 and identifier-13 shall
     /// have the same signature".</item>
     /// </list>
-    /// ⛔ THE DATA-POINTER ARM IS NOT HERE: SR19's three sentences are one rule over the ONE restriction model
+    /// The data-pointer arm is not here: SR19's three sentences are one rule over the one restriction model
     /// (<see cref="StrongTypeModel.PointerRestriction"/>), written once as
     /// <see cref="ScreenPointerReceiverRestriction"/>, which the Format-7 routes and
     /// <see cref="ScreenImplicitSet"/> all ask.</summary>
@@ -90,8 +90,8 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
         switch (receiver.Pic?.Category)
         {
             case PicCategory.ProgramPointer:
-                // SR22 over the pair, asked of the ONE predicate every program-pointer store asks. An
-                // UNRESTRICTED sender is a violation in its own right when the receiver is restricted, not a vacuous pass:
+                // SR22 over the pair, asked of the one predicate every program-pointer store asks. An
+                // unrestricted sender is a violation in its own right when the receiver is restricted, not a vacuous pass:
                 // an unrestricted program-pointer is associated with no program-prototype (§2023:14.8.2.3.2 says the same in
                 // the argument-passing direction). A prototype name the unit's tables do not hold was refused where it was
                 // declared, and raises no second fault here (PrototypeSignatures.Differ).
@@ -122,7 +122,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
               + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)";
     }
 
-    /// <summary>⛔ THE §2023:14.9.39.3 VERDICT FOR A STORE THAT IS AN IMPLICIT SET, NOT A WRITTEN ONE — INITIALIZE …
+    /// <summary>The §2023:14.9.39.3 verdict for a store that is an implicit SET, not a written one, INITIALIZE …
     /// REPLACING <c>{DATA|PROGRAM|FUNCTION}-POINTER | OBJECT-REFERENCE</c> DATA BY identifier-2.
     /// §2023:14.9.20.4 GR4 makes the store, per receiving operand, "SET receiving-operand TO sending-operand", so the
     /// receiver's own restriction is asked at the receiver: §2023:13.18.60.4 GR23/GR25/GR26 say a restricted pointer "shall
@@ -133,9 +133,9 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
     /// The data-pointer arm is <see cref="ScreenPointerReceiverRestriction"/>, the Format-7 route's own; the
     /// program-pointer and function-pointer arms are <see cref="PointerAssignmentReason"/>, the Format-8/9 routes'; the
     /// object-reference arm is <c>SetObjectReferenceBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
-    /// ⛔ ALL FOUR ARMS NAME THE STATEMENT AND THE RECEIVER the same way (<paramref name="statement"/> up to the word BY and
+    /// All four arms name the statement and the receiver the same way (<paramref name="statement"/> up to the word BY and
     /// identifier-2 as the source writes it, then
-    /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a SUBORDINATE of the
+    /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a subordinate of the
     /// INITIALIZE operand the user wrote and is otherwise unfindable.
     /// A NULL sender never reaches here (it is a <c>BoundPredefinedNull</c>, not a place). True when the store is valid;
     /// otherwise the error is reported and false returned.</summary>

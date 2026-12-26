@@ -8,16 +8,16 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-/// <summary>One row of an assembly's <see cref="CobolRepositoryAttribute.Units"/> index (DESIGN-external-repository §5.4
-/// item 3): a published unit's kind, externalized name and user-defined word.</summary>
+/// <summary>One row of an assembly's <see cref="CobolRepositoryAttribute.Units"/> index:
+/// a published unit's kind, externalized name and user-defined word.</summary>
 /// <param name="Kind">What the unit is.</param>
 /// <param name="ExternalizedName">The unit's externalized name as formed (DOC-A.1-68); compared by the Annex C fold.</param>
 /// <param name="Word">The unit's user-defined word as declared; equals its <see cref="CobolUnitAttribute.Name"/>.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public readonly record struct RepositoryUnitRow(RepositoryUnitKind Kind, string ExternalizedName, string Word);
 
-/// <summary>Why a repository entry could not be read (DESIGN-external-repository §15.2, §15.3): the typed outcome the
-/// compiler's REPO diagnostics (slice 7) and the run-time probe (slice 5) report from, never an exception.</summary>
+/// <summary>Why a repository entry could not be read: the typed outcome the
+/// compiler's repo diagnostics and the run-time probe report from, never an exception.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryReadFailure
 {
@@ -33,14 +33,14 @@ public enum RepositoryReadFailure
     /// <summary>The <c>Units</c> index lists more than <see cref="RepositoryIndex.MaxUnits"/> units (REPO-4).</summary>
     TooManyUnits = 4,
     /// <summary>The module was built with <c>--repository-update off</c>: it carries no signature attributes, so no
-    /// compilation can bind against it (REPO-8, DESIGN-external-repository §7.1).</summary>
+    /// compilation can bind against it (REPO-8).</summary>
     NoSignatures = 5,
-    /// <summary>The record follows another schema version than the one the reader implements (REPO-7, §6.6).</summary>
+    /// <summary>The record follows another schema version than the one the reader implements (REPO-7).</summary>
     OtherSchemaVersion = 6,
     /// <summary>The file could not be read: it is missing or the file system refused it (REPO-3, or REPO-10 for a named
     /// <c>--reference</c> file that does not exist).</summary>
     Unreadable = 7,
-    /// <summary>The file is larger than <see cref="RepositoryLocator.MaxFileBytes"/> and was skipped (§2023:15.2; REPO-1 lists it).</summary>
+    /// <summary>The file is larger than <see cref="RepositoryLocator.MaxFileBytes"/> and was skipped (REPO-1 lists it).</summary>
     TooLarge = 8,
 }
 
@@ -52,15 +52,15 @@ public enum RepositoryReadFailure
 public readonly record struct RepositoryIndexOutcome(RepositoryIndex? Index, RepositoryReadFailure Failure, string? Detail);
 
 /// <summary>
-/// ⛔ THE ONE READER OF A COMPILED MODULE'S REPOSITORY HEADER AND UNIT INDEX (DESIGN-external-repository §7.4, §15.1),
+/// The one reader of a compiled module's repository header and unit index,
 ///without loading the assembly: one prefetched <see cref="PEReader"/> and <see cref="MetadataReader"/> read of the
-/// assembly-level <see cref="CobolRepositoryAttribute"/> — its schema, runtime version, call ABI, registrar, compiler version,
-/// edition and <see cref="Units"/> rows — and of the <c>AssemblyRef</c> table's names (the stale-expansion scan of §2023:10.5).
-/// The file is read into memory and closed, so no handle lingers (a repository entry can be replaced by the next build while
-/// a compilation holds its index, §7.5).
+/// assembly-level <see cref="CobolRepositoryAttribute"/> (its schema, runtime version, call ABI, registrar, compiler version,
+/// edition and <see cref="Units"/> rows) and of the <c>AssemblyRef</c> table's names (used by the stale-expansion scan).
+/// The metadata is read into memory and the file closed, so no handle lingers (a repository entry can be replaced by the next build while
+/// a compilation holds its index).
 /// <para>It is public because the runtime grants no <c>InternalsVisibleTo</c> to the compiler, whose
-/// <c>RepositoryReader</c> opens the SAME reader here (the header is never decoded twice) and decodes the unit and
-/// description attributes through <see cref="Metadata"/>; and the run-time probe (slice 5) reads the same header. It is the
+/// <c>RepositoryReader</c> opens the same reader here (the header is never decoded twice) and decodes the unit and
+/// description attributes through <see cref="Metadata"/>; and the run-time probe reads the same header. It is the
 /// compiler's and the probe's ABI, not an API for a hand-written caller. <see cref="CobolRepositoryAttribute.Units"/> is
 /// written by the compiler's <c>RepositoryAttributes</c> through <see cref="EncodeUnit"/>, and this class is the
 /// one reader of that encoding (<see cref="TryDecodeUnit"/>).</para>
@@ -68,7 +68,7 @@ public readonly record struct RepositoryIndexOutcome(RepositoryIndex? Index, Rep
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class RepositoryIndex : IDisposable
 {
-    /// <summary>The most units one index may list (DESIGN-external-repository §15.2); more is
+    /// <summary>The most units one index may list; more is
     /// <see cref="RepositoryReadFailure.TooManyUnits"/>.</summary>
     public const int MaxUnits = 65_536;
 
@@ -88,7 +88,7 @@ public sealed class RepositoryIndex : IDisposable
     public MetadataReader Metadata { get; }
 
     /// <summary>The module version id of the assembly (its <c>Mvid</c>): two files with one are the same build, two with
-    /// different ones are two assemblies (§7.4's collision test).</summary>
+    /// different ones are two assemblies (the locator's collision test).</summary>
     public Guid Mvid { get; private init; }
 
     /// <summary>The repository schema the record follows (<see cref="CobolRepositoryAttribute.SchemaVersion"/>).</summary>
@@ -128,8 +128,8 @@ public sealed class RepositoryIndex : IDisposable
     /// <summary>The module version id of the assembly at <paramref name="path"/> (the build identity <see cref="Mvid"/> names), or
     /// null when the file is not a managed assembly. It needs no repository record: the compiler asks it whether the runtime it
     /// deployed beside a program is this compiler's own build (<c>AssemblyPackager.DeployRuntime</c>), so the
-    /// one question "which build is this file" has one reader whatever the file holds (DESIGN-external-repository §17.3).</summary>
-    /// <param name="path">The assembly file, opened shared for read, write and delete (§7.5) and closed before the call returns.</param>
+    /// one question "which build is this file" has one reader whatever the file holds.</summary>
+    /// <param name="path">The assembly file, opened shared for read, write and delete and closed before the call returns.</param>
     /// <exception cref="IOException">The file cannot be opened.</exception>
     /// <exception cref="UnauthorizedAccessException">The file cannot be opened.</exception>
     public static Guid? BuildOf(string path)
@@ -148,11 +148,11 @@ public sealed class RepositoryIndex : IDisposable
         }
     }
 
-    /// <summary>Open the repository entry at <paramref name="path"/>: the file is read into memory and closed.</summary>
+    /// <summary>Open the repository entry at <paramref name="path"/>: its metadata is read into memory and the file closed.</summary>
     /// <param name="path">The assembly file.</param>
     public static RepositoryIndexOutcome Open(string path)
     {
-        // Shared for read AND write/delete: a build that replaces the entry while another compilation reads it must not fail (§7.5).
+        // Shared for read and write/delete: a build that replaces the entry while another compilation reads it must not fail.
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         return Open(stream);
     }
@@ -247,7 +247,7 @@ public sealed class RepositoryIndex : IDisposable
 
     /// <summary>Write one <see cref="CobolRepositoryAttribute.Units"/> row: <c>&lt;kind&gt;:&lt;externalized name&gt;:&lt;word&gt;</c>,
     /// the kind in decimal and every <c>:</c> and <c>\</c> inside either name written <c>\:</c> and <c>\\</c>, so the three
-    /// fields split unambiguously (DESIGN-external-repository §5.4 item 3).</summary>
+    /// fields split unambiguously.</summary>
     public static string EncodeUnit(RepositoryUnitKind kind, string externalizedName, string word) =>
         $"{(int)kind}:{Escape(externalizedName)}:{Escape(word)}";
 
@@ -286,8 +286,7 @@ public sealed class RepositoryIndex : IDisposable
 
     /// <summary>The simple type name of <paramref name="attribute"/> when it is an attribute of the repository schema (a type
     /// of this namespace, <c>WiseOwl.Cobol.Runtime.Repository</c>), else null: how the compiler's <c>RepositoryReader</c> and
-    /// this index tell the schema's attributes from every other attribute of an entry, by name and without loading anything
-    /// (DESIGN-external-repository §7.4, §15.1).</summary>
+    /// this index tell the schema's attributes from every other attribute of an entry, by name and without loading anything.</summary>
     /// <param name="md">The entry's metadata.</param>
     /// <param name="attribute">An attribute row of the entry.</param>
     public static string? SchemaAttributeName(MetadataReader md, CustomAttribute attribute)
@@ -317,10 +316,10 @@ public sealed class RepositoryIndex : IDisposable
     /// <exception cref="BadImageFormatException">The attribute's blob is not a well-formed custom-attribute value.</exception>
     public static CustomAttributeValue<string> DecodeSchemaAttribute(CustomAttribute attribute) => attribute.DecodeValue(DecodeTypes.Instance);
 
-    /// <summary>The decoding provider: primitives, strings, enums (always <c>int</c>-backed, DESIGN-external-repository §6.2
-    /// rule 1) and one-dimensional arrays of those. A type is named, never loaded, and every enum is taken as <c>int</c>
+    /// <summary>The decoding provider: primitives, strings, enums (always <c>int</c>-backed)
+    /// and one-dimensional arrays of those. A type is named, never loaded, and every enum is taken as <c>int</c>
     /// (the reader cannot learn an underlying type otherwise); the schema's attribute properties are read by their exact types,
-    /// so an argument of any other type fails the read of the property that names it (§2023:15.1).</summary>
+    /// so an argument of any other type fails the read of the property that names it.</summary>
     private sealed class DecodeTypes : ICustomAttributeTypeProvider<string>
     {
         public static readonly DecodeTypes Instance = new();

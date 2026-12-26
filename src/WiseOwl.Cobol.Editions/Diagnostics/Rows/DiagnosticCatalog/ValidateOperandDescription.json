@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Validate",
   "doc": [
-    "COBOL4779 — §2023:14.9.50.3 SR4 and SR5: a VALIDATE operand that is a 66-level entry or is described",
+    "COBOL4779: §2023:14.9.50.3 SR4 and SR5: a VALIDATE operand that is a 66-level entry or is described",
     "with the ANY LENGTH clause."
   ],
   "arms": [

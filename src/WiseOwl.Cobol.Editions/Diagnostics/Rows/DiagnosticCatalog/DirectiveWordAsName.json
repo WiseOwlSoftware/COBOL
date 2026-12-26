@@ -13,7 +13,7 @@
   "citation": "ISO §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 / §2023:7.3.3 SR7, SR9 / §2023:8.12",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a",
+    "COBOL2650: a compilation-variable-name is a compiler-directive word: the name of a",
     "DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and",
     "<c>DefineDirective</c> and the defined-condition evaluation are its callers."
   ]

@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ THE STATEMENTS A LOWERING RETURNS ARE PLACED, NEVER DROPPED (WOCA0009; docs/rearchitecture/DESIGN-emit-tree.md section 4, "How a lowering hands back its
-/// statements"). A statement's lowering returns its nodes (<c>ImmutableArray&lt;EmitStmt&gt;</c>, or the statement visitor's <c>Lowered</c>), and the caller places them in the body it
+/// <summary>The statements a lowering returns are placed, never dropped (WOCA0009).
+/// A statement's lowering returns its nodes (<c>ImmutableArray&lt;EmitStmt&gt;</c>, or the statement visitor's <c>Lowered</c>), and the caller places them in the body it
 /// builds; nothing records them on the side. A call whose result is such a value, written as a statement of its own, throws the statements away: the program would silently lose
 /// a store, a raise or a whole nested statement, and nothing else would say so. The rule: an expression statement is not a call whose type is
 /// <c>ImmutableArray&lt;EmitStmt&gt;</c> (of the tree's <c>EmitStmt</c>) or <c>Lowered</c> (of the lowering's namespace). A caller that truly has nothing to place says so with a

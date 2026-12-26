@@ -10,7 +10,7 @@
   ],
   "citation": "Annex A.3 item 2",
   "no1985Reason": "No1985Binary",
-  "doc": "COBOL0806 — arithmetic standard binary unsupported.",
+  "doc": "COBOL0806: ARITHMETIC IS STANDARD-BINARY, a processor-dependent element this implementation does not support (§2023:4.2.6).",
   "arms": [
     {
       "name": "ArithmeticStandardBinaryProcessorDependentLanguage",

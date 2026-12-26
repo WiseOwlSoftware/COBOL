@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>The usage of the entry whose bound clause is <paramref name="clause"/>. The keyword is parsed ONCE per entry: ParseUsage carries
+    /// <summary>The usage of the entry whose bound clause is <paramref name="clause"/>. The keyword is parsed once per entry: ParseUsage carries
     /// the guards of the usages the edition or the implementation lacks (ISO §2023:13.18.60), and a second parse would duplicate their
     /// diagnostics.</summary>
     internal EntryUsage Resolve(Core.UsageClauseContext? clause, string where)
@@ -28,18 +28,17 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         return new EntryUsage(clause, keyword, usage, DataDescriptionGates.UsageRefused(usage, Edition));
     }
 
-    /// <summary>⛔ THE §2023:13.16.3 SR8 PICTURE-LESS SCREEN — ONE SET, ONE SITE. "The PICTURE clause shall not be
+    /// <summary>The §2023:13.16.3 SR8 picture-less screen: one set, one site. "The PICTURE clause shall not be
     /// specified … for an item whose usage is binary-char, binary-short, binary-long, binary-double,
     /// float-short, float-long, float-extended, index, message-tag, object reference, pointer,
-    /// function-pointer, or program-pointer": the usage ALONE fixes such an item's representation, so a
+    /// function-pointer, or program-pointer": the usage alone fixes such an item's representation, so a
     /// PICTURE beside it is a violation and Analyze must never classify the incoherent pair. Reported, and the item then binds from its usage.
-    /// <para>The SET is <see cref="UsageFamilies.IsPictureless"/> — the SAME predicate UsageInheritancePass screens
-    /// an INHERITED usage against (§2023:13.18.60.4 GR1 makes a group's clause the elementary item's clause), so
+    /// <para>The set is <see cref="UsageFamilies.IsPictureless"/>: the same predicate UsageInheritancePass screens
+    /// an inherited usage against (§2023:13.18.60.4 GR1 makes a group's clause the elementary item's clause), so
     /// the two spellings of one item cannot diverge. Each family keeps its own diagnostic code
     /// (<see cref="Sr8PicturelessVerdict"/>), and the message names the family the programmer actually wrote.</para>
     /// <para>True when the pair was refused here: the PICTURE describes one item and the usage another, so the refused entry describes neither
-    /// (<see cref="DataItem.DescriptionRefused"/>); the rules about the USAGE clause itself, its placement among them, are asked of it as written
-    /// (kb/Work PB9221).</para></summary>
+    /// (<see cref="DataItem.DescriptionRefused"/>); the rules about the USAGE clause itself, its placement among them, are asked of it as written.</para></summary>
     internal bool ScreenPictureless(EntryClauses clauses, EntryUsage usage)
     {
         if (clauses.PictureText is null || !UsageFamilies.IsPictureless(usage.Usage)) return false;
@@ -49,17 +48,17 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         return true;
     }
 
-    /// <summary>A VALUE clause is prohibited on EVERY usage whose subject admits none —
-    /// UsageFamilies.AdmitsNoValueLiteral (PicInfo.cs), THE ONE SET — §2023:13.16.3 SR10's classes index,
-    /// message-tag, object and pointer, of which §2023:13.18.63.3 SR9 restates four by usage. The usage an elementary item ACQUIRES from its
+    /// <summary>A VALUE clause is prohibited on every usage whose subject admits none,
+    /// UsageFamilies.AdmitsNoValueLiteral (PicInfo.cs), the one set, §2023:13.16.3 SR10's classes index,
+    /// message-tag, object and pointer, of which §2023:13.18.63.3 SR9 restates four by usage. The usage an elementary item acquires from its
     /// group (§2023:13.18.60.4 GR1) is screened against the same set by UsageInheritanceElementary, with the same diagnostic.
-    /// <para>⛔ THE RULE HAS FOUR ARMS (index, message-tag, object, pointer), and the screen covers all four through the SET.
-    /// Without an arm, <c>01 O USAGE OBJECT REFERENCE VALUE "X".</c> would compile, link and RUN CLEAN with the
+    /// <para>The rule has four arms (index, message-tag, object, pointer), and the screen covers all four through the set.
+    /// Without an arm, <c>01 O USAGE OBJECT REFERENCE VALUE "X".</c> would compile, link and run clean with the
     /// literal silently discarded, while <c>VALUE NULL</c> on an object reference or on a plain POINTER would reach the
-    /// code generator and fail the whole compilation. Writing the SET rather than a longer <c>or</c>
-    /// chain is what makes the next pointer-class usage screened on the day it is added.</para>
-    /// <para>§2023:13.16.3 SR10 is a rule about the SUBJECT — "shall not be specified" — so it keys on the clause having been
-    /// WRITTEN, not on a value having been read: an operand the literal-position screen refused (<c>VALUE NULL</c>,
+    /// code generator and fail the whole compilation. Using the set rather than an <c>or</c>
+    /// chain means a new pointer-class usage is screened as soon as it joins the set.</para>
+    /// <para>§2023:13.16.3 SR10 is a rule about the subject ("shall not be specified") so it keys on the clause having been
+    /// written, not on a value having been read: an operand the literal-position screen refused (<c>VALUE NULL</c>,
     /// COBOL2576) leaves no value, and the subject's own violation is reported as well.</para></summary>
     internal void RefuseValueOnUsage(EntryClauses clauses, EntryUsage usage)
     {
@@ -72,17 +71,17 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         }
     }
 
-    /// <summary>⛔ THE THREE <c>TO</c> PHRASES of the §2023:13.18.60.2 general format — <c>POINTER [TO type-name-1]</c>,
-    /// <c>PROGRAM-POINTER [TO program-prototype-name-1]</c>, <c>FUNCTION-POINTER TO function-prototype-name-1</c> — READ AND SCREENED HERE, once,
-    /// off the ONE usage-clause node. §2023:13.18.60.4 GR25 ("If program-prototype-name-1 is specified, this data item is a
+    /// <summary>The three <c>TO</c> phrases of the §2023:13.18.60.2 general format (<c>POINTER [TO type-name-1]</c>,
+    /// <c>PROGRAM-POINTER [TO program-prototype-name-1]</c>, <c>FUNCTION-POINTER TO function-prototype-name-1</c>) READ and screened here, once,
+    /// off the one usage-clause node. §2023:13.18.60.4 GR25 ("If program-prototype-name-1 is specified, this data item is a
     /// restricted program-pointer") and GR26 ("A function-pointer shall contain only the predefined address
     /// NULL or the address of a function with the same signature as that identified by the specified
     /// function-prototype-name-1") differ only in which namespace the name is resolved in.
-    /// <para>⛔ OPTIONALITY IS MEASURED, NOT ASSUMED (printed folio 503, rendered at 300 dpi): POINTER's and
-    /// PROGRAM-POINTER's operands are BRACKETED and FUNCTION-POINTER's is NOT, so every function-pointer is
-    /// restricted to a prototype and a bare <c>USAGE FUNCTION-POINTER.</c> is nonconforming — which is also why
+    /// <para>Optionality follows the printed general format (folio 503): POINTER's and
+    /// PROGRAM-POINTER's operands are bracketed and FUNCTION-POINTER's is not, so every function-pointer is
+    /// restricted to a prototype and a bare <c>USAGE FUNCTION-POINTER.</c> is nonconforming, which is also why
     /// §2023:13.18.60.4 GR26's signature invariant always has a prototype to name.</para>
-    /// <para>The OPERAND's presence decides, never the TO token's: TO is an optional word in all three phrases (not
+    /// <para>The operand's presence decides, never the TO token's: TO is an optional word in all three phrases (not
     /// underlined on folio 503, §2023:5.2.3), so <c>USAGE POINTER T</c> restricts exactly as
     /// <c>USAGE POINTER TO T</c> does.</para></summary>
     internal void ReadRestriction(EntryClauses clauses, EntryUsage usage)
@@ -93,19 +92,19 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
             word?.functionPointerUsage()?.cobolWord()?.GetText() ?? word?.programPointerUsage()?.cobolWord()?.GetText();
         bool isFunctionPointer = usage.Usage is Usage.FunctionPointer;
 
-        // (1) FUNCTION-POINTER's TO phrase is REQUIRED — the general format prints it unbracketed.
+        // (1) FUNCTION-POINTER's TO phrase is REQUIRED: the general format prints it unbracketed.
         if (isFunctionPointer && usage.RestrictedPrototypeName is null && !usage.Refused)
             Edition.Error(DiagnosticArms.PrototypePointerRestriction.UsageFunctionPointerFollowedFunctionPrototype, clauses.Where);
         if (!clauses.IsTypedef) RefuseRestrictionWithoutTypedef(clauses.Where, usage, isFunctionPointer);
         ScreenPrototypeScope(clauses.Where, usage, isFunctionPointer);
     }
 
-    /// <summary>§2023:13.18.60.3 SR18 and SR19 — ONE sentence written twice, so ONE screen: "If {type-name-1 |
+    /// <summary>§2023:13.18.60.3 SR18 and SR19: one sentence written twice, so one screen: "If {type-name-1 |
     /// program-prototype-name-1} is specified, the TYPEDEF clause shall be specified for the subject of the
     /// entry." A restricted data-pointer or a restricted program-pointer is therefore declared as a TYPE
-    /// DECLARATION and referenced by a TYPE clause; <c>01 P USAGE POINTER TO T.</c> and
+    /// declaration and referenced by a TYPE clause; <c>01 P USAGE POINTER TO T.</c> and
     /// <c>01 PP USAGE PROGRAM-POINTER TO PROTO.</c> are both nonconforming as written.
-    /// <para>⛔ THERE IS NO FUNCTION-POINTER TWIN — measured: §2023:13.18.60.3 stops at SR21 and carries no
+    /// <para>There is no FUNCTION-POINTER twin: §2023:13.18.60.3 stops at SR21 and carries no
     /// function-prototype-name sentence, so <c>01 FP USAGE FUNCTION-POINTER TO FP-PROTO.</c> at level 1 is
     /// conforming exactly as SR14 allows. Enforcing a third arm here would reject legal source.</para></summary>
     private void RefuseRestrictionWithoutTypedef(string where, EntryUsage usage, bool isFunctionPointer)
@@ -124,7 +123,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         }
     }
 
-    /// <summary>The prototype name's SCOPE — §2023:8.4.6.6 for a function-prototype-name ("either the user-function-name
+    /// <summary>The prototype name's scope: §2023:8.4.6.6 for a function-prototype-name ("either the user-function-name
     /// of the containing function definition or a function-prototype-name declared in the REPOSITORY
     /// paragraph") and §2023:8.4.6.8 for a program-prototype-name, which is the same sentence over the other
     /// namespace. A name in neither leg names no signature, so the GR25/GR26 restriction would be
@@ -146,28 +145,28 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     internal PicInfo? PictureOfUsage(EntryUsage usage) =>
         usage.Usage is Usage.Index ? PicInfo.IndexItem
         : usage.Usage is Usage.Pointer ? PicInfo.PointerItem(usage.RestrictedTypeName)
-        : usage.Usage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(usage.RestrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25 (P10 Step 7)
-            // USAGE FUNCTION-POINTER (§2023:13.18.60.4 GR26) — the ProgramPointer twin. The
-            // restriction operand is MANDATORY in the general format, so a null here is the already-diagnosed
-            // shape error; the recovery profile keeps the item in its own category rather than letting the
-            // errored compile misclassify it as alphanumeric (which is what the PICTURE-less fall-through did).
+        : usage.Usage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(usage.RestrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25
+            // USAGE FUNCTION-POINTER (§2023:13.18.60.4 GR26): the ProgramPointer twin. The
+            // restriction operand is mandatory in the general format, so a null here is the already-diagnosed
+            // shape error; the recovery profile keeps the item in its own category, where a null description
+            // would let the failed compile classify it as alphanumeric.
         : usage.Usage is Usage.FunctionPointer ? PicInfo.FunctionPointerItem(usage.RestrictedPrototypeName ?? "")
-            // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9) — the PICTURE-less message-tag carrier, the
+            // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9): the PICTURE-less message-tag carrier, the
             // FunctionPointerItem pattern (§2023:13.16.3 SR8 exempts message-tag from a PICTURE).
         : usage.Usage is Usage.MessageTag ? PicInfo.MessageTagItem()
         : usage.Usage is Usage.ObjectReference ? PicInfo.ObjectReferenceItem(usage.ObjectReference)
         : UsageFamilies.IsFixedWidthBinary(usage.Usage)
                 ? PicInfo.BinaryItem(usage.Usage, signed: !usage.Phrases.Unsigned)
-            // A PICTURE-less floating-point item (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED + the 2014
-            // FLOAT-BINARY-*/FLOAT-DECIMAL-* family, §2023:13.18.60.2, D16) — its value is a native float/double, never
-            // scaled-integer (before this the chain fell to null → NRE). The processor-dependent non-support forms
-            // (binary128/decimal, rejected COBOL1564) still synthesize a Pic so the errored compile does not NRE.
-            // The item's effective endianness rides in, resolved by ONE null-coalesce over the two-level
-            // derivation §2023:11.9.8.3 SR2/SR3 legislates: the ITEM's own endianness-phrase (§2023:13.18.60.2, captured
+            // A PICTURE-less floating-point item (COMP-1/COMP-2/FLOAT-SHORT/-long/-extended + the 2014
+            // FLOAT-BINARY-*/FLOAT-DECIMAL-* family, §2023:13.18.60.2): its value is a native float/double, never
+            // a scaled integer. The processor-dependent non-support forms
+            // (binary128/decimal, rejected COBOL1564) still synthesize a Pic so the failed compile has no null description.
+            // The item's effective endianness rides in, resolved by one null-coalesce over the two-level
+            // derivation §2023:11.9.8.3 SR2/SR3 legislates: the item's own endianness-phrase (§2023:13.18.60.2, captured
             // above) where it stated one, else the OPTIONS FLOAT-BINARY model of the source element the entry is
             // in (§2023:11.9.8; _d.Oo.EntryOptions: a METHOD's own model while its data division binds, else the unit's, bound at
             // the top of BindDeclarations before any entry), whose clause is implied only "for … any data
-            // item … IN WHICH AN ENDIANNESS-PHRASE IS NOT SPECIFIED". FloatItem then applies GR19a/b ONCE, for
+            // item … in which an endianness-phrase is not specified". FloatItem then applies GR19a/b once, for
             // the standard binary float usages only.
         : usage.Usage is Usage.Float or Usage.Double or Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
                 or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
@@ -177,13 +176,13 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         : null;
 
     /// <summary>What the completed forest has yet to decide about a PICTURE-less entry (<see cref="PicPending"/>).
-    /// <para>A PICTURE-less USAGE NATIONAL/BIT entry is a GROUP header (legal — the usage sheds to subordinates,
-    /// §2023:13.18.60.4 GR1) or an illegal picture-less elementary item (0881) — unknowable until the forest is
-    /// complete: ResolveIndexItems adjudicates via this EXPLICIT mark.</para>
-    /// <para>GROUP-USAGE (§2023:13.18.29.3 SR2/SR3; D20): "USAGE BIT / NATIONAL is implied for the subject of the entry.
-    /// A USAGE clause shall not be explicitly specified for the subject" — the implied usage rides the SAME
-    /// adjudication a group-level USAGE BIT / NATIONAL clause rides (§2023:13.18.60.4 GR1: the usage sheds to
-    /// every subordinate leaf, checked and applied in ResolveIndexItems), so the two spellings share one walk.</para></summary>
+    /// <para>A PICTURE-less USAGE NATIONAL/BIT entry is a GROUP header (legal, the usage sheds to subordinates,
+    /// §2023:13.18.60.4 GR1) or an illegal picture-less elementary item (0881), unknowable until the forest is
+    /// complete: UsageInheritancePass adjudicates via this explicit mark.</para>
+    /// <para>GROUP-USAGE (§2023:13.18.29.3 SR2/SR3): "USAGE BIT / NATIONAL is implied for the subject of the entry.
+    /// A USAGE clause shall not be explicitly specified for the subject", the implied usage is adjudicated the same way
+    /// as a group-level USAGE BIT / NATIONAL clause (§2023:13.18.60.4 GR1: the usage passes to
+    /// every subordinate elementary item, checked and applied by UsageInheritancePass), so the two spellings share one walk.</para></summary>
     internal PicPending PendingOf(EntryClauses clauses, EntryUsage usage, PicInfo? pic)
     {
         var pending = pic is null && usage.Usage is Usage.National ? PicPending.NationalUsage
@@ -204,25 +203,23 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
 
     /// <summary>ISO §2023:13.18.60.3 syntax rule 21: <i>"If MESSAGE-TAG is specified, no other usage clauses shall
     /// be specified in the data description entry."</i>
-    /// <para>⛔ RAISED AS A SYNTAX RULE OF THE USAGE CLAUSE. Without this
-    /// screen the rule would have no subject at all: <c>usageText</c> is overwritten by each successive USAGE
-    /// clause, so <c>01 M USAGE MESSAGE-TAG USAGE DISPLAY PIC X(3).</c> would bind as a plain DISPLAY item and
-    /// compile with NO diagnostic at every edition.</para>
+    /// <para>The entry binds only one of its USAGE clauses (<see cref="BoundUsageClause"/>), so this screen reads all
+    /// of them: <c>01 M USAGE MESSAGE-TAG USAGE DISPLAY PIC X(3).</c> would otherwise bind as a plain DISPLAY item
+    /// with this rule never asked.</para>
     /// <para>The rule is one-directional and this screen is too: it fires when MESSAGE-TAG is among the
     /// entry's usage clauses AND there is more than one, whichever order they are written in, because SR21
     /// forbids "any other usage clauses" in the entry rather than any particular pairing.</para>
-    /// <para>⚠ A repeated USAGE clause with NO message-tag arm (<c>USAGE DISPLAY USAGE BINARY</c>) is ALSO
-    /// non-conforming — §2023:13.16.2 Format 1 prints <c>[ usage-clause ]</c> once — and is still accepted here,
-    /// silently, with the last clause winning. That is a WIDER rule about clause repetition in a closed
-    /// general format, not §2023:13.18.60.3 SR21, and it is registered as its own mechanism; this list is the
-    /// structure it will be enforced from.</para>
+    /// <para>A repeated USAGE clause with no message-tag arm (<c>USAGE DISPLAY USAGE BINARY</c>) is also
+    /// non-conforming (§2023:13.16.2 Format 1 prints <c>[ usage-clause ]</c> once). That is the wider rule about clause
+    /// repetition in a closed general format, not §2023:13.18.60.3 SR21, and <c>ClosedFormatPass</c> refuses it
+    /// (COBOL2423).</para>
     /// <para>The rule is COBOL-2023's: below it USAGE MESSAGE-TAG is a construct the edition lacks, so its introduction gate
     /// (COBOL0900) is its one report and no rule about it is asked (<see cref="DataDescriptionGates"/>, "the gate first and
     /// alone"); <see cref="BoundUsageClause"/> sees that the gate meets the clause.</para></summary>
     internal void CheckMessageTagExclusivity(
         Core.UsageClauseContext? firstUsage, List<Core.UsageClauseContext>? extraUsages, string entryWhere)
     {
-        if (firstUsage is null || extraUsages is null) return;   // fewer than two clauses — nothing to exclude
+        if (firstUsage is null || extraUsages is null) return;   // fewer than two clauses: nothing to exclude
         List<Core.UsageClauseContext> usageClauses = [firstUsage, .. extraUsages];
         var tag = usageClauses.FirstOrDefault(u => _d.CobolWords.Is(UsageKeyword(u), "MESSAGE-TAG"));
         if (tag is null || DataDescriptionGates.UsageRefused(Usage.MessageTag, Edition)) return;
@@ -244,30 +241,28 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
             ?? extraUsages[^1];
     }
 
-    /// <summary>Extract a usage clause's canonical keyword text by TOKEN inspection — never string-stripping.
-    /// Both spellings (<c>[USAGE IS] usageKeyword</c> — the USAGE word is optional, ISO §2023:13.18.60.2, one grammar
+    /// <summary>Extract a usage clause's canonical keyword text by TOKEN inspection, never string-stripping.
+    /// Both spellings (<c>[USAGE IS] usageKeyword</c>, the USAGE word is optional, ISO §2023:13.18.60.2, one grammar
     /// alternative) carry the keyword in the <c>usageKeyword</c> child, and the clause's
-    /// optional phrases (<c>binarySign</c>, <c>noSignPhrase</c>, <c>floatFormatPhrase</c>) are its SIBLINGS, read
-    /// by <see cref="ScreenUsagePhrases"/>, never part of the keyword. The historical
-    /// <c>GetText()</c>-and-strip fallback GLUED the sign phrase into the keyword (bare <c>BINARY-CHAR
-    /// SIGNED</c> → <c>"BINARY-CHARSIGNED"</c>, which then silently misbound to DISPLAY — the W2 loud-guard
-    /// sweep), and even bare <c>DISPLAY</c> survived it only by accident. <c>USAGE OBJECT REFERENCE</c> (a rule,
-    /// not one terminal) canonicalizes to <c>"OBJECT REFERENCE"</c> — its class-name operand is not part of the
-    /// keyword.</summary>
+    /// optional phrases (<c>binarySign</c>, <c>noSignPhrase</c>, <c>floatFormatPhrase</c>) are its siblings, read
+    /// by <see cref="ScreenUsagePhrases"/>, never part of the keyword. (Taking the clause's <c>GetText()</c> would
+    /// glue a sign phrase into the keyword: <c>BINARY-CHAR SIGNED</c> would read as <c>"BINARY-CHARSIGNED"</c>.)
+    /// <c>USAGE OBJECT REFERENCE</c> (a rule, not one terminal) canonicalizes to <c>"OBJECT REFERENCE"</c>: its
+    /// class-name operand is not part of the keyword.</summary>
     internal static string UsageKeyword(Core.UsageClauseContext usage)
     {
         if (usage.usageKeyword() is { } kw)
             return kw.objectReferenceUsage() is not null ? "OBJECT REFERENCE"
-                // The pointer-to-prototype usages are RULES with an optional TO tail (§2023:13.18.60) — GetText()
+                // The pointer-to-prototype usages are RULES with an optional TO tail (§2023:13.18.60): GetText()
                 // would glue the prototype name into the keyword (the OBJECT REFERENCE precedent).
                 : kw.programPointerUsage() is not null ? "PROGRAM-POINTER"
                 : kw.functionPointerUsage() is not null ? "FUNCTION-POINTER"
-                // USAGE POINTER [TO type-name] (§2023:13.18.60.2) is a RULE for the same reason: the restricted form's
+                // USAGE POINTER [TO type-name] (§2023:13.18.60.2) is a rule for the same reason: the restricted form's
                 // type-name would otherwise glue into the keyword ("POINTERT") and reach ParseUsage's
                 // internal-error arm.
                 : kw.dataPointerUsage() is not null ? "POINTER"
                 : kw.GetText();
-        // Unreachable: `[USAGE IS] usageKeyword` is ONE alternative, so every spelling, bare
+        // Unreachable: `[USAGE IS] usageKeyword` is one alternative, so every spelling, bare
         // or prefixed, carries the usageKeyword node.
         return usage.GetChild(0).GetText();
     }
@@ -277,10 +272,10 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     internal static bool UsagePrints(Core.UsageClauseContext clause, UsagePhrase phrase) =>
         UsageKeywords.UsageOfKeyword(UsageKeyword(clause)) is { } usage && UsagePhraseRules.Of(phrase).Admits.Contains(usage);
 
-    /// <summary>⛔ THE ONE READER OF A USAGE CLAUSE'S OPTIONAL PHRASES (ISO §2023:13.18.60.2).
+    /// <summary>The one reader of a USAGE clause's optional phrases (ISO §2023:13.18.60.2).
     /// The grammar parses <c>binarySign? noSignPhrase? floatFormatPhrase*</c> after every usage word, so this
     /// method decides, for each phrase the clause carries, whether the usage's line of the general format prints
-    /// it — by asking <see cref="UsagePhraseRules"/>, the one table of that fact — and refuses it by name when it
+    /// it (by asking <see cref="UsagePhraseRules"/>, the one table of that fact) and refuses it by name when it
     /// does not. It runs where the entry's usage is resolved and before anything reads a phrase, and it runs
     /// whether or not the entry turns out to be a group, because which usage a phrase may follow is a fact about
     /// the written clause.
@@ -291,7 +286,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     /// (§2023:13.18.60.3 SR17: DISPLAY or NATIONAL only, <c>ScreenSectionBinder</c>). <c>UsageClausePhraseDriftTests</c> reads every host out of the
     /// grammar and probes each, so a fourth cannot ship unscreened.</para>
     /// <para>The FLOAT-DECIMAL-16/-34 tail is a bracketed choice-indicator group, and the FLOAT-BINARY-* tail a
-    /// single bracket, so the float phrases are also screened for REPEAT: §2023:5.2.6.4, "any single alternative may
+    /// single bracket, so the float phrases are also screened for repeat: §2023:5.2.6.4, "any single alternative may
     /// be specified only once" (COBOL1718). The same clause makes their order free ("The alternatives may be
     /// specified in any order"), which the grammar's <c>floatFormatPhrase*</c> already is. A phrase on
     /// FLOAT-BINARY-128 / FLOAT-DECIMAL-16 / -34 is applicable even though those usages are documented
@@ -335,7 +330,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         {
             var rule = UsagePhraseRules.Of(written);
             if (rule.Admits.Contains(usage)) return true;
-            // An edition older than the phrase prints it on no usage, so its message sends the program to none (kb/Work PB7772).
+            // An edition older than the phrase prints it on no usage, so its message sends the program to none.
             if (!ConstructRegistry.IsAvailable(Edition.Edition, rule.Construct))
             {
                 Edition.Error(DiagnosticArms.UsageSignPhraseScope.UsageClauseCobolNoGeneralFormat.For(rule.Refusal), entryWhere,
@@ -352,13 +347,13 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
             EditionInfo.Designated(Edition.Edition.ChoiceIndicatorRule));
     }
 
-    /// <summary>ISO §2023:13.16.3 SR8's verdict on a PICTURE written beside a PICTURE-LESS usage: the diagnostic
+    /// <summary>ISO §2023:13.16.3 SR8's verdict on a PICTURE written beside a picture-less usage: the diagnostic
     /// rule that usage family is refused under, and the message that names the family the programmer wrote.
     ///
-    /// <para>⛔ ONE method for BOTH ways an item can acquire the usage — its own USAGE clause
+    /// <para>One method for both ways an item can acquire the usage: its own USAGE clause
     /// (<c>BindEntry</c>) and §2023:13.18.60.4 GR1 group inheritance (<c>UsageInheritanceElementary</c>). The two
-    /// call sites differ only in WHOSE clause they name, never in the verdict, which is what GR1 requires: the
-    /// two spellings describe one item. Guard every call with <see cref="UsageFamilies.IsPictureless"/> — the
+    /// call sites differ only in whose clause they name, never in the verdict, which is what GR1 requires: the
+    /// two spellings describe one item. Guard every call with <see cref="UsageFamilies.IsPictureless"/>: the
     /// float family is a named arm and the fall-through throws, so a usage outside the set is a crash, never a wrong message.</para></summary>
     internal static DiagnosticMessage Sr8PicturelessVerdict(EditionInfo edition, Usage usage, string where, string origin = "") => usage switch
     {
@@ -370,11 +365,10 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         Usage.Pointer => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsagePointer.With(where, origin),
         Usage.Index => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsageIndex.With(where, origin),
         // §2023:13.16.3 SR8 names message-tag in the same sentence as the float usages, so it reaches this screen on
-        // BOTH paths (its own clause, and the usage a group hands down — §2023:13.18.60.4 GR1), and before this arm the
-        // fall-through below told the programmer their message-tag item was floating-point.
+        // both paths (its own clause, and the usage a group hands down, §2023:13.18.60.4 GR1) and needs its own arm.
         Usage.MessageTag => DiagnosticArms.UsageClauseCompatibility.PictureMayNotSpecifiedUsageMessage.With(where, origin),
-        // The float family is a NAMED arm and the fall-through refuses, so a picture-less usage added tomorrow
-        // is a crash in the drift test that enumerates Usage, never a message naming the wrong family.
+        // The float family is a named arm and the fall-through throws, so a new picture-less usage with no arm
+        // is a crash, never a message naming the wrong family.
         Usage.Float or Usage.Double or Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
             or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
             or Usage.FloatDecimal16 or Usage.FloatDecimal34 => DiagnosticArms.PictureWithFloatingPointUsage.PictureMayNotSpecifiedFloatingPoint.With(where,

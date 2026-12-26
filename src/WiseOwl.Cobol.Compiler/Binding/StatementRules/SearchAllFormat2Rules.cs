@@ -19,36 +19,36 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ THE FORMAT-2 <c>SEARCH ALL</c> OPERAND MODEL and the seven syntax rules written over it (ISO §2023:14.9.37.3
-/// SR7–SR13). The rules are not seven independent screens: every one of them reads one of exactly
-/// TWO things — the OCCURS KEY phrase of identifier-1 <b>in its own order</b>, and the WHEN phrase decomposed into
-/// its Format-2 operands — so the model is the one thing they share. The model
+/// The FORMAT-2 <c>SEARCH ALL</c> operand model and the seven syntax rules written over it (ISO §2023:14.9.37.3
+/// SR7-SR13). The rules are not seven independent screens: every one of them reads one of exactly
+/// two things (the OCCURS KEY phrase of identifier-1 <b>in its own order</b>, and the WHEN phrase decomposed into
+/// its Format-2 operands) so the model is the one thing they share. The model
 /// is built once here and each rule is a predicate over it, so the next Format-2 rule is a predicate rather than
 /// another tree walk.
 /// <list type="bullet">
-///   <item>The KEY half is <see cref="OccursSpec.Keys"/> (phrase order — §2023:13.18.38.4 GR3 makes that the order of
+///   <item>The KEY half is <see cref="OccursSpec.Keys"/> (phrase order, §2023:13.18.38.4 GR3 makes that the order of
 ///   significance) resolved through <see cref="OdoModel.NamedKeyItems"/>.</item>
 ///   <item>The WHEN half is the <c>condition</c> parse tree decomposed into conjuncts, each carrying a KEY side
-///   and a SENDING side.</item>
+///   and a sending side.</item>
 /// </list>
-/// <para>⛔ IT IS A COMPILE-TIME MODEL AND IT IS NOT PUT ON THE BOUND NODE. Nothing at run time would consume it:
-/// §2023:14.9.37.4 GR9 leaves the search TECHNIQUE to the implementor ("A non serial type of search operation may take
+/// <para>it is a compile-time model and it is not put on the bound node. Nothing at run time would consume it:
+/// §2023:14.9.37.4 GR9 leaves the search technique to the implementor ("A non serial type of search operation may take
 /// place"), and this implementation's scan is serial, so a field on <c>BoundSearch</c> would be exactly the
-/// write-only lookup (feedback_a_dead_lookup_is_also_unverified).</para>
-/// <para>⛔ AND IT IS SCREENED AT BIND, NOT IN THE GRAMMAR. The <c>searchAllWhenClause</c> rule carries the
-/// general <c>condition</c>, which is a SUPERSET of the closed operand shape Format 2 prints — the repo's
+/// write-only lookup.</para>
+/// <para>and it is screened at bind, not in the grammar. The <c>searchAllWhenClause</c> rule carries the
+/// general <c>condition</c>, which is a superset of the closed operand shape Format 2 prints: the repo's
 /// parse-wide / bind-narrow doctrine (stated in <c>CobolExpressions.g4</c> in those words). Screening here is what
 /// lets the diagnostic quote the rule; an ANTLR rule tightened to the printed format could only report an
-/// unexpected token. A WHEN whose shape is not Format 2 at all is reported through the EXISTING
-/// <see cref="StatementPhraseRules.RejectStatementOperand"/> (COBOL1757 — "an operand a statement's own syntax
-/// rules or general format do not admit"), never a fourth code; a PARENTHESIZED condition is refused the same way,
+/// unexpected token. A WHEN whose shape is not Format 2 at all is reported through the existing
+/// <see cref="StatementPhraseRules.RejectStatementOperand"/> (COBOL1757, "an operand a statement's own syntax
+/// rules or general format do not admit"), never a fourth code; a parenthesized condition is refused the same way,
 /// because the printed Format 2 has no parenthesis in its WHEN or AND phrase.</para>
-/// <para>⛔ SR8 AND SR9 ARE RULES ABOUT THE SUBSCRIPT AS WRITTEN — "shall be subscripted by the first index-name
-/// associated with identifier-1 … The index-name subscript shall not be followed by a '+' or a '–'" — which the
+/// <para>SR8 and SR9 are rules about the subscript as written, "shall be subscripted by the first index-name
+/// associated with identifier-1 … The index-name subscript shall not be followed by a '+' or a '–'", which the
 /// rendered C# index expression has already erased (an index-name and an integer item of the same value render
 /// identically, and <c>IX + 1</c> folds into the arithmetic). They are therefore asked of the raw subscript token
 /// segments, <see cref="SubscriptBinder.SubscriptSegments"/>.</para>
-/// <para>No edition gate: Format 2 is a COBOL-85 construct and SR7–SR13 are unchanged text at 85, 2002, 2014 and
+/// <para>No edition gate: Format 2 is a COBOL-85 construct and SR7-SR13 are unchanged text at 85, 2002, 2014 and
 /// 2023, so all four editions get the same verdict (the negative goldens carry all four in their
 /// <c>reject-at</c> headers).</para>
 /// </summary>
@@ -61,22 +61,22 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// <summary>Whether the edition in force states the two subscript sentences of Format 2 (§2002:14.8.34.2 SR6 and SR7): the
     /// index-name subscript "shall not be followed by a '+' or a '–'" and a condition-name "shall be subscripted by the first
     /// index-name"; §1985:VI.6.22.3 SR4 has neither. The edition edge is the one behaviour table's
-    /// (<see cref="DialectBehavior.SearchAllKeySubscriptSentences"/>, VCR row 7.91).</summary>
+    /// (<see cref="DialectBehavior.SearchAllKeySubscriptSentences"/>).</summary>
     private bool SubscriptSentencesApply =>
         DialectBehaviors.IsActive(DialectBehavior.SearchAllKeySubscriptSentences, data.Edition.DialectLevel);
 
-    /// <summary>Screen one <c>SEARCH ALL</c> against ISO §2023:14.9.37.3 SR7–SR13. Pure in the check-catalog sense:
-    /// every verdict is reported to the ONE sink and the caller's bind is unaffected (a Format-2 violation is the
-    /// SOURCE's error and §2023:4.2.2 ¶2 puts its indication at compile time — the statement still binds, so one
+    /// <summary>Screen one <c>SEARCH ALL</c> against ISO §2023:14.9.37.3 SR7-SR13. Pure in the check-catalog sense:
+    /// every verdict is reported to the one sink and the caller's bind is unaffected (a Format-2 violation is the
+    /// SOURCE's error and §2023:4.2.2 ¶2 puts its indication at compile time, the statement still binds, so one
     /// compile reports every violation it can see rather than only the first).</summary>
     /// <param name="s">The statement.</param>
-    /// <param name="table">identifier-1's resolved table item — the caller has already established that it is a
+    /// <param name="table">identifier-1's resolved table item, the caller has already established that it is a
     /// table with an INDEXED phrase (§2023:14.9.37.3 SR2), which is what makes <c>IndexNames[0]</c> answerable.</param>
     /// <returns>true when the statement satisfies every rule this screens.</returns>
     public bool Check(Core.SearchAllStatementContext s, DataItem table)
     {
-        // SR7 — "The OCCURS clause associated with identifier-1 shall contain the KEY phrase." Reported ALONE:
-        // SR8–SR12 are all written about that phrase, so continuing would report every WHEN operand as "not a
+        // SR7: "The OCCURS clause associated with identifier-1 shall contain the KEY phrase." Reported alone:
+        // SR8-SR12 are all written about that phrase, so continuing would report every WHEN operand as "not a
         // key" for a table that declares no keys at all.
         var keys = table.OccursSpec?.Keys;
         if (keys is null || keys.Count == 0)
@@ -88,11 +88,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
         var keyItems = OdoModel.NamedKeyItems(table);
         string firstIndex = table.IndexNames[0];
-        // SR11's accumulator: the operand by which the WHEN first referenced each KEY PHRASE POSITION. Format 2's general format prints ONE
-        // WHEN phrase (its ellipsis sits on the AND bracket, not on the WHEN brace as Format 1's does), and the
+        // SR11's accumulator: the operand by which the WHEN first referenced each KEY phrase position. Format 2's general format prints one
+        // when phrase (its ellipsis sits on the AND bracket, not on the WHEN brace as Format 1's does), and the
         // grammar spells exactly that, so per-WHEN IS per-statement.
-        // A WHEN with no condition context at all is an ERROR NODE: the parse has already failed and reported,
-        // and every walk below would dereference it — `searchAllWhenClause : WHEN condition statementBlock` makes
+        // A WHEN with no condition context at all is an error node: the parse has already failed and reported,
+        // and every walk below would dereference it, `searchAllWhenClause : WHEN condition statementBlock` makes
         // the condition mandatory, so this is never a silent skip of a well-formed WHEN.
         if (s.searchAllWhenClause()?.condition() is not { } cond) return true;
         using var atCondition = data.Edition.At(cond);
@@ -110,19 +110,19 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     // ── The WHEN phrase decomposed (the model's second half) ─────────────────────────────────────────────────
 
-    /// <summary>Decompose a WHEN's <c>condition</c> into the Format-2 conjuncts — the <c>WHEN …</c> operand and
+    /// <summary>Decompose a WHEN's <c>condition</c> into the Format-2 conjuncts: the <c>WHEN …</c> operand and
     /// every repetition of the <c>AND …</c> phrase. False, with <paramref name="why"/> naming the construct, for
-    /// any shape the printed Format 2 does not admit: OR, XOR, NOT, an abbreviated combined relation (§2023:8.8.4.12 —
-    /// Format 2 writes data-name-2 out in full in every AND phrase), a boolean condition, or a PARENTHESIZED
+    /// any shape the printed Format 2 does not admit: OR, XOR, NOT, an abbreviated combined relation (§2023:8.8.4.12,
+    /// Format 2 writes data-name-2 out in full in every AND phrase), a boolean condition, or a parenthesized
     /// condition (the WHEN and AND braces of §2023:14.9.37.2 Format 2 print no parenthesis; only Format 1's condition-1
     /// "may be any conditional expression", §2023:14.9.37.3 SR6).</summary>
     private static bool TryConjuncts(Core.ConditionContext cond, List<Core.ComparisonExpressionContext> into,
                                      out string? why)
     {
         why = null;
-        // Each leading tier's first element is tested for null, so an ERROR NODE (a tier with no children at all,
+        // Each leading tier's first element is tested for null, so an error node (a tier with no children at all,
         // which only a failed parse produces) leaves the walk rather than throwing out of the binder. Every
-        // connective's operand is a SUCCEEDING tier, so its presence is what names the connective.
+        // connective's operand is a succeeding tier, so its presence is what names the connective.
         if (cond.logicalOrExpression() is not { } or || or.logicalXorExpression() is not { } xor) return true;
         if (or.succeedingXorExpression().Length > 0) { why = "an OR"; return false; }
         if (xor.logicalAndExpression() is not { } and) return true;
@@ -132,7 +132,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             why = "an abbreviated combined relation (Format 2's AND phrase writes data-name-2 out in full)";
             return false;
         }
-        // The leading condition, then every AND operand — the succeeding operands are ordinary conditions here.
+        // The leading condition, then every AND operand: the succeeding operands are ordinary conditions here.
         var operands = new[] { and.unaryLogicalExpression() }
             .Concat(and.succeedingCondition().Select(s => s.unaryLogicalExpression()));
         foreach (var u in operands)
@@ -149,8 +149,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                    out string? why)
     {
         why = null;
-        // GROUPING-PAREN-ONLY: this is the `LPAREN condition RPAREN` ALTERNATIVE of the primaryCondition parse
-        // rule, tested through its own context accessor — not a token-type match over a stream. A function
+        // GROUPING-PAREN-ONLY: this is the `LPAREN condition RPAREN` alternative of the primaryCondition parse
+        // rule, tested through its own context accessor, not a token-type match over a stream. A function
         // argument list's '(' (FNARG_LPAREN, ISO §2023:8.4.3.2.3 SR6) belongs to the separate functionCall rule and
         // can never be this node's paren, so there is no twin to consider here.
         // Format 2 prints no parenthesis in its WHEN or AND phrase (§2023:14.9.37.2; §1985:VI.6.22.2): refuse it.
@@ -165,9 +165,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     // ── The seven rules, as predicates over the model ────────────────────────────────────────────────────────
 
-    /// <summary>One conjunct — the <c>WHEN</c> operand or one <c>AND</c> repetition — against SR8/SR9 (the key
+    /// <summary>One conjunct (the <c>WHEN</c> operand or one <c>AND</c> repetition) against SR8/SR9 (the key
     /// side), SR10/SR13 (the sending side) and SR12 (both), marking SR11's accumulator on the way. The conjunct's
-    /// SHAPE is screened first: Format 2 prints exactly two alternatives, a comparison for EQUALITY and a bare
+    /// shape is screened first: Format 2 prints exactly two alternatives, a comparison for equality and a bare
     /// condition-name.</summary>
     private bool CheckConjunct(Core.ComparisonExpressionContext ce, DataItem table,
                                IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
@@ -179,15 +179,15 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 WrittenSource.Of(ce), Format2, shape, Rule("SR6")));
 
         var ops = ce.comparisonOperand();
-        if (ops.Length == 0) return true;   // an error node — every comparisonExpression alternative has one
+        if (ops.Length == 0) return true;   // an error node: every comparisonExpression alternative has one
         if (ops.Length < 2) return CheckConditionNameSide(ops[0], table, keys, keyItems, firstIndex, referenced);
         bool ok = CheckKeySide(ops[0], table, keys, keyItems, firstIndex, referenced);
         return CheckSendingSide(ops[1], table, keyItems, firstIndex) && ok;
     }
 
     /// <summary>The construct this conjunct specifies that Format 2 does not print, or null when the shape is one
-    /// of the two the format admits. The relational-operator test is EQUALITY only: the format writes
-    /// <c>IS EQUAL TO</c> / <c>IS =</c> and nothing else, so an ordering operator is a GENERAL-FORMAT violation
+    /// of the two the format admits. The relational-operator test is equality only: the format writes
+    /// <c>IS EQUAL TO</c> / <c>IS =</c> and nothing else, so an ordering operator is a general-format violation
     /// rather than a syntax-rule one.</summary>
     private static string? ShapeViolation(Core.ComparisonExpressionContext ce)
     {
@@ -202,7 +202,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             : $"the relational operator '{WrittenSource.Of(op, "?")}' where Format 2 prints IS EQUAL TO";
     }
 
-    /// <summary>The "equal to" relational operator of ISO §2023:8.8.4.2.2, in any of its spellings — the ONE operator
+    /// <summary>The "equal to" relational operator of ISO §2023:8.8.4.2.2, in any of its spellings: the one operator
     /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). The relation is read by
     /// <see cref="RelationalOperators.Of"/>, the one fold of a written relational operator, which is
     /// total over the grammar's alternatives and throws on any other: a new operator alternative cannot silently
@@ -210,7 +210,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private static bool IsEqualTo(Core.ComparisonOperatorContext? op) =>
         op is not null && RelationalOperators.Of(op) == RelationalOperator.Equal;
 
-    /// <summary>SR8 (with SR12's data-name arm) — data-name-1 / data-name-2: referenced in the KEY phrase, and
+    /// <summary>SR8 (with SR12's data-name arm), data-name-1 / data-name-2: referenced in the KEY phrase, and
     /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>
     private bool CheckKeySide(Core.ComparisonOperandContext operand, DataItem table,
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
@@ -226,15 +226,15 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
         var item = refs.NamedItem(dref);
         int pos = KeyPositionOf(item, keyItems);
-        // The next test asks EXISTENCE in the condition-name namespace — "is this spelling declared as a
-        // condition-name at all", which chooses between two MESSAGES — and the base word is the right key for
-        // that: a namespace is keyed by the name, and §2023:8.4.2.2 qualification decides only WHICH declaration.
-        // (The SELECTION, where the qualifier is load-bearing, is CheckConditionNameSide's, through the one
+        // The next test asks existence in the condition-name namespace ("is this spelling declared as a
+        // condition-name at all", which chooses between two messages) and the base word is the right key for
+        // that: a namespace is keyed by the name, and §2023:8.4.2.2 qualification decides only which declaration.
+        // (The selection, where the qualifier is load-bearing, is CheckConditionNameSide's, through the one
         // §2023:8.4.2.2 Format-2 resolution.)
-        // A CONDITION-NAME written on the receiving side of a comparison is a FORMAT verdict, not SR8's: Format 2
+        // A condition-name written on the receiving side of a comparison is a FORMAT verdict, not SR8's: Format 2
         // prints condition-name-1 as an alternative to the whole comparison, so `WHEN cond-name (IX) = 05` is a
         // shape the format does not print. Without this arm it drew SR8's "not referenced in the KEY phrase",
-        // which sends a reader looking for a KEY phrase edit that would not help. A level-88 that a NEARER data item of
+        // which sends a reader looking for a KEY phrase edit that would not help. A level-88 that a nearer data item of
         // the spelling hides is not what the operand names (ISO §2023:8.4.6.2.1 GR3a): the
         // operand is that data item, and SR8 is its verdict.
         if (item is null
@@ -257,21 +257,21 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
         // §2023:14.9.37.2 Format 2 prints data-name-1 / data-name-2, and §2023:8.4.3.3.3's NOTE says "where data-name-n is used
         // in a general format or syntax rule, then reference-modification is not permitted". The subscript is the
-        // one suffix this operand MUST carry (SR8), so the shared data-name-n screen's reference-modifier arm is
+        // one suffix this operand must carry (SR8), so the shared data-name-n screen's reference-modifier arm is
         // asked on its own: `WHEN TK(IX)(1:2) = "AB"` otherwise resolved to the base item TK and ran a search on
         // the whole key. It does not disturb the SR11 accounting above (referenced[pos]).
         bool ok = DataNameOperands.ScreenReferenceModifier(dref, $"SEARCH ALL '{table.DisplayName}' WHEN key operand",
                                                      data.Edition);
         ok &= CheckKeySubscript(dref, item!, table, firstIndex, "SR8");
-        // SR12 — "Data-name-1, data-name-2, identifier-3, or identifier-4 shall not specify a variable-length
-        // group." The predicate is the ONE VariableLengthCompatibility module (§2023:8.5.1.12), never a second walk.
+        // SR12: "Data-name-1, data-name-2, identifier-3, or identifier-4 shall not specify a variable-length
+        // group." The predicate is the one VariableLengthCompatibility module (§2023:8.5.1.12), never a second walk.
         if (VariableLengthCompatibility.IsVariableLength(item!))
             ok &= Key(table, $"'{WrittenSource.Of(dref)}' specifies a variable-length group; data-name-1 and data-name-2 "
                 + $"\"shall not specify a variable-length group\" ({Rule("SR12")})");
         return ok;
     }
 
-    /// <summary>SR9 — the bare condition-name arm: single-valued, its associated data-name in the KEY phrase, and
+    /// <summary>SR9: the bare condition-name arm: single-valued, its associated data-name in the KEY phrase, and
     /// the same subscript requirement SR8 states for a data-name.</summary>
     private bool CheckConditionNameSide(Core.ComparisonOperandContext operand, DataItem table,
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
@@ -296,17 +296,17 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenNotConditionName.With(table.DisplayName,
                 WrittenSource.Of(operand), name, Format2));
 
-        // ⛔ WHICH level-88 THIS REFERENCE NAMES IS §2023:8.4.2.2 FORMAT 2's QUESTION, AND IT IS ANSWERED IN ONE PLACE.
+        // Which level-88 this reference names is §2023:8.4.2.2 FORMAT 2's question, and it is answered in one place.
         // Picking `conds.FirstOrDefault(c => IsWithin(c.Parent, table)) ?? conds[0]` would be
-        // a base-word lookup with a tie broken by DECLARATION ORDER, the condition-name twin of the identifier-1
-        // defect — the qualifier would be read by the condition BINDER and ignored by this SCREEN, and the two
+        // a base-word lookup with a tie broken by declaration order, the condition-name twin of the identifier-1
+        // defect: the qualifier would be read by the condition binder and ignored by this SCREEN, and the two
         // would disagree about which key was referenced. For example, with `ASCENDING KEY IS K2 K1` and a condition-name
-        // spelled the same on each, the legal `WHEN CN OF K2 (IX)` would be REJECTED under SR11 for "referencing K1
-        // and not K2" (it references neither — it references K2), while with `ASCENDING KEY IS K1 K2` the SR11
+        // spelled the same on each, the legal `WHEN CN OF K2 (IX)` would be rejected under SR11 for "referencing K1
+        // and not K2" (it references neither, it references K2), while with `ASCENDING KEY IS K1 K2` the SR11
         // violation in `WHEN CN OF K2 (IX)` would go unreported. One reference, one resolution.
         // A declared condition-name the written reference does not reach is the CONDITION binder's verdict, given once
-        // per reference by its one wording: a misqualified condition-name, or — when a report entry or a
-        // data item of a NEARER source element is the referenced item (ISO §2023:8.4.6.2.1 GR3a) — the report-item refusal or
+        // per reference by its one wording: a misqualified condition-name, or, when a report entry or a
+        // data item of a nearer source element is the referenced item (ISO §2023:8.4.6.2.1 GR3a), the report-item refusal or
         // the "names a data item, not a condition-name" verdict. For a report entry or a
         // misqualified name the bind's bare-operand analysis has already asked it; asking again here reports nothing
         // twice. For a nearer data item the bare operand is the data item's, so this call is the first
@@ -319,7 +319,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         }
         bool ok = true;
 
-        // SR9 first clause — "All referenced condition-names shall be defined as having only a single value."
+        // SR9 first clause: "All referenced condition-names shall be defined as having only a single value."
         // A THRU range is one Values entry carrying a High; several VALUE operands are several entries.
         if (cond.Values.Count != 1 || cond.Values[0].High is not null)
             ok &= Key(table, $"the condition-name '{name}' is defined with "
@@ -329,7 +329,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                     y2002: SingleValueRule, y2014: SingleValueRule)
                 + $" ({Rule("SR9")})");
 
-        // SR9 third clause — "The data-name associated with each condition-name shall be specified in the KEY
+        // SR9 third clause: "The data-name associated with each condition-name shall be specified in the KEY
         // phrase in the OCCURS clause associated with identifier-1."
         int pos = KeyPositionOf(cond.Parent, keyItems);
         if (pos < 0)
@@ -350,13 +350,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         return (!SubscriptSentencesApply || CheckKeySubscript(dref, cond.Parent, table, firstIndex, "SR9")) && ok;
     }
 
-    /// <summary>SR10 (with SR12's identifier arm and SR13) — identifier-3 / identifier-4, the identifiers inside
+    /// <summary>SR10 (with SR12's identifier arm and SR13): identifier-3 / identifier-4, the identifiers inside
     /// arithmetic-expression-1 / -2, and literal-1 / literal-2.</summary>
     private bool CheckSendingSide(Core.ComparisonOperandContext operand, DataItem table,
                                   IReadOnlyList<DataItem?> keyItems, string firstIndex)
     {
         using var atOperand = data.Edition.At(operand);
-        // literal-1 / literal-2 — SR13 is the only rule about them, and only the non-numeric formats have a
+        // literal-1 / literal-2: SR13 is the only rule about them, and only the non-numeric formats have a
         // zero-length spelling (ISO §2023:3.178: "alphanumeric, boolean, or national literal that contains zero
         // characters"). A concatenation expression is zero-length exactly when its folded value is (§2023:8.8.3.3 GR2),
         // asked of the diagnostic-free fold so ConcatFolder's own reporting does not run a second time here.
@@ -374,18 +374,18 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (operand.valueOperand()?.arithmeticExpression() is not { } ae) return true;
         if (SoleOperand.DataRef(ae) is { } sole)
         {
-            // ONE resolution for both rules on this operand — Probe is a full name resolution, not a field read.
+            // One resolution for both rules on this operand: Probe is a full name resolution, not a field read.
             var item = refs.NamedItem(sole);
             bool ok = CheckSendingIdentifier(sole, item, table, keyItems, firstIndex,
                                              "identifier-3 and identifier-4");
-            // SR12's identifier arm — only a SOLE identifier is identifier-3/-4; the identifiers INSIDE an
+            // SR12's identifier arm: only a sole identifier is identifier-3/-4; the identifiers inside an
             // arithmetic expression are named by SR10 alone and SR12 does not reach them.
             if (item is { } si && VariableLengthCompatibility.IsVariableLength(si))
                 ok &= Sending(table, $"'{WrittenSource.Of(sole)}' specifies a variable-length group; identifier-3 and "
                     + $"identifier-4 \"shall not specify a variable-length group\" ({Rule("SR12")})");
             return ok;
         }
-        // arithmetic-expression-1 / -2: SR10 names "identifiers specified in" it, so EVERY data reference the
+        // arithmetic-expression-1 / -2: SR10 names "identifiers specified in" it, so every data reference the
         // expression contains is screened, not only a top-level one.
         var found = new List<Core.DataReferenceContext>();
         CollectDataReferences(ae, found);
@@ -415,9 +415,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         return ok;
     }
 
-    /// <summary>SR11 — "When a data-name in the KEY phrase … is referenced …, all preceding data-names in that
-    /// KEY phrase or their associated condition-names shall also be referenced." The KEY phrase's own order IS
-    /// its order of significance (§2023:13.18.38.4 GR3), which is why <see cref="OccursSpec.Keys"/> is ONE ordered
+    /// <summary>SR11: "When a data-name in the KEY phrase … is referenced …, all preceding data-names in that
+    /// KEY phrase or their associated condition-names shall also be referenced." The KEY phrase's own order is
+    /// its order of significance (§2023:13.18.38.4 GR3), which is why <see cref="OccursSpec.Keys"/> is one ordered
     /// list rather than a list per direction word. The report stands at the reference that requires the others.</summary>
     private bool CheckPrecedingKeys(DataItem table, IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems, Core.ComparisonOperandContext?[] referenced)
     {
@@ -449,13 +449,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     /// <summary>Whether <paramref name="item"/>, an item of the table, may be what a refused data-name of the KEY phrase was meant to name: the
     /// phrase has a data-name that identifies no item, reported at the OCCURS clause (COBOL2353), so which items are its keys is not known and
-    /// "not referenced in the KEY phrase" is that error's consequence (kb/Work PB9126).</summary>
+    /// "not referenced in the KEY phrase" is that error's consequence.</summary>
     private static bool MayBeRefusedKey(DataItem? item, DataItem table, IReadOnlyList<DataItem?> keyItems) =>
         item is not null && keyItems.Contains(null) && DataForests.IsWithinRegion(item, table);
 
     // ── Shared predicates over the model ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>The position of <paramref name="item"/> in the KEY phrase, or −1. IDENTITY against the resolved
+    /// <summary>The position of <paramref name="item"/> in the KEY phrase, or −1. Identity against the resolved
     /// key items, never a name comparison: a key may be written qualified in the WHEN (<c>K OF E (IX)</c>) while
     /// the KEY phrase records only the base name (§2023:13.18.38.3 SR3 confines data-name-2 to the table).</summary>
     private static int KeyPositionOf(DataItem? item, IReadOnlyList<DataItem?> keyItems)
@@ -465,12 +465,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         return -1;
     }
 
-    /// <summary>⛔ THE RULE OF THE EDITION IN FORCE for a syntax rule of SEARCH Format 2, named by its 2023 number.
+    /// <summary>The rule of the edition in force for a syntax rule of SEARCH Format 2, named by its 2023 number.
     /// The 2023 text's SR6 to SR11 are SR4 to SR9 of
     /// §2002:14.8.34.2 and of §2014:14.9.34.2; its SR12 and SR13 begin in 2014 (§2014:14.9.34.2 SR10 and SR11), so at 85 and
     /// 2002 those two cite the edition where they begin. The 1985 text holds Format 2's rules in three: §1985:VI.6.22.3 SR1
     /// (the KEY IS phrase), SR3 (Format 1's any conditional expression) and SR4 (every rule on the WHEN phrase's operands,
-    /// its unnumbered last paragraph included). Each locator was checked with <c>cite.py --check</c>. The citation comes back
+    /// its unnumbered last paragraph included). The citation comes back
     /// as a message prints it, through <see cref="EditionInfo.CiteRule"/> (ISO before a 2002, 2014 or 2023 rule, the bare
     /// 1985 one), as do <see cref="Format2"/> and <see cref="KeyOrderRule"/>: no message of this file designates
     /// a citation itself, so none can print one bare or doubly designated.</summary>
@@ -520,7 +520,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private const string PrecedingKeysRule = "\"all preceding data-names in that KEY phrase or their associated condition-names shall also "
         + "be referenced\"";
 
-    /// <summary>SR8's and SR9's shared subscript requirement, asked of the subscript AS WRITTEN: the position that
+    /// <summary>SR8's and SR9's shared subscript requirement, asked of the subscript as written: the position that
     /// selects identifier-1's occurrence shall be the first index-name associated with identifier-1, and "the
     /// index-name subscript shall not be followed by a '+' or a '–'".</summary>
     private bool CheckKeySubscript(Core.DataReferenceContext dref, DataItem item, DataItem table,
@@ -533,9 +533,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             return Key(table, $"'{WrittenSource.Of(dref)}' is not subscripted by '{firstIndex}': it \"shall be "
                 + "subscripted by the first index-name associated with identifier-1 along with any subscripts "
                 + $"required to uniquely identify the data item\" ({Rule(rule)})");
-        // The index-name may be written QUALIFIED (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6), and must be when another
-        // table declares the same spelling (SR1) — so the qualifiers are consumed here and the reference is judged
-        // by the DECLARATION it resolves to, never by its spelling alone.
+        // The index-name may be written qualified (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6), and must be when another
+        // table declares the same spelling (SR1), so the qualifiers are consumed here and the reference is judged
+        // by the declaration it resolves to, never by its spelling alone.
         var reference = WrittenQualifiedName.Of(toks, 0, WrittenListReader.IsNameToken, out int last);
         int next = last + 1;
         // identifier-1 is a registered item, so its INDEXED BY names are declarations (DataItem.Indexes, one per IndexNames entry).
@@ -562,9 +562,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     /// <summary>ISO §2023:3.178 asked of a <c>nonNumericLiteral</c>: a figurative constant is never zero-length
-    /// (§2023:8.3.3.6.4 GR3b) — "when a figurative constant is other than ALL literal-1, the length of the string is
-    /// one character" — and the ALL form's literal-1 cannot be zero-length either, §2023:8.3.3.6.3 SR2), a
-    /// concatenation expression is zero-length exactly when its value is (§2023:8.8.3.3 GR2 — asked of the diagnostic-free
+    /// (§2023:8.3.3.6.4 GR3b), "when a figurative constant is other than ALL literal-1, the length of the string is
+    /// one character", and the ALL form's literal-1 cannot be zero-length either, §2023:8.3.3.6.3 SR2), a
+    /// concatenation expression is zero-length exactly when its value is (§2023:8.8.3.3 GR2, asked of the diagnostic-free
     /// <see cref="ConcatFolder.Peek"/>, so a constant-name operand counts by the literal it stands for), and each plain format answers <see cref="CobolLiteral.IsZeroLength"/>.</summary>
     private bool IsZeroLengthLiteral(Core.NonNumericLiteralContext nn)
     {
@@ -575,9 +575,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     // ── Parse-tree readers ──────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Every <c>dataReference</c> in the subtree — SR10's "identifiers specified in
+    /// <summary>Every <c>dataReference</c> in the subtree: SR10's "identifiers specified in
     /// arithmetic-expression-1". A reference nested in a FUNCTION argument list is not reached: such a list is
-    /// captured in SUBSCRIPT lexer mode as a flat token group, so it carries no <c>dataReference</c> node at all
+    /// captured in subscript lexer mode as a flat token group, so it carries no <c>dataReference</c> node at all
     /// (the same boundary every other bind-time identifier walk has).</summary>
     private static void CollectDataReferences(IParseTree node, List<Core.DataReferenceContext> into)
     {

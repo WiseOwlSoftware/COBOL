@@ -10,7 +10,7 @@
   ],
   "citation": "ISO §2023:15.38.3 AR1 / §2023:15.39.3 AR1 / §2023:15.40.3 AR1 / §2023:15.41.3 AR1 / §2023:15.48.3 AR1 / §2023:15.79.3 AR1 / §2023:15.92.3 AR1",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1517 — formatted date format not literal.",
+  "doc": "COBOL1517: formatted date format not literal.",
   "arms": [
     {
       "name": "FunctionArgument1NationalAlphanumericLiteral",

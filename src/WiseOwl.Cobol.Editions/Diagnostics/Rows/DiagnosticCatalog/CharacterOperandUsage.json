@@ -17,11 +17,8 @@
   ],
   "rule1985": "§1985:VI.6.18.3 SR1 / §1985:VI.6.25.3 SR2 / §1985:VI.6.27.3 SR3",
   "comment": [
-    "1626 — the character-operand USAGE syntax rules of INSPECT / STRING / UNSTRING (DA7). These constructs were",
-    "already REJECTED correctly; the defect was the STAGE. Each violation was reported as a run-time",
-    "NotImplementedCobolFeatureException, so an illegal program compiled clean and then crashed when control",
-    "reached the statement — where the standard promises a compile-time error. Edition-invariant: all three rules",
-    "are present unchanged at 85/2002/2014/2023, so this is NOT edition-gated and needs no introduction axis."
+    "1626: the character-operand USAGE syntax rules of INSPECT / STRING / UNSTRING, reported at compile time.",
+    "All three rules are present unchanged at 85/2002/2014/2023, so this is not edition-gated."
   ],
   "arms": [
     {

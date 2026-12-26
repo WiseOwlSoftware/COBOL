@@ -4,21 +4,21 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>The construct a parse-tree node ENDED with: its last child, when that is a rule context (the
+/// <summary>The construct a parse-tree node ended with: its last child, when that is a rule context (the
 /// error strategy, the offending position and the conditional-phrase association all walk down it).</summary>
 internal static class ParseTreeTail
 {
-    /// <summary>The LAST child when it is a rule context; null when it is a token (nothing to the right of a token
+    /// <summary>The last child when it is a rule context; null when it is a token (nothing to the right of a token
     /// can be a just-completed statement). Shared with ConditionalPhraseAssociation.UnownedPhraseMessage.</summary>
     public static ParserRuleContext? LastRuleChild(ParserRuleContext c) =>
         c.ChildCount > 0 ? c.GetChild(c.ChildCount - 1) as ParserRuleContext : null;
 
-    /// <summary>The last child that WROTE something, when it is a rule context: <see cref="LastRuleChild"/> past the
+    /// <summary>The last child that wrote something, when it is a rule context: <see cref="LastRuleChild"/> past the
     /// trailing rule contexts that matched no token. Every statement that owns conditional phrases ends in its
     /// <c>conditionalPhrases</c>, which the parser enters (and so adds) even when no phrase is written; a walk that asks
-    /// which construct ENDED immediately before the offending token must look past it (ACCEPT's
+    /// which construct ended immediately before the offending token must look past it (ACCEPT's
     /// <c>acceptSource</c> and DISPLAY's <c>displayUpon</c> are followed by it). UnownedPhraseMessage keeps
-    /// <see cref="LastRuleChild"/>: the empty phrase loop IS the ended statement it is looking for.</summary>
+    /// <see cref="LastRuleChild"/>: the empty phrase loop is the ended statement it is looking for.</summary>
     public static ParserRuleContext? LastWrittenRuleChild(ParserRuleContext c)
     {
         for (int i = c.ChildCount - 1; i >= 0; i--)

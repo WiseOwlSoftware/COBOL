@@ -12,11 +12,11 @@
   "citation": "§2002:9.3.9 / §2023:11.3.2",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL9468 — the carried definition of an imported class that a class of several superclasses copies does not bind in the",
+    "COBOL9468: the carried definition of an imported class that a class of several superclasses copies does not bind in the",
     "importing compilation as it was compiled: it does not parse from its recorded text, a line of it would be compiled under another",
     "state than the one it was compiled under (an edition, an option or a directive of the importing compilation in force there:",
     "<c>CompileState.BindsAs</c>), or a specifier of its REPOSITORY paragraph names another class or interface here. A copy that bound",
-    "otherwise would not run the class its module published (docs/OO_DESIGN.md, \"A copy of an imported class\")."
+    "otherwise would not run the class its module published."
   ],
   "arms": [
     {

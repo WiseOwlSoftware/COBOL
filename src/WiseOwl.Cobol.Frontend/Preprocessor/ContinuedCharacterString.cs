@@ -26,7 +26,7 @@ internal enum BrokenElement
 }
 
 /// <summary>
-/// THE ONE READING OF WHAT A HYPHEN CONTINUATION BREAKS. The editions let different elements be broken across lines: "A COBOL
+/// The one reading of what a hyphen continuation breaks. The editions let different elements be broken across lines: "A COBOL
 /// word, literal, or picture character-string may be broken" at 2002 (§2002:6.2.4) and at 2014 (§2014:6.3.4); at 2023 only an
 /// alphanumeric, a boolean or a national literal (§2023:6.3.5); and at each of the three "All characters composing any
 /// multiple-character separator or multiple-character indicator shall be specified on the same line". So the question is which
@@ -82,7 +82,7 @@ internal static class ContinuedCharacterString
         return (BrokenElement.None, at + 1);
     }
 
-    /// <summary>Whether a PICTURE character-string follows: the word PICTURE or PIC, or IS after one (§2023:13.18.40.2).</summary>
+    /// <summary>Whether a PICTURE character-string follows: the word PICTURE or PIC, or is after one (§2023:13.18.40.2).</summary>
     private static bool BeginsPictureString(string word, string wordBefore)
         => IsPictureWord(word) || Is(word, "IS") && IsPictureWord(wordBefore);
 

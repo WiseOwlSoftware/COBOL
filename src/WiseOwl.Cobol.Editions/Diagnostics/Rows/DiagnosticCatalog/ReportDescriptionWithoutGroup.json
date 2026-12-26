@@ -12,7 +12,7 @@
   ],
   "rule1985": "§1985:XIII.3.4",
   "doc": [
-    "COBOL2708 — a report description entry followed by no report group description entry. ISO",
+    "COBOL2708: a report description entry followed by no report group description entry. ISO",
     "§2023:13.8.4: \"An RD entry shall be followed by one or more report group description entries.\" The general",
     "format (§2023:13.8.2) prints the entries after an RD as the brace group <c>{ constant-entry |",
     "report-group-description-entry } …</c>, and a constant entry describes no report, so a constant entry alone",

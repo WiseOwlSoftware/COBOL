@@ -11,7 +11,7 @@
     "precedes the left parenthesis (§2002:13.16.38.2 SR7)."
   ],
   "doc": [
-    "COBOL7078 — at COBOL-85, a parenthesized repetition factor follows a symbol the 1985 list does not name:",
+    "COBOL7078: at COBOL-85, a parenthesized repetition factor follows a symbol the 1985 list does not name:",
     "S, V, the decimal point, CR or DB."
   ],
   "arms": [

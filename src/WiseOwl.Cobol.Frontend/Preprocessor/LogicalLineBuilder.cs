@@ -7,13 +7,13 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// THE RESULTANT COMPILATION GROUP of the ISO §2023:6.5 logical conversion: ONE builder both reference
+/// The resultant compilation group of the ISO §2023:6.5 logical conversion: one builder both reference
 /// formats feed, each supplying only its per-line classifier (<see cref="FixedFormConverter"/> reads the indicator
-/// area, <see cref="FreeFormConverter"/> takes the whole line). It owns what §2023:6.5 makes STATE of the in-order walk —
-/// the resultant line list with its origins, the LATEST LOGICAL LINE (the join target of §2023:6.5 GR6 and §2023:6.5 GR8) and the
-/// literal state that line ends in — so a continuation rule is written once for both formats:
+/// area, <see cref="FreeFormConverter"/> takes the whole line). It owns what §2023:6.5 makes state of the in-order walk,
+/// the resultant line list with its origins, the latest logical line (the join target of §2023:6.5 GR6 and §2023:6.5 GR8) and the
+/// literal state that line ends in, so a continuation rule is written once for both formats:
 /// <list type="bullet">
-/// <item>§2023:6.5 GR2 a comment line or blank line is logically discarded: it keeps its slot as an EMPTY line, is never the
+/// <item>§2023:6.5 GR2 a comment line or blank line is logically discarded: it keeps its slot as an empty line, is never the
 /// join target and never touches the literal state ("Comment lines and blank lines may be interspersed among
 /// lines containing the parts of a literal", §2023:6.3.5 / §2023:6.4.2).</item>
 /// <item>§2023:6.5 GR3 an inline comment is replaced by spaces, on every line, a continuation line included.</item>
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// indicator; §2023:6.5 GR8 the next line that is not a comment or blank line is its continuation line, whose content
 /// after its initial quotation symbol is appended to the latest logical line. Free form has no other way to continue a
 /// literal.</item>
-/// <item>§2023:6.5 GR6 a fixed-form continuation line (hyphen in column 7) appends to the latest logical line — for a
+/// <item>§2023:6.5 GR6 a fixed-form continuation line (hyphen in column 7) appends to the latest logical line, for a
 /// continued literal from the character after the continuation's initial quotation symbol, otherwise from its first
 /// non-space character.</item>
 /// <item>§2023:6.2.3.2 SR4-SR6 and §2023:6.3.5 p4, p5 and p6 are checks of this state: one form of continuation per literal, no floating
@@ -31,8 +31,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics gates, bool fixedForm, PhysicalLineRecord? kinds)
 {
-    /// <summary>Record what the physical line at <paramref name="site"/> is (<see cref="PhysicalLineKind"/>; DESIGN-listing.md
-    /// section 4.4.1): the classifier records the indicator's answer first, and this builder overrides it where IT decides
+    /// <summary>Record what the physical line at <paramref name="site"/> is (<see cref="PhysicalLineKind"/>):
+    /// the classifier records the indicator's answer first, and this builder overrides it where it decides
     /// the line is blank, a comment or a compiler directive. A conversion that keeps no kinds (a carried candidate,
     /// decided after COPY) records nothing.</summary>
     public void Classify(TextSite site, PhysicalLineKind kind)
@@ -51,16 +51,16 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private readonly List<string> _lines = [];
     private readonly List<List<OriginSpan>> _origins = [];   // per resultant line, where its characters came from
 
-    /// <summary>The index in <see cref="_lines"/> of the latest logical line — the §2023:6.5 GR6 / §2023:6.5 GR8 join target — or -1
+    /// <summary>The index in <see cref="_lines"/> of the latest logical line (the §2023:6.5 GR6 / §2023:6.5 GR8 join target) or -1
     /// before the first one.</summary>
     private int _latest = -1;
 
     /// <summary>The literal state at the end of the latest logical line (carried across discarded lines).</summary>
     private LiteralState _literal;
 
-    /// <summary>Whether the latest logical line is a COMPILER DIRECTIVE line — the §2023:7.3.3 SR2 indicator, then a
-    /// compiler-directive word the catalog knows (the SAME recognition every directive stage uses). §2023:7.3.3 SR1: a
-    /// directive is specified on ONE line, so such a line is never a join target.</summary>
+    /// <summary>Whether the latest logical line is a compiler directive line, the §2023:7.3.3 SR2 indicator, then a
+    /// compiler-directive word the catalog knows (the same recognition every directive stage uses). §2023:7.3.3 SR1: a
+    /// directive is specified on one line, so such a line is never a join target.</summary>
     private bool _latestIsDirective;
 
     /// <summary>The debugging lines written since the latest logical line, while its literal awaited its continuation, that COBOL-2002
@@ -78,7 +78,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>How many resultant lines <see cref="ReadInto"/> has handed to the division cursor.</summary>
     private int _divisionRead;
 
-    /// <summary>Whether the program text of a line holds TEXT: its first non-space character begins at
+    /// <summary>Whether the program text of a line holds text: its first non-space character begins at
     /// <paramref name="first"/> and is not the floating comment indicator. A blank line or a comment line is "logically
     /// discarded" (§2023:6.5 GR2): it keeps its slot, is never the join target of §2023:6.5 GR6 or §2023:6.5 GR8 and adds nothing to the latest
     /// logical line, so only a line that holds text can begin a new logical line or continue the latest one.</summary>
@@ -88,24 +88,24 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         return first >= 0 && !CommentAt(programText, first);
     }
 
-    /// <summary>Whether a COMMENT begins at <paramref name="at"/> of <paramref name="text"/> (outside any literal): the
+    /// <summary>Whether a comment begins at <paramref name="at"/> of <paramref name="text"/> (outside any literal): the
     /// floating comment indicator (§2023:6.2.3.1), which fixed form reads only from COBOL-2002 on
-    /// (<see cref="ReferenceFormatDiagnostics.FixedFormReadsFloatingComments"/>) — below it the characters are an ordinary
+    /// (<see cref="ReferenceFormatDiagnostics.FixedFormReadsFloatingComments"/>), below it the characters are an ordinary
     /// text-word that text manipulation reads and the one gate after it refuses. The edition is always
     /// the gates' own: every conversion is built with them.</summary>
     private bool CommentAt(ReadOnlySpan<char> text, int at) => ReadsComments && CobolSourceText.CommentIndicatorAt(text, at);
 
     private bool ReadsComments => !fixedForm || gates.FixedFormReadsFloatingComments;
 
-    /// <summary>Hand <paramref name="division"/> the resultant lines it has not read — the LOGICAL text, after §2023:6.5 has
-    /// joined a continued word or literal and removed the comments — so the one rule for which division the text is in
+    /// <summary>Hand <paramref name="division"/> the resultant lines it has not read (the logical text, after §2023:6.5 has
+    /// joined a continued word or literal and removed the comments) so the one rule for which division the text is in
     /// (<see cref="DivisionCursor"/>) never reads a half of a continued <c>PROCEDURE DIVI</c> /
     /// <c>-SION.</c> header. Call it where the next physical line, one <see cref="TryFirstText"/> says holds text, is
-    /// about to be classified as a NEW logical line: every line read so far is then complete, unless the latest one
+    /// about to be classified as a new logical line: every line read so far is then complete, unless the latest one
     /// still awaits its floating-indicator continuation (§2023:6.5 GR8), whose join the classifiers never ask the division
-    /// about. ⛔ NEVER for a blank or comment line: it is discarded, and a continuation line that follows it still
-    /// joins the latest logical line (§2023:6.3.6 "A blank line may be written as any line of a compilation group"; §2023:6.5 GR6)
-    /// b)), which is therefore not yet complete. A debugging line is not read: it is source or commentary as the unit's
+    /// about. Never for a blank or comment line: it is discarded, and a continuation line that follows it still
+    /// joins the latest logical line (§2023:6.3.6 "A blank line may be written as any line of a compilation group"; §2023:6.5 GR6),
+    /// which is therefore not yet complete. A debugging line is not read: it is source or commentary as the unit's
     /// WITH DEBUGGING MODE clause says, which is known only later.</summary>
     public void ReadInto(DivisionCursor division)
     {
@@ -117,7 +117,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>The resultant lines and, per line, where its characters came from: the physical
-    /// line and column of each stretch — a continuation line's text joins its latest logical line, which keeps the
+    /// line and column of each stretch, a continuation line's text joins its latest logical line, which keeps the
     /// line that began it as its name, and the joined text keeps its own line and column.</summary>
     public (List<string> Lines, List<LineOrigin> Origins) Result
     {
@@ -144,7 +144,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         _origins.Add([site.Span(file, 0, 0)]);
     }
 
-    /// <summary>One physical line of a CANDIDATE comment-entry paragraph (<see cref="CommentEntryCarrier"/>): a slot of the
+    /// <summary>One physical line of a candidate comment-entry paragraph (<see cref="CommentEntryCarrier"/>): a slot of the
     /// logical text that every later stage reads as a comment, holding the line until
     /// <see cref="CommentEntryResolver"/> knows the division. It touches neither the latest logical line nor the literal
     /// state, as a discarded line does: the line is read for what it is only once that is decided.</summary>
@@ -158,20 +158,20 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// at <paramref name="site"/>: the §2023:6.5 GR6 join target from now on, outside any literal.</summary>
     public void Emit(string text, TextSite site) => Emit(text, site.Spans(file, 0, 0, text.Length), LiteralState.Outside, isDirective: false);
 
-    /// <summary>A DEBUGGING line — the fixed indicator <c>D</c> or the floating indicator <c>&gt;&gt;D</c>, the one
-    /// construct in two spellings (<see cref="TryEmitFloatingDebugging"/>) — carried as <paramref name="carrier"/> (the
+    /// <summary>A debugging line, the fixed indicator <c>D</c> or the floating indicator <c>&gt;&gt;D</c>, the one
+    /// construct in two spellings (<see cref="TryEmitFloatingDebugging"/>), carried as <paramref name="carrier"/> (the
     /// <see cref="TextCarrier.DebugLine.Text"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
-    /// per source unit (docs/CONFORMANCE.md D-DEBUG). Which of the two it is is decided after this
-    /// walk, so the walk must read the line so that BOTH readings agree on every OTHER line:
+    /// per source unit (docs/conformance D-DEBUG). Which of the two it is is decided after this
+    /// walk, so the walk must read the line so that both readings agree on every other line:
     /// <list type="bullet">
     /// <item>a line of spaces is a blank line (§2023:6.5 GR2): discarded, never a join target, but its slot holds the bare
     /// carrier so the rewriter can decide the line;</item>
     /// <item>a line written while the latest logical line is inside a literal that needs its continuation (an open
-    /// literal, or one a floating indicator continues) is passed over like a comment line — "Comment lines and blank
-    /// lines may be interspersed among lines containing the parts of a literal" (§2023:6.3.5 p7) — so the continuation line
+    /// literal, or one a floating indicator continues) is passed over like a comment line, "Comment lines and blank
+    /// lines may be interspersed among lines containing the parts of a literal" (§2023:6.3.5 p7), so the continuation line
     /// after it still continues the literal (GnuCOBOL reads the line as a comment unless
     /// <c>-fdebugging-line</c>). It stays in the output as a logical line of its own, after the line it interrupts, and
-    /// is NOTED to the gates: once the unit's WITH DEBUGGING MODE is known, a line that is source there is a source
+    /// is noted to the gates: once the unit's WITH DEBUGGING MODE is known, a line that is source there is a source
     /// line between the parts of a literal, which GnuCOBOL rejects and which is diagnosed (COBOL3473). From COBOL-2002 on the
     /// two readings do not differ: the conversion resolves continuation before a debugging line has the characteristics of a
     /// comment line, so the line is refused whatever the clause says (<see cref="PassOver"/>);</item>
@@ -181,7 +181,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     public void EmitDebugging(string carrier, string programText, TextSite site, int indicatorColumn)
     {
         // The line is read like any source line (§2023:6.5 GR3, §2023:6.5 GR4): an inline comment is removed, a floating literal
-        // continuation indicator ends it, and the literal state it ends in is tracked), so a continuation line after
+        // continuation indicator ends it, and the literal state it ends in is tracked, so a continuation line after
         // it finds the literal it left open.
         var state = LiteralState.Outside;
         string kept = Scan(programText, 0, ref state, site, onFixedLiteralContinuation: false);
@@ -189,7 +189,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         if (CobolSpace.IsBlank(kept))
         {
             // A blank line, logically discarded (§2023:6.5 GR2): its slot stays and it touches neither the join target nor the
-            // literal state. The slot holds the BARE carrier and not an empty line: whether the line is
+            // literal state. The slot holds the bare carrier and not an empty line: whether the line is
             // source or commentary is still the unit's WITH DEBUGGING MODE to say, and a blank debugging line may hold
             // text past margin R that only the mode tells apart (a statement that vanished, or the commentary of a
             // comment line), so the rewriter must be able to find the line to decide it.
@@ -210,14 +210,14 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         Emit(text, spans, state, isDirective: false);
     }
 
-    /// <summary>⛔ A DEBUGGING LINE WHERE A LITERAL AWAITS ITS CONTINUATION, FROM COBOL-2002 ON. The logical conversion joins the parts of a
+    /// <summary>A debugging line where a literal awaits its continuation, from COBOL-2002 on. The logical conversion joins the parts of a
     /// literal "before the application of replacing and conditional compilation actions" (§2002:6.4 p1), and a debugging line has the
     /// characteristics of a comment line only "After all COPY and REPLACE statements have been processed" (§2002:6.2.7 p3, §2002:6.3.4 p3).
     /// So to the conversion it is no comment line, with or without WITH DEBUGGING MODE: it is "the next line that is not a comment line or a
     /// blank line" (§2002:6.2.4 p5), and the line after it is not the continuation line. It cannot continue the literal of a source line
     /// either: §2002:6.4 GR5 makes it a new logical line. Hence:
     /// <list type="bullet">
-    /// <item>a literal a floating indicator continues, on a SOURCE line: the line is refused (COBOL3473). Its text is dropped, so the one
+    /// <item>a literal a floating indicator continues, on a source line: the line is refused (COBOL3473). Its text is dropped, so the one
     /// fault is reported once, and <see cref="ResolvePassedOver"/> reads the next line that holds text;</item>
     /// <item>a literal a floating indicator continues, on a DEBUGGING line: this line is its continuation line (§2002:6.1.2.1 SR6 is asked of
     /// it) and joins it, so both are comment without the clause. Under the clause both are source and §2002:6.4 GR5 makes two logical
@@ -274,7 +274,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>ISO/IEC 1989:2002 clause 7.2.2 SR8 d): "A compiler directive may be specified anywhere in a compilation group
-    /// ... except ... d) on a debugging line" — COBOL8092 for a debugging line whose program text (the floating indicator
+    /// ... except ... d) on a debugging line", COBOL8092 for a debugging line whose program text (the floating indicator
     /// already written as spaces) is a compiler-directive line. A fixed <c>D</c> line whose text begins <c>&gt;&gt;D</c> is
     /// the floating indicator on a fixed one (<see cref="CheckNoFloatingDebuggingOnFixedIndicator"/>), not a directive.</summary>
     private void CheckNoDirective(string programText, TextSite site)
@@ -283,11 +283,11 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         gates.OnDirectiveOnDebuggingLine(file, site.Line, site.Col(FirstNonSpace(programText)));
     }
 
-    /// <summary>The FLOATING debugging indicator <c>&gt;&gt;D</c> (§2002:6.1.2 Table 1 row 4, "a debugging line when
+    /// <summary>The floating debugging indicator <c>&gt;&gt;D</c> (§2002:6.1.2 Table 1 row 4, "a debugging line when
     /// followed by at least one space character"; §2002:6.3.4 "A debugging line consists of a debugging indicator,
     /// optionally preceded by one or more space characters, followed by all successive character positions on the
     /// line"; §2002:6.1.2.1 SR7 "preceded on a line only by zero or more space characters"): where it stands in
-    /// <paramref name="programText"/>, in either reference format — ISO/IEC 1989:2023 §2023:6.2.3.1 "Floating indicators
+    /// <paramref name="programText"/>, in either reference format, ISO/IEC 1989:2023 §2023:6.2.3.1 "Floating indicators
     /// may be used in fixed-form or free-form reference format".
     /// <paramref name="spaceFilled"/> is a fixed-form program-text area, which is space-filled to margin R
     /// (DOC-A.1-157): an indicator that ends the text is followed by spaces there, and in free form, which has no
@@ -302,8 +302,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>A line whose program text begins with the floating debugging indicator <c>&gt;&gt;D</c> is a
-    /// DEBUGGING line, whichever reference format it is in: carried exactly as the fixed indicator's line is
-    /// (<see cref="EmitDebugging"/>, docs/CONFORMANCE.md D-DEBUG), so <c>DebuggingLineRewriter</c>, the
+    /// debugging line, whichever reference format it is in: carried exactly as the fixed indicator's line is
+    /// (<see cref="EmitDebugging"/>, docs/conformance D-DEBUG), so <c>DebuggingLineRewriter</c>, the
     /// PICMODE re-lex and the between-literal-parts rule treat the two spellings as one construct. The indicator is
     /// written as three spaces, so every character after it keeps its column. Gated by the registry row
     /// <c>floating-debugging-indicator-2002</c> (introduced 2002 with the floating indicators, obsolete at 2002,
@@ -317,7 +317,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>2002 clause 6.1.2.1 SR8: "A floating debugging indicator shall not be specified on a line that contains a
-    /// fixed debugging indicator or a fixed continuation indicator" — COBOL5770 for the fixed-form line whose
+    /// fixed debugging indicator or a fixed continuation indicator": COBOL5770 for the fixed-form line whose
     /// indicator area holds <c>D</c> or the continuation hyphen and whose program text begins with <c>&gt;&gt;D</c>.
     /// The line is then read as its fixed indicator says.</summary>
     public void CheckNoFloatingDebuggingOnFixedIndicator(string programText, TextSite site)
@@ -326,8 +326,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             gates.OnFloatingDebuggingOnFixedIndicator(file, site.Line, site.Col(at));
     }
 
-    /// <summary>One line of program text. <paramref name="text"/> is the program-text area — characters 8 through
-    /// margin R of a fixed-form line, space-filled to margin R (DOC-A.1-157), or a whole free-form line — and
+    /// <summary>One line of program text. <paramref name="text"/> is the program-text area, characters 8 through
+    /// margin R of a fixed-form line, space-filled to margin R (DOC-A.1-157), or a whole free-form line, and
     /// <paramref name="site"/> where its first character stands in its physical line.
     /// <paramref name="fixedContinuation"/> is a fixed-form line whose indicator area holds the fixed continuation
     /// indicator; every other line is a source line, which is a continuation line all the same when the latest
@@ -387,8 +387,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         else gates.OnContinuationWithoutQuote(file, site.Line, _literal.Quote);
     }
 
-    /// <summary>§2023:7.3.3 SR1: a line that would continue a compiler directive line — a fixed-form hyphen in column 7, or
-    /// the line after a floating literal continuation indicator that ended the directive — is diagnosed and NOT
+    /// <summary>§2023:7.3.3 SR1: a line that would continue a compiler directive line (a fixed-form hyphen in column 7, or
+    /// the line after a floating literal continuation indicator that ended the directive) is diagnosed and not
     /// joined, so the directive keeps exactly what its own line says; the line takes its discarded slot, like a
     /// comment. A literal the directive left open is closed with it.</summary>
     private void DropDirectiveContinuation(TextSite site, int column)
@@ -398,7 +398,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         Discard(site);
     }
 
-    /// <summary>§2023:6.5 GR5 / §2023:6.5 GR7: the program text is copied to the resultant group as a NEW logical line — after §2023:6.5 GR3
+    /// <summary>§2023:6.5 GR5 / §2023:6.5 GR7: the program text is copied to the resultant group as a new logical line, after §2023:6.5 GR3
     /// (an inline comment is removed) and §2023:6.5 GR4 (a floating literal continuation indicator ends it). Trailing
     /// spaces are kept only while a literal is left open, where they are part of it (§2023:6.3.5).</summary>
     private void NewLine(string text, TextSite site)
@@ -427,7 +427,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private void ContinueFloating(string text, int first, TextSite site, bool fixedContinuation)
     {
         var state = _literal with { AwaitsFloating = false };
-        // A hyphen in column 7 on the continuation line of a floating-continued literal is the SECOND form of
+        // A hyphen in column 7 on the continuation line of a floating-continued literal is the second form of
         // continuation of that literal (§2023:6.2.3.2 SR4).
         if (fixedContinuation) gates.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
         int contentAt = AfterOpeningQuote(text, first, state.Quote, site);
@@ -444,7 +444,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         var state = _literal;
         char firstChar = area[first];
         // The continued line ended on its literal's quotation symbol at margin R and the continuation does not begin
-        // with one: that quotation symbol CLOSED the literal, so this is the continuation of what follows it.
+        // with one: that quotation symbol closed the literal, so this is the continuation of what follows it.
         if (state.PendingClose && firstChar != state.Quote) state = LiteralState.Outside;
 
         if (!state.InLiteral)
@@ -464,7 +464,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             {
                 ReportBrokenElement(head, area[first..], site);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 p6: "All characters composing any multiple-character separator or
-                // multiple-character indicator shall be specified on the same line" — the join would SPELL a
+                // multiple-character indicator shall be specified on the same line", the join would spell a
                 // token nobody wrote on one line.
                 foreach (var indicator in MultipleCharacterFloatingIndicators)
                     if (prev == indicator[0] && area.AsSpan(first).StartsWith(indicator.AsSpan(1), StringComparison.Ordinal))
@@ -496,7 +496,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         if (state.PendingClose)
         {
             // The continued line ended on its literal's quotation symbol at margin R and the continuation's first
-            // character is that quotation symbol: it is the SECOND HALF of a doubled quotation symbol (content), and a
+            // character is that quotation symbol: it is the second half of a doubled quotation symbol (content), and a
             // quotation symbol right after it is the continuation's own opening one, which is stripped.
             // The stripped opening quotation symbol leaves a seam in the content: the text after it is at its own column.
             bool stripped = first + 1 < area.Length && area[first + 1] == state.Quote;
@@ -540,9 +540,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     }
 
     /// <summary>Append <paramref name="content"/> to <paramref name="head"/> (the latest logical line) after §2023:6.5 GR3
-    /// and 4) have been applied to the appended text, scanned from <paramref name="scanFrom"/> with
-    /// <paramref name="state"/> carried in. <paramref name="site"/> is where the content's first character stands —
-    /// the appended text keeps its own physical line and column — and <paramref name="seam"/>, when
+    /// and GR4 have been applied to the appended text, scanned from <paramref name="scanFrom"/> with
+    /// <paramref name="state"/> carried in. <paramref name="site"/> is where the content's first character stands
+    /// (the appended text keeps its own physical line and column) and <paramref name="seam"/>, when
     /// the content is not one run of its line, the index in it where the rest stands elsewhere.</summary>
     private void Join(string head, string content, int scanFrom, LiteralState state, TextSite site,
         bool onFixedLiteralContinuation, (int At, TextSite Site)? seam = null)
@@ -568,7 +568,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <paramref name="state"/> carried in and left as it is at the end of the piece: an inline comment is removed,
     /// and a floating literal continuation indicator ends the program text before it (the literal stays open for the
     /// next line, §2023:6.5 GR8). Returns the text that remains. <paramref name="onFixedLiteralContinuation"/>: the piece stands on a
-    /// line whose column 7 hyphen continues a LITERAL, the "fixed literal continuation indicator" of §2023:6.2.3.2 SR5. A hyphen that
+    /// line whose column 7 hyphen continues a literal, the "fixed literal continuation indicator" of §2023:6.2.3.2 SR5. A hyphen that
     /// continues anything else (§2023:6.5 GR6b; a COBOL word at 2002 and 2014, §2002:6.2.4 p2) is a fixed continuation indicator but
     /// not that one, so a literal written on its line may end in a floating indicator.</summary>
     private string Scan(string text, int scanFrom, ref LiteralState state, TextSite site, bool onFixedLiteralContinuation)
@@ -582,15 +582,15 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                 Discard(site, at, SourceTextClass.Comment);
                 return text[..at];
             case ScanStopKind.FloatingContinuation:
-                // The introduction gate is asked in FIXED form only, as the floating comment indicator's is (see
+                // The introduction gate is asked in fixed form only, as the floating comment indicator's is (see
                 // ReportComment): free form is itself a 2002 introduction and this is its only continuation.
                 if (fixedForm) gates.OnFloatingLiteralContinuation(file, site.Line, site.Col(at));
                 if (stop.CommentFollows) gates.OnCommentAfterFloatingContinuation(file, site.Line, site.Col(at));
-                // Never on a line whose hyphen continues a literal (§2023:6.2.3.2 SR5). A literal continued BOTH ways (SR4) is found where
+                // Never on a line whose hyphen continues a literal (§2023:6.2.3.2 SR5). A literal continued both ways (SR4) is found where
                 // the second form is written: by ContinueFloating (a hyphen in column 7 after a floating indicator) and
                 // by ContinueFixed (a hyphen after a literal a floating indicator continued before).
                 if (onFixedLiteralContinuation) gates.OnFloatingOnFixedContinuation(file, site.Line, site.Col(at));
-                // A literal opened in THIS text with no content before the indicator (a carried-in literal's part is
+                // A literal opened in this text with no content before the indicator (a carried-in literal's part is
                 // ContinueFloating's PartIsEmpty).
                 if (!fixedForm && stop.LiteralStart >= 0 && scanFrom + stop.LiteralStart == at)
                     gates.OnEmptyLiteralPart(file, site.Line, site.Col(at));
@@ -598,7 +598,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                 return text[..at];
             case ScanStopKind.Directive:
                 // §2023:7.3.3 SR2: a compiler directive is preceded only by spaces. The directive and the rest of the line
-                // are not program text — they are what the author meant as a directive — so they are cut, and the
+                // are not program text (they are what the author meant as a directive) so they are cut, and the
                 // parser does not add a second, nameless error for the stray indicator.
                 gates.OnDirectiveAfterProgramText(file, site.Line, site.Col(at));
                 return text[..at];
@@ -610,13 +610,13 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>A comment indicator recognized at <paramref name="at"/> of <paramref name="text"/> (whose first
     /// character is at 0-based <paramref name="column"/> of the physical line): the introduction gate, and §2023:6.2.3.2
     /// SR2 "The floating comment indicator of an inline comment shall be preceded by a separator space". The start of
-    /// the program text is preceded by an implied space — §2023:6.3.5 "If there is no fixed continuation indicator in a
+    /// the program text is preceded by an implied space: §2023:6.3.5 "If there is no fixed continuation indicator in a
     /// line, a space is implied before the first nonblank character in the line", and in free form §2023:6.4.2 "The last
     /// nonblank character of each line is treated as if it were followed by a space".
-    /// <para>The introduction gate is asked in FIXED form only. Fixed form is the one reference format a COBOL-85
+    /// <para>The introduction gate is asked in fixed form only. Fixed form is the one reference format a COBOL-85
     /// source can be written in, and there the fixed indicators <c>*</c> and <c>/</c> are its comments; free form is
     /// itself a COBOL-2002 introduction that WiseOwl COBOL reaches below 2002 only through its documented
-    /// <c>--source-format free|auto</c> selection (docs/CONFORMANCE.md DOC-A.1-158), and a free-form
+    /// <c>--source-format free|auto</c> selection (docs/conformance DOC-A.1-158), and a free-form
     /// source has no comment but the floating one, so gating it there would gate the extension's only comment rather
     /// than a construct.</para></summary>
     private void ReportComment(string text, int at, TextSite site)
@@ -641,8 +641,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private static readonly string[] MultipleCharacterFloatingIndicators =
         [CobolSourceText.CommentIndicator, CompilerDirectiveLine.Indicator];
 
-    /// <summary>The multiple-character separator and the invocation operator (§2023:8.3.5 SR6) the pseudo-text delimiter, §2023:8.3.5
-    /// 7) the invocation operator <c>::</c>) that §2023:6.3.5 p6 requires on one line.</summary>
+    /// <summary>The multiple-character separator and the invocation operator that §2023:6.3.5 p6 requires on one line: the
+    /// pseudo-text delimiter (§2023:8.3.5 SR6) and the invocation operator <c>::</c>, which §2023:8.3.5 7) names.</summary>
     private static readonly string[] MultipleCharacterSeparators = ["==", InvocationOperator];
 
     private const string InvocationOperator = "::";
@@ -660,10 +660,10 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>The literal state at a point of program text: outside any literal (<see cref="Quote"/> is NUL), or inside
     /// one whose opening delimiter was <see cref="Opening"/>, with quotation symbol <see cref="Quote"/> (§2023:8.3.5 SR5); the
-    /// opening delimiter says whether it is a national literal, which §2023:6.3.5 p5 lets only the floating form continue).
+    /// opening delimiter says whether it is a national literal, which §2023:6.3.5 p5 lets only the floating form continue.
     /// <see cref="PendingClose"/> is set when the last character
     /// scanned was that quotation symbol, which either closes the literal or is the first half of a doubled quotation
-    /// symbol — the next character decides, and in fixed form it may be on the continuation line.
+    /// symbol: the next character decides, and in fixed form it may be on the continuation line.
     /// <see cref="AwaitsFloating"/> is set when the line ended in a floating literal continuation indicator, so the
     /// next line that is not a comment or blank line is the literal's continuation line (§2023:6.5 GR8).</summary>
     private readonly record struct LiteralState(char Quote, bool PendingClose, OpeningDelimiter Opening, ContinuationForm Form,
@@ -688,13 +688,13 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>
     /// The §2023:6.5 conversion's literal-aware scan of a piece of program text: starting in
     /// <paramref name="state"/>, find the first floating comment indicator <c>*&gt;</c> that begins an inline comment
-    /// or comment line (§2023:6.2.3.1) outside any literal, the floating literal continuation indicator — the opening
-    /// quotation symbol followed by a hyphen — that ends the line inside a literal (§2023:6.2.3.1, §2023:6.5 GR4), or a compiler
+    /// or comment line (§2023:6.2.3.1) outside any literal, the floating literal continuation indicator (the opening
+    /// quotation symbol followed by a hyphen) that ends the line inside a literal (§2023:6.2.3.1, §2023:6.5 GR4), or a compiler
     /// directive written after program text; leaving <paramref name="state"/> as it is at that point (or at the end of
     /// the text). Where a literal opens and closes, and what a comment indicator is, are
     /// <see cref="CobolSourceText"/>'s: a literal ends only at the quotation symbol that opened it, a
     /// doubled one being content, so a quotation symbol or <c>*&gt;</c> inside a literal is literal content, and a
-    /// quotation symbol inside a comment never opens one. What this scan adds is the state a literal carries ACROSS a
+    /// quotation symbol inside a comment never opens one. What this scan adds is the state a literal carries across a
     /// line end: a quotation symbol that ends the text either closed its literal or is the first half of a doubled one,
     /// and the next text's first character decides (<see cref="LiteralState.PendingClose"/>).
     /// </summary>
@@ -745,12 +745,12 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>Whether the compiler directive indicator at <paramref name="indicator"/> follows program text on its line
     /// and heads a compiler directive: the §2023:6.2.3.1 indicator "followed by a compiler-directive word - with or without an
-    /// intervening space", the word being one the directive catalog knows (the SAME recognition every directive stage uses,
-    /// <see cref="CompilerDirectiveLine"/>). A directive line proper — the indicator preceded only by spaces — is left
+    /// intervening space", the word being one the directive catalog knows (the same recognition every directive stage uses,
+    /// <see cref="CompilerDirectiveLine"/>). A directive line proper (the indicator preceded only by spaces) is left
     /// alone: it is §2023:7.3's, not this pass's.</summary>
     private static bool DirectiveAfterText(ReadOnlySpan<char> text, int indicator)
     {
-        // Program text before the indicator — but a line that BEGINS with a directive is a directive line: what follows
+        // Program text before the indicator, but a line that begins with a directive is a directive line: what follows
         // its word is that directive's operand or comment-text (§2023:7.3.19.3 SR1: PAGE's "may contain any character"), so a
         // `>>` inside it is text, not a second directive.
         var before = text[..indicator].TrimStart(' ');
@@ -761,7 +761,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>Whether the quotation symbol at <paramref name="quote"/> and the hyphen after it are the floating literal
     /// continuation indicator that ends the line (§2023:6.4.2: "The continuation indicator may optionally be followed by one
-    /// or more spaces" — and, only to be diagnosed, by an inline comment, §2023:6.3.7.3). A hyphen followed by anything else
+    /// or more spaces", and, only to be diagnosed, by an inline comment, §2023:6.3.7.3). A hyphen followed by anything else
     /// is a closed literal and a minus sign, which the separator rule of §2023:8.3.5 SR5 reports.</summary>
     private static bool ContinuationIndicatorEnds(ReadOnlySpan<char> text, int quote, out bool commentFollows)
     {
@@ -790,7 +790,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         return -1;
     }
 
-    /// <summary>The last non-space character of a logical line (the splice's LEFT side), or null when it has none.</summary>
+    /// <summary>The last non-space character of a logical line (the splice's left side), or null when it has none.</summary>
     private static char? LastNonSpace(string line)
     {
         for (int i = line.Length - 1; i >= 0; i--)

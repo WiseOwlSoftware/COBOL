@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE CLAUSES A CONFORMANCE REASON CITES, AS THE EDITION IN FORCE NUMBERS THEM: the one table the reasons of
+/// The clauses a conformance reason cites, as the edition in force numbers them: the one table the reasons of
 /// <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/> and <see cref="ActivationClauses"/> cite from, so a COBOL-2002
 /// or COBOL-2014 compile reports the rule of its own edition and not the 2023 number. The conformance chapter's rules are written
 /// alike in the three editions (§2002:14.7, §2014:14.8, §2023:14.8.2 and §2023:14.8.3), its rule numbers and "Additionally" letters
@@ -65,11 +65,11 @@ public sealed class ConformanceClauses
     /// the same edition's clauses without comparing an edition year.</summary>
     public string Field { get; }
 
-    /// <summary>⛔ WHETHER THE EDITION'S RULES COMPARE THE FACTS COBOL-2023 ADDED TO A DESCRIPTION: the STRONG phrase and the EXTERNAL clause of a type
-    /// declaration (§2023:8.5.3.1, which §2002:8.5.3 and §2014:8.5.3 do not compare) and the ALIGNED clause (kb/Work PB7701: the match §2023:9.3.6, the
+    /// <summary>Whether the edition's rules compare the facts COBOL-2023 added to a description: the STRONG phrase and the EXTERNAL clause of a type
+    /// declaration (§2023:8.5.3.1, which §2002:8.5.3 and §2014:8.5.3 do not compare) and the ALIGNED clause (the match §2023:9.3.6, the
     /// interface conformance §2023:9.3.8.2.3, the BY REFERENCE argument §2023:14.8.2.3.2 and the returning item §2023:14.8.3.3, whose 2002 and 2014
     /// lists do not name it). A description states them at every edition; the relation asks here whether to compare them, so the edition of the
-    /// statement that asks decides (docs/manual/separately-compiled-units.md). The compiler's <c>EditionInfo.TypeEquivalenceComparesStrongAndExternal</c> and
+    /// statement that asks decides. The compiler's <c>EditionInfo.TypeEquivalenceComparesStrongAndExternal</c> and
     /// <c>EditionInfo.ClauseIdentityComparesAligned</c> are the same fact.</summary>
     public bool ComparesStrongAndAligned { get; }
 

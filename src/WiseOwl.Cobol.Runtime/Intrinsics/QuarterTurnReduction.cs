@@ -3,34 +3,34 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The exact reduction of an exact argument to a QUADRANT and a residue about the nearest multiple of π/2, for SIN /
+/// The exact reduction of an exact argument to a quadrant and a residue about the nearest multiple of π/2, for SIN /
 /// COS / TAN (<see cref="TrigonometricFunctions"/>).
 /// </summary>
 /// <remarks>
 /// <para>ISO §2023:15.82.4 RV1 / §2023:15.20.4 RV1 / §2023:15.89.4 RV1 return "the approximation of the sine [cosine / tangent] of
 /// argument-1", and argument-1 is an exact decimal: a scaled item, or an SDIDI whose range reaches 9.999…E+6144
-/// (§2023:8.8.1.5.2). Narrowing it to binary64 FIRST answers for a different argument in two ways. (1) Past binary64's
-/// range it answers for +∞, and even inside it the narrowing is an ABSOLUTE error of about |x|·2^−53, a whole period
-/// once |x| passes ~10^16. (2) Near ANY multiple of π/2 the function is ill-conditioned: sin, cos and tan there
-/// equal (plus or minus) the residue x − k·π/2 or its reciprocal, so an argument error of 10^−17 is the whole answer
-/// — SIN(3.14159265358979323) is 8.46·10^−18, and sin of its binary64 is 1.22·10^−16. So the residue is formed on
+/// (§2023:8.8.1.5.2). Narrowing it to binary64 first answers for a different argument in two ways. (1) Past binary64's
+/// range it answers for +∞, and even inside it the narrowing is an absolute error of about |x|·2^−53, a whole period
+/// once |x| passes ~10^16. (2) Near any multiple of π/2 the function is ill-conditioned: sin, cos and tan there
+/// equal (plus or minus) the residue x − k·π/2 or its reciprocal, so an argument error of 10^−17 is the whole answer,
+/// SIN(3.14159265358979323) is 8.46·10^−18, and sin of its binary64 is 1.22·10^−16. So the residue is formed on
 /// the decimal itself, and only it is narrowed; the body then evaluates sin / cos / ±tan / −cot of a residue that
-/// carries binary64's RELATIVE precision, which is the §2023:15.4.1 approximation.</para>
-/// <para>⛔ ON AN Int128 FIXED POINT, NOT A WIDER TYPE (DESIGN §1.2 invariant 2 — no arbitrary-precision
+/// carries binary64's relative precision, which is the §2023:15.4.1 approximation.</para>
+/// <para>The reduction is done on an Int128 fixed point, not a wider type (there is no arbitrary-precision
 /// integer in the runtime value model). With c = 1/(2π) = 0.c₁c₂c₃… and |x| = Sig·10^Exp, the turn count |x|·c
 /// is congruent modulo 1 to Sig·g, where g = frac(10^Exp·c) is just c's digit string read from place Exp+1 (zeros
-/// first when Exp &lt; 0): the digits before it contribute Sig times an INTEGER. g is read to
+/// first when Exp &lt; 0): the digits before it contribute Sig times an integer. g is read to
 /// <see cref="ReductionPlaces"/> = 162 places as <see cref="ReductionLimbs"/> base-10^18 limbs and multiplied by
-/// Sig's three limbs schoolbook — every partial product is below 10^36 and every column sum below 10^37, inside
-/// Int128 — keeping only the fractional limbs. Truncating g costs under Sig·10^−162 &lt; 2·10^−124 turns, which is
-/// the reduction's whole error. (An EXACT WIDE argument, is up to five limbs of 10^18 and reads three
+/// Sig's three limbs schoolbook (every partial product is below 10^36 and every column sum below 10^37, inside
+/// Int128) keeping only the fractional limbs. Truncating g costs under Sig·10^−162 &lt; 2·10^−124 turns, which is
+/// the reduction's whole error. (An exact wide argument is up to five limbs of 10^18 and reads three
 /// limbs of g per significand limb, 15 limbs = 270 places: the error stays under 10^77·10^−270, and the SIN of a
 /// 39-digit product is the sine of that product.) Four times that fraction is the quadrant (its integer part) and the residue (its
 /// fraction, centred on (−½, ½]); the residue's two leading nonzero limbs become a double-double (FMA products)
 /// scaled by π/2, so the body sees it to about 10^−18 relative, below binary64's 2^−53. The smallest residue a 34-digit decimal in the SDIDI range reaches is, by the
-/// usual counting heuristic (~10^38 candidate significand-exponent pairs), about 10^−40 radians — some 80 digits
+/// usual counting heuristic (~10^38 candidate significand-exponent pairs), about 10^−40 radians: some 80 digits
 /// above the reduction's error, so the residue's relative precision is never the reduction's to lose. The only wide
-/// datum is the digit string itself, a CONSTANT, and <c>InverseTwoPiDigitsDriftTests</c> (Unit) re-derives it
+/// datum is the digit string itself, a constant, and <c>InverseTwoPiDigitsDriftTests</c> (Unit) re-derives it
 /// independently.</para>
 /// </remarks>
 internal static class QuarterTurnReduction
@@ -49,14 +49,14 @@ internal static class QuarterTurnReduction
 
     private const long LimbBase = 1_000_000_000_000_000_000;
 
-    /// <summary>10^18 as a double — EXACT (5^18 &lt; 2^53), so dividing by it is one correctly-rounded step.</summary>
+    /// <summary>10^18 as a double: exact (5^18 &lt; 2^53), so dividing by it is one correctly-rounded step.</summary>
     private const double LimbBaseDouble = 1e18;
 
     /// <summary>π/2 as a double-double: the binary64 nearest π/2 plus the binary64 nearest the remainder.</summary>
     internal const double HalfPiHi = 1.5707963267948966, HalfPiLo = 6.123233995736766e-17;
 
     /// <summary>|x| reduced to <c>q·π/2 + r</c>, q ∈ {0, 1, 2, 3} and r ∈ [−π/4, π/4] as the double-double
-    /// <c>Hi + Lo</c>, computed on the EXACT carrier (see the type's remarks). The caller applies x's sign by the
+    /// <c>Hi + Lo</c>, computed on the exact carrier (see the type's remarks). The caller applies x's sign by the
     /// function's parity.</summary>
     internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolDec x)
     {
@@ -64,8 +64,8 @@ internal static class QuarterTurnReduction
         return ReduceQuarterTurns([(long)(sig % LimbBase), (long)(sig / LimbBase % LimbBase), (long)(sig / LimbBase / LimbBase)], x.Exp);
     }
 
-    /// <summary>⛔ THE EXACT WIDE ARGUMENT'S REDUCTION: <paramref name="x"/> at <paramref name="scale"/> is the
-    /// 256-bit magnitude <see cref="CobolWide.WideLimbs"/> base-10^18 limbs long, and the same fixed-point reduction reads it —
+    /// <summary>The exact wide argument's reduction: <paramref name="x"/> at <paramref name="scale"/> is the
+    /// 256-bit magnitude <see cref="CobolWide.WideLimbs"/> base-10^18 limbs long, and the same fixed-point reduction reads it,
     /// <c>SIN (BIG * BIG * K3)</c> of a 39-digit product is reduced as the 39-digit angle it is, not as the 34-digit image the
     /// SDIDI holds, which stands about 999 radians away.</summary>
     internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(CobolWide x, int scale)
@@ -76,8 +76,8 @@ internal static class QuarterTurnReduction
     }
 
     /// <summary>The reduction of the magnitude <paramref name="s"/> × 10^<paramref name="exp"/> (base-10^18 limbs, least
-    /// significant first): the limbs of 1/(2π) it reads are THREE PER SIGNIFICAND LIMB, so the truncation error — the
-    /// magnitude below 10^(18·limbs) times 10^−(18·reads) — keeps the margin below the smallest residue the SDIDI's
+    /// significant first): the limbs of 1/(2π) it reads are three per significand limb, so the truncation error, the
+    /// magnitude below 10^(18·limbs) times 10^−(18·reads), keeps the margin below the smallest residue the SDIDI's
     /// 34 digits give (see the type's remarks) for a 77-digit wide magnitude as well: 10^−193 turns at 15 limbs.</summary>
     internal static (int Quadrant, double Hi, double Lo) ReduceQuarterTurns(ReadOnlySpan<long> s, int exp)
     {
@@ -86,7 +86,7 @@ internal static class QuarterTurnReduction
         for (int k = 0; k < reads; k++) g[k] = InverseTwoPiLimb(exp + k * LimbDigits);
 
         // a[m] is the coefficient of 10^(−18m); s[j]·10^(18j) × g[k]·10^(−18(k+1)) lands at m = k + 1 − j, and a
-        // term with k < j is an INTEGER number of turns, which the reduction discards.
+        // term with k < j is an integer number of turns, which the reduction discards.
         Span<Int128> a = stackalloc Int128[reads + 1];
         for (int j = 0; j < s.Length; j++)
             for (int k = j; k < reads; k++)
@@ -103,7 +103,7 @@ internal static class QuarterTurnReduction
         }
         int quadrant = (int)carry;
 
-        // Centre the residue on (−½, ½] quarter-turns: past a half it is the NEXT quadrant's negative residue, 1 − ρ.
+        // Centre the residue on (−½, ½] quarter-turns: past a half it is the next quadrant's negative residue, 1 − ρ.
         bool negative = a[1] >= LimbBase / 2;
         if (negative)
         {

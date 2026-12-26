@@ -16,7 +16,7 @@ public enum TextInclusionOutcome
 }
 
 /// <summary>
-/// One COPY statement the text stages processed, and where its library text landed (DESIGN-listing.md section 4.4).
+/// One COPY statement the text stages processed, and where its library text landed.
 /// </summary>
 /// <param name="Id">1-based, in the order the statements were met, which is text order.</param>
 /// <param name="Parent">The inclusion whose library text holds the COPY statement, or null for the source text.</param>
@@ -28,7 +28,7 @@ public enum TextInclusionOutcome
 /// <param name="LibraryName">The library-name or literal of its OF / IN phrase, or null when it has none.</param>
 /// <param name="File">The library text read (the key of its <see cref="ReferenceFormatMap"/>), or null when none was.</param>
 /// <param name="Outcome">Found, not found or circular.</param>
-/// <param name="ResultantFirst">The first 1-based line of the RESULTANT text (the parser's token lines) the library text
+/// <param name="ResultantFirst">The first 1-based line of the resultant text (the parser's token lines) the library text
 /// occupies, or 0 when it occupies none.</param>
 /// <param name="ResultantLast">The last such line (inclusive), or 0.</param>
 /// <param name="Suppress">The statement writes the SUPPRESS phrase: its library text "is not listed" (§2023:7.2.3.4 GR4).</param>
@@ -44,7 +44,7 @@ public sealed record TextInclusion(int Id, int? Parent, int Depth, SourceOrigin 
     public string MemberName => LibraryName is { } library ? TextName + " OF " + library : TextName;
 
     /// <summary>The Annex C fold of <see cref="MemberName"/> (<c>CobolNames.UpperFold</c>): the cross-reference's sort key, which every other
-    /// symbol's name has too (DESIGN-listing.md section 6.7), so <c>payrec</c> and <c>PAYREC</c> name one member.</summary>
+    /// symbol's name has too, so <c>payrec</c> and <c>PAYREC</c> name one member.</summary>
     public string MemberFold => WiseOwl.Cobol.Runtime.CobolNames.UpperFold(MemberName);
 }
 
@@ -57,7 +57,7 @@ public enum TextListingSwitchCause
     /// <summary>A written POP directive restored a saved state (§2023:7.3.20.4 GR1, GR3): the state governs the lines after it.</summary>
     Pop,
     /// <summary>The implicit POP ALL "immediately preceding the END PERFORM phrase" of an exception-checking PERFORM
-    /// (§2023:14.9.28.4 GR14) restored a saved state: the state governs its RESULTANT line on.</summary>
+    /// (§2023:14.9.28.4 GR14) restored a saved state: the state governs its resultant line on.</summary>
     ImplicitPop,
     /// <summary>A library text ended: "the LISTING directive that is in effect for the COPY statement itself is considered to
     /// be in effect, regardless of any LISTING directives in the library text" (§2023:7.2.3.4 GR5); the state governs the
@@ -66,12 +66,12 @@ public enum TextListingSwitchCause
 }
 
 /// <summary>One change of the LISTING directive's state, decided by the conditional-compilation driver (the one holder of
-/// the state, which a PUSH saves and a POP restores) and recorded where it acts (DESIGN-listing.md section 4.4).</summary>
+/// the state, which a PUSH saves and a POP restores) and recorded where it acts.</summary>
 /// <param name="Cause">What changed it.</param>
 /// <param name="On">The state from then on: true for ON (§2023:7.3.18.3 GR5), false for OFF (GR4).</param>
 /// <param name="Inclusion">The inclusion whose library text holds the directive (null: the source text); for
 /// <see cref="TextListingSwitchCause.InclusionEnd"/>, the inclusion that ended; null for an implicit POP.</param>
-/// <param name="Line">The 1-based physical line of the directive in that text; for an implicit POP, the 1-based RESULTANT line
+/// <param name="Line">The 1-based physical line of the directive in that text; for an implicit POP, the 1-based resultant line
 /// of the END PERFORM phrase; 0 for an inclusion's end.</param>
 public sealed record TextListingSwitch(TextListingSwitchCause Cause, bool On, int? Inclusion, int Line);
 
@@ -91,27 +91,27 @@ public sealed record TextDisplayTransfer(int? Inclusion, int Line, string Text);
 /// <param name="Inclusion">For COPY REPLACING, the inclusion whose library text was replaced; null for a REPLACE statement,
 /// whose text is placed by <paramref name="ResultantLine"/>.</param>
 /// <param name="Origin">The physical line the match begins on.</param>
-/// <param name="ResultantLine">For a REPLACE statement, the 1-based RESULTANT line the replacement begins on; 0 for COPY
+/// <param name="ResultantLine">For a REPLACE statement, the 1-based resultant line the replacement begins on; 0 for COPY
 /// REPLACING.</param>
 public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int ResultantLine);
 
 /// <summary>
-/// ⛔ THE TEXT STAGES' TRACE for the source listing (DESIGN-listing.md section 4.4; kb/Work PB5925): what the text
+/// The text stages' trace for the source listing: what the text
 /// stages did, recorded at the one place each acts, so the listing never re-derives a fact from text. One trace per run of
-/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions (step 1) and, where the stages
-/// act on them (step 4a), the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
+/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions and, where the stages
+/// act on them, the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
 /// lines a replacing action changed. The run whose diagnostics are the compilation's is the run the listing reads
 /// (<c>FrontendResult.Listed.Trace</c>).
-/// <para>A compilation that asks for no listing passes <see cref="None"/> (DESIGN-listing.md section 9: no listing, no listing
-/// work). ⛔ EVERY RECORDING CALL IS ASKED ONLY WHEN <see cref="Records"/> IS TRUE, so a call's arguments (an origin the
+/// <para>A compilation that asks for no listing passes <see cref="None"/> (no listing, no listing
+/// work). Every recording call is made only when <see cref="Records"/> is true, so a call's arguments (an origin the
 /// caller computes, a switch) are never evaluated for a compilation without a listing; <see cref="None"/>'s recording methods
-/// THROW, so a call site that forgets the question fails every compilation that reaches it without a listing, the
+/// throw, so a call site that forgets the question fails every compilation that reaches it without a listing, the
 /// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first.</para>
-/// <para>The inclusions are recorded in the merged driver's OUTPUT frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
+/// <para>The inclusions are recorded in the text-manipulation driver's output frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
 /// one, <c>TextManipulationRun.RenderCopybook</c> places its library text) and carried through REPLACE to
 /// the resultant frame by the one line map REPLACE answers (<c>ReplaceStatementProcessor.ReplaceLineMap</c>), so a copybook copied
 /// twice is two inclusions with two resultant ranges. A directive, a DISPLAY transfer and a COPY REPLACING match are recorded
-/// with the inclusion OPEN when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
+/// with the inclusion that is open when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
 /// a REPLACE match, made after every inclusion has closed, is placed by its resultant line.</para>
 /// </summary>
 public class TextStageTrace
@@ -131,7 +131,7 @@ public class TextStageTrace
         public readonly string? File = file;
         public readonly TextInclusionOutcome Outcome = outcome;
         public readonly bool Suppress = suppress;
-        public int OutputFirst = -1;   // 0-based line of the merged driver's output frame, -1 when not placed
+        public int OutputFirst = -1;   // 0-based line of the text-manipulation driver's output frame, -1 when not placed
         public int OutputCount;
         public int ResultantFirst, ResultantLast;
     }
@@ -183,7 +183,7 @@ public class TextStageTrace
     internal virtual void ReplacedByCopy(SourceOrigin origin) => _replaced.Add(new TextReplacedLine(_open.Peek().Id, origin, 0));
 
     /// <summary>The REPLACING phrase of the inclusion now open made its library text anew, and <paramref name="replacedLine"/>
-    /// says where a line of the driver's output frame landed: every inclusion placed INSIDE that library text moves with
+    /// says where a line of the driver's output frame landed: every inclusion placed inside that library text moves with
     /// its text. (§2023:7.2.3.4 GR10 forbids such an inclusion, but the listing of a refused program places it too.)</summary>
     internal virtual void MoveNestedInclusions(Func<int, int> replacedLine)
     {
@@ -197,7 +197,7 @@ public class TextStageTrace
     }
 
     /// <summary>The library text of the inclusion now open was rendered at 0-based line <paramref name="outputFirst"/> of the
-    /// merged driver's output frame, <paramref name="lineCount"/> lines (<c>TextManipulationRun.RenderCopybook</c>).</summary>
+    /// text-manipulation driver's output frame, <paramref name="lineCount"/> lines (<c>TextManipulationRun.RenderCopybook</c>).</summary>
     internal virtual void PlaceInclusion(int outputFirst, int lineCount)
     {
         var open = _open.Peek();
@@ -218,7 +218,7 @@ public class TextStageTrace
     internal virtual void ListingPopped(SourceOrigin at, bool on) =>
         _listingSwitches.Add(new TextListingSwitch(TextListingSwitchCause.Pop, on, Current, at.Line));
 
-    /// <summary>An implicit POP ALL at 1-based RESULTANT <paramref name="line"/> restored the state <paramref name="on"/>.</summary>
+    /// <summary>An implicit POP ALL at 1-based resultant <paramref name="line"/> restored the state <paramref name="on"/>.</summary>
     internal virtual void ListingImplicitlyPopped(int line, bool on) =>
         _listingSwitches.Add(new TextListingSwitch(TextListingSwitchCause.ImplicitPop, on, null, line));
 
@@ -234,12 +234,12 @@ public class TextStageTrace
     /// <paramref name="text"/> to the listing.</summary>
     internal virtual void Display(SourceOrigin at, string text) => _displays.Add(new TextDisplayTransfer(Current, at.Line, text));
 
-    /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the merged
-    /// driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
+    /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the
+    /// text-manipulation driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
     /// the resultant frame by <see cref="ToResultantFrame"/>.</summary>
     internal virtual void ReplacedByReplace(int outputLine, SourceOrigin origin) => _replacedInOutput.Add((outputLine, origin));
 
-    /// <summary>Carry every placed inclusion and every REPLACE match from the merged driver's output frame to the resultant
+    /// <summary>Carry every placed inclusion and every REPLACE match from the text-manipulation driver's output frame to the resultant
     /// frame: <paramref name="resultantLine"/>[i] is the 0-based resultant line of output line i (<c>ReplaceStatementProcessor.ReplaceLineMap</c>),
     /// the only stage after the driver that changes the line count.</summary>
     internal virtual void ToResultantFrame(int[] resultantLine)
@@ -276,6 +276,6 @@ public class TextStageTrace
 
         private static InvalidOperationException NotRecording() => new(
             "a text stage recorded into TextStageTrace.None: every recording call asks TextStageTrace.Records first, so a "
-            + "compilation without a listing evaluates none of its arguments (DESIGN-listing.md section 9)");
+            + "compilation without a listing evaluates none of its arguments");
     }
 }

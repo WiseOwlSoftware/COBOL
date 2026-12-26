@@ -8,14 +8,14 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE PARSE AT THE OFFENDING TOKEN — what every hint that infers a cause from parser state reads.
+/// <summary>The parse at the offending TOKEN: what every hint that infers a cause from parser state reads.
 /// Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
 /// expected set and rule stack answer. A failed prediction reports the token where every alternative died while the
-/// parser stays at the decision's FIRST token: after an open <c>IF … ELSE IF … END-IF</c> the dangling END-IF
-/// decision looks ahead through the following statements, so <c>IF LENGTH OF X = 30</c> failed at OF with the parser
-/// still before the END-IF, inside the inner IF. Read there, the parser's state told the user an IF lacked its
-/// imperative-statement (and named IF for an empty SEARCH or PERFORM body), and that an END-ADD had no ADD when the
-/// ADD was written after the decision. So the position is re-simulated to the token (<see cref="ResimulationWalk"/>),
+/// parser stays at the decision's first token: after an open <c>IF … ELSE IF … END-IF</c> the dangling END-IF
+/// decision looks ahead through the following statements, so <c>IF LENGTH OF X = 30</c> fails at OF with the parser
+/// still before the END-IF, inside the inner IF. Read there, the parser's state would describe the inner IF and not the
+/// fault (for example an IF lacking its imperative-statement, or an END-ADD with no ADD when the ADD is written after the
+/// decision). So the position is re-simulated to the token (<see cref="ResimulationWalk"/>),
 /// once per report (every hint and the residue reading share the one walk) and only when a hint asks; when the walk
 /// cannot reach the token, the answers are null and no hint claims anything about it.</summary>
 internal sealed class OffendingPosition
@@ -28,7 +28,7 @@ internal sealed class OffendingPosition
     private bool _carriedAsked;
 
     /// <summary>The position of <paramref name="token"/>, where the parser reported it;
-    /// <paramref name="predictionFailedAt"/> says a prediction failed AT it (<see cref="IsPredictionFailedAt"/>).</summary>
+    /// <paramref name="predictionFailedAt"/> says a prediction failed at it (<c>CobolErrorStrategy.IsPredictionFailedAt</c>).</summary>
     public OffendingPosition(Parser recognizer, IToken token, bool predictionFailedAt = false)
         => (_recognizer, Token, PredictionFailedAt) = (recognizer, token, predictionFailedAt);
 
@@ -47,7 +47,8 @@ internal sealed class OffendingPosition
     public IToken Token { get; }
 
     /// <summary>The name of the statement the recovery left whose format prints the token after a statement it holds,
-    /// or null; set by <see cref="Report"/>, which holds the records (<see cref="NameOfALeftStatementPrinting"/>).</summary>
+    /// or null; set by <c>CobolErrorStrategy</c>, whose recovery ledger holds the records
+    /// (<see cref="RecoveryLedger.NameOfALeftStatementPrinting"/>).</summary>
     public Func<string?>? LeftStatementPrintingTheToken { get; set; }
 
     /// <summary>Did an adaptive prediction fail AT the token, refused by a semantic predicate?</summary>
@@ -70,25 +71,24 @@ internal sealed class OffendingPosition
         }
     }
 
-    /// <summary>⛔ THE POSITION A REPORT NAMES: where the parse really failed, not where ANTLR's SLL prediction
-    /// left it. An optional phrase is a decision whose exit alternative ENDS the
+    /// <summary>The position a report names: where the parse really failed, not where ANTLR's SLL prediction
+    /// left it. An optional phrase is a decision whose exit alternative ends the
     /// statement, and SLL prediction does not know what may follow a rule it leaves, so when the phrase's own
     /// alternative dies further on (<c>ADD 1 TO A ON SIZE ERROR END-ADD</c>: the empty block fails at END-ADD) the
-    /// exit is the one viable alternative: the ADD closes before ON, and the report stands at ON with the parser
-    /// after a complete statement, where a period is expected, so the user was told "A period may be missing"
-    /// about a phrase ISO §2023:14.9.2.2 prints. Inside an open construct the same failure is a failed prediction of the
-    /// enclosing decision, reported where it dies with the parse at that token, and drew the named COBOL2072:
-    /// the message depended on the depth. So where the parser stands AT the reported token and the construct it
-    /// completed just before it (<see cref="LastClosedConstruct"/>) can, re-simulated in full context from its own
+    /// exit is the one viable alternative: the ADD closes before ON, and the parser reports at ON,
+    /// after a complete statement, where a period is expected, although ISO §2023:14.9.2.2 prints the phrase. Inside an
+    /// open construct the same failure is a failed prediction of the enclosing decision, reported where it dies with the
+    /// parse at that token. So that the message does not depend on the depth, where the parser stands at the reported token
+    /// and the construct it completed just before it (<see cref="LastClosedConstruct"/>) can, re-simulated in full context from its own
     /// start (<see cref="ResimulationWalk.Over"/>), take that token, the construct was closed early, and the report
     /// moves to the token where that re-simulation dies, read with the walk at that token: the fault the open
     /// construct's prediction names. A token the closed construct cannot take is the parser's fault where it
     /// stands; a re-simulation that reaches the separator period without dying names nothing, and the report
-    /// stays. So does a prediction that failed AT the token (<see cref="IsPredictionFailedAt"/>): a semantic
+    /// stays. So does a prediction that failed at the token (<c>CobolErrorStrategy.IsPredictionFailedAt</c>): a semantic
     /// predicate refused it, and the walk, which evaluates none, would take it where the parse
-    /// may not (<c>OBJECT-COMPUTER. XYZ FOO IS.</c> is the 0g refusal of FOO). <see cref="Report"/> carries a report
+    /// may not (<c>OBJECT-COMPUTER. XYZ FOO IS.</c> is the 0g refusal of FOO). <c>CobolErrorStrategy.Report</c> carries a report
     /// only when no structural hint names the token where the parser stands: such a diagnosis is about the token as
-    /// written, and outranks the furthest point some parse reached. The one structural hint that read token
+    /// written, and outranks the furthest point some parse reached. The one structural hint that reads token
     /// adjacency as a position fault, a present WHEN OTHER body taken for a misplaced phrase (0b), asks it too.</summary>
     private OffendingPosition? CarryForward()
     {
@@ -103,9 +103,9 @@ internal sealed class OffendingPosition
     }
 
     /// <summary>The construct the parser completed at the token before the one it stands at
-    /// (<see cref="LastClosedConstruct"/>), that token's index, and a FRESH full-context re-simulation of the
+    /// (<see cref="LastClosedConstruct"/>), that token's index, and a fresh full-context re-simulation of the
     /// construct from its own start (<see cref="ResimulationWalk.Over"/>); null where the parser does not stand at
-    /// the token, a prediction failed AT it (a semantic predicate refused it, and the walk evaluates none), or
+    /// the token, a prediction failed at it (a semantic predicate refused it, and the walk evaluates none), or
     /// nothing was closed. Fresh on every call, because each caller consumes its walk.</summary>
     private (ParserRuleContext Closed, int Previous, ResimulationWalk Walk)? ClosedJustBefore()
     {
@@ -119,7 +119,8 @@ internal sealed class OffendingPosition
 
     /// <summary>Could a statement end before the token: does the parse where it stands take a token that only a
     /// complete statement is followed by, a separator period, a token that begins the next statement
-    /// (<see cref="StatementBlockStart"/>) or an explicit scope terminator (<see cref="ScopeTerminatorTypes"/>: the
+    /// (<see cref="ParserGrammarFacts.StatementBlockStart"/>) or an explicit scope terminator
+    /// (<see cref="ParserGrammarFacts.ScopeTerminators"/>: the
     /// END-PERFORM an inline PERFORM's body is waiting for once its last statement is complete)? False where the open
     /// statement still requires something (<c>DISPLAY</c> before its first operand), and where the expected set
     /// cannot be computed.</summary>
@@ -128,7 +129,7 @@ internal sealed class OffendingPosition
            && (expected.Contains(CobolLexer.DOT) || !expected.And(ParserGrammarFacts.StatementBlockStart).IsNil
                || ParserGrammarFacts.ScopeTerminators.Keys.Any(expected.Contains));
 
-    /// <summary>⛔ THE FOREIGN WORD RUN THE TOKEN ENDS: the error production's node (either form) the
+    /// <summary>The foreign word run the token ends: the error production's node (either form) the
     /// parser stands inside (<c>SELECT F1 ASIGN TO</c>: the run ASIGN, which the TO the production cannot hold ends,
     /// reported by the loop's Sync) or has just completed (<c>01 B PIC 9 VALEU 5.</c>: the data form's run holds no
     /// integer, so it returned at the 5, which the entry then misses its period before); null otherwise.</summary>
@@ -148,7 +149,7 @@ internal sealed class OffendingPosition
         }
     }
 
-    /// <summary>⛔ THE FOREIGN PARAGRAPH HEADER THE TOKEN IS AN ENTRY OF: the error production's run (<c>SPECIAL-NAME</c>) of a
+    /// <summary>The foreign paragraph header the token is an entry of: the error production's run (<c>SPECIAL-NAME</c>) of a
     /// paragraph-list format (<see cref="ClosedFormats.IsParagraphList"/>: the configuration section, the identification
     /// division) whose period is the token just before this one, or null. A paragraph list is closed (§2023:12.3.2,
     /// §1985:VI.4.2), so what follows a header the list does not print is that paragraph's own entries
@@ -200,7 +201,7 @@ internal sealed class OffendingPosition
     /// re-simulation's expected set, <see cref="ClosedJustBefore"/>); null where no construct was closed there.</summary>
     public IntervalSet? ClosedConstructCouldTake() => ClosedJustBefore() is var (_, _, walk) ? walk.Expected() : null;
 
-    /// <summary>⛔ COULD A USER-DEFINED WORD STAND AT THE TOKEN? The three readings the strategy
+    /// <summary>Could a user-defined word stand at the token? The three readings the strategy
     /// already makes of a refused token, each asked of the token read as a user-defined word (<c>IDENTIFIER</c>, the
     /// type the reservation gate retypes a word §2023:8.9 leaves free to): the parse where it stands takes one (an
     /// operand of the statement still open); the construct the parser closed just before it does
@@ -217,7 +218,7 @@ internal sealed class OffendingPosition
                || APeriodLetsTheSentenceFollow();
     }
 
-    /// <summary>⛔ WOULD THE SOURCE GO ON IF THE WORD WERE THE USER-DEFINED WORD IT STANDS FOR? Does the
+    /// <summary>Would the source go on if the word were the user-defined word it stands for? Does the
     /// parse, having taken an <c>IDENTIFIER</c> at the token, take the token after it? <c>PERFORM UNTIL RECEIVE = 1</c>
     /// does (the condition goes on with '='); <c>MOVE W-X TO SEND TO W-X.</c>, the receiver list of a MOVE the next
     /// statement's verb was taken for, does not, and its recovery is the resynchronization that consumes the word
@@ -233,7 +234,7 @@ internal sealed class OffendingPosition
         return next is not { Type: not TokenConstants.EOF } || walk.Takes(next.Type);
     }
 
-    /// <summary>⛔ HOW MUCH OF THE SOURCE DOES THE WORD READ AS THE USER-DEFINED WORD IT STANDS FOR CARRY?
+    /// <summary>How much of the source does the word, read as the user-defined word it stands for, carry?
     /// The number of tokens from the word on (the word included) the parse takes with an <c>IDENTIFIER</c>
     /// at the word, up to the first token it cannot take: <c>MOVE W-X TO ADD 1 TO.</c> stops at the 1 (reach 1), <c>MOVE
     /// W-X TO DISPLAY W-Y UPON.</c> at the period after UPON; <see cref="int.MaxValue"/> where it takes every token up
@@ -315,17 +316,17 @@ internal sealed class OffendingPosition
         }
     }
 
-    /// <summary>Does the parser stand AT the token?</summary>
+    /// <summary>Does the parser stand at the token?</summary>
     private bool ParserIsThere => !CarriedForward && ParserTokenIndex == Token.TokenIndex;
 
-    /// <summary>⛔ IS THE ENTRY'S OWN NAME DUE AT THE TOKEN? The token is the first word after the
+    /// <summary>Is the entry's own name due at the token? The token is the first word after the
     /// level-number of a data description entry that has written no data-name, so it is read two ways at once, as the
     /// entry-name and as the first clause (<see cref="ClosedFormats.EntryAwaitingItsName"/>). False where the report was
     /// carried forward, a name or a clause stands between, or the slot yields to what follows the entry
     /// (<see cref="EntrySlotYields"/>).</summary>
     public bool EntryNameIsDue => FollowsALevelNumber && !EntrySlotYields;
 
-    /// <summary>⛔ DOES THE WORD AFTER THE LEVEL-NUMBER NAME NO ENTRY BECAUSE IT BEGINS WHAT FOLLOWS ONE?
+    /// <summary>Does the word after the level-number name no entry because it begins what follows one?
     /// ISO §2023:13.16.2 ends the entry with a separator period, and a level-number whose period is forgotten runs into
     /// the next line: the word and the one after it write a header wherever it may stand
     /// (<see cref="WritesAHeader"/>: <c>01 FILE SECTION.</c> in the working-storage section), or a period lets them begin
@@ -333,7 +334,7 @@ internal sealed class OffendingPosition
     /// and no clause.</summary>
     public bool EntrySlotYields => FollowsALevelNumber && (WritesAHeader || PeriodIsMissingBeforeTheEntrySlot);
 
-    /// <summary>⛔ IS THE WORD AFTER THE LEVEL-NUMBER WHAT THE ENTRY'S MISSING PERIOD RAN INTO: do a
+    /// <summary>Is the word after the level-number what the entry's missing period ran into: do a
     /// period, the token and the word after it read on (<c>01</c> then <c>LINKAGE SECTION.</c>, <c>END PROGRAM P.</c>)?
     /// Two tokens, because the first alone cannot tell <c>01 LINKAGE SECTION.</c> from <c>01 LINKAGE PIC X.</c>, a name
     /// written, and the sentence after them holds faults of its own, reported after the period's
@@ -348,25 +349,25 @@ internal sealed class OffendingPosition
 
     private bool? _periodIsMissingBeforeTheEntrySlot;
 
-    /// <summary>⛔ DOES THE TOKEN BEGIN ITS FIXED-FORM LINE IN AREA A? The reference format's own fact
+    /// <summary>Does the token begin its fixed-form line in area A? The reference format's own fact
     /// (<see cref="CobolParserCoreBase.OpensAreaA"/>), not a guess: in the COBOL-85 reference format only an area-A item or
     /// a level-number begins its line there, and the entry or sentence before it, continued on a later line, goes on in
-    /// area B (§1985:IV.7.3.3), so such a token begins what FOLLOWS a separator period, never more of the construct before
+    /// area B (§1985:IV.7.3.3), so such a token begins what follows a separator period, never more of the construct before
     /// it. False at every edition without areas (from COBOL-2002 on, §2023:6.3.1) and in free form, where the guesses
     /// stand alone.</summary>
     public bool OpensAreaA => _recognizer is CobolParserCoreBase parser && parser.OpensAreaA(Token);
 
-    /// <summary>⛔ IS THE SEPARATOR PERIOD BEFORE AN AREA-A OPENING MISSING? The token begins its line in
+    /// <summary>Is the separator period before an area-A opening missing? The token begins its line in
     /// area A (<see cref="OpensAreaA"/>) and a period lets the sentence that starts at it follow
     /// (<see cref="APeriodLetsTheSentenceFollow"/>). The token stream already holds the period before an opening of the
-    /// shapes <c>MissingPeriodStream</c> knows, so a fault AT an opening is one the stream did not name: the
+    /// shapes <c>MissingPeriodStream</c> knows, so a fault at an opening is one the stream did not name: the
     /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is one
     /// the reference format puts after a separator period (<see cref="OpensTheNextEntry"/>) no walk is asked: the entry or
     /// sentence before it ends there, so its period is missing whatever state the statement before it was left in
     /// (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2).</summary>
     public bool PeriodIsMissingBeforeAnAreaAOpening => OpensAreaA && (OpensTheNextEntry || APeriodLetsTheSentenceFollow());
 
-    /// <summary>⛔ IS THE TOKEN THE NEXT ENTRY'S LEVEL-NUMBER OR THE NEXT PROCEDURE HEADER'S NAME?
+    /// <summary>Is the token the next entry's level-number or the next procedure header's name?
     /// The fact the token stream's virtual period stands for (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
     /// <c>MissingPeriodStream</c>), read where the parse stands: an integer that begins its line in area A in the data division, or a token that begins
     /// its line in area A in a sentence and writes a header (§1985:IV.7.3.3, §1985:IV.7.3.2). The kind-refusal (hint 0i)
@@ -374,7 +375,7 @@ internal sealed class OffendingPosition
     /// format puts after a separator period.</summary>
     public bool OpensTheNextEntry => _recognizer is CobolParserCoreBase parser && parser.OpensTheNextEntry(Token);
 
-    /// <summary>⛔ IS THE TOKEN WHAT FOLLOWS A WORD THAT ENDS IN A HYPHEN? §1985:IV.4.2.2.1: "the hyphen may not
+    /// <summary>Is the token what follows a word that ends in a hyphen? §1985:IV.4.2.2.1: "the hyphen may not
     /// appear as the first or last character in such words", and the lexer cuts <c>A-</c> into the word <c>A</c> and a MINUS that
     /// touches it (<see cref="WordCharacterScreen"/> joins them back and refuses the word, COBOL2773). The parse then takes that
     /// MINUS for an operator or a clause word and dies at the token after it (<c>SOURCE-COMPUTER. A-.</c> dies at the period): a
@@ -409,15 +410,15 @@ internal sealed class OffendingPosition
 
     private bool? _followsALevelNumber;
 
-    /// <summary>⛔ DO THE TOKEN AND ITS NEIGHBOUR WRITE A SECTION OR DIVISION HEADER: the token is SECTION
+    /// <summary>Do the token and its neighbour write a SECTION or DIVISION header: the token is SECTION
     /// or DIVISION (<see cref="ParserGrammarFacts.ClosesAHeader"/>), or the word before one? Such a run is a STRUCTURE fault
     /// wherever it stands, a header out of order or after a missing period, never a clause or an entry-name.</summary>
     public bool WritesAHeader => HeaderOpening is not null;
 
-    /// <summary>⛔ THE WORD THAT OPENS THE HEADER THE TOKEN AND ITS NEIGHBOUR WRITE: the token when
+    /// <summary>The word that opens the header the token and its neighbour write: the token when
     /// the word after it is SECTION or DIVISION, the word before it when the token is that closing word; null when they
-    /// write no header. A foreign run that begins BEFORE this word is a run the header merely ended (named); a
-    /// run that begins AT it is the header's own name (<c>PIC X MAIN SECTION.</c>), a structure fault.</summary>
+    /// write no header. A foreign run that begins before this word is a run the header merely ended (named); a
+    /// run that begins at it is the header's own name (<c>PIC X MAIN SECTION.</c>), a structure fault.</summary>
     public IToken? HeaderOpening
     {
         get
@@ -433,8 +434,8 @@ internal sealed class OffendingPosition
     public bool RunIsTheHeadersName(ParserRuleContext run)
         => HeaderOpening is { } opening && run.Start.TokenIndex >= opening.TokenIndex;
 
-    /// <summary>⛔ THE NAME OF THE ENTRY THE REPORT STANDS IN: <see cref="ClosedFormats.OwnerName"/> of the
-    /// parser's context, and, where a prediction failed AHEAD of the parser (<c>01 W-A MOVE.</c>: the decision at the
+    /// <summary>The name of the entry the report stands in: <see cref="ClosedFormats.OwnerName"/> of the
+    /// parser's context, and, where a prediction failed ahead of the parser (<c>01 W-A MOVE.</c>: the decision at the
     /// entry's optional name looked past W-A and died at MOVE, with the parser still before the name) the data-name
     /// has not been attached to that context, so the name is the word written after the level-number when that word can
     /// only be an entry-name (<see cref="ParserGrammarFacts.EntryNameOnlyWords"/>) and the parser has not passed it. Null
@@ -458,11 +459,12 @@ internal sealed class OffendingPosition
     /// cannot reach it (<see cref="ResimulationWalk.AdmittedAt"/>): from where the parser stands, or, carried forward,
     /// from the start of the construct closed early. Unlike <see cref="Expected"/>, it is walked even where the parser
     /// stands at the token, because the parser's own expected set is predicate-blind too. Computed once.
-    /// <para>⛔ A RESERVED WORD A PREDICATE KEEPS OUT OF A NAME POSITION. LOCALE has no lexer token and is an IDENTIFIER, and FREE is a
+    /// <para>A predicate can keep a reserved word out of a name position: LOCALE has no lexer token and is an IDENTIFIER, and FREE is a
     /// word some edition leaves free, so a predicate and not the token's type refuses them where a user-defined word is due (the first item of
     /// <c>SYMBOLIC CHARACTERS FOR ALPHANUMERIC</c> before <c>LOCALE FR IS "fr-FR"</c>, the section-name after <c>DECLARATIVES.</c>):
-    /// every path refuses the word and the walk admits nothing. A word ISO §2023:8.9 reserves is no user-defined word (§2023:8.3.2.1 SR1),
-    /// so what the position takes is what it takes of any other word, which the walk reads with no predicate asked at the token.</para></summary>
+    /// every path then refuses the word and the walk admits nothing. A word ISO §2023:8.9 reserves is no user-defined word (§2023:8.3.2.1 SR1),
+    /// so in that case the walk is repeated with no predicate asked at the token, which reports what the position takes of any
+    /// other word.</para></summary>
     public Admitted? Admitted()
     {
         if (_admittedAsked) return _admitted;
@@ -486,7 +488,7 @@ internal sealed class OffendingPosition
     private Admitted? _admitted;
     private bool _admittedAsked;
 
-    /// <summary>⛔ MAY A SENTENCE BEGIN AT THE TOKEN, WHICH A SEPARATOR PERIOD PRECEDES? A literal
+    /// <summary>May a sentence begin at the token, which a separator period precedes? A literal
     /// written where the next sentence would begin (<c>DISPLAY "A". "B".</c>) fails where the parser has left every
     /// sentence, paragraph and section that might have taken it: the procedure division's lists end where their
     /// next token is not their own, and the error surfaces at the program's end, whose expected set (END PROGRAM, the
@@ -514,21 +516,21 @@ internal sealed class OffendingPosition
     /// the statement's last word between the two. True where the walk cannot reach the token.</summary>
     public bool IsUnfinished(ParserRuleContext own) => Walk?.IsUnfinished(own) != false;
 
-    /// <summary>Would a separator period let the SENTENCE that starts at the token follow: does the parse at the
+    /// <summary>Would a separator period let the sentence that starts at the token follow: does the parse at the
     /// token take a period, the token and the rest of the sentence up to its separator period (at most
     /// <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens of it), or a period, the word before the token and then the same?
     /// The second reading is the header a missing period ran into the statement before it: in <c>MOVE 1 TO A</c>
     /// then <c>S2 SECTION.</c> the S2 is a second receiving operand, and the parse dies at SECTION, which no period
     /// lets follow, while <c>. S2 SECTION</c> is the next section. A period the position merely admits (<c>05
     /// A(1)</c>: one may end the entry after A) is not enough, and neither is a
-    /// period that lets the TOKEN follow: a word several context-sensitive words may be spelled (IGNORING, RETRY,
-    /// PREVIOUS …) is a legal paragraph-name, so <c>WRITE R IGNORING LOCK.</c> took the period as missing because
-    /// <c>. IGNORING</c> parses, and the LOCK after it, which no paragraph header takes, decides it.
+    /// period that lets just the token follow: a word several context-sensitive words may be spelled (IGNORING, RETRY,
+    /// PREVIOUS …) is a legal paragraph-name, so in <c>WRITE R IGNORING LOCK.</c> a period before IGNORING
+    /// parses, and the LOCK after it, which no paragraph header takes, decides that no period is missing.
     /// Both readings rest on the word before the token being a
     /// word, so one whose characters no edition's Annex B permits makes neither a reading
     /// (<see cref="CobolCharacterRepertoire.IsWordAtSomeEdition"/>): the lexer takes a line holding only U+00A0 for a
-    /// word (its word class is a superset, narrowed at bind), and "a period may be missing" after it named a
-    /// paragraph header the source does not hold (the golden <c>pb1660-nbsp-only-line-is-not-blank</c>).</summary>
+    /// word (its word class is a superset, narrowed at bind), and "a period may be missing" after it would name a
+    /// paragraph header the source does not hold.</summary>
     public bool APeriodLetsTheSentenceFollow()
     {
         if (Walk is not { } walk || Token.Type == TokenConstants.EOF) return false;
@@ -542,7 +544,7 @@ internal sealed class OffendingPosition
     }
 
     /// <summary>The token types of the sentence that starts at <paramref name="first"/>: from it through the
-    /// separator period that ends it, or <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens, or the end of the input. ⛔ A section
+    /// separator period that ends it, or <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens, or the end of the input. A section
     /// or division header ends at the word that closes it (<see cref="ParserGrammarFacts.ClosesAHeader"/>):
     /// <c>LINKAGE SECTION FOO.</c> holds a fault of its own after the header, and that fault does not unwrite the
     /// header or the period before it, which the report names first (the fault after it is the next report).</summary>
@@ -556,12 +558,12 @@ internal sealed class OffendingPosition
         return [.. types];
     }
 
-    /// <summary>⛔ THE STATEMENT THE PARSER COMPLETED JUST BEFORE THE TOKEN, WHEN IT CANNOT TAKE THE TOKEN,
+    /// <summary>The statement the parser completed just before the token, when it cannot take the token,
     /// named from its rule (<c>writeStatement</c> → WRITE) as <see cref="ResimulationWalk.EmptyBlockOwner"/>
     /// names one; or null. The parser stands at the token (a prediction that failed earlier, or at the token, speaks
     /// of another place), the construct it closed last (<see cref="LastClosedConstruct"/>) ends at the token before
     /// it and holds a statement ending there, and that construct, re-simulated in full context from its own start
-    /// over every path (<see cref="ResimulationWalk.Over"/>), cannot take the token. A construct that CAN take it was
+    /// over every path (<see cref="ResimulationWalk.Over"/>), cannot take the token. A construct that can take it was
     /// closed early by an SLL prediction that did not know what may follow (<see cref="CarryForward"/>): the phrase
     /// is the format's, and the fault lies further on.
     /// <para><b>Which statement is named.</b> The innermost of the statement that ended and the statements still open
@@ -600,15 +602,15 @@ internal sealed class OffendingPosition
         return ParserGrammarFacts.IsStatementRule(context.RuleIndex) ? context : null;
     }
 
-    /// <summary>The statement whose required imperative-statement is EMPTY at the token, named from its RULE
+    /// <summary>The statement whose required imperative-statement is empty at the token, named from its rule
     /// (<c>ifStatement</c> → IF, <c>searchAllStatement</c> → SEARCH ALL), or null. Asked of the parse itself
-    /// (<see cref="ResimulationWalk.EmptyBlockOwner"/>), even when the parser stands at the token: the expected-set
-    /// test it replaces (every statement start expected, the token none) also held after a complete statement and
-    /// after a condition the token wrongly continued (<c>IF A NOT &lt;&gt; B</c>).</summary>
+    /// (<see cref="ResimulationWalk.EmptyBlockOwner"/>), even when the parser stands at the token: an expected-set
+    /// test alone (every statement start expected, the token none) also holds after a complete statement and
+    /// after a condition the token wrongly continues (<c>IF A NOT &lt;&gt; B</c>).</summary>
     public string? EmptyBlockOwner()
     {
         var start = ParserGrammarFacts.StatementBlockStart;
-        if (start.Contains(Token.Type)) return null;   // it CAN start a statement: a later error
+        if (start.Contains(Token.Type)) return null;   // it can start a statement: a later error
         // A block begun at the token expects every statement start. Where the parser stands at the token, its own
         // expected set rules that out without a walk: a necessary condition, never the test.
         if (ParserIsThere && Expected() is { } expected && !start.ToIntegerList().TrueForAll(expected.Contains)) return null;

@@ -13,30 +13,28 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 
-/// <summary>The INVOKE statement (ISO §2023:14.9.23): what its receiver is — a class-name, an object reference, SELF, SUPER, NULL, a universal
-/// reference — and so where its method is searched. An inline invocation (§2023:8.4.3.4.4 GR1) takes the same dispatch
+/// <summary>The INVOKE statement (ISO §2023:14.9.23): what its receiver is (a class-name, an object reference, SELF, SUPER, NULL, a universal
+/// reference) and so where its method is searched. An inline invocation (§2023:8.4.3.4.4 GR1) takes the same dispatch
 /// (<see cref="OoBindByReceiver"/>).</summary>
 internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
 {
-    // ── INVOKE (ISO §2023:14.9.23; deep-dive D5) ─────────────────────────────────────────────────────────────────
+    // ── INVOKE (ISO §2023:14.9.23) ─────────────────────────────────────────────────────────────────
 
-    /// <summary>Bind one INVOKE: resolve the receiver (identifier-1 first, class-name-1 second — a data-name
-    /// shadows a class-name at reference resolution), the LITERAL method name, and the call form against the
-    /// pass-1 symbol table. Part-2 spine scope: <c>Class "NEW" RETURNING obj</c> and the no-arg instance call
-    /// are LIVE; SELF/SUPER (slice 3b), factory calls (§2023:11.4 slice), USING/RETURNING marshaling (slice 2),
-    /// universal/dynamic dispatch (D10 wave) stage loud.</summary>
+    /// <summary>Bind one INVOKE: resolve the receiver (identifier-1 first, class-name-1 second, a data-name
+    /// shadows a class-name at reference resolution), the method name (a literal, or identifier-2 through a universal
+    /// receiver), and the USING and RETURNING operands against the pass-1 symbol table.</summary>
     public BoundStatement OoBindInvoke(Core.InvokeStatementContext inv)
     {
-        // The INVOKE statement's own reading of the ONE invocation site (InvocationSite):
+        // The INVOKE statement's own reading of the one invocation site (InvocationSite):
         // its USING arguments and its written RETURNING identifier. §2023:8.4.3.4.4 GR1 defines the inline form
         // as the equivalent INVOKE, so both syntaxes reach this same resolution and the same §2023:14.8 checks.
         ctx.Refs.Subscripts.ReadList(inv.invokeUsing);   // a '(' no table owns begins the next argument
         var site = InvocationSite.OfInvokeStatement(inv);
-        // §2023:14.9.23.3 SR9 — "Identifier-3 shall be an address-identifier or shall reference a data item defined in the
-        // file, working-storage, local-storage, or linkage section": BY REFERENCE NULL is neither, refused by THAT rule
-        // (it drew the §2023:8.9 reserved-word diagnostic through `dataReference`) — CallBinder's SR3 arm is the twin.
+        // §2023:14.9.23.3 SR9, "Identifier-3 shall be an address-identifier or shall reference a data item defined in the
+        // file, working-storage, local-storage, or linkage section": BY REFERENCE NULL is neither, refused by that rule
+        // (not by the §2023:8.9 reserved-word rule); CallBinder's SR3 arm is the twin.
         // BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a method-invocation argument.
-        // Every other identifier-3 BY REFERENCE is a RECEIVING operand (§2023:14.9.23.3 SR20: "If identifier-3 does not
+        // Every other identifier-3 BY REFERENCE is a receiving operand (§2023:14.9.23.3 SR20: "If identifier-3 does not
         // reference an address-identifier, identifier-3 is a receiving operand"), so SELF, SUPER or an object-view written
         // there is refused by its own §2023:8.4.3 rule at the receiving chokepoint.
         foreach (var a in inv.invokeUsing()?.invokeArgument() ?? [])
@@ -60,39 +58,39 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             _ = host.Receiving.ResolveReceiving(returning);
             return BoundRejected.Reported(ctx.Edition);
         }
-        // INVOKE (§2023:14.9.23, OO) is a COBOL-2002 introduction; the edition gate fires on RECOGNITION in the
-        // VersionConformancePass parse arm (VisitInvokeStatement), never on the BoundInvoke node this method
-        // builds. Keying on the node would be wrong BOTH ways: an INVOKE whose target
+        // INVOKE (§2023:14.9.23, OO) is a COBOL-2002 introduction; the edition gate fires on the parsed statement
+        // (OoConstructGate.CheckInvokeStatement), never on the BoundInvoke node this method
+        // builds. Keying on the node would be wrong both ways: an INVOKE whose target
         // resolves to neither a data item nor a class returns COBOL0823 before any node exists (so a
-        // below-2002 INVOKE named no edition at all), and BoundInvoke is equally the bound form of a synthesized
+        // below-2002 INVOKE would name no edition at all), and BoundInvoke is equally the bound form of a synthesized
         // property get/set and of NEW / SELF-NEW, none of which is "the INVOKE statement".
         var target = inv.invokeTarget().objectReference();
         using var atReceiver = ctx.Edition.At(target);
-        // identifier-1 written as a function-identifier or an inline invocation: bound ONCE, here, to
-        // the temporary item it references, which then IS the receiver — a typed one through the instance path, a
+        // identifier-1 written as a function-identifier or an inline invocation: bound once, here, to
+        // the temporary item it references, which then is the receiver, a typed one through the instance path, a
         // universal one through the dynamic path, exactly as a data-name receiver of the same description.
         Place? computedReceiver = null;
         if (host.OoIdentifier.OoBindComputedObjectReference(target) is { } computed
             && (computedReceiver = host.OoIdentifier.OoObjectReferenceTemporary(computed, target, WrittenSource.Of(target), DiagnosticCatalog.InvokeReceiverNotObjectReference,
                 "identifier-1 shall be an object reference (ISO §2023:14.9.23.3 SR1)")) is null)
             return BoundRejected.Reported(ctx.Edition);
-        // The plain term — null for an inline invocation or an object-view, both of which are computed above.
+        // The plain term: null for an inline invocation or an object-view, both of which are computed above.
         var atom = target.objectReferenceAtom()?.objectReferenceTerm();
 
         // The method selector: an alphanumeric/national literal binds statically (§2023:14.9.23.3 SR2);
-        // identifier-2 (a method name held in a data item) is legal ONLY through a UNIVERSAL receiver
-        // (§2023:14.9.23.3 SR7) — the D10 dynamic path. A constant-name is literal-1, never
+        // identifier-2 (a method name held in a data item) is legal only through a UNIVERSAL receiver
+        // (§2023:14.9.23.3 SR7), the dynamic path. A constant-name is literal-1, never
         // identifier-2: it "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2), so it is asked of
-        // the ONE literal-alias resolution BEFORE the identifier-2 arm (`INVOKE C K` must not draw SR3's
+        // the one literal-alias resolution BEFORE the identifier-2 arm (`INVOKE C K` must not draw SR3's
         // COBOL0866 as though K were a data item).
         var identifier2 = inv.invokeMethodName().sendingIdentifier();
         var methodRef = identifier2?.dataReference();
         var methodAlias = methodRef is null ? null : host.Literal.LiteralAliasOf(methodRef);
         if (methodAlias is null && identifier2 is not null)
         {
-            // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified" — asked BEFORE the
+            // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified": asked BEFORE the
             // receiver resolves as identifier-1, because a class-name is not a data item and resolving it as one
-            // drew the resolver's false "is not defined". A data-name shadows a class-name, so the
+            // would draw the resolver's false "is not defined". A data-name shadows a class-name, so the
             // class-name reading is taken only for a name that is not a data item (the OoBindByReceiver partition).
             // A parameter-name declared CLASS is an object-class-name in every expansion (§2023:11.3.4 GR6), so SR3 holds for
             // it in the definition bound as itself too.
@@ -110,8 +108,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeUniversalReferenceRule.Identifier2MethodNameHeldData);
             }
-            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
-            // a second "not resolvable to storage" error on top named no rule.
+            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve;
+            // a second "not resolvable to storage" error on top would name no rule.
             // identifier-2 may reference a temporary item: a function's or a method's result that holds the name.
             var temporary = host.SendingId.Temporary(identifier2, "INVOKE");
             if (temporary is BoundOperandError || temporary is null && methodRef is null) return BoundRejected.Reported(ctx.Edition);
@@ -120,8 +118,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             if (temporary is not null) (computedName, msrc) = host.SendingId.NameOf(temporary, "invokename");
             else if ((msrc = host.Operand.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
-            // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item" — a CATEGORY
-            // rule (§2023:8.5.2.1), asked of the ONE category screen: an alphanumeric group is "class and
+            // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item": a category
+            // rule (§2023:8.5.2.1), asked of the one category screen: an alphanumeric group is "class and
             // category alphanumeric" and a national group national, while alphabetic, the two edited categories,
             // a bit group, a strongly-typed group and a variable-length group (§2023:8.5.1.12.1 "not equivalent to an
             // alphanumeric data item") are none of them; a reference-modified view takes §2023:8.4.3.3.4 GR6's category.
@@ -147,23 +145,23 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Literal1NotZeroLengthLiteral);
         }
 
-        // ⛔ THE RECEIVER DISPATCH IS SHARED WITH THE INLINE FORM: §2023:8.4.3.4.4 GR1 says an
-        // inline method invocation IS one of the four INVOKE statements it lists, so `O :: "M"` and
+        // The receiver dispatch is shared with the inline form: §2023:8.4.3.4.4 GR1 says an
+        // inline method invocation is one of the four INVOKE statements it lists, so `O :: "M"` and
         // `INVOKE O "M"` shall not be able to resolve a receiver, a roster or a method differently.
         return computedReceiver is { } temp
             ? OoBindInstanceInvoke(site, temp, methodName, WrittenSource.Of(target))
             : OoBindByReceiver(site, atom!, methodName);
     }
 
-    /// <summary>Resolve an invocation's RECEIVER and dispatch to the roster it selects — the shared tail of
+    /// <summary>Resolve an invocation's receiver and dispatch to the roster it selects, the shared tail of
     /// the INVOKE statement (§2023:14.9.23.2 <c>{identifier-1 | class-name-1}</c>) and of the §2023:8.4.3.4.2 inline
-    /// form's <c>{object-class-name-1 | identifier-1}</c>, which are the SAME operand: §2023:8.4.3.4.4 GR1 defines
+    /// form's <c>{object-class-name-1 | identifier-1}</c>, which are the same operand: §2023:8.4.3.4.4 GR1 defines
     /// the inline form as one of the INVOKE statements it writes out, and §2023:8.4.3.4.3 SR3 requires that INVOKE
     /// to be valid by §2023:14.9.23's own syntax rules. One activation mechanism, never a second.</summary>
     internal BoundStatement OoBindByReceiver(InvocationSite site, Core.ObjectReferenceTermContext target,
                                             string methodName)
     {
-        // The written method name is FORMED once, here, where both invocation spellings meet: leading and trailing
+        // The written method name is formed once, here, where both invocation spellings meet: leading and trailing
         // spaces are not part of an externalized name (DOC-A.1-68; the one rule, WiseOwl.Cobol.Runtime.ExternalizedNames),
         // so `INVOKE O " GET "` names the method `METHOD-ID. GET` names, by the typed and the universal path alike.
         methodName = WiseOwl.Cobol.Runtime.ExternalizedNames.Form(methodName);
@@ -173,7 +171,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         Core.CobolWordContext? superQualifier = target.dataReference() is { } qref ? ctx.Refs.ObjectProperties.QualifiedSuperClass(qref) : null;
         if (target.selfAndSuper() is not null || superQualifier is not null)
         {
-            // Slice 3b — §2023:8.4.3.8: SELF/SUPER are the predefined object references of the CURRENT method's
+            // §2023:8.4.3.8: SELF/SUPER are the predefined object references of the current method's
             // object; legal only within a method body.
             bool isSuper = superQualifier is not null || target.selfAndSuper()!.SUPER() is not null;
             // The word's own token: the bare SELF / SUPER term, or the SUPER that ends `object-class-name-1 OF SUPER`.
@@ -184,7 +182,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             string predefined = superQualifier is not null ? $"{WrittenSource.Of(superQualifier)} OF SUPER" : isSuper ? "SUPER" : "SELF";
             // SUPER over a formal superclass: the search starts in the actual (§2023:8.4.3.8.4 GR3).
             if (searchRoot is null) return OoBindDeferredInvoke(site, $"INVOKE {predefined} \"{methodName}\"");
-            // Roster selection by CONTEXT (§2023:14.9.23.3 SR4f/g/h/i): a factory method's SELF/SUPER resolve
+            // Roster selection by context (§2023:14.9.23.3 SR4f/g/h/i): a factory method's SELF/SUPER resolve
             // over the FACTORY interface; an instance method's over the instance interface.
             var search = new MethodSearchBinder.MethodSearch(searchRoot, null, host.OoInFactory, cur);
             var sm = MethodRoster.Of(searchRoot, host.OoInFactory).Find(new ExternalizedMethodName(methodName));
@@ -202,7 +200,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             if (sm is null && isSuper && ctx.Edition.NoteCauseReportedAtEntry(cur.Superclasses)) return BoundRejected.Reported(ctx.Edition);
             if (sm is null)
             {
-                // §2023:14.9.23.3 SR4 f)–i): SELF or SUPER × a factory or an instance method — the same two facts the
+                // §2023:14.9.23.3 SR4 f)-i): SELF or SUPER × a factory or an instance method, the same two facts the
                 // roster selection above used, so the printed rule is derived, never chosen per arm.
                 (string letter, string whose) = (isSuper, host.OoInFactory) switch
                 {
@@ -221,12 +219,12 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             }
             // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
             var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
-            // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
+            // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS, the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = cur.ActiveClass(factory: false);
             // A method of the standard class BASE through SELF/SUPER runs on the current object, whose class is the containing class
             // or a subclass of it: exactly the §2023:13.18.60.2 ACTIVE-CLASS description, and exactly what §2023:16.2's `active-class`
-            // returning items mean. So New in a factory method creates the ACTIVE class (§2023:16.2.1.2 GR1 through the polymorphic factory,
+            // returning items mean. So New in a factory method creates the active class (§2023:16.2.1.2 GR1 through the polymorphic factory,
             // SR4 f); SUPER restricts the SEARCH (§2023:8.4.3.8.4 GR3), and the method found is still BASE's, running on the same object.
             return host.MethodSearch.OoBindSearchedInvoke(site, sm, search, selfForm, null, selfView);
         }
@@ -240,16 +238,16 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         }
 
         // identifier-1 vs class-name-1 (§2023:14.9.23.2): resolve as a data item first (a data-name shadows);
-        // an unresolved SIMPLE name is then a class-name candidate in the pass-1 table — a LEGAL alternative,
-        // so this is a Probe; the else-tail below reports when NEITHER reading holds (R30).
-        // ⛔ Probe to DISCRIMINATE, RESOLVE to commit: a probe is unscreened, so its Place must
-        // never enter the bound tree — the receiver's subscripts would bypass every position screen.
+        // an unresolved simple name is then a class-name candidate in the pass-1 table, a legal alternative,
+        // so this is a Probe; the else-tail below reports when neither reading holds.
+        // Probe to DISCRIMINATE, resolve to commit: a probe is unscreened, so its Place must
+        // never enter the bound tree, the receiver's subscripts would bypass every position screen.
         if (ctx.Refs.NamedItem(dref) is not null)
             // Discriminated as identifier-1: the committed answer decides, never the class-name reading.
             return host.Operand.ResolveSending(dref) is var ra && ra.Place is { } receiver
                 ? OoBindInstanceInvoke(site, receiver, methodName) : ra.Refusal(ctx.Edition);
-        // The class-name-1 alternative is scoped by §2023:8.4.6.4 to the names this SOURCE ELEMENT may reference,
-        // so the partition asks the ONE funnel (not `OoClasses.Find`, which asks the whole group).
+        // The class-name-1 alternative is scoped by §2023:8.4.6.4 to the names this source element may reference,
+        // so the partition asks the one funnel (not `OoClasses.Find`, which asks the whole group).
         var named = host.OoClasses?.Names.Lookup(dref, dref, OoNameWant.Class) ?? default;
         if (named.Class is { } cls)
             return OoBindClassInvoke(site, cls, methodName);
@@ -258,7 +256,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         if (named.IsFormal)
             return OoBindDeferredInvoke(site, $"INVOKE {WrittenSource.Of(dref)} \"{methodName}\"");
         // A parameterized class the REPOSITORY lists without EXPANDS is a class name this element may not reference outside
-        // the REPOSITORY paragraph: say THAT ground, as the USAGE (COBOL0813) and USE (COBOL0859) arms do.
+        // the REPOSITORY paragraph: say that ground, as the USAGE (COBOL0813) and USE (COBOL0859) arms do.
         if (dref.cobolWord() is { } classWord && host.OoClasses?.Names.ParameterizedGround(ctx.Edition.Edition, dref, classWord.GetText(),
                 WrittenSource.Of(dref), ruleCitation: null) is { } ground)
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Invoke, ground);
@@ -266,15 +264,15 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             WrittenSource.Of(dref));
     }
 
-    /// <summary>⛔ INVOKE NULL — LEGAL source with one run-time meaning. §2023:14.9.23.3 SR1 asks only that
+    /// <summary>INVOKE NULL: legal source with one run-time meaning. §2023:14.9.23.3 SR1 asks only that
     /// identifier-1 be an object reference, and §2023:8.4.3.7.3 SR2 describes NULL as "class object and category object
     /// reference, and is not a universal object reference". So:
     /// <list type="bullet">
     /// <item>literal-1 is the method selector (identifier-2 was refused by SR7 before this, OoBindInvoke), and SR4's
-    /// conditions a)–i) each name a description NULL does not have — an object-class-name, ACTIVE-CLASS, an
-    /// interface-name, SELF, SUPER — so they constrain no method name;</item>
+    /// conditions a)-i) each name a description NULL does not have, an object-class-name, ACTIVE-CLASS, an
+    /// interface-name, SELF, SUPER, so they constrain no method name;</item>
     /// <item>SR6 is the universal receiver's, so BY CONTENT and BY VALUE stay legal; SR5 and SR18 compare an argument
-    /// with "the corresponding formal parameter", and no method — so no formal — exists;</item>
+    /// with "the corresponding formal parameter", and no method, so no formal, exists;</item>
     /// <item>every syntax rule that reads only the operand still holds and is asked here: SR9 and SR10 of an explicit
     /// BY REFERENCE identifier-3 (a keyword-less identifier is BY REFERENCE only when it meets them, §2023:14.9.23.4 GR6a),
     /// SR11 of identifier-4, SR12 of either, SR13 of identifier-3, -4 and -5, SR15 and SR16 of a BY VALUE operand,
@@ -287,8 +285,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     /// argument carries (an inline invocation, a user-defined function, an object view) are hoisted by the argument
     /// binding ahead of the statement exactly as on the typed path, and they RUN before the raise; what the exception withholds
     /// (GR7 a)) is only the values that would be made available to a method. The node is therefore the raise alone
-    /// (<see cref="BoundInvokeNull"/>): it passes nothing and delivers nothing, and the argument evaluations precede it
-    /// (pinned by conformance case pb1136_invoke_null_receiver, line EVALUATED).</summary>
+    /// (<see cref="BoundInvokeNull"/>): it passes nothing and delivers nothing, and the argument evaluations precede it.</summary>
     private BoundStatement OoBindNullInvoke(InvocationSite site)
     {
         foreach (var a in site.Args)
@@ -299,10 +296,10 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         return new BoundInvokeNull();
     }
 
-    /// <summary>The §2023:14.9.23.3 syntax rules over ONE argument of an INVOKE that has no method to read (identifier-1 is
+    /// <summary>The §2023:14.9.23.3 syntax rules over one argument of an INVOKE that has no method to read (identifier-1 is
     /// NULL, <see cref="OoBindNullInvoke"/>): every rule the operand alone decides, in the order and by the reductions
     /// the typed lane uses (<see cref="InvocationArgumentBinder.Bind"/>, which asks the same predicates), with the passing mode
-    /// a keyword-less operand takes from §2023:14.9.23.4 GR6a and SR14 — BY REFERENCE when it meets SR9 and SR10, else BY
+    /// a keyword-less operand takes from §2023:14.9.23.4 GR6a and SR14, BY REFERENCE when it meets SR9 and SR10, else BY
     /// CONTENT. False having reported.</summary>
     private bool OoScreenNullReceiverArgument(InvocationArg arg)
     {
@@ -319,7 +316,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             return false;
         }
         // SR16: "If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2
-        // shall be a numeric literal" — the ONE predicate CALL's SR23 asks.
+        // shall be a numeric literal": the one predicate CALL's SR23 asks.
         if (arg.ByValueWritten && arg.Literal is { } byValueLit && !CallOperandScreens.ByValueLiteralAdmitted(byValueLit))
         {
             host.InvokeOperand.ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
@@ -365,7 +362,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                 && (!arg.ByValueWritten || host.InvokeOperand.ByValueClassAdmitted(new BoundFieldOperand(place), WrittenSource.Of(dref), subject));
         }
         // An inline invocation or an object-view is an identifier referencing a temporary (§2023:8.4.3.4.4 GR1c),
-        // §2023:8.4.3.5.4 GR1) — identifier-5, never SR9's section item; bound by the OO identifier door, which reports.
+        // §2023:8.4.3.5.4 GR1): identifier-5, never SR9's section item; bound by the OO identifier door, which reports.
         if (SoleOperand.OoIdentifier(arithCtx) is { } oo)
             return host.OoIdentifier.OoBindOoIdentifier(oo) is not BoundExprError;
         if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
@@ -384,7 +381,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     /// <summary>BASE's factory interface (the standard classes' clause) at the edition in force.</summary>
     private string StandardClassesRule => ctx.Edition.Edition.CiteRuleFrom2002("§2002:16.1", "§2023:16.2", y2014: "§2014:16.2");
 
-    /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3 — "The value of literal-1 shall be the name of a
+    /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3: "The value of literal-1 shall be the name of a
     /// method defined in the factory interface of object-class-name-1". Resolution walks the INHERITS chain over
     /// the factory rosters (§2023:9.3.6), which is also how the standard class BASE's New is found: it is in the factory
     /// interface of exactly the classes that inherit BASE (§2023:16.2; §2023:9.3.9), and in no other.</summary>
@@ -393,8 +390,8 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         if (MethodRoster.Of(cls, factory: true).Find(new ExternalizedMethodName(method)) is { } fm)
         {
             // §2023:14.8.3.3 rule 2 b) 1.: a method invoked with an object-class-name is invoked through "that same
-            // object-class-name and an ONLY phrase" — and §2023:16.2.1.2 GR1 agrees for New: invoked on the factory object
-            // NAMED here it creates an instance object of EXACTLY cls, so the result is described ONLY.
+            // object-class-name and an ONLY phrase", and §2023:16.2.1.2 GR1 agrees for New: invoked on the factory object
+            // named here it creates an instance object of exactly cls, so the result is described ONLY.
             var classView = cls.Described(factory: false, only: true);
             var bound = host.MethodSearch.OoBindSearchedInvoke(site, fm, new MethodSearchBinder.MethodSearch(cls, null, Factory: true, null), InvokeForm.Factory, null, classView);
             return bound is BoundInvoke { Form: InvokeForm.Factory } bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
@@ -408,7 +405,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     }
 
     /// <summary>True when <paramref name="method"/> names BaseFactoryInterface's New (§2023:16.2; method-names compare
-    /// case-insensitively, §2023:8.3.2.2) — the one name whose absence from a factory interface has its own diagnostic,
+    /// case-insensitively, §2023:8.3.2.2): the one name whose absence from a factory interface has its own diagnostic,
     /// because New is predefined only for the classes that declare or inherit it.</summary>
     private static bool IsStandardNew(string method) =>
         CobolNames.Same(method, OoStandardClasses.NewMethodName);
@@ -420,35 +417,34 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         BoundRejected.Report(ctx.Edition, DiagnosticArms.NewWithoutBase.ClassDoesNotInheritFromStandard, where, cls.DisplayName,
         StandardClassesRule, rule);
 
-    /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
-    /// method resolves over the declared class's hierarchy at COMPILE time (§2023:14.9.23.3 SR4 a)/b) — for the typed
+    /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a typed object reference; the
+    /// method resolves over the declared class's hierarchy at compile time (§2023:14.9.23.3 SR4 a)/b), for the typed
     /// path a lookup failure is a compile-time diagnostic, the static analog of EC-OO-METHOD, GR7b).
-    /// <paramref name="written"/> is the receiver as the program wrote it, for a receiver that is a TEMPORARY (a
+    /// <paramref name="written"/> is the receiver as the program wrote it, for a receiver that is a temporary (a
     /// function-identifier's or an inline invocation's item): a diagnostic names what the program
     /// wrote, never the compiler's temporary (never <c>INVOKE '__INV-TEMP-200003'</c>).</summary>
     internal BoundStatement OoBindInstanceInvoke(InvocationSite site, Place receiver, string method,
                                                 string? written = null)
     {
         string? recvName = written ?? receiver.Item.DisplayName;
-        // The written name FORMED (DOC-A.1-68, as OoBindByReceiver does): this path is also entered directly — by a
+        // The written name formed (DOC-A.1-68, as OoBindByReceiver does): this path is also entered directly (by a
         // receiver that is a function-identifier or an inline invocation, and by each chained `::` segment, whose
-        // receiver is the previous segment's temporary — so `A :: "ME" :: " GET "` names the method GET too.
+        // receiver is the previous segment's temporary) so `A :: "ME" :: " GET "` names the method GET too.
         method = WiseOwl.Cobol.Runtime.ExternalizedNames.Form(method);
         if (receiver.Item.Pic is not { Category: PicCategory.ObjectReference } pic)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeReceiverNotObjectReference.Identifier1ObjectReferenceUsageObject,
                 recvName);
         }
-        // The receiver's §2023:13.18.60.2 DESCRIPTION picks the roster: universal → the dynamic
+        // The receiver's §2023:13.18.60.2 description picks the roster: universal → the dynamic
         // path; interface-name → the interface's prototype closure; object-class-name or ACTIVE-CLASS → the
         // named/containing class, and its FACTORY half when FACTORY OF was written.
         var rdesc = pic.ObjectRef ?? ObjectRefDescriptor.Universal;
-        // A receiver described with a parameter-name: typed in every expansion, by the actual's roster —
+        // A receiver described with a parameter-name: typed in every expansion, by the actual's roster,
         // SR4 a)/b)/e) select the method there (§2023:9.3.8.2.4).
         if (rdesc.Formal) return OoBindDeferredInvoke(site, $"INVOKE '{recvName}' \"{method}\"");
         if (rdesc.IsUniversal)
-            // A UNIVERSAL receiver with a literal selector (SR4 permits literal-1; it still cannot bind
-            // statically — no roster exists at compile time): the D10 dynamic path.
+            // statically, no roster exists at compile time): the dynamic path.
             return host.UniversalInvoke.OoBindUniversalInvoke(site, receiver, methodLiteral: method, methodSource: null);
         if (rdesc.NameRefused && ctx.Edition.NoteCauseReportedAtEntry(receiver.Item)) return BoundRejected.Reported(ctx.Edition);
         string className = rdesc.Name!;
@@ -468,16 +464,16 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         }
         if (host.OoClasses?.Names.ClassOf(rdesc) is not { } cls)
         {
-            // Unreachable when DataBinder validated the declared class (COBOL0813) — defensive, loud.
+            // Unreachable when DataBinder validated the declared class (COBOL0813): defensive, loud.
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.ObjectClassNameNotResolvable.DeclaredClassNotClassCompilationGroup,
                 recvName, className);
         }
-        // §2023:9.3.6: a class has TWO separate method interfaces, and which one a receiver selects is the FACTORY
-        // axis of its own description — a FACTORY-OF reference holds the factory object (§2023:13.18.60.4 GR22d.1.a)
-        // and therefore resolves the FACTORY roster (§2023:14.9.23.3 SR4b/SR4c). Both arms of ONE dispatch.
+        // §2023:9.3.6: a class has two separate method interfaces, and which one a receiver selects is the FACTORY
+        // axis of its own description, a FACTORY-OF reference holds the factory object (§2023:13.18.60.4 GR22d.1.a)
+        // and therefore resolves the FACTORY roster (§2023:14.9.23.3 SR4b/SR4c). Both arms of one dispatch.
         var m = MethodRoster.Of(cls, rdesc.Factory).Find(new ExternalizedMethodName(method));
-        // §2023:14.9.23.3 SR4 a)–d): the rule a typed receiver's method name answers to is chosen by its description's
-        // two axes — object-class-name or ACTIVE-CLASS, with or without FACTORY — so the citation is derived from
+        // §2023:14.9.23.3 SR4 a)-d): the rule a typed receiver's method name answers to is chosen by its description's
+        // two axes, object-class-name or ACTIVE-CLASS, with or without FACTORY, so the citation is derived from
         // the same two facts the roster lookup above used, never written per arm.
         string classWord = ctx.Edition.Edition.ObjectClassName;
         (string typedLetter, string typedWhose) = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
@@ -504,17 +500,17 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                 host.InvokeOperand.InvokeResolutionRule, hint);
         }
         // A method of the standard class BASE through a typed reference: the object it runs on is described by the
-        // receiver itself (its class, ONLY or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for
-        // it — New through a FACTORY OF reference creates an object of the class that factory belongs to.
-        // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
+        // receiver itself (its class, only or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for
+        // it, New through a FACTORY OF reference creates an object of the class that factory belongs to.
+        // A factory-object receiver's argument profiles live in the FACTORY singleton type, not the instance class:
         // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form.
         var resolved = host.MethodSearch.OoBindSearchedInvoke(site, m, new MethodSearchBinder.MethodSearch(cls, null, rdesc.Factory, null), InvokeForm.Instance, receiver, rdesc);
         return resolved is BoundInvoke { Method.Standard: StandardMethod.None } typed ? typed with { ReceiverClass = cls } : resolved;
     }
 
-    /// <summary>⛔ AN INVOCATION WHOSE METHOD IS SELECTED IN EACH EXPANSION (OO deep-dive D12 determination
-    /// 6): the receiver reaches a method through a parameter-name of the parameterized definition being bound as itself —
-    /// a formal-typed reference, a formal class-name, SELF or SUPER over a formal superclass — so which method, and so
+    /// <summary>An invocation whose method is selected in each expansion:
+    /// the receiver reaches a method through a parameter-name of the parameterized definition being bound as itself
+    /// (a formal-typed reference, a formal class-name, SELF or SUPER over a formal superclass) so which method, and so
     /// every rule that reads its formals and returning item (§2023:14.9.23.3 SR4, §2023:14.8.2, §2023:14.8.3), is the actual's
     /// (§2023:9.3.8.2.4). The rules that do not read the method are asked here: each identifier argument and the RETURNING
     /// identifier resolve (an undefined name is §2023:8.4.2.1's refusal in every expansion), and an address-identifier takes

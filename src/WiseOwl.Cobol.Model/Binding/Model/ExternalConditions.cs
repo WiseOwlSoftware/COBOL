@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE CHECKABLE EC-EXTERNAL CONDITIONS, WRITTEN ONCE. An ACTIVATION raises them when the activated
+/// The checkable EC-EXTERNAL conditions, written once. An activation raises them when the activated
 /// element's external descriptions do not conform (ISO §2023:14.8.4): a CALL through <c>CobolCallException</c>
 /// (§2023:14.9.4.4 GR3e), an INVOKE's method activation through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7d).
 /// EC-EXTERNAL-IMP has no raise site: this implementation defines no implementor-specific external checks.

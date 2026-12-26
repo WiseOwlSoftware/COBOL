@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A node of a <see cref="BTree"/> in memory: an INTERNAL node's keys and children, or a LEAF's keys and slots, in
+/// <summary>A node of a <see cref="BTree"/> in memory: an internal node's keys and children, or a leaf's keys and slots, in
 /// the shape <see cref="BTreeNodeCodec"/> writes to and reads from a page body.
-/// <para>⛔ A NODE THAT CARRIES A PAGE IS NEVER CHANGED AGAIN. A node read from a page or flushed carries that page; an edit
+/// <para>A node that carries a page is never changed again. A node read from a page or flushed carries that page; an edit
 /// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the flush writes
 /// it (<see cref="Dirty"/>). So one decoded node can serve every walk that reads its page and generation (the page cache's
 /// decoded form), and its key and value arrays are handed to callers as they are.</para></summary>

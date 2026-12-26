@@ -7,10 +7,10 @@ using System.Text;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// The parsed form of a rendered runtime-call expression, for the compile-time fold (<see cref="ConstantFold"/>; kb/Work PB6898). The
+/// The parsed form of a rendered runtime-call expression, for the compile-time fold (<see cref="ConstantFold"/>). The
 /// grammar is exactly the subset the intrinsic renderer writes around a call whose arguments are constants: a numeric, string,
 /// character, <c>true</c>, <c>false</c> or <c>null</c> literal, a negation, a cast to a numeric type, a (qualified) static call, a
-/// (qualified) static member such as an enum value, a constructor call, an array creation and a collection expression. Anything else
+/// (qualified) static member such as an enum value, a constructor call, a method or property of such a value, parentheses, an array creation and a collection expression. Anything else
 /// (an identifier of the program, an operator, a lambda) is not a constant and the parse says so by throwing
 /// <see cref="FoldDeclined"/>.
 /// </summary>

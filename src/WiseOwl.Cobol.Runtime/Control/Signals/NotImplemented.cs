@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The emit-side helpers the generated C# calls for an unsupported construct. <see cref="Run"/> is used in
-/// statement position (a <c>void</c> call — no unreachable-code warning); <see cref="Value{T}"/> is used in
+/// statement position (a <c>void</c> call, no unreachable-code warning); <see cref="Value{T}"/> is used in
 /// expression position (it returns <typeparamref name="T"/> by signature but always throws), so an unsupported
 /// operand can sit anywhere a value is required and still fail loud at run time.
 /// </summary>

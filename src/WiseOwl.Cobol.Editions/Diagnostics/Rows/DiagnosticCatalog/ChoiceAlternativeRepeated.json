@@ -14,8 +14,8 @@
   "citation": "ISO §2023:5.2.6.4",
   "rule1985": "§1985:IV.2.1.4",
   "doc": [
-    "COBOL2104 — ISO §2023:5.2.6.4's \"only once\" half, for a general format whose brace or bracket",
-    "carries CHOICE INDICATORS. The grammar expresses the zero-or-more and any-order halves with a repetition;",
+    "COBOL2104: ISO §2023:5.2.6.4's \"only once\" half, for a general format whose brace or bracket",
+    "carries choice indicators. The grammar expresses the zero-or-more and any-order halves with a repetition;",
     "this is the half a parser rule cannot state without enumerating every ordering."
   ],
   "arms": [

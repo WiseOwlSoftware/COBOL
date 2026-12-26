@@ -15,17 +15,17 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly SortMergePhraseBinder _phrases = new(ctx, host);
 
-    /// <summary>Bind MERGE (ISO §2023:14.9.24): SD operand (SR — file-name-1 shall be described in an SD), keys
-    /// (GR3 — required; transitive ASC/DESC, statement-order significance), COLLATING (GR5 ≡ SORT GR5), the
-    /// REQUIRED ≥2-file USING (the general format), and GIVING / OUTPUT PROCEDURE (GR8/GR12). INPUT PROCEDURE
-    /// does not exist for MERGE (general format — the grammar has no such phrase).</summary>
+    /// <summary>Bind MERGE (ISO §2023:14.9.24): SD operand (SR, file-name-1 shall be described in an SD), keys
+    /// (GR3, required; transitive ASC/DESC, statement-order significance), COLLATING (GR5 ≡ SORT GR5), the
+    /// required USING of at least two files (the general format), and GIVING / OUTPUT PROCEDURE (GR8/GR12). INPUT PROCEDURE
+    /// does not exist for MERGE (general format, the grammar has no such phrase).</summary>
     public BoundStatement BindMerge(Core.MergeStatementContext m)
     {
         var operand = m.mergeFileName().dataReference();
         using var atSubject = ctx.Edition.At(operand);
         _phrases.ScreenDeclarativePlacement(merge: true);   // §2023:14.9.24.3 SR1, the declarative leg
-        // TWO verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
-        // is §2023:14.9.24.3 — and neither is answered by a run-time loud.
+        // two verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
+        // is §2023:14.9.24.3, and neither is answered by a run-time loud.
         if (!ctx.FileOperands.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
@@ -51,7 +51,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
 
         var usingFiles = new List<NamedFile>();
         if (!_phrases.SortMapIoFiles(m.mergeUsingPhrase().dataReferenceList(), usingFiles, merge: true, giving: false))
-            return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
+            return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles reported
         if (usingFiles.Count < 2)
         {
             ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.MergeRequiresAtLeastTwoUsing.With());   
@@ -60,12 +60,12 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
 
         var givingFiles = new List<NamedFile>();
         if (m.mergeGivingPhrase() is { } gp && !_phrases.SortMapIoFiles(gp.dataReferenceList(), givingFiles, merge: true, giving: true))
-            return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
+            return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles reported
         PcRange? outputProc = null;
         if (m.mergeOutputProcedurePhrase() is { } opp)
         {
             if (_phrases.SortRange(opp.procedureName(), "MERGE OUTPUT PROCEDURE", "§2023:14.9.24.2") is not { } opr)
-                return BoundRejected.Reported(ctx.Edition);   // reported by the ONE procedure-name resolution
+                return BoundRejected.Reported(ctx.Edition);   // reported by the one procedure-name resolution
             outputProc = opr;
             _phrases.CheckSegmentation(opp, opr, "MERGE", "§1985:XVI.3.3.3");
         }
@@ -74,9 +74,9 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
             ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.MergeRequiresOutputProcedureGivingGeneral.With());   
             return BoundRejected.Reported(ctx.Edition);
         }
-        // SR7 — "File-names shall not be repeated within the MERGE statement": over file-name-1 (an SD,
-        // which SortMapIoFiles has already barred from USING / GIVING), file-name-2/3 and file-name-4 together, by FILE
-        // — `USING F1 F1`, `USING F1 F2 GIVING F1` and `GIVING F3 F3` are each one name written twice.
+        // SR7, "File-names shall not be repeated within the MERGE statement": over file-name-1 (an SD,
+        // which SortMapIoFiles has already barred from USING / GIVING), file-name-2/3 and file-name-4 together, by FILE,
+        // `USING F1 F1`, `USING F1 F2 GIVING F1` and `GIVING F3 F3` are each one name written twice.
         var written = new HashSet<FileModel>(ReferenceEqualityComparer.Instance);
         foreach (var f in usingFiles.Concat(givingFiles))
             if (!written.Add(f.File))
@@ -89,9 +89,9 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
         if (!_phrases.ScreenMultipleFileReels(file, usingFiles, givingFiles)) return BoundRejected.Reported(ctx.Edition);         // §1985:XI.4.1.3 SR6
         if (!_phrases.ScreenIndexedGivingKey(keys, givingFiles, merge: true)) return BoundRejected.Reported(ctx.Edition);         // SR10
         if (!_phrases.ScreenTransferRecordSizes(file, usingFiles, givingFiles, merge: true)) return BoundRejected.Reported(ctx.Edition);   // SR3, SR12
-        // VCR 27 (2014→2023): a MERGE newly PROHIBITED inside another MERGE's output procedure / a file-SORT's input
-        // or output procedure (§2023:14.9.24; Annex E.2 item 20) is the ≥2023 static diagnostic COBOL1572 — a
-        // procedure-range cross-pass in VersionConformancePass.GateSortMergeProcedures (the paragraph-pc ranges are
+        // From 2023 a MERGE is prohibited inside another MERGE's output procedure and inside a file SORT's input
+        // or output procedure (§2023:14.9.24; Annex E.2 item 20): the static diagnostic COBOL1572, from the
+        // procedure-range pass ProcedureRangeRules.GateSortMergeProcedures (the paragraph-pc ranges are
         // available on this BoundMerge/BoundSort). Below 2023 the runtime EC-SORT-MERGE-ACTIVE raise in
         // CobolSort.Init covers the dynamic case when checking is enabled.
         return new BoundMerge(file, keys, collating, [.. usingFiles.Select(f => f.File)], [.. givingFiles.Select(f => f.File)], outputProc, _phrases.SortVaryingOf(file), ctx.SourceLine(m));

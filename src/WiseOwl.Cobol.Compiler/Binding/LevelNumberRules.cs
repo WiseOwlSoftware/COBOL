@@ -7,41 +7,41 @@ using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The arms of the level-number syntax rules — ISO §2023:13.18.33.3's four, plus the 2002 communication-record arm
-/// (ISO/IEC 1989:2002 13.16.31 SR2) — the rules that state, PER DATA DIVISION SECTION, which level-numbers
-/// an entry may carry. The arm is a property of the entry's SECTION, never of the entry itself, which is why the
+/// The arms of the level-number syntax rules, ISO §2023:13.18.33.3's four, plus the 2002 communication-record arm
+/// (ISO/IEC 1989:2002 13.16.31 SR2), the rules that state, per data division SECTION, which level-numbers
+/// an entry may carry. The arm is a property of the entry's section, never of the entry itself, which is why the
 /// screen classifies from the parse-tree ancestry instead of trusting any one binder's local knowledge.
 /// </summary>
 internal enum LevelNumberArm
 {
-    /// <summary>§2023:13.18.33.3 SR2 — a data description entry subordinate to an FD or SD entry. Note 77 is NOT in
+    /// <summary>§2023:13.18.33.3 SR2: a data description entry subordinate to an FD or SD entry. Note 77 is not in
     /// this set: a noncontiguous item has no meaning in a record area (§2023:13.18.33.4 GR2a).</summary>
     FileRecord,
 
-    /// <summary>ISO/IEC 1989:2002 13.16.31 SR2 — a data description entry subordinate to a CD entry (the rule's
+    /// <summary>ISO/IEC 1989:2002 13.16.31 SR2: a data description entry subordinate to a CD entry (the rule's
     /// subject list is "a CD, FD, or SD entry"; COBOL-2014 removed the communication facility, so §2023:13.18.33.3 SR2 names
     /// only FD and SD). Same permitted set as <see cref="FileRecord"/>, its own sentence and citation.</summary>
     CommunicationRecord,
 
-    /// <summary>§2023:13.18.33.3 SR5 — a data description entry in the WORKING-STORAGE, LOCAL-STORAGE or LINKAGE
+    /// <summary>§2023:13.18.33.3 SR5: a data description entry in the WORKING-STORAGE, LOCAL-STORAGE or LINKAGE
     /// section. The only arm that admits 77.</summary>
     NoncontiguousCapable,
 
-    /// <summary>§2023:13.18.33.3 SR4 — a report group description entry subordinate to an RD entry.</summary>
+    /// <summary>§2023:13.18.33.3 SR4: a report group description entry subordinate to an RD entry.</summary>
     ReportGroup,
 
-    /// <summary>§2023:13.18.33.3 SR6 — a screen description entry.</summary>
+    /// <summary>§2023:13.18.33.3 SR6: a screen description entry.</summary>
     ScreenItem,
 }
 
 /// <summary>
-/// Which of the four ISO §2023:13.16.2 general formats a DATA DESCRIPTION entry's BODY is written in. Decided from the
-/// BODY alone and never from the level-number, because the level-number is precisely what §2023:13.18.33.4 GR2 and
-/// §2023:13.16.3 SR1 constrain — using it as the evidence would make every one of those rules vacuous.
+/// Which of the four ISO §2023:13.16.2 general formats a data description entry's body is written in. Decided from the
+/// body alone and never from the level-number, because the level-number is precisely what §2023:13.18.33.4 GR2 and
+/// §2023:13.16.3 SR1 constrain: using it as the evidence would make every one of those rules vacuous.
 /// </summary>
 internal enum EntryBodyForm
 {
-    /// <summary>The §2023:13.10 constant entry (<c>01 name CONSTANT AS literal</c>) — not a §2023:13.16 data description
+    /// <summary>The §2023:13.10 constant entry (<c>01 name CONSTANT AS literal</c>), not a §2023:13.16 data description
     /// entry at all; its level rule is §2023:13.10.2 and lives with the constant bind.</summary>
     Constant,
 
@@ -49,7 +49,7 @@ internal enum EntryBodyForm
     Renames,
 
     /// <summary>§2023:13.16.2 Formats 3 and 4, the condition-name and validation formats: <c>88 [condition-name]
-    /// value-clause .</c> — a body whose clauses are ALL value clauses, and at least one.</summary>
+    /// value-clause .</c>, a body whose clauses are all value clauses, and at least one.</summary>
     ValueOnly,
 
     /// <summary>§2023:13.16.2 Format 1, the data-description format: anything else.</summary>
@@ -57,28 +57,28 @@ internal enum EntryBodyForm
 }
 
 /// <summary>
-/// THE level-number rule, written down ONCE. Two axes constrain a level-number and they are independent:
+/// The level-number rule, written down once. Two axes constrain a level-number and they are independent:
 /// <list type="bullet">
-/// <item>the SECTION the entry lives in — ISO §2023:13.18.33.3 SR2 / SR4 / SR5 / SR6, four different permitted sets;</item>
-/// <item>the general FORMAT the entry is written in — §2023:13.18.33.4 GR2b/GR2c ("may be used only as described by …")
+/// <item>the section the entry lives in (ISO §2023:13.18.33.3 SR2 / SR4 / SR5 / SR6, four different permitted sets);</item>
+/// <item>the general format the entry is written in (§2023:13.18.33.4 GR2b/GR2c ("may be used only as described by …")
 /// and §2023:13.16.3 SR1 ("Level-number may be 77 or 1 through 49" for a format-1 entry), plus §2023:13.16.3 SR2's
-/// obligation that a 77 entry name itself.</item>
+/// obligation that a 77 entry name itself).</item>
 /// </list>
-/// Four grammar rules spell a level-number (<c>dataDescriptionEntry</c>, <c>reportGroupEntry</c>, the report
-/// section's <c>constantEntry</c>, <c>screenDescriptionEntry</c>) and the sets they must satisfy differ; a per-binder
-/// copy of the test would be one copy per rule, and the binders historically carried ZERO.
+/// Four grammar rules spell a level-number (<c>dataDescriptionEntry</c>, <c>reportGroupEntry</c>,
+/// <c>constantEntry</c>, <c>screenDescriptionEntry</c>) and the sets they must satisfy differ; testing them in each
+/// binder would mean one copy of the rule per binder.
 /// </summary>
 internal static class LevelNumberRules
 {
-    /// <summary>One SECTION arm: its requirement sentence, its rule number, and the SPECIAL level-numbers it admits on
-    /// top of the universal 1–49 range (§2023:13.18.33.1).</summary>
+    /// <summary>One section arm: its requirement sentence, its rule number, and the special level-numbers it admits on
+    /// top of the universal 1-49 range (§2023:13.18.33.1).</summary>
     /// <param name="Citation">The rule's printed citation, edition-qualified, as the diagnostic quotes it.</param>
-    /// <param name="Requirement">The rule sentence, verbatim from §2023:13.18.33.3 but for its leading capital — the
+    /// <param name="Requirement">The rule sentence, verbatim from §2023:13.18.33.3 but for its leading capital, the
     /// diagnostic quotes the standard rather than paraphrasing it. The communication-record arm, which 2023 does not
     /// print, narrows the 2002 sentence's "a CD, FD, or SD entry" to the CD entry.</param>
-    /// <param name="Specials">The special level-numbers this arm admits (§2023:13.18.33.4 GR2). 1–49 is universal.</param>
+    /// <param name="Specials">The special level-numbers this arm admits (§2023:13.18.33.4 GR2). 1-49 is universal.</param>
     /// <param name="Citation1985">The 1985 rule's printed citation ("§1985:VI.5.7.3 SR2"), the one a program compiled at
-    /// <c>--std 85</c> reads (kb/Work PB4950); <see langword="null"/> when 1985 has no such arm (the screen).</param>
+    /// <c>--std 85</c> reads; <see langword="null"/> when 1985 has no such arm (the screen).</param>
     /// <param name="Requirement1985">The 1985 rule's sentence, verbatim but for its leading capital.</param>
     /// <param name="Citation2002">The same rule in §2002:13.16.31.2, which numbers the arms as 2023 does.</param>
     /// <param name="Citation2014">The same rule in §2014:13.18.33.2.</param>
@@ -97,12 +97,12 @@ internal static class LevelNumberRules
 
         /// <summary>§2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item
         /// within the hierarchical structure … In addition, level numbers 66, 77, and 88 are used to identify
-        /// special entries." The 1–49 range is common to every arm; <see cref="Specials"/> is the difference.</summary>
+        /// special entries." The 1-49 range is common to every arm; <see cref="Specials"/> is the difference.</summary>
         internal bool Permits(int level) => level is >= 1 and <= 49 || Array.IndexOf(Specials, level) >= 0;
     }
 
     /// <summary>The §2023:13.18.33.3 table. §2023:13.18.33.3 SR3 ("A level-number in the range of 1 through 9 may be
-    /// specified as 01 through 09") needs no row: it is a SPELLING permission, honoured by the VALUE screen, and the
+    /// specified as 01 through 09") needs no row: it is a spelling permission, honoured because the screen tests the level-number's value, and the
     /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.OnLevelNumber"/>'s length test.</summary>
     private static readonly Dictionary<LevelNumberArm, Arm> Table = new()
     {
@@ -113,7 +113,7 @@ internal static class LevelNumberRules
             + "values 01 through 49, 66, or 88",
             Requirement2002: "data description entries subordinate to a CD, FD, or SD entry shall have level-numbers with the "
             + "values 66, 88, or 1 through 49"),
-        // The communication section is gone from 2014 (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
+        // The communication section is gone from 2014 (§2014:E.2), so 2014 and 2023 name the 2002 rule.
         [LevelNumberArm.CommunicationRecord] = new("ISO §2002:13.16.31.2 SR2",
             "data description entries subordinate to a CD entry shall have level-numbers with the values "
             + "66, 88, or 1 through 49", [66, 88], "ISO §2002:13.16.31.2 SR2", "ISO §2002:13.16.31.2 SR2",
@@ -137,10 +137,10 @@ internal static class LevelNumberRules
     /// <summary>The rule for <paramref name="arm"/>.</summary>
     internal static Arm For(LevelNumberArm arm) => Table[arm];
 
-    /// <summary>Which §2023:13.18.33.3 arm governs this <c>levelNumber</c> node — decided by the entry rule that spells
-    /// it and, for a data description entry, by the SECTION that contains the entry. A <see langword="null"/>
-    /// result means the grammar grew an arm this table does not know; the screen then stays silent (never
-    /// over-rejects) and <c>LevelNumberArmDriftTests</c> fails, which is the mechanism that keeps this current.</summary>
+    /// <summary>Which §2023:13.18.33.3 arm governs this <c>levelNumber</c> node: decided by the entry rule that spells
+    /// it and, for a data description entry, by the section that contains the entry. A <see langword="null"/>
+    /// result means the screen stays silent (never over-rejects): a <c>constantEntry</c>, whose level rule is applied
+    /// where the constant is bound, or an entry in a place this table does not know.</summary>
     internal static LevelNumberArm? Classify(CobolParserCore.LevelNumberContext ctx) => ctx.Parent switch
     {
         CobolParserCore.DataDescriptionEntryContext e => e.Parent switch
@@ -163,7 +163,7 @@ internal static class LevelNumberRules
         _ => null,
     };
 
-    /// <summary>Which §2023:13.16.2 general format the entry's BODY is written in. Read from the body only — see
+    /// <summary>Which §2023:13.16.2 general format the entry's body is written in. Read from the body only, see
     /// <see cref="EntryBodyForm"/> for why the level-number may not participate.</summary>
     internal static EntryBodyForm BodyForm(CobolParserCore.DataDescriptionEntryContext entry)
     {
@@ -171,7 +171,7 @@ internal static class LevelNumberRules
         if (body?.constantEntryBody() is not null) return EntryBodyForm.Constant;
         if (body?.renamesClause() is not null) return EntryBodyForm.Renames;
         var clauses = body?.dataDescriptionClauses()?.dataDescriptionClause();
-        // §2023:13.16.2 Formats 3 and 4 are `88 [condition-name] value-clause .` — a value clause and nothing else.
+        // §2023:13.16.2 Formats 3 and 4 are `88 [condition-name] value-clause .`: a value clause and nothing else.
         // The grammar folds the condition-name, table and content-validation VALUE spellings into one
         // `valueClause` rule, so "every clause is a value clause" is the whole test. An entry with NO clauses is
         // not format 3 or 4 either: both formats require the value-clause.
@@ -186,19 +186,19 @@ internal static class LevelNumberRules
     internal static bool IsOfAnotherFormat(CobolParserCore.DataDescriptionEntryContext entry, int level) => (BodyForm(entry), level) is
         (EntryBodyForm.Renames, not 66) or (EntryBodyForm.DataDescription or EntryBodyForm.ValueOnly, 66) or (EntryBodyForm.DataDescription or EntryBodyForm.Renames, 88);
 
-    /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
-    /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives:
-    /// every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new
+    /// <summary>The name obligation of the §2023:13.16.2 format this entry is written in: the requirement text when
+    /// the entry's name slot breaks it, <see langword="null"/> when it does not. The one place the rule lives:
+    /// every format is read off its printed figure (§2023:13.16.2), so a new
     /// level-number format is one more arm here, not one more hand-written case in the pass.
     /// <list type="bullet">
-    /// <item>Format 1 is <c>level-number [ entry-name-clause ]</c>: the entry-name clause — data-name OR FILLER
-    /// (§2023:13.18.20.3 SR3) — and it may be omitted (§2023:13.16.3 SR4). Only level 77 narrows it: §2023:13.16.3 SR2, "The
+    /// <item>Format 1 is <c>level-number [ entry-name-clause ]</c>: the entry-name clause, data-name or FILLER
+    /// (§2023:13.18.20.3 SR3), and it may be omitted (§2023:13.16.3 SR4). Only level 77 narrows it: §2023:13.16.3 SR2, "The
     /// data-name format of the entry-name clause shall be specified if level-number is 77", and an omitted
     /// entry-name is the filler format by SR4.</item>
-    /// <item>Format 2 is <c>66 data-name-1 RENAMES …</c> (also §2023:13.18.45.2) — data-name-1 printed UNBRACKETED and
-    /// NOT as an entry-name clause, so neither omission nor FILLER (the entry-name clause's filler format,
+    /// <item>Format 2 is <c>66 data-name-1 RENAMES …</c> (also §2023:13.18.45.2), data-name-1 printed unbracketed and
+    /// not as an entry-name clause, so neither omission nor FILLER (the entry-name clause's filler format,
     /// §2023:13.18.20.2 format 3, which only format 1 carries) is the format.</item>
-    /// <item>Format 3 is <c>88 condition-name-1 value-clause .</c> — the name unbracketed; format 4 is
+    /// <item>Format 3 is <c>88 condition-name-1 value-clause .</c>, the name unbracketed; format 4 is
     /// <c>88 [ condition-name-2 ] value-clause .</c>, whose value-clause is §2023:13.18.63.2 format 5 with its
     /// required <c>{ INVALID | VALID }</c> choice. So a nameless 88 is legal only with that phrase (§2023:13.16.3
     /// SR24, "Format 3 or 4 is used for each condition-name"), and FILLER is never a condition-name in

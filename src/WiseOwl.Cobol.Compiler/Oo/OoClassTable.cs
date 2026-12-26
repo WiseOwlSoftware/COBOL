@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The PASS-1 class symbol table of a compilation group (OO deep-dive D1; ISO §2023:11.2/§2023:11.3/§2023:11.7): built from
+/// The PASS-1 class symbol table of a compilation group (ISO §2023:11.2/§2023:11.3/§2023:11.7): built from
 /// every <c>classDefinition</c> parse context BEFORE any unit binds, so a driver program's INVOKE / typed
-/// <c>USAGE OBJECT REFERENCE</c> resolves a class defined LATER in the source file (the cross-unit hard
-/// problem — "a genuine two-pass over the compilation group, owned by the BINDER"). Pass-2 (statement binding)
+/// <c>USAGE OBJECT REFERENCE</c> resolves a class defined later in the source file (the cross-unit hard
+/// problem, "a genuine two-pass over the compilation group, owned by the BINDER"). Pass-2 (statement binding)
 /// consults it to choose each INVOKE's call form and validate the method roster; the emitters only render the
 /// bound facts. Class and method names compare case-insensitively (§2023:8.3.2.2).
 /// </summary>
@@ -49,7 +49,7 @@ public sealed class OoClassTable
     internal void AddParameterized(OoInterfaceSymbol symbol) => _parameterizedInterfaces.Add(symbol);
 
     /// <summary>The group's object-class-names and interface-names: the symbol table's compilation-group tier
-    /// (<see cref="ObjectClassNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names"), where
+    /// (<see cref="ObjectClassNames"/>), where
     /// every class and interface this table builds is declared and every written or carried name of one resolves.</summary>
     internal ObjectClassNames Names { get; }
 
@@ -57,37 +57,37 @@ public sealed class OoClassTable
     public IReadOnlyList<OoClassSymbol> Classes => _classes;
     private readonly List<OoClassSymbol> _classes = [];
 
-    /// <summary>All interfaces in source order (§2023:11.6 — emitted as C# interfaces BEFORE the classes, purely
-    /// for readability; Roslyn needs no ordering). Interfaces and classes share ONE name namespace
-    /// (<see cref="ObjectClassNames"/> is asked for both at Build — a collision is COBOL0820, §2023:8.3.2.2).</summary>
+    /// <summary>All interfaces in source order (§2023:11.6, emitted as C# interfaces BEFORE the classes, purely
+    /// for readability; Roslyn needs no ordering). Interfaces and classes share one name namespace
+    /// (<see cref="ObjectClassNames"/> is asked for both at Build, a collision is COBOL0820, §2023:8.3.2.2).</summary>
     public IReadOnlyList<OoInterfaceSymbol> Interfaces => _interfaces;
     private readonly List<OoInterfaceSymbol> _interfaces = [];
 
-    /// <summary>The skeletons this group publishes, one per parameterized definition it writes (§2023:9.3.12 / §2023:9.3.13; DESIGN-external-repository
-    /// §2023:10.5), expanded or not, in source order.</summary>
+    /// <summary>The skeletons this group publishes, one per parameterized definition it writes (§2023:9.3.12 / §2023:9.3.13),
+    /// expanded or not, in source order.</summary>
     internal IReadOnlyList<SkeletonSource> Skeletons { get; }
 
-    /// <summary>The PARAMETERIZED class and interface definitions (§2023:9.3.12 / §2023:9.3.13), in source order: kept OUT of
-    /// <see cref="Classes"/> / <see cref="Interfaces"/> and out of every name lookup — each is a skeleton, its
-    /// expansions are the classes (<see cref="OoExpansion"/>) — but each is still a class or interface definition, so
-    /// the binder binds it as itself, for its own rules, and emits nothing from it (OO deep-dive D12).</summary>
+    /// <summary>The parameterized class and interface definitions (§2023:9.3.12 / §2023:9.3.13), in source order: kept out of
+    /// <see cref="Classes"/> / <see cref="Interfaces"/> and out of every name lookup, each is a skeleton, its
+    /// expansions are the classes (<see cref="OoExpansion"/>), but each is still a class or interface definition, so
+    /// the binder binds it as itself, for its own rules, and emits nothing from it.</summary>
     public IReadOnlyList<OoClassSymbol> ParameterizedClasses => _parameterizedClasses;
     private readonly List<OoClassSymbol> _parameterizedClasses = [];
     /// <summary>The interface twin of <see cref="ParameterizedClasses"/>.</summary>
     public IReadOnlyList<OoInterfaceSymbol> ParameterizedInterfaces => _parameterizedInterfaces;
     private readonly List<OoInterfaceSymbol> _parameterizedInterfaces = [];
 
-    /// <summary>⛔ EVERY CLASS DEFINITION BOUND AS ITSELF — the emitted classes and the unexpanded parameterized ones — the ONE
+    /// <summary>Every class definition bound as itself (the emitted classes and the unexpanded parameterized ones) the one
     /// enumeration each syntax-rule pass over class definitions reads: the OVERRIDE / FINAL
     /// resolution (<see cref="OverrideResolver.ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
     /// §2023:9.3.12 makes a parameterized definition a skeleton, but each rule of its text still governs it "whether or not
     /// anything expands it" (<c>OoDriver.BindParameterized</c>), so a pass that walks <see cref="Classes"/> alone
-    /// leaves the skeleton's rules unasked. An EXPANDED parameterized definition is in neither list: its expansions are
+    /// leaves the skeleton's rules unasked. An expanded parameterized definition is in neither list: its expansions are
     /// <see cref="Classes"/>.</summary>
     internal IEnumerable<OoClassSymbol> ClassDefinitions => _classes.Concat(_parameterizedClasses);
 
-    /// <summary>⛔ THE CLASSES IMPORTED CLASSES' CARRIED DEFINITIONS BIND TO (<see cref="OoClassSymbol.CopySource"/>; docs/OO_DESIGN.md,
-    /// "A copy of an imported class"), in the order <c>OoClassTableBuilder.Build</c> made them. In no name table and not in
+    /// <summary>The classes imported classes' carried definitions bind to (<see cref="OoClassSymbol.CopySource"/>),
+    /// in the order <c>OoClassTableBuilder.Build</c> made them. In no name table and not in
     /// <see cref="Classes"/>: each binds as a class (its data, its signatures, its bodies) only so that a class of the group can render
     /// a copy of it, and is neither emitted as a type of its own nor published.</summary>
     internal IReadOnlyList<OoClassSymbol> CopySources => _copySources;
@@ -110,14 +110,14 @@ public sealed class OoClassTable
     /// <summary>True for a parameterized class definition bound as itself: a skeleton, which nothing emits.</summary>
     internal bool IsSkeleton(OoClassSymbol cls) => _parameterizedClasses.Contains(cls);
 
-    /// <summary>The classes this compilation IMPORTED from the external repository (DESIGN-external-repository §10.1), in
+    /// <summary>The classes this compilation imported from the external repository, in
     /// the order they were first asked for. They are in no other list: nothing emits one, binds its data or walks its
     /// source, and a lookup reaches one by identity (<see cref="ObjectClassNames.ImportClass"/>) or by its table key
     /// (<see cref="OoClassSymbol.ImportedKey"/>).</summary>
     public IReadOnlyList<OoClassSymbol> ImportedClasses => _importedList;
     private readonly List<OoClassSymbol> _importedList = [];
 
-    /// <summary>The interfaces this compilation IMPORTED from the external repository (the twin of <see cref="ImportedClasses"/>),
+    /// <summary>The interfaces this compilation imported from the external repository (the twin of <see cref="ImportedClasses"/>),
     /// in the order they were first asked for: in no emission list, reached by identity (<see cref="ObjectClassNames.ImportInterface"/>)
     /// or by their table key (<see cref="OoInterfaceSymbol.ImportedKey"/>).</summary>
     public IReadOnlyList<OoInterfaceSymbol> ImportedInterfaces => _importedInterfaceList;
@@ -134,14 +134,14 @@ public sealed class OoClassTable
     /// <summary>Append an interface the name tier imported to <see cref="ImportedInterfaces"/>.</summary>
     internal void AddImported(OoInterfaceSymbol symbol) => _importedInterfaceList.Add(symbol);
 
-    /// <summary>This compilation group's symbol for the standard class BASE (ISO §16; <see cref="OoStandardClasses"/>).
+    /// <summary>This compilation group's symbol for the standard class BASE (ISO §2023:16; <see cref="OoStandardClasses"/>).
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>
     public OoClassSymbol StandardBase { get; } = OoStandardClasses.BuildBase();
 
-    /// <summary>True when a PARAMETERIZED class or interface definition of the group declares <paramref name="name"/>.
-    /// Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
-    /// — <see cref="OoExpansion"/> puts its EXPANSIONS here instead — so a lookup of its name misses; this is what
-    /// lets <see cref="OoNameResolution.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
+    /// <summary>True when a parameterized class or interface definition of the group declares <paramref name="name"/>.
+    /// Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately not in this table
+    /// (<see cref="OoExpansion"/> puts its expansions here instead) so a lookup of its name misses; this is what
+    /// lets <see cref="OoNameResolution.Resolve"/> say why (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
     /// paragraph").</summary>
     internal bool DeclaresParameterized(string name) => _expansionNames.DeclaresParameterized(name);
@@ -153,7 +153,7 @@ public sealed class OoClassTable
     private readonly ExpansionNames _expansionNames;
 
     /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method
-    /// prototype, of this table's definitions or of a parameterized definition bound as itself — the one OO question the group's
+    /// prototype, of this table's definitions or of a parameterized definition bound as itself, the one OO question the group's
     /// source-element tier asks to find a method's §2023:8.3.2.2 census (<see cref="SourceElementScopes.CensusOf(Antlr4.Runtime.RuleContext)"/>).
     /// Memoized by the definition's parse node; a definition with no symbol (one refused as a duplicate) is looked up again and
     /// answers null.</summary>
@@ -173,7 +173,7 @@ public sealed class OoClassTable
     /// it is what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
     private readonly SourceMap _sources;
 
-    /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE. For each method-name an interface
+    /// <summary>The one writer of the §2023:11.6.3 SR5 PRESENTED-PROTOTYPE choice. For each method-name an interface
     /// inherits from several interfaces and does not declare itself, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
@@ -185,7 +185,7 @@ public sealed class OoClassTable
     internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
         _inheritedPrototypeConflicts = [.. InterfaceDefinitions.SelectMany(isym => ChooseInheritedPrototypes(isym, edition))];
 
-    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of its methods
+    /// <summary>What an imported class or interface is told by, beside its record: the resolution signature of each of its methods
     /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoMethodSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
     /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>CompilationGroupBinder.Bind</c>
     /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
@@ -248,7 +248,7 @@ public sealed class OoClassTable
     internal IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)> InheritedPrototypeConflicts =>
         _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
 
-    /// <summary>⛔ THE ONE WRITER OF HOW A SUPER CALL REACHES ITS METHOD: every SUPER reaches the method it selected, and an unqualified
+    /// <summary>The one writer of how a SUPER call reaches its method: every SUPER reaches the method it selected, and an unqualified
     /// SUPER the runtime class's. Asked once, by <c>CompilationGroupBinder.Bind</c>, after every method body has bound (the
     /// selections are recorded as the bodies bind), of each class of the compilation as the runtime class:
     /// <list type="bullet">
@@ -256,7 +256,7 @@ public sealed class OoClassTable
     /// own, then each copy's, <see cref="OoClassSymbol.CopiedSuperclasses"/>): a C# base call there runs the nearest definition
     /// below it (<see cref="OoClassSymbol.BaseCallReach"/>); where that is not the method §2023:8.4.3.8.4 GR3 / GR4 selected,
     /// chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an earlier lineage also defines, the call
-    /// reaches the method's SUPER TARGET in the type that holds its definition.</item>
+    /// reaches the method's SUPER target in the type that holds its definition.</item>
     /// <item>Each SUPER entry of a class of its lineage (<see cref="OoClassSymbol.SuperEntries"/>): GR3 bases an unqualified
     /// SUPER's search on the methods of the runtime class, ignoring the containing class and its subclasses
     /// (<see cref="OoClassSymbol.SuperSearchMethods"/>). Where this class's answer differs from what reaches its own type from below
@@ -265,7 +265,7 @@ public sealed class OoClassTable
     /// </list>
     /// A SUPER target in a class of this compilation is recorded on the type that renders it (<see cref="OoClassSymbol.RecordSuperTarget"/>);
     /// a class imported from the external repository renders every method's target, for its module published its record, and so
-    /// do the standard class BASE's runtime types (DESIGN-external-repository §6.2, the SUPER contract), so no SUPER is refused.</summary>
+    /// do the standard class BASE's runtime types (the SUPER contract), so no SUPER is refused.</summary>
     internal void ResolveSuperCalls(EditionInfo edition)
     {
         foreach (var cls in Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
@@ -325,7 +325,7 @@ public sealed class OoClassTable
         }
     }
 
-    /// <summary>⛔ WHAT A CLASS'S OWN UNIVERSAL DISPATCH ASKS for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
+    /// <summary>What a class's own universal dispatch asks for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
     /// the dispatch it inherits answers it. Several methods of the name an invocation can bind are asked here, in resolution order
     /// (<see cref="MethodRoster.Candidates"/>). One method that overrides none is asked here too. One that overrides another is
     /// delivered by C# dispatch from the section below, which calls <c>this.M(…)</c>, unless that section would ask it by another

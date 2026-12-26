@@ -7,7 +7,7 @@ using System.Reflection.PortableExecutable;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE ASSEMBLY THAT STANDS IN FOR A MODULE THAT IS NOT DEPLOYED (DESIGN-external-repository §15.4; ISO
+/// <summary>The assembly that stands in for a module that is not deployed (ISO
 /// §2023:14.9.23.4 GR7b): the types and members of the absent module that other modules name, and nothing else, each member with
 /// the one body, which throws what <see cref="ProgramRegistry.ModuleNotAvailable"/> answers. The CLR resolves a type where it
 /// compiles the .NET method that names it, which is before the statement; with the stand-in loaded it finds one, so the program

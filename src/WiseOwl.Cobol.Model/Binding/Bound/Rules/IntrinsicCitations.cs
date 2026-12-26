@@ -9,13 +9,13 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>
-/// ⛔ HOW A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION'S ARGUMENT CITES THE RULE OF THE EDITION IN FORCE (kb/Work PB4950: "a diagnostic
-/// cite the rule of the edition the program was compiled under"; likewise for 2002 and 2014). The argument rules are written once, as
-/// §2023:15.n.3 clauses on the schema rows of <see cref="IntrinsicArgumentRules"/>; a program compiled at <c>--std 85</c> has the functions
+/// How a diagnostic about an intrinsic function's argument cites the rule of the edition in force (likewise for 2002 and 2014).
+/// The argument rules are written once, as
+/// §2023:15.n.3 clauses on the schema rows of <see cref="IntrinsicCatalog"/>; a program compiled at <c>--std 85</c> has the functions
 /// only through the 1989 amendment's Intrinsic Function module (ANSI X3.23a-1989 Section A), whose paragraph for a function states the
 /// function's argument rules under <c>A.2.n.3</c> ("Arguments") and whose paragraph A.2.2 states the argument types; a program compiled at
 /// <c>--std 2002</c> or <c>--std 2014</c> has them under the function's own <c>15.n.2</c> clause of that edition. This class is the
-/// ONE place the choice is made, so a message asks it instead of spelling its own edition comparison.
+/// one place the choice is made, so a message asks it instead of spelling its own edition comparison.
 /// <para>A function the edition does not define (every one a later edition introduced) has no rule to cite there, so its message
 /// keeps the 2023 clause and says so with the edition gate's own phrase, "(targeting COBOL-85)": the construct is not
 /// in the edition, and the gate (COBOL1502) already refused the function.</para>
@@ -36,7 +36,7 @@ internal static partial class IntrinsicCitations
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
     /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it:
-    /// through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
+    /// through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85, the paragraph
     /// <see cref="IntrinsicCatalog.Paragraph1989"/> derives, with the row's rule number (<c>§1989:A.2.40.3 AR2</c>), the same rule under
     /// the function's own clause of ISO/IEC 1989:2002 and 1989:2014 at those editions (<see cref="OfEdition"/>, as <see cref="Clause"/>
     /// derives it: <c>§2002:15.68.2 AR2</c>), and the row's COBOL-2023 rule (<see cref="IntrinsicSig.DomainRule"/>) at COBOL-2023. Every
@@ -167,7 +167,7 @@ internal static partial class IntrinsicCitations
     /// <summary>COBOL-85, whose rules the 1989 module's paragraph numbers, and COBOL-2023, whose citation is the given one.</summary>
     private static readonly RuleNumbering Unnumbered = new(0, FrozenDictionary<(IntrinsicFunction Function, int Rule), int?>.Empty);
 
-    /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB4950): the citation
+    /// <summary>A §2023:15 citation a message spells, as the edition in force prints it: the citation
     /// <paramref name="cite2023"/> (one, <c>§2023:15.19.3 AR3</c>; the legacy spellings <c>r3</c> and <c>rule 3</c> are read as the
     /// rule) as the standard of the program's edition numbers it, its standard named (<see cref="EditionInfo.Designated"/>).
     /// COBOL-2023 prints it unchanged; COBOL-2002 and COBOL-2014 the rule of the same function in their own text (an argument
@@ -240,11 +240,11 @@ internal static partial class IntrinsicCitations
         return $"{key} {kind}{m.Groups[4].Value}{m.Groups[5].Value}";
     }
 
-    /// <summary>The clause that states the TYPES of argument a function takes — §2023:15.3 at COBOL-2023, §2014:15.3 and §2002:15.2 at those
+    /// <summary>The clause that states the types of argument a function takes: §2023:15.3 at COBOL-2023, §2014:15.3 and §2002:15.2 at those
     /// editions, paragraph A.2.2 of the 1989 module at COBOL-85.</summary>
     public static string ArgumentTypes(EditionInfo edition) => edition.Cite("§1989:A.2.2", "§2023:15.3", "§2002:15.2", "§2014:15.3");
 
-    /// <summary>The rule that states argument type 6, INTEGER — §2023:15.3 AR6, the fifth type of §2014:15.3 and §2002:15.2 (AR5); at COBOL-85
+    /// <summary>The rule that states argument type 6, INTEGER: §2023:15.3 AR6, the fifth type of §2014:15.3 and §2002:15.2 (AR5); at COBOL-85
     /// the fourth type of paragraph A.2.2 ("An arithmetic expression which will always result in an integer value must be specified").</summary>
     public static string IntegerType(EditionInfo edition) => edition.Cite("§1989:A.2.2 AR4", "§2023:15.3 AR6", "§2002:15.2 AR5", "§2014:15.3 AR5");
 
@@ -264,13 +264,13 @@ internal static partial class IntrinsicCitations
         EditionInfo.Designated("§2023:14.6.8.3"),
         EditionInfo.Designated("§2002:13.16.58.3 GR12"), EditionInfo.Designated("§2014:13.18.60.3 GR12"));
 
-    /// <summary>The rule that bars a numeric function from a position that needs an integer — §2023:8.4.3.2.3 SR11, §2014:8.4.2.2.2 SR11 and
+    /// <summary>The rule that bars a numeric function from a position that needs an integer: §2023:8.4.3.2.3 SR11, §2014:8.4.2.2.2 SR11 and
     /// §2002:8.4.2.2.2 SR9; at COBOL-85 paragraph A.2.3 of the 1989 module ("A numeric function may not be referenced where an integer operand
     /// is required").</summary>
     public static string NumericFunctionAsInteger(EditionInfo edition) =>
         edition.Cite("§1989:A.2.3", "§2023:8.4.3.2.3 SR11", "§2002:8.4.2.2.2 SR9", "§2014:8.4.2.2.2 SR11");
 
-    /// <summary>The rule that bars an integer function (all but the integer form of ABS) from a position that needs an unsigned integer —
+    /// <summary>The rule that bars an integer function (all but the integer form of ABS) from a position that needs an unsigned integer:
     /// §2023:8.4.3.2.3 SR12, §2014:8.4.2.2.2 SR12 and §2002:8.4.2.2.2 SR10; the 1989 module (paragraph A.2.3) states no rule for
     /// an unsigned-integer position, and says so at COBOL-85.</summary>
     public static string IntegerFunctionAsUnsigned(EditionInfo edition) =>

@@ -10,7 +10,7 @@
   ],
   "rule1985": "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1",
   "doc": [
-    "COBOL2634 — a file-name is specified in a second SELECT clause of the same factory, function, object",
+    "COBOL2634: a file-name is specified in a second SELECT clause of the same factory, function, object",
     "or program (ISO §2023:12.4.5.2 SR2). The second entry must not replace the first in the binder's name",
     "map, or the program would run against whichever ASSIGN target came last. Reported by",
     "<c>FileControlBinder.ScreenFileNamesSelectedOnce</c> at the second SELECT."

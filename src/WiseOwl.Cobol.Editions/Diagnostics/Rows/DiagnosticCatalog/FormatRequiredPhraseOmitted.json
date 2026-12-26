@@ -21,18 +21,17 @@
   "citation": "ISO §2023:14.9.34.2 / §2023:14.9.38.2 / §2023:14.9.31.2 / §2023:5.2.2",
   "rule1985": "§1985:XI.4.3.2 / §1985:IV.2.1.4 / §1985:XI.4.3.4 GR2",
   "comment": [
-    "The MIRROR of COBOL1720, and the falsely-PERMISSIVE twin of the OCR's falsely-restrictive bias.",
-    "§2023:5.2.6.2 makes BRACKETS the only thing that lets a portion of a general format be",
-    "omitted, and §2023:5.2.2 makes an underlined keyword required subject to those conventions — so a phrase",
-    "line printed with NO brackets is MANDATORY, and a grammar that writes it `phrase?` under-rejects.",
-    "The rule is a property of the printed FORMAT, so one descriptor carries the shape and each call site",
-    "quotes its own §, exactly as COBOL1694/COBOL1720 do. It is screened at BIND time, not in the",
+    "The mirror of COBOL1720 (a phrase written where it is forbidden): a required phrase is omitted.",
+    "§2023:5.2.6.2 makes brackets the only thing that lets a portion of a general format be",
+    "omitted, and §2023:5.2.2 makes an underlined keyword required subject to those conventions, so a phrase",
+    "line printed with no brackets is mandatory.",
+    "The rule is a property of the printed format, so one descriptor carries the shape and each call site",
+    "quotes its own §, exactly as COBOL1694/COBOL1720 do. It is screened at bind time, not in the",
     "grammar, on purpose: the grammar already builds a tree the binder can read, and a bind-time",
-    "diagnostic NAMES the rule and the omitted phrase where a parse error can only say \"extraneous input\".",
-    "MEASURED SWEEP (scripts/spec sweep over every `General format` <pre> block in",
-    "specs/ISO_COBOL_2023.md): §2023:14.9.34.2's `AT END imperative-statement-1` is the ONLY unbracketed conditional",
+    "diagnostic names the rule and the omitted phrase where a parse error can only say \"extraneous input\".",
+    "§2023:14.9.34.2's `AT END imperative-statement-1` is the only unbracketed conditional",
     "phrase line in any §2023:14.9 statement format. SEARCH's two `WHEN` groups are the only other mandatory",
-    "phrases and the grammar already writes them `+`. RequiredFormatPhraseDriftTests re-derives that."
+    "phrases and the grammar writes them `+`. RequiredFormatPhraseDriftTests checks this."
   ],
   "arms": [
     {

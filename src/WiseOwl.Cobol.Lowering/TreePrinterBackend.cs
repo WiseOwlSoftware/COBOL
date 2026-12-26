@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// A BACK END THAT PRINTS THE EMIT TREE (kb/Work PB6838, PB6855; the plan's section 1): <see cref="Emit"/> lowers the bound compilation ONCE (<see cref="Lowerer.Lower"/>, the
+/// A back end that prints the emit tree: <see cref="Emit"/> lowers the bound compilation once (<see cref="Lowerer.Lower"/>, the
 /// <see cref="CompilePhase.Lower"/> phase) and hands the module to <see cref="Print"/>, the one entry a composite (<see cref="AutoBackend"/>) also uses, so the tree is built once per
 /// compile on every route and nothing is lowered twice.
 /// </summary>

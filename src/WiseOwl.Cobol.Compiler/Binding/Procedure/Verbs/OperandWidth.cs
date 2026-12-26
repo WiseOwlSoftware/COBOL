@@ -10,20 +10,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// a width and for the statements that compare one.</summary>
 internal static class OperandWidth
 {
-    /// <summary>The statically knowable width (character positions) of a function argument — TOTAL over the
-    /// static shapes (AR-15.26.3-2, AR-15.66.3-2): null ONLY when the length genuinely exists
-    /// at run time. A partial function returning null for a GROUP, a REF-MOD view, an ALL literal
-    /// or a figurative would let the call site's <c>is {{ }}</c> guard read every null as "skip the screen" —
-    /// so a six-position group or <c>ALL "QQ"</c> as a substitution character would sail past the §2023:15.26.3 AR2 /
-    /// §2023:15.66.3 AR2 one-position rule with no diagnostic, while the equivalent plain literal is rejected: a
-    /// partial function where the rule needs a total one.</summary>
-    /// <remarks>The CATEGORY twin (<see cref="OperandClass.OperandCategory"/>) is TOTAL as well: groups answer their §2023:8.5.2.1 class, ALL literals their literal's category,
-    /// and a ref-mod view the §2023:8.4.3.3.4 GR6 rewrite, with MAX/MIN's type resolution and body choice aligned
-    /// on the one classifier.</remarks>
+    /// <summary>The statically knowable width (character positions) of an operand. It answers every operand whose width is fixed
+    /// at compile time, a group, a reference-modified view, an ALL literal and a figurative included, because a caller reads null
+    /// as "there is no width to check": a null for one of those would let a six-position group or <c>ALL "QQ"</c> as a
+    /// substitution character pass the one-position rule (§2023:15.26.3 AR2, §2023:15.66.3 AR2) with no diagnostic, while the
+    /// equal plain literal is rejected. Null is the answer where the length exists only at run time, and where there is no declared
+    /// width to read (a literal with no value, an item whose description was refused, NULL).</summary>
+    /// <remarks>The category counterpart (<see cref="OperandClass.OperandCategory"/>) answers every static shape too: a group its
+    /// §2023:8.5.2.1 class, an ALL literal its literal's category, and a reference-modified view the §2023:8.4.3.3.4 GR6 rewrite.
+    /// MAX and MIN resolve their type and choose their body from that one classifier.</remarks>
     internal static int? KnownWidth(BoundOperand op) => op switch
     {
         BoundStringLiteral sl => sl.NoValue ? null : sl.Value.Length,
-        // §2023:8.4.3.3 — a ref-mod view with a LITERAL length has that static width, and so has one whose length is omitted
+        // §2023:8.4.3.3: a ref-mod view with a literal length has that static width, and so has one whose length is omitted
         // over an identifier-1 of static length with a literal leftmost position (the positions from the leftmost to the end,
         // §2023:8.4.3.3.4 GR5c); a computed position is genuinely runtime.
         // A table(ALL) argument is its element as a static classifier sees it (TableAllPlace's own contract), so
@@ -33,16 +32,16 @@ internal static class OperandWidth
         // A function-identifier whose definition fixes its returned value's length (IntrinsicSig.Length).
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => ResultWidth(call),
         BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
-        // An item whose description (or a subordinate's) was refused has no width the program declared (kb/Work PB7383).
+        // An item whose description (or a subordinate's) was refused has no width the program declared.
         BoundFieldOperand { Place.Item: { } refused } when RecordTree.HasRefusedDescription(refused) => null,
-        // A group's width is static exactly when nothing beneath it varies at run time — the §2023:15.50.4 RV7
+        // A group's width is static exactly when nothing beneath it varies at run time: the §2023:15.50.4 RV7
         // dynamic guards plus an ODO subordinate's varying current length (§2023:13.18.38.4 GR7/GR8).
         BoundFieldOperand { Place.Item: { IsGroup: true } g } => LengthBinder.HasRuntimeLength(g) ? null : g.ImageWidth,
         BoundFieldOperand { Place.Item: { } item } => item.ImageWidth,
-        BoundAllLiteral a => a.NoValue ? null : a.Literal.Length,   // §2023:8.3.3.6.4 GR3c — a length-unspecified context takes the literal once
-        BoundFigurative => 1,                    // §2023:8.3.3.6.4 GR3b — a bare figurative is ONE character
-        BoundPredefinedNull => null,             // §2023:8.4.3.10.1 — an address of class pointer: no character width
-        _ => null,   // computed results / error operands — genuinely runtime
+        BoundAllLiteral a => a.NoValue ? null : a.Literal.Length,   // §2023:8.3.3.6.4 GR3c: a length-unspecified context takes the literal once
+        BoundFigurative => 1,                    // §2023:8.3.3.6.4 GR3b: a bare figurative is one character
+        BoundPredefinedNull => null,             // §2023:8.4.3.10.1: an address of class pointer: no character width
+        _ => null,   // computed results / error operands: genuinely runtime
     };
 
     /// <summary>The static character positions of a function call's returned value, or of its reference-modified part: the catalog's
@@ -93,7 +92,7 @@ internal static class OperandWidth
         whole is { } most ? start is PositionConstant { Value: >= 1 and <= int.MaxValue } left ? most - (int)left.Value + 1 : most : null;
 
     /// <summary>Whether <paramref name="op"/> can be a zero-length item (§2014:8.5.4, §2002:8.5.4): an item whose minimum length is zero, or an
-    /// intrinsic function that can return a zero-length value (§2014:8.5.4 GR6, §2002:8.5.4 GR5) — TRIM, and a function whose returned value is as
+    /// intrinsic function that can return a zero-length value (§2014:8.5.4 GR6, §2002:8.5.4 GR5): TRIM, and a function whose returned value is as
     /// long as an argument that can be one.</summary>
     internal static bool CanBeZeroLength(BoundOperand op) => op switch
     {

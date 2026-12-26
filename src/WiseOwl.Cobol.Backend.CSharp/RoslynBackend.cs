@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// The C# back end (<see cref="BackendId.CSharp"/>, the one <see cref="CodeGenBackend"/> of this assembly; kb/Work PB6832):
+/// The C# back end (<see cref="BackendId.CSharp"/>, the one <see cref="CodeGenBackend"/> of this assembly):
 /// lowers the bound tree (<see cref="Lowerer.Lower"/>), prints the result as typed-native C# (<see cref="CSharpPrinter"/>), compiles it into a runnable .NET assembly with
 /// Roslyn, and deploys it (<see cref="AssemblyPackager"/>) so the result runs with <c>dotnet &lt;name&gt;.dll</c>. A host
 /// composes it: <c>CompilerDriver.Compile(options, new RoslynBackend())</c>.
@@ -27,7 +27,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>Roslyn's ERR_TooManyUserStrings: the assembly's user-string heap is full.</summary>
     private const string TooManyUserStrings = "CS8103";
 
-    /// <summary>Write the emit tree beside the assembly as <c>&lt;out&gt;.tree.txt</c> (the hidden <c>--emit-tree</c> option; kb/Work PB6848): <see cref="EmitTreeDump"/>'s
+    /// <summary>Write the emit tree beside the assembly as <c>&lt;out&gt;.tree.txt</c> (the hidden <c>--emit-tree</c> option): <see cref="EmitTreeDump"/>'s
     /// canonical text of the lowered module, under the verdict of <see cref="EmitTreeChecker"/>. A debugging aid: the file is neither the program nor a cache input.</summary>
     public bool EmitTree { get; init; }
 
@@ -67,18 +67,18 @@ public sealed class RoslynBackend : TreePrinterBackend
             File.WriteAllText(treePath, TreeFile(module, options.DocumentRoot));
             written.Add(Path.GetFullPath(treePath));
             // The families that built at least one node, beside the tree (the canonical dump carries no origin): what the architecture oracle's
-            // `--conversion --families` reads to hold a moved tree to the family that moved it (kb/Work PB6871).
+            // `--conversion --families` reads to hold a moved tree to the family that moved it.
             string familiesPath = Path.ChangeExtension(options.OutputPath, ".families.txt");
             File.WriteAllText(familiesPath, string.Join('\n', EmitCensus.Of(module).FamiliesUsed) + "\n");
             written.Add(Path.GetFullPath(familiesPath));
         }
         writeSpan.Dispose();
 
-        // A group with a main program is an executable; one without is a LIBRARY (DESIGN-external-repository §7.2): no
+        // A group with a main program is an executable; one without is a library: no
         // Main, no runtimeconfig.json, reached through its host entries and the sibling probe. BoundCompilation.MainUnit is
-        // the one answer, which EmitMain read too.
+        // the one answer, which the lowering's EmitMain reads too.
         bool library = program.MainUnit is null;
-        // DESIGN-listing.md section 6.9: the portable PDB beside the assembly holds each COBOL statement's sequence point.
+        // The portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
             library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [], MemberLimits, out var excess);
@@ -92,7 +92,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             written.Add(Path.GetFullPath(options.OutputPath));
             if (pdbPath is not null) written.Add(Path.GetFullPath(pdbPath));
             using (PhaseTimings.Begin(CompilePhase.Write))
-                written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // P7 Step 2 — packaging off Compile
+                written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // packaging is done here, not inside Compile
         }
         return new BackendArtifact(result.Success, Neutral(result.Diagnostics, options.DocumentRoot), csPath,
             result.Success ? options.OutputPath : null,
@@ -105,18 +105,18 @@ public sealed class RoslynBackend : TreePrinterBackend
         string? documentRoot = null)
         => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs), documentRoot);
 
-    /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (DESIGN-listing.md section 6.3: one diagnostic record for every phase), each rendering the
+    /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (one diagnostic record for every phase), each rendering the
     /// line Roslyn's own <see cref="Diagnostic.ToString"/> renders (its <c>DiagnosticFormatter</c>): the mapped source
     /// position when the diagnostic lies in a file, else none, and the message in the current UI culture.
     /// <c>RoslynFreeSeamDriftTests</c> pins the two texts equal for a diagnostic in no mapped file. A position a line directive maps to a
     /// COBOL file names that file by its full path (<see cref="SourceDocuments.PathOf"/> of the directive's document name against
-    /// <paramref name="documentRoot"/>, <see cref="BackendOptions.DocumentRoot"/>; DESIGN-listing.md section 6.9), the path every other
+    /// <paramref name="documentRoot"/>, <see cref="BackendOptions.DocumentRoot"/>), the path every other
     /// reader of the compilation's files resolves, so the listing places it on its line and the command line names a file the user
-    /// can open from wherever the compiler ran. A HIDDEN diagnostic (Roslyn's severity for
+    /// can open from wherever the compiler ran. A hidden diagnostic (Roslyn's severity for
     /// what is "not surfaced through normal means", such as an unnecessary using directive) is not a diagnostic of the
     /// compilation and is not carried.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1305:Specify IFormatProvider",
-        Justification = "The message is the user's, in the UI culture Roslyn's DiagnosticFormatter prints it in (RoslynFreeSeamDriftTests); InvariantCultureScope sets CurrentCulture only, and governs generated text, not this (kb/Work PB6282).")]
+        Justification = "The message is the user's, in the UI culture Roslyn's DiagnosticFormatter prints it in (RoslynFreeSeamDriftTests); InvariantCultureScope sets CurrentCulture only, and governs generated text, not this.")]
     internal static IReadOnlyList<Frontend.Diagnostics.Diagnostic> Neutral(IReadOnlyList<Diagnostic> diagnostics, string? documentRoot)
     {
         var neutral = new List<Frontend.Diagnostics.Diagnostic>(diagnostics.Count);
@@ -159,14 +159,14 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>
     /// Compile <paramref name="csharpSource"/> to an assembly of <paramref name="outputKind"/> (a console application
     /// for a group with a main program, a library otherwise) at <paramref name="outputDllPath"/>.
-    /// PURE C#→assembly since P7 Step 2: the packaging side effects (runtimeconfig + runtime deploy) live in
-    /// <see cref="AssemblyPackager"/>, invoked by <see cref="Emit"/> on success — the only writes here are the
-    /// assembly itself and the failed-emit cleanup.
+    /// Pure C#→assembly: the packaging side effects (runtimeconfig and runtime deploy) live in
+    /// <see cref="AssemblyPackager"/>, which <see cref="PrintModule"/> invokes on success. The only writes here are the
+    /// assembly, its PDB when one is asked for, and the failed-emit cleanup of their temporaries.
     /// </summary>
-    /// <param name="pdbPath">Where the portable PDB is written beside the assembly (DESIGN-listing.md section 6.9), or null for none. The
+    /// <param name="pdbPath">Where the portable PDB is written beside the assembly, or null for none. The
     /// assembly names it by its file name alone, so the assembly's bytes do not depend on the directory it is written to.</param>
     /// <param name="assemblyName">The emitted assembly's simple name (the COBOL PROGRAM-ID).</param>
-    /// <param name="outputKind">The assembly's kind (DESIGN-external-repository §7.2).</param>
+    /// <param name="outputKind">The assembly's kind.</param>
     /// <param name="repositoryReferences">The assemblies of the external repository the generated code names a type of
     /// (<see cref="BackendOptions.RepositoryReferences"/>): referenced beside the framework and the runtime.</param>
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
@@ -206,26 +206,26 @@ public sealed class RoslynBackend : TreePrinterBackend
                 optimizationLevel: OptimizationLevel.Release,
                 // The generated source is machine-emitted and self-consistent; nullable warnings on it are noise.
                 nullableContextOptions: NullableContextOptions.Disable,
-                // §2023:15.99.3 RV3's object-code half, decided EXPLICITLY: deterministic PE — the
+                // §2023:15.99.3 RV3's object-code half, decided explicitly: deterministic PE, the
                 // COFF TimeDateStamp becomes a content hash and the MVID is content-derived, so the generated
-                // object code provides NO compilation date and time and r3's "if provided in … the generated
+                // object code provides no compilation date and time and r3's "if provided in … the generated
                 // object code" condition is not engaged (the only compilation time a produced program carries
                 // is WHEN-COMPILED's own baked constant). Identical source + references → byte-identical
-                // assembly (reproducible builds, the modern toolchain norm — csc has defaulted to
+                // assembly (reproducible builds, the modern toolchain norm, csc has defaulted to
                 // /deterministic since VS2017; only the Roslyn API's back-compat default is false).
                 deterministic: true,
                 concurrentBuild: concurrent)
-                // A source namespace or type meeting an imported one of the same full name is a WARNING in C# (CS0435,
-                // CS0436, CS0437) and means the compile silently chose one of two declarations — which in this design is a
-                // repository defect that must stop it (DESIGN-external-repository §10.2). The driver surfaces only errors from
+                // A source namespace or type meeting an imported one of the same full name is a warning in C# (CS0435,
+                // CS0436, CS0437) and means the compile silently chose one of two declarations, which in this design is a
+                // repository defect that must stop it. The driver surfaces only errors from
                 // the backend, because generated C# for legal COBOL draws warnings no emitter change can remove (CS1718), so these
                 // three are escalated, not surfaced with the rest.
                 .WithSpecificDiagnosticOptions(ImportedTypeCollisions));
 
-        // §7.5's file protocol: the assembly is emitted to a temporary beside the output and renamed over it, so a
-        // compilation or a running program reading the output directory (a repository directory, §7.4) never sees a
-        // partial assembly, and a failed Emit — which leaves a partial/0-byte file, the swept phantom-RUNERR class
-        // (ST133A/ST134A/SQ203A) — deletes only its temporary and leaves the previous build in place.
+        // The output file protocol (OutputFileProtocol): the assembly is emitted to a temporary beside the output and renamed over it, so a
+        // compilation or a running program reading the output directory (a repository directory) never sees a
+        // partial assembly, and a failed Emit, which leaves a partial or 0-byte file, deletes only its temporary and
+        // leaves the previous build in place.
         // The PDB follows the same protocol: written to its own temporary in the same emit, renamed over its target after the assembly.
         compileSpan.Dispose();
         using var emitSpan = PhaseTimings.Begin(CompilePhase.RoslynEmit);
@@ -254,9 +254,9 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads.
     /// Below it, one thread does the work in less CPU and, for a program this small, about the same wall time: the worker threads
     /// of a cold process spin and contend on the JIT of the same Roslyn methods and add only overhead. Measured on a loaded
-    /// 32-processor host, cold process, Release host compiling the emitted C#: a 9 KB program (9 methods) 1.6 s CPU with
-    /// threads and 1.5 s without; a 107 KB one 2.5 s against 2.0 s with 1.9 s wall rising to 2.2 s; a 264 KB one 4.0 s against 2.8 s
-    /// with 2.6 s wall rising to 3.2 s; a 904 KB one (547 methods) 7.5 s against 6.4 s with 3.0 s wall rising to 6.3 s. So threads
+    /// 32-processor host, cold process, Release host compiling the emitted C#: a 9 kb program (9 methods) 1.6 s CPU with
+    /// threads and 1.5 s without; a 107 kb one 2.5 s against 2.0 s with 1.9 s wall rising to 2.2 s; a 264 kb one 4.0 s against 2.8 s
+    /// with 2.6 s wall rising to 3.2 s; a 904 kb one (547 methods) 7.5 s against 6.4 s with 3.0 s wall rising to 6.3 s. So threads
     /// buy wall time at a CPU cost that grows with size, and are kept only where the wall time they save is seconds, for a person
     /// waiting on one large compile; a batch of compiles (a test run) is bound by CPU and has no use for them.</summary>
     private const int ConcurrentBuildSourceLength = 512 * 1024;
@@ -270,12 +270,12 @@ public sealed class RoslynBackend : TreePrinterBackend
         };
 
     /// <summary>
-    /// The reference set: the framework's REFERENCE assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
+    /// The reference set: the framework's reference assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
     /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
     /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
-    /// CACHED for the process lifetime — both are stable per process, and building the set does ~160
+    /// Cached for the process lifetime, both are stable per process, and building the set does ~160
     /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
-    /// of times per run (rearchitecture P0 step 2). ⛔ Every file of it is there and whole, or the set is not built: the two
+    /// of times per run. Every file of it is there and whole, or the set is not built: the two
     /// paths are checked (<see cref="CompilerDeploymentException"/>), and the runtime is never left out of the set, which
     /// would compile every program to an error on every runtime name.
     /// </summary>

@@ -15,17 +15,17 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE NAMESPACE OF THE NAMES A COMPILATION GROUP EXTERNALIZES TO THE OPERATING ENVIRONMENT (§2023:8.3.2.2, §2014:8.3.1.1.1,
+/// The one namespace of the names a compilation group externalizes to the operating environment (§2023:8.3.2.2, §2014:8.3.1.1.1,
 /// §2002:8.3.1.1.1; COBOL2213). Its population is the clause's own two-item list: "program-names of outermost programs,
 /// object-class-names, function-prototype-names, interface-names, method-names, program-prototype-names, property-names, and
 /// user-function-names", and the "data-names, file-names, and record-names of items described with the EXTERNAL attribute". A
 /// name with an AS phrase enters as the literal's content, any other as the word (<see cref="ExternalizedNames"/>, the mapping
 /// rule of DOC-A.1-68); a contained program's name is not externalized and is never here.
 /// <para>The clause states two rules over that population. <i>"all instances of a given name that is externalized to the
-/// operating environment shall identify the same kind of entity or item"</i> refuses every pair of DIFFERENT kinds
+/// operating environment shall identify the same kind of entity or item"</i> refuses every pair of different kinds
 /// (<see cref="ExternalizedKind"/>), method-names and property-names included. <i>"Except for method-names and property-names,
 /// when two or more source elements identify something with the same externalized name, they refer to the same instance"</i>
-/// refuses a pair of ONE kind that cannot be one instance: two definitions. Two methods of one name, two properties of one name,
+/// refuses a pair of one kind that cannot be one instance: two definitions. Two methods of one name, two properties of one name,
 /// two descriptions of one EXTERNAL item, and a prototype or REPOSITORY specifier beside the definition it names are no
 /// conflict (§2023:10.6.2 SR2 and SR3 legislate for the prototype beside its definition).</para>
 /// <para>Only words the group writes take part, because the clause externalizes "user-defined words": the methods of the standard
@@ -79,13 +79,13 @@ internal sealed class ExternalizedNamespace(BindSession session)
                 if (entry.Reported.Add(instance.Kind)) ReportTwoKinds(first, instance);
             }
             else if (!instance.IsDefinition) continue;
-            else if (first.IsDefinition) ReportTwoDefinitions(first, instance);   // the FIRST stays the survivor
+            else if (first.IsDefinition) ReportTwoDefinitions(first, instance);   // the first stays the survivor
             else entry.First = instance;   // the definition a later definition is compared with
         }
     }
 
     /// <summary>§2023:8.4.6.4 states its own compilation-group uniqueness for object-class-names and interface-names, and the
-    /// group tier enforces it on the declared WORD, parameterized definitions included (COBOL0820). What is left for this
+    /// group tier enforces it on the declared word, parameterized definitions included (COBOL0820). What is left for this
     /// namespace is a pair whose words differ and whose externalized names coincide.</summary>
     private static bool IsReportedByItsWord(Instance first, Instance second) =>
         first.Kind is ExternalizedKind.Class or ExternalizedKind.Interface
@@ -146,7 +146,7 @@ internal sealed class ExternalizedNamespace(BindSession session)
         string tail = "") =>
         new(kind, word, externalized, Spell(IdParagraph(kind), written, word, externalized) + tail, at, IsDefinition: true);
 
-    /// <summary>The EXTERNAL data items, records and files of EVERY source element: a contained program's and a class's (object and
+    /// <summary>The EXTERNAL data items, records and files of every source element: a contained program's and a class's (object and
     /// factory halves) included, since the clause names the item, not the unit that holds it. One producer per source element
     /// (<see cref="LinkageBinder.ExternalizedSubjects"/>), the same one its own §2023:13.18.22.3 SR2 screen reads.</summary>
     private IEnumerable<Instance> ExternalItems(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes)
@@ -256,7 +256,7 @@ internal sealed class ExternalizedNamespace(BindSession session)
         _ => throw new InvalidOperationException($"{kind} names no kind of entity"),
     };
 
-    /// <summary>How an instance is named back to the user: the DECLARED word as written, plus the AS literal whenever one gave the
+    /// <summary>How an instance is named back to the user: the declared word as written, plus the AS literal whenever one gave the
     /// externalized name a different spelling (§2023:11.10.4 GR1, §2023:11.5.4 GR1, §2023:11.3.4 GR1, §2023:11.6.4 GR1,
     /// §2023:11.7.4 GR1b): without it a clash between two different words reads as a message about one word written twice. Whether the
     /// literal differs is asked of the word's edition spelling (<paramref name="word"/>), which an externalized name without the

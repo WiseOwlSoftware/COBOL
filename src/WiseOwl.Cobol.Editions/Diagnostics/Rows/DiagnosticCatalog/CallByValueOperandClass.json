@@ -15,13 +15,11 @@
   "citation": "ISO §2023:14.9.4.3 SR22 / §2023:8.5.2.1 Table 2",
   "no1985Reason": "No1985Arguments",
   "comment": [
-    "1628 — CALL … USING BY VALUE operand class (ISO §2023:14.9.4.3 SR22). Surfaced by the pre-merge GnuCOBOL",
-    "differential: two AGREE_ACCEPT→WE_REJECT flips traced to DA6's §2023:8.8.1.1 arithmetic screen firing on a BY",
-    "VALUE operand, because the grammar production is named arithmeticExpression and the binder took that at",
-    "its word. The VERDICT was right — SR22 does exclude an alphanumeric operand — but COBOL0844 quoted a",
-    "rule about arithmetic expressions at a programmer who had broken a CALL rule. Edition-invariant in",
-    "SUBSTANCE, but BY VALUE itself is a COBOL-2002 introduction, so it is unreachable below --std 2002 and",
-    "needs no separate introduction axis of its own."
+    "1628: CALL … USING BY VALUE operand class (ISO §2023:14.9.4.3 SR22). It has its own code so that a BY VALUE",
+    "operand, which parses as an arithmetic expression, is reported under the CALL rule and not under the",
+    "arithmetic-operand rule (COBOL0844, §2023:8.8.1.1). The rule is the same in every edition that has it;",
+    "BY VALUE is a COBOL-2002 introduction, so it is unreachable below --std 2002 and needs no separate",
+    "introduction gate."
   ],
   "arms": [
     {

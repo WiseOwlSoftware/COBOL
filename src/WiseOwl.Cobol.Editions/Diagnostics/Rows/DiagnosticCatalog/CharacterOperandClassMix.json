@@ -15,7 +15,7 @@
   "citation": "ISO §2023:14.9.43.3 SR1; §2023:14.9.48.3 SR3; §2023:14.9.22.3 SR4",
   "no1985Rule": "1985 has no national or boolean class for a STRING, UNSTRING or INSPECT operand to mix with another: its data items are 'grouped into three classes: alphabetic, numeric, and alphanumeric' (§1985:IV.4.3.3), and the national and boolean data, literals and functions are 2002 constructs (national-data-2002, national-literal-2002, boolean-data-2002, boolean-literal-2002), so the rule is the later editions' own.",
   "doc": [
-    "The all-or-nothing operand-class rule of STRING, UNSTRING and INSPECT — ONE",
+    "The all-or-nothing operand-class rule of STRING, UNSTRING and INSPECT: one",
     "diagnostic for one rule shape, reported through <c>AllOrNothingClass</c>. STRING's half is not reported as",
     "COBOL1626 (it shares a numbered rule with STRING's usage sentence); UNSTRING's and INSPECT's are",
     "enforced here."

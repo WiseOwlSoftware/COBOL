@@ -12,57 +12,55 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN REPORT-GROUP REFERENCE. THREE sites name a
-/// report group by name — <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
+/// The one funnel for resolving a written report-group reference. Three sites name a
+/// report group by name, <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
 /// identifier-1</c> (§2023:14.9.49.3 SR9) and the SUM clause's <c>UPON data-name-2</c>
-/// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name" —
-/// the DATA-division site, resolved in <c>ReportResolver.ResolveReports</c> once every group is described) — and
-/// before this funnel the two statement sites were written as
-/// <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) return g;</c>: a loop shape that
-/// encodes <i>find one</i> where §2023:8.4.2.2 requires <i>find exactly one</i>. With the same 01-level group name in
-/// two report description entries, the reference bound to whichever RD was written first, silently — so a
-/// GENERATE of the second report's group ran the OTHER report's declarative and nothing downstream noticed
-/// (feedback_two_arm_dispatch: two arms, and neither one was right).
+/// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name",
+/// the DATA-division site, resolved in <c>ReportResolver.ResolveReports</c> once every group is described).
+/// A loop of the shape <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) return g;</c>
+/// encodes <i>find one</i> where §2023:8.4.2.2 requires <i>find exactly one</i>: with the same 01-level group name in
+/// two report description entries, the reference would bind to whichever RD was written first, silently, so a
+/// GENERATE of the second report's group would run the other report's declarative and nothing downstream would notice.
 ///
 /// <para><b>The rule.</b> §2023:8.4.2.2.1: "Identical user-defined names may be specified in a source unit; however,
 /// uniqueness shall be established through qualification for each user-defined name explicitly referenced,
-/// except as specified in rules 2 through 6" — none of exceptions 2–6 covers a report-group name. §2023:8.4.2.2.3
+/// except as specified in rules 2 through 6", none of exceptions 2-6 covers a report-group name. §2023:8.4.2.2.3
 /// SR1 restates it as the syntax rule: "For each non unique user-defined name that is explicitly referenced,
 /// uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity of reference."
 /// The available qualifier is the report-name (§2023:8.4.2.2.2 Format 1's file-report-qualifier; §2023:14.9.16.3 SR1 says
 /// so in words: "It may be qualified by a report-name"), which is why the qualified spelling exists at all.
-/// §2023:8.4.2.2.3 SR3 makes IN and OF equivalent — the grammar's <c>reportGroupReference</c> accepts both.</para>
+/// §2023:8.4.2.2.3 SR3 makes IN and OF equivalent, the grammar's <c>reportGroupReference</c> accepts both.</para>
 ///
-/// <para><b>Why the ambiguity is diagnosed HERE and not at the call sites.</b> One rule, one place. The callers
-/// differ only in what a MISS means (GENERATE falls back to the report-name form for summary reporting, SR2;
+/// <para><b>Why the ambiguity is diagnosed here and not at the call sites.</b> One rule, one place. The callers
+/// differ only in what a miss means (GENERATE falls back to the report-name form for summary reporting, SR2;
 /// USE and the SUM clause's UPON operand have no fallback), so <see cref="Resolve"/> owns Found/Ambiguous and
-/// hands <c>None</c> back for the caller's own SR. The count itself is the ONE §2023:8.4.2.2.3 SR1 verdict's
-/// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>): this funnel builds the candidate set — the groups and the
-/// data items of the spelling — and supplies the words, so the citation and the <c>--permissive</c> disposition (a warning and the
+/// hands <c>None</c> back for the caller's own SR. The count itself is the one §2023:8.4.2.2.3 SR1 verdict's
+/// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>): this funnel builds the candidate set (the groups and the
+/// data items of the spelling) and supplies the words, so the citation and the <c>--permissive</c> disposition (a warning and the
 /// first group, <c>Found</c>) are the ones every other name class gets. On Ambiguous NO candidate is returned (<c>report</c> and
 /// <c>group</c> are null): the diagnostic has already fired, and a caller can only stop, never go on with a first candidate by
 /// omission.</para>
 /// </summary>
 internal static class ReportGroupResolution
 {
-    /// <summary>The outcome of a report-group lookup. <c>Ambiguous</c> is ALREADY DIAGNOSED (COBOL1920) and
-    /// carries no group — the caller stops; under <c>--permissive</c> the verdict's warning and first group are <c>Found</c>.
+    /// <summary>The outcome of a report-group lookup. <c>Ambiguous</c> is already diagnosed (COBOL1920) and
+    /// carries no group: the caller stops; under <c>--permissive</c> the verdict's warning and first group are <c>Found</c>.
     /// <c>None</c> carries nothing and leaves the "this is not a report group" diagnostic to the caller, whose syntax rule
     /// differs per statement.</summary>
     public enum Match { Found, Ambiguous, None }
 
     /// <summary>Split a <c>reportGroupReference</c> parse context into (head, qualifier). The qualifier is the
     /// <c>IN/OF report-name-1</c> tail (§2023:8.4.2.2.2 Format 1's file-report-qualifier), null when unqualified.
-    /// ⚠ Read from the context's CHILDREN, never <c>GetText()</c> of the whole context — that concatenates
-    /// <c>DET-A OF R-B</c> into an unmatchable key (the same trap <c>ResolveProcedure</c> documents).</summary>
+    /// Read from the context's children, never <c>GetText()</c> of the whole context, that concatenates
+    /// <c>DET-A OF R-B</c> into an unmatchable key.</summary>
     public static (string Head, string? Qualifier) Parts(Core.ReportGroupReferenceContext r) =>
         (r.cobolWord().GetText(), r.reportName()?.GetText());
 
-    /// <summary>⛔ THE ONE DECOMPOSITION OF A WRITTEN REPORT-GROUP REFERENCE into its head and its IN/OF report-name qualifier: a
+    /// <summary>The one decomposition of a written report-group reference into its head and its IN/OF report-name qualifier: a
     /// <c>reportGroupReference</c> (<see cref="Parts"/>), or the <c>dataReference</c> of a SUM clause's UPON operand, which
     /// <c>ReportOperandBinder.UponDetailRef</c> has screened to one qualifier at most (read through the one decomposition of a written
     /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>ReportNames.ReportGroupsNamed</c>) and
-    /// this funnel's diagnostic and data-item count read the SAME words from here, so the candidates a qualifier restricts and the
+    /// this funnel's diagnostic and data-item count read the same words from here, so the candidates a qualifier restricts and the
     /// reference the funnel treats as qualified cannot drift apart. Null for any other context, or a <c>dataReference</c> with no word.</summary>
     internal static (string Head, string? Qualifier)? Words(ParserRuleContext written)
     {
@@ -87,7 +85,7 @@ internal static class ReportGroupResolution
     };
 
     /// <summary>The reference's head word with no qualifier, as the data-name lookup takes it: the count of the data items an
-    /// UNQUALIFIED report-group name shares its spelling with (§2023:8.4.2.2.3 SR1). <paramref name="written"/> has words (the table
+    /// unqualified report-group name shares its spelling with (§2023:8.4.2.2.3 SR1). <paramref name="written"/> has words (the table
     /// answered it).</summary>
     private static WrittenQualifiedName HeadOnly(ParserRuleContext written) => new(written switch
     {
@@ -96,16 +94,16 @@ internal static class ReportGroupResolution
         _ => throw new InvalidOperationException($"a report-group reference is a reportGroupReference or a dataReference, not {written.GetType().Name}"),
     }, []);
 
-    /// <summary>Resolve a possibly-qualified report-group reference: the symbol table answers EVERY candidate
+    /// <summary>Resolve a possibly-qualified report-group reference: the symbol table answers every candidate
     /// (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>,
     /// <c>NameClass.ReportGroup</c>: a qualified reference restricts the candidate reports to the named one), and the one verdict
-    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>) reports COBOL1920 when more than one declaration of the name survives —
+    /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>) reports COBOL1920 when more than one declaration of the name survives,
     /// §2023:8.4.2.2.3 SR1.</summary>
     /// <param name="written">The reference as written: a <c>reportGroupReference</c> or an UPON operand's <c>dataReference</c>.</param>
     /// <param name="where">The reference site for the diagnostic, e.g. <c>"GENERATE 'DET-A'"</c>.</param>
     /// <param name="reach"><see cref="NameReach.Visible"/> for a procedure division reference, whose reports include the GLOBAL
-    /// ones inherited from containers: candidates from more than one source element are narrowed to the NEAREST one before
-    /// ambiguity is asked (§2023:8.4.6.2.1 GR3 — <see cref="ReportScope.NearestInScope"/>). <see cref="NameReach.Own"/> for the
+    /// ones inherited from containers: candidates from more than one source element are narrowed to the nearest one before
+    /// ambiguity is asked (§2023:8.4.6.2.1 GR3, <see cref="ReportScope.NearestInScope"/>). <see cref="NameReach.Own"/> for the
     /// data-division site, whose reports are all the unit's own. The reach selects the reports only: at both, a data item of the
     /// head's spelling counts against an unqualified reference.</param>
     /// <param name="preferred">The report whose name the hint's example qualifier should use when it is one of the
@@ -122,17 +120,17 @@ internal static class ReportGroupResolution
                 is { Hits: var hits } ? hits : [];
         if (found.Count == 0) return Match.None;
         var (head, qualifier) = Words(written)!.Value;   // the table answered, so the reference has words
-        // ⛔ A DATA ITEM OF THE SAME SPELLING IS ANOTHER DECLARATION OF THE NAME. A report group's name and a
+        // A data item of the same spelling is another declaration of the name. A report group's name and a
         // Working-Storage item's live in one namespace of user-defined names: "For each nonunique user-defined name that is explicitly
         // referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference"
         // (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1), and a data item has no qualifier that tells it from the report group, so an
-        // UNQUALIFIED reference to the shared name is the ambiguity and the report-name qualifier (DA OF R-1) is the way out. Counted
+        // unqualified reference to the shared name is the ambiguity and the report-name qualifier (DA OF R-1) is the way out. Counted
         // in the source element the reports are (the data lookup leaves no item a nearer report entry hides). At
-        // EVERY site: the reach chooses which reports are searched, never whether a data item of the spelling is a declaration of the
+        // every site: the reach chooses which reports are searched, never whether a data item of the spelling is a declaration of the
         // name, so the SUM clause's UPON operand (NameReach.Own) counts them as GENERATE and USE BEFORE REPORTING do.
         int dataItems = qualifier is null
             ? binder.Symbols.IdentifyDataName(HeadOnly(written), report: false).ItemCount : 0;
-        // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the groups and the data items together and owns the disposition (an error, or
+        // §2023:8.4.2.2.3 SR1: the one verdict counts the groups and the data items together and owns the disposition (an error, or
         // under --permissive a warning and the first group). The words name every report that carries the group, so
         // the fix (which qualifier to write) is in the message.
         var candidates = new NameCandidates<ReportGroupModel>(found.Select(f => f.Group).ToList()).WithDataItems(dataItems);

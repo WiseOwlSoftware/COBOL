@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>The constant-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step
-/// 10): its own (<see cref="ConstantTier"/>), each method's (held by its <see cref="MethodTier"/>, read through
+/// <summary>The constant-names of one source element:
+/// its own (<see cref="ConstantTier"/>), each method's (held by its <see cref="MethodTier"/>, read through
 /// <see cref="TieredNames{T}"/>'s one precedence) and the containers' GLOBAL ones it inherits. The element's table composes it
 /// (<see cref="SymbolTable.Constants"/>) and enters each declaration through the element's <see cref="ElementEntries"/>;
 /// <paramref name="currentMethod"/> is the method whose data division or statements are being bound, and
@@ -34,13 +34,13 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// <summary>The table a constant entry of <paramref name="method"/> (null: the binder's own element) is declared in.</summary>
     private ConstantTier ConstantNamesOf(OoMethodDataScope? method) => method is null ? _ownConstants : tiers.Of(method).Constants;
 
-    /// <summary>The METHOD whose constants a reference made now reads first: the method whose data division is being bound,
+    /// <summary>The method whose constants a reference made now reads first: the method whose data division is being bound,
     /// else the method whose statements are; null at program, object, factory and interface level.</summary>
     private ConstantTier? ReferencingMethodConstants =>
         currentMethod() is { } method ? tiers.Of(method).Constants : null;
 
-    /// <summary>⛔ THE ONE ANSWER TO "WHICH ELEMENT'S CONSTANT DOES <paramref name="name"/> NAME HERE?" (
-    /// §2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
+    /// <summary>The one answer to "which element's constant does <paramref name="name"/> name here?"
+    /// (§2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
     /// data division of the containing object definition, the use of that word in this method refers to the declaration in
     /// this method"). Inside a method: the method's own table when it declares a constant entry of that name; null when its
     /// data division defines the word as something else (that item is the one the word names), or when its statements reach
@@ -75,11 +75,11 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     private ConstantDef? BoundConstantOf(ConstantTier names, CobolName name) =>
         names.Bound.TryGetValue(name, out var def) ? def : InheritedConstantOf(names, name);
 
-    /// <summary>⛔ THE ONE CONSTANT RESOLUTION (§2023:13.10.4 GR1/GR3 substitution), <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
-    /// constant arm: the defined constant named <paramref name="name"/>, or null. A constant entry of this unit that is DECLARED
+    /// <summary>The one constant resolution (§2023:13.10.4 GR1/GR3 substitution), <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
+    /// constant arm: the defined constant named <paramref name="name"/>, or null. A constant entry of this unit that is declared
     /// but not yet bound (it stands later in the source than the reference, or in a section the binder walks later) is bound
-    /// HERE, on demand, through <see cref="ConstantEntryBinder.BindDeclaredConstant"/>; so a reference may precede the entry it
-    /// names (§2023:13.10.3 SR4 and SR5 forbid only a CIRCULAR dependence, which that bind reports).</summary>
+    /// here, on demand, through <see cref="ConstantEntryBinder.BindDeclaredConstant"/>; so a reference may precede the entry it
+    /// names (§2023:13.10.3 SR4 and SR5 forbid only a circular dependence, which that bind reports).</summary>
     internal ConstantDef? ConstantNamed(CobolName name)
     {
         if (ConstantNamesFor(name) is not { } names) return null;
@@ -100,14 +100,14 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>Is <paramref name="name"/> a constant-name here at all: a constant entry of the element it is read in
     /// (<see cref="IsDeclaredConstant"/>) or a GLOBAL one inherited from a container (§2023:13.18.27.4 GR1; bound at the
-    /// inheritance)? A PURE question: unlike the constant arm of <c>SymbolTable.Identify</c> it binds nothing. The reporter of an
+    /// inheritance)? A pure question: unlike the constant arm of <c>SymbolTable.Identify</c> it binds nothing. The reporter of an
     /// unidentified reference asks it so a constant-name is never told it "is not defined".</summary>
     internal bool IsConstantName(string name) =>
         NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names
         && (names.Declared.ContainsKey(key) || BoundConstantOf(names, key) is not null);
 
-    /// <summary>Is <paramref name="name"/> a constant-name whose every entry FINISHED with no value (refused, and reported at the
-    /// entry: a cycle, a bad operand)? A PURE question, like <see cref="IsConstantName"/>: a reference to it is the consequence of
+    /// <summary>Is <paramref name="name"/> a constant-name whose every entry finished with no value (refused, and reported at the
+    /// entry: a cycle, a bad operand)? A pure question, like <see cref="IsConstantName"/>: a reference to it is the consequence of
     /// that one fault, so its reader reports nothing more.</summary>
     internal bool IsRefusedConstantName(string name) =>
         NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names && !names.Bound.ContainsKey(key)
@@ -157,7 +157,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>The constant entry of the spelling of <paramref name="written"/> that is being evaluated now, so that a reference to it
     /// closes a circular dependence; null when none is. The entry's binder reports the cycle once (<c>ConstantEntryBinder.ClosesConstantCycle</c>),
-    /// and the caller recovers silently: the table reports nothing (DESIGN-architecture-review section 8.3 (10) step 7). Only one word
+    /// and the caller recovers silently: the table reports nothing. Only one word
     /// is a name (<see cref="NameKeys.WordOf"/>).</summary>
     internal DeclaredConstant? ReenteredConstant(Antlr4.Runtime.ParserRuleContext written) =>
         NameKeys.WordOf(written) is { } key && ConstantNamesFor(key)?.Declared.TryGetValue(key, out var declared) == true
@@ -166,7 +166,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>Declares a constant entry that writes a name: its entry is made at its level-number (where the data map places it), and
     /// a <paramref name="named"/> one (not FILLER) joins the table of its own source element (<see cref="DeclaredConstant.Method"/>)
-    /// under its constant-name. A local declaration SHADOWS a container's GLOBAL constant of the same name from here on
+    /// under its constant-name. A local declaration shadows a container's GLOBAL constant of the same name from here on
     /// (§2023:8.4.6), whether or not its own bind succeeds.</summary>
     internal void Declare(DeclaredConstant constant, bool named)
     {

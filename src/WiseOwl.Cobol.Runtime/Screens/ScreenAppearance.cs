@@ -15,7 +15,7 @@ internal struct ScreenAttributeSetting
 
     /// <summary>Turn attributes on or off: the latest setting of each attribute stands. HIGHLIGHT and LOWLIGHT are the two
     /// intensities of one entry (§2023:13.17.2 admits one of them in an entry), so turning one on turns the other off for the
-    /// entry (docs/rearchitecture/DESIGN-screen-facility.md row U12), and an entry never has both on. One call cannot name both:
+    /// entry, and an entry never has both on. One call cannot name both:
     /// "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16), which the compiler
     /// diagnoses.</summary>
     /// <exception cref="ArgumentException"><paramref name="attributes"/> names HIGHLIGHT and LOWLIGHT.</exception>
@@ -49,15 +49,15 @@ internal struct ScreenAttributeSetting
 }
 
 /// <summary>
-/// The attributes and colors an entry of a layout has through its hierarchy (docs/rearchitecture/DESIGN-screen-facility.md section
-/// 2.5). Pure functions of the layout, the settings of SET ATTRIBUTE and the values of the color operands.
+/// The attributes and colors an entry of a layout has through its hierarchy.
+/// Pure functions of the layout, the settings of SET ATTRIBUTE and the values of the color operands.
 /// </summary>
 /// <remarks>
 /// One rule decides each attribute and each color: the nearest level of the hierarchy that specifies it, from the entry itself to
 /// the level-1 entry, "the clause that appears at the lowest level of the hierarchy is the one that takes effect" (§2023:13.17.4
 /// GR1). A level specifies an attribute when its entry writes the clause or a SET statement turned the attribute on or off for it;
-/// the SET is the later setting of that level. An entry that writes the clause therefore keeps it when a SET names its group (row
-/// U2). HIGHLIGHT and LOWLIGHT are decided together, by the nearest level that specifies either (§2023:13.17.4 GR2).
+/// the SET is the later setting of that level. An entry that writes the clause therefore keeps it when a SET names its group
+/// (docs/conformance, D-SCREEN-SET-ATTRIBUTE-GROUP). HIGHLIGHT and LOWLIGHT are decided together, by the nearest level that specifies either (§2023:13.17.4 GR2).
 /// </remarks>
 internal static class ScreenAppearance
 {
@@ -83,13 +83,13 @@ internal static class ScreenAppearance
     }
 
     /// <summary>The foreground color number of the entry <paramref name="item"/>, 0 to 7, or -1 when no level of its hierarchy
-    /// writes FOREGROUND-COLOR or the value is out of that range: the color is then the screen's default (row I5,
-    /// §2023:13.18.23).</summary>
+    /// writes FOREGROUND-COLOR or the value is out of that range: the color is then the screen's default
+    /// (§2023:13.18.23).</summary>
     public static int Foreground(ScreenFieldSpec[] layout, int item, Func<int, long> operand) =>
         Color(layout, item, operand, static entry => entry.Foreground);
 
     /// <summary>The background color number of the entry <paramref name="item"/>, 0 to 7, or -1 when no level of its hierarchy
-    /// writes BACKGROUND-COLOR or the value is out of that range (§2023:13.18.4.4 GR4, row I5).</summary>
+    /// writes BACKGROUND-COLOR or the value is out of that range (§2023:13.18.4.4 GR4).</summary>
     public static int Background(ScreenFieldSpec[] layout, int item, Func<int, long> operand) =>
         Color(layout, item, operand, static entry => entry.Background);
 

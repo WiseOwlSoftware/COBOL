@@ -13,7 +13,7 @@
   "citation": "ISO §2023:7.3.11.2",
   "no1985Reason": "No1985Directive",
   "doc": [
-    "COBOL2651 — a DEFINE directive does not match its general format: no",
+    "COBOL2651: a DEFINE directive does not match its general format: no",
     "compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after",
     "OFF. <c>DefineDirective</c> is its only reporter."
   ]

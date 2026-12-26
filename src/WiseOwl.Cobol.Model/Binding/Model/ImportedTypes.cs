@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The classes and interfaces this compilation IMPORTED from the external repository (DESIGN-external-repository §10.1), in
+/// The classes and interfaces this compilation imported from the external repository, in
 /// the order they were first asked for: what the backend references and names in another assembly (§2023:10.2). The bind hands
 /// them to the backend as data on <see cref="BoundCompilation.Imported"/>, so no emitter asks the class
 /// table that imported them.
@@ -16,7 +16,7 @@ internal sealed record ImportedTypes(IReadOnlyList<OoClassSymbol> Classes, IRead
 {
     /// <summary>The assemblies of the external repository this compilation imported a class or interface from, once each, in
     /// the order they were first needed: what the backend references to name an imported type
-    /// (<c>BackendOptions.RepositoryReferences</c>, DESIGN-external-repository §10.2).</summary>
+    /// (<c>BackendOptions.RepositoryReferences</c>).</summary>
     public IReadOnlyList<string> Assemblies =>
         [.. Classes.Select(c => c.Imported!.AssemblyFile).Concat(Interfaces.Select(i => i.Imported!.AssemblyFile)).Distinct(StringComparer.Ordinal)];
 

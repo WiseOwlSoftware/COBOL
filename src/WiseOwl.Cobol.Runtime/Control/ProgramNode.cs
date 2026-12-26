@@ -7,13 +7,13 @@ namespace WiseOwl.Cobol.Runtime;
 internal sealed class ProgramNode
 {
     public required string Path;        // containment path id (OutermostPath / ContainedPath), unique run-unit-wide
-    public required string Name;        // program-name-1 / user-function-name-1 AS WRITTEN — what FUNCTION
-                                        // MODULE-NAME reports (§2023:15.65.4 RV4 determination, CONFORMANCE DOC-A.1-135)
-                                        // and what a diagnostic names. NEVER the AS literal.
+    public required string Name;        // program-name-1 / user-function-name-1 as written: what FUNCTION
+                                        // MODULE-NAME reports (§2023:15.65.4 RV4 determination, docs/conformance DOC-A.1-135)
+                                        // and what a diagnostic names. Never the AS literal.
     public required string CallName;    // the name externalized to the operating environment (§2023:8.3.2.2 GRL2.2: the
                                         // PROGRAM-ID/FUNCTION-ID `AS literal-1` when one is written, else Name.
                                         // §2023:14.9.4.4 GR3b routes CALL/CANCEL/ENTRY resolution through §2023:8.3.2.2, so
-                                        // THIS is the name they match (per-outermost unique, §2023:8.4.6.3).
+                                        // this is the name they match (per-outermost unique, §2023:8.4.6.3).
     public string? ParentPath;
     public required string Module;      // the registrar of the module that registered it (Cobol.<S>.__CobolModule):
                                         // what a refused duplicate names (§2023:8.3.2.2; ProgramCatalog.RegisterModule)
@@ -25,23 +25,23 @@ internal sealed class ProgramNode
     public Action? StaticReset;         // re-initializes a RECURSIVE unit's STATIC working-storage (§2023:13.5.4 GR1
                                         // static data is in the storage object Factory gives every instance, so
                                         // dropping Instance alone cannot realize §2023:14.9.5.4 GR3 / §2023:14.6.2.3.2 for it)
-    /// <summary>A FUNCTION-ID unit — its name is a function-name, invisible to program-name lookups
+    /// <summary>A FUNCTION-ID unit: its name is a function-name, invisible to program-name lookups
     /// (§2023:8.4.6.3 first paragraph).</summary>
     public bool IsFunction;
     public int Active;                  // activation depth (GR3f recursion check; GR5 cancel-active check)
-    public bool MainActive;             // one of Active's activations is the run unit's MAIN activation
+    public bool MainActive;             // one of Active's activations is the run unit's main activation
                                         // (ActivateMain), which no CALL entered: §1985:X.5.3.4 GR5 forbids a CANCEL
                                         // only of a program "that has been called" and not exited
-    public bool CalledSinceCancel;      // §2023:14.9.5.4 GR7's own predicate — false = "has not been called in this
+    public bool CalledSinceCancel;      // §2023:14.9.5.4 GR7's own predicate: false = "has not been called in this
                                         // run unit" or "is at present canceled". NOT derivable from Instance:
                                         // a returned RECURSIVE activation restores a NULL slot while the unit
                                         // still holds run-state to cancel.
     public bool ExternalsDescribed;     // its external descriptions are registered in this run unit (ExternalTable), where
                                         // they outlive a CANCEL as the external items do (§2023:14.9.5.4 GR8)
     public int FormalCount = -1;        // §2023:14.8.2.1: declared formals; -1 = not registered
-    public int RequiredCount;           // formals minus the TRAILING OPTIONAL run (the omissible tail)
-    public bool ArgMismatchChecking;    // the ACTIVATED half of GR3d's enabled-in-both gate (TURN at PD entry)
+    public int RequiredCount;           // formals minus the trailing OPTIONAL run (the omissible tail)
+    public bool ArgMismatchChecking;    // the activated half of GR3d's enabled-in-both gate (TURN at PD entry)
     public BoundaryItem? Returning;     // §2023:14.8.3.1: the RETURNING item's registered description (one that states nothing included); null = the header has none
     public BoundaryItem[]? Formals;     // §2023:14.8.2: each formal's registered description, in order; null = none stated
-    public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in REVERSE)
+    public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in reverse)
 }

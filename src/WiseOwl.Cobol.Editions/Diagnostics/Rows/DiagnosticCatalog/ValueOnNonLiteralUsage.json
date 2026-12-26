@@ -15,10 +15,10 @@
   "citation": "ISO §2023:13.16.3 SR10 / §2023:13.18.63.3 SR9 / §2023:13.18.63.4 GR4",
   "rule1985": "§1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1",
   "doc": [
-    "COBOL2168 — a VALUE clause on a data item of class index, message-tag, object or pointer",
+    "COBOL2168: a VALUE clause on a data item of class index, message-tag, object or pointer",
     "(ISO §2023:13.16.3 SR10; §2023:13.18.63.3 SR9 restates four of those usages by name), whether the entry wrote the",
     "USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1) or its type (§2023:13.18.57.4 GR1). SR9's four usages are screened together,",
-    "as is USAGE INDEX — which SR9 does not name and SR10 does:",
+    "as is USAGE INDEX, which SR9 does not name and SR10 does:",
     "`77 I USAGE INDEX VALUE 7.` is refused, not compiled to seed the index item."
   ],
   "arms": [

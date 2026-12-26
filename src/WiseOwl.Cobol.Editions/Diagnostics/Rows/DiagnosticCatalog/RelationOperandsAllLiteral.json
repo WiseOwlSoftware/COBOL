@@ -13,12 +13,12 @@
   "citation": "ISO §2023:8.8.4.2.1",
   "no1985Rule": "The 'operand that is not a literal' wording is COBOL-2002's (§2002:8.8.4.1.1); below 2002 CheckRelationHasNonLiteralOperand asks the 1985 sentence of §1985:VI.6.3.1.1 ('The relation condition must contain at least one reference to a variable') and warns COBOL7609 (RelationNoVariableReference) instead, returning before this descriptor.",
   "doc": [
-    "COBOL3146 — a relation condition whose subject and object are both literals.",
+    "COBOL3146: a relation condition whose subject and object are both literals.",
     "ISO §2023:8.8.4.2.1 closes its general rules with an unnumbered sentence (cite.py stamps it \"13)\"): \"A relation",
     "condition shall contain at least one reference to an operand that is not a literal.\" It is neither a general",
-    "format nor a syntax rule, so §2023:4.2.2 asks for its \"warning mechanism\" to indicate it. A WARNING by determination",
-    "(docs/CONFORMANCE.md D-RELLITERAL): the severity is implementor latitude, and the owner's precedence follows",
-    "GnuCOBOL 3.2, which warns (-Wconstant-expression) and compiles the relation."
+    "format nor a syntax rule, so §2023:4.2.2 asks for its \"warning mechanism\" to indicate it. A warning by determination ",
+    "(docs/conformance D-RELLITERAL): the severity is implementor latitude, and this follows GnuCOBOL 3.2, which warns ",
+    "(-Wconstant-expression) and compiles the relation."
   ],
   "arms": [
     {

@@ -35,11 +35,11 @@ public enum IoStatementForms
     Write = 1 << 15,
 }
 
-/// <summary>⛔ THE ONE HOME OF "WHICH STATEMENTS ARE INPUT-OUTPUT STATEMENTS" AT EACH EDITION, as data: one value
+/// <summary>The one home of "which statements are input-output statements" at each edition, as data: one value
 /// per edition, each derived from that edition's own text, so a rule that names the term asks <see cref="Of"/> and never spells a
 /// list of its own. <c>InputOutputStatementSetTests</c> re-reads each sentence below from the transcriptions on every run.
 /// <list type="bullet">
-/// <item>COBOL-85 DEFINES the term: "The input-output statements are: ACCEPT (with the identifier phrase), CLOSE, DELETE,
+/// <item>COBOL-85 defines the term: "The input-output statements are: ACCEPT (with the identifier phrase), CLOSE, DELETE,
 /// DISABLE, DISPLAY, ENABLE, OPEN, PURGE, READ, RECEIVE, REWRITE, SEND, SET (with the TO ON or TO OFF phrase), START, and WRITE"
 /// (§1985:III.2 p139). The fifteen are the statements of the I-O modules (sequential §1985:VII.4, relative §1985:VIII.4, indexed
 /// §1985:IX.4), of the communication module (§1985:XIV.3) less its ACCEPT MESSAGE COUNT, and the nucleus's ACCEPT, DISPLAY and

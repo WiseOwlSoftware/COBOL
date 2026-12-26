@@ -54,7 +54,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm ReceivingOperandNamesDeclaredItemReference = new(DiagnosticCatalog.ReceivingReferenceNotImplemented,
             "receiving operand '{0}' names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver "
-            + "(DESIGN §1.4 — rejected rather than dropped)");
+            + "(rejected rather than dropped)");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ReferenceShapeNotImplemented"/>.</summary>
@@ -68,7 +68,7 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:III.2 p69", "§2023:5.2.4", "§2002:5.1.3", "§2014:5.2.3"));
 
         public static readonly DiagnosticArm WiseOwlCobolDoesNotYetImplement = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
-            "{0}: WiseOwl COBOL does not yet implement this reference shape in this position (DESIGN §1.4)");
+            "{0}: WiseOwl COBOL does not yet implement this reference shape in this position");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicFunctionFormInvalid"/>.</summary>
@@ -149,7 +149,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm Argument1NamesTypeDeclarationTable = new(DiagnosticCatalog.ConvertFunctionRule,
             "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no "
-            + "semantics for one (recorded as a standard-text inconsistency, CONFORMANCE.md); write a data item described with the "
+            + "semantics for one (recorded as a standard-text inconsistency, docs/conformance); write a data item described with the "
             + "type instead");
 
         public static readonly DiagnosticArm ArgumentsAfterArgument1SourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,
@@ -232,7 +232,7 @@ public static partial class DiagnosticArms
     public static class StatementNotImplemented
     {
         public static readonly DiagnosticArm NotImplementedReachingStatementAbortsRun = new(DiagnosticCatalog.StatementNotImplemented,
-            "{0} — not implemented; reaching this statement aborts the run unit (DESIGN §1.4)");
+            "{0} — not implemented; reaching this statement aborts the run unit");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.FormatRequiredPhraseOmitted"/>.</summary>

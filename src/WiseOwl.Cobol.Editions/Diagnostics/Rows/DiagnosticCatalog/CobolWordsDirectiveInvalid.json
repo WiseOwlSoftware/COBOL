@@ -13,7 +13,7 @@
   "citation": "ISO §2023:7.3.10.2 / §2023:7.3.10.3",
   "no1985Reason": "No1985Directive",
   "comment": [
-    "§2023:7.3.10 COBOL-WORDS directive — a malformed directive or a syntax-rule violation. Error: an ill-formed or",
+    "§2023:7.3.10 COBOL-WORDS directive: a malformed directive or a syntax-rule violation. Error: an ill-formed or",
     "rule-violating word-modification would silently mis-shape the reserved/context/function word tables."
   ]
 }

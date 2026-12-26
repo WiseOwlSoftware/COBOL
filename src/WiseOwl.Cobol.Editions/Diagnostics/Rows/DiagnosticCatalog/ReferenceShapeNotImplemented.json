@@ -11,7 +11,7 @@
   "suppressKey": "RecognizedNotImplemented",
   "no1985Rule": "The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.",
   "comment": [
-    "The SENDING twin — a reference the resolver DEFERS, in a position whose binder has no node that",
+    "The sending-side twin of ReceivingReferenceNotImplemented: a reference the resolver defers, in a position whose binder has no node that ",
     "can carry a deferral (a pointer / object-reference operand, a helper answering \"place or reported\")."
   ],
   "arms": [
@@ -34,7 +34,7 @@
     },
     {
       "name": "WiseOwlCobolDoesNotYetImplement",
-      "template": "{0}: WiseOwl COBOL does not yet implement this reference shape in this position (DESIGN §1.4)",
+      "template": "{0}: WiseOwl COBOL does not yet implement this reference shape in this position",
       "citations": []
     }
   ]

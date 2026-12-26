@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-/// <summary>⛔ THE ONE READER OF "WHICH PROCEDURES DOES THIS SORT OR MERGE STATEMENT NAME": a file SORT's INPUT and
+/// <summary>The one reader of the procedures a SORT or MERGE statement names: a file SORT's INPUT and
 /// OUTPUT PROCEDURE (§2023:14.9.40.4 GR10, GR11) and a MERGE's OUTPUT PROCEDURE (§2023:14.9.24.4), for a bound statement and for one
-/// the binder REFUSED whose phrases still named resolved procedures (<see cref="RefusedSortMerge"/>). The static
+/// the binder refused whose phrases still named resolved procedures (<see cref="RefusedSortMerge"/>). The static
 /// range model (<see cref="ProcedureReach.ReturningTransfersIn"/>) and the procedure-region rules
 /// (<c>Validation.ProcedureRangeRules</c>) both enumerate through it, so a new procedure-bearing form, or a second refused-statement
-/// form, is added once. It reads ONE statement; the caller walks the nesting.</summary>
+/// form, is added once. It reads one statement; the caller walks the nesting.</summary>
 internal static class SortMergeProcedureRanges
 {
     /// <summary>The procedures <paramref name="s"/> itself names, each with its file and whether it is an INPUT procedure.</summary>

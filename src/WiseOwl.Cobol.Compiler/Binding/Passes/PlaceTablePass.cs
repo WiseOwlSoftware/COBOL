@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// ⛔ <b>EVERY PLACE THE CODE GENERATOR NEEDS IS IN THE BOUND TREE BEFORE IT STARTS</b> (DESIGN-architecture-review §8.3 (4),
-/// DESIGN-backend-abstraction §1.3 L6). Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
+/// <b>Every place the code generator needs is in the bound tree before it starts</b>. Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
 /// builds, once per source element, the <see cref="PlaceTable"/> of every data item and the place of every CONTROL
 /// operand of a report, from the facts a finished binding fixed. It follows the storage-form pass because the places it
 /// builds read the early-image facts that pass settles (<see cref="IPlaceFacts.IsImageBackedEarly"/>), and it precedes
@@ -39,7 +38,7 @@ internal static class PlaceTablePass
     /// <summary>The units that contain <paramref name="unit"/>, nearest first. A contained program names its containers'
     /// GLOBAL data (ISO §2023:13.18.27.4 GR1) - a file's record area - and its I-O statements on a GLOBAL file read the file's own
     /// clause operands - the FILE STATUS, RELATIVE KEY, ASSIGN USING, DEPENDING ON and LINAGE items (§2023:8.4.5).
-    /// The place of such an item is built over THIS program's facts, so the containers' GLOBAL items (§2023:8.4.6.2.2) and those
+    /// The place of such an item is built over this program's facts, so the containers' GLOBAL items (§2023:8.4.6.2.2) and those
     /// operands (<see cref="DataForests.GlobalPlaceableItems"/>), and only those, join its table.</summary>
     private static IEnumerable<BoundUnit> ContainersOf(BoundUnit unit)
     {
@@ -53,7 +52,7 @@ internal static class PlaceTablePass
             .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters));
         // A report's CONTROL operand is saved and compared as it is written (§2023:13.18.16.4 GR3): a reference-modified
         // operand as its slice (§2023:8.4.3.3.4 GR5), the others as the item. The positions are integer literals (SR4), so the
-        // view is the ONE reference-modification view builder reached by item.
+        // view is the one reference-modification view builder reached by item.
         // A subscript read at run time is held: the place reads a variable each GENERATE and TERMINATE assigns as its first act
         // (ReportControlModel.Held, §2002:13.16.15.3 GR3, GR4a; §2002:14.8.42.3 GR3).
         foreach (var report in data.State.Reports.Declared)

@@ -8,7 +8,9 @@
     "literal-1, literal-2, or literal-3 shall not exceed 50.\""
   ],
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1594 — picture editing literal too long.",
+  "doc": [
+    "COBOL1594: a literal of a PICTURE EDITING phrase is longer than 50 characters (§2023:13.18.40.3 SR9)."
+  ],
   "arms": [
     {
       "name": "PictureEditingLiteralExceeds50Characters",

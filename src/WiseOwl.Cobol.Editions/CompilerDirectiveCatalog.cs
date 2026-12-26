@@ -5,18 +5,16 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// THE roster of ISO §2023:7.3 compiler directives, keyed by the compiler-directive word that heads the line —
-/// DERIVED from <see cref="ConstructRegistry.Entries"/>, never hand-written.
+/// The roster of ISO §2023:7.3 compiler directives, keyed by the compiler-directive word that heads the line:
+/// derived from <see cref="ConstructRegistry.Entries"/>, never hand-written.
 ///
-/// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives one general format for every directive — <c>&gt;&gt;compiler-instruction</c>
-/// — and §2023:7.3.3 SR6 says compiler-instruction opens with a compiler-directive word (§2023:8.12). So "which word may
-/// head a <c>&gt;&gt;</c> line" and "from which edition" is ONE fact per directive, and it belongs in ONE table.
-/// It does not live in several places at once (a flat <c>KnownIgnoredDirectives</c> set with no edition
-/// column would silently accept words at <c>--std 85</c>, where COBOL has no compiler directives at all, and
-/// hand-rolled <c>if (dialectLevel &lt; 2002)</c> tests would carry bespoke diagnostic codes): every row is gated
-/// through <see cref="ConstructRegistry.Check"/>, so the whole §2023:E.2 item 5 family is gated alike.</para>
+/// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives one general format for every directive (<c>&gt;&gt;compiler-instruction</c>)
+/// and §2023:7.3.3 SR6 says compiler-instruction opens with a compiler-directive word (§2023:8.12). So "which word may
+/// head a <c>&gt;&gt;</c> line" and "from which edition" is one fact per directive, and it belongs in one table.
+/// Every row is gated through <see cref="ConstructRegistry.Check"/>, so the whole §2023:E.2 item 5 family is gated
+/// alike, and no word is accepted at <c>--std 85</c>, where COBOL has no compiler directives at all.</para>
 ///
-/// <para>Now a directive is ONE <c>tests/version-matrix/constructs/</c> row carrying
+/// <para>A directive is one <c>tests/version-matrix/constructs/</c> row carrying
 /// <c>directiveWords</c> plus a regen: the word becomes recognized, its introducing edition becomes enforced by
 /// the one COBOL0900 producer, and the version matrix compiles its <c>source</c> at all four editions
 /// automatically. <c>CompilerDirectiveCatalogDriftTests</c> keeps the roster honest against §2023:7.3 itself.</para>
@@ -52,9 +50,9 @@ public static class CompilerDirectiveCatalog
         Find(word) is { } row && row.Window.IsInForceAt(edition.Year);
 
     /// <summary>
-    /// The ONE edition gate for a compiler-directive line (§2023:7.3.3 SR6 + §2023:7.3.2): reject <paramref name="word"/>
+    /// The one edition gate for a compiler-directive line (§2023:7.3.3 SR6 + §2023:7.3.2): reject <paramref name="word"/>
     /// below its introducing edition and after its removing one, through
-    /// <see cref="ConstructRegistry.Check"/> — COBOL0900 for the introduction edge (error on both severity
+    /// <see cref="ConstructRegistry.Check"/>, COBOL0900 for the introduction edge (error on both severity
     /// axes: no conforming source of the older edition can contain the line), COBOL0902 for a removal,
     /// COBOL0903 for an obsolete use. A no-op for an unrecognized word and for every edition at which the
     /// directive is available.
@@ -66,21 +64,21 @@ public static class CompilerDirectiveCatalog
     }
 
     /// <summary>
-    /// THE operand check for a compiler-directive line: §2023:7.3.3 SR6 composes compiler-instruction
-    /// "as specified in the syntax of each directive", and for the ten directives whose syntax is a closed word
-    /// set that specification is DATA on the row — <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
+    /// The operand check for a compiler-directive line: §2023:7.3.3 SR6 composes compiler-instruction
+    /// "as specified in the syntax of each directive", and for the directives whose syntax is a closed word
+    /// set that specification is data on the row, <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
     /// producer, <c>COBOL1911</c>, for the whole family: a directive line that violates its
     /// own printed general format is refused by the one rule, not accepted in silence or refused by a stage with a code
     /// of its own.
     ///
     /// <para>A no-op when the word heads no recognized directive (the parser names it), when a downstream stage
-    /// owns the operand (<see cref="DirectiveOperandForm.Stage"/>), and — deliberately — when the directive is not
+    /// owns the operand (<see cref="DirectiveOperandForm.Stage"/>), and, deliberately, when the directive is not
     /// available at <paramref name="edition"/>: <see cref="Check"/> has already said the line may not appear at
     /// all, and a second complaint about the operand of a directive this edition does not have adds noise, not
     /// information.</para>
     /// </summary>
     /// <param name="word">The compiler-directive word, from <see cref="CompilerDirectiveLine"/>.</param>
-    /// <param name="operand">The operand text — trimmed, inline comment already removed by that same parse.</param>
+    /// <param name="operand">The operand text, trimmed, inline comment already removed by that same parse.</param>
     /// <remarks>The report's cursor names the word of the operand it is about, by its 1-based number as the column of line 1, and is the
     /// caller's own for a report about the directive as a whole: this library reads an operand and holds no source position.</remarks>
     public static void CheckOperand(string word, string operand, EditionInfo edition, IDiagnosticSink sink)
@@ -88,7 +86,7 @@ public static class CompilerDirectiveCatalog
         if (Map.Value.GetValueOrDefault(word) is not { } row) return;
         if (!row.Window.IsInForceAt(edition.Year)) return;
         if (row.DirectiveOperand is not { } syntax) return;
-        // A word of a multi-word row whose own format writes no operand: §2023:7.3.3 SR3/SR4 — only spaces
+        // A word of a multi-word row whose own format writes no operand: §2023:7.3.3 SR3/SR4, only spaces
         // and an optional inline comment may follow the directive, so ANY operand word is a violation, whatever the
         // row's Form says about the row's other words.
         if (operand.Length > 0 && syntax.NoOperandWords.Contains(word, CobolKeywords.Comparer))
@@ -102,7 +100,7 @@ public static class CompilerDirectiveCatalog
                 row.Display, syntax.Citation));
             return;
         }
-        // PRESENCE is the format's own fact and is checked here whoever reads the content: a Text row
+        // Presence is the format's own fact and is checked here whoever reads the content: a Text row
         // checks nothing more, a Stage row's owner checks the rest, a Words row checks the closed set.
         int about = -1;   // the word the complaint is about; none for the operand's absence
         string? complaint = syntax.Form == DirectiveOperandForm.Words
@@ -127,15 +125,15 @@ public static class CompilerDirectiveCatalog
     }
 
     /// <summary>
-    /// The single operand WORD of a closed-word-set directive, upper-cased, with the general format's OPTIONAL
-    /// words (§2023:5.2.3) dropped — the value the owning stage acts on. <c>&gt;&gt;SOURCE FORMAT IS FREE</c> and
+    /// The single operand word of a closed-word-set directive, upper-cased, with the general format's OPTIONAL
+    /// words (§2023:5.2.3) dropped: the value the owning stage acts on. <c>&gt;&gt;SOURCE FORMAT IS FREE</c> and
     /// <c>&gt;&gt;SOURCE FREE</c> both yield <c>FREE</c>; a directive whose choice is omissible yields the empty
     /// string, which is the implied alternative (a bare <c>&gt;&gt;LEAP-SECOND</c> selects ON).
     ///
-    /// <para>It exists so the optional-word list lives ONLY on the row: a
+    /// <para>It exists so the optional-word list lives only on the row: a
     /// reference-format stage that carried <c>(?:FORMAT\s+)?(?:IS\s+)?</c> in a regex of its own could leave a
     /// legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> unrecognized. Returns false when the word
-    /// heads no closed-word-set directive or the operand is not a single word — in which case
+    /// heads no closed-word-set directive or the operand is not a single word, in which case
     /// <see cref="CheckOperand"/> has already said so and the caller applies no state change.</para>
     /// </summary>
     public static bool TryOperandWord(string word, string operand, out string operandWord)
@@ -148,10 +146,10 @@ public static class CompilerDirectiveCatalog
         return true;
     }
 
-    /// <summary>The operand's words with the general format's OPTIONAL words dropped — §2023:5.2.3: an optional word
+    /// <summary>The operand's words with the general format's OPTIONAL words dropped, §2023:5.2.3: an optional word
     /// "may be written to add clarity", and means nothing when it is. It stands where the format prints it (§2023:5.2.1 has the words
     /// of a format in the sequence it gives them): each at most once, in the row's order, ahead of the choice. Null when one stands
-    /// elsewhere, <paramref name="misplaced"/>. ONE place, because <see cref="TryOperandWord"/> (what the owning stage acts on) and
+    /// elsewhere, <paramref name="misplaced"/>. One place, because <see cref="TryOperandWord"/> (what the owning stage acts on) and
     /// <see cref="CheckWords"/> (what the diagnostic screens) shall never disagree about which words count.</summary>
     private static List<string>? SignificantWords(DirectiveOperandSyntax syntax, string operand, out string misplaced, out int first)
     {
@@ -197,26 +195,26 @@ public static class CompilerDirectiveCatalog
         return $"'{w}' is not an admissible operand";
     }
 
-    /// <summary>The compiler-directive names §2023:7.3.20.2 / §2023:7.3.22.2 admit as <c>directive-name</c>, DERIVED from
+    /// <summary>The compiler-directive names §2023:7.3.20.2 / §2023:7.3.22.2 admit as <c>directive-name</c>, derived from
     /// the catalog: every recognized directive word except those §2023:7.3.20.3 SR1 / §2023:7.3.22.3 SR1 exclude. The
-    /// exclusion names a DIRECTIVE, so excluding EVALUATE excludes its whole row — a <c>&gt;&gt;PUSH WHEN</c>
+    /// exclusion names a directive, so excluding EVALUATE excludes its whole row: a <c>&gt;&gt;PUSH WHEN</c>
     /// names the EVALUATE directive by one of its own words and is excluded with it. A directive-name names a
     /// directive of the targeted EDITION: FLAG-85 and FLAG-NATIVE-ARITHMETIC were removed at 2023
     /// (Annex E.2 item 21), the only edition with PUSH and POP, so neither is a compiler directive there and neither
-    /// is admissible — the rows available at the edition ARE the set, so a removed or not-yet-introduced row drops
+    /// is admissible, the rows available at the edition are the set, so a removed or not-yet-introduced row drops
     /// out by itself.</summary>
     private static IReadOnlyList<string> OperandDirectiveNames(DirectiveOperandSyntax syntax, EditionInfo edition)
     {
         var excluded = new HashSet<string>(CobolKeywords.Comparer);
         foreach (string name in syntax.ExcludedDirectives)
-            foreach (string w in (Find(name)?.DirectiveWords ?? [name])) excluded.Add(w);   // the whole ROW, by one of its words
+            foreach (string w in (Find(name)?.DirectiveWords ?? [name])) excluded.Add(w);   // the whole row, by one of its words
         return [.. Words.Where(w => !excluded.Contains(w)
                                     && Find(w)!.Window.IsInForceAt(edition.Year))];
     }
 
-    /// <summary>The row ids of every directive whose STATE a <c>&gt;&gt;PUSH ALL</c> saves — ISO §2023:7.3.22.4 GR2:
+    /// <summary>The row ids of every directive whose state a <c>&gt;&gt;PUSH ALL</c> saves, ISO §2023:7.3.22.4 GR2:
     /// "the state of all of the directives other than EVALUATE, IF, PAGE, POP, or PUSH are saved".
-    /// DERIVED, never hand-written: the catalog's rows minus the PUSH row's own
+    /// Derived, never hand-written: the catalog's rows minus the PUSH row's own
     /// <see cref="DirectiveOperandSyntax.ExcludedDirectives"/> (the §2023:7.3.22.3 SR1 list, which is the same five), so a
     /// new directive row joins the pushed set by existing. Ordered by row id.</summary>
     public static IReadOnlyList<string> PushableRows => PushableRowsLazy.Value;
@@ -233,16 +231,16 @@ public static class CompilerDirectiveCatalog
     });
 
     /// <summary>The row id of the directive <paramref name="directiveName"/> names when it is a PUSH/POP
-    /// <c>directive-name</c> operand (§2023:7.3.20.2 / §2023:7.3.22.2) — null when the word heads no directive or names one
+    /// <c>directive-name</c> operand (§2023:7.3.20.2 / §2023:7.3.22.2): null when the word heads no directive or names one
     /// §2023:7.3.20.3 SR1 / §2023:7.3.22.3 SR1 exclude.</summary>
     public static string? PushableRowOf(string directiveName) =>
         Find(directiveName) is { } row && PushableRows.Contains(row.Id, StringComparer.Ordinal) ? row.Id : null;
 
     /// <summary>
-    /// The same gate addressed by ROW ID rather than by word — for the one stage that must gate a directive it
+    /// The same gate addressed by row ID rather than by word, for the one stage that must gate a directive it
     /// consumes before the shared recognition point ever sees it (<c>&gt;&gt;SOURCE FORMAT</c>, whose line the
     /// reference-format normalizer removes so it can switch the following segment's format). Keyed on
-    /// <c>Constructs.X</c> so an unregistered id is a COMPILE error, never a string that quietly stops matching.
+    /// <c>Constructs.X</c> so an unregistered id is a compile error, never a string that quietly stops matching.
     /// </summary>
     public static void CheckRow(string constructId, EditionInfo edition, IDiagnosticSink sink)
     {

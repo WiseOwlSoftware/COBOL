@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 
-/// <summary>The optional phrases of one USAGE clause (ISO §2023:13.18.60.2) as the binder ADMITS them: each field holds
+/// <summary>The optional phrases of one USAGE clause (ISO §2023:13.18.60.2) as the binder admits them: each field holds
 /// what the program wrote only when the phrase is legal on the clause's usage, and its default otherwise, so a
 /// refused phrase can never go on to change a representation.</summary>
 /// <param name="Unsigned">UNSIGNED on a fixed-width binary usage (SIGNED is the default, §2023:13.18.60.4 GR12).</param>

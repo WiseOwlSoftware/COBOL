@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE LENGTH OF A RESULT ONLY PART OF WHICH CAN BE IN USE (ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a): the activating element's question, declared before the activation and read after it, and
+/// The LENGTH of a result only part of which can be in use (ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a): the activating element's question, declared before the activation and read after it, and
 /// the activated element's answer. CALL, a function activation, INVOKE and the entry of a program or method state it here.
 /// </summary>
 internal sealed class ResultLengthNodes(EmitContext ctx, PlaceTable places)
@@ -19,7 +19,7 @@ internal sealed class ResultLengthNodes(EmitContext ctx, PlaceTable places)
 
     private EmitBuilder B => Tree.Builder;
 
-    /// <summary>⛔ THE ACTIVATING HALF OF A RESULT'S LENGTH: the question an activation passes when data-name-1 of its result's temporary is not in the content
+    /// <summary>The activating half of a result's LENGTH: the question an activation passes when data-name-1 of its result's temporary is not in the content
     /// (<see cref="OdoModel.ArrivingCount"/>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a), or null for any other RETURNING operand. The question is a local of this activation,
     /// so its answer is this activation's.</summary>
     public LengthQuestion? AskLength(Place? returning)
@@ -37,7 +37,7 @@ internal sealed class ResultLengthNodes(EmitContext ctx, PlaceTable places)
     /// <param name="Received">The store of the answer into data-name-1 of the result's temporary, after the activation.</param>
     public sealed record LengthQuestion(Local Asked, EmitStmt Declaration, EmitStmt Received);
 
-    /// <summary>⛔ THE ACTIVATED HALF: the element that ends with <paramref name="returning"/> as its RETURNING item answers the question <paramref name="asked"/> it was
+    /// <summary>The activated half: the element that ends with <paramref name="returning"/> as its RETURNING item answers the question <paramref name="asked"/> it was
     /// handed, when one was. Every occurs-depending RETURNING item answers, wherever its data-name-1 is, because the activating element may see another description of it
     /// (§2023:9.3.8.2.3). The count is read only for an answer, and stated as it is: whether it lies within the table's bounds is asked where the result is
     /// referenced (§2023:13.18.38.4 GR7). An item that ends in a dynamic-capacity table answers with its capacity, the count of an occurs-depending table it corresponds to

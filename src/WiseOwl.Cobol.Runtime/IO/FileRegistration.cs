@@ -5,24 +5,24 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ WHAT A PROGRAM DECLARES OF ITS FILES, made into file connectors: one registration per SELECT, by organization, each of which
+/// What a program declares of its files, made into file connectors: one registration per SELECT, by organization, each of which
 /// enters its connector in the run unit's open-file table (<see cref="FileRegistry.Enter"/>), and the clauses that follow a
 /// registration for exactly the files that write them (ALTERNATE RECORD KEY, RESERVE, RERUN, CODE-SET, FORMAT, SELECT WHEN, a
-/// national record area). The SHARING and LOCK MODE clauses are <see cref="SharingPolicy.RegisterSharing"/>'s and the APPLY COMMIT
-/// clause <see cref="TransactionCoordinator.RegisterCommitControl"/>'s. An EXTERNAL connector is ONE per run unit (§2023:13.18.22.4 GR4a), so a
+/// national record area, RECORD DEPENDING).The SHARING and LOCK MODE clauses are <see cref="SharingPolicy.RegisterSharing"/>'s and the APPLY COMMIT
+/// clause <see cref="TransactionCoordinator.RegisterCommitControl"/>'s. An EXTERNAL connector is one per run unit (§2023:13.18.22.4 GR4a), so a
 /// later describer's registration keeps the one that is there.
 /// </summary>
 internal sealed class FileRegistration(FileRegistry registry)
 {
     // ── The connectors ──────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Register a SELECTed sequential file (one per SELECT). Re-registering an INTERNAL connector
-    /// replaces it — a registration only runs from a §2023:14.6.2.3.2 INITIAL-state activation (an INITIAL/fresh
+    /// <summary>Register a SELECTed sequential file (one per SELECT). Re-registering an internal connector
+    /// replaces it: a registration only runs from a §2023:14.6.2.3.2 INITIAL-state activation (an INITIAL/fresh
     /// instance, or a unit-scoped RECURSIVE unit after run-unit start/CANCEL reset its static guard),
     /// where "not ... in any open mode" (action 3) is exactly a fresh connector; anything the
     /// replacement displaces is closed first (<see cref="FileRegistry.Enter"/>). An EXTERNAL connector (the
-    /// <see cref="FileRegistryKey.ExternalFileBand"/> key band) is ONE per run unit shared by every describing program (ISO §2023:13.18.22.4
-    /// GR4a) — a later describer keeps the existing live connector (IC227A).</summary>
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> key band) is one per run unit shared by every describing program (ISO §2023:13.18.22.4
+    /// GR4a): a later describer keeps the existing live connector (IC227A).</summary>
     public void Register(string cobolName, string assignTarget, int recordWidth, bool lineSequential,
         bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false)
     {
@@ -38,8 +38,8 @@ internal sealed class FileRegistration(FileRegistry registry)
     }
 
     /// <summary>Register a SELECTed REPORT FILE (§2023:9.1.22; a file description entry with REPORT IS and, legally, no
-    /// record description — §2023:13.4.5.3 SR8). It is a <see cref="SequentialConnector"/> whose
-    /// <paramref name="lineWidth"/> is the widest hosted RD's line width, NOT a record length, so the connector is
+    /// record description, §2023:13.4.5.3 SR8). It is a <see cref="SequentialConnector"/> whose
+    /// <paramref name="lineWidth"/> is the widest hosted RD's line width, not a record length, so the connector is
     /// told it has no record description (<c>recordDescribed: false</c>) and no rule that compares the file's bytes
     /// with a record length applies to it. The one registration a record-less FD makes, beside
     /// <see cref="Register"/>'s one for every FD that has records.</summary>
@@ -48,7 +48,7 @@ internal sealed class FileRegistration(FileRegistry registry)
     {
         if (FileRegistryKey.IsExternal(cobolName) && registry.Connectors.ContainsKey(cobolName))
             return;   // the run-unit EXTERNAL connector already exists (§2023:13.18.22.4 GR4a)
-        // lineSequential: false is deliberate for EVERY report file, whatever ORGANIZATION it names (docs/CONFORMANCE.md
+        // lineSequential: false is deliberate for every report file, whatever ORGANIZATION it names (docs/conformance
         // DOC-A.1-159): the report writer's line end is the host newline either way, so the
         // connector never takes the line sequential arm and a print line holding a character above U+00FF is refused
         // with '91' (§2023:9.1.13.11), never the '71' of §2023:14.9.51.4 GR23, which is a line sequential file's WRITE rule.
@@ -74,8 +74,8 @@ internal sealed class FileRegistration(FileRegistry registry)
         });
     }
 
-    /// <summary>Register a SELECTed INDEXED file with its PRIME key's byte windows (§2023:12.4.5.12; one per data-name-2 of
-    /// the SOURCE phrase, GR2 — <see cref="KeySegment"/>) and its optional §2023:12.4.5.7 collating sequence (null = native
+    /// <summary>Register a SELECTed INDEXED file with its prime key's byte windows (§2023:12.4.5.12; one per data-name-2 of
+    /// the SOURCE phrase, GR2, <see cref="KeySegment"/>) and its optional §2023:12.4.5.7 collating sequence (null = native
     /// ordinal; <paramref name="primeNational"/> when it is a national one).</summary>
     public void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
         FileAccessMode accessMode, KeySegment[] primeKey, int varyMin, int varyMax, CobolCollation? primeCollation = null,
@@ -114,21 +114,21 @@ internal sealed class FileRegistration(FileRegistry registry)
 
     // ── The key check of the keyed connectors ───────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE DOCUMENTED RUNTIME OPT-OUT FROM THE INDEXED KEY CHECK — GnuCOBOL's <c>COB_KEYCHECK=OFF</c>
+    /// <summary>The documented runtime opt-out from the INDEXED key check: GnuCOBOL's <c>COB_KEYCHECK=OFF</c>
     /// under this repository's own naming, and part of the Annex A.1 item 129 determination rather than an
-    /// escape from it (docs/CONFORMANCE.md row <c>DOC-A.1-129</c>; owner decision, kb/Work PB802).
+    /// escape from it (docs/conformance row <c>DOC-A.1-129</c>).
     /// With it off, the key table leaves §2023:14.9.27.4 GR10's validated set for the run and the organization,
     /// record type and record sizes stay in it.
-    /// <para>⛔ <c>WISEOWL_COBOL_</c>, NEVER <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
-    /// <c>COBOL_KEYCHECK</c> would fall inside the §2023:12.3.7 external-switch FAMILY that
+    /// <para><c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
+    /// <c>COBOL_KEYCHECK</c> would fall inside the §2023:12.3.7 external-switch family that
     /// <see cref="RuntimeConfig"/> registers as a pattern. It belongs with <see cref="SystemClock.PinVariable"/>
     /// in the <c>WISEOWL_COBOL_</c> family, and <see cref="RuntimeConfig"/> lists it like every other variable the
     /// runtime reads (<c>RuntimeConfigTests</c> refuses an unregistered one).</para></summary>
     public const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
 
-    /// <summary>Whether this run unit validates an INDEXED file's key table on OPEN — see
-    /// <see cref="KeyCheckVariable"/>. Read ONCE per run unit, at its first use (the first keyed file's registration),
-    /// and forgotten by <see cref="Clear"/> at <see cref="FileRegistry.Reset"/>, which IS the run-unit boundary the runtime has (the emitted driver calls
+    /// <summary>Whether this run unit validates an INDEXED file's key table on OPEN, see
+    /// <see cref="KeyCheckVariable"/>. Read once per run unit, at its first use (the first keyed file's registration),
+    /// and forgotten by <see cref="Clear"/> at <see cref="FileRegistry.Reset"/>, which is the run-unit boundary the runtime has (the emitted driver calls
     /// <c>CobolFile.Init</c>), so an OPEN never re-reads the environment and a run unit's answer cannot change under it
     /// mid-run. Lazy, not read at construction or at the reset: an unreadable value stops the run
     /// (<see cref="EnvironmentSetting.Switch"/>), and only a statement runs inside the activation boundary
@@ -194,8 +194,8 @@ internal sealed class FileRegistration(FileRegistry registry)
 
     /// <summary>Declare the file's §2023:13.18.13 CODE-SET conversion (§2023:13.18.13.4 GR2: the coded character set used
     /// to represent data on the storage medium, established at OPEN and constant thereafter).
-    /// <paramref name="toNative"/> is §2023:12.3.7.4 GR7 i's correspondence — the native character each medium code
-    /// unit represents — which the COMPILER computed from the named alphabet's coded character set.</summary>
+    /// <paramref name="toNative"/> is §2023:12.3.7.4 GR7 i's correspondence (the native character each medium code
+    /// unit represents) which the compiler computed from the named alphabet's coded character set.</summary>
     public void RegisterCodeSet(string name, char[] toNative)
     {
         if (registry.Connectors.TryGetValue(name, out var c)) c.CodeSet = new CodeSetConversion(toNative);
@@ -214,7 +214,7 @@ internal sealed class FileRegistration(FileRegistry registry)
     /// <see cref="FileConnector.CodeSet"/>, which converts a record whole. Only a sequential connector has records to translate:
     /// FORMAT belongs to the sequential file description entry (§2023:13.4.5.2 Format 1) and a record that SELECT WHEN selects
     /// for the CODE-SET clause is a sequential file's too.
-    /// <para>A file with no record description entry (<see cref="RecordFormat.ByStatementOperand"/>) ADDS the plans of the registering program's operands to the
+    /// <para>A file with no record description entry (<see cref="RecordFormat.ByStatementOperand"/>) adds the plans of the registering program's operands to the
     /// ones the connector holds: an EXTERNAL connector is shared by every program that describes the file (§2023:13.18.22.4 GR4a), and a statement of one of them
     /// still names the entry of its own operand when another program registered last.</para>
     /// <para>The operand entries of a file with a CODE-SET clause and neither a FORMAT clause nor a record description entry

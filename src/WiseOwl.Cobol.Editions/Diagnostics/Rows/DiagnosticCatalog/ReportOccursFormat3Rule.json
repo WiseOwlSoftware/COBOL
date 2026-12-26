@@ -18,8 +18,8 @@
   "citation": "ISO §2023:13.18.38.3 SR1/SR10/SR16/SR17/SR24–SR27",
   "no1985Rule": "The COBOL-85 report group description entry has no OCCURS clause (its format 3 general format, §1985:XIII.3.9.2, prints none), so every repeating-entry rule is a 2002 addition and the OCCURS clause in a report group is refused first by the edition gate report-occurs-2002 (COBOL0900).",
   "comment": [
-    "COBOL2021 — the report-writer OCCURS (§2023:13.18.38 format 3) syntax-rule family, one code for the",
-    "family (the COBOL1559 bundling precedent)."
+    "COBOL2021: the report-writer OCCURS (§2023:13.18.38 format 3) syntax-rule family, one code for the ",
+    "family, as COBOL1559 is."
   ],
   "arms": [
     {

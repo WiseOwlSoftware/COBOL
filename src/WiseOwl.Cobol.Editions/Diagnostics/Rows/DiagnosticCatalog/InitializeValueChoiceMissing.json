@@ -12,12 +12,10 @@
     "initialize every category. TO itself is an optional word (it is not underlined), so `ALL VALUE` is equally correct."
   ],
   "no1985Reason": "No1985InitializeValue",
-  "doc": "COBOL1981 — <c>INITIALIZE … TO VALUE</c> written with neither ALL nor a category-name.",
+  "doc": "COBOL1981: <c>INITIALIZE … TO VALUE</c> written with neither ALL nor a category-name.",
   "comment": [
-    "COBOL1981/1982/1983 — the INITIALIZE category-name, once it became the standard's SET of thirteen",
-    "words. 1981 closes an OVER-acceptance the old scalar shape hid; 1982 and 1983 are the",
-    "two syntax rules (§2023:14.9.20.3 SR3 and SR4) that were unreachable while the five pointer-ish category",
-    "names could not be spelled at all."
+    "COBOL1981/1982/1983: the rules of the INITIALIZE category-name. 1981 refuses a VALUE phrase that names none,",
+    "and 1982 and 1983 are §2023:14.9.20.3 SR3 and SR4, about the pointer and object-reference category names."
   ],
   "arms": [
     {

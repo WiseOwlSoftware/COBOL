@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ ONE PASS DECIDES WHAT IS PRINTED AND WHERE A PAGE STARTS (DESIGN-listing.md section 4.5): renderers never re-decide it.
+/// One pass decides what is printed and where a page starts: renderers never re-decide it.
 /// <list type="bullet">
 /// <item>The LISTING state starts ON (§2023:7.3.18.3 GR2) and follows <see cref="DirectiveEffects.States"/>, the driver's own
 /// state at each change (a LISTING directive, GR4 and GR5; a POP; the end of a library text, §2023:7.2.3.4 GR5). A line is
@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// to printing the comment line in the listing of the source program" (§1985:IV.7.2.4); a '*' line prints "at the next
 /// available line position" and starts nothing. A listed PAGE directive line likewise: "a PAGE directive shall cause page
 /// ejection followed by listing of the PAGE directive" (§2023:7.3.19.4 GR2); one under LISTING OFF is a source line that is not
-/// listed, so it ejects nothing (DESIGN-listing.md section 2.3).</item>
+/// listed, so it ejects nothing.</item>
 /// <item>A page starts before the first line of each outermost program after the first, so each page heading names one
-/// program (§1985:VI.3.3.4 GR1; DESIGN-listing.md section 6.1).</item>
+/// program (§1985:VI.3.3.4 GR1).</item>
 /// </list>
 /// At <c>--std 85</c> no directive exists, so every line is listed and only '/' lines and program starts break pages.
 /// </summary>

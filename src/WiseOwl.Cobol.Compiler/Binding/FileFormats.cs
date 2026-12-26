@@ -17,6 +17,6 @@ internal enum FileFormats
     /// <summary>Format 3 (sequential).</summary>
     Format3 = 4,
 
-    /// <summary>Format 4 (sort-merge): SELECT [OPTIONAL], ASSIGN and [ [ORGANIZATION IS] SEQUENTIAL ] — nothing else.</summary>
+    /// <summary>Format 4 (sort-merge): SELECT [OPTIONAL], ASSIGN and [ [ORGANIZATION IS] SEQUENTIAL ], nothing else.</summary>
     Format4 = 8,
 }

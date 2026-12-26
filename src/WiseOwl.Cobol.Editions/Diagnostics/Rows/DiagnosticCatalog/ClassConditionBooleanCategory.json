@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Boolean",
   "doc": [
-    "BOOLEAN was specified in a class condition over a numeric or numeric-edited operand. ISO",
+    "BOOLEAN is specified in a class condition over a numeric or numeric-edited operand. ISO",
     "§2023:8.8.4.4.3 SR5: \"BOOLEAN shall not be specified if the category of the data item referenced by",
     "identifier-1 is numeric or numeric-edited.\" One category short of SR4's list (which also names boolean),",
     "because a BOOLEAN class test over a category-boolean item is the ordinary case."

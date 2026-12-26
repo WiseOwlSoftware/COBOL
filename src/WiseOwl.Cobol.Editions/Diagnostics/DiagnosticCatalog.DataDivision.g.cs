@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
-    /// <summary>COBOL0812 — PICTURE beside USAGE OBJECT REFERENCE.</summary>
+    /// <summary>COBOL0812: PICTURE beside USAGE OBJECT REFERENCE.</summary>
     public static readonly DiagnosticDescriptor PictureWithObjectReferenceUsage = new(
         "COBOL0812", "picture-with-object-reference-usage", DiagnosticSeverity.Error,
         "A PICTURE clause is written for an item of USAGE OBJECT REFERENCE, which is picture-less. §2023:13.16.3 SR8: \""
@@ -15,7 +15,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR8",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0870 — PICTURE beside a fixed-width binary usage.</summary>
+    /// <summary>COBOL0870: PICTURE beside a fixed-width binary usage.</summary>
     public static readonly DiagnosticDescriptor PictureWithFixedWidthBinaryUsage = new(
         "COBOL0870", "picture-with-fixed-width-binary-usage", DiagnosticSeverity.Error,
         "A PICTURE clause is written for an item of USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, which "
@@ -25,9 +25,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR8",
         No1985Rule: No1985Binary);
 
-    /// <summary>COBOL0881 — the USAGE-CLAUSE COMPATIBILITY band: which other data description clauses may
+    /// <summary>COBOL0881: usage-clause compatibility, which other data description clauses may
     /// share an entry with which usage. Covers ISO §2023:13.18.60.3 (the USAGE clause's own syntax rules, incl.
-    /// SR18's restricted-pointer TYPEDEF requirement) and §2023:13.18.60.4, plus the clauses those rules exclude —
+    /// SR18's restricted-pointer TYPEDEF requirement) and §2023:13.18.60.4, plus the clauses those rules exclude:
     /// PICTURE (§2023:13.18.40.3), VALUE (§2023:13.18.63), BLANK WHEN ZERO, JUSTIFIED, SIGN and SYNCHRONIZED.</summary>
     public static readonly DiagnosticDescriptor UsageClauseCompatibility = new(
         "COBOL0881", "usage-clause-compatibility", DiagnosticSeverity.Error,
@@ -36,8 +36,8 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.63",
         Rule1985: "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3");
 
-    /// <summary>COBOL1519 — a data-division section a class-body definition may not carry (the
-    /// DATA-division twin of <see cref="OoEnvironmentPlacement"/>). ONE code for the one placement table,
+    /// <summary>COBOL1519: a data-division section a class-body definition may not carry (the
+    /// DATA-division twin of <see cref="OoEnvironmentPlacement"/>). It is one code for the one placement table,
     /// <c>OoDefinitionRules.Screen</c>, its only reporter: "Within a class definition, the file section may be
     /// specified only in a factory definition or an instance definition, but not in a method definition." (ISO
     /// §2023:13.4.3 SR1; the same sentence for the working-storage, report and screen sections, §2023:13.5.3 SR1, §2023:13.8.3 SR1,
@@ -56,7 +56,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, §2023:13.6.3 SR1, §2023:13.7.3 SR1, §2023:13.8.3 SR1, §2023:13.9.3 SR1",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL1521 — PICTURE beside a floating-point usage.</summary>
+    /// <summary>COBOL1521: PICTURE beside a floating-point usage.</summary>
     public static readonly DiagnosticDescriptor PictureWithFloatingPointUsage = new(
         "COBOL1521", "picture-with-floating-point-usage", DiagnosticSeverity.Error,
         "A PICTURE clause is written for an item of a floating-point usage, which is picture-less. §2023:13.16.3 SR8: \""
@@ -65,11 +65,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR8 / §2023:13.18.60.2",
         No1985Rule: No1985Float);
 
-    // COBOL1547/1548/1549 — constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /
-    // §2023:13.18.15; P10 Step 15). 1547 = the §2023:13.10 constant-entry syntax rules; 1548 = the receiving-operand
-    // rejection (a constant substitutes a LITERAL — §2023:13.10.3 SR2/GR1 — and §2023:13.18.15.3 SR2 forbids storing
+    // COBOL1547/1548/1549: constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /
+    // §2023:13.18.15). 1547 = the §2023:13.10 constant-entry syntax rules; 1548 = the receiving-operand
+    // rejection (a constant substitutes a literal, §2023:13.10.3 SR2/GR1, and §2023:13.18.15.3 SR2 forbids storing
     // into a structured constant); 1549 = the CONSTANT RECORD structural rules (§2023:13.18.15.3 SR1 +
-    // §2023:13.16.3 SR3/SR6/SR13). 1540–1546 taken; 1550/1551/1552 are unallocated mid-band holes (the PHASE-12 earmark expired unused); 1560 is retired (the screen module, claimed).
+    // §2023:13.16.3 SR3/SR6/SR13).
     public static readonly DiagnosticDescriptor ConstantEntryRule = new(
         "COBOL1547", "constant-entry-rule", DiagnosticSeverity.Error,
         "A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; "
@@ -89,10 +89,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR3, SR6, SR13 / §2023:13.18.38.3 SR19, SR33 / §2023:13.18.15.3 SR1",
         No1985Rule: No1985Constant);
 
-    // COBOL1555/1556/1557 — the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3;
-    // P10 Step 16). 1555 = the SUBJECT-entry rules (what the SAME AS entry itself may look like);
-    // 1556 = the REFERENCED-entry rules (what data-name-1 may be); 1557 = the cycle rules.
-    // 1550/1551/1552 are unallocated holes (the PHASE-12 earmark expired unused); 1553/1554 taken; 1558 = EXTERNAL type declarations.
+    // COBOL1555, 1556 and 1557 are the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3):
+    // 1555 is the subject-entry rules (what the SAME AS entry itself may look like), 1556 the referenced-entry rules
+    // (what data-name-1 may be), and 1557 the cycle rules.
     public static readonly DiagnosticDescriptor SameAsEntryRule = new(
         "COBOL1555", "same-as-entry-rule", DiagnosticSeverity.Error,
         "A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, "
@@ -103,10 +102,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR12 / §2023:13.18.49.3 SR2",
         No1985Rule: No1985Type);
 
-    // COBOL1558 — EXTERNAL type declarations (§2023:13.18.22 / §2023:13.18.58; P10 Step 16)
-    // COBOL1559 — the report-group PRESENT WHEN / VARYING / multiple-COLUMN syntax rules, one code for
-    // the rule family (§2023:13.15.3 / §2023:13.18.64.3; P10 Step 13 — the SameAsEntryRule bundling precedent).
-    // COBOL1560 is a retired id (see the screen module's header at the end of this file).
+    // COBOL1559: the report group's PRESENT WHEN, VARYING, GROUP INDICATE and SUM syntax rules, one code for
+    // the rule family (§2023:13.15.3 / §2023:13.18.64.3), as the SAME AS entry rules share one.
     public static readonly DiagnosticDescriptor ReportGroupClauseRule = new(
         "COBOL1559", "report-group-clause-rule", DiagnosticSeverity.Error,
         "A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN "
@@ -123,7 +120,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.64.3 SR1–SR3",
         Rule1985: "§1985:XIII.3.19.2");
 
-    /// <summary>COBOL1563 — dynamic length other clauses.</summary>
+    /// <summary>COBOL1563: a DYNAMIC LENGTH entry specifies a clause the combination does not allow (§2023:13.16.3 SR18).</summary>
     public static readonly DiagnosticDescriptor DynamicLengthOtherClauses = new(
         "COBOL1563", "dynamic-length-other-clauses", DiagnosticSeverity.Error,
         "An entry with a DYNAMIC LENGTH clause specifies a clause the combination does not allow. §2023:13.16.3 SR18: \"If a "
@@ -163,11 +160,12 @@ public static partial class DiagnosticCatalog
         + " / §2023:14.9.47.3 SR1",
         Rule1985: "§1985:XI.3.2.3 SR3");
 
-    // The record-description-less file description entry: §2023:13.4.5.3 SR3a EXPRESSLY
-    // contemplates an FD with no record description entries, so the two rules that BOUND that shape are the only
+    // The record-description-less file description entry: §2023:13.4.5.3 SR3a expressly
+    // contemplates an FD with no record description entries, so the two rules that bound that shape are the only
     // thing standing between legal source and a file connector with no record area. Two codes, not one, because
-    // the repairs are opposite — 1836 says "state the size", 1837 says "describe the record".
-    /// <summary>COBOL1836 — the size half. §2023:14.9.30.4 GR6's implied record description is "of the maximum size
+    // the repairs are opposite: 1836 says "state the size", 1837 says "describe the record".
+    /// <summary>COBOL1836: a file description entry with no record description entry has a RECORD clause that establishes no
+    /// maximum record size, or no RECORD clause. §2023:14.9.30.4 GR6's implied record description is "of the maximum size
     /// established by the RECORD clause", so a record-description-less FD whose RECORD clause establishes no
     /// maximum has no record area at all; the connector would register a zero-width record and every READ INTO
     /// would deliver nothing.</summary>
@@ -185,9 +183,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.5.3 SR3 / §2023:13.18.43.3 SR1 / §2023:14.9.30.4 GR6",
         No1985Rule: "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3 'One or more record description entries must follow the file description entry', likewise VIII.3.2.3 SR3 and IX.3.2.3 SR3), so at 85 a record-less FD is refused first under COBOL1837 (FileDescriptionRecordRequired) and no RECORD-clause size rule arises.");
 
-    /// <summary>COBOL1837 — the description half: the two entry kinds whose own syntax rules withdraw the
+    /// <summary>COBOL1837: a file description entry with no record description entry. It covers the two entry kinds whose own syntax rules withdraw the
     /// §2023:13.4.5.3 SR3 permission, and every file description entry at --std 85, where the permission does not
-    /// exist. All spell the SAME requirement, so they share one code and the message names the arm
+    /// exist. All spell the same requirement, so they share one code and the message names the arm
     /// that caught it.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionRecordRequired = new(
         "COBOL1837", "file-description-record-required", DiagnosticSeverity.Error,
@@ -206,15 +204,14 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.6.3 SR2 / §2023:14.9.40.3 SR6a / §2023:13.4.5.3 SR3, SR7 / §2023:12.4.5.12.3 SR2"
         + " / §1985:VII.3.2.3 SR3 / §1985:VIII.3.2.3 SR3 / §1985:IX.3.2.3 SR3");
 
-    // COBOL1941/1942/1943 — the CLOSED §2023:13.16.2 Format-1 data-description clause list.
-    // The general format ends in no vendor-extension catch-all (`genericDataClause`), which would swallow any
-    // trailing word sequence, so an unrecognized word, the never-implemented ALIGNED clause, and the bare
-    // `01 M MESSAGE-TAG.` would all be accepted and DISCARDED. 1941 names the unrecognized word; 1942 is ALIGNED's
-    // own §2023:13.18.1.3 SR1; 1943 refuses the declined MESSAGE-TAG usage by name. The §2023:13.16.3 permitted-set
-    // rules those three unblocked keep their existing codes (1555 SR12, 1549 SR13, 1542 SR17, 1563 SR18).
-    /// <summary>COBOL1941 — a word at the tail of a data description entry that is not one of §2023:13.16.2
-    /// Format 1's clauses. It replaces a SILENT DISCARD, which is the whole point: the entry would otherwise bind with a
-    /// data description the programmer did not write.</summary>
+    // COBOL1941/1942/1943: the closed §2023:13.16.2 Format-1 data-description clause list.
+    // The general format has no vendor-extension catch-all, which would accept and discard any trailing word
+    // sequence. 1941 names the unrecognized word; 1942 is ALIGNED's own §2023:13.18.1.3 SR1; 1943 refuses the
+    // declined MESSAGE-TAG usage by name. The §2023:13.16.3 permitted-set rules have their own codes
+    // (1555 SR12, 1549 SR13, 1542 SR17, 1563 SR18).
+    /// <summary>COBOL1941: a word at the tail of a data description entry that is not one of §2023:13.16.2
+    /// Format 1's clauses. Discarding the word silently would bind the entry with a data description the programmer
+    /// did not write.</summary>
     public static readonly DiagnosticDescriptor DataClauseUnrecognized = new(
         "COBOL1941", "data-clause-unrecognized", DiagnosticSeverity.Error,
         "A word in a data description entry is not a clause of ISO §2023:13.16.2 Format 1, whose general format is a "
@@ -229,11 +226,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.2 / §2023:4.2.2",
         Rule1985: "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.5.3.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2");
 
-    // COBOL1976–1977 — the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)
-    /// <summary>COBOL1976 — the entry a level-88 condition-name entry follows is one ISO §2023:13.16.3 SR24
-    /// EXCLUDES from being a conditional variable. Without this screen, <c>BindCondition</c> (a VALUE decoder) would have
+    // COBOL1976 and 1977: the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)
+    /// <summary>COBOL1976: the entry a level-88 condition-name entry follows is one ISO §2023:13.16.3 SR24
+    /// excludes from being a conditional variable. Without this screen, <c>BindCondition</c> (a VALUE decoder) would have
     /// no eligibility check, so seven of the rule's eight lettered exclusions would be unenforced and the
-    /// eighth (a) would hold only by construction — <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile AND EVALUATE,
+    /// eighth (a) would hold only by construction: <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile and evaluate,
     /// and the pointer spelling would leak a raw Roslyn <c>CS0103</c> at the user.</summary>
     public static readonly DiagnosticDescriptor ConditionNameVariableExcluded = new(
         "COBOL1976", "condition-name-variable-excluded", DiagnosticSeverity.Error,
@@ -252,10 +249,10 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR24",
         Rule1985: "§1985:VI.5.3.4 GR2 / §1985:VI.5.14.3 SR7");
 
-    /// <summary>COBOL1977 — a level-88 entry with no conditional variable: it does not immediately follow a
-    /// data description entry describing a data item. A silent drop is wrong:
-    /// <c>BindEntries</c> binding the entry only <c>if (stack.Count > 0)</c> and saying nothing otherwise would let a compile-time syntax rule
-    /// surface, if at all, as a RUN-TIME <c>NotImplementedCobolFeatureException</c> on the first reference.</summary>
+    /// <summary>COBOL1977: a level-88 entry with no conditional variable: it does not immediately follow a
+    /// data description entry describing a data item. It is reported because dropping the entry silently would let a
+    /// compile-time syntax rule surface, if at all, as a run-time <c>NotImplementedCobolFeatureException</c> on the
+    /// first reference.</summary>
     public static readonly DiagnosticDescriptor ConditionNameNoConditionalVariable = new(
         "COBOL1977", "condition-name-no-conditional-variable", DiagnosticSeverity.Error,
         "ISO §2023:13.16.3 syntax rule 24: \"The condition-name entries for a particular conditional variable shall "
@@ -267,8 +264,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR24",
         Rule1985: "§1985:VI.5.3.4 GR2");
 
-    /// <summary>COBOL2013 — the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand
-    /// SOURCE clause has its own grammar surface (`SOURCES ARE A B C` is conforming source, not a raw parse
+    /// <summary>COBOL2013: the SOURCE clause twin of COBOL2012 (ISO §2023:13.18.53.3 SR6). The multi-operand
+    /// SOURCE clause has its own grammar rule (`SOURCES ARE A B C` is conforming source, not a raw parse
     /// error), so this rule has something to screen.</summary>
     public static readonly DiagnosticDescriptor ReportSourceOperandCount = new(
         "COBOL2013", "report-source-operand-count", DiagnosticSeverity.Error,
@@ -279,13 +276,11 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.53.3 SR6",
         Rule1985: "§1985:XIII.3.18.2");
 
-    /// <summary>A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of
-    /// SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy
-    /// (<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither
-    /// subject can own the clauses it carries), so leaving SR14 unenforced did not merely accept illegal source:
-    /// the subject's own PICTURE / USAGE / REDEFINES won, and silently DISCARDED the type's declared description
-    /// — <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> gave A a 5-digit numeric description the type
-    /// never declared.</summary>
+    /// <summary>COBOL2150: a TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule, the TYPE clause's twin of
+    /// SR12, which COBOL1555 carries for SAME AS. The one description copy (<c>DescriptionCopier</c>) depends on both rules:
+    /// its receiver-wins <c>??=</c> is safe only while the subject cannot write a clause the type also carries. Without the
+    /// refusal, <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> would give A a 5-digit numeric description and drop
+    /// the type's own.</summary>
     public static readonly DiagnosticDescriptor TypeEntryRule = new(
         "COBOL2150", "type-entry-rule", DiagnosticSeverity.Error,
         "A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS, CONSTANT RECORD, "
@@ -294,20 +289,15 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR14",
         No1985Rule: No1985Type);
 
-    // COBOL2247 — the §2023:13.15.3 CLAUSE-PRESENCE family of a report group description entry, one code for
-    // the family (the COBOL2021 / COBOL2199 bundling precedent).
-    /// <summary>COBOL2247 — a report group description entry carries, or lacks, a clause in violation of
-    /// §2023:13.15.3's clause-presence rules. SR10 had NO site: an elementary entry with a COLUMN clause and no
-    /// SOURCE, VALUE or SUM clause compiled clean and the binder FABRICATED a figurative SPACE operand for it,
-    /// which printed a made-up image (<c>000</c> under <c>PIC 999</c>) or aborted the run unit; SR11, SR13 and
-    /// SR15 had no site either, so a group entry's PICTURE/VALUE and a column-less VALUE, JUSTIFIED or BLANK WHEN
-    /// ZERO entry were dropped in silence. SR5 (the TYPE clause only in, and in every, level 1 entry), SR9 (a
-    /// COLUMN entry subordinate to a LINE entry), SR12 (a PICTURE in every elementary SOURCE or SUM entry) and SR14
-    /// (a PICTURE only omitted for an alphanumeric, boolean or national VALUE literal) joined it when
-    /// `report-column-without-line` and `report-item-missing-picture` — two genuine errors that had been staged
-    /// on the shared COBOL0899 "not implemented" code — were folded in. Screened ONCE
-    /// per written entry, over the flat entry array, so a §2023:13.18.38 Format 3 subtree replay cannot multiply
-    /// it.</summary>
+    // COBOL2247: the §2023:13.15.3 clause-presence family of a report group description entry, one code for
+    // the family, as COBOL2021 and COBOL2199 are.
+    /// <summary>COBOL2247: a report group description entry carries, or lacks, a clause in violation of
+    /// §2023:13.15.3's clause-presence rules: SR5 (the TYPE clause only in, and in every, level 1 entry), SR9 (a
+    /// COLUMN entry subordinate to a LINE entry), SR10 (a SOURCE, VALUE or SUM clause in an elementary entry with a
+    /// COLUMN clause), SR11 (clauses of elementary entries only), SR12 (a PICTURE in every elementary SOURCE or SUM
+    /// entry), SR13 (a COLUMN clause with a VALUE clause), SR14 (a PICTURE omitted only for an alphanumeric, boolean or
+    /// national VALUE literal) and SR15 (a COLUMN clause with BLANK WHEN ZERO or JUSTIFIED). Screened once per written
+    /// entry, over the flat entry array, so a §2023:13.18.38 Format 3 subtree replay cannot multiply it.</summary>
     public static readonly DiagnosticDescriptor ReportEntryClausePresence = new(
         "COBOL2247", "report-entry-clause-presence", DiagnosticSeverity.Error,
         "A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified "
@@ -325,7 +315,7 @@ public static partial class DiagnosticCatalog
         + "the cells of one row of §1985:XIII.3.9.3 SR11 Table 1, where a blank cell means the clause is not permitted.",
         "ISO §2023:13.15.3 SR5, SR9, SR10, SR11, SR12, SR13, SR14, SR15 / §2023:13.18.14.3 SR3 / §2023:13.15.2 / §1985:XIII.3.9.2 / §1985:XIII.3.22.4 GR1 / §1985:XIII.3.9.3 SR3, SR4, SR4b, SR6, SR8, SR8b, SR11 / §1985:VI.5.6.3 SR1 / §1985:VI.5.4.3 SR1 / §1985:XIII.3.9.4 GR2 / §1985:XIII.3.11.4 GR1");
 
-    /// <summary>A NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written:
+    /// <summary>COBOL2284: a NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written:
     /// outside a level 1 entry (§2023:13.15.3 SR6); an integer beyond the page limit, or 9999 when the report is not
     /// divided into pages (§2023:13.18.37.3 SR1); an absolute or NEXT PAGE form in a report that is not divided into
     /// pages (SR3); in a page heading or a report footing (SR4); NEXT PAGE in a page footing (SR5); or an
@@ -343,9 +333,9 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.37.3 SR1/SR3–SR7",
         Rule1985: "§1985:XIII.3.9.2 / §1985:XIII.3.16.3 SR1 / §1985:XIII.3.16.3 SR2 / §1985:XIII.3.16.3 SR3 / §1985:XIII.3.16.3 SR4 / §1985:XIII.3.16.3 SR5 / §1985:XIII.3.10.8 GR5 / §1985:XIII.3.10.6 GR4a / §1985:XIII.3.10.6 GR4b / §1985:XIII.3.10.9 GR4a / §1985:XIII.3.10.9 GR4b");
 
-    /// <summary>§2023:13.16.3 SR21 — a PROPERTY clause in the same data description entry as a BASED or a TYPEDEF clause
-    /// (the a) leg is enforced here, not only by the whole-unit refusal of
-    /// BASED data in a class, and the b) leg is enforced only here — a TYPEDEF entry never reaches the property roster).</summary>
+    /// <summary>COBOL2333: a PROPERTY clause is in the same data description entry as a BASED or a TYPEDEF clause
+    /// (§2023:13.16.3 SR21). The clause-placement table judges both halves; the b) half is judged nowhere else, because a
+    /// TYPEDEF entry never reaches the property roster.</summary>
     public static readonly DiagnosticDescriptor PropertyWithBasedOrTypedef = new(
         "COBOL2333", "property-with-based-or-typedef", DiagnosticSeverity.Error,
         "A data description entry specifies the PROPERTY clause together with a BASED clause or a TYPEDEF clause. "
@@ -356,12 +346,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR21",
         No1985Rule: No1985Oo);
 
-    // The data-description CLAUSE-PLACEMENT screen. One table —
-    // DataClausePlacement.Rules in the binder — reports through these three codes plus COBOL2191 (the
-    // PICTURE row, which predates the table).
-    /// <summary>§2023:13.16.3 SR11 — "The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an
+    // The data-description clause-placement screen. One table, ClausePlacementRules.Rules in the binder,
+    // names each rule and the diagnostic that reports it; the PICTURE row has its own code, COBOL2191.
+    /// <summary>§2023:13.16.3 SR11: "The PICTURE, JUSTIFIED, and BLANK WHEN ZERO clauses may be specified only for an
     /// elementary data item." The JUSTIFIED and BLANK WHEN ZERO halves (the PICTURE half is COBOL2191,
-    /// §2023:13.18.40.3 SR1). Recorded on a GROUP entry, both clauses would be silently ignored: the group's MOVE would be
+    /// §2023:13.18.40.3 SR1). Recorded on a group entry, both clauses would be silently ignored: the group's MOVE would be
     /// neither right-justified nor blanked, and nothing would tell the programmer the clause is illegal.
     /// Unchanged in all four editions.</summary>
     public static readonly DiagnosticDescriptor ClauseElementaryOnly = new(
@@ -431,11 +420,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.5.3 SR4",
         No1985Rule: No1985LineSequential);
 
-    /// <summary>COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that
+    /// <summary>COBOL2636: a file description entry or a sort-merge file description entry names a file-name that
     /// no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).
-    /// The binder must not synthesize a file with an empty
-    /// assignment, or the program would compile and even run I-O against it. Reported by <c>FileSectionBinder.BindFileSection</c>
-    /// at the entry.</summary>
+    /// The binder still declares the file, so that its records resolve and this is the one error, and the error
+    /// keeps the program from compiling and running I-O against an empty assignment. Reported by
+    /// <c>FileSectionBinder.BindFileSection</c> at the entry.</summary>
     public static readonly DiagnosticDescriptor FileDescriptionWithoutSelect = new(
         "COBOL2636", "file-description-without-select", DiagnosticSeverity.Error,
         "A file description entry (FD) or sort-merge file description entry (SD) names a file that no file control "
@@ -444,7 +433,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1",
         Rule1985: "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1");
 
-    /// <summary>COBOL2708 — a report description entry followed by no report group description entry. ISO
+    /// <summary>COBOL2708: a report description entry followed by no report group description entry. ISO
     /// §2023:13.8.4: "An RD entry shall be followed by one or more report group description entries." The general
     /// format (§2023:13.8.2) prints the entries after an RD as the brace group <c>{ constant-entry |
     /// report-group-description-entry } …</c>, and a constant entry describes no report, so a constant entry alone
@@ -460,14 +449,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.8.4",
         Rule1985: "§1985:XIII.3.4");
 
-    // COBOL0899 — Report Writer, deferred features
-    // ⛔ `ReportGlobalClause` (`report-global-clause`) LIVED HERE AND IS GONE: the GLOBAL clause on
-    // a report description entry (§2023:13.18.27.3 SR1e) is implemented — contained-program visibility of the
-    // report-name, its groups and its sum counters, and the §2023:14.9.49.4 GR4 Format-2 declarative selection.
-    // ⛔ `ReportCodeClause` (`report-code-clause`) LIVED HERE AND IS GONE: the RD CODE clause
-    // (§2023:13.18.12) is implemented — the code prefixes every logical record the report writes, an identifier is
-    // evaluated per body group, and its three syntax rules report as `ReportCodeClauseRule` (COBOL2713).
-    /// <summary>COBOL2713 — an RD CODE clause that breaks one of its three syntax rules (ISO §2023:13.18.12.3): SR1 literal-1
+    /// <summary>COBOL2713: an RD CODE clause that breaks one of its three syntax rules (ISO §2023:13.18.12.3): SR1 literal-1
     /// shall be an alphanumeric literal; SR2 identifier-1 shall reference an alphanumeric data item that is not an
     /// occurs-depending-on group, a variable-length group or a dynamic-length elementary item; SR3 the clause is
     /// specified for every report of a report file or for none. The message names the rule.</summary>
@@ -480,7 +462,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.10.4 GR1 / §2023:13.18.12.3 SR1, SR2, SR3 / §1985:XIII.3.6.2 / §1985:XIII.3.6.3 SR1 / §2023:12.3.7.4 GR11c",
         Rule1985: "§1985:XIII.3.6.2 / §1985:XIII.3.6.3 SR1 / §1985:XIII.3.6.3 SR2");
 
-    /// <summary>COBOL2746 — the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not
+    /// <summary>COBOL2746: the procedure division references a LINKAGE SECTION data item that §2023:13.7.3 SR4 does not
     /// make referenceable. ISO §2023:13.7.3 SR4: "a data item defined in the linkage section of a source
     /// element may be referenced within the procedure division of that source element if, and only if, it satisfies one
     /// of the following conditions: a) It is an operand of the USING phrase or the RETURNING phrase of the procedure
@@ -502,10 +484,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.7.3 SR4 / §2023:8.4.5",
         Rule1985: "§1985:X.5.1 GR4");
 
-    /// <summary>COBOL2747 — a formal parameter of a FUNCTION is used as a receiving operand. ISO
+    /// <summary>COBOL2747: a formal parameter of a FUNCTION is used as a receiving operand. ISO
     /// §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand." The prohibition is
-    /// over the operand ROLE, so it is one arm of <c>ReceivingOperandBinder.ReceivingItemBar</c>, asked of every receiver a
-    /// statement writes and of every one it refers to implicitly. The parameter is barred in any reference form (whole, or a reference-modified part); an
+    /// over the operand role, so it is one arm of <c>ReceivingOperandBinder.ReceivingItemBar</c>, asked of every receiver a
+    /// statement writes and of every one it refers to implicitly.
+    /// The parameter is barred in any reference form (whole, or a reference-modified part); an
     /// item subordinate to a group parameter is not "a formal parameter" (the same clause's SR4 b) says "subordinate to"
     /// when it means it), and the function's RETURNING item stays a legal receiver.</summary>
     public static readonly DiagnosticDescriptor FunctionFormalReceiving = new(
@@ -520,13 +503,13 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.7.3 SR5",
         No1985Rule: No1985Function);
 
-    /// <summary>COBOL2771 — a data description entry stands at a position in the record hierarchy its level-number
-    /// cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a
+    /// <summary>COBOL2771: a data description entry stands at a position in the record hierarchy its level-number
+    /// cannot take. It opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1), for example a
     /// section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is
-    /// not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different
+    /// not itself subdivided (§2023:8.5.1.3.2); or it joins a group whose other immediate members carry a different
     /// level-number (§2023:8.5.1.3.2: "numerically equal level-numbers"), which a report group description entry and a screen
-    /// description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is
-    /// COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting
+    /// description entry obey too (§2023:13.18.33.1). The set of level-numbers a section admits is
+    /// COBOL1746 and the entry format is COBOL1747; this is the position in the hierarchy, which only the binder's nesting
     /// walk can decide. One code for the family; the message names the rule.</summary>
     public static readonly DiagnosticDescriptor LevelNumberHierarchy = new(
         "COBOL2771", "level-number-hierarchy", DiagnosticSeverity.Error,
@@ -543,17 +526,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.33.1",
         Rule1985: "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1");
 
-    // ⛔ `ReportMultipleOnFile` (`report-multiple-on-file`) LIVED HERE AND IS GONE: a file description
-    // entry may name several reports (§2023:13.18.46.2 `REPORTS ARE report-name-1 …`; GR1 "more than one report may be
-    // written to the file"); each report has its own engine over the one file connector.
-    // ⛔ `ReportPageCounterReceiving` LIVED HERE AND IS GONE. PAGE-COUNTER as a receiving
-    // operand is ISO §2023:8.4.3.15.3 SR1's plain reading — the descriptor's own text said "legal" — and it is now
-    // implemented as a receiving-capable place (`Model.ReportPageCounterPlace`), so there is nothing left to
-    // stage. The id is retired, never reallocated.
-    //
-    // COBOL0899 — Report Writer, semantic validation (genuine errors on the shared code)
-    /// <summary>COBOL2772 — a report group description entry stands before any level-1 entry of its RD.
-    /// It has its own code because the shared not-implemented code reads an illegal-source refusal as a staged feature.</summary>
+    /// <summary>COBOL2772: a report group description entry stands before any level-1 entry of its RD.</summary>
     public static readonly DiagnosticDescriptor ReportGroupBefore01 = new(
         "COBOL2772", "report-group-before-01", DiagnosticSeverity.Error,
         "A report group entry appears before any 01-level entry. \"The first entry that follows a report "
@@ -563,10 +536,9 @@ public static partial class DiagnosticCatalog
         + " / §2023:13.18.33.4 GR1",
         Rule1985: "§1985:XIII.3.9.3 SR4a");
 
-    // SR4 was asked only at the WRITE / REWRITE record-name slot (through COBOL1692), so an SD
-    // record in any other operand position of an input-output statement — the ADVANCING count, a START KEY, a RETRY
-    // count, a subscript — compiled clean. SortMergeRules.ScreenSortMergeRecordReferences is the ONE screen,
-    // asked of every input-output statement from StatementBinder.BindStatement.
+    // SR4 covers every operand position of an input-output statement, the record-name, the ADVANCING count, a START KEY,
+    // a RETRY count and a subscript among them. SortMergeRules.ScreenSortMergeRecordReferences is the one screen, asked of
+    // every input-output statement from StatementBinder.BindStatement.
     public static readonly DiagnosticDescriptor SortMergeRecordInIoStatement = new(
         "COBOL2973", "sd-record-io-statement", DiagnosticSeverity.Error,
         "An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose "
@@ -578,7 +550,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.6.3 SR4",
         No1985Rule: "The rule on an SD record description in an input-output statement is COBOL-2002's (§2002:13.3.5.2 SR4) and ScreenSortMergeRecordReferences returns below 2002; the 1985 SD entry's rule, §1985:XI.3.2.3 SR3, forbids only input-output statements for the sort or merge file itself ('no input-output statements may be executed for this sort or merge file').");
 
-    /// <summary>COBOL3983 — the READ half of the record-less entry's verb rules. The implied record
+    /// <summary>COBOL3983: the READ half of the record-less entry's verb rules. The implied record
     /// <c>FileSectionBinder.MaterializeImpliedRecord</c> builds has no record-name, so a READ without INTO would fill an
     /// area the program can never name; the standard gives that READ no meaning, because §2023:14.9.30.4 GR6 defines the
     /// implied record only for the INTO form. SR3 b), the WRITE/REWRITE half, needs no code of its own: the
@@ -597,12 +569,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.4.5.3 SR3c / §2023:14.9.30.4 GR6",
         No1985Rule: "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3, VIII.3.2.3 SR3, IX.3.2.3 SR3), so at 85 a record-less FD is refused under COBOL1837 and no READ rule of it arises.");
 
-    /// <summary>A reference to a report group description entry's data-name from a procedure division statement or from
-    /// a clause of a data division section other than the report section. The name IS declared — in the
-    /// report section — so the refusal is for the position, not for the name: §2023:13.8.6.2.3 closes the list of ways a
+    /// <summary>COBOL5092: a reference to a report group description entry's data-name from a procedure division statement or from
+    /// a clause of a data division section other than the report section. The name is declared, in the
+    /// report section, so the refusal is for the position, not for the name: §2023:13.8.6.2.3 closes the list of ways a
     /// report item is reached (a sum counter in the procedure division, a DETAIL group by GENERATE), and §2023:13.15.3 SR7
-    /// closes the list for the entry's data-name. Before this descriptor the reference was told "not defined"
-    /// (COBOL1639), which is false and names the wrong rule.</summary>
+    /// closes the list for the entry's data-name.</summary>
     public static readonly DiagnosticDescriptor ReportItemReference = new(
         "COBOL5092", "report-item-reference", DiagnosticSeverity.Error,
         "A reference names a report group description entry where the standard admits none. §2023:13.8.6.2.3: \"Report "
@@ -616,7 +587,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.8.6.2.3 / §2023:13.15.3 SR7",
         Rule1985: "§1985:XIII.3.9.3 SR5 / §1985:XIII.3.9.3 SR7 / §1985:XIII.3.9.3 SR10d");
 
-    /// <summary>COBOL5978 — any length other clauses.</summary>
+    /// <summary>COBOL5978: an ANY LENGTH entry specifies a clause the combination does not allow (§2023:13.16.3 SR17).</summary>
     public static readonly DiagnosticDescriptor AnyLengthOtherClauses = new(
         "COBOL5978", "any-length-other-clauses", DiagnosticSeverity.Error,
         "An entry with an ANY LENGTH clause specifies a clause the combination does not allow. §2023:13.16.3 SR17: \"If the ANY "
@@ -625,7 +596,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.16.3 SR17",
         No1985Rule: No1985Dynamic);
 
-    /// <summary>COBOL5987 — special names literal class.</summary>
+    /// <summary>COBOL5987: a SPECIAL-NAMES literal-4 or literal-9 that is not an alphanumeric or national literal (§2023:12.3.7.3 SR10).</summary>
     public static readonly DiagnosticDescriptor SpecialNamesLiteralClass = new(
         "COBOL5987", "special-names-literal-class", DiagnosticSeverity.Error,
         "An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national "
@@ -633,10 +604,10 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.10.3 SR2 / §2023:12.3.7.3 SR10 / §2023:13.10.4 GR1 / §2023:8.8.3.3 GR1",
         No1985Rule: "Literal-4 and literal-9 are the operands of the LOCALE and ORDER TABLE clauses (the only callers of TryClauseTextLiteral), both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format (§1985:VI.4.5.2) has neither clause.");
 
-    /// <summary>COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,
+    /// <summary>COBOL7987: a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,
     /// <c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref="ValueFormatRequiresLevel88"/>.
-    /// The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and
-    /// <c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet).</summary>
+    /// The grammar admits every VALUE format through one rule, so the binder refuses it: the entry would be a condition
+    /// with no value for <c>SET C TO TRUE</c> to store.</summary>
     public static readonly DiagnosticDescriptor ValueTableFormatOnConditionName = new(
         "COBOL7987", "value-table-format-on-condition-name", DiagnosticSeverity.Error,
         "A condition-name entry's VALUE clause is written in the table format. §2023:13.16.2 Format 3: \"88 condition-name-1 "
@@ -648,9 +619,9 @@ public static partial class DiagnosticCatalog
         + " / ISO/IEC 1989:2002 §13.16.61.2 SR9 / ISO/IEC 1989:2014 §13.18.63.2 SR10",
         No1985Rule: No1985TableValue);
 
-    // The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses, COBOL9771 to COBOL9810 and COBOL9820: one per
-    // syntax rule, reported by ScreenSectionBinder and ScreenTransferBinder with the rule of the edition in force, and the warnings of
-    // docs/rearchitecture/DESIGN-screen-facility.md section 2.13.
+    // The diagnostics of the screen description entry (ISO §2023:13.17) and its clauses are COBOL9772 to COBOL9796 and
+    // COBOL9811 to COBOL9820: the errors one per syntax rule, reported by the screen binders with the rule of the edition in force, and
+    // the warnings COBOL9795 and COBOL9796.
     /// <summary>COBOL9772: GLOBAL on an entry that is not a level-1 entry with a screen-name.</summary>
     public static readonly DiagnosticDescriptor ScreenGlobalPlacement = new(
         "COBOL9772", "screen-global-placement", DiagnosticSeverity.Error,

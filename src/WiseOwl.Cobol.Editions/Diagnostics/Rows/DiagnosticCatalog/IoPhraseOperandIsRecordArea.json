@@ -18,7 +18,7 @@
     "§2002:14.8.29.2 SR2; §2002:14.8.30.2 SR2; §2002:14.8.32.2 SR1; §2002:14.8.33.2 SR1; §2002:14.8.47.2 SR4"
   ],
   "doc": [
-    "COBOL6827 — the FROM or INTO operand of a READ, RETURN, WRITE, REWRITE or RELEASE is the file's own record area, at",
+    "COBOL6827: the FROM or INTO operand of a READ, RETURN, WRITE, REWRITE or RELEASE is the file's own record area, at",
     "the editions that forbid it. §1985:IX.4.5.3 SR1: \"The storage area associated with identifier-1 and the",
     "record area associated with file-name-1 must not be the same storage area.\" (READ, RETURN), §1985:IX.4.6.3 SR1: \"Record-name-1",
     "and identifier-1 must not reference the same storage area.\" (WRITE, REWRITE, RELEASE); COBOL-2002 words both as syntax rules",

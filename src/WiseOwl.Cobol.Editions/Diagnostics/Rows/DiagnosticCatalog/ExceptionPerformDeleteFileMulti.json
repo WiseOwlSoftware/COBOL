@@ -11,7 +11,7 @@
   ],
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL1613 — §2023:14.9.10.3 SR4: a DELETE FILE naming more than one file-name in imperative-statement-1",
+    "COBOL1613: §2023:14.9.10.3 SR4: a DELETE FILE naming more than one file-name in imperative-statement-1",
     "of an exception-checking PERFORM."
   ],
   "arms": [

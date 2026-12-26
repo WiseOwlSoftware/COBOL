@@ -5,14 +5,14 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE SUBSCRIPT RESTRICTION OF A COPY REPLACING IDENTIFIER OPERAND: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9 —
+/// The subscript restriction of a copy REPLACING identifier operand: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9,
 /// "If subscripting is specified, it shall not include any arithmetic expressions as subscripts with the exception of a single
 /// literal or identifier, or an identifier plus or minus an integer." The screen reads the text-words of one text-1 or text-2
 /// operand (<see cref="CopyProcessor"/>'s identifier arm) and finds the first subscript group that holds an arithmetic expression
 /// (<c>T(I * 2)</c>, <c>T(I + J)</c>, <c>T(1 + 2)</c>). A function-identifier's argument list is no subscript (its arguments are
 /// arithmetic expressions), at any depth and with FUNCTION omitted (a REPOSITORY paragraph the text stage does not see may allow that, so
 /// a group behind an intrinsic function name of the edition is not judged); a group with a colon is a reference modifier, and a group is
-/// a subscript only where it stands behind a word or a closing parenthesis — a parenthesis that opens an argument or a grouping is not
+/// a subscript only where it stands behind a word or a closing parenthesis: a parenthesis that opens an argument or a grouping is not
 /// one, and inside a subscript it makes an arithmetic expression.
 /// </summary>
 internal static class ReplacingIdentifierSubscripts
@@ -80,8 +80,8 @@ internal static class ReplacingIdentifierSubscripts
         return words.Count;
     }
 
-    /// <summary>Whether each subscript of the list (separated by spaces or a separator comma) is a literal, an identifier — a data-name
-    /// with its qualifiers — or an identifier plus or minus an integer: the only subscripts §2002:7.1.2.2 SR9 leaves.</summary>
+    /// <summary>Whether each subscript of the list (separated by spaces or a separator comma) is a literal, an identifier (a data-name
+    /// with its qualifiers) or an identifier plus or minus an integer: the only subscripts §2002:7.1.2.2 SR9 leaves.</summary>
     private static bool IsSingleLiteralIdentifierOrOffset(List<TextWord> items)
     {
         bool identifier = false;      // the subscript so far is an identifier, which may take one offset

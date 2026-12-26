@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The data phase of the SCREEN SECTION (ISO §2023:13.9, §2023:13.17; docs/rearchitecture/DESIGN-screen-facility.md sections 2.2 to
-/// 2.6 and 3.2): the entry tree of each screen record, the syntax rules that need no data reference, the clause hierarchy
+/// The data phase of the SCREEN SECTION (ISO §2023:13.9, §2023:13.17):
+/// the entry tree of each screen record, the syntax rules that need no data reference, the clause hierarchy
 /// (§2023:13.17.4 GR1) resolved into each entry's <see cref="ScreenFieldSpec"/>, and each elementary item's PICTURE through the one
 /// picture analysis. The operands that are data references (LINE, COLUMN, the colors, FROM, TO, USING) and the transfers are bound by
 /// <see cref="ScreenTransferBinder"/> in the procedure phase, where every data item of the element is known.
@@ -148,7 +148,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         _ => Core.ruleNames[rule],
     };
 
-    /// <summary>The clauses format 1 (a group) does not have (§2023:13.17.2). BLANK is here for its LINE form alone.</summary>
+    /// <summary>The clauses format 1 (a group) does not have (§2023:13.17.2). BLANK is not listed: a group may write BLANK SCREEN, so its LINE
+    /// form is checked separately.</summary>
     private static readonly int[] ElementaryOnly =
     [
         Core.RULE_screenEraseClause, Core.RULE_pictureClause, Core.RULE_screenFromClause, Core.RULE_screenToClause,
@@ -433,13 +434,14 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         value.valueItem() is [var item] && item.valueClauseOperand().Length == 1 && item.valueClauseRange() is null
         && ReferenceEquals(value.children[^1], item);
 
-    /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row I11). They are the positions the item has as text
+    /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike.
+    /// They are the positions the item has as text
     /// (<see cref="DataItemLayout.DisplayTextWidthOf"/>), so a separate sign has its own.</summary>
     private static int CharacterPositions(PicInfo picture) => DataItemLayout.DisplayTextWidthOf(picture);
 
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item whose device form (row I4) needs a
-    /// character position the PICTURE does not have, so some of its values appear as asterisks.</summary>
+    /// <summary>Warn of a numeric item whose value, shown in its field as a NUMVAL argument (§2023:14.9.1.4 GR22), can need a character
+    /// position the PICTURE does not have (a decimal separator for an assumed decimal point, the digits a P scales by, a minus sign with no
+    /// SIGN SEPARATE clause), so that such a value appears as asterisks.</summary>
     private void NumericFieldWarning(Written w, PicInfo picture, string where)
     {
         if (picture.Category is not PicCategory.Numeric) return;

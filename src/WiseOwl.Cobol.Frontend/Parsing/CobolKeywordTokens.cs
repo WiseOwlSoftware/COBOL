@@ -6,26 +6,26 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The reverse map <c>keyword word → ANTLR lexer token type</c> — the question "what token does the lexer make
+/// The reverse map <c>keyword word → ANTLR lexer token type</c>: the question "what token does the lexer make
 /// of this word?", answered for the <c>&gt;&gt;COBOL-WORDS</c> lexer retype (retype IDENTIFIER→keyword for
 /// EQUATE/SUBSTITUTE, keyword→IDENTIFIER for UNDEFINE/SUBSTITUTE) and for the compiler's SR3/SR4 category
-/// validation. Intrinsic function names are NOT here — they are IDENTIFIERs (see <c>IntrinsicCatalog</c>), a
+/// validation. Intrinsic function names are not here: they are IDENTIFIERs (see <c>IntrinsicCatalog</c>), a
 /// separate category.
-/// <para><b>⛔ NOT EVERY RESERVED WORD IS A LITERAL LEXER TOKEN, AND ASSUMING SO LOSES WORDS SILENTLY.</b> A map built
+/// <para><b>Not every reserved word is a literal lexer token, and assuming so loses words silently.</b> A map built
 /// from <see cref="Antlr4.Runtime.IVocabulary.GetLiteralName"/> alone misses words: measured against ISO §2023:8.9 ∪ §2023:8.10 (552
 /// words), that walk reaches 447: <b>17 words are lexed as a keyword token yet have no literal NAME</b>, because
-/// ANTLR publishes a literal name only for a token defined by exactly ONE literal — a multi-spelling rule
-/// (<c>PIC : 'PICTURE' | 'PIC'</c>) or a word several lexer MODES spell (<c>IS</c>/<c>IN</c>/<c>OF</c>/
+/// ANTLR publishes a literal name only for a token defined by exactly one literal, a multi-spelling rule
+/// (<c>PIC : 'PICTURE' | 'PIC'</c>) or a word several lexer modes spell (<c>IS</c>/<c>IN</c>/<c>OF</c>/
 /// <c>ALL</c>) publishes none, so <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> would be silently inert. A further <b>88 words are no lexer token at all</b> (ANYCASE, LOCALE, HEX, NAT, ANUM, BYTE,
 /// CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL, the LC_ categories, UCS-4/UTF-8/UTF-16, …): those are
-/// unreachable BY CONSTRUCTION here — no token type exists to retype — and are reached instead at the by-name
+/// unreachable by construction here (no token type exists to retype) and are reached instead at the by-name
 /// classification points through <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/>. The two mechanisms
 /// partition the population; neither alone covers it.</para>
 /// <para><b>The derivation is mechanical, so the next multi-spelling token is automatic</b> (no hand-maintained
-/// list): the vocabulary walk is the fast path, and a miss falls back to <see cref="LexProbe"/> — running the
+/// list): the vocabulary walk is the fast path, and a miss falls back to <see cref="LexProbe"/>, running the
 /// real lexer over the word itself and reading the type it produces. That is the same question asked of the same
 /// authority, and it is cold: it runs only for a word a <c>&gt;&gt;COBOL-WORDS</c> directive actually names.
-/// <c>CobolWordsReachDriftTests</c> pins both halves — every literal alternative in <c>CobolLexer.g4</c> resolves
+/// <c>CobolWordsReachDriftTests</c> pins both halves: every literal alternative in <c>CobolLexer.g4</c> resolves
 /// here, and the probe agrees with the vocabulary wherever both answer.</para>
 /// </summary>
 public static class CobolKeywordTokens
@@ -42,7 +42,7 @@ public static class CobolKeywordTokens
         var vocab = CobolLexer.DefaultVocabulary;
         var map = new Dictionary<string, int>(CobolKeywords.Comparer);
         // GetLiteralName returns null for out-of-range indices (and for rule-defined tokens), so an upper bound
-        // generously above the lexer's token count is safe — the COBOL lexer has a few hundred tokens.
+        // generously above the lexer's token count is safe: the COBOL lexer has a few hundred tokens.
         for (int t = 1; t < 8192; t++)
         {
             string? lit = vocab.GetLiteralName(t);   // e.g. "'MOVE'"; null for rule-defined tokens (IDENTIFIER, …)
@@ -58,7 +58,7 @@ public static class CobolKeywordTokens
     }
 
     /// <summary>The lexer token type for a reserved/context-sensitive <paramref name="word"/> (case-insensitive),
-    /// or false when the lexer does not make the word a keyword token (it lexes as an IDENTIFIER — the
+    /// or false when the lexer does not make the word a keyword token (it lexes as an IDENTIFIER, the
     /// <see cref="WiseOwl.Cobol.Editions.CobolWordsMap.Resolve"/> population).</summary>
     public static bool TryTokenType(string word, out int type)
     {
@@ -80,14 +80,14 @@ public static class CobolKeywordTokens
     }
 
     /// <summary>
-    /// Ask the LEXER what it makes of <paramref name="word"/> standing alone: the type of the single token it
+    /// Ask the lexer what it makes of <paramref name="word"/> standing alone: the type of the single token it
     /// produces, or 0 when the word is not a keyword token. This is what reaches a keyword whose lexer rule
     /// carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c>) and therefore publishes no literal
-    /// name for the vocabulary walk to find — the alternative was a hand-maintained list of such rules, which is
+    /// name for the vocabulary walk to find: the alternative, a hand-maintained list of such rules, is
     /// exactly the shape that rots.
-    /// <para>Conditions for an answer to count, all checked: the lexer consumed the WHOLE word as ONE
+    /// <para>Conditions for an answer to count, all checked: the lexer consumed the whole word as one
     /// default-channel token, reported no error, and produced something other than <c>IDENTIFIER</c>. Anything
-    /// else (a word that lexes as two tokens, a literal, an error) answers 0 — the conservative direction, since
+    /// else (a word that lexes as two tokens, a literal, an error) answers 0: the conservative direction, since
     /// 0 routes the word to the name-level mechanism rather than retyping the wrong tokens. The probe's stream is
     /// the pipeline's (<see cref="CobolTokenStream.Prepare"/>), with no word decision (<see cref="TokenRetypes.None"/>)
     /// at the newest edition: which token a keyword's spelling makes is the lexer's vocabulary, the same at every
@@ -113,7 +113,7 @@ public static class CobolKeywordTokens
         return tok.Type;
     }
 
-    /// <summary>The IDENTIFIER token type — the user-word type the rewriter retypes UNDEFINE/SUBSTITUTE keywords
+    /// <summary>The IDENTIFIER token type: the user-word type the rewriter retypes UNDEFINE/SUBSTITUTE keywords
     /// to, and the source type it retypes EQUATE/SUBSTITUTE synonyms from.</summary>
     public static int IdentifierType => CobolLexer.IDENTIFIER;
 

@@ -16,7 +16,7 @@
   "citation": "§2023:13.18.14.3 SR7, SR8",
   "rule1985": "§1985:XIII.3.11.3 SR2",
   "doc": [
-    "COBOL2745 — a report line's COLUMN clauses break an ARRANGEMENT rule of ISO §2023:13.18.14.3: SR7",
+    "COBOL2745: a report line's COLUMN clauses break an arrangement rule of ISO §2023:13.18.14.3: SR7 ",
     "(absolute items not in increasing numerical order), SR8 a) (overlapping items), SR8 b) (an absolute item's",
     "rightmost column past the page width), SR8 c) (a relative tail past the page width), SR10 a) (a multiple",
     "COLUMN clause with an OCCURS clause in the same entry) or SR10 b) (a multiple COLUMN clause whose integer-1",

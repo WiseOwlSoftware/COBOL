@@ -11,7 +11,7 @@
   "citation": "ISO §2023:11.7.3 SR4 a)",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0837 — a method redefines an inherited method without OVERRIDE (§2023:11.7.3 SR4a). Reported",
+    "COBOL0837: a method redefines an inherited method without OVERRIDE (§2023:11.7.3 SR4a). Reported",
     "through <c>EditionContext.Removed</c>: an error, a warning under <c>--permissive</c> (the documented migration",
     "leniency, which infers the override)."
   ]

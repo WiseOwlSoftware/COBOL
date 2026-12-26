@@ -3,11 +3,10 @@
 
 namespace WiseOwl.Cobol.Listing;
 
-/// <summary>The COBOL to object-code map (DESIGN-listing.md section 6.9): each COBOL statement's object code, read from the assembly the
+/// <summary>The COBOL to object-code map: each COBOL statement's object code, read from the assembly the
 /// compilation wrote and its portable PDB, the same for every backend. Each statement's code is the IL from the sequence point the
 /// backend placed at the statement's position to the next statement's sequence point in the same method.</summary>
-/// <remarks>Step 8 of the design's section 11. It names no generated source: a method is named by its metadata, an instruction by
-/// its IL.</remarks>
+/// <remarks>It names no generated source: a method is named by its metadata, an instruction by its IL.</remarks>
 /// <param name="Assembly">The path of the assembly the map was read from, as the compilation wrote it.</param>
 /// <param name="Methods">Every method of the assembly that holds the code of a statement of the listing, in metadata order.</param>
 /// <param name="Ranges">Every stretch of a statement's object code, in listing order (by line, then column, then method and IL
@@ -87,7 +86,7 @@ public static class ListingRegionBoundaries
         or ListingRegionBoundary.FilterStart or ListingRegionBoundary.HandlerStart;
 }
 
-/// <summary>One line of a method's exception-handling structure, placed among a stretch's instructions (DESIGN-listing.md section 6.9):
+/// <summary>One line of a method's exception-handling structure, placed among a stretch's instructions:
 /// it prints before the instruction at <see cref="Offset"/>, or after the stretch's last instruction when no instruction of the stretch
 /// is at or after it.</summary>
 /// <param name="Offset">The IL offset of the boundary.</param>

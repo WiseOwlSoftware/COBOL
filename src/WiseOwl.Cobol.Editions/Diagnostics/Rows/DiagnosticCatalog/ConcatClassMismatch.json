@@ -8,7 +8,7 @@
     "national (a figurative constant takes the other operand's class)."
   ],
   "no1985Reason": "No1985Concat",
-  "comment": "COBOL1540/1541/1545 — concatenation expressions, one code per rule (§2023:8.8.3)",
+  "comment": "COBOL1540/1541/1545: concatenation expressions, one code per rule (§2023:8.8.3)",
   "arms": [
     {
       "name": "ConcatenatedBothOperandsSameClass",

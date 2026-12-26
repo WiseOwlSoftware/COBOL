@@ -4,24 +4,24 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE KEYS AND VALUES OF THE THREE TRANSACTION TREES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4
-/// and 2.2.1.10), written in ONE place so the writer of a holding and every reader of it agree:
+/// <summary>The keys and values of the three transaction trees,
+/// written in one place so the writer of a holding and every reader of it agree:
 /// <list type="bullet">
 /// <item>the TRANSACTIONS tree (its root in the meta page): the 8-byte big-endian transaction id → the 12-byte POINTER to
 /// the transaction's UNDO tree;</item>
 /// <item>an UNDO tree, keyed (kind, identity): under <see cref="RecordKind"/> a record identity (the prime key's channel
-/// bytes, or the 8-byte relative record number) → the record's BEFORE-IMAGE as of the run unit's last COMMIT (the whole
-/// frame, ordinal vector included) or the ABSENT marker for a record the transaction created; under
+/// bytes, or the 8-byte relative record number) → the record's before-image as of the run unit's last COMMIT (the whole
+/// frame, ordinal vector included) or the absent marker for a record the transaction created; under
 /// <see cref="ValueKind"/> a unique alternate key value the transaction's change freed (the key's index and the value's
 /// channel bytes) → nothing;</item>
 /// <item>the HOLDINGS tree (its root in the meta page): the same (kind, identity) keys → the 8-byte id of the transaction
-/// that holds them. It is the file's INDEX, by identity, of every open transaction's UNDO entries, and a transaction's
+/// that holds them. It is the file's index, by identity, of every open transaction's UNDO entries, and a transaction's
 /// UNDO tree is its own list of its holdings: after every statement the HOLDINGS tree's key set equals the union of the
 /// UNDO trees' key sets.</item>
 /// </list>
-/// ⛔ The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the FILE'S OWN key orders (§2023:12.4.5.12.4
+/// The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the file's own key orders (§2023:12.4.5.12.4
 /// GR1: <i>"The equality or inequality is based on the collating sequence used for the file according to the rules for a
-/// relation condition"</i>): two key images the file's collating sequence makes equal are ONE identity, whatever their
+/// relation condition"</i>): two key images the file's collating sequence makes equal are one identity, whatever their
 /// bytes, so a holding taken under one spelling is found, and kept, under the other. The TRANSACTIONS
 /// tree is keyed by transaction id and is ordered by the bytes, which are numbers.</summary>
 internal static class TransactionKeys
@@ -86,7 +86,7 @@ internal static class TransactionKeys
     /// <summary>The UNDO tree a TRANSACTIONS value names.</summary>
     public static PagePointer PointerOf(ReadOnlySpan<byte> value) => PagePointer.Read(value);
 
-    /// <summary>An UNDO value of a record holding: the before-image <paramref name="frame"/>, or the ABSENT marker
+    /// <summary>An UNDO value of a record holding: the before-image <paramref name="frame"/>, or the absent marker
     /// (null: the transaction created the record).</summary>
     public static byte[] BeforeImage(byte[]? frame)
     {
@@ -97,28 +97,28 @@ internal static class TransactionKeys
         return value;
     }
 
-    /// <summary>The before-image an UNDO value holds: the frame, or null for the ABSENT marker.</summary>
+    /// <summary>The before-image an UNDO value holds: the frame, or null for the absent marker.</summary>
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
 }
 
-/// <summary>⛔ THE ORDER OF THE UNDO AND HOLDINGS TREES' KEYS (DESIGN-runtime-library.md 2.2.1.10): a
-/// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the FILE says they are
+/// <summary>The order of the UNDO and HOLDINGS trees' keys: a
+/// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the file says they are
 /// the same key. A <see cref="TransactionKeys.RecordKind"/> key compares its record identity through
-/// <paramref name="records"/>, the order of the prime tree (the record's identity IS its prime key, and §2023:12.4.5.12.4
+/// <paramref name="records"/>, the order of the prime tree (the record's identity is its prime key, and §2023:12.4.5.12.4
 /// GR1 decides the equality of two prime keys by <i>"the collating sequence used for the file according to the rules for a
 /// relation condition"</i>); a <see cref="TransactionKeys.ValueKind"/> key compares its alternate key number and then the
 /// value through that key's own order in <paramref name="values"/> (§2023:14.9.51.4 GR35: <i>"The comparison used for ensuring
 /// uniqueness, for ordering records, or for suppressing records in the physical file is based on the collating sequence
 /// for the file"</i>). Compared as bytes, a holding taken under the spelling "abcd" would not be found by a writer of "ABCD"
 /// where the file's sequence makes the two keys one, and a transaction's second change of the record under the other
-/// spelling would keep a second before-image — an image the first change had already replaced — for a ROLLBACK to
+/// spelling would keep a second before-image (an image the first change had already replaced) for a ROLLBACK to
 /// restore.
 /// <para>The orders are the connector's, handed to the page layer when it opens the file
 /// (<see cref="PagedFile.HoldingsOrder"/>), because the page layer retires a transaction (a COMMIT's retirement, the restart
 /// rule, the fence) with no connector in reach. A relative file's identity is its 8-byte big-endian record number, which
-/// the bytes order (<see cref="RecordNumbers"/>). An alternate key number <paramref name="values"/> has no order for — a
+/// the bytes order (<see cref="RecordNumbers"/>). An alternate key number <paramref name="values"/> has no order for, a
 /// connector that declares fewer keys than the file records, under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out
-/// (<c>FixedFileAttributes.Conflicts</c>) — compares as bytes: the opt-out's own limit.</para></summary>
+/// (<c>FixedFileAttributes.Conflicts</c>), compares as bytes: the opt-out's own limit.</para></summary>
 internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrder> values) : IKeyOrder
 {
     /// <summary>The order of a RELATIVE file's holdings: record numbers, big-endian, so the bytes are the numeric order.</summary>
@@ -175,7 +175,7 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
         }
     }
 
-    /// <summary>A holding is looked up WHOLE: no START takes a partial key of the UNDO or HOLDINGS tree.</summary>
+    /// <summary>A holding is looked up whole: no START takes a partial key of the UNDO or HOLDINGS tree.</summary>
     public bool PrefixNarrows(int prefixLength) => throw new NotSupportedException("a holding key is never a partial key");
 
     /// <inheritdoc cref="PrefixNarrows"/>
@@ -194,12 +194,12 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
         throw new NotSupportedException("a holding key is never a partial key");
 }
 
-/// <summary>⛔ ONE WALK OF A TRANSACTION'S UNDO TREE, AND EVERYTHING THAT RETIRES IT (DESIGN-runtime-library.md 2.2.1.10):
-/// every key the walk meets — R and V alike — removed from the HOLDINGS tree, the transaction's entry
+/// <summary>One walk of a transaction's UNDO tree, and everything that retires it:
+/// every key the walk meets (R and V alike) removed from the HOLDINGS tree, the transaction's entry
 /// removed from the TRANSACTIONS tree, and the UNDO tree emptied (every page of it superseded, so the statement releases
-/// it). A COMMIT's retirement (<c>PagedFile</c>'s retirement statement, which the slot write decided) walks with no
+/// it). A COMMIT's retirement (<c>StorePromotion</c>'s retirement statement, which the slot write decided) walks with no
 /// restore; a ROLLBACK, a dead owner's rollback and a COMMIT's reversal re-apply every R before-image through
-/// <c>restore</c> on the way. It is the ONE enumeration of a transaction's holdings, so whoever retires or rolls back a
+/// <c>restore</c> on the way. It is the one enumeration of a transaction's holdings, so whoever retires or rolls back a
 /// transaction finds every lock it holds. The edits are in memory; the caller's statement flushes them
 /// (<see cref="Trees"/>, the UNDO tree first: nothing else references it).</summary>
 internal sealed class TransactionRetirement
@@ -259,7 +259,7 @@ internal sealed class TransactionRetirement
     }
 
     /// <summary>Flush the three trees through <paramref name="statement"/> and set the two meta roots: '30' at a refused
-    /// write (the statement is refused; nothing it wrote is reachable, R1).</summary>
+    /// write (the statement is refused; nothing it wrote is reachable, since it wrote only pages no tree references).</summary>
     public StoreStatus Flush(PageStatement statement)
     {
         if (Undo.Flush(statement, out _) is var undone && undone != StoreStatus.Ok) return undone;
@@ -277,10 +277,10 @@ internal sealed class TransactionRetirement
     }
 }
 
-/// <summary>The data trees one ROLLBACK statement edits (DESIGN-runtime-library.md 2.2.1.10, the ROLLBACK bullet): the
+/// <summary>The data trees one ROLLBACK statement edits: the
 /// organization's, over the roots of the meta the statement starts from. <see cref="Restore"/> writes a before-image
-/// back under its identity — a frame with its OLD ordinals, the alternate trees' composite entries rebuilt from the
-/// frame's ordinal vector, the ABSENT marker a delete — in memory; <see cref="Edited"/> lists every tree it changed with
+/// back under its identity (a frame with its old ordinals, the alternate trees' composite entries rebuilt from the
+/// frame's ordinal vector, the absent marker a delete) in memory; <see cref="Edited"/> lists every tree it changed with
 /// the meta root it sets (<see cref="TreeChange"/>). No uniqueness check and no lock test
 /// runs: every identity and unique value a rollback re-inserts is a holding of the transaction, which no writer passed
 /// while its owner lived and none after its death without this rollback having run first.</summary>
@@ -293,26 +293,27 @@ internal interface IRestoringTrees
     IReadOnlyList<TreeChange> Edited { get; }
 }
 
-/// <summary>Makes the organization's <see cref="IRestoringTrees"/> over <paramref name="meta"/>'s roots — handed to the
-/// page layer by the connector so a COMMIT whose second sync is refused can REVERSE itself (2.2.1.10 region 3) without
+/// <summary>Makes the organization's <see cref="IRestoringTrees"/> over <paramref name="meta"/>'s roots: handed to the
+/// page layer by the connector so a COMMIT whose second sync is refused can reverse itself without
 /// the page layer knowing an organization.</summary>
 internal delegate IRestoringTrees RestoringTreesFactory(PagedFile file, MetaPage meta);
 
-/// <summary>What a COMMIT's promotion did (2.2.1.10's three regions).</summary>
+/// <summary>What a COMMIT's promotion did: it committed, was refused with the transaction intact, or had its second sync
+/// refused (reversed, or unacknowledged when the reversal was refused too).</summary>
 internal enum CommitOutcome
 {
     /// <summary>Sync 2 landed: committed, whatever became of the retirement (the next entry completes it).</summary>
     Committed,
 
-    /// <summary>Refused BEFORE the slot write (the claim, sync 1 or the slot write): the transaction is intact, and the
-    /// claim is unwound by the next entry's restart rule — the owner's own ROLLBACK's included.</summary>
+    /// <summary>Refused before the slot write was done (at the claim, sync 1 or the slot write): the transaction is intact, and the
+    /// claim is unwound by the next entry's restart rule, the owner's own ROLLBACK's included.</summary>
     Refused,
 
-    /// <summary>Sync 2 refused, the UNACKNOWLEDGED COMMIT, and the reversal LANDED: the transaction is rolled back and the
+    /// <summary>Sync 2 refused, the UNACKNOWLEDGED COMMIT, and the reversal landed: the transaction is rolled back and the
     /// rollback promoted and synced, so every future reads it; the COMMIT answers unsuccessful.</summary>
     Reversed,
 
     /// <summary>Sync 2 refused and the reversal refused too: the transaction's fate on the medium is unknown; the store
-    /// MARKS the file UNACKNOWLEDGED and every ROLLBACK answers by a promotion's sync.</summary>
+    /// marks the file UNACKNOWLEDGED and every ROLLBACK answers by a promotion's sync.</summary>
     Unacknowledged,
 }

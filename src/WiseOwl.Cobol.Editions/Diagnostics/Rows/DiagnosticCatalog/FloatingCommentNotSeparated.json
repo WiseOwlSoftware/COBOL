@@ -14,8 +14,8 @@
     "column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002."
   ],
   "doc": [
-    "COBOL2495 — a floating comment indicator <c>*&gt;</c> written directly after a character.",
-    "It is recognized in ONE place, the §2023:6.5 logical conversion, which takes the rest of the line as",
+    "COBOL2495: a floating comment indicator <c>*&gt;</c> written directly after a character.",
+    "It is recognized in one place, the §2023:6.5 logical conversion, which takes the rest of the line as",
     "the comment; the fixed-form strip and the lexer do not take <c>X*&gt; …</c> as a comment silently."
   ]
 }

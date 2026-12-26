@@ -31,10 +31,9 @@
   "citation": "ISO §2023:5.2.1 · §2023:5.2.6.2 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.3.5 SR4 · §2023:8.9 · §2023:8.10 · §2023:14.5.1 · §2023:14.5.3.1 · §2023:E.3.3 13)",
   "rule1985": "§1985:IV.2.1 / §1985:IV.4.2.1 SR4 / §1985:IV.6.4.1.2",
   "doc": [
-    "COBOL5506 — the element written is not of a kind the parse expects at its position.",
+    "COBOL5506: the element written is not of a kind the parse expects at its position.",
     "Emitted at the parse layer by <c>CobolErrorStrategy</c> (hint 0i), which reads what the parse takes AT",
     "the token with every semantic predicate on the way evaluated, and worded by <c>AdmittedKinds</c>: the keywords and",
-    "context words expected there, the §2023:8.3.3.1 literal categories, a figurative constant. It replaced COBOL0308 and",
-    "COBOL0309, which named the kind in two shapes only."
+    "context words expected there, the §2023:8.3.3.1 literal categories, a figurative constant."
   ]
 }

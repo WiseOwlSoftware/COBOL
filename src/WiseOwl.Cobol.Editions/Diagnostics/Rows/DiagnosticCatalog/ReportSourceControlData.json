@@ -11,7 +11,7 @@
   ],
   "citation": "§1985:XIII.3.20.3 SR5",
   "doc": [
-    "COBOL6825 — a SOURCE clause of a control footing, page heading, page footing or report footing report group, or",
+    "COBOL6825: a SOURCE clause of a control footing, page heading, page footing or report footing report group, or",
     "a statement of the USE BEFORE REPORTING procedure for one, references a control data item or storage that shares it, at a",
     "dialect that forbids it. §1985:XIII.3.20.3",
     "SR5: \"In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE",

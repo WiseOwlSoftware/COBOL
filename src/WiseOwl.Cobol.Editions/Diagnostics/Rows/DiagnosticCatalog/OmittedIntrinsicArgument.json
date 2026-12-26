@@ -8,7 +8,7 @@
     "if intrinsic-function-name-1 is specified.\""
   ],
   "no1985Reason": "No1985Arguments",
-  "doc": "COBOL1544 — omitted intrinsic argument.",
+  "doc": "COBOL1544: omitted intrinsic argument.",
   "arms": [
     {
       "name": "OmittedNotSpecifiedIntrinsicFunctionArgument",

@@ -9,7 +9,7 @@
   ],
   "citation": "ISO §2023:15.65.3 rule 1",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1515 — module name nested outside nested program.",
+  "doc": "COBOL1515: module name nested outside nested program.",
   "arms": [
     {
       "name": "FunctionModuleNameNestedSpecifiedOnly",

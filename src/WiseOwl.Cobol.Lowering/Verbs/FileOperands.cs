@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// THE OPERANDS EVERY INPUT-OUTPUT STATEMENT HANDS THE RUNTIME, written once for the OPEN, CLOSE, READ, WRITE, REWRITE, DELETE, START, SORT and MERGE emitters: the file connector's key,
+/// The operands every input-output statement hands the runtime, written once for the OPEN, CLOSE, READ, WRITE, REWRITE, DELETE, START, SORT and MERGE emitters: the file connector's key,
 /// and the phrase values (open mode, access mode, SHARING, LOCK MODE, the lock-retention bracket, the RETRY kind, the tape phrase), each the constant of the entry's own parameter
 /// type. The bound tree carries the runtime's own enumerations, so no phrase is mapped on the way.
 /// </summary>

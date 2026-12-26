@@ -3,14 +3,14 @@
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE ONE OPERATOR TABLE OF THE EMIT TREE (kb/Work PB6848; DESIGN-emit-tree.md §6): which primitive operands a <see cref="Unary"/> or <see cref="Binary"/> takes and the
+/// The one operator table of the emit tree: which primitive operands a <see cref="Unary"/> or <see cref="Binary"/> takes and the
 /// type it yields. <see cref="Unary.Type"/>, <see cref="Binary.Type"/> and <see cref="EmitTreeChecker"/> all read it, so a node's type and its check cannot disagree.
 /// <para>The table is the part of numeric promotion on which C# (ECMA-334 clause 12.4.7, unary and binary numeric promotion) and the CLI (ECMA-335 Partition III §1.5, the
 /// operand-type tables: <c>bool</c>, <c>char</c> and the integers narrower than 32 bits are <c>int32</c> on the evaluation stack) give the same answer:</para>
 /// <list type="bullet">
 /// <item><c>sbyte</c>, <c>byte</c>, <c>short</c>, <c>ushort</c> and <c>char</c> promote to <c>int</c>; <c>int</c>, <c>uint</c>, <c>long</c>, <c>ulong</c>, <c>float</c> and
 /// <c>double</c> stay what they are. So <c>byte + byte</c> is an <c>int</c>, and storing it into a <c>byte</c> needs an explicit narrowing <see cref="Conversion"/>.</item>
-/// <item>The two operands of a binary operator promote to ONE type, which is the result (a comparison yields <c>bool</c>). A pair that C# would widen further
+/// <item>The two operands of a binary operator promote to one type, which is the result (a comparison yields <c>bool</c>). A pair that C# would widen further
 /// (<c>int + long</c>, <c>int + uint</c>, <c>byte + uint</c>) is refused: the CLI has no such operand pair, so the lowering states the widening as a
 /// <see cref="Conversion"/>.</item>
 /// <item>Negation takes a promoted <c>int</c>, <c>long</c>, <c>float</c> or <c>double</c>. <c>-uint</c> is refused although C# yields a <c>long</c> for it: the CLI's

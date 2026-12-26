@@ -2,16 +2,16 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE ONE RIGHT-FILL OF A RECORD IMAGE TO A DECLARED WIDTH: the alphanumeric
-/// space fill, or the national one. Every site that pads a record image to a span — the connector's record-area fit
+/// <summary>The one right-fill of a record image to a declared width: the alphanumeric
+/// space fill, or the national one. Every site that pads a record image to a span, the connector's record-area fit
 /// (<see cref="FileConnector"/>, §2023:14.9.30.4 GR15) and the SORT/MERGE transfers' short-record fill (§2023:14.9.40.4 GR7 /
-/// GR16, §2023:14.9.24.4 GR2 / GR13, <see cref="CobolSort.FillTo"/>) — routes here, so the two spaces cannot diverge;
-/// WHICH space applies is each rule's own decision and arrives as <paramref name="national"/>.</summary>
+/// GR16, §2023:14.9.24.4 GR2 / GR13, <see cref="CobolSort.FillTo"/>), routes here, so the two spaces cannot diverge;
+/// which space applies is each rule's own decision and arrives as <paramref name="national"/>.</summary>
 internal static class RecordFill
 {
     /// <summary>Pad (right) or truncate <paramref name="image"/> to exactly <paramref name="width"/> characters. One
-    /// char is one byte on this channel. The alphanumeric space is the character U+0020. The NATIONAL space is the
-    /// two bytes 0x00 0x20 (§2023:13.18.60.4 GR8 leaves the size to the implementor — D-N1 pins two, UTF-16BE), written as
+    /// char is one byte on this channel. The alphanumeric space is the character U+0020. The national space is the
+    /// two bytes 0x00 0x20 (§2023:13.18.60.4 GR8 leaves the size to the implementor, D-N1 pins two, UTF-16BE), written as
     /// the pair aligned to the AREA's own even byte boundary: national positions start at even offsets, and an odd
     /// short image leaves a half position whose content §2023:14.9.30.4 GR14/GR15 do not define. Padding the bytes with
     /// 0x20 instead would manufacture U+2020 characters (the trap <c>NationalImage.StoreWindow</c> documents on the

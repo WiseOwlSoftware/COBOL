@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions.Intrinsics;
 
 /// <summary>
-/// ⛔ THE IDENTITY OF AN INTRINSIC FUNCTION: one member for each function of any edition (§1989:A.2.4, §2002:8.11, §2014:8.11,
+/// The identity of an intrinsic function: one member for each function of any edition (§1989:A.2.4, §2002:8.11, §2014:8.11,
 /// §2023:8.11), in the order the standard prints them. A function is known by this member in every layer; its name is text, which
 /// <see cref="IntrinsicFunctionNames"/> gives, and which a program's word becomes a member through once, where it is resolved.
 /// What the compiler states of every function is a <see cref="FunctionTable{T}"/> or a switch expression with an arm for every

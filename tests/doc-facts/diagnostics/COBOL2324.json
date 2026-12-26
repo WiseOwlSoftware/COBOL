@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "go-to-depending-selector-class",
       "severity": "error",
-      "title": "The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer. ISO §2023:14.9.17.3 SR1: \"Identifier-1 shall reference a numeric elementary data item that is an integer.\" An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused: the statement's transfer is defined only for an integer value (§2023:14.9.17.4 GR2), and before this screen a PIC 9V9 selector holding 2.7 was truncated to 2 and silently selected the second procedure-name. Refused in both dialect lanes.",
+      "title": "The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer. ISO §2023:14.9.17.3 SR1: \"Identifier-1 shall reference a numeric elementary data item that is an integer.\" An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused: the statement's transfer is defined only for an integer value (§2023:14.9.17.4 GR2). Refused in both dialect lanes.",
       "rule": "ISO §2023:14.9.17.3 SR1",
       "rule1985": "§1985:VI.6.15.3 SR1"
     }

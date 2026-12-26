@@ -5,23 +5,23 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ <b>THE CARRIER OF A NUMERIC FUNCTION'S RETURNED VALUE, ASKED BEFORE IT IS RENDERED</b>: the call arm of the lane walk
+/// <b>The carrier of a NUMERIC function's returned value, asked before it is rendered</b>: the call arm of the lane walk
 /// (<see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>). It reads each argument from the bound tree, in the context the renderer gives
 /// it, and asks <see cref="FunctionCarrierLaw"/>, which decides; the renderer asks the same law of the operands it rendered. The §2023:14.9.25.4
 /// GR1 intermediate result item of a MOVE and the delivery of a value to a floating-point receiver are described from the answer.
-/// <para>The <c>pb3268_function_value_lane_matrix</c> golden holds the prediction against the renderer's answer (a multi-receiver MOVE stores
-/// what the single-receiver MOVE stores) over a function × argument-shape matrix.</para>
+/// <para><c>FunctionCarrierLawTests</c> checks that the carrier the law gives the renderer's operands lies among the lanes predicted here from
+/// the bound tree.</para>
 /// </summary>
 internal static class FunctionValueLane
 {
-    /// <summary>⛔ HOW A VALUE IS DELIVERED TO A BINARY64 OR BINARY32 RECEIVER (the coordinator's ruling): a value on
+    /// <summary>How a value is delivered to a BINARY64 or BINARY32 receiver: a value on
     /// the 34-digit SDIDI lane that is an approximation (a quotient that kept significance or an SDIDI quotient that may not terminate went
-    /// into it: <see cref="IntakeCarrier.Approximation"/>) is ALREADY an approximation, so it converts to binary64 by
+    /// into it: <see cref="IntakeCarrier.Approximation"/>) is already an approximation, so it converts to binary64 by
     /// round-to-nearest-even, as every binary64 operation's result does, and the receiver takes that binary64 by its mode (exactly, into a
-    /// binary64 item). Truncating it compounded the error: <c>FUNCTION SUM (A / 3, A / 3, A / 3)</c> stored 6.999999999999999 where the
-    /// exact value and main store 7. Every other value keeps the receiver's mode on every digit: an exact fixed-family value
-    /// (<c>COMPUTE F2 = R</c>) and an SDIDI value that IS exact (NUMVAL's parse, whose truncation
-    /// the implementor's determination above fixes). Native arithmetic only (a decimal engine's SDIDI is the arithmetic's own intermediate,
+    /// binary64 item). Truncating it would compound the error: <c>FUNCTION SUM (A / 3, A / 3, A / 3)</c> would store 6.999999999999999 where
+    /// the exact value is 7. Every other value keeps the receiver's mode on every digit: an exact fixed-family value
+    /// (<c>COMPUTE F2 = R</c>) and an SDIDI value that is exact (NUMVAL's parse, for one).
+    /// Native arithmetic only (a decimal engine's SDIDI is the arithmetic's own intermediate,
     /// the standard-decimal intermediate data item of §2023:8.8.1.5.2, which the receiver's ROUNDED mode rounds). <c>NumericRenderer.Render</c> asks it of a statement's final transfer, in the context it renders in.</summary>
     internal static bool DeliversByNearest(BoundExpr value, LaneContext ctx) =>
         !ctx.DecimalEngine && NumericLanes.LaneOf(value, ctx).Intake is { Lane: NumericLane.Sdidi, Approximation: true };

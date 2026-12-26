@@ -14,28 +14,27 @@ using Core = CobolParserCore;
 internal enum OoDataSection { File, WorkingStorage, LocalStorage, Linkage, Report, Screen, Communication }
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE OO DATA-DIVISION PLACEMENT RULES (the DATA-division twin of
+/// The one home of the OO data-division placement rules (the DATA-division twin of
 /// <see cref="OoEnvironmentRules"/>). Which sections of a data division each kind of class-body definition may
-/// carry is one table, keyed by (definition kind × section), judged once per parsed definition — before this, only
-/// the METHOD arm existed (an ad-hoc block in <c>OoDataBinder.BindMethodData</c>) and a LINKAGE or LOCAL-STORAGE
-/// SECTION written in a FACTORY or OBJECT paragraph bound silently as persistent data:
+/// carry is one table, keyed by (definition kind × section), judged once per parsed definition, so a LINKAGE or
+/// LOCAL-STORAGE SECTION written in a FACTORY or OBJECT paragraph is refused rather than bound as persistent data:
 /// <list type="bullet">
-/// <item><b>§2023:13.4.3 SR1 / §2023:13.5.3 SR1 / §2023:13.8.3 SR1 / §2023:13.9.3 SR1</b> — within a class definition the file,
+/// <item><b>§2023:13.4.3 SR1 / §2023:13.5.3 SR1 / §2023:13.8.3 SR1 / §2023:13.9.3 SR1</b>, within a class definition the file,
 /// working-storage, report and screen sections are admitted "only in a factory definition or an instance
 /// definition, but not in a method definition".</item>
-/// <item><b>§2023:13.6.3 SR1</b> — the local-storage section is admitted in "a program definition or function
-/// definition or in a method definition contained in a class definition" — so not in a factory or instance
+/// <item><b>§2023:13.6.3 SR1</b>, the local-storage section is admitted in "a program definition or function
+/// definition or in a method definition contained in a class definition", so not in a factory or instance
 /// definition.</item>
-/// <item><b>§2023:13.7.3 SR1</b> — the linkage section is admitted in "a program definition, function definition,
-/// method definition, program prototype definition, or function prototype definition" — so not in a factory or
+/// <item><b>§2023:13.7.3 SR1</b>, the linkage section is admitted in "a program definition, function definition,
+/// method definition, program prototype definition, or function prototype definition", so not in a factory or
 /// instance definition.</item>
 /// </list>
-/// A method PROTOTYPE of an interface is a method definition (§2023:10.6.1 NOTE), so it is asked as a METHOD; its own
+/// A method prototype of an interface is a method definition (§2023:10.6.1 NOTE), so it is asked as a METHOD; its own
 /// further restriction (the data division "may contain only a linkage section", §2023:10.6.2 SR4e) is
 /// <see cref="PrototypeUnitRules"/>. The class definition and the interface definition have no data division of
-/// their own in the grammar, so they carry no row. Every (kind × section) cell has a verdict — admitted, or the
-/// clause that refuses it — and <c>OoDefinitionRulesDriftTests</c> holds the table total.
-/// <para>The same walk answers the one CLAUSE rule whose subject is the definition kind rather than the section:
+/// their own in the grammar, so they carry no row. Every (kind × section) cell has a verdict (admitted, or the
+/// clause that refuses it) and <c>OoDefinitionRulesDriftTests</c> holds the table total.
+/// <para>The same walk answers the one clause rule whose subject is the definition kind rather than the section:
 /// §2023:13.18.27.3 SR4 bars the GLOBAL clause in all three data-bearing kinds (<see
 /// cref="GlobalClauseSites"/>).</para>
 /// </summary>
@@ -83,7 +82,7 @@ internal static class OoDefinitionRules
         _ => throw new ArgumentOutOfRangeException(nameof(s), s, "an OoDataSection without a name"),
     };
 
-    /// <summary>Where the standard DOES admit the section the kind may not carry, for the message.</summary>
+    /// <summary>Where the standard does admit the section the kind may not carry, for the message.</summary>
     internal static string AdmittedIn(OoDataSection s) => s switch
     {
         OoDataSection.LocalStorage => "it may appear only in a program, function or method definition",
@@ -117,15 +116,15 @@ internal static class OoDefinitionRules
         ScreenGlobalClauses(kind, what, data, edition);
     }
 
-    /// <summary>One host of the GLOBAL clause: the grammar rule whose context carries the ONE <c>globalClause</c> as a
+    /// <summary>One host of the GLOBAL clause: the grammar rule whose context carries the one <c>globalClause</c> as a
     /// child, the §2023:13.18.27.3 SR1 item that admits the clause there, and the entry kind for the message.</summary>
     internal sealed record GlobalClauseSite(Type Host, string Sr1Item, string Entry);
 
-    /// <summary>⛔ THE ENTRIES THE GLOBAL CLAUSE CAN BE WRITTEN IN, by the grammar rule that HOSTS the one
-    /// <c>globalClause</c> — §2023:13.18.27.3 SR1's closed list: "The GLOBAL clause may be specified only in the following
+    /// <summary>The entries the GLOBAL clause can be written in, by the grammar rule that hosts the one
+    /// <c>globalClause</c>, §2023:13.18.27.3 SR1's closed list: "The GLOBAL clause may be specified only in the following
     /// entries: a) A constant entry. b) A data description entry whose level-number is 1 … c) A screen-description entry
     /// whose level-number is 1. d) A file description entry. e) A report description entry." The grammar spells the clause
-    /// ONCE and references it from exactly these entries' rules, so the list a)–e) is the grammar's; b)'s
+    /// once and references it from exactly these entries' rules, so the list a)-e) is the grammar's; b)'s
     /// level and section residence is the clause-placement screen's (<c>ClausePlacementRules</c>, §2023:13.16.3 SR6), and
     /// c)'s placement is the screen section binder's (§2023:13.17.3, COBOL9772). <c>OoDefinitionRulesDriftTests</c> holds this list
     /// equal to the rules that reference <c>globalClause</c>, so a new host joins SR4 here.</summary>
@@ -142,13 +141,12 @@ internal static class OoDefinitionRules
     private static readonly FrozenDictionary<Type, GlobalClauseSite> GlobalClauseSiteByHost =
         GlobalClauseSites.ToFrozenDictionary(site => site.Host);
 
-    /// <summary>§2023:13.18.27.3 SR4 — "The GLOBAL clause shall not be specified in a factory definition, an instance
+    /// <summary>§2023:13.18.27.3 SR4, "The GLOBAL clause shall not be specified in a factory definition, an instance
     /// definition, or a method definition." Every data-bearing kind of <see cref="DataBearingKinds"/> is one of the
     /// three, and every entry SR1 lets carry the clause lives in a data division, so this one walk over the written
-    /// data division answers SR4 for all of them — constant entries included (the former class arm
-    /// asked the bound files, reports and level-1 roots only, and the method arm only its data description entries).
-    /// A method PROTOTYPE is a method definition (§2023:10.6.1 NOTE), so an interface's prototypes are asked too.
-    /// Syntactic by design: the rule is about where the clause is WRITTEN, which the parse tree answers before any
+    /// data division answers SR4 for all of them, constant entries included.
+    /// A method prototype is a method definition (§2023:10.6.1 NOTE), so an interface's prototypes are asked too.
+    /// Syntactic by design: the rule is about where the clause is written, which the parse tree answers before any
     /// binding decides what the clause would have meant.</summary>
     private static void ScreenGlobalClauses(OoDefinition kind, string what, Core.DataDivisionContext data,
                                             EditionContext edition)

@@ -19,8 +19,8 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
     private EmitBuilder B => ctx.NodeBuilder;
 
     /// <summary>RAISE exception-name (ISO §2023:14.9.29.4 GR1): the condition set to exist and EXCEPTION-OBJECT nulled, as one event, then the selection (a nonfatal condition continues after the
-    /// RAISE whether handled or not, §2023:14.6.13.1.4 #3/#4). A condition whose checking is not enabled is not raised (§2023:14.6.13.1.1, kb/Work PB867): nonfatal, the statement continues
-    /// as if the exception did not occur (§2023:14.6.13.1.4); FATAL, the §2023:14.6.13.1.3 GR8 implementor choice is this implementation's loud termination (the §1.4 doctrine), the
+    /// RAISE whether handled or not, §2023:14.6.13.1.4 #3/#4). A condition whose checking is not enabled is not raised (§2023:14.6.13.1.1): nonfatal, the statement continues
+    /// as if the exception did not occur (§2023:14.6.13.1.4); fatal, the §2023:14.6.13.1.3 GR8 implementor choice is this implementation's loud termination, the
     /// runtime's one unchecked abort, which names no condition an enclosing or activating statement guard could select.</summary>
     public Lowered EmitRaise(BoundRaise r)
     {
@@ -40,12 +40,13 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         return Lowered.Through([set, .. selection]);
     }
 
-    /// <summary>RESUME (ISO §2023:14.9.33.4). True when the statement UNCONDITIONALLY unwinds (the caller then treats it as a transfer out of the paragraph case), false when GR1 can make it a CONTINUE.
-    /// <para>⛔ GR1 IS A RUN-TIME QUESTION, ASKED HERE AND ANSWERED BY THE SAME ARRAY GOBACK USES: "If the RESUME statement is executed within the scope of execution of a global declarative, it is
-    /// the equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a LOCAL declarative or any other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
+    /// <summary>RESUME (ISO §2023:14.9.33.4). The result is a transfer when the statement unconditionally unwinds (the caller then treats it as a transfer out of the paragraph case), and falls
+    /// through when GR1 can make it a CONTINUE.
+    /// <para>GR1 is a run-time question, asked here and answered by the same array GOBACK uses: "If the RESUME statement is executed within the scope of execution of a global declarative, it is
+    /// the equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a local declarative or any other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
     /// GLOBAL declarative is active, and it must then fall through. The "scope of execution of a global declarative" is exactly §2023:14.9.18.4 GR6's
-    /// "within the range of a declarative procedure whose USE statement contains the GLOBAL phrase", so the ONE test is <see cref="TerminationNodes.InGlobalDeclarativeRange"/> (the
-    /// <c>__useActive[global ids]</c> of the program instance, or of the method's activation); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
+    /// "within the range of a declarative procedure whose USE statement contains the GLOBAL phrase", so the one test is <see cref="TerminationNodes.InGlobalDeclarativeRange"/> (the
+    /// <c>__useActive[global ids]</c> of the program instance, or of the method's activation); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was executed even when it continues, so the declaratives of this program that
     /// are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is specified in this … program is executed"): the no-op arm marks their activation records, and the declarative
     /// falls off its end as <see cref="DispatchResult.NotNormal"/>.</para></summary>
     public Lowered EmitResume(BoundResume r)
@@ -66,8 +67,8 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
                 "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 
-    /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 REPLACES the F1/F3 tiers for object
-    /// raises), and in EVERY no-match/complete case continue with the next statement: a RAISE of an object is NEVER fatal by itself.</summary>
+    /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 replaces the F1/F3 tiers for object
+    /// raises), and in every no-match/complete case continue with the next statement: a RAISE of an object is never fatal by itself.</summary>
     public Lowered EmitRaiseObject(BoundRaiseObject ro)
     {
         var b = B;
@@ -79,7 +80,7 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         var r = b.NewLocal(NameStems.RaiseResult.At(id), Int);
         body.Add(b.LocalDecl(r, raises.ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
-        // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
+        // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path is the normal exit
         // (GR2: never fatal by itself).
         return Lowered.Through(body.ToImmutable());
     }

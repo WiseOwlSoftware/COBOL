@@ -19,7 +19,7 @@ internal enum EndpointKind : byte
     Terminal = (byte)'T',
 }
 
-/// <summary>An <c>Endpoints</c> row: whether the endpoint is enabled, and what the definitions last said of it (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store").</summary>
+/// <summary>An <c>Endpoints</c> row: whether the endpoint is enabled, and what the definitions last said of it.</summary>
 internal sealed record EndpointRow(bool Enabled, string? Key, int? Capacity, string? DeliverTo, string? Source)
 {
     internal byte[] Encode()
@@ -54,8 +54,8 @@ internal sealed record EndpointRow(bool Enabled, string? Key, int? Capacity, str
     private static string? ReadOptional(BinaryReader r) => r.ReadBoolean() ? r.ReadString() : null;
 }
 
-/// <summary>The <c>Meta</c> row: the store's identity, the next message serial, the SHA-256 of the <c>mcs.json</c> the store was seeded from, and the three bell counters
-/// (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"; the counters are the bell's, §9 item 4).</summary>
+/// <summary>The <c>Meta</c> row: the store's identity, the next message serial, the SHA-256 of the <c>mcs.json</c> the store was seeded from, and three counters
+/// (<c>BackstopFires</c>, <c>BackstopFinds</c>, <c>BellUnavailable</c>) that are carried in the row; nothing in this code increments them.</summary>
 internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] DefinitionsHash, ulong BackstopFires, ulong BackstopFinds, ulong BellUnavailable)
 {
     private const int IdentityBytes = 16, HashBytes = 32, Size = IdentityBytes + sizeof(ulong) + HashBytes + 3 * sizeof(ulong);
@@ -84,7 +84,7 @@ internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] Definit
 }
 
 /// <summary>
-/// ⛔ THE MCS'S LOGICAL TABLES over the one B+ tree of the paged store (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"): the first key byte is a tag
+/// The MCS's logical tables over the one B+ tree of the paged store: the first key byte is a tag
 /// and each tag is one table. Keys are big-endian, names are UTF-8, a queue path is its level names each followed by the byte 0x01, and a serial is the 8-byte big-endian
 /// value of <see cref="Meta"/>'s next serial. A node's own messages (path, 0x00, serial) sort before its children's (path, a name, 0x01, ...), children sort by name and
 /// serials first in, first out, so the next message of a designated structure is the first <c>QueueMessages</c> key at or after the structure's prefix: one seek
@@ -228,8 +228,8 @@ internal sealed class McsTables(BTree tree)
     /// <summary>The key of an endpoint's row, as <see cref="EndpointKeys"/> lists them.</summary>
     internal static byte[] KeyOfEndpoint(EndpointKind kind, string[] path) => EndpointKey(kind, EndpointBody(kind, path));
 
-    /// <summary>Delete the endpoint whose row is <paramref name="endpointKey"/> with everything the store holds for it: a queue's messages and its descendants', a destination's
-    /// outbound messages and count, a terminal's messages. The queue counts are recounted by the seeding, which is the only caller.</summary>
+    /// <summary>Delete the endpoint whose row is <paramref name="endpointKey"/> with everything the store holds for it: a queue's messages, logical paths and partial-receive
+    /// rows (its descendants' too), a source's logical paths, a destination's outbound messages and count, a terminal's messages. The queue counts are recounted by the seeding, which is the only caller.</summary>
     internal void DeleteEndpoint(byte[] endpointKey)
     {
         var kind = (EndpointKind)endpointKey[1];
@@ -372,7 +372,7 @@ internal sealed class McsTables(BTree tree)
 
     // ── Devices ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The committed byte length of the device file <c>&lt;device&gt;.out</c>; null for a device with no row (never seeded, or retired by a later seeding), whose file length is then its committed end like a seeded device's.</summary>
+    /// <summary>The committed byte length of the device file <c>&lt;device&gt;.out</c>; null for a device with no row (never seeded, or retired by a later seeding), whose file length is then taken as its committed end, as the seeding does for a new device.</summary>
     internal long? DeviceEnd(string device) => Get(Join([DeviceEndsTag], Utf8(device))) is { } value ? (long)ReadCount(value) : null;
 
     internal void SetDeviceEnd(string device, long end) => Put(Join([DeviceEndsTag], Utf8(device)), Serial((ulong)end));

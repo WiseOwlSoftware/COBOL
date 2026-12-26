@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE PARAGRAPH A DEBUGGING LINE MUST FOLLOW, per edition (kb/Work PB7450). Each edition that has debugging lines says where
+/// The paragraph a debugging line must follow, per edition. Each edition that has debugging lines says where
 /// one may stand, and they name different paragraphs:
 /// <list type="bullet">
 /// <item>COBOL-85, §1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the

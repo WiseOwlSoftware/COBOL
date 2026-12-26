@@ -7,20 +7,20 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// THE renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description (DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
-/// becomes — an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
+/// The renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description: the one place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
+/// becomes, an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
 /// for a literal-phrase table (positions + the §2023:15.15.4 RV2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
-/// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. The program emitter renders the PROGRAM COLLATING
-/// SEQUENCE once as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>; the SORT/MERGE and indexed-file emitters render a
-/// statement or file alphabet that is NOT the PCS inline. Nothing else spells a carrier's constructor.
+/// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. <see cref="ObjectComputerEmit"/> declares the PROGRAM COLLATING
+/// SEQUENCE once per type as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>, and renders a
+/// statement or file alphabet that is not that sequence inline. No other code builds a carrier node.
 /// </summary>
 internal static class CollationEmit
 {
-    /// <summary>⛔ THE carrier constructor, over the two components EVERY alphabet definition reduces to — the
-    /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class (kb/Work PB6902: a node, <see cref="New(CollatingTable?, LocaleCollatingSpec?, bool)"/>). A second caller
-    /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 GR2's
-    /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
-    /// <para>⚠ ITS IN-PROCESS TWIN IS <c>CollatingTable.Collation(national)</c>, which constructs the SAME carrier
+    /// <summary>The carrier constructor, over the two components every alphabet definition reduces to (the
+    /// §2023:12.3.7.4 GR7 k table or the LOCALE arm) and the one bit that chooses the runtime class (a node, <see cref="New(CollatingTable?, LocaleCollatingSpec?, bool)"/>). A second caller
+    /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record, §2023:14.7.8 GR2's
+    /// <c>IN alphabet-name-1</c> phrase) makes a second copy of the construction a drift hazard.
+    /// <para>Its in-process twin is <c>CollatingTable.Collation(national)</c>, which constructs the same carrier
     /// as an object rather than as a node, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27).
     /// The constructor's argument list is therefore stated in two places and only two; a change
     /// to <c>LiteralPhraseCollation</c>'s signature moves <see cref="RuntimeRefs"/> here, so both fail to compile.</para></summary>
@@ -30,9 +30,9 @@ internal static class CollationEmit
             return b.New(national ? RuntimeRefs.NationalCollation.New : RuntimeRefs.AlphanumericCollation.New,
                 UShorts(b, t.Codes), UShorts(b, t.Positions), UShorts(b, t.RepByPos), b.Constant(Int, t.NextFree),
                 b.Constant(Char, t.HighValue), b.Constant(Char, t.LowValue));
-        // The LOCALE arm: the shared current-locale instance (§2023:12.3.7.4 GR7e — resolved at each use) or a carrier bound to one named locale, the
+        // The LOCALE arm: the shared current-locale instance (§2023:12.3.7.4 GR7e, resolved at each use) or a carrier bound to one named locale, the
         // locale-name's L1-normalized tag, resolved (and EC-LOCALE-MISSING) at use. A carrier of an edition whose rules for the exception
-        // conditions the sequence sets are not COBOL-2023's carries them (kb/Work PB7672), so the shared instance serves only COBOL-2023's.
+        // conditions the sequence sets are not COBOL-2023's carries them, so the shared instance serves only COBOL-2023's.
         if (locale is { } l)
             return l.Locale.Tag is null && l.IncompatibleRule is null && l.MissingRule is null
                 ? b.Call(RuntimeRefs.LocaleCollation.Current.Getter!, null)

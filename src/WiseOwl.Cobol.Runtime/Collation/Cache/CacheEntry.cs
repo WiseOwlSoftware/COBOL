@@ -26,7 +26,7 @@ public sealed class CacheEntry
     /// <summary>The cached key.</summary>
     public CollationKey Key { get; }
 
-    /// <summary>When the entry was built (<see cref="System.Diagnostics.Stopwatch.GetTimestamp"/> ticks — monotonic, high resolution).</summary>
+    /// <summary>When the entry was built (<see cref="System.Diagnostics.Stopwatch.GetTimestamp"/> ticks, monotonic, high resolution).</summary>
     public long CreatedAt { get; }
 
     /// <summary>When the entry was last returned by a lookup (same clock as <see cref="CreatedAt"/>).</summary>

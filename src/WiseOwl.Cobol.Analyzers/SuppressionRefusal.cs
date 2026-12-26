@@ -7,12 +7,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ NO SUPPRESSION NAMES A RULE OF THE ONE-DECIDER ANALYZER (WOCA0003; kb/Work PB4950 round 11). The rules carry
-/// <c>NotConfigurable</c>, which stops NoWarn, a configured severity and <c>#pragma</c>. A <c>[SuppressMessage]</c> or
-/// <c>[UnconditionalSuppressMessage]</c> is applied by the analyzer driver after that, and NO analyzer diagnostic escapes it: a
-/// refusal reported as a diagnostic was silenced by an attribute naming the refusal's own id, on the member or as a target-less
-/// assembly-level suppression (two planted tests proved both). So the refusal is not a diagnostic of the analyzer. This generator
-/// writes a <c>#error</c> into the compilation for each such attribute, and a <c>#error</c> is a compiler ERROR (CS1029), which no
+/// <summary>No suppression names a rule of the repository's analyzers, any id of the form <c>WOCA</c> and four digits (WOCA0003). The rules
+/// carry <c>NotConfigurable</c>, which stops NoWarn, a configured severity and <c>#pragma</c>. A <c>[SuppressMessage]</c> or
+/// <c>[UnconditionalSuppressMessage]</c> is applied by the analyzer driver after that, and no analyzer diagnostic escapes it: a
+/// refusal reported as a diagnostic would be silenced by an attribute naming the refusal's own id, on the member or as a target-less
+/// assembly-level suppression. So the refusal is not a diagnostic of an analyzer. This generator
+/// writes a <c>#error</c> into the compilation for each such attribute, and a <c>#error</c> is a compiler error (CS1029), which no
 /// suppression, pragma or NoWarn can reach.
 /// <para>The attribute is bound, so its spelling (the full name, a <c>using</c> alias, the short name) does not matter, and its checkId (the second
 /// positional argument, or the one named checkId, the only argument that names what a suppression silences) is read as the compiler
@@ -63,12 +63,12 @@ public sealed class SuppressionRefusal : IIncrementalGenerator
             var at = attribute.GetLocation().GetLineSpan();
             return $"{Id}: the {constructor.ContainingType.Name} at {at.Path.Replace('\\', '/')}:{at.StartLinePosition.Line + 1} names "
                 + $"'{rule}', a rule of the one-decider analyzer, which takes no exception; write the message through EditionInfo.Cite "
-                + "(kb/Work PB4950, docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a)";
+                + "";
         }
         return null;
     }
 
-    /// <summary>The first rule id of the one-decider analyzer a text names (<c>WOCA</c> and four digits), or null.</summary>
+    /// <summary>The first analyzer rule id a text names (<c>WOCA</c> and four digits), or null.</summary>
     private static string? RuleIdIn(string text)
     {
         for (int at = text.IndexOf("WOCA", StringComparison.Ordinal); at >= 0; at = text.IndexOf("WOCA", at + 1, StringComparison.Ordinal))

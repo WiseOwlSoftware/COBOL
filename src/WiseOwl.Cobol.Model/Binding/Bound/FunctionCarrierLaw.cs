@@ -67,7 +67,7 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
 }
 
 /// <summary>One argument as the law reads it.</summary>
-/// <param name="Lane">The lane the BOUND TREE proves: a value on <see cref="NumericLane.Scaled"/> here is an exact value, whatever exact
+/// <param name="Lane">The lane the bound tree proves: a value on <see cref="NumericLane.Scaled"/> here is an exact value, whatever exact
 /// form the renderer gives it, and one that is on the SDIDI only because a floating-point receiver's argument keeps significance is
 /// exact too (DOC-A.1-92b: a binary64 beside it decides the call). The binder and the renderer hold the same answer, so the question it
 /// decides, whether the call is a binary64, has one answer in both. A binary64 value is one here and in <paramref name="Held"/>.</param>
@@ -98,7 +98,7 @@ internal readonly record struct ReceiverFacts(int? ScaleHeadroom)
     public bool Cuts(int scale) => ScaleHeadroom is { } headroom && headroom < scale;
 }
 
-/// <summary>⛔ THE CARRIER A CALL'S VALUE IS FORMED ON (<see cref="FunctionCarrierLaw.Decide"/>). Closed: the renderer switches on it, so a
+/// <summary>The carrier a call's value is formed on (<see cref="FunctionCarrierLaw.Decide"/>). Closed: the renderer switches on it, so a
 /// carrier added here fails the build where it has no arm.</summary>
 internal closed record CarrierChoice;
 
@@ -128,7 +128,7 @@ internal sealed record OnStandardExpression : CarrierChoice;
 internal sealed record OnBinary64(bool Approximation) : CarrierChoice;
 
 /// <summary>
-/// ⛔ <b>WHICH CARRIER AN INTRINSIC FUNCTION'S VALUE ARRIVES ON, WRITTEN ONCE</b>, as a pure function of the function, its arguments'
+/// <b>Which carrier an intrinsic function's value arrives on, written once</b>, as a pure function of the function, its arguments'
 /// carriers, the arithmetic mode and the receiver. §2023:15.4.1 leaves the choice to the implementor under native arithmetic ("the
 /// characteristics and representation of the returned value are defined by the implementor") and fixes it under a standard mode ("contained
 /// in a temporary standard data item in the intermediate form defined for the arithmetic mode in effect").
@@ -172,7 +172,7 @@ internal static class FunctionCarrierLaw
     }
 
     /// <summary>STANDARD-DECIMAL, a unary function or a selection: the Int128 body is digit-identical to the SDIDI evaluation while every
-    /// argument is on the Int128 carrier and enters the SDIDI exactly (NUMERIC_DESIGN.md D3); otherwise the SDIDI body is the value.</summary>
+    /// argument is on the Int128 carrier and enters the SDIDI exactly; otherwise the SDIDI body is the value.</summary>
     private static CarrierChoice Standard(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver)
     {
         return arguments.Any(a => a.Held != NumericLane.Scaled) || (function.Shape.ConvertsTheArgument() && arguments.Any(a => a.LiftRounds))
@@ -197,7 +197,7 @@ internal static class FunctionCarrierLaw
         // (§2023:14.7.4.3). Ahead of the SDIDI arm: a run-time-scaled argument is exact, and the SDIDI's 34 digits would round it.
         if (function.Has(CarrierColumns.WholeAligned) && AlignmentMayLeaveCarrier(function, arguments)) return new OnWholeAligned();
 
-        // ⛔ NO ARGUMENT IS WIDE AND THE VALUE MAY BE: the magnitude of the least 16-byte binary value, a sum of values bounded only by their
+        // No argument is wide and the value may be: the magnitude of the least 16-byte binary value, a sum of values bounded only by their
         // carrier. The Int128 body raises the size error condition there, which is right where its checking is enabled (DOC-A.1-179) and would end
         // the run unit where it is not. An argument on the unsigned carrier keeps that body: ABS of it is the argument itself.
         if (!checksIntermediateRange && arguments.Count > 0 && arguments.All(a => a is { Held: NumericLane.Scaled, Stated: not null, Unsigned: false })
@@ -224,7 +224,7 @@ internal static class FunctionCarrierLaw
         return work <= CobolWide.MaxDigits ? new OnWide(work) : new OnPastWide();
     }
 
-    /// <summary>⛔ IS THE CALL A BINARY64 UNDER NATIVE ARITHMETIC? The §2023:15.4.1 floating-math family is, and so is a function with
+    /// <summary>Is the call a BINARY64 under native arithmetic? The §2023:15.4.1 floating-math family is, and so is a function with
     /// a binary64 body when an argument is a binary64 (its equivalent expression is then a binary64 evaluation), unless an argument proven
     /// to be on the SDIDI takes the function's SDIDI body, the value outgrows its argument, or a selection must deliver arguments of several
     /// kinds. Read from <see cref="ArgumentCarrier.Lane"/> alone.</summary>
@@ -283,7 +283,7 @@ internal static class FunctionCarrierLaw
 #pragma warning restore CS8524
     }
 
-    /// <summary>⛔ THE LANES A CONSUMER MAY MEET THE VALUE ON when the asker knows only what the bound tree proves
+    /// <summary>The lanes a consumer may meet the value on when the asker knows only what the bound tree proves
     /// (<paramref name="choice"/>). A binary64 is one, for certain. An exact value may be on any exact form, and on the SDIDI as well when the
     /// function would form it there over an argument the renderer may hold on another lane than its intake carrier says
     /// (<paramref name="argumentLanes"/>, each argument's own widened set): COMBINED-DATETIME over a SUM evaluated whole.</summary>

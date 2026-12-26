@@ -7,10 +7,10 @@
   "citation": "§2023:13.18.57.3",
   "no1985Reason": "No1985Type",
   "doc": [
-    "COBOL1529 — the TYPE DECLARATION band: the shape a TYPEDEF entry and a TYPE reference must",
+    "COBOL1529: the type declaration rules, the shape a TYPEDEF entry and a TYPE reference must",
     "have. Covers ISO §2023:13.18.58 (the TYPEDEF clause), §2023:13.18.57.3 (the TYPE clause's syntax rules) and",
-    "§2023:8.5.3.1 / §2023:8.5.3.3 (type declarations and strong typing — including SR1's prohibition on an",
-    "ELEMENTARY type definition carrying the STRONG phrase)."
+    "§2023:8.5.3.1 / §2023:8.5.3.3 (type declarations and strong typing, including SR1's prohibition on an",
+    "elementary type definition carrying the STRONG phrase)."
   ],
   "arms": [
     {

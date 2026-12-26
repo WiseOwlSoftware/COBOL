@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// The assembly resolver the Cecil writer gives every module it makes or reads (kb/Work PB6834). It loads NOTHING: the
+/// The assembly resolver the Cecil writer gives every module it makes or reads. It loads nothing: the
 /// seam states every fact a writer needs (a reference's value-type-ness, an enumeration's underlying type, every
 /// signature), so a request from Cecil to resolve an assembly means some Cecil path is about to read a file the
 /// compilation never named. Without this resolver Cecil falls back to its <c>DefaultAssemblyResolver</c>, which probes
-/// the disk (D1 re-run section 2.4: an enum-typed attribute argument does, on write). It throws instead.
+/// the disk (an enum-typed attribute argument does, on write). It throws instead.
 /// </summary>
 internal sealed class NoLoadAssemblyResolver : IAssemblyResolver
 {

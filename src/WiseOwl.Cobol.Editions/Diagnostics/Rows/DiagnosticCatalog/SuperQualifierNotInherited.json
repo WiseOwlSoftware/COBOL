@@ -12,7 +12,7 @@
   "citation": "§2023:8.4.3.8.4 GR4",
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL2777 — `object-class-name-1 OF SUPER` names a class that is not the one the containing class",
+    "COBOL2777: `object-class-name-1 OF SUPER` names a class that is not the one the containing class",
     "definition's INHERITS clause specifies (§2023:8.4.3.8.3 SR4). Bound in",
     "<c>InvokeBinder.OoBindByReceiver</c>, the one receiver dispatch of the INVOKE statement and the inline invocation."
   ],

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// with its prior control (GR3), the break test (GR3), the save-current / store-prior exchange of a control break and of
 /// TERMINATE (GR4a; §2023:14.9.46.4 GR3a, GR3d), and the control values a page group sees while a break's control
 /// footings print. An owned collaborator of <see cref="CobolReport"/>, which runs the break's footings
-/// and headings (DESIGN-architecture-review §8.3).
+/// and headings.
 /// </summary>
 internal sealed class ReportControlBreaks(CobolReport report)
 {
@@ -17,7 +17,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
 
     /// <summary>One CONTROL operand (ISO §2023:13.18.16): FINAL or a data item reached through generated get/set
     /// delegates over the program's typed storage. The character image is what §2023:13.18.16.4 GR3's prior control
-    /// SAVES and RESTORES (representation-faithful for every category); whether two images are EQUAL is the
+    /// saves and restores (representation-faithful for every category); whether two images are equal is the
     /// program's own comparison, <see cref="Equal"/>.</summary>
     private sealed class ControlEntry(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal)
     {
@@ -25,23 +25,23 @@ internal sealed class ReportControlBreaks(CobolReport report)
         public Func<string> Get { get; } = get;
         public Action<string> Set { get; } = set;
 
-        /// <summary>⛔ THE BREAK TEST IS THE PROGRAM'S RELATION CONDITION, NOT AN ORDINAL IMAGE COMPARE.
+        /// <summary>The break test is the program's relation condition, not an ordinal image compare.
         /// §2023:13.18.16.4 GR3 tests each control data item "for equality with the corresponding prior
-        /// control", and §2023:12.3.6.4 GR11c names that comparison — "Implicitly specified by the presence of a
-        /// CONTROL clause in a report description entry" — among those whose truth value the alphanumeric and
-        /// national PROGRAM COLLATING SEQUENCES determine. The compiler supplies the comparison the item's category
+        /// control", and §2023:12.3.6.4 GR11c names that comparison ("Implicitly specified by the presence of a
+        /// CONTROL clause in a report description entry") among those whose truth value the alphanumeric and
+        /// national program collating sequences determine. The compiler supplies the comparison the item's category
         /// takes under the program's sequence (the collated <c>CobolString.Compare</c> a relation condition over
         /// the same item renders); for an image-carried numeric item the comparison of two numeric operands
         /// (<see cref="CobolReport.NumericControlEqual"/>: §2023:8.8.4.2.4 "Zero is considered a unique value
         /// regardless of the sign"; §1985:XIII.3.7.4 GR3a, since -0 and +0 are two images of one value); null where
-        /// that comparison IS code-unit equality of the two equal-length images — no program collating sequence in
+        /// that comparison is code-unit equality of the two equal-length images, no program collating sequence in
         /// effect, or a boolean item (§2023:8.8.4.2.8 collates neither) or a numeric one that is not image-carried,
         /// whose image is a function of its value.</summary>
         public Func<string, string, bool>? Equal { get; } = equal;
 
         public string? Prior { get; set; }   // saved at the first GENERATE (§2023:13.18.16.4 GR3); null until then
 
-        /// <summary>§2023:13.18.16.4 GR3 — has this control data item changed from its prior control?</summary>
+        /// <summary>§2023:13.18.16.4 GR3: has this control data item changed from its prior control?</summary>
         public bool ChangedFrom(string prior)
         {
             string current = Get();
@@ -49,7 +49,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
         }
     }
 
-    private readonly List<ControlEntry> _controls = [];   // major→minor (FINAL, if present, is index 0 — GR2)
+    private readonly List<ControlEntry> _controls = [];   // major→minor (FINAL, if present, is index 0, GR2)
 
     /// <summary>Register the next CONTROL operand, major → minor (<see cref="CobolReport.AddControl"/>).</summary>
     internal void Add(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal) =>
@@ -99,10 +99,10 @@ internal sealed class ReportControlBreaks(CobolReport report)
         finally { _footingPhaseCurrent = null; }
     }
 
-    /// <summary>⛔ THE ONE SAVE-CURRENT / STORE-PRIOR STEP — a control break's (§2023:13.18.16.4 GR4a: "the current contents of
+    /// <summary>The one save-current / store-prior step, a control break's (§2023:13.18.16.4 GR4a: "the current contents of
     /// control data items are saved and the corresponding prior controls are stored in the control data items before any
-    /// control footing is printed") and TERMINATE's GR3a (§2023:14.9.46.4). It is TWO PASSES: every control's current value is
-    /// saved FIRST, then every prior is stored. Two controls may "refer to the same physical data item or to overlapping
+    /// control footing is printed") and TERMINATE's GR3a (§2023:14.9.46.4). It is two passes: every control's current value is
+    /// saved first, then every prior is stored. Two controls may "refer to the same physical data item or to overlapping
     /// data items" (§2023:13.18.16.3 SR6), so a prior stored into the shared bytes before the next control's current is read
     /// would corrupt that control's saved value and, at the restore, the program's own item. Returns the
     /// saved current values, major → minor, for the restore.</summary>
@@ -115,7 +115,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
         return current;
     }
 
-    /// <summary>The most-major control level whose CURRENT value differs from its prior (§2023:13.18.16.4 GR3 —
+    /// <summary>The most-major control level whose current value differs from its prior (§2023:13.18.16.4 GR3,
     /// tested major→minor, the first change wins; FINAL never breaks mid-report, GR2), by the program's own
     /// comparison (<see cref="ControlEntry.ChangedFrom"/>). Null when no break.</summary>
     internal int? DetectBreakLevel()
@@ -129,15 +129,15 @@ internal sealed class ReportControlBreaks(CobolReport report)
         return null;
     }
 
-    /// <summary>⛔ WHICH CONTROL VALUES A PAGE GROUP SEES WHILE A CONTROL FOOTING'S PHASE HAS THE PRIORS IN PLACE
+    /// <summary>Which CONTROL values a page group sees while a CONTROL footing's phase has the priors in place
     /// (<see cref="DialectBehavior.ControlFootingPageGroupsSeePriorControlValues"/>). §2023:13.18.16.4 GR4a, and
-    /// the 2002 text it carries forward, give "any reference to a control data item" while the footings print the PRIOR
+    /// the 2002 text it carries forward, give "any reference to a control data item" while the footings print the prior
     /// value, and say so of a page heading or page footing a footing's page advance reaches. §1985:XIII.3.20.4 GR13a
-    /// and b) give the prior values ONLY to a control footing's own USE procedure and SOURCE clauses (and, at TERMINATE,
+    /// and b) give the prior values only to a control footing's own USE procedure and SOURCE clauses (and, at TERMINATE,
     /// the report footing's); GR13 c): "All other data item references within report groups and their USE procedures
     /// access the current values that are contained within the data items at the time the report group is processed".
     /// So at --std 85 the page footing, the page heading and the OR PAGE control headings that page advance (or the
-    /// TERMINATE page footing) processes see <paramref name="current"/> — the values saved at the break — and the priors
+    /// TERMINATE page footing) processes see <paramref name="current"/> (the values saved at the break) and the priors
     /// are put back for the footing's own lines. <paramref name="current"/> is null outside a footing phase (and with
     /// no CONTROL clause): nothing to exchange. Two passes, as <see cref="SaveCurrentRestorePriors"/>: controls may
     /// share bytes (§2023:13.18.16.3 SR6).</summary>
@@ -156,7 +156,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
     }
 
     /// <summary>The control values saved at a control break (or at TERMINATE's GR3a), non-null exactly while that break's
-    /// control footings are being processed — the footing phase during which the control items hold their PRIORS
+    /// control footings are being processed: the footing phase during which the control items hold their priors
     /// (§2023:13.18.16.4 GR4a). Read by a page advance through <see cref="WithFootingPhasePageGroupValues"/>.</summary>
     private string[]? _footingPhaseCurrent;
 

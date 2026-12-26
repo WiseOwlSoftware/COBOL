@@ -7,28 +7,25 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>
 /// A physical file's §2023:9.1.6 FIXED FILE ATTRIBUTES as a value, and the §2023:14.9.27.4 GR10 comparison over them.
 /// <para>
-/// ⛔ THERE IS NO CATALOG AND NO SIDECAR — owner decision (kb/Work PB802), verbatim: <i>"Let's match
-/// GNUCobol's implementation in spirit. No sidecar of any type."</i> WiseOwl COBOL writes and reads NOTHING beside a
-/// data file (NTFS alternate data streams were considered and rejected with the `.cbattr` sidecar they would
-/// have replaced). A physical file's fixed file attributes are whatever ITS OWN BYTES record, so this type is a
-/// VALUE and a COMPARISON — never a store. The bytes that carry it for a RELATIVE or INDEXED file are
-/// <see cref="RecordFraming"/>'s store header, because the header IS the format.
+/// There is no catalog, sidecar or NTFS alternate data stream for these attributes, in the manner of GnuCOBOL: a physical
+/// file's fixed file attributes are whatever its own bytes record, so this type is a value and a comparison, never a
+/// store. The bytes that carry it for a RELATIVE or INDEXED file are
+/// <see cref="RecordFraming"/>'s store header, because the header is the format.
 /// </para>
 /// <para>
-/// ⛔ THE VALIDATED SET IS EXACTLY WHAT EACH ORGANIZATION'S FORMAT ENCODES, and that one rule is realized
-/// STRUCTURALLY rather than as a table: §2023:14.9.27.4 GR10 says "The implementor defines which of the fixed-file
+/// The validated set is exactly what each organization's format encodes, and that one rule is realized
+/// structurally rather than as a table: §2023:14.9.27.4 GR10 says "The implementor defines which of the fixed-file
 /// attributes are validated during the execution of the OPEN statement. The validation of fixed-file attributes
 /// may vary depending on the organization or storage medium of the file", and the variation lives in the three
-/// overrides of <c>FileConnector.FixedAttributeConflict</c> — one per organization, each in the file where that
+/// overrides of <c>FileConnector.FixedAttributeConflict</c>, one per organization, each in the file where that
 /// organization's format lives. A fourth organization brings its own answer with it instead of needing a row in
-/// a switch here. The determination is documented in <c>docs/CONFORMANCE.md</c> §7 row <c>DOC-A.1-129</c> and
-/// designed in <c>docs/FILES_DESIGN.md</c> D10.
+/// a switch here. The determination is documented in <c>docs/conformance</c> §7 row <c>DOC-A.1-129</c>.
 /// </para>
 /// </summary>
-/// <param name="Organization">The §2023:9.1.6 primary attribute, and ONLY that: §2023:9.1.6 names exactly three
-/// organizations — "There are three organizations: sequential, relative, and indexed" — so this field carries
+/// <param name="Organization">The §2023:9.1.6 primary attribute, and only that: §2023:9.1.6 names exactly three
+/// organizations ("There are three organizations: sequential, relative, and indexed") so this field carries
 /// exactly three values (<see cref="Sequential"/> · <see cref="Relative"/> · <see cref="Indexed"/>). §2023:9.1.7.2's
-/// record-sequential/line-sequential distinction is NOT a fourth organization; it is §2023:9.1.6's separately listed
+/// record-sequential/line-sequential distinction is not a fourth organization; it is §2023:9.1.6's separately listed
 /// <i>record delimiter</i>, which no sequential format records.</param>
 /// <param name="Varying">The §2023:9.1.6 "record type (fixed or variable)": true = RECORD IS VARYING.</param>
 /// <param name="MinRecordSize">The §2023:9.1.6 "minimum ... logical record size in bytes".</param>
@@ -44,8 +41,8 @@ internal sealed record FixedFileAttributes(
     IReadOnlyList<FixedFileAttributes.KeyDescriptor> Keys)
 {
     /// <summary>One record key's fixed attributes (§2023:12.4.5.12 / §2023:12.4.5.6 / §2023:12.4.5.7): the byte windows of the
-    /// record image whose concatenation IS the key (one for data-name-1; one per data-name-2 of the SOURCE phrase,
-    /// §2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4 GR2 — kb/Work PB1099), the WITH DUPLICATES phrase, the §2023:12.4.5.6.4 GR6
+    /// record image whose concatenation is the key (one for data-name-1; one per data-name-2 of the SOURCE phrase,
+    /// §2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4 GR2), the WITH DUPLICATES phrase, the §2023:12.4.5.6.4 GR6
     /// SUPPRESS WHEN value (null = no phrase) and the key's collating sequence, identified by
     /// <see cref="Fingerprint"/>. A segment carries only its offset and length here: a layout locates the window
     /// in a record, and is no attribute of the physical file.
@@ -70,8 +67,8 @@ internal sealed record FixedFileAttributes(
         }
     }
 
-    /// <summary>§2023:9.1.6's primary attribute, sequential — "There are three organizations: sequential, relative,
-    /// and indexed". Both §2023:9.1.7.2 types of sequential file (record sequential and line sequential) are THIS
+    /// <summary>§2023:9.1.6's primary attribute, sequential: "There are three organizations: sequential, relative,
+    /// and indexed". Both §2023:9.1.7.2 types of sequential file (record sequential and line sequential) are this
     /// organization; the delimiter that separates them is §2023:9.1.6's own <i>record delimiter</i> attribute, which
     /// no sequential format records and which is therefore never compared.</summary>
     public const string Sequential = "SEQUENTIAL";
@@ -84,24 +81,24 @@ internal sealed record FixedFileAttributes(
 
     // ── The §2023:14.9.27.4 GR10 comparison ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE ONE PLACE §2023:14.9.27.4 GR10's COMPARISON IS WRITTEN: true when this RECORDED set (read back
+    /// <summary>The one place §2023:14.9.27.4 GR10's comparison is written: true when this recorded set (read back
     /// from the physical file's own format) and <paramref name="declared"/> (the connector's, from the file
     /// control paragraph and the file description entry) do not match, which GR10 makes a file attribute
-    /// conflict condition — the OPEN is unsuccessful with I-O status '39' (§2023:9.1.13.6 GR7: "The OPEN or DELETE
+    /// conflict condition, the OPEN is unsuccessful with I-O status '39' (§2023:9.1.13.6 GR7: "The OPEN or DELETE
     /// FILE statement is unsuccessful because a conflict has been detected between the fixed file attributes and
     /// the attributes specified for that file in the source unit").
-    /// <para>WHAT IS COMPARED IS WHATEVER THE CALLER READ. Only <c>KeyedConnector</c> calls this, because only
+    /// <para>What is compared is whatever the caller READ. Only <c>KeyedConnector</c> calls this, because only
     /// the RELATIVE and INDEXED formats record a set to compare (<see cref="RecordFraming"/>'s store header);
-    /// the sequential formats record nothing, or — for a RECORD VARYING record-sequential file — only whether
+    /// the sequential formats record nothing, or (for a RECORD VARYING record-sequential file) only whether
     /// their record-length framing parses, which is <c>SequentialConnector</c>'s own answer and needs no value.
-    /// This method therefore holds no per-organization branch: the organization IS the caller.</para>
+    /// This method therefore holds no per-organization branch: the organization is the caller.</para>
     /// <para>The twin of this method for §2023:14.9.10.4 GR19 (DELETE FILE) is
-    /// <c>DeleteFileStatement.ValidateFixedFileAttributes</c>, whose set is EMPTY and deliberately so — Annex A.1 makes
+    /// <c>DeleteFileStatement.ValidateFixedFileAttributes</c>, whose set is empty and deliberately so, Annex A.1 makes
     /// the two required determinations separately (items 50 and 129) and they are not the same answer: a DELETE
     /// FILE destroys the file, so nothing downstream depends on the description having been right.</para></summary>
     /// <param name="declared">The connector's declared attributes (<c>FileConnector.DeclaredAttributes</c>).</param>
     /// <param name="validateKeys">False when the run unit set <c>WISEOWL_COBOL_KEYCHECK</c> off
-    /// (<see cref="FileRegistration.KeyCheckVariable"/>) — the documented runtime opt-out for the INDEXED key check,
+    /// (<see cref="FileRegistration.KeyCheckVariable"/>), the documented runtime opt-out for the INDEXED key check,
     /// GnuCOBOL's <c>COB_KEYCHECK=OFF</c> under this repository's naming. It removes the key table from the
     /// validated set for that run and leaves the organization, the record type and the record sizes in it; that
     /// narrowing is itself part of the A.1 item 129 determination, under GR10's "the implementor defines which
@@ -111,8 +108,8 @@ internal sealed record FixedFileAttributes(
         // §2023:9.1.6's primary attribute. A relative store opened through an indexed description (or the reverse)
         // is not a record-length disagreement but a different physical structure.
         if (!string.Equals(Organization, declared.Organization, StringComparison.Ordinal)) return true;
-        // §2023:9.1.6's "record type (fixed or variable)" and "minimum ... and maximum logical record size in bytes"
-        // — the framed store's slot layout IS those, so a description that disagrees cannot interpret it.
+        // §2023:9.1.6's "record type (fixed or variable)" and "minimum ... and maximum logical record size in bytes":
+        // the framed store's slot layout is those, so a description that disagrees cannot interpret it.
         if (Varying != declared.Varying) return true;
         if (MinRecordSize != declared.MinRecordSize || MaxRecordSize != declared.MaxRecordSize) return true;
         if (!validateKeys) return false;
@@ -128,13 +125,13 @@ internal sealed record FixedFileAttributes(
     // ── The collating-sequence identity ──────────────────────────────────────────────────────────────────────
 
     /// <summary>The identity of a key's collating sequence (§2023:9.1.6 "the collating sequence of the keys for
-    /// indexed files"), as a short stable fingerprint of the WEIGHTS the sequence assigns — not of the
-    /// alphabet-name that produced them. Two sequences that order every key value identically ARE the same
+    /// indexed files"), as a short stable fingerprint of the weights the sequence assigns, not of the
+    /// alphabet-name that produced them. Two sequences that order every key value identically are the same
     /// fixed attribute however they were spelled, and two spellings of one name that weigh differently (a
-    /// LOCALE sequence under a different locale) are NOT — which is exactly the property GR10 needs, since what
+    /// LOCALE sequence under a different locale) are not, which is exactly the property GR10 needs, since what
     /// the physical file's index order depends on is the weights.
-    /// <para>A null sequence is the native ordinal one (§2023:12.4.5.3 GR6 — no applicable COLLATING SEQUENCE
-    /// clause), reported as <c>NATIVE</c>. ⛔ NOTHING IS CAUGHT HERE: a sequence bound to a locale that is not
+    /// <para>A null sequence is the native ordinal one (§2023:12.4.5.3 GR6, no applicable COLLATING SEQUENCE
+    /// clause), reported as <c>NATIVE</c>. Nothing is caught here: a sequence bound to a locale that is not
     /// available sets EC-LOCALE-MISSING when it is probed (§2023:8.2.1), and the OPEN that probes it has answered that
     /// condition before it asks (<c>FileConnector.RequireOpenSequences</c>). An identity that hid the condition would record
     /// a key order no statement can use, and compare unequal to the same declaration opened without the checking.</para>
@@ -145,7 +142,7 @@ internal sealed record FixedFileAttributes(
     public static string Fingerprint(CobolCollation? collation, bool national = false)
     {
         if (collation is null) return "NATIVE";
-        // FNV-1a over the sequence's position count and the weight of EVERY native character — the 65,536
+        // FNV-1a over the sequence's position count and the weight of every native character: the 65,536
         // UTF-16 code units a key compares over in memory (D-N1). A walk of only the
         // Latin-1 block would let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF
         // and every wide character sit) share a fingerprint, so a file created under one would open '00' under

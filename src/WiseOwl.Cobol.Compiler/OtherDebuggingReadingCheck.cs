@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// ⛔ THE BINDER'S HALF OF §1985:VI.7.3 (docs/rearchitecture/DESIGN-frontend-grammar.md, "The other reading of the debugging lines goes to the binder too"): "The content of a
+/// The binder's half of §1985:VI.7.3: "The content of a
 /// debugging line must be such that a syntactically correct program is formed with or without the debugging lines being considered
 /// as comment lines." The front end parses the other reading of a program's debugging lines and reports COBOL7061 when the parse
 /// fails (<c>DebuggingLineSyntax</c>). The grammar is a superset parse, and the syntax rules it leaves to the binder (a statement's

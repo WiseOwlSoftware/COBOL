@@ -35,7 +35,7 @@ internal sealed class DeclaredConstant(
     public bool CycleReported { get; set; }
     /// <summary>What the entry stands for once it bound, or null while unbound or when it was refused (ISO §2023:13.10.4 GR1).</summary>
     public ConstantDef? Def { get; set; }
-    /// <summary>The entry is a length phrase (§2023:13.10.2 BYTE-LENGTH OF / LENGTH OF) — its cycle is SR4's.</summary>
+    /// <summary>The entry is a length phrase (§2023:13.10.2 BYTE-LENGTH OF / LENGTH OF): its cycle is SR4's.</summary>
     public bool IsLengthPhrase => Body.constantValue() is { } cv
         && (cv.LENGTH() is not null || cv.constantByteLengthWord() is not null);
 }

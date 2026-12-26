@@ -15,7 +15,7 @@ public static partial class CldrTailoringBuilder
     private sealed class Slot
     {
         public required Line Line { get; init; }
-        /// <summary>The root-scale weight this slot IS (a root slot) or is anchored after (an inserted slot).</summary>
+        /// <summary>The root-scale weight this slot is (a root slot) or is anchored after (an inserted slot).</summary>
         public required int Root { get; init; }
         public bool IsInserted { get; init; }
         /// <summary>True when the value just below this slot must stay free of any other slot: this is the primary slot
@@ -57,7 +57,7 @@ public static partial class CldrTailoringBuilder
             return s;
         }
 
-        /// <summary>A NEW slot immediately after <paramref name="anchor"/>.</summary>
+        /// <summary>A new slot immediately after <paramref name="anchor"/>.</summary>
         public Slot InsertAfter(Slot anchor)
         {
             var slot = new Slot { Line = this, Root = anchor.Root, IsInserted = true };
@@ -83,8 +83,8 @@ public static partial class CldrTailoringBuilder
 
         /// <summary>Assign final values: root weights keep their value unless an overflowed gap below them forced a
         /// shift; inserted slots take the values after their anchor. Returns the root → new mapping (null when identity).
-        /// SPARSE: only the anchors that have slots inserted after them, and the root slots the rules created, are
-        /// visited — the line itself (tens of thousands of weights) is walked only when a gap overflowed and the whole
+        /// Sparse: only the anchors that have slots inserted after them, and the root slots the rules created, are
+        /// visited, the line itself (tens of thousands of weights) is walked only when a gap overflowed and the whole
         /// map must be written.</summary>
         public WeightMap? Number()
         {
@@ -166,7 +166,7 @@ public static partial class CldrTailoringBuilder
     }
 
     /// <summary>The distinct weights of each level of one base table's pool (and the implicit AAAA primaries), ascending
-    /// with 0 included — the "roots" the lines are built on. They are a property of the BASE table, which every
+    /// with 0 included: the "roots" the lines are built on. They are a property of the BASE table, which every
     /// build of every locale shares, so they are computed once per table instead of by a scan of its 41,724 elements
     /// on every build (that scan is a third of a locale's build).</summary>
     private sealed record BaseRoots(int[] Primaries, int[] Secondaries, int[] Tertiaries, int[] Quaternaries);

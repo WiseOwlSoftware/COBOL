@@ -11,7 +11,7 @@
     "decimal digits\"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only."
   ],
   "citation": "§1985:VI.6.4.4 SR2",
-  "doc": "COBOL0805 — arithmetic composite too wide.",
+  "doc": "COBOL0805: the composite of operands of an arithmetic statement exceeds 31 digits, 18 at COBOL-85 (§2023:14.7.7).",
   "arms": [
     {
       "name": "CompositeOperandsSpansDigitsIntegerFraction",
