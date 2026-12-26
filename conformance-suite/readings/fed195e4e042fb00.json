@@ -1,8 +1,10 @@
 {"rule-digest": "fed195e4e042fb00",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "file-area-mixed-organizations", "text": "files of a file-area format SAME clause with different organizations and access modes", "observable": "yes", "restricts": "no"}],
+  {"id": "file-area-mixed-organizations", "text": "files of a file-area format SAME clause with different organizations and access modes", "observable": "yes", "restricts": "no"},
+  {"id": "sort-area-mixed-organizations", "text": "files of a sort-merge-area format SAME clause with different organizations and access modes", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-12_4_6_2-4", "test-digest": "46c4b56d44859040", "shows": ["sort-area-mixed-organizations"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-4", "test-digest": "ad9dfb81570f8a53", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_07", "test-digest": "8feb8b189e4a52c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": ["rule", "file-area-mixed-organizations"], "how": "read", "reader": "opus"}]}

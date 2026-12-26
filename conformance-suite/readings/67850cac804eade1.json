@@ -5,10 +5,12 @@
   {"id": "group-end", "text": "until the end of the compilation group is reached", "observable": "yes", "restricts": "no"},
   {"id": "all-off", "text": "or a directive turns off all flagging options", "observable": "yes", "restricts": "no"},
   {"id": "option-off", "text": "or a directive turns off that option", "observable": "yes", "restricts": "no"},
-  {"id": "text-before", "text": "for all text that follows: the text before the directive with ON is not flagged", "observable": "yes", "restricts": "no"}],
+  {"id": "text-before", "text": "for all text that follows: the text before the directive with ON is not flagged", "observable": "yes", "restricts": "no"},
+  {"id": "flag-14-second-statement-flagged", "text": "the warning mechanism is enabled for all text that follows: a second statement of the option is flagged too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "flag_14_on_for_what_follows", "test-digest": "01509cedb29a3039", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "flag_14_on_for_what_follows_control", "test-digest": "d22c3b4619b8e3c2", "shows": ["text-before"], "how": "read", "reader": "opus"},
+  {"test": "pb8022_flag14_declarative_not_invalid_key", "test-digest": "a4f8935e4567edcd", "shows": ["flag-14-second-statement-flagged"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_all_off", "test-digest": "07904b22789008b7", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_all_off_control", "test-digest": "9652c133894686ab", "shows": ["all-off"], "how": "read", "reader": "opus"},
   {"test": "suite23_flag_14_on_to_the_end_of_the_group", "test-digest": "487889672d4eca4f", "shows": ["implicit", "group-end"], "how": "read", "reader": "opus"},

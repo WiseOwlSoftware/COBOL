@@ -5,7 +5,9 @@
   {"id": "next-group", "text": "the NEXT GROUP clause of the group is not processed", "observable": "yes", "restricts": "no"},
   {"id": "line-counter", "text": "LINE-COUNTER is not changed by the group", "observable": "yes", "restricts": "no"},
   {"id": "control-breaks", "text": "the detection of control breaks and their processing are not affected", "observable": "yes", "restricts": "no"},
-  {"id": "suppressed-group-not-detail", "text": "the report group whose functions are inhibited is not a detail (a heading or a footing)", "observable": "yes", "restricts": "no"}],
+  {"id": "suppressed-group-not-detail", "text": "the report group whose functions are inhibited is not a detail (a heading or a footing)", "observable": "yes", "restricts": "no"},
+  {"id": "sensing-after-suppressed-break", "text": "the SUPPRESS statement does not affect the sensing for control breaks at the GENERATE after a suppressed detail that had a break", "observable": "yes", "restricts": "no"},
+  {"id": "sensing-after-suppressed-break-2002", "text": "the SUPPRESS statement does not affect the sensing for control breaks at the GENERATE after a suppressed detail that had a break", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": [], "how": "read", "reader": "opus"},
@@ -13,5 +15,6 @@
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["print"], "how": "read", "reader": "opus"},
   {"test": "l1c31_suppress_inhibits_advance_nextgroup_lc", "test-digest": "09864c0a36d00014", "shows": ["page-advance", "next-group", "line-counter", "control-breaks"], "how": "read", "reader": "opus"},
   {"test": "pb1186_suppress_named_group_85", "test-digest": "48e6acd284052119", "shows": ["print"], "how": "read", "reader": "opus"},
+  {"test": "pb5246_group_indicate_suppressed_generate", "test-digest": "03538b45c8b5f89c", "shows": ["sensing-after-suppressed-break", "sensing-after-suppressed-break-2002"], "how": "read", "reader": "opus"},
   {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["print"], "how": "read", "reader": "sonnet"},
   {"test": "suppressed_headings_and_footings_are_not_presented_85-at-2002", "test-digest": "a7095c85da6db085", "shows": ["suppressed-group-not-detail"], "how": "read", "reader": "opus"}]}

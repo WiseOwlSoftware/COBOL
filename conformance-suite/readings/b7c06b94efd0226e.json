@@ -3,8 +3,10 @@
   {"id": "condition", "text": "the first character of the status sets the exception condition", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "an AT END or INVALID KEY phrase: no USE procedure runs", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "else the applicable USE procedure runs", "observable": "yes", "restricts": "no"},
-  {"id": "at-end-invalid-key-phrase", "text": "with an AT END or INVALID KEY phrase written, a condition other than AT END or INVALID KEY still runs the applicable USE procedure", "observable": "yes", "restricts": "no"}],
+  {"id": "at-end-invalid-key-phrase", "text": "with an AT END or INVALID KEY phrase written, a condition other than AT END or INVALID KEY still runs the applicable USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-phrase-exception-name-use", "text": "EC-I-O-AT-END exists and the statement has an AT END phrase: no USE procedure shall be executed, that of an exception-name included", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12-p5-2", "test-digest": "bc721927f6390883", "shows": ["condition", "phrase", "use"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-9_1_12-p5", "test-digest": "206974a1f820bb8e", "shows": ["at-end-phrase-exception-name-use"], "how": "read", "reader": "opus"},
   {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["at-end-invalid-key-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["phrase", "use"], "how": "read", "reader": "claude-opus-5-6"}]}
