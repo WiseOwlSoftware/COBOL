@@ -143,7 +143,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// The one seam between the backend-neutral BoundCompilation and a target. An abstract class, not an interface:
 /// BoundCompilation is internal, so a public interface could not name it. Any host can hold and pass a back end;
-/// only an assembly the compiler grants its internals (InternalsVisibleTo) can be one.
+/// only an assembly the model grants its internals (InternalsVisibleTo) can be one.
 public abstract class CodeGenBackend
 {
     public abstract BackendId Id { get; }

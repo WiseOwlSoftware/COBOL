@@ -858,7 +858,7 @@
       "check": "OK"
      }
     ],
-    "reason": "2002's NOTE 2 and NUMVAL rule 2 have no mode condition: 31 digits under native and standard alike. 2023 conditions the cap by mode (31/35/34). The compiler maps 2002 ARITHMETIC IS STANDARD to the 34 cap (ArithmeticModes.NumvalDigitCap, src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs:83, a recorded determination PB194/PB198 reasoned from the 2023 sub-notes).",
+    "reason": "2002's NOTE 2 and NUMVAL rule 2 have no mode condition: 31 digits under native and standard alike. 2023 conditions the cap by mode (31/35/34). The compiler maps 2002 ARITHMETIC IS STANDARD to the 34 cap (ArithmeticModes.NumvalDigitCap, src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs:83, a recorded determination PB194/PB198 reasoned from the 2023 sub-notes).",
     "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-u-33/p3STANDARD.cob",
     "compiler-at-2002": "wrong (standard leg)",
     "defect": "p3STANDARD.cob --std 2002 (OPTIONS. ARITHMETIC IS STANDARD.): TEST-NUMVAL of a 33-digit string returns 0, expected 32 (§2002:15.75.3 RV1 NOTE 2, §2002:15.54.2 AR2); native (p3NATIVE.cob) returns 32. The golden conformance-suite/cases/15.93.4-Returned-value-rule/pb256_test_numval_mode_flags (accept 2002) expects S1=0 and S2=35 at 2002: wrong at 2002.",

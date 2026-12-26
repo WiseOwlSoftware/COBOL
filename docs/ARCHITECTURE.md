@@ -123,9 +123,11 @@ subsets. (Task G4.)
 - `src/WiseOwl.Cobol.Frontend/` — preprocessor + ANTLR lexer/parser + parse tree + diagnostics (entry type
   `WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
 - `src/WiseOwl.Cobol.Editions/` — the editions' word lists, construct registry and edition diagnostics.
-- `src/WiseOwl.Cobol.Compiler/` — the driver (`CompilerDriver`), binding → bound tree (`Binding/`), validation and the
-  edition gate (`Validation/`), the listing's builder (`Listing/`) and the back-end contract (`Backend/`: `CodeGenBackend`,
-  `BackendId`, `AssemblyPackager`); it references no back end.
+- `src/WiseOwl.Cobol.Model/` — what the binder hands to a back end: the model of the data and environment divisions
+  (`Binding/Model/`), the bound tree (`Binding/Bound/`) and the back-end contract (`Backend/`: `CodeGenBackend`, `BackendId`,
+  `AssemblyPackager`); the lowering and the back ends reference it and not the compiler.
+- `src/WiseOwl.Cobol.Compiler/` — the driver (`CompilerDriver`), binding (`Binding/`), validation and the edition gate
+  (`Validation/`) and the listing's builder (`Listing/`); it references no back end.
 - `src/WiseOwl.Cobol.Lowering/` — `Lowerer`, the emitters, the emit tree (`Tree/`: the node kinds, `EmitBuilder`,
   `EmitTreeChecker`, `EmitFamilies`, `Admission`), `TreePrinterBackend` and `AutoBackend`.
 - `src/WiseOwl.Cobol.Backend.CSharp/` — `CSharpPrinter`, `CSharpDirectiveWriter`, `RoslynBackend`.

@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// anything: <see cref="BoundUnit.Data"/>, <see cref="OoClassUnit.Data"/> / <see cref="OoClassUnit.FactoryData"/> and
 /// <see cref="BoundCompilation.InterfaceData"/> carry it in place of the binder.
 /// <para>A fact a backend needs that is not here is ADDED here, written by <c>DataBinder.Result</c>; an emitter never reaches
-/// back into the binder: a code-generation type that named <c>DataBinder</c>, <c>DataBindState</c> or a concern binder would
-/// be a pair the tolerated <c>CodeGen → Binding</c> rows do not list, which <c>ArchitectureEdgesDriftTests</c> refuses. The
+/// back into the binder: the lowering and the back ends reference this assembly and not the binder's, so one that named
+/// <c>DataBinder</c>, <c>DataBindState</c> or a concern binder would not compile. The
 /// binder's own working state, the fact sets the passes append to and the procedure-bind state never join it. Its text
 /// members are classified by the backend contract (<c>BackendContractDriftTests</c>).</para>
 /// </summary>
