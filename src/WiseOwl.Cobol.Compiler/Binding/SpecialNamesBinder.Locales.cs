@@ -106,8 +106,8 @@ public sealed partial class SpecialNamesBinder
         using var atName = Edition.At(written);
         if (_host.Symbols.Identify(written, NameClasses.Locale, report: true)?.Symbol is { } sym) return sym;
         var (count, names) = _host.Symbols.Configuration.LocaleNames;
-        Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: '{name}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({rule})"
-            + (count == 0 ? "; no LOCALE clause is in scope" : $"; declared: {string.Join(", ", names)}"));
+        Edition.Error(DiagnosticArms.LocaleNameUndeclared.NotLocaleNameDeclaredSpecialNames, site, name, rule,
+            count == 0 ? "; no LOCALE clause is in scope" : $"; declared: {string.Join(", ", names)}");
         return null;
     }
 }

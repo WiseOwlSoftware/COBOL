@@ -10,5 +10,37 @@
   ],
   "citation": "ISO §2023:13.18.57.3 SR2",
   "no1985Reason": "No1985Type",
-  "doc": "COBOL1537 — type entry followed by subordinate."
+  "doc": "COBOL1537 — type entry followed by subordinate.",
+  "arms": [
+    {
+      "name": "DataDescriptionEntrySpecifiesTypeClause",
+      "template": [
+        "{0}: a data description entry that specifies a TYPE clause shall not be followed immediately by a level-88 entry ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.55.2 SR2",
+          "later": "§2023:13.18.57.3 SR2",
+          "y2002": "§2002:13.16.55.2 SR2",
+          "y2014": "§2014:13.18.57.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DataDescriptionEntrySpecifiesTypeClauseNot",
+      "template": [
+        "'{0}': a data description entry that specifies a TYPE clause shall not be followed immediately by a subordinate entry ",
+        "{cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "(ISO §2023:13.18.57.3 SR2)",
+          "y2002": "(ISO §2002:13.16.55.2 SR2)",
+          "y2014": "(ISO §2014:13.18.57.2 SR2)"
+        }
+      ]
+    }
+  ]
 }

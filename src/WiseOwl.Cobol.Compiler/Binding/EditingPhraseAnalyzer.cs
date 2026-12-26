@@ -168,22 +168,19 @@ internal static class EditingPhraseAnalyzer
             string c1 = ph.Char1Text ?? "";
             if (c1.Length != 1 || !CobolCharacterRepertoire.IsBasicLetter(c1[0]))
             {
-                edition.Error(DiagnosticCatalog.PictureEditingCharacterInvalid, $"{where}: PICTURE EDITING character-1 must be a single basic letter "
-                    + $"(A-Z or a-z; an extended letter is not one — ISO §2023:13.18.40.3 SR8; ISO §2023:8.1.3.1 Table 1; got \"{c1}\")");
+                edition.Error(DiagnosticArms.PictureEditingCharacterInvalid.PictureEditingCharacter1MustSingle, where, c1);
                 error = true; continue;
             }
             char char1 = char.ToUpperInvariant(c1[0]);
             if (char1 == cs || "ABCDENPRSVXZ".IndexOf(char1) >= 0)
             {
-                edition.Error(DiagnosticCatalog.PictureEditingCharacterInvalid, $"{where}: PICTURE EDITING character-1 '{c1}' must be a basic letter "
-                    + "other than A B C D E N P R S V X Z or a CURRENCY-SIGN letter (ISO §2023:13.18.40.3 SR8)");
+                edition.Error(DiagnosticArms.PictureEditingCharacterInvalid.PictureEditingCharacter1MustBasic, where, c1);
                 error = true; continue;
             }
             // SR11: distinct character-1 across phrases.
             if (!char1Set.Add(char1))
             {
-                edition.Error(DiagnosticCatalog.PictureEditingCharacterRepeated, $"{where}: PICTURE EDITING character-1 '{c1}' is specified in more than "
-                    + "one EDITING phrase (ISO §2023:13.18.40.3 SR11 — each character-1 shall be distinct)");
+                edition.Error(DiagnosticArms.PictureEditingCharacterRepeated.PictureEditingCharacter1SpecifiedMore, where, c1);
                 error = true; continue;
             }
             // SR10: character-1 shall appear at least once in the character-string.
@@ -192,8 +189,7 @@ internal static class EditingPhraseAnalyzer
                 if (char.ToUpperInvariant(expanded[i]) == char1) occ++;
             if (occ == 0)
             {
-                edition.Error(DiagnosticCatalog.PictureEditingCharacterAbsent, $"{where}: PICTURE EDITING character-1 '{c1}' does not appear in the "
-                    + "PICTURE character-string (ISO §2023:13.18.40.3 SR10)");
+                edition.Error(DiagnosticArms.PictureEditingCharacterAbsent.PictureEditingCharacter1DoesNot, where, c1);
                 error = true; continue;
             }
             // SR9, second sentence: "The total number of characters in literal-1, literal-2, or literal-3 shall
@@ -212,27 +208,24 @@ internal static class EditingPhraseAnalyzer
                 if (lit is not { } l) continue;
                 if (l.Class is EditLiteralClass.NotAlphanumericOrNational)
                 {
-                    edition.Error(DiagnosticCatalog.PictureEditingLiteralClass, $"{where}: the PICTURE EDITING "
-                        + $"{name} '{l.Text}' is not an alphanumeric or a national literal — "
-                        + $"{(nationalSubject ? "USAGE IS NATIONAL is specified or character-string-1 contains the symbol 'N', so literal-1, literal-2 and literal-3 shall be national literals" : "literal-1, literal-2 and literal-3 shall be alphanumeric literals")} "
-                        + "(ISO §2023:13.18.40.3 SR9)");
+                    edition.Error(DiagnosticArms.PictureEditingLiteralClass.PictureEditingNotAlphanumericNationalLiteral, where, name,
+                        l.Text,
+                        nationalSubject ? "USAGE IS NATIONAL is specified or character-string-1 contains the symbol 'N', so literal-1, literal-2 and literal-3 shall be national literals" : "literal-1, literal-2 and literal-3 shall be alphanumeric literals");
                     error = true;
                     continue;
                 }
                 if (l.Text.Length > 50)
                 {
-                    edition.Error(DiagnosticCatalog.PictureEditingLiteralTooLong, $"{where}: a PICTURE EDITING literal exceeds 50 characters "
-                        + "(ISO §2023:13.18.40.3 SR9)");
+                    edition.Error(DiagnosticArms.PictureEditingLiteralTooLong.PictureEditingLiteralExceeds50Characters, where);
                     error = true;
                 }
                 bool national = l.Class is EditLiteralClass.National;
                 if (national != nationalSubject)
                 {
-                    edition.Error(DiagnosticCatalog.PictureEditingLiteralClass, $"{where}: the PICTURE EDITING "
-                        + $"{name} is {(national ? "a national literal (N\"…\")" : "an alphanumeric literal")} but the "
-                        + $"subject of the entry is {(nationalSubject ? "national" : "not national")} — "
-                        + $"{(nationalSubject ? "USAGE IS NATIONAL is specified or character-string-1 contains the symbol 'N', so literal-1, literal-2 and literal-3 shall be national literals" : "literal-1, literal-2 and literal-3 shall be alphanumeric literals")} "
-                        + "(ISO §2023:13.18.40.3 SR9)");
+                    edition.Error(DiagnosticArms.PictureEditingLiteralClass.PictureEditingSubjectEntry, where, name,
+                        national ? "a national literal (N\"…\")" : "an alphanumeric literal",
+                        nationalSubject ? "national" : "not national",
+                        nationalSubject ? "USAGE IS NATIONAL is specified or character-string-1 contains the symbol 'N', so literal-1, literal-2 and literal-3 shall be national literals" : "literal-1, literal-2 and literal-3 shall be alphanumeric literals");
                     error = true;
                 }
             }
@@ -253,16 +246,14 @@ internal static class EditingPhraseAnalyzer
                 {
                     char mu = char.ToUpperInvariant(mc);
                     if (mc == cs || forChar1.Contains(mu) || mu is '9' or 'P' or 'V' or 'Z' || mu == pointSymbol || mu == cs) continue;
-                    edition.Error(DiagnosticCatalog.PictureEditingForSymbols, $"{where}: with a FOR (extended editing sign control) EDITING "
-                        + $"phrase the PICTURE character-string may contain only character-1 and 9 {pointSymbol} {cs} P V Z "
-                        + $"(ISO §2023:13.18.40.3 SR12b{(decimalPointIsComma ? "; SR13 — DECIMAL-POINT IS COMMA makes the comma the decimal point" : "")}; found '{mc}')");
+                    edition.Error(DiagnosticArms.PictureEditingForSymbols.ExtendedEditingSignControlEditingPhrase, where, pointSymbol, cs,
+                        decimalPointIsComma ? "; SR13 — DECIMAL-POINT IS COMMA makes the comma the decimal point" : "", mc);
                     error = true; break;
                 }
                 // SR12a: the NEGATIVE and POSITIVE literals (when both present) occupy the same number of positions.
                 if (negLitSpec is { } n2 && posLitSpec is { } p3 && n2.Text.Length != p3.Text.Length)
                 {
-                    edition.Error(DiagnosticCatalog.PictureEditingSignLiteralsDiffer, $"{where}: the NEGATIVE and POSITIVE literals of a FOR EDITING "
-                        + "phrase shall occupy the same number of character positions (ISO §2023:13.18.40.3 SR12a)");
+                    edition.Error(DiagnosticArms.PictureEditingSignLiteralsDiffer.NegativePositiveLiteralsEditingPhraseOccupy, where);
                     error = true; continue;
                 }
                 // SR12c: "If only POSITIVE is specified, the default character for the unspecified phrase is the
@@ -314,11 +305,8 @@ internal static class EditingPhraseAnalyzer
         if (extended.Count == 2
             && (char.ToUpperInvariant(expanded[0]) != extended[0] || char.ToUpperInvariant(expanded[^1]) != extended[1]))
         {
-            edition.Error(DiagnosticCatalog.PictureEditingPhraseOrder, $"{where}: with two extended editing sign "
-                + "control symbols the FIRST EDITING phrase shall be for the LEFTMOST symbol of character-string-1 "
-                + $"and the SECOND for the RIGHTMOST, but the first phrase is for '{extended[0]}' and the "
-                + $"second for '{extended[1]}', while the string begins with '{expanded[0]}' and ends with "
-                + $"'{expanded[^1]}' (ISO §2023:13.18.40.3 SR25)");
+            edition.Error(DiagnosticArms.PictureEditingPhraseOrder.TwoExtendedEditingSignControlSymbols, where, extended[0], extended[1],
+                expanded[0], expanded[^1]);
             error = true;
         }
 

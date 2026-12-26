@@ -10,5 +10,43 @@
   ],
   "citation": "ISO §2023:13.18.40.3 SR8",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1591 — picture editing character invalid."
+  "doc": "COBOL1591 — picture editing character invalid.",
+  "arms": [
+    {
+      "name": "PictureEditingCharacter1MustSingle",
+      "template": [
+        "{0}: PICTURE EDITING character-1 must be a single basic letter (A-Z or a-z; an extended letter is not one — {rule0}; ",
+        "{rule1}; got \"{1}\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR8",
+          "later": "§2023:13.18.40.3 SR8",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.1.3.1 Table 1",
+          "later": "§2023:8.1.3.1 Table 1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "PictureEditingCharacter1MustBasic",
+      "template": [
+        "{0}: PICTURE EDITING character-1 '{1}' must be a basic letter other than A B C D E N P R S V X Z or a CURRENCY-SIGN ",
+        "letter ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR8",
+          "later": "§2023:13.18.40.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -175,32 +175,13 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         if (register is not null)
         {
             // ⛔ EVERY ARM OF THIS SCREEN NAMES THE RULE OF THE EDITION IT REFUSES AT.
-            edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints {subscriptedOperand?.Term ?? "data-name-n"}"
-                + edition.Edition.Cite("", ", which is a user-defined word (ISO §2023:5.2.4)", y2002: "",
-                    y2014: ", which is a user-defined word (ISO §2014:5.2.3)")
-                + $"; {register} is a special register"
-                + edition.Edition.Cite("", $" — an identifier of §2023:8.4.3.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}", y2002: "",
-                    y2014: $" — an identifier of §2014:8.4.2.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}")
-                + " — and "
-                + (register == "LINAGE-COUNTER"
-                    ? edition.Edition.Cite(
-                        "\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
-                        "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)",
-                        y2002: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)",
-                        y2014: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)")
-                    : edition.Edition.Cite(
-                        register == "PAGE-COUNTER"
-                            ? "\"PAGE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure "
-                              + "Division statements\" (§1985:XIII.1.2.2)"
-                            : "\"In the Report Section a reference to LINE-COUNTER can only appear in a SOURCE clause\" "
-                              + "(§1985:XIII.3.5.6 SR2)",
-                        "may be referenced only in a report-section SOURCE clause or in the procedure division "
-                            + "(ISO §2023:8.4.3.15.3 SR1)",
-                        y2002: "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" "
-                            + "(ISO §2002:8.4.2.14.2 SR1)",
-                        y2014: "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" "
-                            + "(ISO §2014:8.4.2.15.2 SR1)")));
+            edition.Error(register == "LINAGE-COUNTER"
+                ? DiagnosticArms.ClauseOperandNotADataName.ClauseGeneralFormatPrintsUserDefined
+                : register == "PAGE-COUNTER"
+                    ? DiagnosticArms.ClauseOperandNotADataName.ClauseGeneralFormatPrintsUserDefinedWord
+                    : DiagnosticArms.ClauseOperandNotADataName.ClauseGeneralFormatPrintsUserDefinedWordSpecial, clauseFace,
+                WrittenSource.Of(dref), subscriptedOperand?.Term ?? "data-name-n", register, register == "LINAGE-COUNTER" ? "10" : "11",
+                register == "LINAGE-COUNTER" ? "10" : "11");
             return false;   // one true sentence: the operand is not a data-name, so its suffixes say nothing more
         }
         // An object property (§2023:8.4.3.9) is an identifier of its own, not a data-name with qualifiers: its object is written
@@ -208,11 +189,8 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         string term = subscriptedOperand?.Term ?? "data-name-n";
         if (dref.dataReferenceSuffix().Any(static s => s.propertyObject() is not null))
         {
-            edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints {term}, a user-defined word with its qualifiers ("
-                + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
-                + "), and an object property is an identifier ("
-                + edition.Edition.CiteRuleFrom2002("§2002:8.4.2.1.1", "§2023:8.4.3.1.2", y2014: "§2014:8.4.2.1.1") + ")");
+            edition.Error(DiagnosticArms.ClauseOperandNotADataName.ClauseGeneralFormatPrintsUserDefinedWordQualifiers, clauseFace,
+                WrittenSource.Of(dref), term);
             return false;
         }
         // A subscript or a reference-modifier may be written on the base word OR on a qualifier (`qualification`
@@ -233,31 +211,17 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
             // once the operand resolves (ResolveClauseOccurrence); elsewhere the occurrence is one integer literal per level.
             bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.AdmitsAnySubscriptForm;
             if (literalOnly)
-                edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's {term} may be "
-                    + "subscripted ("
-                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
-                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
-                    + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
+                edition.Error(DiagnosticArms.ClauseOperandSubscriptNotLiteral.SubscriptNotIntegerLiteralClauseMay, clauseFace,
+                    WrittenSource.Of(dref), term, EditionInfo.Designated(admission.Rule), subscriptedOperand.LiteralReason);
             if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
             return !literalOnly && !refModified;
         }
+        // The 1985 rule is the data-name definition itself; the Identifier definition this arm once
+        // quoted was the pre-Amendment wording of §1985:III.2 p124, and it defines the other term.
+        // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
         if (subscripted)
-            edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenSource.Of(dref)}' is written with a subscript; the clause's general format prints data-name-n"
-                + edition.Edition.Cite(
-                    // The 1985 rule is the data-name definition itself; the Identifier definition this arm once
-                    // quoted was the pre-Amendment wording of §1985:III.2 p124, and it defines the other term.
-                    "; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, "
-                        + "or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)",
-                    ", a user-defined word \"including qualification and subscripting if needed\" (ISO §2023:5.2.4) whose "
-                        + "subscripting the clause's own rule restricts",
-                    // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
-                    y2002: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose "
-                        + "subscription the clause's own rule restricts",
-                    y2014: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose "
-                        + "subscription the clause's own rule restricts")
-                + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
+            edition.Error(DiagnosticArms.ClauseOperandNotADataName.WrittenSubscriptClauseGeneralFormatPrints, clauseFace,
+                WrittenSource.Of(dref), subscriptRule.Length > 0 ? ", and " + subscriptRule : "");
         else if (refModified)
             ReportReferenceModified(dref, clauseFace, edition, term);
         return !subscripted && !refModified;
@@ -288,17 +252,9 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         // format prints <term>, which is none. The 2023 NOTE says it of data-name-n outright.
         string permitted = $"the general format prints {term}, and \"reference modification is allowed anywhere an identifier referencing a "
             + "data item of class alphanumeric, boolean, or national is permitted\" ";
-        edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-            $"{clauseFace} '{WrittenSource.Of(dref)}' is reference-modified; "
-            + edition.Edition.Cite(
-                $"the general format prints {term}, and \"reference modification is allowed anywhere an identifier referencing a "
-                    + "data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)",
-                term == "data-name-n"
-                    ? "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" "
-                        + "(ISO §2023:8.4.3.3.3 NOTE)"
-                    : permitted + "(ISO §2023:8.4.3.3.3 SR5)",
-                y2002: permitted + "(ISO §2002:8.4.2.3.2 SR5)",
-                y2014: permitted + "(ISO §2014:8.4.2.3.2 SR5)"));
+        edition.Error(term == "data-name-n"
+            ? DiagnosticArms.ClauseOperandNotADataName.ReferenceModifiedWhereDataNameN
+            : DiagnosticArms.ClauseOperandNotADataName.ReferenceModified, clauseFace, WrittenSource.Of(dref), term, permitted);
     }
 
     /// <summary>⛔ ISO §2023:8.4.3.14.3 SR1 — "LINAGE-COUNTER may be referenced only in procedure division statements", for
@@ -312,16 +268,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     internal static void ReportLinageCounterOutsideProcedure(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, string where, string written)
     {
         using var cursor = edition.At(at);
-        edition.Error(DiagnosticCatalog.LinageCounterOutsideProcedureDivision,
-            $"{where} '{written}': LINAGE-COUNTER is a special register generated by a LINAGE clause ("
-            + $"{EditionInfo.Designated(edition.Edition.Cite("§1985:VII.1.3.7", "§2023:8.4.3.14.1",
-                y2002: "§2002:8.4.2.13",
-                y2014: "§2014:8.4.2.14"))}), and "
-            + edition.Edition.Cite("\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
-                "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)",
-                y2002: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)",
-                y2014: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)")
-            + " — a report section clause is not one");
+        edition.Error(DiagnosticArms.LinageCounterOutsideProcedureDivision.LinageCounterSpecialRegisterGeneratedLinage, where, written);
     }
 
     /// <summary>⛔ A CAPACITY REGISTER NAMED BY A CLAUSE WHOSE OPERAND A STATEMENT STORES INTO is refused: "Data-name-3 shall not be
@@ -331,9 +278,8 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     internal bool StoredCapacityRegisterRefused(DataItem item, string face, string stored)
     {
         if (item.CapacityOf is null) return false;
-        Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving, $"{face}: the CAPACITY register '{item.DisplayName}' shall not be a "
-            + "receiving operand except in a SET statement ("
-            + Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {stored}");
+        Edition.Error(DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExceptSet, face, item.DisplayName,
+            stored);
         return true;
     }
 
@@ -360,17 +306,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         if (dref.dataReferenceSuffix().Any(s => s.qualification() is not null))
         {
             using var _ = Edition.At(dref);
-            Edition.Error(DiagnosticCatalog.RedefinesDataName2Qualified,
-                $"{face} '{WrittenSource.Of(dref)}': "
-                + Edition.Edition.Cite(
-                    "\"Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this "
-                    + "case because of the required placement of the REDEFINES clause\" (§1985:VI.5.10.3 SR7)",
-                    "\"Data-name-2 shall not be qualified\" (ISO §2023:13.18.44.3 SR6); \"no ambiguity of reference exists because "
-                    + "of the required placement of the REDEFINES clause\" (NOTE 1)",
-                    y2002: "\"Data-name-2 shall not be qualified\" (ISO §2002:13.16.42.2 SR7); \"no ambiguity of reference exists because "
-                    + "of the required placement of the REDEFINES clause\" (NOTE 1)",
-                    y2014: "\"Data-name-2 shall not be qualified\" (ISO §2014:13.18.44.2 SR6); \"no ambiguity of reference exists because "
-                    + "of the required placement of the REDEFINES clause\" (NOTE 1)"));
+            Edition.Error(DiagnosticArms.RedefinesDataName2Qualified.DataName2NotQualifiedNo, face, WrittenSource.Of(dref));
         }
         return dref.cobolWord()?.Name();
     }
@@ -453,14 +389,16 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         // it is, the same the procedure division's unidentified reference asks. A refused declaration was reported.
         var nonData = Symbols.Declared.OtherThanData(name, quals, Model.Scope.Program);
         if (nonData is { DeclarationRefused: true }) return null;
-        Edition.Error(DiagnosticCatalog.UndefinedReference,
-            $"{clauseFace} '{written}': the clause's data-name references no data item — "
-              + (nonData is { } declared
-                  ? $"'{written}' {declared.DeclaredAs(written, operand.SpelledName, Edition.Edition)} ({Edition.Edition.Quoted()})"
-                  : Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program)
-                  ? $"'{operand.SpelledName}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
-                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness)"
-                  : $"no declaration in this source element gives the name '{operand.SpelledName}' ({Edition.Edition.Quoted()})"));
+        if (nonData is { } declared)
+            Edition.Error(DiagnosticArms.UndefinedReference.ClauseDataNameReferencesNoData, clauseFace, written,
+                declared.DeclaredAs(written, operand.SpelledName, Edition.Edition), Edition.Edition.Quoted());
+        else
+            if (Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program))
+                Edition.Error(DiagnosticArms.UndefinedReference.ClauseDataNameReferencesNoDataItem, clauseFace, written, operand.SpelledName,
+                    quals.Count == 1 ? "" : "s");
+            else
+                Edition.Error(DiagnosticArms.UndefinedReference.ClauseDataNameReferencesNoDataItemNo, clauseFace, written, operand.SpelledName,
+                    Edition.Edition.Quoted());
         return null;
     }
 }

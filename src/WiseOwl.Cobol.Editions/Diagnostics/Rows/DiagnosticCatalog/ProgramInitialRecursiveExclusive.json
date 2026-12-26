@@ -9,5 +9,22 @@
   ],
   "citation": "ISO §2023:11.10.2",
   "no1985Reason": "No1985Recursive",
-  "doc": "COBOL0886 — program initial recursive exclusive."
+  "doc": "COBOL0886 — program initial recursive exclusive.",
+  "arms": [
+    {
+      "name": "InitialRecursiveMutuallyExclusiveDefinitionFormat",
+      "template": [
+        "program '{0}': INITIAL and RECURSIVE are mutually exclusive — the definition format of the PROGRAM-ID paragraph ",
+        "prints them as the alternatives of ONE brace ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.9.1",
+          "later": "§2023:11.10.2",
+          "y2002": "§2002:11.9.1",
+          "y2014": "§2014:11.10.1"
+        }
+      ]
+    }
+  ]
 }

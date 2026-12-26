@@ -25,6 +25,11 @@
       "name": "FunctionNotAvailableCompilationGroup",
       "template": "FUNCTION {0} is not available in this compilation group: {1}{2}",
       "citations": []
+    },
+    {
+      "name": "NotIntrinsicFunctionNameCompilationGroup",
+      "template": "{0}: {1} is not an intrinsic-function-name in this compilation group: {2}",
+      "citations": []
     }
   ]
 }

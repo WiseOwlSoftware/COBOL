@@ -21,5 +21,40 @@
     "and §2023:15.85.4 RV2 defines its runtime outcome (EC-ORDER-NOT-SUPPORTED at every reference). A WARNING is",
     "therefore the only conforming severity, and saying nothing would leave a program whose every",
     "STANDARD-COMPARE is inoperative looking clean at compile time."
+  ],
+  "arms": [
+    {
+      "name": "DoesNotNameCulturalOrderingTable",
+      "template": [
+        "ORDER TABLE {0} IS {1}: '{2}' does not name a cultural ordering table this implementation provides ({rule0} leaves ",
+        "literal-9's allowable content to the implementor: a default table '{3}' — the default tables of COBOL 2002, 2014 and ",
+        "2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation). Every ",
+        "FUNCTION STANDARD-COMPARE reference to {0} will set EC-ORDER-NOT-SUPPORTED at run time ({4})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR17",
+          "later": "§2023:12.3.7.4 GR17",
+          "y2002": "§2002:12.2.6.3 GR17",
+          "y2014": "§2014:12.3.6.3 GR17"
+        }
+      ]
+    },
+    {
+      "name": "SiteCollationDataCannotUsedNames",
+      "template": [
+        "ORDER TABLE {0} IS {1}: the site collation data for '{2}' cannot be used ({3}), so it names no cultural ordering ",
+        "table this implementation provides ({rule0} leaves literal-9's allowable content to the implementor). Every FUNCTION ",
+        "STANDARD-COMPARE reference to {0} will set EC-ORDER-NOT-SUPPORTED at run time ({4})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR17",
+          "later": "§2023:12.3.7.4 GR17",
+          "y2002": "§2002:12.2.6.3 GR17",
+          "y2014": "§2014:12.3.6.3 GR17"
+        }
+      ]
+    }
   ]
 }

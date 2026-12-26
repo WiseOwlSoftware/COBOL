@@ -29,8 +29,7 @@ internal static class LocaleEditedPicture
     {
         PicInfo Bad(string why)
         {
-            edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation,
-                $"invalid format 2 (LOCALE) PICTURE {picture} — {where}: {why}");
+            edition.Error(DiagnosticArms.PictureLocaleFormat2Violation.InvalidFormat2LocalePicture, picture, where, why);
             return PicInfo.Recovery(Math.Max(1, locale2.Size));
         }
         if (hasEditingPhrase)

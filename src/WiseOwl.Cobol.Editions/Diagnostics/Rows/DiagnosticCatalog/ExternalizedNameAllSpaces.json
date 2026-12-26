@@ -16,5 +16,22 @@
   "doc": [
     "COBOL2643 — an AS literal of spaces only forms the zero-length externalized name.",
     "Refused wherever the clause itself refuses a zero-length literal — every AS clause but CLASS-ID."
+  ],
+  "arms": [
+    {
+      "name": "AllSpacesExternalizedNameFormedWithout",
+      "template": [
+        "{0}: {1} is all spaces, and an externalized name is formed without its leading and trailing spaces, so it forms the ",
+        "zero-length name, which no CALL, CANCEL or INVOKE can name ({rule0}; the formation rule is documented as DOC-A.1-68)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        }
+      ]
+    }
   ]
 }

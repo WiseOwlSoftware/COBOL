@@ -94,13 +94,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
         {
             using var sr2 = data.Edition.Muted(answered);
             bool phrases = own.Usage == groups.Usage;
-            data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "
-                + $"USAGE {UsageFamilies.UsageWord(ownWritten)}{(phrases ? own.PhraseWords : "")} contradicts the USAGE "
-                + $"{UsageFamilies.UsageWord(fromGroup)}{(phrases ? groups.PhraseWords : "")} written for the group item "
-                + $"'{inherited.FromName ?? "FILLER"}' to which it is subordinate — a USAGE clause may be written "
-                + $"in both entries, but the same usage shall be specified in both ({data.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2",
-                    y2002: "§2002:13.16.58.2 SR2",
-                    y2014: "§2014:13.18.60.2 SR2")}){(phrases ? ImpliedPhrase(own) : "")}");
+            data.Edition.Error(DiagnosticArms.UsageGroupContradiction.UsageContradictsUsageWrittenGroupItem, item.DisplayName,
+                UsageFamilies.UsageWord(ownWritten), phrases ? own.PhraseWords : "", UsageFamilies.UsageWord(fromGroup),
+                phrases ? groups.PhraseWords : "", inherited.FromName ?? "FILLER", phrases ? ImpliedPhrase(own) : "");
         }
 
         ScreenGroupUsageUnderGroupUsageClause(item, inherited, answered);
@@ -141,11 +137,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
         using var _ = data.Edition.Muted(answered);
         bool bit = item.GroupUsage is GroupUsage.Bit;
         string sr = bit ? "SR2" : "SR3", gu = bit ? "BIT" : "NATIONAL";
-        data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': GROUP-USAGE {gu} contradicts the USAGE "
-            + $"{UsageFamilies.UsageWord(above)} written for the group item '{inherited.FromName ?? "FILLER"}' to which it is subordinate, which applies "
-            + $"to each elementary item in '{item.DisplayName}'; those items shall be described as usage {gu.ToLowerInvariant()} ("
-            + data.Edition.Edition.CiteRuleFrom2002($"§2002:13.16.27.2 {sr}; §2002:13.16.58.3 GR1", $"§2023:13.18.29.3 {sr}; §2023:13.18.60.4 GR1",
-                y2014: $"§2014:13.18.29.2 {sr}; §2014:13.18.60.3 GR1") + ")");
+        data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageContradictsUsageWrittenGroup, item.DisplayName, gu,
+            UsageFamilies.UsageWord(above), inherited.FromName ?? "FILLER", gu.ToLowerInvariant(), sr);
     }
 
     /// <summary>Do two clauses of one usage specify different phrases (§2023:13.18.60.3 SR2)? Not where a phrase is unknown (an
@@ -253,14 +246,10 @@ internal sealed class DescriptionInheritance(DataBinder data)
             // template is no typed item, §2023:8.5.3.1): the subject that a STRONG type composes reports it, so it is
             // never `answered` by a declaration.
             if (StrongTypeModel.IsStrongGroup(item))
-                data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
-                    + "GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed "
-                    + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
+                data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnlyIf, item.DisplayName);
             using (data.Edition.Muted(answered))
                 if (RecordTree.HasVariableLengthSubordinate(item))
-                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
-                        + "GROUP-USAGE clause may be specified only if the subject of the entry is not a "
-                        + "variable-length group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + "; " + data.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ")");
+                    data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnlyIfSubject, item.DisplayName);
             foreach (var c in item.Children)
             {
                 if (c.Children.Count == 0) continue;
@@ -272,10 +261,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     // clause the group took from OUTSIDE the copy (an enclosing group implied it onto the TYPE or SAME AS
                     // subject) is a fact of the PLACEMENT, and the copy reports it.
                     using var __m = data.Edition.Muted(GroupUsagePairIsTheDeclarations(item, c));
-                    data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{c.DisplayName}': a group "
-                        + $"subordinate to a GROUP-USAGE {gu} group shall itself be GROUP-USAGE {gu}, explicitly or "
-                        + $"implicitly — not GROUP-USAGE {(c.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL")} "
-                        + $"({data.Edition.Edition.CiteRule("§2023:13.18.29.3", "§2023:13.18.29.3", y2002: "§2002:13.16.27.2", y2014: "§2014:13.18.29.2")} {(item.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3")})");
+                    data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupSubordinateGroupUsageGroupItself, c.DisplayName, gu,
+                        c.GroupUsage is GroupUsage.Bit ? "BIT" : "NATIONAL", item.GroupUsage is GroupUsage.Bit ? "SR2" : "SR3");
                 }
             }
         }
@@ -318,9 +305,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         {
             // Only an elementary entry hands the clause to a copy with no subordinates, so the entry that wrote it has the report.
             using var answered = data.Edition.Muted(item.CopySource is not null);
-            data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{name}': the GROUP-USAGE "
-                + "clause may be specified only if the subject of the entry is a group item — this entry has no "
-                + "subordinate entries (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
+            data.Edition.Error(DiagnosticArms.GroupUsageRule.GroupUsageClauseMaySpecifiedOnlyIfSubjectEntry, name);
             item.GroupUsage = GroupUsage.None;
             item.Pending = PicPending.None;
             item.Pic = PicInfo.Recovery();
@@ -348,11 +333,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
             if (pendingUsage is not PicPending.None)
             {
                 bool inheritedMark = item.Pending is PicPending.None;
-                data.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"data item '{name}': an elementary item "
-                    + $"with USAGE {(pendingUsage is PicPending.BitUsage ? "BIT" : "NATIONAL")}"
-                    + (inheritedMark ? $" inherited from its group '{fromGroup.FromName ?? "FILLER"}'" : "")
-                    + $" requires a PICTURE clause ({data.Edition.Edition.CiteRule("§2023:13.18.60.4", "§2023:13.18.60.4", y2002: "§2002:13.16.58.3", y2014: "§2014:13.18.60.3")} — not a picture-less usage"
-                    + (inheritedMark ? $"; {data.Edition.Edition.Cite("§2023:13.18.60.4 GR1", "§2023:13.18.60.4 GR1", y2002: "§2002:13.16.58.3 GR1", y2014: "§2014:13.18.60.3 GR1")}" : "") + ")");
+                data.Edition.Error(inheritedMark
+                    ? DiagnosticArms.UsageClauseCompatibility.ElementaryItemUsageRequiresPictureClause
+                    : DiagnosticArms.UsageClauseCompatibility.ElementaryItemUsageRequiresPictureClauseNot, name,
+                    pendingUsage is PicPending.BitUsage ? "BIT" : "NATIONAL",
+                    inheritedMark ? $" inherited from its group '{fromGroup.FromName ?? "FILLER"}'" : "");
                 item.Pic = PicInfo.Recovery();
                 item.Pending = PicPending.None;
                 return;
@@ -409,11 +394,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // would compile clean and seed the index item). The value is dropped after the report, as there.
         if (!UsageFamilies.AdmitsNoValueLiteral(effective)
             || !(item.Writes(DataClauseKind.Value) || item.RawValue is not null || item.TableValues is not null)) return;
-        data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{item.DisplayName}': the VALUE clause shall not "
-            + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "
-            + $"'{groupName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition)}; {data.Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
-                y2002: "§2002:13.16.58.3 GR1",
-                y2014: "§2014:13.18.60.3 GR1")})");
+        data.Edition.Error(DiagnosticArms.ValueOnNonLiteralUsage.ValueClauseNotSpecifiedUsageInherited, item.DisplayName,
+            UsageFamilies.UsageWord(effective), groupName ?? "FILLER", UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition));
         item.RawValue = null;
         item.TableValues = null;
     }
@@ -482,9 +464,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
             : $" — the phrase is the one written for the group item '{fromGroupName}', whose USAGE clause applies "
               + "to each elementary item in the group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.58.3 GR1", "§2023:13.18.60.4 GR1", y2014: "§2014:13.18.60.3 GR1") + ")";
         if (pic.Signed)
-            data.Edition.Error(DiagnosticCatalog.PackedDecimalNoSignWithSignedPicture, $"data item '{item.DisplayName}': a PICTURE containing 'S' shall "
-                + "not be specified with PACKED-DECIMAL WITH NO SIGN (ISO §2023:13.18.40.3 SR31 — an unsigned "
-                + $"representation){gr1}");
+            data.Edition.Error(DiagnosticArms.PackedDecimalNoSignWithSignedPicture.PictureContainingNotSpecifiedPackedDecimal,
+                item.DisplayName, gr1);
         else
             item.Pic = pic with { PackedNoSign = true };
     }
@@ -589,12 +570,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
             return;
         using var _ = data.Edition.At(item);
         using var __ = data.Edition.Muted(AnsweredByTypeDeclaration(item, group));
-        data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': a signed numeric item "
-            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.DisplayName}' is described "
-            + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
-            + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
-            + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.27.2 SR3", "§2023:13.18.29.3 SR3", y2014: "§2014:13.18.29.2 SR3")
-            + ")");
+        data.Edition.Error(DiagnosticArms.GroupUsageRule.SignedNumericItemSubordinateGroupUsage, item.DisplayName, group.DisplayName,
+            effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE");
     }
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,

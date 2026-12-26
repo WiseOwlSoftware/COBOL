@@ -248,10 +248,7 @@ internal static class ConcatFolder
     /// written: the grammar's literal-1 is a quoted literal, a concatenation expression or a constant-name, and a
     /// constant-name is never a figurative constant (§2023:13.10.3 SR6).</summary>
     private static void ReportZeroLength(string written, EditionContext? report) =>
-        report?.Error(DiagnosticCatalog.AllLiteralZeroLength, $"'{written}': the literal-1 of an ALL figurative "
-            + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2",
-                y2002: "§2002:8.3.1.2.5.2 SR2",
-                y2014: "§2014:8.3.1.2.5.2 SR2")})");
+        report?.Error(DiagnosticArms.AllLiteralZeroLength.Literal1AllFigurativeNotZero, written);
 
     /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
     /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,
@@ -359,9 +356,8 @@ internal static class ConcatFolder
                 ({ } l, _) => l,                            // GR1a / GR1c (a mismatch is SR1, reported below)
             };
             if (left is { } lc && right.Class is { } rc && lc != rc && report is not null)
-                report.Error(DiagnosticCatalog.ConcatClassMismatch, $"{right.Described} concatenated to "
-                    + LeftDescribed(ops, terms, i, lc, leftAllFigurative) + " — both operands shall be of the same "
-                    + "class (ISO §2023:8.8.3.2 SR1)");
+                report.Error(DiagnosticArms.ConcatClassMismatch.ConcatenatedBothOperandsSameClass, right.Described,
+                    LeftDescribed(ops, terms, i, lc, leftAllFigurative));
             if (i == 1) Append(sb, terms[0], pair, env, report);
             Append(sb, right, pair, env, report);
             left = pair;                                // from here on the left operand is a concatenation expression
@@ -378,8 +374,7 @@ internal static class ConcatFolder
         // A numeric literal is a literal of class numeric (§2023:8.3.3.3), and SR1 admits alphanumeric, boolean and national.
         if (op.numericLiteral() is { } number)
         {
-            report?.Error(DiagnosticCatalog.ConcatClassMismatch, $"numeric literal {number.GetText()} — a concatenation-expression "
-                + "operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
+            report?.Error(DiagnosticArms.ConcatClassMismatch.NumericLiteralConcatenationExpressionOperandClass, number.GetText());
             return Term.Refusal(number.GetText());
         }
         if (op.quotedLiteral() is { } q)
@@ -396,8 +391,7 @@ internal static class ConcatFolder
             // §2023:8.8.3.2 SR1 second sentence: neither operand shall be a figurative constant that begins with the
             // word ALL (any ALL form — ALL "lit" / ALL X"…" / ALL B"…" / ALL SPACE / ALL symbolic-character …).
             if (fig.ALL() is null) return Term.Figurative(fig);
-            report?.Error(DiagnosticCatalog.ConcatAllFigurative, $"'{Spelling(fig)}': a figurative constant beginning "
-                + "with ALL shall not be a concatenation-expression operand (ISO §2023:8.8.3.2 SR1)");
+            report?.Error(DiagnosticArms.ConcatAllFigurative.FigurativeConstantBeginningAllNotConcatenation, Spelling(fig));
             return Term.Refusal(fig.GetText());
         }
         // The predefined NULL is an identifier (§2023:8.4.3.1.2 Format 8), neither a literal nor a figurative constant, so
@@ -415,8 +409,7 @@ internal static class ConcatFolder
         {
             if (k.Category is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
                 return Term.Literal(k.Category, k.Text, $"constant-name {word} ({Name(k.Category)} literal {k.RawText})");
-            report?.Error(DiagnosticCatalog.ConcatClassMismatch, $"constant-name {word} is a numeric literal — a "
-                + "concatenation-expression operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
+            report?.Error(DiagnosticArms.ConcatClassMismatch.ConstantNameNumericLiteralConcatenationExpression, word);
             return Term.Refusal(word);
         }
         // The word names a constant entry that has no value (a circular dependence, a bad operand): reported at that entry.
@@ -426,19 +419,12 @@ internal static class ConcatFolder
         {
             if (env.RefusesSymbolicCharacters)
             {
-                report?.Error(DiagnosticCatalog.ConcatSymbolicCharacterInSpecialNames, $"'{word}' is a "
-                    + "symbolic-character figurative constant; a SPECIAL-NAMES literal-1 … literal-6 or literal-9 shall "
-                    + "specify none, as a concatenation-expression operand included ("
-                    + $"{report!.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR11", "§2023:12.3.7.3 SR11", y2014: "§2014:12.3.6.2 SR11")})");
+                report?.Error(DiagnosticArms.ConcatSymbolicCharacterInSpecialNames.SymbolicCharacterFigurativeConstantSpecialNames, word);
                 return Term.Refusal(word);
             }
             if (env.SymbolicOf(op.cobolWord()) is { } sym) return Term.Symbolic(sym.Value, sym.National, word);
         }
-        report?.Error(DiagnosticCatalog.ConcatOperandNotLiteral, $"'{word}' is not a literal — a concatenation-expression "
-            + "operand is a literal or a figurative constant, and the only words that stand for one are a constant-name "
-            + $"({report!.Edition.CiteRuleFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")}) and a symbolic-character "
-            + $"({report!.Edition.CiteFrom2002("§2002:12.2.6.3 GR11", "§2023:12.3.7.4 GR11", y2014: "§2014:12.3.6.3 GR11")}) — "
-            + $"{report!.Edition.CiteRuleFrom2002("§2002:8.8.3.1", "§2023:8.8.3.1", y2014: "§2014:8.8.3.1")}");
+        report?.Error(DiagnosticArms.ConcatOperandNotLiteral.NotLiteralConcatenationExpressionOperandLiteral, word);
         return Term.Refusal(word);
     }
 
@@ -455,9 +441,7 @@ internal static class ConcatFolder
             if (pair is not PicCategory.Boolean && (!t.NationalOnly || pair is PicCategory.National)) { sb.Append(t.Value); return; }
         }
         else if (FigurativeChar(t.Keyword, pair, env) is { } ch) { sb.Append(ch); return; }
-        report?.Error(DiagnosticCatalog.ConcatClassMismatch, $"{t.Described} has no {Name(pair)} character value "
-            + $"in a concatenation expression of class {Name(pair)} — both operands shall be of the same class "
-            + "(ISO §2023:8.8.3.2 SR1)");
+        report?.Error(DiagnosticArms.ConcatClassMismatch.NoCharacterValueConcatenationExpressionClass, t.Described, Name(pair), Name(pair));
     }
 
     /// <summary>The accumulated left operand of pair <paramref name="i"/>, named for a mismatch message: the first

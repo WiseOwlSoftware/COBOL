@@ -15,5 +15,22 @@
     "`MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`",
     "drew COBOL0001. Emitted by IoControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:",
     "from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its files is malformed too."
+  ],
+  "arms": [
+    {
+      "name": "FormatMultipleFileTapeContainsFile",
+      "template": [
+        "the MULTIPLE FILE clause names no file: its format is MULTIPLE FILE [TAPE] [CONTAINS] {{file-name [POSITION ",
+        "integer]}} ..., so at least one file-name is required ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.11.2",
+          "later": "§1985:VII.2.11.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

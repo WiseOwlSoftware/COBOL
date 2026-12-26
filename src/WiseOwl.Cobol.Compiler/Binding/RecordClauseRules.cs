@@ -313,10 +313,7 @@ internal static class RecordClauseRules
         if (!edition.Edition.RecordRangeIsAGeneralRule || clause is not { Format: RecordClauseFormat.FixedOrVariable, Lower: { } lo, Upper: { } hi }
             || hi >= lo) return;
         file.RecordClauseRefused = true;
-        edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"{file.EntryFace} '{file.DisplayName}': the RECORD CONTAINS clause states "
-            + $"{lo} TO {hi}; integer-4 and integer-5 are the minimum number of characters in the smallest size data record and the "
-            + $"maximum number of characters in the largest size data record (§1985:VII.3.8.4 GR14), and a smallest record of {lo} "
-            + $"characters exceeds a largest of {hi}");
+        edition.Error(DiagnosticArms.FileClauseSizeRange.RecordContainsClauseStatesInteger4, file.EntryFace, file.DisplayName, lo, hi);
     }
 
     /// <summary>The table, for <c>RecordClauseRuleDriftTests</c> — the only reason it is not private.</summary>

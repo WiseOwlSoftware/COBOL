@@ -21,5 +21,37 @@
     "screened at the same place: before it, the reference resolver returned an unreported null for the omitted",
     "list and the statement compiled into a run-time <c>NotImplemented</c> — <c>MOVE E TO B</c> over a table",
     "element compiled clean at every edition and aborted the run unit when the MOVE executed."
+  ],
+  "arms": [
+    {
+      "name": "RecordClauseDependingSubjectOccursClause",
+      "template": [
+        "{0} '{1}': the RECORD clause's DEPENDING ON '{2}' is subject to an OCCURS clause, so naming it is a table element ",
+        "reference, which {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "must be subscripted, and data-name-1 is written without a subscript ({3})",
+          "later": "shall be subscripted, and data-name-1 is written without a subscript (ISO §2023:8.4.2.3.3 SR5)",
+          "y2002": "shall be subscripted, and data-name-1 is written without a subscript (ISO §2002:8.4.1.2.2 SR5)",
+          "y2014": "shall be subscripted, and data-name-1 is written without a subscript (ISO §2014:8.4.1.2.2 SR5)"
+        }
+      ]
+    },
+    {
+      "name": "TableElementDescriptionContainsSubordinateOccurs",
+      "template": [
+        "'{0}': '{1}' is a table element — its description contains, or is subordinate to, {2} OCCURS clause{3} — and {rule0}, ",
+        "none of which this is. Write {2} subscript{4}, outermost first."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR4 requires that \"Each table element reference must be subscripted\" outside four contexts (a USE FOR DEBUGGING statement, a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase)",
+          "later": "§2023:8.4.2.3.3 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts (a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen FROM/TO/USING phrase, a SUM addend)",
+          "y2002": "§2002:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts (a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen FROM/TO/USING phrase, a SUM addend)",
+          "y2014": "§2014:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts (a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen FROM/TO/USING phrase, a SUM addend)"
+        }
+      ]
+    }
   ]
 }

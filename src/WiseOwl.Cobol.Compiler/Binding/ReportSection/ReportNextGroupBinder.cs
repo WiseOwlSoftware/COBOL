@@ -58,9 +58,8 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                 if (c.reportNextGroupClause() is { } misplaced)
                 {
                     using var _ = Edition.At(misplaced);
-                    Edition.Error(DiagnosticCatalog.ReportNextGroupClauseRule, $"RD '{model.DisplayName}' entry "
-                        + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' is a level {level} entry; the NEXT GROUP "
-                        + $"clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2, whose format 1 alone prints it", "§2023:13.15.3 SR6", y2002: "§2002:13.13.2 SR6", y2014: "§2014:13.15.2 SR6")})");
+                    Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.RdEntryLevelEntryNextGroup, model.DisplayName,
+                        ge.dataName().NameOrNull() ?? "FILLER", level);
                 }
         }
         foreach (var g in model.Groups)

@@ -15,5 +15,19 @@
     "§2023:8.4.2.2 already keeps unique. With literal-1 writable, two subjects can name ONE run-unit",
     "<c>ExternalStore</c> cell, and the consequence is a silent alias of differently-shaped storage rather",
     "than a rejection, which is why the rule is screened at the one cell-keying site."
+  ],
+  "arms": [
+    {
+      "name": "ExternalizedNameAlreadyExternalizedNameSource",
+      "template": "{0}: the externalized name '{1}' is already the externalized name of {2} in this source element; {cite0}",
+      "citations": [
+        {
+          "y1985": "\"In the same program, the data-name specified as the subject of the entry whose level-number is 01 that includes the EXTERNAL clause must not be the same data-name specified for any other data description entry which includes the EXTERNAL clause\" (§1985:X.4.5.3 SR2). The record named by the data-name is the run unit's one external record, which every program describing it shares (§1985:X.4.5.4 GR1), so two subjects claiming one name would share one storage area.",
+          "later": "\"In the same source element, the externalized name of the subject of the entry that includes the EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL clause\" (ISO §2023:13.18.22.3 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares (§2023:13.18.22.4 GR5), so two subjects claiming one name would share one storage area.",
+          "y2002": "\"In the same source element, the externalized name of the subject of the entry that includes the EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL clause\" (ISO §2002:13.16.20.2 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares (§2002:13.16.20.3 GR3), so two subjects claiming one name would share one storage area.",
+          "y2014": "\"In the same source element, the externalized name of the subject of the entry that includes the EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL clause\" (ISO §2014:13.18.22.2 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares (§2014:13.18.22.3 GR3), so two subjects claiming one name would share one storage area."
+        }
+      ]
+    }
   ]
 }

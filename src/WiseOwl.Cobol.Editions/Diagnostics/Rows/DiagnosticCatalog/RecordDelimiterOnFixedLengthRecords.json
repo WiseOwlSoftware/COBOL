@@ -12,5 +12,23 @@
     "fixed-length records (§2023:13.18.43.4 GR6, §1985:VII.3.8.4 GR3)."
   ],
   "citation": "§2023:12.4.5.11.3 SR1 / §1985:VII.2.8.3 SR1",
-  "doc": "COBOL7599 — a RECORD DELIMITER clause on a file whose records are fixed-length."
+  "doc": "COBOL7599 — a RECORD DELIMITER clause on a file whose records are fixed-length.",
+  "arms": [
+    {
+      "name": "RecordDelimiterSpecifiedFixedLengthRecords",
+      "template": [
+        "file '{0}': RECORD DELIMITER IS {1} is specified for fixed-length records — {2}; the clause \"may be specified only ",
+        "for variable-length records\" ({cite0}). A RECORD IS VARYING or a RECORD CONTAINS integer TO integer clause specifies ",
+        "variable-length records."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:12.4.5.11.3 SR1",
+          "y2002": "§2002:12.3.4.11.2 SR1",
+          "y2014": "§2014:12.4.4.10.2 SR1"
+        }
+      ]
+    }
+  ]
 }

@@ -25,5 +25,12 @@
     "a bare ANTLR syntax error on conforming source: the VALUE Format-2 signed subscript, the",
     "EXTERNAL clause's AS phrase, the §2023:8.4.3.13 program-address-identifier and the USAGE",
     "clause's MESSAGE-TAG exclusivity rule."
+  ],
+  "arms": [
+    {
+      "name": "NotLiteralAdmitsNoArithmeticExpression",
+      "template": "{0}: {1} '{2}' is not a literal — {3}: {4}; and {5}, which admits no arithmetic expression.",
+      "citations": []
+    }
   ]
 }

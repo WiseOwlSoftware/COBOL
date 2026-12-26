@@ -457,11 +457,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             + $"{ed.ReferenceModificationContext()} — {EditionInfo.Designated(ed.ReferenceModificationBounds())} makes both bounds "
             + "arithmetic expressions";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                $"{what}; accepted under --permissive, computing the occurrence number");
+            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. SET a data item to the index first (SET data-item TO {name})");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.SetDataItemIndexFirstSet, what, name);
     }
 
     /// <summary>⛔ THE §2023:8.8.1.1 CLASS SCREEN FOR THE TOKEN RENDERER'S FAST PATH — the funnel entry
@@ -528,12 +526,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand — {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
-                + $"{edition.Admits()}; accepted under --permissive, decoding its digit characters as an "
-                + "unsigned integer");
+            data.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAdmitsOnlyIdentifier, what, where);
         else
-            data.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
-                + $"{edition.Admits()}. --permissive accepts it as a digit-decoding extension");
+            data.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.AdmitsOnlyIdentifierReferencingNumericData, what, where);
     }
 
     /// <summary>⛔ THE ONE ORDINAL-POSITION READ: an already-resolved numeric item → the C#

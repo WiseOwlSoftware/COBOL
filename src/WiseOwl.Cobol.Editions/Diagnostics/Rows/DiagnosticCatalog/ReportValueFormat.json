@@ -16,5 +16,19 @@
     "COBOL9700 — a report group description entry whose VALUE clause is written in a format other than the report-section one.",
     "The grammar admits every VALUE format through one rule: the THROUGH phrase left the printable item without a value, so it printed",
     "spaces, and the IN, FALSE, VALID and INVALID phrases were read and ignored."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseSpecifiesReportGroupDescription",
+      "template": "{0}: the VALUE clause specifies {1}, and a report group description entry's VALUE clause {cite0}",
+      "citations": [
+        {
+          "y1985": "is VALUE IS literal-1 and nothing more (§1985:XIII.3.22.2)",
+          "later": "is {{ VALUE IS | VALUES ARE }} {{ literal-1 }} … and nothing more: {2}",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -11,5 +11,17 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR10",
   "no1985Reason": "No1985Boolean",
-  "doc": "COBOL5982 — value boolean literal rule."
+  "doc": "COBOL5982 — value boolean literal rule.",
+  "arms": [
+    {
+      "name": "ValueBooleanDataItemBooleanLiteral",
+      "template": "{0}: the VALUE of a boolean data item shall be a boolean literal (B\"…\") or the figurative constant ZERO ({1})",
+      "citations": []
+    },
+    {
+      "name": "ValueBooleanLiteralExceedsItemBoolean",
+      "template": "{0}: the VALUE boolean literal exceeds the item's {1} boolean positions ({2})",
+      "citations": []
+    }
+  ]
 }

@@ -19,5 +19,12 @@
     "backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,",
     "dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names",
     "the rule it caught; <c>FileResolver.ScreenFileStatusItem</c> is the one screen."
+  ],
+  "arms": [
+    {
+      "name": "FileStatus",
+      "template": "file '{0}': FILE STATUS '{1}' {2}",
+      "citations": []
+    }
   ]
 }

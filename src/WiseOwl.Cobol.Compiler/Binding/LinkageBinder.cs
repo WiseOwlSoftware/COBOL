@@ -587,29 +587,13 @@ internal sealed class LinkageBinder(DataBinder data)
         // so it costs nothing when there is nothing to compare.
         if (_externalBackings.Count == 0 && !data.State.Files.Declared.Any(f => f.IsExternal)) return;
         var seen = new Dictionary<string, string>(CobolNames.Comparer);   // the ExternalTable's own comparer
-        // 2002, 2014 and 2023 word the rule alike, each under its own numbers.
-        static string RuleIn(string rule, string asPhrase) =>
-            "\"In the same source element, the externalized name of the subject of the entry that includes the "
-            + "EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL "
-            + $"clause\" (ISO {rule}). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares "
-            + $"({asPhrase}), so two subjects claiming one name would share one storage area.";
         void Claim(string externalized, string where, DiagnosticCursor at)
         {
             if (seen.TryGetValue(externalized, out var prior))
             {
                 using var _ = data.Edition.At(at);   // an unset cursor leaves the current position standing
-                data.Edition.Error(DiagnosticCatalog.ExternalizedNameNotUnique,
-                    $"{where}: the externalized name '{externalized}' is already the externalized name of "
-                    + $"{prior} in this source element; "
-                    + data.Edition.Edition.Cite(
-                        "\"In the same program, the data-name specified as the subject of the entry whose level-number is 01 that "
-                        + "includes the EXTERNAL clause must not be the same data-name specified for any other data description entry "
-                        + "which includes the EXTERNAL clause\" (§1985:X.4.5.3 SR2). The record named by the data-name is the "
-                        + "run unit's one external record, which every program describing it shares (§1985:X.4.5.4 GR1), so two "
-                        + "subjects claiming one name would share one storage area.",
-                        RuleIn("§2023:13.18.22.3 SR2", "§2023:13.18.22.4 GR5"),
-                        y2002: RuleIn("§2002:13.16.20.2 SR2", "§2002:13.16.20.3 GR3"),
-                        y2014: RuleIn("§2014:13.18.22.2 SR2", "§2014:13.18.22.3 GR3")));
+                data.Edition.Error(DiagnosticArms.ExternalizedNameNotUnique.ExternalizedNameAlreadyExternalizedNameSource, where,
+                    externalized, prior);
                 return;
             }
             seen[externalized] = where;
@@ -657,8 +641,8 @@ internal sealed class LinkageBinder(DataBinder data)
             // interpolated reason names the actual leaf (the RESIDUE-11 national layout, the bit-packing
             // residue, or a pointer-class leaf with no byte form). A refused description in the record was reported at its entry.
             if (RecordTree.AreaHasRefusedDescription(item.Class?.Members ?? [item])) return;
-            data.Edition.Error(DiagnosticCatalog.ExternalRecordNotCellBacked, $"EXTERNAL record '{item.DisplayName}' cannot be cell-backed — "
-                + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
+            data.Edition.Error(DiagnosticArms.ExternalRecordNotCellBacked.ExternalRecordCannotCellBackedRecognized, item.DisplayName,
+                item.Class?.RejectReason ?? "unsupported leaf");
             return;
         }
         // ISO §2023:13.18.22.4 GR5: the cell key is literal-1 when the entry's EXTERNAL clause writes

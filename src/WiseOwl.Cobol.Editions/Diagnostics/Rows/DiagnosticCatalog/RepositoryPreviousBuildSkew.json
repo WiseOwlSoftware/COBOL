@@ -28,6 +28,18 @@
           "y2014": null
         }
       ]
+    },
+    {
+      "name": "PreviousBuildNotComparedCompilation",
+      "template": "the previous build '{0}' is not compared with this compilation: {1} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
     }
   ]
 }

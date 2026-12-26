@@ -28,5 +28,62 @@
     "WiseOwl COBOL does not yet implement as a receiver\" (COBOL0899, a promise about permanently illegal",
     "source), while the identical SENDING reference compiled clean and aborted at run",
     "time. §2023:4.2.2 requires a compile-time mechanism for a syntax-rule violation."
+  ],
+  "arms": [
+    {
+      "name": "NotTableElementTakesNoSubscript",
+      "template": "{0} '{1}': '{2}' is not a table element, so it takes no subscript ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.2.3.3 SR2",
+          "y2002": "§2002:8.4.1.2.2 SR2",
+          "y2014": "§2014:8.4.1.2.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "SubscriptWrittenObjectPropertyNoTable",
+      "template": [
+        "'{0}': a subscript is written on the object property '{1}' OF '{2}', which is no table element, so no subscript may ",
+        "be written on it ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.2.3.3 SR2",
+          "later": "§2023:8.4.2.3.3 SR2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.4.3.9.3 SR5",
+          "later": "§2023:8.4.3.9.3 SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubscriptWrittenWhoseDataDescriptionEntry",
+      "template": [
+        "'{0}': a subscript is written on '{1}', whose data description entry neither contains an OCCURS clause nor is ",
+        "subordinate to one, so no subscript may be written on it ({rule0}). For a character span write the ",
+        "reference-modification colon form instead — '{1} (1:n)' ({cite1})."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.2.3.3 SR2",
+          "y2002": "§2002:8.4.1.2.2 SR2",
+          "y2014": "§2014:8.4.1.2.2 SR2"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.4",
+          "later": "§2023:8.4.3.3",
+          "y2002": "§2002:8.4.2.3",
+          "y2014": "§2014:8.4.2.3"
+        }
+      ]
+    }
   ]
 }

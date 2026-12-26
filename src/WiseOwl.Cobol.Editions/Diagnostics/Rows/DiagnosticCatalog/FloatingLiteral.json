@@ -39,6 +39,28 @@
           "y2014": "§2014:8.8.1.5.1"
         }
       ]
+    },
+    {
+      "name": "ValueLiteralLiesOutsideRangeItem",
+      "template": [
+        "{0}: the VALUE literal {1} lies outside the range of the item's {2} ({3}) usage — a numeric VALUE shall be a ",
+        "permissible value within the range the USAGE indicates (ISO {cite0}; the exponent range is implementor-defined, ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 SR2",
+          "later": "§2023:13.18.63.3 SR2",
+          "y2002": "§2002:13.16.61.2 SR2",
+          "y2014": "§2014:13.18.63.2 SR2"
+        },
+        {
+          "y1985": "§2002:8.3.1.2.2.2 SR3",
+          "later": "§2023:8.3.3.3.3 SR3",
+          "y2002": "§2002:8.3.1.2.2.2 SR3",
+          "y2014": "§2014:8.3.1.2.2.2 SR3"
+        }
+      ]
     }
   ]
 }

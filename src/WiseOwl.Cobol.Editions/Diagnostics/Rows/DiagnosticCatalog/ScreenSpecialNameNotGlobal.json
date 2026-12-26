@@ -11,5 +11,23 @@
   ],
   "citation": "ISO §2023:12.3.7.3 SR4",
   "no1985Reason": "No1985Screen",
-  "doc": "COBOL9818: the CURSOR or CRT STATUS item of a program that contains programs is not GLOBAL (§2023:12.3.7.3 SR4)."
+  "doc": "COBOL9818: the CURSOR or CRT STATUS item of a program that contains programs is not GLOBAL (§2023:12.3.7.3 SR4).",
+  "arms": [
+    {
+      "name": "NotDescribedGlobalClauseProgramContains",
+      "template": [
+        "{0} '{1}' is not described with the GLOBAL clause, and this program contains a program, whose ACCEPT screen ",
+        "statements store into the same item. In a program definition, data-name-1 and data-name-2 shall be described with the ",
+        "GLOBAL clause if the program definition contains one or more program definitions ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR{2}",
+          "later": "§2023:12.3.7.3 SR{3}",
+          "y2002": "§2002:12.2.6.2 SR{4}",
+          "y2014": "§2014:12.3.6.2 SR{5}"
+        }
+      ]
+    }
+  ]
 }

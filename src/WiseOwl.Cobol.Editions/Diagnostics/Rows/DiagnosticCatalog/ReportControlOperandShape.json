@@ -26,5 +26,53 @@
     "a real clause answering a different question), SR4's integer-literal restriction and SR6's uniqueness,",
     "the last two unscreenable while the capture dropped the reference modification they are about — plus",
     "the subscript for which SR3 and §2023:8.4.2.3.3 SR2 between them leave no legal spelling."
+  ],
+  "arms": [
+    {
+      "name": "ControlOperandAppearsTwiceDataName",
+      "template": [
+        "RD '{0}': CONTROL operand '{1}' appears twice: data-name-1 shall be unique in any given CONTROL clause ({rule0}). Two ",
+        "operands may refer to the same item or to overlapping data — write them as distinct references (a qualification or a ",
+        "reference modification), never as the same one twice."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.16.3 SR6",
+          "later": "§2023:13.18.16.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ControlOperandIdentifiesDataItemAlready",
+      "template": [
+        "RD '{0}': CONTROL operand '{1}' identifies the data item '{2}' that '{3}' already identifies; each recurrence of ",
+        "data-name-1 must identify a different data item ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.7.3 SR2",
+          "later": "§1985:XIII.3.7.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ControlOperandNamesReportSectionData",
+      "template": [
+        "RD '{0}': CONTROL operand '{1}' names a report section data item: data-name-1 shall not be defined in the report ",
+        "section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.16.3 SR2",
+          "y2002": "§2002:13.16.15.2 SR2",
+          "y2014": "§2014:13.18.16.2 SR2"
+        }
+      ]
+    }
   ]
 }

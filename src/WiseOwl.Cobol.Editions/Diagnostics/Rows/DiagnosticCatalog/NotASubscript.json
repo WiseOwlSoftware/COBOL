@@ -16,5 +16,19 @@
     "The reference resolver's segment materializer is the adjudicator of what may stand in a",
     "subscript or reference-modifier position; a segment that is not an arithmetic expression must not come back",
     "null UNREPORTED, or `DISPLAY E(\"A\")` would compile with a \"not implemented\" warning and abort at run time."
+  ],
+  "arms": [
+    {
+      "name": "SubscriptAllWrittenConditionNameWrite",
+      "template": "'{0}': the subscript ALL is written for the condition-name {1}: {rule0}. Write the occurrence you mean.",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR7 — the subscript ALL \"may not be used when condition-name-1 is specified\"",
+          "later": "§2023:8.4.2.3.3 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+          "y2002": "§2002:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+          "y2014": "§2014:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\""
+        }
+      ]
+    }
   ]
 }

@@ -35,5 +35,8 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm FunctionNotAvailableCompilationGroup = new(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
             "FUNCTION {0} is not available in this compilation group: {1}{2}");
+
+        public static readonly DiagnosticArm NotIntrinsicFunctionNameCompilationGroup = new(DiagnosticCatalog.IntrinsicRemovedByCobolWords,
+            "{0}: {1} is not an intrinsic-function-name in this compilation group: {2}");
     }
 }

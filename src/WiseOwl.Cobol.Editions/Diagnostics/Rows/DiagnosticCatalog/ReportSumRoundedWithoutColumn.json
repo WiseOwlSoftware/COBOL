@@ -16,5 +16,23 @@
     "§2023:13.18.54.3 SR3). §2023:13.18.54.4 GR4 is the phrase's only general rule and it opens \"If the entry also",
     "contains a COLUMN clause, the sum counter acts as a source data item\" — with no printable item there is",
     "no transfer for the rounding to govern."
+  ],
+  "arms": [
+    {
+      "name": "SumClauseWritesRoundedPhrasePermitted",
+      "template": [
+        "RD '{0}' entry '{1}': the SUM clause writes a ROUNDED phrase, which is permitted only if the COLUMN clause is ",
+        "specified for the subject of the entry ({2}) — the phrase governs {cite0}'s transfer of the sum counter to the ",
+        "printable item, and this entry defines none."
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.54.3 GR4",
+          "later": "§2023:13.18.54.4 GR4",
+          "y2002": "§2014:13.18.54.3 GR4",
+          "y2014": "§2014:13.18.54.3 GR4"
+        }
+      ]
+    }
   ]
 }

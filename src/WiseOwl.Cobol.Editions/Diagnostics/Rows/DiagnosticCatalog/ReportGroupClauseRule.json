@@ -22,5 +22,152 @@
     "COBOL1559 — the report-group PRESENT WHEN / VARYING / multiple-COLUMN syntax rules, one code for",
     "the rule family (§2023:13.15.3 / §2023:13.18.64.3; P10 Step 13 — the SameAsEntryRule bundling precedent).",
     "COBOL1560 is a retired id (see the screen module's header at the end of this file)."
+  ],
+  "arms": [
+    {
+      "name": "GroupIndicateClauseNotSpecifiedEntry",
+      "template": [
+        "RD '{0}' entry '{1}': the GROUP INDICATE clause shall not be specified in an entry in which the PRESENT WHEN clause ",
+        "is specified ({rule0}{2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR17",
+          "later": "§2023:13.15.3 SR17",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "VaryingClauseRequiresEntryAlsoContain",
+      "template": [
+        "{0}: a VARYING clause requires the entry to also contain an OCCURS clause or a multiple LINE or multiple COLUMN ",
+        "clause ({rule0}{5})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.62.2 SR{1}",
+          "later": "§2023:13.18.64.3 SR{2}",
+          "y2002": "§2002:13.16.62.2 SR{3}",
+          "y2014": "§2014:13.18.64.2 SR{4}"
+        }
+      ]
+    },
+    {
+      "name": "CounterDefinedTwiceEntryDataName",
+      "template": [
+        "{0} VARYING '{1}': the counter is defined twice in this entry; data-name-1 shall not be defined elsewhere in the ",
+        "source element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the ",
+        "current entry ({rule0}{6})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.62.2 SR{2}",
+          "later": "§2023:13.18.64.3 SR{3}",
+          "y2002": "§2002:13.16.62.2 SR{4}",
+          "y2014": "§2014:13.18.64.2 SR{5}"
+        }
+      ]
+    },
+    {
+      "name": "EntryAboveOneAlreadyDefinesCounter",
+      "template": [
+        "{0} VARYING '{1}': an entry above this one already defines the counter in its VARYING clause; a reuse of the name is ",
+        "permitted only in an entry not subordinate to the subject of the current entry ({rule0}{6})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.62.2 SR{2}",
+          "later": "§2023:13.18.64.3 SR{3}",
+          "y2002": "§2002:13.16.62.2 SR{4}",
+          "y2014": "§2014:13.18.64.2 SR{5}"
+        }
+      ]
+    },
+    {
+      "name": "CounterNotReferencedArithmeticExpression1",
+      "template": [
+        "{0} VARYING '{1}': the counter '{2}' shall not be referenced in arithmetic-expression-1 of the same VARYING clause ",
+        "({rule0}{7})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.62.2 SR{3}",
+          "later": "§2023:13.18.64.3 SR{4}",
+          "y2002": "§2002:13.16.62.2 SR{5}",
+          "y2014": "§2014:13.18.64.2 SR{6}"
+        }
+      ]
+    },
+    {
+      "name": "ResetPhraseRoundedPhraseComeOnce",
+      "template": [
+        "{0} writes its SUM clause in more than one piece: the RESET phrase and the rounded-phrase come once, after the whole ",
+        "repeated SUM … UPON group, so neither of them, nor any other clause, may be written between two SUM groups ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.2",
+          "later": "§2023:13.18.54.2",
+          "y2002": "§2002:13.16.52.1",
+          "y2014": "§2014:13.18.54.1"
+        }
+      ]
+    },
+    {
+      "name": "ReferencedVaryingClauseReportSectionPage",
+      "template": [
+        "RD '{0}' entry '{1}' VARYING '{2}': '{3}' is referenced in the VARYING clause. In the report section, PAGE-COUNTER ",
+        "and LINE-COUNTER may be referenced only in a SOURCE clause ({rule0}{4})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.15.3 SR1",
+          "later": "§2023:8.4.3.15.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "AlsoDataName1NotDefined",
+      "template": [
+        "RD '{0}' VARYING '{1}': '{1}' is also {2}; data-name-1 shall not be defined elsewhere in the source element ",
+        "({rule0}{7})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.62.2 SR{3}",
+          "later": "§2023:13.18.64.3 SR{4}",
+          "y2002": "§2002:13.16.62.2 SR{5}",
+          "y2014": "§2014:13.18.64.2 SR{6}"
+        }
+      ]
+    },
+    {
+      "name": "PresentWhenConditionNotReferenceLine",
+      "template": "RD '{0}': a PRESENT WHEN condition shall not reference LINE-COUNTER or PAGE-COUNTER ({rule0}{1})",
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR16",
+          "later": "§2023:13.15.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "PresentWhenConditionNotReferenceReport",
+      "template": "RD '{0}': a PRESENT WHEN condition shall not reference the report section data item '{1}' ({rule0}{2})",
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR16",
+          "later": "§2023:13.15.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

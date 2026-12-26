@@ -183,12 +183,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             d.Screened = true;
             // §2023:13.10.2: the general format admits level {1 | 01} only, and constant-name-1 is mandatory.
             if (d.Level.GetText() is not ("1" or "01"))
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule,
-                    $"{where}: a constant entry shall have level-number 1 or 01 ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ConstantEntryLevelNumber101, where);
             if (name is null || CobolNames.Same(name, "FILLER"))
             {
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule,
-                    $"a constant entry shall be named — constant-name-1 is required ({owner.Edition.Edition.CiteRule("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ConstantEntryNamedConstantName1);
                 d.State = ConstantBindState.Finished;
                 return;
             }
@@ -243,10 +241,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         {
             if (!WiseOwl.Cobol.Frontend.Preprocessor.TextWordSequence.Matches(prior.Specification, def.Specification,
                     owner.Edition.Edition.HasCompilerDirectives))
-                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: duplicates constant-name "
-                    + $"'{prior.Name}' with a different specification ('{def.Specification}', where the other entry "
-                    + $"specifies '{prior.Specification}') — a duplicated constant-name shall carry the same "
-                    + $"specification ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR9", "§2023:13.10.3 SR9", y2002: "§2002:13.9.2 SR9", y2014: "§2014:13.10.2 SR9")})");
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DuplicatesConstantNameDifferentSpecificationWhere, where, prior.Name,
+                    def.Specification, prior.Specification);
             return;
         }
     }
@@ -273,11 +269,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         string path = string.Join(" → ", cycle.Append(reentered).Select(c => c.NameCtx?.GetText() ?? "?"));
         string name = reentered.NameCtx?.GetText() ?? "?";
         using var _ = owner.Edition.At(reentered.Entry);
-        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, cycle.Any(c => c.IsLengthPhrase)
-            ? $"constant entry '{name}': circular dependence ({path}) — the length of the LENGTH OF / BYTE-LENGTH OF "
-                + $"operand depends, directly or indirectly, on the value of '{name}' ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR4", "§2023:13.10.3 SR4", y2002: "§2002:13.9.2 SR4", y2014: "§2014:13.10.2 SR4")})"
-            : $"constant entry '{name}': circular dependence ({path}) — its value depends, directly or indirectly, on "
-                + $"the value of '{name}' itself ({owner.Edition.Edition.CiteRule("§2023:13.10.3 SR5", "§2023:13.10.3 SR5", y2002: "§2002:13.9.2 SR5", y2014: "§2014:13.10.2 SR5")})");
+        owner.Edition.Error(cycle.Any(c => c.IsLengthPhrase)
+            ? DiagnosticArms.ConstantEntryRule.CircularDependenceLengthLengthByteLength
+            : DiagnosticArms.ConstantEntryRule.CircularDependenceValueDependsDirectlyIndirectly, name, path);
     }
 
     /// <summary>The constant a BARE (unqualified, unsubscripted) data reference names, or null. A constant-name

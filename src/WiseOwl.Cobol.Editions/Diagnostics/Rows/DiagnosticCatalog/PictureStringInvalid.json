@@ -13,5 +13,101 @@
   "citation": "ISO §2023:13.18.40.3 SR2; §2023:13.18.40.4 GR6-GR11",
   "rule1985": "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.4 GR3 / §1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5",
   "doc": "COBOL0808 — picture string invalid.",
-  "comment": "One descriptor per rule: intrinsic functions, boolean expressions, TYPE, PICTURE EDITING, VALUE"
+  "comment": "One descriptor per rule: intrinsic functions, boolean expressions, TYPE, PICTURE EDITING, VALUE",
+  "arms": [
+    {
+      "name": "NotAllowablePictureSymbol",
+      "template": "invalid PICTURE symbol '{0}' in PICTURE {1} — {2} ({rule0}: not an allowable picture symbol)",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.3 SR2",
+          "later": "§2023:13.18.40.3 SR2",
+          "y2002": "§2002:13.16.38.2 SR2",
+          "y2014": "§2014:13.18.40.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DefineItemNumericCharacterString1",
+      "template": [
+        "invalid PICTURE {0} — {1} ({rule0}: to define an item as numeric, character-string-1 shall include at least one ",
+        "symbol '9'; a character-string of 'S', 'V' and 'P' alone defines no category)"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.40.4 GR11",
+          "y2002": "§2002:13.16.38.3 GR11",
+          "y2014": "§2014:13.18.40.3 GR11"
+        }
+      ]
+    },
+    {
+      "name": "UsesTwoDifferentCurrencySymbolsPicture",
+      "template": [
+        "invalid PICTURE character-string {0} — {1}: it uses two different currency symbols ('{2}' and '{3}'); a PICTURE ",
+        "character-string may contain one currency symbol kind ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.3 SR2",
+          "later": "§2023:13.18.40.3 SR24 / r28",
+          "y2002": "§2002:13.16.38.2 SR20 / §2002:13.16.38.2 SR25",
+          "y2014": "§2014:13.18.40.2 SR21 / §2014:13.18.40.2 SR26"
+        }
+      ]
+    },
+    {
+      "name": "CharacterStringContainingSymbolNDefines",
+      "template": [
+        "invalid PICTURE {0} — {1} ({rule0}: a character-string containing the symbol 'N' defines an item only when it is all ",
+        "'N' (national) or 'N' with the insertion symbols character-1 / B 0 / (national-edited))"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.38.3 GR9 / §2002:13.16.38.3 GR10",
+          "later": "§2023:13.18.40.4 GR9 / §2023:13.18.40.4 GR10",
+          "y2002": "§2002:13.16.38.3 GR9 / §2002:13.16.38.3 GR10",
+          "y2014": "§2014:13.18.40.3 GR9 / §2014:13.18.40.3 GR10"
+        }
+      ]
+    },
+    {
+      "name": "DefineItemBooleanCharacterString1",
+      "template": [
+        "invalid PICTURE {0} — {1} ({rule0}: to define an item as boolean, character-string-1 shall contain only occurrences ",
+        "of the symbol '1'; {cite1} gives category boolean no editing)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.38.3 GR8",
+          "later": "§2023:13.18.40.4 GR8",
+          "y2002": "§2002:13.16.38.3 GR8",
+          "y2014": "§2014:13.18.40.3 GR8"
+        },
+        {
+          "y1985": "§2002:13.16.38.4 Table 8",
+          "later": "§2023:13.18.40.5 Table 7",
+          "y2002": "§2002:13.16.38.4 Table 8",
+          "y2014": "§2014:13.18.40.4 Table 8"
+        }
+      ]
+    },
+    {
+      "name": "CharacterStringContainingSymbolXDefines",
+      "template": [
+        "invalid PICTURE {0} — {1} ({rule0}: a character-string containing the symbol 'A' or 'X' defines an item only when its ",
+        "symbols come from the set 'A', 'X', '9' (alphanumeric), optionally with character-1 or the insertion symbols B 0 / ",
+        "(alphanumeric-edited))"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5",
+          "later": "§2023:13.18.40.4 GR6 / §2023:13.18.40.4 GR7",
+          "y2002": "§2002:13.16.38.3 GR6 / §2002:13.16.38.3 GR7",
+          "y2014": "§2014:13.18.40.3 GR6 / §2014:13.18.40.3 GR7"
+        }
+      ]
+    }
+  ]
 }

@@ -21,5 +21,22 @@
     "association was built (<c>DataItem.IndexNames</c>) but consumed by nothing outside SEARCH — so",
     "<c>MOVE 77 TO E2(IX1)</c>, with IX1 the index of a DIFFERENT table, compiled clean and wrote through an",
     "unrelated table's occurrence number."
+  ],
+  "arms": [
+    {
+      "name": "SubscriptedIndexNameNotIndexedPhrase",
+      "template": [
+        "'{0}' subscripted by the index-name '{1}', which is not in the INDEXED BY phrase of any OCCURS clause in this item's ",
+        "hierarchy ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.3 SR3",
+          "later": "§2023:8.4.2.3.3 SR4",
+          "y2002": "§2002:8.4.1.2.2 SR4",
+          "y2014": "§2014:8.4.1.2.2 SR4"
+        }
+      ]
+    }
   ]
 }

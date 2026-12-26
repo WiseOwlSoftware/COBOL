@@ -13,6 +13,12 @@ public static partial class DiagnosticArms
             "FUNCTION {0} is not an intrinsic function of ISO/IEC 1989 ({cite0}){cite1}{1}",
             new ArmCitation("§1989:A.2.4 summary of functions", "§2023:15.6 summary of functions", "§2002:15.5 summary of functions", "§2014:15.6 summary of functions"),
             new ArmCitation("", ", nor a function named in the REPOSITORY paragraph", null, null));
+
+        public static readonly DiagnosticArm NotIntrinsicFunctionNameDefinesOne = new(DiagnosticCatalog.IntrinsicFunctionUnknown,
+            "{0}: {1} is not an intrinsic-function-name — {cite0} defines one as \"a COBOL word that identifies a specific "
+            + "intrinsic function\", and the list of {cite1} has no {1}",
+            new ArmCitation("§2002:8.3.1.1.5", "§2023:8.3.2.6", "§2002:8.3.1.1.5", "§2014:8.3.1.1.5"),
+            new ArmCitation("§2002:8.11", "§2023:8.11", "§2002:8.11", "§2014:8.11"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ConvertFunctionRule"/>.</summary>
@@ -177,6 +183,16 @@ public static partial class DiagnosticArms
             "FUNCTION {0} is given an offset-from-UTC argument (argument-{1}), but its format '{2}' has a LOCAL time portion — "
             + "neither a UTC format (a trailing 'Z') nor an offset format (an explicit '+hhmm' / '+hh:mm' subformat), {3}–{4}. {5} "
             + "bars the argument there. Use a UTC or offset format, or drop the argument");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EcNameWiderThanStatus"/>.</summary>
+    public static class EcNameWiderThanStatus
+    {
+        public static readonly DiagnosticArm ExceptionNameCharactersLongFunctionException = new(DiagnosticCatalog.EcNameWiderThanStatus,
+            "exception-name {0} is {1} characters long; FUNCTION EXCEPTION-STATUS returns a 31-character value ({rule0} r1), so "
+            + "this name and any other sharing its first 31 characters are indistinguishable through that function (checking and "
+            + "declarative selection use the full name)",
+            new ArmCitation("§2023:15.33.3", "§2023:15.33.3", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.BaseConvertArgumentRule"/>.</summary>

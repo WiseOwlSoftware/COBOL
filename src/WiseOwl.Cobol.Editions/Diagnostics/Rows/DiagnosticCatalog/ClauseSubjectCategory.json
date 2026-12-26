@@ -22,6 +22,11 @@
       "name": "DataItem",
       "template": "data item '{0}': {1}",
       "citations": []
+    },
+    {
+      "name": "RdEntry",
+      "template": "RD '{0}' entry '{1}': {2}",
+      "citations": []
     }
   ]
 }

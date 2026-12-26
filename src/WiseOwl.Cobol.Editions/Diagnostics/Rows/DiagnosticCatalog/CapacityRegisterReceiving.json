@@ -26,6 +26,18 @@
           "y2014": "§2014:13.18.38.2 SR32"
         }
       ]
+    },
+    {
+      "name": "CapacityRegisterNotReceivingOperandExceptSet",
+      "template": "{0}: the CAPACITY register '{1}' shall not be a receiving operand except in a SET statement ({rule0}), and {2}",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR32",
+          "later": "§2023:13.18.38.3 SR32",
+          "y2002": "§2014:13.18.38.2 SR32",
+          "y2014": "§2014:13.18.38.2 SR32"
+        }
+      ]
     }
   ]
 }

@@ -646,8 +646,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// has (<see cref="DiagnosticArm.Render"/>).</summary>
     public void Error(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Error(arm.Descriptor, arm.Render(Edition, values));
 
-    /// <summary><see cref="Error(DiagnosticDescriptor, string)"/> for a facility WiseOwl COBOL does not provide (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
-    public void NotProvided(DiagnosticDescriptor descriptor, string message) =>
+    /// <summary><see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> for a facility WiseOwl COBOL does not provide
+    /// (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
+    public void NotProvided(DiagnosticArm arm, params ReadOnlySpan<object?> values) => AddNotProvided(arm.Descriptor, arm.Render(Edition, values));
+
+    private void AddNotProvided(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor, StatesNotProvided = true });
 
     /// <summary>Record a non-failing edition diagnostic (the 0903 obsolete/archaic flags; removed constructs
@@ -761,7 +764,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
         // (which names that edition's annex) never keeps a 2023 citation of the phrase from reading as the edition's (PB7540).
         string message = seen is null ? title : $"{Edition.CitingInForce(seen)}: {title}";
-        if (Refuses(descriptor)) NotProvided(descriptor, message);
+        if (Refuses(descriptor)) AddNotProvided(descriptor, message);
         else Warning(descriptor, message);
     }
 
@@ -807,11 +810,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     {
         if (digits < 1)
         {
-            Error(DiagnosticCatalog.DigitCapacityUnder1, $"{what} has {digits} digit positions; the number of digit "
-                + "positions of a numeric or fixed-point numeric-edited item shall range from 1 through "
-                + Edition.Cite("18 (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "31 (ISO §2023:13.18.40.3 SR14)",
-                    y2002: "31 (ISO §2002:13.16.38.2 SR6)",
-                    y2014: "31 (ISO §2014:13.18.40.2 SR11)"));
+            Error(DiagnosticArms.DigitCapacityUnder1.DigitPositionsNumberDigitPositionsNumeric, what, digits);
             return true;
         }
         if (Edition.DigitCapacityExcess(digits) is not { } excess) return false;

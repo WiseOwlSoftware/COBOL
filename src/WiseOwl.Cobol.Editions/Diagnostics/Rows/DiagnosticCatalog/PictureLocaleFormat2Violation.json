@@ -27,6 +27,11 @@
           "y2014": "§2014:13.18.40.2 SR29"
         }
       ]
+    },
+    {
+      "name": "InvalidFormat2LocalePicture",
+      "template": "invalid format 2 (LOCALE) PICTURE {0} — {1}: {2}",
+      "citations": []
     }
   ]
 }

@@ -6,6 +6,15 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ArithmeticStandardBinaryUnsupported"/>.</summary>
+    public static class ArithmeticStandardBinaryUnsupported
+    {
+        public static readonly DiagnosticArm ArithmeticStandardBinaryProcessorDependentLanguage = new(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported,
+            "ARITHMETIC IS STANDARD-BINARY {cite0}{cite1}",
+            new ArmCitation("is a processor-dependent element of COBOL-2014 (targeting COBOL-85) (ISO Annex A.3 item 2, §2014:3.2.5) for which support is not claimed", "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed (§2023:4.2.6); it is also obsolete (§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3)", "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002) (ISO Annex A.3 item 2, §2014:3.2.5) for which support is not claimed", "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed (§2014:3.2.5)"),
+            new ArmCitation("", ". Use NATIVE or STANDARD-DECIMAL", ". Use NATIVE or STANDARD", ". Use NATIVE or STANDARD-DECIMAL"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.InvokeBaseClassMethodRule"/>.</summary>
     public static class InvokeBaseClassMethodRule
     {
@@ -48,6 +57,20 @@ public static partial class DiagnosticArms
             + "(DESIGN §1.4 — rejected rather than dropped)");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReferenceShapeNotImplemented"/>.</summary>
+    public static class ReferenceShapeNotImplemented
+    {
+        public static readonly DiagnosticArm WiseOwlCobolEvaluatesSubscriptFormOne = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
+            "{0} '{1}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, divides, raises to a "
+            + "power, reads a floating-point item, combines a fractional item with an operator, or can exceed 18 digits, or reads an "
+            + "item of a record held in a storage cell) into a temporary that only a statement holds, and not yet on a clause's "
+            + "operand; the clause admits it ({rule0}). Compute the subscript into a data item and subscript the operand with it.",
+            new ArmCitation("§1985:III.2 p69", "§2023:5.2.4", "§2002:5.1.3", "§2014:5.2.3"));
+
+        public static readonly DiagnosticArm WiseOwlCobolDoesNotYetImplement = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
+            "{0}: WiseOwl COBOL does not yet implement this reference shape in this position (DESIGN §1.4)");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced"/>.</summary>
     public static class IntrinsicFunctionNotYetIntroduced
     {
@@ -58,11 +81,106 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:15.96", "§2023:15.96", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PrototypeDefinitionSignatureMismatch"/>.</summary>
+    public static class PrototypeDefinitionSignatureMismatch
+    {
+        public static readonly DiagnosticArm TheyDifferFirstSignaturesTwoCompilation = new(DiagnosticCatalog.PrototypeDefinitionSignatureMismatch,
+            "{0} prototype '{1}' and the {0} {2} '{3}' share the externalized name \"{4}\" but not a signature: they differ first in "
+            + "{5}; the signatures of these two compilation units shall be the same ({rule0} {6}; {cite1}; {cite2})",
+            new ArmCitation("§2023:10.6.2", "§2023:10.6.2", null, null),
+            new ArmCitation("§2023:8.13", "§2023:8.13", null, null),
+            new ArmCitation("§2023:13.7.3 SR2", "§2023:13.7.3 SR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FloatUsageUnsupported"/>.</summary>
+    public static class FloatUsageUnsupported
+    {
+        public static readonly DiagnosticArm UsageFloatBinary128Binary128Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
+            "{0}: USAGE FLOAT-BINARY-128 ({1} binary128, ISO {cite0}) is a processor-dependent language element not supported by "
+            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed "
+            + "approximation would be non-conforming",
+            new ArmCitation("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16", "§2014:13.18.60.3 GR15", "§2014:13.18.60.3 GR15"),
+            new ArmCitation("Annex A.3 item 11", "Annex A.3 item 17", "Annex A.3 item 11", "Annex A.3 item 11"));
+
+        public static readonly DiagnosticArm UsageFloatDecimal16Decimal64Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
+            "{0}: USAGE FLOAT-DECIMAL-16 ({1} decimal64, ISO {cite0}) is a processor-dependent language element not supported by "
+            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)",
+            new ArmCitation("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17", "§2014:13.18.60.3 GR16", "§2014:13.18.60.3 GR16"),
+            new ArmCitation("Annex A.3 item 13", "Annex A.3 item 19", "Annex A.3 item 13", "Annex A.3 item 13"));
+
+        public static readonly DiagnosticArm UsageFloatDecimal34Decimal128Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
+            "{0}: USAGE FLOAT-DECIMAL-34 ({1} decimal128, ISO {cite0}) is a processor-dependent language element not supported by "
+            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type",
+            new ArmCitation("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18", "§2014:13.18.60.3 GR17", "§2014:13.18.60.3 GR17"),
+            new ArmCitation("Annex A.3 item 13", "Annex A.3 item 19", "Annex A.3 item 13", "Annex A.3 item 13"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.UsageFloatFormatPhraseRepeated"/>.</summary>
+    public static class UsageFloatFormatPhraseRepeated
+    {
+        public static readonly DiagnosticArm SpecifiedMoreThanOnceUsageClause = new(DiagnosticCatalog.UsageFloatFormatPhraseRepeated,
+            "{0}: the {1} is specified more than once on this USAGE clause ({2} — any single alternative may be specified only "
+            + "once)");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.StatementNotImplemented"/>.</summary>
     public static class StatementNotImplemented
     {
         public static readonly DiagnosticArm NotImplementedReachingStatementAbortsRun = new(DiagnosticCatalog.StatementNotImplemented,
             "{0} — not implemented; reaching this statement aborts the run unit (DESIGN §1.4)");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ClauseOperandNotADataName"/>.</summary>
+    public static class ClauseOperandNotADataName
+    {
+        public static readonly DiagnosticArm OccursDynamicCapacityQualifiedDataName = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0}: OCCURS DYNAMIC CAPACITY IN '{1}' is qualified; data-name-3 is DEFINED by the phrase ({rule0}), and a defining "
+            + "occurrence is a bare data-name whose qualification SR30 itself supplies",
+            new ArmCitation("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30", "§2014:13.18.38.2 SR30", "§2014:13.18.38.2 SR30"));
+
+        public static readonly DiagnosticArm ClauseGeneralFormatPrintsUserDefined = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+            new ArmCitation("", ", which is a user-defined word (ISO §2023:5.2.4)", "", ", which is a user-defined word (ISO §2014:5.2.3)"),
+            new ArmCitation("", " — an identifier of §2023:8.4.3.1 Format {4}", "", " — an identifier of §2014:8.4.2.1 Format {5}"),
+            new ArmCitation("\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)"));
+
+        public static readonly DiagnosticArm ClauseGeneralFormatPrintsUserDefinedWord = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+            new ArmCitation("", ", which is a user-defined word (ISO §2023:5.2.4)", "", ", which is a user-defined word (ISO §2014:5.2.3)"),
+            new ArmCitation("", " — an identifier of §2023:8.4.3.1 Format {4}", "", " — an identifier of §2014:8.4.2.1 Format {5}"),
+            new ArmCitation("\"PAGE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure Division statements\" (§1985:XIII.1.2.2)", "may be referenced only in a report-section SOURCE clause or in the procedure division (ISO §2023:8.4.3.15.3 SR1)", "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2002:8.4.2.14.2 SR1)", "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2014:8.4.2.15.2 SR1)"));
+
+        public static readonly DiagnosticArm ClauseGeneralFormatPrintsUserDefinedWordSpecial = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}': the clause's general format prints {2}{cite0}; {3} is a special register{cite1} — and {cite2}",
+            new ArmCitation("", ", which is a user-defined word (ISO §2023:5.2.4)", "", ", which is a user-defined word (ISO §2014:5.2.3)"),
+            new ArmCitation("", " — an identifier of §2023:8.4.3.1 Format {4}", "", " — an identifier of §2014:8.4.2.1 Format {5}"),
+            new ArmCitation("\"In the Report Section a reference to LINE-COUNTER can only appear in a SOURCE clause\" (§1985:XIII.3.5.6 SR2)", "may be referenced only in a report-section SOURCE clause or in the procedure division (ISO §2023:8.4.3.15.3 SR1)", "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2002:8.4.2.14.2 SR1)", "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" (ISO §2014:8.4.2.15.2 SR1)"));
+
+        public static readonly DiagnosticArm ClauseGeneralFormatPrintsUserDefinedWordQualifiers = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}': the clause's general format prints {2}, a user-defined word with its qualifiers ({rule0}), and an object "
+            + "property is an identifier ({rule1})",
+            new ArmCitation("§1985:III.2 p69", "§2023:5.2.4", "§2002:5.1.3", "§2014:5.2.3"),
+            new ArmCitation("§2002:8.4.2.1.1", "§2023:8.4.3.1.2", "§2002:8.4.2.1.1", "§2014:8.4.2.1.1"));
+
+        public static readonly DiagnosticArm WrittenSubscriptClauseGeneralFormatPrints = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}' is written with a subscript; the clause's general format prints data-name-n{cite0}{2}",
+            new ArmCitation("; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)", ", a user-defined word \"including qualification and subscripting if needed\" (ISO §2023:5.2.4) whose subscripting the clause's own rule restricts", ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose subscription the clause's own rule restricts", ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose subscription the clause's own rule restricts"));
+
+        public static readonly DiagnosticArm ReferenceModifiedWhereDataNameN = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}' is reference-modified; {cite0}",
+            new ArmCitation("the general format prints {2}, and \"reference modification is allowed anywhere an identifier referencing a data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)", "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" (ISO §2023:8.4.3.3.3 NOTE)", "{3}(ISO §2002:8.4.2.3.2 SR5)", "{3}(ISO §2014:8.4.2.3.2 SR5)"));
+
+        public static readonly DiagnosticArm ReferenceModified = new(DiagnosticCatalog.ClauseOperandNotADataName,
+            "{0} '{1}' is reference-modified; {cite0}",
+            new ArmCitation("the general format prints {2}, and \"reference modification is allowed anywhere an identifier referencing a data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)", "{3}(ISO §2023:8.4.3.3.3 SR5)", "{3}(ISO §2002:8.4.2.3.2 SR5)", "{3}(ISO §2014:8.4.2.3.2 SR5)"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ChoiceAlternativeRepeated"/>.</summary>
+    public static class ChoiceAlternativeRepeated
+    {
+        public static readonly DiagnosticArm SpecifiedTimesGeneral = new(DiagnosticCatalog.ChoiceAlternativeRepeated,
+            "{0}: {1} is specified {2} times; {3}'s general {cite0}",
+            new ArmCitation("format admits one option of its braces, and §1985:IV.2.1.4 admits a single option only once", "{4}", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases"/>.</summary>
@@ -200,6 +318,44 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:14.9.39.2", "§2023:14.9.39.2", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PrototypeOrder"/>.</summary>
+    public static class PrototypeOrder
+    {
+        public static readonly DiagnosticArm WithinCompilationGroupFunctionPrototypesProgram = new(DiagnosticCatalog.PrototypeOrder,
+            "a program or function prototype follows another kind of source unit: within a compilation group, function-prototypes "
+            + "and program-prototypes shall precede all other types of source units ({rule0})",
+            new ArmCitation("§2023:10.6.2 SR1", "§2023:10.6.2 SR1", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IntegerOperandZero"/>.</summary>
+    public static class IntegerOperandZero
+    {
+        public static readonly DiagnosticArm StandsInteger0NonzeroNoRule = new(DiagnosticCatalog.IntegerOperandZero,
+            "{0}: {1} '{2}', which stands for the integer 0, shall be nonzero — {rule0}, and no rule of this format permits zero "
+            + "here",
+            new ArmCitation("§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"", "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"", "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"", "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\""));
+
+        public static readonly DiagnosticArm NonzeroNoRuleFormatPermitsZero = new(DiagnosticCatalog.IntegerOperandZero,
+            "{0}: {1} shall be nonzero — {rule0}, and no rule of this format permits zero here",
+            new ArmCitation("§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"", "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"", "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"", "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\""));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FormatElementRepeated"/>.</summary>
+    public static class FormatElementRepeated
+    {
+        public static readonly DiagnosticArm WrittenTimesGeneralFormatAdmitsAt = new(DiagnosticCatalog.FormatElementRepeated,
+            "{0}: {1} is written {2} times; {3}'s general format admits it at most once — a bracket with no ellipsis allows its "
+            + "element once ({4}, {5}){6}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReserveAreasBeyondLimit"/>.</summary>
+    public static class ReserveAreasBeyondLimit
+    {
+        public static readonly DiagnosticArm ReserveAreasExceedsImplementationLimitInput = new(DiagnosticCatalog.ReserveAreasBeyondLimit,
+            "file '{0}': RESERVE {1} AREAS exceeds this implementation's limit of {2} input-output areas ({rule0})",
+            new ArmCitation("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1", "§2023:4.2.15", "§2002:3.1.13", "§2014:3.2.14"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.FormatElementOutOfOrder"/>.</summary>
     public static class FormatElementOutOfOrder
     {
@@ -228,6 +384,77 @@ public static partial class DiagnosticArms
 
         public static readonly DiagnosticArm NoSeparatorPeriodStandsBetweenGeneral = new(DiagnosticCatalog.ParagraphPeriodMissing,
             "{0}: no separator period stands between '{1}' and '{2}' — the {3} general format prints {4} ({5}); write the period");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.MultipleFileNamesNoFile"/>.</summary>
+    public static class MultipleFileNamesNoFile
+    {
+        public static readonly DiagnosticArm FormatMultipleFileTapeContainsFile = new(DiagnosticCatalog.MultipleFileNamesNoFile,
+            "the MULTIPLE FILE clause names no file: its format is MULTIPLE FILE [TAPE] [CONTAINS] {{file-name [POSITION "
+            + "integer]}} ..., so at least one file-name is required ({cite0})",
+            new ArmCitation("§1985:VII.2.11.2", "§1985:VII.2.11.2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CommunicationEntryRule"/>.</summary>
+    public static class CommunicationEntryRule
+    {
+        public static readonly DiagnosticArm CommunicationsFacilityMayUsedOnlyProgram = new(DiagnosticCatalog.CommunicationEntryRule,
+            "a function definition contains a communication section; {rule0}: \"The communications facility may be used only in a "
+            + "program definition.\"",
+            new ArmCitation("§2002:A", "§2002:A", null, null));
+
+        public static readonly DiagnosticArm CdSpecifiesNoneClausesNoLevel = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}' specifies none of its clauses and no level 01 data description entry follows it; {cite0}",
+            new ArmCitation("§1985:XIV.2.2.3 SR8: \"If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.\"", "{1}", "{2}", "{3}"));
+
+        public static readonly DiagnosticArm CdSpecifiesNoneClausesNoLevel01 = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}' specifies none of its clauses and no level 01 data description entry follows it; {cite0}",
+            new ArmCitation("§1985:XIV.2.2.3 SR4: \"If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry.\"", "{1}", "{2}", "{3}"));
+
+        public static readonly DiagnosticArm ClauseNotClausePrintsAnotherFormat = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}': the {1} clause is not a clause of {2}; {cite0} prints it in another format.",
+            new ArmCitation("§1985:XIV.2.2.2", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1"));
+
+        public static readonly DiagnosticArm ClauseWrittenTwicePrintsEachClause = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}': the {1} clause is written twice; {cite0} prints each clause in brackets, once.",
+            new ArmCitation("§1985:XIV.2.2.2", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1"));
+
+        public static readonly DiagnosticArm ClauseNamesFillerSr6Sr15Let = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}': the {1} clause names FILLER; {cite0} SR6 and SR15 let a data-name be replaced by the reserved word FILLER "
+            + "\"within this series\", the option of the series of data-names, and a clause prints a data-name.",
+            new ArmCitation("§1985:XIV.2.2.3", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2"));
+
+        public static readonly DiagnosticArm SeriesDataNamesNotPartPrints = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}': a series of data-names is not a part of {1}; {cite0} prints that option in Formats 1 and 3.",
+            new ArmCitation("§1985:XIV.2.2.2", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1", "ISO §2002:A.1.2.1"));
+
+        public static readonly DiagnosticArm SeriesNamesDataNamesPrints = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}': the series names {1} data-names and {2} prints {3}; {cite0}",
+            new ArmCitation("§1985:XIV.2.2.4 {4}: the series, \"taken in order\", corresponds to the clauses.", "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses.", "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses.", "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses."));
+
+        public static readonly DiagnosticArm DataNamesUniqueWithinCdEntry = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}' names the data-name '{1}' more than once; {cite0}{2}{cite1}",
+            new ArmCitation("§1985:XIV.2.2.3 ", "ISO §2002:A.1.2.2 ", "ISO §2002:A.1.2.2 ", "ISO §2002:A.1.2.2 "),
+            new ArmCitation("{3}", ": the data-names \"shall be unique within the CD entry\".", ": the data-names \"shall be unique within the CD entry\".", ": the data-names \"shall be unique within the CD entry\"."));
+
+        public static readonly DiagnosticArm WithinSingleProgramInitialClauseMay = new(DiagnosticCatalog.CommunicationEntryRule,
+            "CD '{0}' specifies the INITIAL clause, and so does '{1}'; {cite0} SR2: \"Within a single program, the INITIAL clause "
+            + "may be specified in only one CD entry.\"",
+            new ArmCitation("§1985:XIV.2.2.3", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2"));
+
+        public static readonly DiagnosticArm InitialClauseNotUsedProgramSpecifies = new(DiagnosticCatalog.CommunicationEntryRule,
+            "the procedure division header specifies the USING phrase and CD '{0}' the INITIAL clause; {cite0} SR2: \"{cite1}\"",
+            new ArmCitation("§1985:XIV.2.2.3", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2", "ISO §2002:A.1.2.2"),
+            new ArmCitation("The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header.", "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.", "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.", "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header."));
+
+        public static readonly DiagnosticArm DescribeRecordExactlyAlphanumericCharacterPositions = new(DiagnosticCatalog.CommunicationEntryRule,
+            "record '{0}' of CD '{1}' describes {2} character {cite0}",
+            new ArmCitation("positions in standard data format; §1985:XIV.2.2.3 {3}: it \"must describe a record of exactly {4} standard data format characters\" (§1985:IV.4.3.4).", "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\".", "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\".", "positions; ISO §2002:A.1.2.2 {3}: it \"shall describe a record of exactly {4} alphanumeric character positions\"."));
+
+        public static readonly DiagnosticArm RecordCdNotFirstOnlyFirst = new(DiagnosticCatalog.CommunicationEntryRule,
+            "'{0}' has {1} in a record of CD '{2}' that is not its first; {cite0}\"only the first redefinition may contain VALUE "
+            + "clauses\".",
+            new ArmCitation("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO §2002:A.1.2.2: ", "ISO §2002:A.1.2.2: ", "ISO §2002:A.1.2.2: "));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.CommunicationStatementCdName"/>.</summary>
@@ -317,6 +544,81 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:XV.3.2.3 SR11", "§1985:XV.3.2.3 SR11", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RerunRecordsNoFile"/>.</summary>
+    public static class RerunRecordsNoFile
+    {
+        public static readonly DiagnosticArm FormatRerunFileName1Implementor = new(DiagnosticCatalog.RerunRecordsNoFile,
+            "the RERUN clause's integer-1 RECORDS phrase names no file: its format is RERUN [ON {{file-name-1 | "
+            + "implementor-name-1}}] EVERY {{[END OF] {{REEL | UNIT}} | integer-1 RECORDS}} OF file-name-2 ..., so file-name-2 is "
+            + "required ({cite0})",
+            new ArmCitation("§1985:VII.2.12.2", "§1985:VII.2.12.2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RerunFileNotSequential"/>.</summary>
+    public static class RerunFileNotSequential
+    {
+        public static readonly DiagnosticArm FileName1MustSequentiallyOrganized = new(DiagnosticCatalog.RerunFileNotSequential,
+            "the RERUN clause's ON phrase names '{0}', whose organization is {1} ({cite0}: \"File-name-1 must be a sequentially "
+            + "organized file.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR1", "§1985:VII.2.12.3 SR1", null, null));
+
+        public static readonly DiagnosticArm EndReelUnitPhraseMayOnly = new(DiagnosticCatalog.RerunFileNotSequential,
+            "the RERUN clause's END OF {0} phrase names '{1}', whose organization is {2} ({cite0}: \"The END OF REEL/UNIT phrase "
+            + "may only be used if file-name-2 is a sequentially organized file.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR2", "§1985:VII.2.12.3 SR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RerunOnPhraseRequired"/>.</summary>
+    public static class RerunOnPhraseRequired
+    {
+        public static readonly DiagnosticArm WhenEitherInteger1RecordsPhrase = new(DiagnosticCatalog.RerunOnPhraseRequired,
+            "the RERUN clause's {0} phrase {1}, where implementor-name-1 is required ({cite0}: \"When either the integer-1 RECORDS "
+            + "phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the RERUN clause.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR3", "§1985:VII.2.12.3 SR3", null, null));
+
+        public static readonly DiagnosticArm TwoFormsClauseWriteConditionName = new(DiagnosticCatalog.RerunOnPhraseRequired,
+            "the RERUN clause's condition-name-1 phrase '{0}' has no ON phrase: the two forms of the clause that write "
+            + "condition-name-1 name implementor-name-1 or file-name-1 in the ON phrase ({cite0} f, g)",
+            new ArmCitation("§1985:VII.2.12.4 GR2", "§1985:VII.2.12.4 GR2", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RerunPhraseRepeated"/>.</summary>
+    public static class RerunPhraseRepeated
+    {
+        public static readonly DiagnosticArm WhenMultipleEndReelEndUnit = new(DiagnosticCatalog.RerunPhraseRepeated,
+            "a second RERUN clause's END OF REEL or END OF UNIT phrase names '{0}' ({cite0} b: \"When multiple END OF REEL or END "
+            + "OF UNIT phrases are specified, no two of them may specify the same file-name-2.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR4", "§1985:VII.2.12.3 SR4", null, null));
+
+        public static readonly DiagnosticArm OnlyOneRerunClauseContainingClock = new(DiagnosticCatalog.RerunPhraseRepeated,
+            "a second RERUN clause contains the CLOCK-UNITS phrase ({cite0}: \"Only one RERUN clause containing the CLOCK-UNITS "
+            + "phrase may be specified.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR5", "§1985:VII.2.12.3 SR5", null, null));
+
+        public static readonly DiagnosticArm WhenMultipleInteger1RecordsPhrases = new(DiagnosticCatalog.RerunPhraseRepeated,
+            "a second RERUN clause's integer-1 RECORDS phrase names '{0}' ({cite0} a: \"When multiple integer-1 RECORDS phrases are "
+            + "specified, no two of them may specify the same file-name-2.\")",
+            new ArmCitation("§1985:VII.2.12.3 SR4", "§1985:VII.2.12.3 SR4", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSumNotInControlFooting"/>.</summary>
+    public static class ReportSumNotInControlFooting
+    {
+        public static readonly DiagnosticArm WritesSumClauseReportGroupSum = new(DiagnosticCatalog.ReportSumNotInControlFooting,
+            "{0} writes a SUM clause in a {1} report group; a SUM clause can appear only in the description of a control footing "
+            + "report group ({cite0})",
+            new ArmCitation("§1985:XIII.3.19.3 SR3", "§1985:XIII.3.19.3 SR3", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ReportSumAddendNotSumCounter"/>.</summary>
+    public static class ReportSumAddendNotSumCounter
+    {
+        public static readonly DiagnosticArm IfIdentifier1DefinedReportSection = new(DiagnosticCatalog.ReportSumAddendNotSumCounter,
+            "{0} names the entry '{1}', a SOURCE or VALUE entry of the report section: \"If identifier-1 is defined in the Report "
+            + "Section, identifier-1 must reference a sum counter\" ({cite0})",
+            new ArmCitation("§1985:XIII.3.19.3 SR1", "§1985:XIII.3.19.3 SR1", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.OpenExtendMultipleFileReel"/>.</summary>
     public static class OpenExtendMultipleFileReel
     {
@@ -367,6 +669,9 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm StatementUseBeforeReportingDeclarativeSection = new(DiagnosticCatalog.ReportSourceControlData,
             "this statement of USE BEFORE REPORTING declarative section '{0}', which names the {1} report group '{2}' of RD '{3}', "
             + "references '{4}', which {5} '{6}'; {7}");
+
+        public static readonly DiagnosticArm SourceOperandReportGroup = new(DiagnosticCatalog.ReportSourceControlData,
+            "RD '{0}': the SOURCE operand '{1}' of a {2} report group {3} '{4}'; {5}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.IoExceptionPhraseRequired"/>.</summary>
@@ -377,12 +682,33 @@ public static partial class DiagnosticArms
             + "for the file ({4}: \"{5}\")");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.FileDescriptionClauseOperand"/>.</summary>
+    public static class FileDescriptionClauseOperand
+    {
+        public static readonly DiagnosticArm NotName01RecordDescriptionFile = new(DiagnosticCatalog.FileDescriptionClauseOperand,
+            "DATA RECORDS {0}: '{0}' is not the name of an 01 record description of file '{1}' ({cite0}: \"Data-name-1 is the name "
+            + "of a data record and must have an 01 level-number record description, with the same name, associated with it.\")",
+            new ArmCitation("§1985:VII.3.5.3 SR1", "§1985:VII.3.5.3 SR1", null, null));
+
+        public static readonly DiagnosticArm ValueClauseDataName1 = new(DiagnosticCatalog.FileDescriptionClauseOperand,
+            "the VALUE OF clause's data-name-1 '{0}' {1}");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.InspectConvertingRepeatedCharacter"/>.</summary>
     public static class InspectConvertingRepeatedCharacter
     {
         public static readonly DiagnosticArm InspectConvertingLiteral4HoldsCharacter = new(DiagnosticCatalog.InspectConvertingRepeatedCharacter,
             "INSPECT CONVERTING literal-4 '{0}' holds the character '{1}' more than once ({cite0})",
             new ArmCitation("§1985:VI.6.18.3 SR10", "§1985:VI.6.18.3 SR10", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IndexNameNotUniqueInProgram"/>.</summary>
+    public static class IndexNameNotUniqueInProgram
+    {
+        public static readonly DiagnosticArm IndexNameOccursClauseAlreadyDeclared = new(DiagnosticCatalog.IndexNameNotUniqueInProgram,
+            "index-name '{0}' of the OCCURS clause of '{1}' is already declared by an INDEXED BY phrase of this program; "
+            + "index-name-1 must be a unique word within the program ({cite0})",
+            new ArmCitation("§1985:VI.5.8.3 SR14", "§1985:VI.5.8.3 SR14", null, null));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.SegmentationFlowRestriction"/>.</summary>
@@ -438,6 +764,22 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:XV.3.2.3 SR1", "§1985:XV.3.2.3 SR1", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.DebuggingLineSyntaxBothWays"/>.</summary>
+    public static class DebuggingLineSyntaxBothWays
+    {
+        public static readonly DiagnosticArm OtherReadingDebuggingLinesProgramDraws = new(DiagnosticCatalog.DebuggingLineSyntaxBothWays,
+            "{0} With the other reading of its debugging lines the program draws {1}{2}: {3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PictureRepetitionSymbol85"/>.</summary>
+    public static class PictureRepetitionSymbol85
+    {
+        public static readonly DiagnosticArm RepetitionFactorFollowsSymbolPictureAt = new(DiagnosticCatalog.PictureRepetitionSymbol85,
+            "{0}: the repetition factor '({1})' follows the symbol '{2}' in PICTURE {3}; at COBOL-85 an unsigned nonzero integer "
+            + "enclosed in parentheses may follow only the symbols A , X 9 P Z * B / 0 + - or the currency symbol ({cite0})",
+            new ArmCitation("§1985:VI.5.9.4 GR7", "§1985:VI.5.9.4 GR7", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ReadDynamicNextRequired"/>.</summary>
     public static class ReadDynamicNextRequired
     {
@@ -453,6 +795,15 @@ public static partial class DiagnosticArms
             + "language-name is specified, {cite1})",
             new ArmCitation("§1985:I.1.5.2.5.5", "§1985:I.1.5.2.5.5", null, null),
             new ArmCitation("§1985:VI.6.12.3 SR1", "§1985:VI.6.12.3 SR1", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ClauseOperandSubscriptNotLiteral"/>.</summary>
+    public static class ClauseOperandSubscriptNotLiteral
+    {
+        public static readonly DiagnosticArm SubscriptNotIntegerLiteralClauseMay = new(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
+            "{0} '{1}': the subscript is not an integer literal. The clause's {2} may be subscripted ({rule0}; the clause's own "
+            + "rule, {3}, refuses no subscript), and each subscript shall be an integer literal here: {4}",
+            new ArmCitation("§1985:III.2 p69", "§2023:5.2.4", "§2002:5.1.3", "§2014:5.2.3"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.StopLiteralWordNotLiteral"/>.</summary>
@@ -491,6 +842,14 @@ public static partial class DiagnosticArms
             "data item '{0}': {1} for one data item, elementary or group (WiseOwl COBOL's conformance statement, D-ITEM-SIZE). "
             + "{cite0}",
             new ArmCitation("§1985:I.1.7: \"It is recognized that these limits will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some programs that meet the requirements of Standard COBOL\"", "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.IntegerOperandSigned"/>.</summary>
+    public static class IntegerOperandSigned
+    {
+        public static readonly DiagnosticArm UnsignedNoRuleFormatPermitsSign = new(DiagnosticCatalog.IntegerOperandSigned,
+            "{0}: {1} shall be unsigned — {rule0}, and no rule of this format permits a sign",
+            new ArmCitation("§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"", "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"", "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"", "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\""));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RepositoryDefinitionWithheld"/>.</summary>

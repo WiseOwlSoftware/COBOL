@@ -90,11 +90,8 @@ internal static class ChoiceIndicators
                                   ConstructDialectStatus? construct)
     {
         if (count > 1 && !(construct is not null && edition.GateRefuses(construct.Id)))
-            edition.Error(DiagnosticCatalog.ChoiceAlternativeRepeated,
-                $"{statement}: {alternative} is specified {count} times; {format}'s general "
-                + edition.Edition.Choose(
-                    "format admits one option of its braces, and §1985:IV.2.1.4 admits a single option only once",
-                    ChoiceOnceSentence(edition.Edition)));
+            edition.Error(DiagnosticArms.ChoiceAlternativeRepeated.SpecifiedTimesGeneral, statement, alternative, count, format,
+                ChoiceOnceSentence(edition.Edition));
     }
 
     /// <summary>⛔ THE ONE READER of the FOR ALPHANUMERIC / FOR NATIONAL choice pair. Five general

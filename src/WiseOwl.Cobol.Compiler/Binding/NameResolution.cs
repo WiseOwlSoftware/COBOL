@@ -104,7 +104,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // activated register — never "not defined" (kb/Work PB7396).
         if (nonData is null && NameTables.DebugRegisterNames.IsRegisterWord(WiseOwl.Cobol.Runtime.CobolNames.UpperFold(name), data.Edition.Edition.Year))
         {
-            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
+            data.Edition.Error(DiagnosticArms.DebugItemOutsideDebuggingSection.StatementReferencesDebugItemSpecialRegister);
             return;
         }
         string text = reference.Text;
@@ -118,11 +118,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // CATEGORY — the same COBOL1637 DISPLAY / MOVE / COMPUTE already draw.
         if (nonData is { Kind: DeclarationKind.IndexName })
         {
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"'{text}' is an index-name, which is not an identifier ({EditionInfo.Designated(data.Edition.Edition.NotAnIdentifier())}): {data.Edition.Edition.AdmitsIndexNameOnly()} "
-                + "as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition, and "
-                + $"this position needs an identifier. SET a data item to the index first (SET data-item TO {text}) "
-                + "and reference the data item");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.SubscriptPerformSearchVaryingSetRelation, text,
+                data.Edition.Edition.AdmitsIndexNameOnly());
             return;
         }
         // ⛔ A DECLARED REPORT SECTION ENTRY IS NOT UNDEFINED EITHER. A printable item, a group entry or a
@@ -316,10 +313,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         foreach (var depending in objects)
         {
             if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(reference)) continue;
-            data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"'{reference.Text}' implicitly references '{depending.Item.DisplayName}', its OCCURS DEPENDING ON "
-                + $"object (which fixes its length or its number of occurrences), and '{depending.Item.DisplayName}' belongs to LINKAGE SECTION record '{record.DisplayName}': the "
-                + $"procedure division may not reference it ({ImplicitLinkageRuleText(data.Edition.Edition)}). {HeaderAdvice(record, data.Edition.Edition)}");
+            data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.ProcedureDivisionMayNotReference2, reference.Text,
+                depending.Item.DisplayName, record.DisplayName, HeaderAdvice(record, data.Edition.Edition));
             return;
         }
     }
@@ -348,16 +343,15 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>The ONE wording of COBOL2746, whichever kind of name (data-name, condition-name, index-name) the
     /// written reference is; it cites the rule of the edition compiled at (1985 has no BASED clause).</summary>
     internal void ReportUnreferenceableLinkage(string written, DataItem record) =>
-        data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-            $"'{written}' belongs to LINKAGE SECTION record '{record.DisplayName}', which the procedure division may not "
-            + (data.Edition.Edition.Choose(
+        data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.BelongsLinkageSectionRecordProcedureDivision, written,
+        record.DisplayName, data.Edition.Edition.Choose(
                 "reference (§1985:X.5.1 GR4): the record is not an operand of the USING phrase of the Procedure "
                     + "Division header, nor a redefinition or renaming of one. Name it in the header.",
                 "reference (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR4", "§2023:13.7.3 SR4",
                         "§2014:13.7.2 SR4")
                     + "): the record is not an operand of the USING or RETURNING phrase of the procedure division header, "
                     + "not a redefinition or renaming of one, and not BASED. Name it in the header, or describe it BASED ("
-                    + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ").")));
+                    + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ")."));
 
     /// <summary>⛔ THE ONE VERDICT OVER A WRITTEN DATA-NAME'S CANDIDATE SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
     /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName"/>,
@@ -383,11 +377,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (!data.Edition.Permissive) return null;
         var first = data.Uniqueness.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
         if (!refs.Probing)
-            data.Edition.Warning(DiagnosticCatalog.UndefinedReference,
-                $"'{written.Name}' is declared {candidates.Count} times and referenced without qualification — "
-                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
-                + " requires qualification when spellings collide; --permissive resolves to "
-                + "the first declaration");
+            data.Edition.Warning(DiagnosticArms.UndefinedReference.DeclaredTimesReferencedWithoutQualificationRequires, written.Name,
+                candidates.Count);
         return first;
     }
 
@@ -487,9 +478,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (cands.Count == 0)
         {
             if (report)
-                data.Edition.Error(DiagnosticCatalog.UndefinedReference, $"'{written}' is not defined — '{name}' is "
-                    + "an index-name, but no table that declares it is named by the written qualifiers ("
-                    + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.2.3 SR6", y2002: "§2002:8.4.1.1.1 Format 3", y2014: "§2014:8.4.1.1.2 SR6") + ")");
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NotDefinedIndexNameNoTable, written, name);
             return new IndexRef(IndexRefOutcome.Failed, null);
         }
         if (data.Uniqueness.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)

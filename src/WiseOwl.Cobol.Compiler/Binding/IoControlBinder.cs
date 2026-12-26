@@ -126,9 +126,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         var reel = new MultipleFileReel(onReel);
         foreach (var file in onReel) file.MultipleFileReels.Add(reel);
         if (multiple.multipleFileTapeEntry().Length > 0) return;
-        Edition.Error(DiagnosticCatalog.MultipleFileNamesNoFile,
-            "the MULTIPLE FILE clause names no file: its format is MULTIPLE FILE [TAPE] [CONTAINS] "
-            + "{file-name [POSITION integer]} ..., so at least one file-name is required (§1985:VII.2.11.2)");
+        Edition.Error(DiagnosticArms.MultipleFileNamesNoFile.FormatMultipleFileTapeContainsFile);
     }
 
     /// <summary>The file a file-name operand of an obsolete I-O-CONTROL clause (RERUN, MULTIPLE FILE) references, or null
@@ -141,13 +139,9 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         if (_host.Symbols.IdentifyFile(name, report: true) is { } file) return file;
         using var _ = Edition.At(name);
         var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a
-        Edition.Error(DiagnosticCatalog.UndefinedReference,
-            $"{clause} names '{word}', which is not defined as a file: "
-            + (hider is null
+        Edition.Error(DiagnosticArms.UndefinedReference.ReferenceIdentifiesNoResourceStatementCobol, clause, word, hider is null
                 ? "no SELECT clause of this program gives that name"
-                : NameResolution.HidingClause(hider.Value, word, "file-name", Edition.Edition))
-            + ", so the reference identifies no resource (§1985:IV.4.3.8: \"a statement in a COBOL program must contain a reference "
-            + "which uniquely identifies that resource\")");
+                : NameResolution.HidingClause(hider.Value, word, "file-name", Edition.Edition));
         return null;
     }
 
@@ -205,9 +199,8 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                 onFile = named;
                 if (!IsSequentiallyOrganized(named))
                     using (Edition.At(on))
-                        Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
-                            $"the RERUN clause's ON phrase names '{named.DisplayName}', whose organization is {named.OrganizationFace(Edition.Edition)} "
-                            + "(§1985:VII.2.12.3 SR1: \"File-name-1 must be a sequentially organized file.\")");
+                        Edition.Error(DiagnosticArms.RerunFileNotSequential.FileName1MustSequentiallyOrganized, named.DisplayName,
+                            named.OrganizationFace(Edition.Edition));
             }
             if (rerun.rerunEvery() is not { } every) continue;
             if (every.REEL() is not null || every.UNIT() is not null)
@@ -216,46 +209,29 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                 if (every.fileName() is not { } reelName || ResolveIoControlFile(reelName, "the RERUN clause") is not { } reel)
                     continue;
                 if (!IsSequentiallyOrganized(reel))
-                    Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
-                        $"the RERUN clause's END OF {(every.REEL() is not null ? "REEL" : "UNIT")} phrase names '{reel.DisplayName}', "
-                        + $"whose organization is {reel.OrganizationFace(Edition.Edition)} (§1985:VII.2.12.3 SR2: \"The END OF REEL/UNIT phrase "
-                        + "may only be used if file-name-2 is a sequentially organized file.\")");
+                    Edition.Error(DiagnosticArms.RerunFileNotSequential.EndReelUnitPhraseMayOnly,
+                        every.REEL() is not null ? "REEL" : "UNIT", reel.DisplayName, reel.OrganizationFace(Edition.Edition));
                 if (!reelFiles.Add(reel))
-                    Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
-                        $"a second RERUN clause's END OF REEL or END OF UNIT phrase names '{reel.DisplayName}' (§1985:VII.2.12.3 "
-                        + "SR4 b: \"When multiple END OF REEL or END OF UNIT phrases are specified, no two of them may specify "
-                        + "the same file-name-2.\")");
+                    Edition.Error(DiagnosticArms.RerunPhraseRepeated.WhenMultipleEndReelEndUnit, reel.DisplayName);
             }
             else if (every.RECORDS() is not null || every.CLOCK_UNITS() is not null)
             {
                 string phrase = every.RECORDS() is not null ? "integer-1 RECORDS" : "integer-2 CLOCK-UNITS";
                 if (on is null || onFile is not null)
-                    Edition.Error(DiagnosticCatalog.RerunOnPhraseRequired,
-                        $"the RERUN clause's {phrase} phrase "
-                        + (on is null ? "has no ON phrase" : $"names the file '{onFile!.DisplayName}' in its ON phrase")
-                        + ", where implementor-name-1 is required (§1985:VII.2.12.3 SR3: \"When either the integer-1 RECORDS "
-                        + "phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the "
-                        + "RERUN clause.\")");
+                    Edition.Error(DiagnosticArms.RerunOnPhraseRequired.WhenEitherInteger1RecordsPhrase, phrase,
+                        on is null ? "has no ON phrase" : $"names the file '{onFile!.DisplayName}' in its ON phrase");
                 if (every.CLOCK_UNITS() is not null)
                 {
                     if (clockUnitsSeen)
-                        Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
-                            "a second RERUN clause contains the CLOCK-UNITS phrase (§1985:VII.2.12.3 SR5: \"Only one RERUN "
-                            + "clause containing the CLOCK-UNITS phrase may be specified.\")");
+                        Edition.Error(DiagnosticArms.RerunPhraseRepeated.OnlyOneRerunClauseContainingClock);
                     clockUnitsSeen = true;
                 }
                 else if (every.fileName() is not { } countedName)
-                    Edition.Error(DiagnosticCatalog.RerunRecordsNoFile,
-                        "the RERUN clause's integer-1 RECORDS phrase names no file: its format is RERUN [ON {file-name-1 | "
-                        + "implementor-name-1}] EVERY {[END OF] {REEL | UNIT} | integer-1 RECORDS} OF file-name-2 ..., so "
-                        + "file-name-2 is required (§1985:VII.2.12.2)");
+                    Edition.Error(DiagnosticArms.RerunRecordsNoFile.FormatRerunFileName1Implementor);
                 else if (ResolveIoControlFile(countedName, "the RERUN clause") is { } counted)
                 {
                     if (!recordsFiles.Add(counted))
-                        Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
-                            $"a second RERUN clause's integer-1 RECORDS phrase names '{counted.DisplayName}' (§1985:VII.2.12.3 SR4 a: "
-                            + "\"When multiple integer-1 RECORDS phrases are specified, no two of them may specify the same "
-                            + "file-name-2.\")");
+                        Edition.Error(DiagnosticArms.RerunPhraseRepeated.WhenMultipleInteger1RecordsPhrases, counted.DisplayName);
                     else if (on is not null && onFile is null)
                         RecordRerunRecords(counted, on.GetText(), every.integerLiteral().Digits());
                 }
@@ -263,16 +239,10 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
             else if (every.cobolWord() is { } condition)
             {
                 if (on is null)
-                    Edition.Error(DiagnosticCatalog.RerunOnPhraseRequired,
-                        $"the RERUN clause's condition-name-1 phrase '{condition.GetText()}' has no ON phrase: the two forms of "
-                        + "the clause that write condition-name-1 name implementor-name-1 or file-name-1 in the ON phrase "
-                        + "(§1985:VII.2.12.4 GR2 f, g)");
+                    Edition.Error(DiagnosticArms.RerunOnPhraseRequired.TwoFormsClauseWriteConditionName, condition.GetText());
                 if (_host.Symbols.Identify(condition, NameClasses.SwitchCondition, report: true) is null)
                     using (Edition.At(condition))
-                        Edition.Error(DiagnosticCatalog.UndefinedReference,
-                            $"the RERUN clause names '{condition.GetText()}', which is not a condition-name of a switch status: "
-                            + "condition-name-1 is \"a particular status\" of a switch that \"must be defined in the SPECIAL-NAMES "
-                            + "paragraph\" (§1985:VII.2.12.4 GR2 f, g)");
+                        Edition.Error(DiagnosticArms.UndefinedReference.ConditionName1ParticularStatusSwitch, condition.GetText());
                 else
                     _rerunConditions.Add(condition);
             }
@@ -371,30 +341,17 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
             if (_host.Symbols.IdentifyFile(fn, report: true, NameReach.Own) is not { } file)
             {
                 complete = false;
-                Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{written}: '{name}' is not a file specified in the FILE-CONTROL paragraph of this source element "
-                    + "(" + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR1" : "§1985:VII.2.13.3 SR1",
-                        "§2023:12.4.6.4.3 SR2",
-                        y2002: "§2002:12.3.6.2 SR2",
-                        y2014: "§2014:12.4.6.2 SR2") + ": "
-                    + Edition.Edition.Cite("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
-                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
-                        y2002: "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"",
-                        y2014: "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"")
-                    + ")");
+                Edition.Error(sortFamily
+                    ? DiagnosticArms.SameClauseRule.NotFileSpecifiedFileControlParagraph
+                    : DiagnosticArms.SameClauseRule.NotFileSpecifiedFileControlParagraphSource, written, name);
                 continue;
             }
             if (file.IsExternal)
             {
                 complete = false;
-                Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{written}: file '{name}' references an external file connector ("
-                    + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR2" : "§1985:VII.2.13.3 SR2", "§2023:12.4.6.4.3 SR3",
-                        y2002: "§2002:12.3.6.2 SR3",
-                        y2014: "§2014:12.4.6.2 SR3") + ": "
-                    + Edition.Edition.Cite("\"File-name-1 and file-name-2 may not reference an external file connector.\"",
-                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"", y2002: "\"File-name-1 and file-name-2 shall not reference an external file connector.\"",
-                        y2014: "\"File-name-1 and file-name-2 shall not reference an external file connector.\"") + ")");
+                Edition.Error(sortFamily
+                    ? DiagnosticArms.SameClauseRule.FileReferencesExternalFileConnectorFile
+                    : DiagnosticArms.SameClauseRule.FileReferencesExternalFileConnectorFileName, written, name);
                 continue;
             }
             if (names.TryAdd(file, fn)) members.Add(file);
@@ -402,16 +359,14 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
             using var _ = Edition.At(same);
-            Edition.Error(DiagnosticCatalog.SameClauseRule,
-                $"{written} names {(distinct == 0 ? "no file" : "only one file")}: every SAME format prints "
-                + "\"file-name-1 { file-name-2 } …\" ("
-                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.2" : "§1985:VII.2.13.2", "§2023:12.4.6.4.2",
-                    y2002: "§2002:12.3.6.1",
-                    y2014: "§2014:12.4.6.1")
-                + ") and the clause is defined over \"two or more "
-                + "files referenced by file-name-1, file-name-2\" ("
-                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2",
-                    y2002: "§2002:12.3.6.3 GR1, GR2", y2014: "§2014:12.4.6.3 GR1, GR2") + ")");
+            Edition.Error(sortFamily
+                ? sortFamily
+                    ? DiagnosticArms.SameClauseRule.EverySameFormatPrintsFileName
+                    : DiagnosticArms.SameClauseRule.EverySameFormatPrintsFileName1
+                : sortFamily
+                    ? DiagnosticArms.SameClauseRule.EverySameFormatPrintsFileName1File
+                    : DiagnosticArms.SameClauseRule.EverySameFormatPrintsFileName1FileName, written,
+                distinct == 0 ? "no file" : "only one file");
         }
         return (members, names, complete);
     }
@@ -551,12 +506,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                     : f.Records.Any(r => r.Writes(DataClauseKind.Global)) ? "record description entry" : null;
                 if (where is null) continue;
                 using var _ = Edition.At(site.Names[f]);
-                Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{site.Clause.Written}: the {where} of file '{f.DisplayName}' includes the GLOBAL clause ("
-                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2", y2002: "§2002:13.16.25.2 SR2", y2014: "§2014:13.18.27.2 SR2")
-                    + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
-                    + "entries or the file description entries for these files "
-                    + Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall") + " not include the GLOBAL clause.\")");
+                Edition.Error(DiagnosticArms.SameClauseRule.FileIncludesGlobalClauseIfSame, site.Clause.Written, where, f.DisplayName);
             }
 
         foreach (var site in sites)
@@ -564,16 +514,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
             if (site.Clause.Kind != SameClauseKind.SortMergeArea || !site.Complete
                 || site.Clause.Members.Any(m => m.IsSortMerge)) continue;
             using var _ = Edition.At(site.Ctx);
-            Edition.Error(DiagnosticCatalog.SameClauseRule,
-                $"{site.Clause.Written} names no sort or merge file ("
-                + Edition.Edition.CiteRule("§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one "
-                        + "of the file-names must represent a sort or merge file.\"",
-                    "§2023:12.4.6.4.3 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
-                        + "a sort or merge file.\"",
-                    y2002: "§2002:12.3.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
-                        + "a sort or merge file.\"",
-                    y2014: "§2014:12.4.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
-                        + "a sort or merge file.\"") + ")");
+            Edition.Error(DiagnosticArms.SameClauseRule.NamesNoSortMergeFile, site.Clause.Written);
         }
 
         foreach (var area in sites.Where(s => s.Clause.Kind == SameClauseKind.Area))
@@ -582,19 +523,8 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                 var missing = SameMissingFrom(area.Clause, record.Clause);
                 if (missing.Count == 0 || missing.Count == area.Clause.Members.Count) continue;
                 using var _ = Edition.At(record.Ctx);
-                Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{record.Clause.Written} shares files with {area.Clause.Written} but omits {SameNames(missing)} "
-                    + "(" + Edition.Edition.CiteRule("§1985:VII.2.13.3 SR3c: \"If one or more file-names of a SAME AREA clause appear in a "
-                            + "SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause.\"",
-                        "§2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause "
-                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
-                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
-                        y2002: "§2002:12.3.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause "
-                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
-                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"",
-                        y2014: "§2014:12.4.6.2 SR9: \"If one or more file-names specified in a file-area format SAME clause "
-                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
-                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"") + ")");
+                Edition.Error(DiagnosticArms.SameClauseRule.SharesFilesOmits, record.Clause.Written, area.Clause.Written,
+                    SameNames(missing));
             }
 
         // SR10 asks the file-area format only. §1985:XI.2.5.3 SR5c says "that SAME clause" and could be read to take in
@@ -609,23 +539,8 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
                     var missing = SameMissingFrom(area.Clause, sm.Clause);
                     if (missing.Count == 0 || !reported.Add(sm)) continue;
                     using var _ = Edition.At(sm.Ctx);
-                    Edition.Error(DiagnosticCatalog.SameClauseRule,
-                        $"{sm.Clause.Written} names '{f.DisplayName}', which {area.Clause.Written} also names, but omits "
-                        + $"{SameNames(missing)} (" + Edition.Edition.CiteRule("§1985:XI.2.5.3 SR5c: \"If a file-name that does not represent "
-                                + "a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of "
-                                + "the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"",
-                            "§2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other "
-                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
-                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
-                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
-                            y2002: "§2002:12.3.6.2 SR10: \"If a file-name that represents a file other "
-                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
-                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
-                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"",
-                            y2014: "§2014:12.4.6.2 SR10: \"If a file-name that represents a file other "
-                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
-                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
-                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"") + ")");
+                    Edition.Error(DiagnosticArms.SameClauseRule.NamesAlsoNamesOmits, sm.Clause.Written, f.DisplayName, area.Clause.Written,
+                        SameNames(missing));
                 }
         }
     }

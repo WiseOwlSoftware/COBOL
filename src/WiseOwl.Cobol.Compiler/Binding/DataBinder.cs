@@ -502,14 +502,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UnitIsContained && program.environmentDivision()?.configurationSection() is { } containedConfiguration)
         {
             using var configurationAt = Edition.At(containedConfiguration);   // the section as written
-            Edition.Error(DiagnosticCatalog.ConfigurationSectionInContainedProgram,
-                "a CONFIGURATION SECTION is specified in a program contained within another program; the "
-                + "containing program's configuration section applies to it " + Edition.Edition.Cite(
-                    "(§1985:VI.4.2: \"The entries explicitly or implicitly stated in the Configuration Section of a program which "
-                    + "contains other programs apply to each contained program\")",
-                    "(ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)",
-                    y2002: "(ISO §2002:12.2.2 SR1 / §2002:12.2.3 GR1)",
-                    y2014: "(ISO §2014:12.3.2 SR1 / §2014:12.3.3 GR1)"));
+            Edition.Error(DiagnosticArms.ConfigurationSectionInContainedProgram.ConfigurationSectionSpecifiedProgramContainedWithin);
         }
 
         // ARITHMETIC mode validity (§2023:11.9.5 / §2023:8.8.1): NATIVE, STANDARD-DECIMAL, and plain STANDARD are

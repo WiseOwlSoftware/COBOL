@@ -197,10 +197,7 @@ internal static class AssignTargetRule
         };
         if (type is null) return;
         using var _ = edition.At(word);
-        edition.Error(DiagnosticCatalog.AssignNameOfAnotherType, $"ASSIGN TO {spelling}: '{spelling}' is a {type} of this implementation, and device-name-1 shall "
-            + $"be a device-name ({edition.Edition.CiteFrom2002("§2002:8.3.1.1.2", "§2023:8.3.2.3.1", y2014: "§2014:8.3.1.1.2")}: \"a given system-name shall not belong to "
-            + "more than one of the following types of system-names: device-name, feature-name, and switch-name\"); a file of that name is assigned by "
-            + $"the literal: ASSIGN TO \"{spelling}\"");
+        edition.Error(DiagnosticArms.AssignNameOfAnotherType.ImplementationDeviceName1DeviceName, spelling, type);
     }
 
     /// <summary>The rule that literal-1 of the ASSIGN clause is an alphanumeric literal and no figurative constant, in the edition in

@@ -15,5 +15,19 @@
     "COBOL1795 — §2023:11.10.3 syntax rule 2, the PROGRAM-ID Format-1 placement rule. A contained",
     "program is not externalized at all (§2023:8.3.2.2 2) externalizes <q>program-names of outermost programs</q>), so",
     "the phrase that names its externalized form is illegal there."
+  ],
+  "arms": [
+    {
+      "name": "Literal1NotSpecifiedProgramContained",
+      "template": "{0} '{1}' AS {2}: literal-1 shall not be specified in a program that is contained within another program ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:11.9.2 SR2",
+          "later": "§2023:11.10.3 SR2",
+          "y2002": "§2002:11.9.2 SR2",
+          "y2014": "§2014:11.10.2 SR2"
+        }
+      ]
+    }
   ]
 }

@@ -11,5 +11,22 @@
     "description entries of the REPORT SECTION; remove the entries, or describe a separate file for records."
   ],
   "citation": "ISO §2023:13.4.5.3 SR8",
-  "rule1985": "§1985:XIII.3.2.3 SR4"
+  "rule1985": "§1985:XIII.3.2.3 SR4",
+  "arms": [
+    {
+      "name": "FileDescriptionEntrySpecifiesReportClause",
+      "template": [
+        "file description entry '{0}' specifies a REPORT clause and has {1} record description or constant entr{2} subordinate ",
+        "to it — {rule0} Remove them; the report's lines come from its REPORT SECTION description."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.2.3 SR4: \"No record description entries may follow the file description entry for a report file.\"",
+          "later": "§2023:13.4.5.3 SR8: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"",
+          "y2002": "§2002:13.3.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"",
+          "y2014": "§2014:13.4.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\""
+        }
+      ]
+    }
+  ]
 }

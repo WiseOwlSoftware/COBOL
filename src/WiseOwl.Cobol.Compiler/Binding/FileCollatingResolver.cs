@@ -67,8 +67,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
     {
         using var fileLevelAt = Edition.At(file.ClauseOrEntryAt(file.FileLevelCollatingAt));   // the file-level clause
         if (file.FileLevelCollatingCount > 1)
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': at most one file-level "
-                + "COLLATING SEQUENCE clause may be specified in one file control entry (ISO §2023:12.4.5.7.3 SR3)");
+            Edition.Error(DiagnosticArms.FileCollatingKey.AtMostOneFileLevelCollating, file.DisplayName);
         if (file.FileLevelCollating is null && file.KeyLevelCollating.Count == 0) return;   // no clause → native
 
         // ⛔ THIS IS §2023:12.4.5.2 SR8's FIRST SENTENCE over the collating-sequence-clause operand, not §2023:12.4.5.7.1.
@@ -81,9 +80,8 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
         // a guard from its report would leave the resolution running on an entry it has already refused.
         if (file.Organization != FileOrganization.Indexed)
         {
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': a file-control COLLATING "
-                + "SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed file — this "
-                + $"file is {file.OrganizationFace(Edition.Edition)} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + $")");
+            Edition.Error(DiagnosticArms.FileCollatingKey.FileControlCollatingSequenceClauseFormat, file.DisplayName,
+                file.OrganizationFace(Edition.Edition));
             return;
         }
 
@@ -116,8 +114,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
                 k.Key = CollatingKeyNamed(file, k, fileKeys, written);
                 if (k.Key is null) continue;
                 if (namedIn.Register(k.Key) is ConstructOperand.Duplicate)   // an EARLIER clause named it
-                    Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': key '{written}' is "
-                        + "named in more than one COLLATING SEQUENCE clause (ISO §2023:12.4.5.7.3 SR8)");
+                    Edition.Error(DiagnosticArms.FileCollatingKey.KeyNamedMoreThanOneCollating, file.DisplayName, written);
             }
             namedIn.EndConstruct();   // the clause is complete — a repeat from here on is across clauses
             // SR7 — alphabet-name-3 against the class of EACH key the clause names: "When the class of data-name-1
@@ -126,20 +123,16 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             // alphanumeric collating sequence." An undeclared alphabet breaks both halves and is said once.
             if (!alphabet3.IsAlphabetName)
             {
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
-                    + $"OF {string.Join(' ', keys.Select(k => k.Operand.Written))} IS '{alphabet3.Name}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES "
-                    + "(ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + ")");
+                Edition.Error(DiagnosticArms.FileCollatingAlphabet.CollatingSequenceAlphabetName3Names, file.DisplayName,
+                    string.Join(' ', keys.Select(k => k.Operand.Written)), alphabet3.Name);
                 continue;
             }
             foreach (var k in keys.Where(k => k.Key is not null).DistinctBy(k => k.Key!, ReferenceEqualityComparer.Instance))
                 if (k.Key is { } key && ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)
                     && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alphabet3, IsNationalKey(key)) is { } fault)
-                    Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING "
-                        + $"SEQUENCE OF '{k.Operand.Written}' IS '{alphabet3.Name}' — "
-                        + $"'{k.Operand.Written}' is of class "
-                        + $"{(IsNationalKey(key) ? "national" : "alphanumeric")}, so alphabet-name-3 shall reference an "
-                        + $"alphabet that defines {(IsNationalKey(key) ? "a national" : "an alphanumeric")} collating "
-                        + $"sequence; {fault} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + $")");
+                    Edition.Error(DiagnosticArms.FileCollatingAlphabet.CollatingSequenceClassAlphabetName3, file.DisplayName,
+                        k.Operand.Written, alphabet3.Name, IsNationalKey(key) ? "national" : "alphanumeric",
+                        IsNationalKey(key) ? "a national" : "an alphanumeric", fault);
         }
 
         // SR1/SR2 — the Format-1 alphabet names, screened as WRITTEN, whatever keys they end up reaching.
@@ -147,13 +140,10 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
             if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alnum, national: false) is { } f1)
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
-                    + $"'{alnum.Name}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating "
-                    + $"sequence; {f1} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR1", "§2023:12.4.5.7.3 SR1", y2014: "§2014:12.4.4.6.2 SR1") + $")");
+                Edition.Error(DiagnosticArms.FileCollatingAlphabet.CollatingSequenceAlphabetName1Reference, file.DisplayName, alnum.Name,
+                    f1);
             if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, nat, national: true) is { } f2)
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
-                    + $"'{nat.Name}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
-                    + $"sequence; {f2} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR2", "§2023:12.4.5.7.3 SR2", y2014: "§2014:12.4.4.6.2 SR2") + $")");
+                Edition.Error(DiagnosticArms.FileCollatingAlphabet.CollatingSequenceAlphabetName2Reference, file.DisplayName, nat.Name, f2);
         }
 
         file.PrimeKeyCollation = ResolveKeyCollating(file, file.PrimeKey);
@@ -195,9 +185,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
                 _ => null,
             };
         if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': COLLATING SEQUENCE OF "
-                + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.6.2 SR4/SR5", "§2023:12.4.5.7.3 SR4/SR5", y2014: "§2014:12.4.4.6.2 SR4/SR5")})");
+            Edition.Error(DiagnosticArms.FileCollatingKey.CollatingSequenceNotRecordKeyAlternate, file.DisplayName, written);
         return null;
     }
 

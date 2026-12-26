@@ -21,5 +21,44 @@
   "doc": [
     "COBOL2097 — §2023:8.4.2.3.3 SR3: the reference writes a number of subscripts other than the number",
     "of OCCURS clauses in the description of the table element being referenced."
+  ],
+  "arms": [
+    {
+      "name": "TableSitsInsideEnclosingOccursClause",
+      "template": [
+        "'{0}': the table '{1}' sits inside {2} enclosing OCCURS clause{3}, so the SORT subject writes {2} subscript{4}, ",
+        "outermost first, and none for '{1}' itself — the level the statement sorts; ALL may stand as the rightmost one; {5} ",
+        "written ({rule0}; {cite1})."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.2.2 SR3, SR5 d), SR6",
+          "later": "§2023:8.4.2.3.3 SR3, SR5 e), SR6",
+          "y2002": "§2002:8.4.1.2.2 SR3, SR5 d), SR6",
+          "y2014": "§2014:8.4.1.2.2 SR3, SR5 e), SR6"
+        },
+        {
+          "y1985": "§2002:14.8.36.2 SR13",
+          "later": "§2023:14.9.40.3 SR13",
+          "y2002": "§2002:14.8.36.2 SR13",
+          "y2014": "§2014:14.9.36.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "SubscriptWrittenDescriptionContainsOccursClause",
+      "template": [
+        "'{0}': {1} subscript{2} written, but the description of '{3}' contains {4} OCCURS clause{5}; {rule0} requires one ",
+        "subscript per OCCURS clause, written in the order of successively less inclusive dimensions of the table."
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.2.3.3 SR3",
+          "y2002": "§2002:8.4.1.2.2 SR3",
+          "y2014": "§2014:8.4.1.2.2 SR3"
+        }
+      ]
+    }
   ]
 }

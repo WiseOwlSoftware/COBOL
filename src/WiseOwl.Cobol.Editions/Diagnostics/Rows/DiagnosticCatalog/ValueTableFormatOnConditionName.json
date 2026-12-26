@@ -17,5 +17,22 @@
     "<c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref=\"ValueFormatRequiresLevel88\"/>.",
     "The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and",
     "<c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet)."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseWrittenTableFormatLiteral",
+      "template": [
+        "{0}: the VALUE clause is written in the table format (literal FROM (subscripts) [TO (subscripts)]), which describes ",
+        "the initial value of table elements; {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "a condition-name entry is \"88 condition-name-1 value-clause\", \"where value-clause is described in 13.18.63, VALUE clause (condition-name format)\" (ISO §2023:13.16.2)",
+          "y2002": "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2002:13.16.61.2 SR9)",
+          "y2014": "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2014:13.18.63.2 SR10)"
+        }
+      ]
+    }
   ]
 }

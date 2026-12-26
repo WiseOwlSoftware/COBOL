@@ -17,5 +17,22 @@
     "COBOL2648 — a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /",
     "SR5 / SR6 or the §2023:14.2.1 using-phrase format. <c>ProcedureHeaderScreen</c> is its only reporter,",
     "called by the program / function arm and the method arm alike."
+  ],
+  "arms": [
+    {
+      "name": "FormalParameterWrittenOptionalAfterValue",
+      "template": [
+        "{0}: formal parameter '{1}' is written OPTIONAL after a BY VALUE phrase — the OPTIONAL word belongs to the BY ",
+        "REFERENCE alternative of the using-phrase only ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.2.1",
+          "later": "§2023:14.2.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

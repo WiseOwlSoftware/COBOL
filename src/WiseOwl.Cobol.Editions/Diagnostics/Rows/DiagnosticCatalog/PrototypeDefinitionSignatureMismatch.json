@@ -11,5 +11,34 @@
   ],
   "citation": "ISO §2023:10.6.2 SR2, SR3; §2023:8.13; §2023:13.7.3 SR2",
   "no1985Reason": "No1985Function",
-  "doc": "COBOL1513 — prototype definition signature mismatch."
+  "doc": "COBOL1513 — prototype definition signature mismatch.",
+  "arms": [
+    {
+      "name": "TheyDifferFirstSignaturesTwoCompilation",
+      "template": [
+        "{0} prototype '{1}' and the {0} {2} '{3}' share the externalized name \"{4}\" but not a signature: they differ first in ",
+        "{5}; the signatures of these two compilation units shall be the same ({rule0} {6}; {cite1}; {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:10.6.2",
+          "later": "§2023:10.6.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.7.3 SR2",
+          "later": "§2023:13.7.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

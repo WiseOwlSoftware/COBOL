@@ -10,5 +10,76 @@
   ],
   "citation": "ISO §2023:14.2.2 SR7, SR8, SR9",
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0858 — raising phrase name invalid."
+  "doc": "COBOL0858 — raising phrase name invalid.",
+  "arms": [
+    {
+      "name": "ExceptionNameHereLevel3Ec",
+      "template": "{0} {1}: an exception-name here shall be a level-3 EC-USER name ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR7",
+          "later": "§2023:14.2.2 SR7",
+          "y2002": "§2002:14.1.2 SR7",
+          "y2014": "§2014:14.2.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "InterfaceFactoryPhraseBelongs1Alternative",
+      "template": [
+        "{0} FACTORY OF {1}: '{1}' is an interface, and the FACTORY phrase belongs to the {2}-1 alternative only ({rule0} ",
+        "general format; {rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.1",
+          "later": "§2023:14.2.1",
+          "y2002": "§2002:14.1.1",
+          "y2014": "§2014:14.2.1"
+        },
+        {
+          "y1985": "§2002:14.1.2 SR8",
+          "later": "§2023:14.2.2 SR8",
+          "y2002": "§2002:14.1.2 SR8",
+          "y2014": "§2014:14.2.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "NotClassSourceElementMayReference",
+      "template": "{0} FACTORY OF {1}: not a class this source element may reference ({rule0} / {rule1})",
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR8",
+          "later": "§2023:14.2.2 SR8",
+          "y2002": "§2002:14.1.2 SR8",
+          "y2014": "§2014:14.2.2 SR8"
+        },
+        {
+          "y1985": "§2002:8.4.5.3",
+          "later": "§2023:8.4.6.4",
+          "y2002": "§2002:8.4.5.3",
+          "y2014": "§2014:8.4.5.3"
+        }
+      ]
+    },
+    {
+      "name": "NotExceptionNameNotClassInterface",
+      "template": "{0} {1}: not an exception-name, and not a class or interface this source element may reference ({rule0} / {rule1})",
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR7–SR9",
+          "later": "§2023:14.2.2 SR7–SR9",
+          "y2002": "§2002:14.1.2 SR7–SR9",
+          "y2014": "§2014:14.2.2 SR7–SR9"
+        },
+        {
+          "y1985": "§2002:8.4.5.3",
+          "later": "§2023:8.4.6.4",
+          "y2002": "§2002:8.4.5.3",
+          "y2014": "§2014:8.4.5.3"
+        }
+      ]
+    }
+  ]
 }

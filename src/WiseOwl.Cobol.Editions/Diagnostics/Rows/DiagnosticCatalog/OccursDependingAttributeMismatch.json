@@ -23,6 +23,37 @@
       "name": "OccursDepending",
       "template": "OCCURS DEPENDING ON '{0}' on '{1}': {2}{3}",
       "citations": []
+    },
+    {
+      "name": "OccursDependingReportGlobalDataName",
+      "template": [
+        "RD '{0}': OCCURS … DEPENDING ON '{1}' — the report is global and data-name-1 is described in the data division of a ",
+        "containing program: \"shall reference a data item that is described in the same data division\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR18",
+          "later": "§2023:13.18.38.3 SR18",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OccursDependingReportGlobalDataName1",
+      "template": [
+        "RD '{0}': OCCURS … DEPENDING ON '{1}' — the report is global and data-name-1 is not a global name: \"If the OCCURS ",
+        "clause is specified in an entry subordinate to one containing the GLOBAL clause, data-name-1, if specified, shall be ",
+        "a global name\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR18",
+          "later": "§2023:13.18.38.3 SR18",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
     }
   ]
 }

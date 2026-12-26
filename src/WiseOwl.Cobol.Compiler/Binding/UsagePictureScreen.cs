@@ -50,12 +50,9 @@ internal static class UsagePictureScreen
         if (currencyClass is { } literal7Class && category is PicCategory.NumericEdited
             && UsageFamilies.IsDisplayOrNational(usage)
             && (literal7Class is LiteralClass.National) != (usage is Usage.National))
-            edition.Error(DiagnosticCatalog.CurrencySymbolClassUsage, $"{where}: the currency symbol of PICTURE {picture} "
-                + $"is defined by a{(literal7Class is LiteralClass.National ? " national" : "n alphanumeric")} literal-7 "
-                + "of a CURRENCY SIGN clause (written, or implied for '$' from COBOL-2014), so it may be used only to "
-                + $"define a numeric-edited item with usage {(literal7Class is LiteralClass.National ? "national" : "display")}"
-                + $", not one with USAGE {UsageFamilies.UsageWord(usage)} ("
-                + edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2014: "§2014:12.3.6.2 SR28") + ")");
+            edition.Error(DiagnosticArms.CurrencySymbolClassUsage.CurrencySymbolPictureDefinedLiteral7, where, picture,
+                literal7Class is LiteralClass.National ? " national" : "n alphanumeric",
+                literal7Class is LiteralClass.National ? "national" : "display", UsageFamilies.UsageWord(usage));
 
         // ⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. Below the edition that introduced national or boolean data, the
         // symbol 'N' or '1' and the words NATIONAL and BIT are not that edition's language at all: COBOL-85's PICTURE symbols
@@ -76,9 +73,8 @@ internal static class UsagePictureScreen
         {
             if (explicitUsage && usage is not Usage.National && !nationalGated)
             {
-                edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a national PICTURE (symbol N) admits only USAGE "
-                    + $"NATIONAL, not {UsageFamilies.UsageWord(usage)} ({edition.Edition.CiteRule("§2023:13.18.60.3 SR20", "§2023:13.18.60.3 SR20", y2002: "§2002:13.16.58.2 SR19", y2014: "§2014:13.18.60.2 SR20")}; SR13a implies NATIONAL "
-                    + "when no USAGE clause is specified)");
+                edition.Error(DiagnosticArms.UsageClauseCompatibility.NationalPictureSymbolNAdmitsOnly, where,
+                    UsageFamilies.UsageWord(usage));
                 return null;
             }
             return Usage.National;
@@ -98,9 +94,8 @@ internal static class UsagePictureScreen
                     return usage;
                 default:
                     if (booleanGated) return Usage.Display;
-                    edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a boolean PICTURE (symbol 1) admits only USAGE "
-                        + $"DISPLAY, BIT, or NATIONAL, not {UsageFamilies.UsageWord(usage)} "
-                        + $"({edition.Edition.CiteRule("§2023:13.18.60.3 SR5", "§2023:13.18.60.3 SR5", y2002: "§2002:13.16.58.2 SR4", y2014: "§2014:13.18.60.2 SR5")}/SR12/SR13b)");
+                    edition.Error(DiagnosticArms.UsageClauseCompatibility.BooleanPictureSymbol1AdmitsOnly, where,
+                        UsageFamilies.UsageWord(usage));
                     return null;
             }
 
@@ -109,8 +104,7 @@ internal static class UsagePictureScreen
         if (usage is Usage.Bit)
         {
             if (booleanGated) return null;
-            edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE BIT requires a boolean PICTURE (symbol 1 only) — "
-                + $"PICTURE {picture} is not boolean ({edition.Edition.CiteRule("§2023:13.18.60.3 SR5", "§2023:13.18.60.3 SR5", y2002: "§2002:13.16.58.2 SR4", y2014: "§2014:13.18.60.2 SR5")})");
+            edition.Error(DiagnosticArms.UsageClauseCompatibility.UsageBitRequiresBooleanPictureSymbol, where, picture);
             return null;
         }
 
@@ -124,10 +118,7 @@ internal static class UsagePictureScreen
             if (category is PicCategory.Alphanumeric)
             {
                 if (nationalGated) return null;
-                edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE NATIONAL may not be specified with an "
-                    + $"alphabetic or alphanumeric PICTURE ({picture}) — it admits boolean, national, "
-                    + $"national-edited, numeric, and numeric-edited pictures only ({edition.Edition.CiteRule("§2023:13.18.60.3 SR12", "§2023:13.18.60.3 SR12", y2002: "§2002:13.16.58.2 SR11", y2014: "§2014:13.18.60.2 SR12")}; "
-                    + $"{edition.Edition.Cite("§2023:13.18.40.3 SR30", "§2023:13.18.40.3 SR30", y2002: "§2002:13.16.38.2 SR27", y2014: "§2014:13.18.40.2 SR28")})");
+                edition.Error(DiagnosticArms.UsageClauseCompatibility.UsageNationalMayNotSpecifiedAlphabetic, where, picture);
                 return null;
             }
             // A national-form NUMERIC or NUMERIC-EDITED item. §2023:13.18.40.4 GR1 — "When the usage of the subject
@@ -151,12 +142,9 @@ internal static class UsagePictureScreen
         {
             // ⛔ UsageFamilies.UsageWord is THE spelling table (it has the drift test) — a three-member copy here would render
             // the C# enum name in its default arm.
-            edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE {UsageFamilies.UsageWord(usage)} requires a PICTURE that describes a numeric "
-                + $"item — PICTURE {picture} is "
-                + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
-                + " (" + edition.Edition.CiteRuleByChain("§2023:13.18.60.3 SR3",
-                    y2002: "§2002:13.16.58.2 SR3",
-                    y2014: "§2014:13.18.60.2 SR3") + ")");
+            edition.Error(DiagnosticArms.UsageClauseCompatibility.UsageRequiresPictureDescribesNumericItem, where,
+                UsageFamilies.UsageWord(usage), picture,
+                category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric");
             return null;
         }
 

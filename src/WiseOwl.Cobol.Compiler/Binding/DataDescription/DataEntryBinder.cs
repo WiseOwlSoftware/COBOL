@@ -141,8 +141,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         // representation is the LOCALE's (§2023:13.18.40.5 GR13). The SCREEN description twin (§2023:13.17.3 SR9) rides the
         // screen arm; a REPORT GROUP entry carries NO such rule (§2023:13.15.3) and the pair is legal there.
         if (pic is { LocaleEdit: not null } && clauses.OwnSign is not null)
-            Edition.Error(DiagnosticCatalog.SignClauseWithLocalePicture, $"{clauses.Where}: the SIGN clause shall not be "
-                + "specified when the LOCALE phrase of the PICTURE clause is specified (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR17", "§2023:13.16.3 SR19", y2014: "§2014:13.16.2 SR19") + ")");
+            Edition.Error(DiagnosticArms.SignClauseWithLocalePicture.SignClauseNotSpecifiedWhenLocale, clauses.Where);
         return pic;
     }
 
@@ -244,11 +243,9 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             return;
         }
         using var _ = Edition.At(clause.At);
-        Edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-            $"SELECT WHEN is written in data description entry '{item.DisplayName}', "
-            + (item.Level == 1 ? "which is not in the file, linkage, local-storage or working-storage section" : $"whose level number is {item.Level:00}")
-            + ": a SELECT WHEN clause may be specified only at the 01 level of a record description entry in one of those sections "
-            + $"({RecordFormatCitations.SelectWhen(Edition.DialectLevel, "SR1")})");
+        Edition.Error(DiagnosticArms.SelectWhenClauseViolation.SelectWhenClauseMaySpecifiedOnly, item.DisplayName,
+            item.Level == 1 ? "which is not in the file, linkage, local-storage or working-storage section" : $"whose level number is {item.Level:00}",
+            RecordFormatCitations.SelectWhen(Edition.DialectLevel, "SR1"));
     }
 
     /// <summary>The clauses <paramref name="entry"/> writes, less the <paramref name="refused"/> ones, as its item keeps them

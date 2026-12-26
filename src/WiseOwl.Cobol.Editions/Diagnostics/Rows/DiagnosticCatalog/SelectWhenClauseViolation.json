@@ -83,6 +83,14 @@
         "'{2}', and file '{3}' has a FORMAT clause ({4})"
       ],
       "citations": []
+    },
+    {
+      "name": "SelectWhenClauseMaySpecifiedOnly",
+      "template": [
+        "SELECT WHEN is written in data description entry '{0}', {1}: a SELECT WHEN clause may be specified only at the 01 ",
+        "level of a record description entry in one of those sections ({2})"
+      ],
+      "citations": []
     }
   ]
 }

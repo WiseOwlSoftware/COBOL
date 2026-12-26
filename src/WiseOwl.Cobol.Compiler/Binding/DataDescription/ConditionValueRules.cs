@@ -54,14 +54,11 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 order = CompareConditionValues(ord, ConditionValueOf(parent, lo, width), ConditionValueOf(parent, hi, width));
             }
             if (order >= 0)
-                Edition.Error(DiagnosticCatalog.ValueThroughNotAscending, subject + ": the VALUE "
-                    + $"range {lo} THRU {hi} does not ascend — {lo} is {(order == 0 ? "equal to" : "greater than")} "
-                    + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of {(contentEntry ? "literal-5" : "literal-2")} shall be "
-                    + $"less than the value of {(contentEntry ? "literal-6" : "literal-3")} ({(contentEntry
-                        ? Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR28", "§2023:13.18.63.3 SR38", y2014: "§2014:13.18.63.2 SR31")
-                        : Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26",
-                            y2002: "§2002:13.16.61.2 SR18",
-                            y2014: "§2014:13.18.63.2 SR21"))})");
+                Edition.Error(contentEntry
+                    ? DiagnosticArms.ValueThroughNotAscending.ValueRangeThruDoesNotAscend
+                    : DiagnosticArms.ValueThroughNotAscending.ValueRangeThruDoesNotAscendValue, subject, lo, hi,
+                    order == 0 ? "equal to" : "greater than", cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "",
+                    contentEntry ? "literal-5" : "literal-2", contentEntry ? "literal-6" : "literal-3");
         }
     }
 
@@ -126,10 +123,9 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 && CompareConditionValues(ord, v4, vhi) <= 0) Report(lo, hi);
         }
 
-        void Report(string lo, string? hi) => Edition.Error(DiagnosticCatalog.FalseValueNotDistinct,
-            $"{where}: the FALSE-phrase literal {raw} is {(hi is null ? $"equal to the VALUE literal {lo}"
-                : $"within the VALUE range {lo} THRU {hi}")}, so it is a value for which the condition-name is "
-            + $"TRUE — literal-4 shall name a FALSE value ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR27", "§2023:13.18.63.3 SR27", y2002: "§2002:13.16.61.2 SR19", y2014: "§2014:13.18.63.2 SR22")})");
+        void Report(string lo, string? hi) => Edition.Error(DiagnosticArms.FalseValueNotDistinct.FalsePhraseLiteralValueConditionName,
+            where, raw, hi is null ? $"equal to the VALUE literal {lo}"
+                : $"within the VALUE range {lo} THRU {hi}");
     }
 
     /// <summary>⛔ THE ONE "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE OPERAND, over its conditional variable

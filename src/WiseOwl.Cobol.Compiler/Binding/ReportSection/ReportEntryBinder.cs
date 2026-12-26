@@ -172,11 +172,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             {
                 // The rule is about the FIRST entry: one report, at that entry, for every entry that stands before the first level 1.
                 if (at.Index == 0 && ordinal == 0)
-                    Edition.Error(DiagnosticCatalog.ReportGroupBefore01, $"RD '{model.DisplayName}': report group entry before any 01-level entry ("
-                        + Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\"",
-                            "§2023:13.15.3 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
-                            y2002: "§2002:13.13.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
-                            y2014: "§2014:13.15.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"") + ")");
+                    Edition.Error(DiagnosticArms.ReportGroupBefore01.ReportGroupEntryBeforeAny01, model.DisplayName);
                 return;
             }
             var chain = st.Chain;
@@ -258,10 +254,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     var alignment = written?.CENTER() is not null ? ReportColumnAlignment.Center
                         : written?.RIGHT() is not null ? ReportColumnAlignment.Right : ReportColumnAlignment.Left;
                     if (written is not null && cc.reportColumnOperand().Any(o => o.reportRelativeSign() is not null))
-                        Edition.Error(DiagnosticCatalog.ReportColumnAlignmentNotAbsolute, $"RD '{model.DisplayName}' entry "
-                            + $"'{entryName ?? "FILLER"}': the COLUMN clause writes "
-                            + $"{written.GetText().ToUpperInvariant()} and a relative (PLUS) operand; "
-                            + "if LEFT, CENTER, or RIGHT is specified, all the operands shall be absolute (ISO §2023:13.18.14.3 SR9)");
+                        Edition.Error(DiagnosticArms.ReportColumnAlignmentNotAbsolute.ColumnClauseWritesRelativePlusOperand,
+                            model.DisplayName, entryName ?? "FILLER", written.GetText().ToUpperInvariant());
                     foreach (var op in cc.reportColumnOperand())
                     {
                         bool relative = op.reportRelativeSign() is not null;
@@ -272,11 +266,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                         // decidable here against ReportModel.PageWidth (the PAGE clause's integer-2, else GR5's 999). A
                         // COBOL-85 report has no page width, and its COLUMN NUMBER clause no bound (§1985:XIII.3.11.3).
                         if (model.PageWidth is { } pageWidth && column > pageWidth)
-                            Edition.Error(DiagnosticCatalog.ReportColumnBeyondPageWidth, $"RD '{model.DisplayName}' entry "
-                                + $"'{entryName ?? "FILLER"}': the COLUMN clause's {(relative ? "relative offset" : "column")} "
-                                + $"{column} exceeds the page width {pageWidth}"
-                                + (model.PageWidthWritten ? "" : $" (assumed 999, {Edition.Edition.CiteFrom2002("§2002:13.16.37.3 GR5", "§2023:13.18.39.4 GR5", y2014: "§2014:13.18.39.3 GR5")})")
-                                + $" ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.14.2 SR6", "§2023:13.18.14.3 SR6", y2014: "§2014:13.18.14.2 SR6")})");
+                            Edition.Error(model.PageWidthWritten
+                                ? DiagnosticArms.ReportColumnBeyondPageWidth.ColumnClauseExceedsPageWidth
+                                : DiagnosticArms.ReportColumnBeyondPageWidth.ColumnClauseExceedsPageWidthAssumed, model.DisplayName,
+                                entryName ?? "FILLER", relative ? "relative offset" : "column", column, pageWidth);
                         columns.Add(new ReportColumnSpec(relative, column, alignment));
                     }
                 }
@@ -340,9 +333,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // GROUP INDICATE shall not share an entry with PRESENT WHEN (ISO §2023:13.15.3 SR17 — GROUP INDICATE IS
             // a fixed-condition PRESENT WHEN, §2023:13.18.28.4 GR1).
             if (groupIndicate && ownCond is not null)
-                Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': the GROUP "
-                    + "INDICATE clause shall not be specified in an entry in which the PRESENT WHEN clause is "
-                    + $"specified (ISO §2023:13.15.3 SR17{Since2002})");
+                Edition.Error(DiagnosticArms.ReportGroupClauseRule.GroupIndicateClauseNotSpecifiedEntry, model.DisplayName,
+                    entryName ?? "FILLER", Since2002);
 
             // ⛔ THE MULTI-OPERAND REPETITION RULE, ONE READER FOR BOTH CLAUSES. ISO
             // §2023:13.18.63.3 SR35 (VALUE) and §2023:13.18.53.3 SR6 (SOURCE) are the SAME rule written twice, and their
@@ -368,14 +360,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // here too, and it is the only thing that makes GR1's inheritance unambiguous.
             if (usageText is not null && inheritedUsage is not null
                 && !CobolNames.Same(usageText, inheritedUsage))
-                Edition.Error(DiagnosticCatalog.ReportUsageNotDisplayOrNational, $"RD '{model.DisplayName}' entry "
-                    + $"'{entryName ?? "FILLER"}': USAGE {usageText} contradicts the USAGE {inheritedUsage} "
-                    + "written on the group entry above it — when a USAGE clause is written on a group item and "
-                    + "on an entry subordinate to it, the same usage shall be specified in both ("
-                    + Edition.Edition.CiteRule("§1985:XIII.3.21.3 SR3",
-                        "§2023:13.18.60.3 SR2, imported into the report group description entry by §2023:13.15.4 GR2",
-                        y2002: "§2002:13.16.58.2 SR2, imported into the report group description entry by §2002:13.13.3 GR2",
-                        y2014: "§2014:13.18.60.2 SR2, imported into the report group description entry by §2014:13.15.3 GR2") + ")");
+                Edition.Error(DiagnosticArms.ReportUsageNotDisplayOrNational.UsageContradictsUsageWrittenGroupEntry, model.DisplayName,
+                    entryName ?? "FILLER", usageText, inheritedUsage);
 
             // §2023:13.18.28.4 GR1 with §2023:13.18.41.4 GR2b: from COBOL-2002 an entry that is not indicated is "as though the entry were omitted", its LINE
             // clause and its value as an addend included. §1985:XIII.3.13.4 GR1 ignores the SOURCE or VALUE clause alone, "and spaces supplied".
@@ -483,13 +469,9 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     // ScreenReportEntryClausePresence; what is left here is the VALUE-only entry, whose PICTURE SR14
                     // implies only from an alphanumeric, boolean or national literal that is not zero-length.
                     if (sourceOpsWritten == 0 && sumClause is null)
-                        Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"RD '{model.DisplayName}': printable item at COLUMN {col} "
-                            + "has a VALUE clause but no PICTURE clause, " + Edition.Edition.Choose("and the PICTURE clause is mandatory in every clause "
-                                + "combination permitted for the entry (", "and none is implied: the PICTURE clause may be "
-                            + "omitted only when an alphanumeric, boolean or national literal that is not a zero-length "
-                            + (valueRaws.Count > 1 ? "literal is specified in the VALUE clause, and every literal of a clause that has several is one of those and "
-                                + "all are of one class (" : "literal is specified in the VALUE clause ("))
-                            + $"{Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
+                        Edition.Error(DiagnosticArms.ReportEntryClausePresence.PrintableItemAtColumnValueClause, model.DisplayName, col,
+                            valueRaws.Count > 1 ? "literal is specified in the VALUE clause, and every literal of a clause that has several is one of those and "
+                                + "all are of one class (" : "literal is specified in the VALUE clause (");
                     chain.Add((level, ownCond, ReportOperandBinder.EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
@@ -510,8 +492,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     && ClauseSubjectRules.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
                         reportGroup: true) is { } signDefect)
                 {
-                    Edition.Error(DiagnosticCatalog.SignClauseSubject,
-                        $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': {signDefect}");
+                    Edition.Error(DiagnosticArms.SignClauseSubject.RdEntry, model.DisplayName, entryName ?? "FILLER", signDefect);
                     ownSign = null;
                 }
                 // ⛔ §2023:13.15.4 GR2 — "the USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED clauses are the same clauses as
@@ -524,14 +505,12 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 {
                     // A recovery profile (the PICTURE refused by its own rule) has no category to judge.
                     if (!pic.IsRecovery)
-                        Edition.Error(DiagnosticCatalog.ClauseSubjectCategory,
-                            $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': {bwzFault}");
+                        Edition.Error(DiagnosticArms.ClauseSubjectCategory.RdEntry, model.DisplayName, entryName ?? "FILLER", bwzFault);
                     blankWhenZero = false;
                 }
                 if (justified && ClauseSubjectRules.JustifiedViolation(pic, Edition.Edition) is { } justifiedFault)
                 {
-                    Edition.Error(DiagnosticCatalog.ClauseSubjectCategory,
-                        $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': {justifiedFault}");
+                    Edition.Error(DiagnosticArms.ClauseSubjectCategory.RdEntry, model.DisplayName, entryName ?? "FILLER", justifiedFault);
                     justified = false;
                 }
                 // ⛔ §2023:13.18.63.3 SR6 NAMES FORMAT 4 — "literals in formats 1, 2, and 4 of the VALUE clause may be
@@ -562,10 +541,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // shall define either a numeric data item or a numeric-edited data item." The receiving operand
                 // of GR2's implicit COMPUTE is this printable item.
                 if (sourceNeedsNumericEntry && pic.Category is not (PicCategory.Numeric or PicCategory.NumericEdited))
-                    Edition.Error(DiagnosticCatalog.ReportSourceExpressionNotNumeric, $"RD '{model.DisplayName}' entry "
-                        + $"'{entryName ?? "FILLER"}': the SOURCE clause specifies an arithmetic-expression or the "
-                        + $"ROUNDED phrase, so the entry shall define a numeric or numeric-edited data item (ISO "
-                        + $"§2023:13.18.53.3 SR3); its PICTURE '{picText}' describes a category {ItemCategory.CategoryName(pic)} item.");
+                    Edition.Error(DiagnosticArms.ReportSourceExpressionNotNumeric.SourceClauseSpecifiesArithmeticExpressionRounded,
+                        model.DisplayName, entryName ?? "FILLER", picText, ItemCategory.CategoryName(pic));
                 int uid = _d.TakeUid();
                 var item = new DataItem
                 {
@@ -692,9 +669,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // SR10 d) "An OCCURS clause shall not also be present in the same entry."
         if (ge.reportGroupBody().reportGroupClause().Any(c => c.occursClause() is not null))
         {
-            Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': a multiple LINE clause and an "
-                + "OCCURS clause may not both be present in the same report group description entry (ISO "
-                + "§2023:13.18.35.3 SR10d)");
+            Edition.Error(DiagnosticArms.ReportLineClauseRule.MultipleLineClauseOccursClauseMay, model.DisplayName);
             return occurs;
         }
         // §2023:13.18.35.4 GR9's equivalence, written as the spec writes it: a simple OCCURS of `ops` repetitions on
@@ -710,9 +685,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     {
         if (!ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ReportOccurs2002) || (ownOccurs is null && columns <= 1)) return;
         if (!SubscriptLimit.FirstBeyond(ReportEntryFamily.LevelsOf(st.Repetitions.Select(f => f.Spec), columns).Count)) return;
-        Edition.Error(DiagnosticCatalog.TableNestingTooDeep, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': the entry repeats within "
-            + "seven other levels of repetition (OCCURS, multiple LINE and multiple COLUMN clauses), so a reference to an item it describes needs eight subscripts, and "
-            + SubscriptLimit.Rule(Edition.Edition));
+        Edition.Error(DiagnosticArms.TableNestingTooDeep.EntryRepeatsWithinSevenOtherLevels, model.DisplayName, entryName ?? "FILLER");
     }
 
     /// <summary>The operand count of this entry's MULTIPLE LINE clause (ISO §2023:13.18.35.3 SR10) with SR10 a/b/c
@@ -731,23 +704,20 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         {
             // a) "The NEXT PAGE phrase, if specified, shall appear only with the first operand."
             if (k > 0 && ops[k].NEXT() is not null)
-                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': in a multiple LINE clause the "
-                    + $"NEXT PAGE phrase shall appear only with the first operand ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR6", "§2023:13.18.35.3 SR10a", y2002: "§2002:13.16.33.2 SR10a", y2014: "§2014:13.18.35.2 SR10a")})");
+                Edition.Error(DiagnosticArms.ReportLineClauseRule.MultipleLineClauseNextPagePhrase, model.DisplayName);
             if (ops[k].integerOperand() is not { } lit) continue;   // a bare `ON NEXT PAGE` operand
             if (ops[k].reportRelativeSign() is not null) { relativeSeen = true; continue; }
             // b) "All absolute operands, if present, shall precede all relative operands, if present."
             if (relativeSeen)
             {
-                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': in a multiple LINE clause all "
-                    + "absolute operands shall precede all relative operands (ISO §2023:13.18.35.3 SR10b)");
+                Edition.Error(DiagnosticArms.ReportLineClauseRule.MultipleLineClauseAllAbsoluteOperands, model.DisplayName);
                 continue;
             }
             // c) "The occurrences of integer-1, if present, shall be in ascending numerical order."
             int v = _d.IntegerOperands.IntegerOperandValue(lit, $"RD '{model.DisplayName}' entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
             if (lastAbsolute > int.MinValue && v <= lastAbsolute)
-                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': in a multiple LINE clause the "
-                    + $"occurrences of integer-1 shall be in ascending numerical order — {v} follows "
-                    + $"{lastAbsolute} (ISO §2023:13.18.35.3 SR10c)");
+                Edition.Error(DiagnosticArms.ReportLineClauseRule.MultipleLineClauseOccurrencesInteger1, model.DisplayName, v,
+                    lastAbsolute);
             lastAbsolute = v;
         }
         return ops.Length;
@@ -776,18 +746,14 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // against the printed general-format diagram); §2023:13.18.38.3 SR3/SR7/SR8 place those in Formats 1, 2 and 4.
         if (oc.DYNAMIC() is not null || oc.occursKeyClause().Length > 0 || oc.INDEXED() is not null)
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an OCCURS clause in a report group description "
-                + "entry is the report-writer format — OCCURS [integer-1 TO] integer-2 TIMES [DEPENDING ON "
-                + $"data-name-1] [STEP integer-3]; the {Edition.Edition.Choose("", "DYNAMIC, ", y2002: "")}ASCENDING/DESCENDING KEY and INDEXED BY phrases "
-                + $"belong to {Edition.Edition.Choose("formats 1 and 2", "formats 1, 2 and 4", y2002: "formats 1 and 2")} ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.1", "§2023:13.18.38.2", y2014: "§2014:13.18.38.1")})");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.OccursClauseReportGroupDescriptionEntry, where);
             return null;
         }
         // SR1a — "The OCCURS clause shall not be specified in a data description entry that … has a level-number
         // of 01, 66, 77, or 88". A report group description entry's level-number is 1 through 49 (§2023:13.15.3 SR3).
         if (level == 1)
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the OCCURS clause shall not be specified in an "
-                + "entry that has a level-number of 01 (ISO §2023:13.18.38.3 SR1a)");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.OccursClauseNotSpecifiedEntryLevel, where);
             return null;
         }
 
@@ -801,22 +767,19 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // SR24 — "The TO and DEPENDING phrases shall either be both absent or both present."
         if (hasTo != (depending is not null))
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the TO and DEPENDING phrases shall either be "
-                + "both absent or both present (ISO §2023:13.18.38.3 SR24)");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.DependingPhrasesEitherBothAbsentBoth, where);
             return null;
         }
         // SR16 (formats 2 and 3) — "Integer-1 shall be greater than or equal to zero and integer-2 shall be
         // greater than integer-1."
         if (hasTo && (min < 0 || max <= min))
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: OCCURS {min} TO {max} — integer-1 shall be greater "
-                + "than or equal to zero and integer-2 shall be greater than integer-1 (ISO §2023:13.18.38.3 SR16)");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.OccursInteger1GreaterThanEqual, where, min, max);
             return null;
         }
         if (max <= 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: OCCURS {max} TIMES — integer-2 is the number of "
-                + "repetitions the entry defines and shall be positive (ISO §2023:13.18.38.4 GR10)");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.OccursTimesInteger2NumberRepetitions, where, max);
             return null;
         }
         // SR27 — "A report group description entry that contains an OCCURS clause with a DEPENDING phrase may be
@@ -824,8 +787,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         if (depending is not null && subtreeEnd < entries.Length
             && entries[subtreeEnd].levelNumber().Value() is { } nextLevel && nextLevel > 1)
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an entry with an OCCURS … DEPENDING clause may be "
-                + "followed within that report group only by entries subordinate to it (ISO §2023:13.18.38.3 SR27)");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.EntryOccursDependingClauseMayFollowed, where);
             return null;
         }
         // SR10 (formats 1 and 3) — an OCCURS may nest only when the DEPENDING phrase is absent. The rule is about an OCCURS
@@ -833,9 +795,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // one, §2023:13.18.35.4 GR9), so its repetitions do not count.
         if (depending is not null && st.Repetitions.Exists(f => !f.Spec.FromMultipleLine))
         {
-            Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an OCCURS clause may be subordinate to an entry "
-                + "containing another OCCURS clause only if the DEPENDING ON phrase is not specified ("
-                + EditionInfo.Designated(ReportOccursDependingRule) + ")");
+            Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.OccursClauseMaySubordinateEntryContaining, where,
+                EditionInfo.Designated(ReportOccursDependingRule));
             return null;
         }
 
@@ -868,19 +829,13 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         {
             if (AbsoluteLineClauseIn(entries, self, subtreeEnd))
             {
-                Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the STEP phrase shall be specified when a "
-                    + "repeating entry contains, or has subordinate to it, an absolute LINE clause "
-                    + $"({StepRule} a), b)) — without it every repetition would print on the "
-                    + "same line");
+                Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.StepPhraseSpecifiedWhenRepeatingEntry, where, StepRule);
                 return null;
             }
             if (AbsoluteColumnClauseIn(entries, self, self + 1)
                 || (SubordinateToLineClause(entries, self) && AbsoluteColumnClauseIn(entries, self, subtreeEnd)))
             {
-                Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the STEP phrase shall be specified when a "
-                    + "repeating entry contains an absolute COLUMN clause, or is subordinate to an entry with a "
-                    + $"LINE clause and has one subordinate to it ({StepRule} c), d)) — without it "
-                    + "every repetition would print in the same column");
+                Edition.Error(DiagnosticArms.ReportOccursFormat3Rule.StepPhraseSpecifiedWhenRepeatingEntryContains, where, StepRule);
                 return null;
             }
         }
@@ -1050,15 +1005,10 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // PH/PF and the OR PAGE phrase require a PAGE clause that defines the page limit (§2023:13.18.57.3 SR12).
         if ((group.Kind is ReportGroupKindModel.PageHeading or ReportGroupKindModel.PageFooting || group.OrPage)
             && !model.Paged)
-            Edition.Error(DiagnosticCatalog.ReportPageTypeRequiresPage, $"RD '{model.DisplayName}': "
-                + (group.OrPage ? "the OR PAGE phrase of TYPE CONTROL HEADING" : $"TYPE {ReportGroupRules.ReportGroupTypeWords(group.Kind)}")
-                + " requires a PAGE clause that defines the page limit (" + Edition.Edition.CiteRule(
-                    group.OrPage
-                        ? "§1985:XIII.3.20.3 SR3 asks a PAGE clause for a page heading or page footing, and COBOL-85 has no OR PAGE phrase"
-                        : "§1985:XIII.3.20.3 SR3",
-                    "§2023:13.18.57.3 SR12",
-                            y2002: "§2002:13.16.55.2 SR12",
-                            y2014: "§2014:13.18.57.2 SR12") + ")");
+            Edition.Error(group.OrPage
+                ? DiagnosticArms.ReportPageTypeRequiresPage.RequiresPageClauseDefinesPageLimit
+                : DiagnosticArms.ReportPageTypeRequiresPage.RequiresPageClauseDefinesPageLimit2, model.DisplayName,
+                group.OrPage ? "the OR PAGE phrase of TYPE CONTROL HEADING" : $"TYPE {ReportGroupRules.ReportGroupTypeWords(group.Kind)}");
     }
 
     /// <summary>The UNPRINTABLE item an elementary entry with a PICTURE and no COLUMN clause describes (ISO §2023:13.18.53.4 GR3,

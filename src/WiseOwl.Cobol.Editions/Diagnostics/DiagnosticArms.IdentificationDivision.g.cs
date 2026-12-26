@@ -41,6 +41,51 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3", "§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2014:11.7.2 SR3 / §2014:11.7.3 GR3"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ProgramInitialRecursiveExclusive"/>.</summary>
+    public static class ProgramInitialRecursiveExclusive
+    {
+        public static readonly DiagnosticArm InitialRecursiveMutuallyExclusiveDefinitionFormat = new(DiagnosticCatalog.ProgramInitialRecursiveExclusive,
+            "program '{0}': INITIAL and RECURSIVE are mutually exclusive — the definition format of the PROGRAM-ID paragraph "
+            + "prints them as the alternatives of ONE brace ({rule0})",
+            new ArmCitation("§2002:11.9.1", "§2023:11.10.2", "§2002:11.9.1", "§2014:11.10.1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CommonProgramNotContained"/>.</summary>
+    public static class CommonProgramNotContained
+    {
+        public static readonly DiagnosticArm CommonMaySpecifiedOnlyContainedProgram = new(DiagnosticCatalog.CommonProgramNotContained,
+            "program '{0}': COMMON may be specified only in a CONTAINED program ({rule0})",
+            new ArmCitation(null, "§2023:11.10.3 SR4", "§2002:11.9.2 SR4", "§2014:11.10.2 SR4"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.OptionsInitializeFillLiteral"/>.</summary>
+    public static class OptionsInitializeFillLiteral
+    {
+        public static readonly DiagnosticArm InitializeClauseFillNeitherLiteralNor = new(DiagnosticCatalog.OptionsInitializeFillLiteral,
+            "the INITIALIZE clause's fill {0} is neither a literal nor a constant-name in scope — literal-1 shall be a one-byte "
+            + "hexadecimal-alphanumeric literal, written X\"nn\" (or X'nn') or as a constant-name that stands for one ({rule0}; "
+            + "{cite1})",
+            new ArmCitation("§2023:11.9.10.3 SR1", "§2023:11.9.10.3 SR1", null, null),
+            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", null, null));
+
+        public static readonly DiagnosticArm InitializeClauseFillNotOneByte = new(DiagnosticCatalog.OptionsInitializeFillLiteral,
+            "the INITIALIZE clause's fill {0} is not a one-byte hexadecimal-alphanumeric literal — literal-1 shall be written in "
+            + "the format-2 alphanumeric form X\"nn\" (or X'nn'), exactly two hexadecimal digits ({rule0}; {cite1} format 2; {cite2}); "
+            + "the clause's figurative fills are the keywords BINARY ZEROES, HIGH-VALUES, LOW-VALUES and SPACES, each in that one "
+            + "spelling ({rule3})",
+            new ArmCitation("§2023:11.9.10.3 SR1", "§2023:11.9.10.3 SR1", null, null),
+            new ArmCitation("§2023:8.3.3.2.2", "§2023:8.3.3.2.2", null, null),
+            new ArmCitation("§2023:8.3.3.2.3 SR5", "§2023:8.3.3.2.3 SR5", null, null),
+            new ArmCitation("§2023:11.9.10.2", "§2023:11.9.10.2", null, null));
+
+        public static readonly DiagnosticArm InitializeClauseFillNotOneByteHexadecimal = new(DiagnosticCatalog.OptionsInitializeFillLiteral,
+            "the INITIALIZE clause's fill {0} is not a one-byte hexadecimal-alphanumeric literal — literal-1 shall be written in "
+            + "the format-2 alphanumeric form X\"nn\" (or X'nn'), exactly two hexadecimal digits ({rule0}; {cite1} format 2; {cite2})",
+            new ArmCitation("§2023:11.9.10.3 SR1", "§2023:11.9.10.3 SR1", null, null),
+            new ArmCitation("§2023:8.3.3.2.2", "§2023:8.3.3.2.2", null, null),
+            new ArmCitation("§2023:8.3.3.2.3 SR5", "§2023:8.3.3.2.3 SR5", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ExternalizedNameLiteral"/>.</summary>
     public static class ExternalizedNameLiteral
     {
@@ -48,6 +93,14 @@ public static partial class DiagnosticArms
             "{0} '{1}' AS {2}: an externalized name that begins with \"{3}\" names the standard class {4} or one of its interfaces "
             + "({rule0})",
             new ArmCitation("§2002:8.3.1.1.1", "§2023:8.3.2.2", "§2002:8.3.1.1.1", "§2014:8.3.1.1.1"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ExternalizedNameContained"/>.</summary>
+    public static class ExternalizedNameContained
+    {
+        public static readonly DiagnosticArm Literal1NotSpecifiedProgramContained = new(DiagnosticCatalog.ExternalizedNameContained,
+            "{0} '{1}' AS {2}: literal-1 shall not be specified in a program that is contained within another program ({rule0})",
+            new ArmCitation("§2002:11.9.2 SR2", "§2023:11.10.3 SR2", "§2002:11.9.2 SR2", "§2014:11.10.2 SR2"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ParameterizedDefinitionUsing"/>.</summary>
@@ -75,6 +128,36 @@ public static partial class DiagnosticArms
             + "of '{2}' ({3})");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.EntryConventionViolation"/>.</summary>
+    public static class EntryConventionViolation
+    {
+        public static readonly DiagnosticArm EntryConventionClauseSpecifiedMaySpecified = new(DiagnosticCatalog.EntryConventionViolation,
+            "the ENTRY-CONVENTION clause is specified in {0} — it may be specified only in a class, function, function-prototype, "
+            + "interface or program-prototype definition, or a program definition that is not contained within another program "
+            + "({rule0})",
+            new ArmCitation("§2002:11.8.5.2 SR1", "§2023:11.9.7.3 SR1", "§2002:11.8.5.2 SR1", "§2014:11.9.6.2 SR1"));
+
+        public static readonly DiagnosticArm ImplementationDefinesNoEntryConventionName = new(DiagnosticCatalog.EntryConventionViolation,
+            "ENTRY-CONVENTION IS {0}: this implementation defines no entry-convention-name — the meaning of one is "
+            + "implementor-defined ({rule0}) and the only convention provided is COBOL ({cite1})",
+            new ArmCitation("§2002:11.8.5.3 GR2", "§2023:11.9.7.4 GR3", "§2002:11.8.5.3 GR2", "§2014:11.9.6.3 GR3"),
+            new ArmCitation("Annex B.1 item 44", "Annex A.1 item 64", "Annex B.1 item 44", "Annex A.1 item 56"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ProgramAttributeContainment"/>.</summary>
+    public static class ProgramAttributeContainment
+    {
+        public static readonly DiagnosticArm InitialClauseNotSpecifiedIfAny = new(DiagnosticCatalog.ProgramAttributeContainment,
+            "program '{0}' is INITIAL but is contained in the recursive program '{1}': the INITIAL clause shall not be specified "
+            + "if any program that directly or indirectly contains this program is a recursive program ({rule0})",
+            new ArmCitation("§2002:11.9.2 SR5", "§2023:11.10.3 SR5", "§2002:11.9.2 SR5", "§2014:11.10.2 SR5"));
+
+        public static readonly DiagnosticArm RecursiveClauseNotSpecifiedIfAny = new(DiagnosticCatalog.ProgramAttributeContainment,
+            "program '{0}' is RECURSIVE but is contained in the initial program '{1}': the RECURSIVE clause shall not be specified "
+            + "if any program that directly or indirectly contains this program is an initial program ({rule0})",
+            new ArmCitation("§2002:11.9.2 SR6", "§2023:11.10.3 SR6", "§2002:11.9.2 SR6", "§2014:11.10.2 SR6"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.InterfacePrototypeRedeclaresInherited"/>.</summary>
     public static class InterfacePrototypeRedeclaresInherited
     {
@@ -93,6 +176,19 @@ public static partial class DiagnosticArms
             + "'{0}' cannot conform to all inherited interfaces — {3} ({rule0}; {cite1})",
             new ArmCitation("§2023:11.6.3 SR5", "§2023:11.6.3 SR5", null, null),
             new ArmCitation("§2023:9.3.10", "§2023:9.3.10", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PropertyMethodRule"/>.</summary>
+    public static class PropertyMethodRule
+    {
+        public static readonly DiagnosticArm MethodIdProperty = new(DiagnosticCatalog.PropertyMethodRule,
+            "{0}METHOD-ID {1} PROPERTY {2}: {3}");
+
+        public static readonly DiagnosticArm MethodIdPropertyNamesDataName = new(DiagnosticCatalog.PropertyMethodRule,
+            "{0}: METHOD-ID {1} PROPERTY {2} names a data-name of the {3} working-storage section that carries the PROPERTY "
+            + "clause; if property-name-1 is specified as a data-name in the working-storage section of the containing object "
+            + "definition, the PROPERTY clause shall not be specified in the data description entry of that data-name ({rule0})",
+            new ArmCitation("§2002:11.6.2 SR5", "§2023:11.7.3 SR5", "§2002:11.6.2 SR5", "§2014:11.7.2 SR5"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.InheritsClauseRule"/>.</summary>

@@ -10,5 +10,25 @@
   ],
   "citation": "ISO §2023:14.2.2 SR2",
   "no1985Reason": "No1985Arguments",
-  "doc": "COBOL1553 — by value formal class."
+  "doc": "COBOL1553 — by value formal class.",
+  "arms": [
+    {
+      "name": "ValueFormalParameterClassClassNumeric",
+      "template": "{0}: BY VALUE formal parameter '{1}' is of class {2}; it shall {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "be of class numeric, object, or pointer",
+          "later": "be of class numeric, message-tag, object, or pointer",
+          "y2002": "be of class numeric, object, or pointer",
+          "y2014": "be of class numeric, object, or pointer"
+        },
+        {
+          "y1985": "§2002:14.1.2 SR2",
+          "later": "§2023:14.2.2 SR2",
+          "y2002": "§2002:14.1.2 SR2",
+          "y2014": "§2014:14.2.2 SR2"
+        }
+      ]
+    }
+  ]
 }

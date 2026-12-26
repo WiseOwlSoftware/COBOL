@@ -14,5 +14,22 @@
     "only there. §1985:XIII.3.19.3 SR3: \"A SUM clause can appear only in the description of a control footing",
     "report group.\" COBOL-2002 and later give a SUM entry a detail, report footing or page footing too (§2023:13.18.54.3",
     "SR4 f)), so the rule is the 1985 dialect's alone."
+  ],
+  "arms": [
+    {
+      "name": "WritesSumClauseReportGroupSum",
+      "template": [
+        "{0} writes a SUM clause in a {1} report group; a SUM clause can appear only in the description of a control footing ",
+        "report group ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.3 SR3",
+          "later": "§1985:XIII.3.19.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

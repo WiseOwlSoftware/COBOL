@@ -19,5 +19,29 @@
     "shall not be used as a user-defined word (FMT-15.43.2 / FMT-15.58.2): under `REPOSITORY. FUNCTION",
     "HIGHEST-ALGEBRAIC INTRINSIC.` a table named HIGHEST-ALGEBRAIC compiled clean and `HIGHEST-ALGEBRAIC(A1)`",
     "silently read the table element where §2023:15.43.4 requires +999."
+  ],
+  "arms": [
+    {
+      "name": "IntrinsicFunctionNameIdentifiedFunctionSpecifier",
+      "template": [
+        "{0} '{1}': the intrinsic-function-name is identified in a function-specifier of the REPOSITORY paragraph (FUNCTION ",
+        "{2} INTRINSIC), so it shall not be used as a user-defined word within the scope of that paragraph ({rule0}; {cite1} ",
+        "SR{3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1 SR5",
+          "later": "§2023:8.3.2.1 SR5",
+          "y2002": "§2002:8.3.1.1 SR5",
+          "y2014": "§2014:8.3.1.1 SR5"
+        },
+        {
+          "y1985": "§2023:12.3.8.3",
+          "later": "§2023:12.3.8.3",
+          "y2002": "§2002:12.2.7.2",
+          "y2014": "§2014:12.3.7.2"
+        }
+      ]
+    }
   ]
 }

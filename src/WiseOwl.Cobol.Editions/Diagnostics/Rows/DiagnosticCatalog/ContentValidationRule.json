@@ -47,6 +47,21 @@
           "y2014": "§2014:13.18.63.2 SR30"
         }
       ]
+    },
+    {
+      "name": "WhenSetFalsePhraseBelongsCondition",
+      "template": [
+        "{0}: the WHEN SET TO FALSE phrase belongs to the condition-name format of the VALUE clause, and the ",
+        "content-validation-entry format, written with the VALID or INVALID phrase, has none ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.1",
+          "later": "§2023:13.18.63.2",
+          "y2002": "§2002:13.16.61.1",
+          "y2014": "§2014:13.18.63.1"
+        }
+      ]
     }
   ]
 }

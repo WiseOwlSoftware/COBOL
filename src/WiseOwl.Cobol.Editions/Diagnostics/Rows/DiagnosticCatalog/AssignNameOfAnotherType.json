@@ -14,5 +14,23 @@
   "doc": [
     "COBOL9770 — the ASSIGN clause writes a feature-name or a switch-name where device-name-1 stands.",
     "<c>AssignTargetRule.ScreenDeviceName</c> is its only reporter."
+  ],
+  "arms": [
+    {
+      "name": "ImplementationDeviceName1DeviceName",
+      "template": [
+        "ASSIGN TO {0}: '{0}' is a {1} of this implementation, and device-name-1 shall be a device-name ({cite0}: \"a given ",
+        "system-name shall not belong to more than one of the following types of system-names: device-name, feature-name, and ",
+        "switch-name\"); a file of that name is assigned by the literal: ASSIGN TO \"{0}\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.2",
+          "later": "§2023:8.3.2.3.1",
+          "y2002": "§2002:8.3.1.1.2",
+          "y2014": "§2014:8.3.1.1.2"
+        }
+      ]
+    }
   ]
 }

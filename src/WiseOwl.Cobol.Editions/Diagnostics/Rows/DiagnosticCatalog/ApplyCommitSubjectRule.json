@@ -18,5 +18,12 @@
     "refusal of the antecedent\" (the since-retired COBOL1709 refusing APPLY COMMIT, kb/Work PB371), which was",
     "accepted inert under --permissive, so there every forbidden shape compiled with zero errors.",
     "ApplyCommitBinder.ScreenApplyCommitSubject is the ONE report."
+  ],
+  "arms": [
+    {
+      "name": "FileNamedIOControlApply",
+      "template": "{0} — the file '{1}' is named in an I-O-CONTROL APPLY COMMIT clause, and {2}.",
+      "citations": []
+    }
   ]
 }

@@ -34,6 +34,21 @@
           "y2014": "§2014:12.3.6.3 GR7"
         }
       ]
+    },
+    {
+      "name": "AlphabetAssociatedLocaleAlphabetLocaleDefines",
+      "template": [
+        "{0}: the alphabet '{1}' is associated with a locale — an ALPHABET … IS LOCALE defines a collating sequence, not a ",
+        "coded character set ({cite0}), so it cannot be referenced here ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR7, Table 7",
+          "later": "§2023:12.3.7.4 GR7, Table 6",
+          "y2002": "§2002:12.2.6.3 GR7, Table 7",
+          "y2014": "§2014:12.3.6.3 GR7, Table 7"
+        }
+      ]
     }
   ]
 }

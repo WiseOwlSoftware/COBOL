@@ -92,7 +92,7 @@ public sealed partial class DataBinder
                 + "user-defined name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "
                 + "that precludes any ambiguity of reference\" (ISO " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + "; " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1", "§2023:8.4.2.2.1", y2014: "§2014:8.4.1.1") + " rule 1)";
             if (Edition.Permissive)
-                Edition.Warning(DiagnosticCatalog.UndefinedReference, msg + "; --permissive resolves to the constant");
+                Edition.Warning(DiagnosticArms.UndefinedReference.PermissiveResolvesConstant, msg);
             else
                 Edition.Error(DiagnosticCatalog.UndefinedReference, msg);
         }

@@ -6,6 +6,13 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticArms
 {
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RaisedExceptionNameNotLevel3"/>.</summary>
+    public static class RaisedExceptionNameNotLevel3
+    {
+        public static readonly DiagnosticArm ExceptionNameLevelNameOnlyLevel = new(DiagnosticCatalog.RaisedExceptionNameNotLevel3,
+            "{0}: exception-name '{1}' is a level-{2} name; only a LEVEL-3 exception-name may be raised ({3})");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen"/>.</summary>
     public static class ResumeOutsideDeclarativeOrWhen
     {
@@ -1248,6 +1255,43 @@ public static partial class DiagnosticArms
             + "area, so which type the area holds is not decidable from the statement.");
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RangeAlphabetUndeclared"/>.</summary>
+    public static class RangeAlphabetUndeclared
+    {
+        public static readonly DiagnosticArm AfterThroughPhraseAlphabetName1 = new(DiagnosticCatalog.RangeAlphabetUndeclared,
+            "{0}: '{1}' after the THROUGH phrase is in the [ IN alphabet-name-1 ] position{cite0} it does not name an alphabet "
+            + "declared in SPECIAL-NAMES ({rule1})",
+            new ArmCitation(", which requires COBOL-2002 (targeting COBOL-85), and", ", but", null, null),
+            new ArmCitation("§2002:14.8.12.2 SR3", "§2023:14.9.13.3 SR3", "§2002:14.8.12.2 SR3", "§2014:14.9.12.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RangeAlphabetOperandClass"/>.</summary>
+    public static class RangeAlphabetOperandClass
+    {
+        public static readonly DiagnosticArm MaySpecifiedOnlyWhenOperandsThrough = new(DiagnosticCatalog.RangeAlphabetOperandClass,
+            "{0}: 'IN {1}' may be specified only when the operands of the THROUGH phrase are of class alphabetic, alphanumeric or "
+            + "national ({rule0} / {cite1})",
+            new ArmCitation("§2023:14.9.13.3 SR3", "§2023:14.9.13.3 SR3", null, null),
+            new ArmCitation("§2023:13.18.63.3 SR31", "§2023:13.18.63.3 SR31", null, null));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RangeAlphabetClassMismatch"/>.</summary>
+    public static class RangeAlphabetClassMismatch
+    {
+        public static readonly DiagnosticArm AlphabetNamesNationalCodedCharacterSet = new(DiagnosticCatalog.RangeAlphabetClassMismatch,
+            "{0}: alphabet '{1}' ({2}) names a national CODED CHARACTER SET only — it defines no national collating sequence (ISO "
+            + "{cite0} {cite1}; {cite2})",
+            new ArmCitation("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", "§2002:12.2.6.3 GR7", "§2014:12.3.6.3 GR7"),
+            new ArmCitation("Table 7", "Table 6", "Table 7", "Table 7"),
+            new ArmCitation("§2002:14.8.12.2 SR3", "§2023:14.9.13.3 SR3", "§2002:14.8.12.2 SR3", "§2014:14.9.12.2 SR3"));
+
+        public static readonly DiagnosticArm ThroughOperandsClassAlphabetName1 = new(DiagnosticCatalog.RangeAlphabetClassMismatch,
+            "{0}: the THROUGH operands are of class {1}, so alphabet-name-1 shall reference an alphabet that defines {2} collating "
+            + "sequence — '{3}' declares the other class ({rule0} / {cite1})",
+            new ArmCitation("§2023:14.9.13.3 SR3", "§2023:14.9.13.3 SR3", null, null),
+            new ArmCitation("§2023:13.18.63.3 SR31", "§2023:13.18.63.3 SR31", null, null));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.InitializeTargetClass"/>.</summary>
     public static class InitializeTargetClass
     {
@@ -1619,6 +1663,13 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:14.9.28.3 SR8", "§2023:14.9.28.3 SR8", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ApplyCommitSubjectRule"/>.</summary>
+    public static class ApplyCommitSubjectRule
+    {
+        public static readonly DiagnosticArm FileNamedIOControlApply = new(DiagnosticCatalog.ApplyCommitSubjectRule,
+            "{0} — the file '{1}' is named in an I-O-CONTROL APPLY COMMIT clause, and {2}.");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.EvaluateObjectNegationNotPermitted"/>.</summary>
     public static class EvaluateObjectNegationNotPermitted
     {
@@ -1850,6 +1901,16 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm ScreenItemAtLineColumnOccupies = new(DiagnosticCatalog.ScreenItemsOverlap,
             "{0} '{1}': the screen item '{2}' at line {3}, column {4} occupies a character position of '{5}' at line {6}, column "
             + "{7}, and the statement references both, so it sets EC-SCREEN-FIELD-OVERLAP each time it is executed ({8})");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ScreenNumericFieldNarrow"/>.</summary>
+    public static class ScreenNumericFieldNarrow
+    {
+        public static readonly DiagnosticArm FieldCharacterPositionsShowsSomeValues = new(DiagnosticCatalog.ScreenNumericFieldNarrow,
+            "{0}: {1}, so the field of {2} character positions shows some values as asterisks; a numeric-edited PICTURE, the SIGN "
+            + "SEPARATE clause or more integer positions give every value a place (the item appears as an argument of NUMVAL, "
+            + "{rule0})",
+            new ArmCitation("§2002:14.8.1.3 GR22", "§2023:14.9.1.4 GR22", "§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.AcceptScreenGroupWithoutInputItem"/>.</summary>

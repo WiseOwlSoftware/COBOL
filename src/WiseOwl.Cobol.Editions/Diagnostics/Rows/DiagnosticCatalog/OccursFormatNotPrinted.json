@@ -17,5 +17,12 @@
     "formats: TO without DEPENDING or DEPENDING without TO, a STEP phrase (report writer only), or a",
     "Format 4 phrase repeated or out of order. Bound in <c>DataBinder.NarrowToDataDivisionFormats</c>; the report",
     "section's Format 3 arm is COBOL2021's."
+  ],
+  "arms": [
+    {
+      "name": "OccursClause",
+      "template": "{0}: OCCURS clause — {1}",
+      "citations": []
+    }
   ]
 }

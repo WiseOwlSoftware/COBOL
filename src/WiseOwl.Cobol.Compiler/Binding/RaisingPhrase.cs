@@ -59,8 +59,7 @@ internal static class RaisingPhrase
                     targets.Add(RaisingTarget.OfException(up));
                 }
                 else
-                    edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} {up}: an exception-name here shall be a level-3 "
-                        + $"EC-USER name ({Sr7(edition.Edition)})");
+                    edition.Error(DiagnosticArms.RaisingPhraseNameInvalid.ExceptionNameHereLevel3Ec, where, up);
                 continue;
             }
 
@@ -84,18 +83,15 @@ internal static class RaisingPhrase
                 // The interface-name-1 alternative of §2023:14.2.1 carries no FACTORY phrase: `[ FACTORY OF ]` is
                 // printed on the object-class-name-1 line only.
                 if (factory)
-                    edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} FACTORY OF {up}: '{up}' is an interface, and the "
-                        + $"FACTORY phrase belongs to the {edition.Edition.ObjectClassName}-1 alternative only ({GeneralFormat(edition.Edition)} general "
-                        + $"format; {Sr8(edition.Edition)})");
+                    edition.Error(DiagnosticArms.RaisingPhraseNameInvalid.InterfaceFactoryPhraseBelongs1Alternative, where, up,
+                        edition.Edition.ObjectClassName);
                 else
                     targets.Add(RaisingTarget.Of(found.Interface!, up));
                 continue;
             }
-            edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, factory
-                ? $"{where} FACTORY OF {up}: not a class this source element may reference ({Sr8(edition.Edition)} / "
-                  + $"{RepositoryScope(edition.Edition)})"
-                : $"{where} {up}: not an exception-name, and not a class or interface this source element may "
-                  + $"reference ({Sr7ToLast(edition.Edition)} / {RepositoryScope(edition.Edition)})");
+            edition.Error(factory
+                ? DiagnosticArms.RaisingPhraseNameInvalid.NotClassSourceElementMayReference
+                : DiagnosticArms.RaisingPhraseNameInvalid.NotExceptionNameNotClassInterface, where, up);
         }
         return targets;
     }

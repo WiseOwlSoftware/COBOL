@@ -14,5 +14,19 @@
     "\"may be qualified and reference-modified\", the ref-mod's positions \"shall be integer literals\", and the",
     "reference \"shall be the same as one of the operands of the CONTROL clause\" — so CX(4:3) is not CX(1:3),",
     "which a name-only comparison could not see."
+  ],
+  "arms": [
+    {
+      "name": "TypeCOperandSameOneOperands",
+      "template": "RD '{0}': the TYPE C{1} operand {2}shall be the same as one of the operands of the CONTROL clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.20.3 SR4",
+          "later": "§2023:13.18.57.3 SR10/SR11",
+          "y2002": "§2002:13.16.55.2 SR10/SR11",
+          "y2014": "§2014:13.18.57.2 SR10/SR11"
+        }
+      ]
+    }
   ]
 }

@@ -15,5 +15,23 @@
     "`RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the",
     "RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by IoControlBinder.ScreenRerunClauses at every edition:",
     "from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its file is malformed too."
+  ],
+  "arms": [
+    {
+      "name": "FormatRerunFileName1Implementor",
+      "template": [
+        "the RERUN clause's integer-1 RECORDS phrase names no file: its format is RERUN [ON {{file-name-1 | ",
+        "implementor-name-1}}] EVERY {{[END OF] {{REEL | UNIT}} | integer-1 RECORDS}} OF file-name-2 ..., so file-name-2 is ",
+        "required ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.2",
+          "later": "§1985:VII.2.12.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

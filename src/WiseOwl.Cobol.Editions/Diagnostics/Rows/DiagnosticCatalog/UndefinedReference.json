@@ -352,6 +352,190 @@
           "y2014": "§2014:14.9.21.1"
         }
       ]
+    },
+    {
+      "name": "PermissiveResolvesConstant",
+      "template": "{0}; --permissive resolves to the constant",
+      "citations": []
+    },
+    {
+      "name": "ClauseDataNameReferencesNoData",
+      "template": "{0} '{1}': the clause's data-name references no data item — '{1}' {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "ClauseDataNameReferencesNoDataItem",
+      "template": [
+        "{0} '{1}': the clause's data-name references no data item — '{2}' is declared, but not under the given qualifier{3} ",
+        "({rule0} — qualification shall establish uniqueness)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SR3",
+          "later": "§2023:8.4.2.2",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "ClauseDataNameReferencesNoDataItemNo",
+      "template": [
+        "{0} '{1}': the clause's data-name references no data item — no declaration in this source element gives the name ",
+        "'{2}' ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "AllOperandIdentifiesNoResource",
+      "template": "{0}: {1} 'ALL {2}' {cite0}), so the operand identifies no resource ({rule1}).",
+      "citations": [
+        {
+          "y1985": "names no symbolic-character of the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph, the one word ALL may precede (§1985:IV.4.2.2.2.3 GR7",
+          "later": "{3}ISO §2023:8.3.3.6.3 SR4{4}§2023:13.10.3 SR2",
+          "y2002": "{3}ISO §2002:8.3.1.2.5.2 SR4{4}§2002:13.9.2 SR2",
+          "y2014": "{3}ISO §2014:8.3.1.2.5.2 SR4{4}§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    },
+    {
+      "name": "NotLiteralOnlyWordsLiteralPosition",
+      "template": [
+        "{0}: {1} '{2}' is not a literal — {3}, and the only {cite0}, so the operand identifies no resource ({4}). Check the ",
+        "spelling{cite1}.{5}"
+      ],
+      "citations": [
+        {
+          "y1985": "word a literal position admits is a symbolic-character (§1985:IV.4.2.2.2.3 GR7). '{2}' is not one",
+          "later": "words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '{2}' is neither",
+          "y2002": "words a literal position admits are a constant-name (ISO §2002:13.9.2 SR2) and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7). '{2}' is neither",
+          "y2014": "words a literal position admits are a constant-name (ISO §2014:13.10.2 SR2) and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7). '{2}' is neither"
+        },
+        {
+          "y1985": "",
+          "later": ", or define the constant",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReferenceIdentifiesNoResourceStatementCobol",
+      "template": [
+        "{0} names '{1}', which is not defined as a file: {2}, so the reference identifies no resource ({cite0}: \"a statement ",
+        "in a COBOL program must contain a reference which uniquely identifies that resource\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§1985:IV.4.3.8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ConditionName1ParticularStatusSwitch",
+      "template": [
+        "the RERUN clause names '{0}', which is not a condition-name of a switch status: condition-name-1 is \"a particular ",
+        "status\" of a switch that \"must be defined in the SPECIAL-NAMES paragraph\" ({cite0} f, g)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.12.4 GR2",
+          "later": "§1985:VII.2.12.4 GR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DeclaredTimesReferencedWithoutQualificationRequires",
+      "template": [
+        "'{0}' is declared {1} times and referenced without qualification — {rule0} requires qualification when spellings ",
+        "collide; --permissive resolves to the first declaration"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1",
+          "later": "§2023:8.4.2.2.1",
+          "y2002": "§2002:8.4.1.1",
+          "y2014": "§2014:8.4.1.1"
+        }
+      ]
+    },
+    {
+      "name": "NotDefinedIndexNameNoTable",
+      "template": [
+        "'{0}' is not defined — '{1}' is an index-name, but no table that declares it is named by the written qualifiers ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.2.2.3 SR6",
+          "y2002": "§2002:8.4.1.1.1 Format 3",
+          "y2014": "§2014:8.4.1.1.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ConditionNameNamesSpecialNamesSwitch",
+      "template": [
+        "the condition-name '{0}' names a SPECIAL-NAMES switch condition-name and {1} ({cite0} SRL2.1 — qualification shall ",
+        "establish uniqueness); --permissive resolves to the switch"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1",
+          "later": "§1985:IV.4.3.8.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ConditionNamesDataNamesRecordNamesOneDisjoint",
+      "template": [
+        "the condition-name '{0}' does not uniquely identify a name — a SPECIAL-NAMES switch condition-name, which takes no ",
+        "qualifier, and {1}: condition-names, data-names and record-names are one disjoint set, {cite0} ({cite1} SRL2.1 — ",
+        "qualification shall establish uniqueness)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.1.1",
+          "later": "§1985:IV.4.2.2.1.1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.1",
+          "later": "§1985:IV.4.3.8.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotDefinedNoDeclarationSourceElement",
+      "template": [
+        "'{0}' is not defined — no declaration in this source element gives the name '{0}', and {cite0}, so it is no ",
+        "predefined identifier here ({1}). Check the spelling, or declare the item."
+      ],
+      "citations": [
+        {
+          "y1985": "the list of COBOL reserved words (§1985:IV.8) does not hold it",
+          "later": "§2023:8.9 does not reserve the word at this edition",
+          "y2002": "§2002:8.9 does not reserve the word at this edition",
+          "y2014": "§2014:8.9 does not reserve the word at this edition"
+        }
+      ]
     }
   ]
 }

@@ -27,5 +27,22 @@
     "COBOL2048 — §2023:13.18.63.3 SR27: the VALUE clause's <c>WHEN SET TO FALSE</c> literal-4 names a",
     "value the condition-name is TRUE for. The check needs <c>Condition88</c> to carry",
     "literal-4, which it does."
+  ],
+  "arms": [
+    {
+      "name": "FalsePhraseLiteralValueConditionName",
+      "template": [
+        "{0}: the FALSE-phrase literal {1} is {2}, so it is a value for which the condition-name is TRUE — literal-4 shall ",
+        "name a FALSE value ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR27",
+          "later": "§2023:13.18.63.3 SR27",
+          "y2002": "§2002:13.16.61.2 SR19",
+          "y2014": "§2014:13.18.63.2 SR22"
+        }
+      ]
+    }
   ]
 }

@@ -20,5 +20,12 @@
     "invocation argument (§2002:13.16.58.2 SR9, §2023:13.18.60.3 SR10), so a function argument is refused at COBOL-85 alone;",
     "the RETURNING phrase of a CALL statement and of a program's or function's procedure division header is refused from",
     "COBOL-2002, which introduced it."
+  ],
+  "arms": [
+    {
+      "name": "IndexDataItem",
+      "template": "{0} is an index data item ({1})",
+      "citations": []
+    }
   ]
 }

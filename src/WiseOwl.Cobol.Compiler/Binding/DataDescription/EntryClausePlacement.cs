@@ -106,21 +106,14 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
             && (written & ~(DataClauseKind.SameAs | DataClauseKinds.SameAsCoPermitted)) is var sameAsBad
             && sameAsBad != DataClauseKind.None)
         {
-            Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"{entryWhere}: the SAME AS clause shall not be "
-                + "specified in the same data description entry with any clauses except "
-                + Edition.Edition.Choose("", "CONSTANT RECORD, ", y2002: "") + "entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR12", "§2023:13.16.3 SR12", y2014: "§2014:13.16.2 SR12") + "); this entry also "
-                + $"specifies {DataClauseKinds.Name(sameAsBad)}");
+            Edition.Error(DiagnosticArms.SameAsEntryRule.SameClauseNotSpecifiedSameData, entryWhere, DataClauseKinds.Name(sameAsBad));
             refused |= sameAsBad & ~DataClauseKinds.EntryRoleClauses;   // reported whole, dropped as DESCRIPTION clauses only
         }
         if ((written & DataClauseKind.Type) != 0 && !Edition.GateRefuses(Constructs.TypeClause2002)
             && (written & ~(DataClauseKind.Type | DataClauseKinds.TypeCoPermitted)) is var typeBad
             && typeBad != DataClauseKind.None)
         {
-            Edition.Error(DiagnosticCatalog.TypeEntryRule, $"{entryWhere}: the TYPE clause shall not be "
-                + "specified in the same data description entry with any clauses except BASED, CLASS, "
-                + Edition.Edition.Choose("", "CONSTANT RECORD, ", y2002: "") + "DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, "
-                + $"PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING ({Edition.Edition.CiteRule("§2023:13.16.3 SR14", "§2023:13.16.3 SR14", y2002: "§2002:13.14.2 SR13", y2014: "§2014:13.16.2 SR14")}); "
-                + $"this entry also specifies {DataClauseKinds.Name(typeBad)}");
+            Edition.Error(DiagnosticArms.TypeEntryRule.TypeClauseNotSpecifiedSameData, entryWhere, DataClauseKinds.Name(typeBad));
             refused |= typeBad & ~DataClauseKind.SameAs;
         }
         return refused;
@@ -211,8 +204,7 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     internal void ScreenBasedRedefines(EntryClauses clauses)
     {
         if (!clauses.IsBased || clauses.RedefinesTargetName is null) return;
-        Edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{clauses.Where}: BASED and REDEFINES may not be specified "
-            + $"together ({Edition.Edition.CiteRule("§2023:13.16.3 SR3", "§2023:13.16.3 SR3", y2002: "§2002:13.14.2 SR3", y2014: "§2014:13.16.2 SR3")})");
+        Edition.Error(DiagnosticArms.UsageClauseCompatibility.BasedRedefinesMayNotSpecifiedTogether, clauses.Where);
         clauses.IsBased = false;
     }
 }

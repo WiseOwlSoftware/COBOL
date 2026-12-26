@@ -38,7 +38,7 @@ internal static class RepresentationCheck
         foreach (var (at, text) in findings)
         {
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.RepositoryEntryRepresentation, $"{text} (ISO §2023:13.18.52.4 GR4)");
+            edition.Error(DiagnosticArms.RepositoryEntryRepresentation.Message2, text);
         }
     }
 

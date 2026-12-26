@@ -18,5 +18,53 @@
   "doc": [
     "COBOL2177 — §2023:13.18.63.2: the VALUE clause's leading words are not a pairing the general",
     "format prints — <c>VALUE ARE</c> / <c>VALUES IS</c> in any format, or <c>VALUES</c> at all in Format 1."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseWrittenContentValidationFormat",
+      "template": [
+        "{0}: the VALUE clause is written '{1}', which the content-validation format does not print: it writes no connective ",
+        "after VALUE or VALUES, and before VALID or INVALID the word IS may follow VALUE and the word ARE may follow VALUES ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 SR29",
+          "later": "§2023:13.18.63.3 SR39",
+          "y2002": "§2002:13.16.61.2 SR29",
+          "y2014": "§2014:13.18.63.2 SR32"
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseWrittenNoGeneralFormat",
+      "template": [
+        "{0}: the VALUE clause is written '{1}', which no general format of the clause prints — the leading braces are a ",
+        "required choice between 'VALUE IS' and 'VALUES ARE', so VALUE pairs with IS and VALUES with ARE ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.15.2 format 2",
+          "later": "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3",
+          "y2002": "§2002:13.16.61.1 formats 2/3/4, §2002:5.1.5.2",
+          "y2014": "§2014:13.18.63.1 formats 2/3/4, §2014:5.2.5.2"
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseWrittenNoGeneralFormatClause",
+      "template": [
+        "{0}: the VALUE clause is written '{1}', which no general format of the clause prints — format 1 (data-item) prints ",
+        "'VALUE IS literal-1', and {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
+          "later": "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)",
+          "y2002": "§2002:13.16.61.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2002:13.16.61.1 format 1)",
+          "y2014": "§2014:13.18.63.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2014:13.18.63.1 format 1)"
+        }
+      ]
+    }
   ]
 }

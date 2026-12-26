@@ -48,8 +48,8 @@ internal static class EcNameResolution
         // module is claimed (Annex A.4.2 item 10), and the ACCEPT and DISPLAY screen statements raise its names.
         if (level3 is { } site && info.Level != 3)
         {
-            edition.Error(DiagnosticCatalog.RaisedExceptionNameNotLevel3, $"{where}: exception-name '{info.Name}' is a level-{info.Level} "
-                + $"name; only a LEVEL-3 exception-name may be raised ({site.Citation(edition.Edition, EcRaiseRule.Level3)})");
+            edition.Error(DiagnosticArms.RaisedExceptionNameNotLevel3.ExceptionNameLevelNameOnlyLevel, where, info.Name, info.Level,
+                site.Citation(edition.Edition, EcRaiseRule.Level3));
             return false;
         }
         if (ExceptionNameRule.Window(info, edition.DialectLevel, where) is { } later)
@@ -88,11 +88,7 @@ internal static class EcNameResolution
         if (info.Level != 3 || info.Name.Length <= 31) return true;
         if (edition.Records.Any(d =>
                 d.Code == DiagnosticCatalog.EcNameWiderThanStatus.Code && d.Message.Contains(info.Name, StringComparison.Ordinal))) return true;
-        edition.Warning(DiagnosticCatalog.EcNameWiderThanStatus,
-            $"exception-name {info.Name} is {info.Name.Length} characters long; FUNCTION EXCEPTION-STATUS "
-            + "returns a 31-character value (ISO §2023:15.33.3 r1), so this name and any other sharing its first 31 "
-            + "characters are indistinguishable through that function (checking and declarative selection use "
-            + "the full name)");
+        edition.Warning(DiagnosticArms.EcNameWiderThanStatus.ExceptionNameCharactersLongFunctionException, info.Name, info.Name.Length);
         return true;
     }
 }

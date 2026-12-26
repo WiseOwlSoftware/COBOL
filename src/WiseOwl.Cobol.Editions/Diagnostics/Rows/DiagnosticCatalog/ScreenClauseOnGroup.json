@@ -11,5 +11,15 @@
   ],
   "citation": "ISO §2023:13.17.2",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9773: a clause that the format of a group screen item does not have."
+  "doc": "COBOL9773: a clause that the format of a group screen item does not have.",
+  "arms": [
+    {
+      "name": "ScreenDescriptionEntryGroupScreenItem",
+      "template": [
+        "screen description entry '{0}' is a group screen item and writes the {1} clause, which only an elementary screen item ",
+        "has ({2}, format 1)"
+      ],
+      "citations": []
+    }
+  ]
 }

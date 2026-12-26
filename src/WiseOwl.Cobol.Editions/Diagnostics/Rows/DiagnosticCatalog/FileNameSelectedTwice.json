@@ -15,5 +15,19 @@
     "or program (ISO §2023:12.4.5.2 SR2). The second entry must not replace the first in the binder's name",
     "map, or the program would run against whichever ASSIGN target came last. Reported by",
     "<c>FileControlBinder.ScreenFileNamesSelectedOnce</c> at the second SELECT."
+  ],
+  "arms": [
+    {
+      "name": "FileNameSpecifiedSecondSelectClause",
+      "template": "file-name '{0}' is specified in a second SELECT clause; {rule0}",
+      "citations": [
+        {
+          "y1985": "{1}: \"{2} in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
+          "later": "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+          "y2002": "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
+          "y2014": "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""
+        }
+      ]
+    }
   ]
 }

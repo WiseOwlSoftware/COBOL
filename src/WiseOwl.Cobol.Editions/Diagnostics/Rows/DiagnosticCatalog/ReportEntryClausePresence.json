@@ -36,5 +36,321 @@
   "comment": [
     "COBOL2247 — the §2023:13.15.3 CLAUSE-PRESENCE family of a report group description entry, one code for",
     "the family (the COBOL2021 / COBOL2199 bundling precedent)."
+  ],
+  "arms": [
+    {
+      "name": "PrintableItemAtColumnValueClause",
+      "template": "RD '{0}': printable item at COLUMN {1} has a VALUE clause but no PICTURE clause, {cite0}{rule1})",
+      "citations": [
+        {
+          "y1985": "and the PICTURE clause is mandatory in every clause combination permitted for the entry (",
+          "later": "and none is implied: the PICTURE clause may be omitted only when an alphanumeric, boolean or national literal that is not a zero-length {2}",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.9.3 SR11",
+          "later": "§2023:13.15.3 SR14",
+          "y2002": "§2002:13.13.2 SR14",
+          "y2014": "§2014:13.15.2 SR14"
+        }
+      ]
+    },
+    {
+      "name": "Level1EntryNoTypeClause",
+      "template": "{0} is a level 1 entry with no TYPE clause; the TYPE clause shall be specified in every level 1 entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.2 Format 1",
+          "later": "§2023:13.15.3 SR5",
+          "y2002": "§2002:13.13.2 SR5",
+          "y2014": "§2014:13.15.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "WritesTypeClauseAtLevelType",
+      "template": "{0} writes a TYPE clause at level {1}; the TYPE clause may be specified only in a level 1 entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.2",
+          "later": "§2023:13.15.3 SR5",
+          "y2002": "§2002:13.13.2 SR5",
+          "y2014": "§2014:13.15.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ColumnClauseNeitherLineClauseOwn",
+      "template": [
+        "{0} has a COLUMN clause but neither a LINE clause of its own nor an entry above it that has one; every elementary ",
+        "entry with a COLUMN clause but no LINE clause shall be subordinate to an entry with a LINE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR10c",
+          "later": "§2023:13.15.3 SR9, §2023:13.18.14.3 SR3",
+          "y2002": "§2002:13.13.2 SR9, §2002:13.16.14.2 SR3",
+          "y2014": "§2014:13.15.2 SR9, §2014:13.18.14.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ClauseNoPictureClausePictureClause",
+      "template": [
+        "{0} has a {1} clause but no PICTURE clause; a PICTURE clause shall be specified in every elementary entry that has a ",
+        "SOURCE or SUM clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR11",
+          "later": "§2023:13.15.3 SR12",
+          "y2002": "§2002:13.13.2 SR12",
+          "y2014": "§2014:13.15.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "GroupEntryWritesPictureColumnSource",
+      "template": [
+        "{0} is a group entry and writes {1}; the PICTURE, COLUMN, SOURCE, VALUE, SUM, and GROUP INDICATE clauses may be ",
+        "written only in an elementary entry ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR4d",
+          "later": "§2023:13.15.3 SR11",
+          "y2002": "§2002:13.13.2 SR11",
+          "y2014": "§2014:13.15.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "WritesSourceSumValueClausesAlternatives",
+      "template": [
+        "{0} writes {1}; the SOURCE, SUM and VALUE clauses are alternatives of one another, and an entry takes one of them ",
+        "({rule0}; {cite1}; {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.15.2",
+          "later": "§2023:13.15.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.9.2",
+          "later": "§1985:XIII.3.9.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.22.4 GR1",
+          "later": "§1985:XIII.3.22.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ColumnClauseNoSourceValueSum",
+      "template": [
+        "{0} has a COLUMN clause but no SOURCE, VALUE or SUM clause; every elementary entry with a COLUMN clause shall also ",
+        "contain either a SOURCE, VALUE or SUM clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR10",
+          "later": "§2023:13.15.3 SR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseNoColumnClauseColumn",
+      "template": [
+        "{0} has a VALUE clause but no COLUMN clause; a COLUMN clause shall be specified in each elementary entry that has a ",
+        "VALUE clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR13",
+          "later": "§2023:13.15.3 SR13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SpecifiesBlankWhenZeroJustifiedWithout",
+      "template": [
+        "{0} specifies BLANK WHEN ZERO or JUSTIFIED without a COLUMN clause; if BLANK WHEN ZERO or JUSTIFIED is specified, a ",
+        "COLUMN clause shall also be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.15.3 SR15",
+          "later": "§2023:13.15.3 SR15",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "WritesCombinationNoRowTable1",
+      "template": [
+        "{0} writes {1}, a combination that no row of Table 1 permits ({2}); a blank in Table 1 means the clause is not ",
+        "permitted ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR11",
+          "later": "§1985:XIII.3.9.3 SR11",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Level01EntryWritesFirstEntry",
+      "template": [
+        "{0} is a level 01 entry and writes {1}; the first entry of a report group is a format 1 entry, which has none of ",
+        "them, and a format 3 entry's level-number is an integer from 02 to 49 ({cite0}, SR4a)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR3",
+          "later": "§1985:XIII.3.9.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "GroupEntryWritesJustifiedClauseCan",
+      "template": [
+        "{0} is a group entry and writes {1}; the JUSTIFIED clause can be specified only at the elementary item level and the ",
+        "BLANK WHEN ZERO clause only for an elementary item, and a Report Writer entry takes both as the Nucleus does ",
+        "({cite0}; {cite1}; {cite2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.6.3 SR1",
+          "later": "§1985:VI.5.6.3 SR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:VI.5.4.3 SR1",
+          "later": "§1985:VI.5.4.3 SR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.9.4 GR2",
+          "later": "§1985:XIII.3.9.4 GR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Level49EntryNoPictureClause",
+      "template": [
+        "{0} is a level 49 entry with no PICTURE clause and none of the clauses of a format 3 entry, so it is a format 2 ",
+        "entry, whose level-number is an integer from 02 to 48 ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR3",
+          "later": "§1985:XIII.3.9.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Format2EntryNoClauseAfter",
+      "template": [
+        "{0} is a format 2 entry with no clause after its level-number; a format 2 entry must contain at least one optional ",
+        "clause ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR6",
+          "later": "§1985:XIII.3.9.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Format2EntryImmediatelySubordinateLevel",
+      "template": [
+        "{0} is a format 2 entry immediately subordinate to the level {1} entry, which is not the group's format 1 entry; a ",
+        "description of a report group may consist of one, two, or three hierarchic levels, and both format 2 and format 3 ",
+        "entries may be immediately subordinate to a format 1 entry ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR4b",
+          "later": "§1985:XIII.3.9.3 SR4b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Format2EntryNoFormat3",
+      "template": [
+        "{0} is a format 2 entry with no format 3 entry immediately subordinate to it; at least one format 3 entry must be ",
+        "immediately subordinate to a format 2 entry ({cite0} c)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR4",
+          "later": "§1985:XIII.3.9.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DefinesSumCounterSourceItemNot",
+      "template": [
+        "{0} writes a USAGE clause but no COLUMN clause: it defines a sum counter or a SOURCE item that is not presented, and ",
+        "if the USAGE clause appears in a format 3 entry, that entry must define a printable item ({cite0} a; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR8",
+          "later": "§1985:XIII.3.9.3 SR8",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:XIII.3.11.4 GR1",
+          "later": "§1985:XIII.3.11.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "WritesUsageClauseFormatEntryNo",
+      "template": [
+        "{0} writes a USAGE clause in a format {1} entry with no subordinate entry that defines a printable item; if the USAGE ",
+        "clause appears in a format 1 or format 2 entry, at least one subordinate entry must define a printable item ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR8b",
+          "later": "§1985:XIII.3.9.3 SR8b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }
