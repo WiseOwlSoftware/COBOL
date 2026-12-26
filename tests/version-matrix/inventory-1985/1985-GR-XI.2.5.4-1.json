@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.2.5.4-1",
  "rule-digest": "ad49315aac3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close",
  "notes": "§1985:XI.2.5.4 GR1: \"The SAME RECORD AREA clause specifies that two or more files referenced by file-name-1, file-name-2 are to use the same memory area for ...\" Observed at --std 85: a record read from F1 was at once the record of F2 and F3, leftmost aligned, with all three open. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-12.4.6.4.4-2).",
  "next": {

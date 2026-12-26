@@ -1187,7 +1187,7 @@ public static class DiagnosticCatalog
         + "ROLLBACK, with SORT unqualified.",
         "ISO §2023:14.9.7.3 / §2023:14.9.36.3",
         No1985Rule: No1985Commit);
-    // The APPLY COMMIT clause's OWN syntax rules — FileControlBinder.BindApplyCommitClause is the one report
+    // The APPLY COMMIT clause's OWN syntax rules — ApplyCommitBinder.BindApplyCommitClause is the one report
     // (OoEnvironmentRules reports SR6 for the factory and instance definitions, whose I-O-CONTROL no program binder reads).
     public static readonly DiagnosticDescriptor ApplyCommitClauseRule = new(
         "COBOL4709", "apply-commit-clause-rule", DiagnosticSeverity.Error,
@@ -1236,7 +1236,7 @@ public static class DiagnosticCatalog
     // The APPLY COMMIT antecedent family had no code anywhere — its rows were CONFORMS "witnessed by the
     // refusal of the antecedent" (the since-retired COBOL1709 refusing APPLY COMMIT, kb/Work PB371), which was
     // accepted inert under --permissive, so there every forbidden shape compiled with zero errors.
-    // FileControlBinder.ScreenApplyCommitSubject is the ONE report.
+    // ApplyCommitBinder.ScreenApplyCommitSubject is the ONE report.
     public static readonly DiagnosticDescriptor ApplyCommitSubjectRule = new(
         "COBOL2974", "apply-commit-subject-rule", DiagnosticSeverity.Error,
         "A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is "
@@ -9546,7 +9546,7 @@ public static class DiagnosticCatalog
         "§1985:XV.3.2.3 SR11");
 
     // `MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`
-    // drew COBOL0001. Emitted by FileControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
+    // drew COBOL0001. Emitted by IoControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
     // from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its files is malformed too.
     public static readonly DiagnosticDescriptor MultipleFileNamesNoFile = new(
         "COBOL5944", "multiple-file-names-no-file", DiagnosticSeverity.Error,
@@ -9587,7 +9587,7 @@ public static class DiagnosticCatalog
         "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20)");
 
     // `RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the
-    // RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by FileControlBinder.ScreenRerunClauses at every edition:
+    // RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by IoControlBinder.ScreenRerunClauses at every edition:
     // from 2002 the clause is also COBOL0902 (removed), and a removed clause written without its file is malformed too.
     public static readonly DiagnosticDescriptor RerunRecordsNoFile = new(
         "COBOL6496", "rerun-records-no-file", DiagnosticSeverity.Error,
@@ -9599,7 +9599,7 @@ public static class DiagnosticCatalog
         "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2)");
 
     // The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`
-    // compiled clean at --std 85. Emitted by FileControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.
+    // compiled clean at --std 85. Emitted by IoControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.
     public static readonly DiagnosticDescriptor RerunFileNotSequential = new(
         "COBOL6529", "rerun-file-not-sequential", DiagnosticSeverity.Error,
         "A file of the X3.23-1985 RERUN clause is not a sequentially organized file where the clause requires one. "

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.6.2-2",
  "rule-digest": "40d21285f330",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6@2014-SAME-clause/2014-SR-12_4_6_2-2; conformance:cases/12.4.6.4-SAME/pb1087-same-file-not-in-file-control",
  "notes": "§2014:12.4.6.2 SR2. An undeclared name is refused (pb1087-same-file-not-in-file-control). A file declared by a containing program, not by the source element that contains the SAME clause, is refused as file-name-1 (the placed refusal; a compiler searching outer scopes accepts it)."
 }

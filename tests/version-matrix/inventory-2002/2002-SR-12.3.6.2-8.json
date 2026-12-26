@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.6.2-8",
  "rule-digest": "c1c0ae43e276",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-area-without-sort-file",
  "notes": "§2002:12.3.6.2 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file\". Observed at --std 2002: legal and illegal SAME clauses: the violations are refused with COBOL2738 naming this rule, the legal clauses run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-8).",
  "next": {

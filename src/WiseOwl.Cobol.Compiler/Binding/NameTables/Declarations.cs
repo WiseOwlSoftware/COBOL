@@ -38,7 +38,7 @@ internal sealed class Declarations
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
     /// container's GLOBAL file, constant-name or index-name RELF; none is asked first whatever the nesting. Each answer carries its
     /// <see cref="DeclarationFact.Depth"/> so a caller that weighs it against a declaration this query does not
-    /// rank (APPLY COMMIT's GLOBAL file, <see cref="FileControlBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
+    /// rank (APPLY COMMIT's GLOBAL file, <see cref="ApplyCommitBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
     public DeclarationFact? OtherThanData(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (_table.DataNames.DeclaresScreenName(name)) return new(DeclarationKind.ScreenEntry);
@@ -90,7 +90,7 @@ internal sealed class Declarations
     public bool IsSelected(string name) => _table.Files.IsSelected(NameKeys.Key(name));
 
     /// <summary>A container's GLOBAL file of the spelling, with its containment depth; hidden or not, since the question
-    /// is how near the GLOBAL declaration is (<c>FileControlBinder.ScreenEnclosingFileOperand</c>).</summary>
+    /// is how near the GLOBAL declaration is (<c>ApplyCommitBinder.ScreenEnclosingFileOperand</c>).</summary>
     public DeclarationFact? InheritedFile(string name) =>
         _table.Files.InheritedFileNamed(NameKeys.Key(name)) is { } file
             ? new DeclarationFact(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Spelling: file.CobolName)

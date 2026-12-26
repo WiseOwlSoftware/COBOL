@@ -65,7 +65,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 // OPEN statement, then file sharing is completely specified in the file control entry."
                 // ⛔ THIS IS SR8's ONLY SITE: the rule speaks about the OPEN statement's
                 // operand, so a file control entry cannot host it. The full antecedent lives in the callee.
-                ctx.Data.FileControl.ScreenApplyCommitSubject(file, clause.sharingPhrase() is not null, "OPEN with a SHARING phrase",
+                ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, clause.sharingPhrase() is not null, "OPEN with a SHARING phrase",
                     "ISO §2023:14.9.27.3 SR7: \"The sharing phrase shall not be specified for a file subject to an APPLY "
                     + "COMMIT clause\"");   // SR7 — the phrase, never the file control entry's clause
                 ctx.Validation.CheckOpenSharingAllOther(file, sharing ?? file.Sharing);   // SR8 — pure check
