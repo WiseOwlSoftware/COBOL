@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.76.3-1",
  "rule-digest": "883786341dcf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#TestNumvalC",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#TestNumvalC",
  "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard; conformance:cases/15.94-TEST-NUMVAL-C/pb9181_test_numval_c_partly_matching_currency; conformance:cases/15.94-TEST-NUMVAL-C/pb9181_test_numval_c_locale_partly_matching_currency",
  "notes": "kb/Work PB5718. §2002:15.76.3 RV1 NOTE 2: TEST-NUMVAL-C of a currency sign and 32 digits under ARITHMETIC IS STANDARD is 33, the 32nd digit's position. \"The first character in error\" is the first character with which no conforming argument-1 continues: a currency string, sign or separator that matches in part fails at the character that differs, not at its first (the pb9181 cases; kb/Work PB9181)."
 }

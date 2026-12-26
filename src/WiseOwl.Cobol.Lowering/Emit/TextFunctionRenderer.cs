@@ -26,7 +26,7 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
     /// (r2); else, when this module has a CHARACTER CLASSIFICATION, the classification's LC_CTYPE for the
     /// operand's class (r3 — __CLASSIFY, resolved at activation); else the implementor's correspondence (r4 —
     /// the invariant map the function always used).</summary>
-    internal EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, string invariant) =>
+    internal EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, RuntimeBody invariant) =>
         ic.Locale.Tag is { } tag ? LocaleB(ofLocale, texts.Str(ic.Args[0]), Txt(tag))
         : ctx.Data.Configuration.Classification is not null ? LocaleB(ofLocale, texts.Str(ic.Args[0]), settings.Classification(ic.Args[0]))
         : Body(invariant, texts.Str(ic.Args[0]));

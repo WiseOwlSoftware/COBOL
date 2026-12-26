@@ -84,7 +84,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <see cref="RenderFloatNative"/> respectively, and mixing them is what let an arm order go wrong).</summary>
     private EmitExpr FloatBody(BoundIntrinsicCall ic, Binary64Body body)
     {
-        string method = body.Body;
+        RuntimeBody method = body.Body;
         switch (body.Intake)
         {
             // RANDOM (§2023:15.75.3): the no-argument form continues the current sequence; the seeded form restarts it.
@@ -114,7 +114,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
             // An ill-conditioned body handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
             // 34-digit image (see WideLeadArg).
             case Binary64Intake.WideLead when WideLeadArg(ic) is { } wide:
-                return Body(body.WideBody!, wide);
+                return Body(body.WideBody!.Value, wide);
             case Binary64Intake.Doubles or Binary64Intake.SdidiLead or Binary64Intake.WideLead or Binary64Intake.ExactList:
                 // A table(ALL) argument enumerates at run time (ISO §2023:15.3) — the list becomes ONE array.
                 return Body(method, lists.ArgArray(ic, 0, NumNodes.Dbl, numbers.DblOf) is { } array ? [array]
@@ -127,7 +127,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <summary>Argument-1 of the default binary64-family arm: an operand the body's <see cref="Binary64Intake"/>
     /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, or stays the <c>CobolExact</c> it is when only the run time
     /// knows its form (a value MAX selected among fixed-point and floating-point arguments, whose content a 34-digit image does not
-    /// hold: <c>CobolIntrinsics.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
+    /// hold: <c>NumericArguments.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
     /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
@@ -169,7 +169,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     }
 
     /// <summary>PRESENT-VALUE's leading value: the discount base <c>1 + argument-1</c>
-    /// (<c>CobolIntrinsics.PresentValueBase</c>), from the rate's exact carrier after the ONE §2023:15.74.3 AR2 screen
+    /// (<c>FinancialFunctions.PresentValueBase</c>), from the rate's exact carrier after the ONE §2023:15.74.3 AR2 screen
     /// (<see cref="ExactArg"/>), or from a float rate's own binary64 after <see cref="DomainArg"/>.</summary>
     /// <remarks>⛔ The base, not the rate: <c>1 + rate</c> cancels at the domain's bound, so a body
     /// forming it from the NARROWED rate turned the legal −0.99999999999999999999 into a base of 0 and answered ∞.
@@ -191,9 +191,9 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <summary>⛔ THE ONE PLACE A BINARY64 RESULT IS READ FOR A DOMAIN VIOLATION, AND ONLY A DOMAIN ROW'S. A
     /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
     /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
-    /// states, so it is rejected too), and <c>CobolIntrinsics.RealResult</c> turns that NaN into the §2023:15.3 default. Any
+    /// states, so it is rejected too), and <c>NumericResults.RealResult</c> turns that NaN into the §2023:15.3 default. Any
     /// other row's NaN is a NaN ARGUMENT carried through (FUNCTION MAX (X Y), FUNCTION EXP (X), X a NaN FLOAT-LONG item; a body with no value for one
-    /// asks <c>CobolIntrinsics.NoReturnedValue</c> itself):
+    /// asks <c>NumericResults.NoReturnedValue</c> itself):
     /// §2023:14.6.13.2 GR3 makes its reference EC-DATA-NOT-FINITE, raised at the argument (<c>CobolFloat.Sending</c>), and
     /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Reading every
     /// NaN as a domain breach raised EC-ARGUMENT-FUNCTION for those and replaced the NaN by 0.</summary>
@@ -295,7 +295,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <summary>The trailing arguments of a domain screen: the domain, the function name and the rule cited.</summary>
     private EmitExpr[] DomainTail(BoundIntrinsicCall ic) =>
     [
-        B.Constant(RuntimeRefs.Types.CobolIntrinsics_ArgumentDomain, (int)Enum.Parse<CobolIntrinsics.ArgumentDomain>(ic.Sig.Domain.ToString())),
+        B.Constant(RuntimeRefs.Types.NumericArguments_ArgumentDomain, (int)Enum.Parse<NumericArguments.ArgumentDomain>(ic.Sig.Domain.ToString())),
         Txt(ic.Sig.Name),
         Txt(DomainRuleCited(ic)),
     ];

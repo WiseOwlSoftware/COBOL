@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.3.1-p5",
  "rule-digest": "a3ea38288080",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameType",
  "test-ref": "conformance:cases/8.5.3-Types/pb7956_same_type_through_any_declaration; conformance:cases/8.5.3-Types/pb7956-same-type-neither-case",
  "editions": "2002,2014,2023",
  "notes": "First case: GB to GC, both TYPE IN-T, and the whole records. Second case: GA and GB of OUT-T at byte 0, in both directions and in a relation, though GB has a TYPE clause of its own; IG below it; and two source elements. Neither case: GA at byte 0 against GC at byte 4 is refused (COBOL1533). kb/Work PB7956."

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.15.2-2",
  "rule-digest": "72e4f2d6249f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.CharNational; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#PositionCount",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.CharNational; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#PositionCount",
  "test-ref": "conformance:cases/15.16.3-Argument-rules/l1_char_national_argument_bound; conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions",
  "notes": "§2014:15.15.2 AR2, run at 2014: zero and one past the count give the default in both the native sequence (ZERO=, OVER=) and an ALSO sequence of 65534 positions."
 }

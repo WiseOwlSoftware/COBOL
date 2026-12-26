@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.60",
  "rule-digest": "3039bc657081",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs",
  "test-ref": "conformance:cases/15.66.3-Argument-rules/l1_national_of_argument_classes; conformance:cases/15.66-NATIONAL-OF/national_of_argument_forms; conformance:cases/15.66-NATIONAL-OF/AR-15_66_3-2",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphabetic and alphanumeric argument-1, national argument-2 replacement character, national result."

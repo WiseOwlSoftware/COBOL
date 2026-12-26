@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.16.3-2",
  "rule-digest": "2ad89c3e3a07",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#ParseImageSending; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Position32; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoToDepending; src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs#HostInt32; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Runtime/Values/Numeric/NumericImage.cs#ParseImageSending; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Position32; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoToDepending; src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs#HostInt32; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
  "test-ref": "conformance:cases/14.9.16@2014-GO-TO-statement/2014-GR-14_9_16_3-2; conformance:cases/14.9.17-GO-TO/GR-14_9_17_4-2; conformance:cases/14.7.9-RETRY/pb1033_integer_operand_full_value; conformance:cases/14.9.17-GO-TO/pb395_goto_depending_incompatible; conformance:cases/14.9.17-GO-TO/pb8100_go_to_depending_not_numeric; conformance:wiseowl/cases/14.9.17-GO-TO/pb8100_go_to_depending_packed_no_sign",
  "notes": "§2014:14.9.16.3 GR2. 1 to n transfer, 0 and above n fall through: GR-14_9_17_4-2, pb1033_integer_operand_full_value; checking enabled: pb395_goto_depending_incompatible; checking not enabled, content not numeric: pb8100_go_to_depending_not_numeric and pb8100_go_to_depending_packed_no_sign; a negative value: draft."
 }

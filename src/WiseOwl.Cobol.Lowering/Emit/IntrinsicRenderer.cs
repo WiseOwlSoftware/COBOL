@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// DESIGN-codegen-backend §2.5). Three §2023:15.2-type shapes (deep-dive D1):
 /// <list type="bullet">
 ///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license) — compute in double; a
-///         FIXED-POINT receiver then quantizes through the ONE <c>CobolIntrinsics.FromDouble</c> at the landing
+///         FIXED-POINT receiver then quantizes through the ONE <c>NumericResults.FromDouble</c> at the landing
 ///         <see cref="ReceiverContext.FloatLanding"/> chooses (the resultant identifier's scale + the statement's
 ///         ROUNDED mode when this value IS the transfer — so the arithmetic channel and the MOVE channel land one
 ///         returned value identically, §2023:15.4.1; otherwise the ≥9 float floor CAPPED at the
@@ -90,7 +90,7 @@ internal sealed class IntrinsicRenderer
             return new NumX(new FunctionDeviceText(_num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
         // A string-class function result in a NUMERIC context reaches here only under --permissive (the binder's
         // §2023:8.8.1.1 screen rejects it under strict conformance): the DA6 leniency, the same
-        // digit-character decode an alphanumeric DATA ITEM gets there (CobolNum.FromAlphanumeric over the
+        // digit-character decode an alphanumeric DATA ITEM gets there (NumericText.FromAlphanumeric over the
         // function's string image, an unsigned integer). A loud RUNTIME value on legal-shaped
         // source would be an unhandled exception at the wrong stage.
         if (ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)

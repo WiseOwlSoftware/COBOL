@@ -69,7 +69,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
 
     /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 and AR2), the COMPILE-TIME halves; the run-time twins (the
     /// digit screen, a data-item base's range and equality, and the below-11 rule under a data-item base) live in
-    /// <c>CobolIntrinsics.BaseConvert</c>.
+    /// <c>ConversionFunctions.BaseConvert</c>.
     /// <list type="bullet">
     ///   <item>Argument-1 "shall be a usage display or national data item or literal" — the
     ///   <see cref="OperandUsage.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
@@ -87,7 +87,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     ///   before this method runs.</item>
     ///   <item>AR2: "The characters used in argument-1 shall be digits in the range appropriate to the base indicated by
     ///   argument-2" — when both are literals the characters are known, and the one digit rule
-    ///   (<c>CobolIntrinsics.BaseConvertDigitViolation</c>, the screen the run time applies) flags them here.</item>
+    ///   (<c>ConversionFunctions.BaseConvertDigitViolation</c>, the screen the run time applies) flags them here.</item>
     /// </list></summary>
     internal void CheckBaseConvertArgs(List<BoundOperand> args)
     {
@@ -133,7 +133,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             BoundNumericLiteral { FunctionValue: false } nl when NumericLiteral.IsIntegerLiteralForm(nl.Text) && NumericLiteral.IsUnsignedForm(nl.Text) => nl.Text,
             _ => null,
         };
-        if (characters is not null && CobolIntrinsics.BaseConvertDigitViolation(characters, b2.Value) is { } bad)
+        if (characters is not null && ConversionFunctions.BaseConvertDigitViolation(characters, b2.Value) is { } bad)
             ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument1LiteralViolationFlaggedAt, bad,
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR2"));
     }

@@ -1148,12 +1148,12 @@ LINKAGE (ref/returning) + per-instance state (from oo_method_args.cob):
     // a formal → a view of the argument's characters (D6 item 4), its storage area and its omitted-argument condition; RETURNING → return, in the same form
     public virtual string ADDTO(ManagedPointer<string> __formal_LK_AMT, CellPointer? __area0, bool __omitted0) {
         long LK_RES = 0L;
-        _BAL = CobolNum.Store(_BAL + CobolNum.ParseImageSending(__formal_LK_AMT.Value, _P_1), 0, _P_0);
-        LK_RES = CobolNum.Store(_BAL, 0, _P_2);      // MOVE BAL TO LK-RES
-        return CobolNum.FormatImage(LK_RES, _P_2);
+        _BAL = FixedPointStore.Store(_BAL + NumericImage.ParseImageSending(__formal_LK_AMT.Value, _P_1), 0, _P_0);
+        LK_RES = FixedPointStore.Store(_BAL, 0, _P_2);      // MOVE BAL TO LK-RES
+        return NumericImage.FormatImage(LK_RES, _P_2);
     }
   INVOKE A1 "ADDTO" USING AMT RETURNING R  →  the view reads and writes AMT itself (§2023:14.2.3 GR8), so a store through the formal is a store into AMT:
-      R = CobolNum.ParseImage(A1.ADDTO(ManagedPointer<string>.OverField(() => CobolNum.FormatImage(AMT, _P_AMT), v => AMT = CobolNum.ParseImage(v, _P_AMT)), null, false), _P_R);
+      R = NumericImage.ParseImage(A1.ADDTO(ManagedPointer<string>.OverField(() => NumericImage.FormatImage(AMT, _P_AMT), v => AMT = NumericImage.ParseImage(v, _P_AMT)), null, false), _P_R);
   (An item the caller stores as its characters needs no conversion. §2023:9.3.6 match rule 3 c) requires the two descriptions to agree, so both sides have one image.)
 
 INHERITS + SUPER (from oo_super.cob):

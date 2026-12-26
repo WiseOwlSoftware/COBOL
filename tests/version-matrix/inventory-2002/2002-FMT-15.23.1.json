@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.23.1",
  "rule-digest": "0ef739ba3b98",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionFileBinder.cs#BindExceptionFileArg",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionFileBinder.cs#BindExceptionFileArg",
  "test-ref": "conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-FMT-15_23_1; conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-FMT-15_23_1-legal",
  "notes": "§2002:15.23.1 prints FUNCTION EXCEPTION-FILE with no argument list. The legal control (accept 2002) compiles and prints OK; the refusal case 2002-FMT-15_23_1 (sidecar refuse-at [2002], expect COBOL0900) is refused on the pinned build at --std 2002 with COBOL0900 at the (\"X\") argument form, which only 2023 adds (ArgumentsIntroducedBy ExceptionFileArgument2023 on the catalog row), so a compiler accepting an argument at 2002 fails."
 }

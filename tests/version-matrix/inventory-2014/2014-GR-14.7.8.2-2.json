@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.8.2-2",
  "rule-digest": "8ca5eaeaca77",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop",
  "test-ref": "conformance:cases/14.7.8@2014-RETRY-phrase/2014-GR-14_7_8_2-2",
  "notes": "§2014:14.7.8.2 GR2. With the documented maximum of 0 (2014-DOC-A.1-147), RETRY FOR 30 SECONDS against a second connector returns 61 at once (a runtime that waited out the amount prints WAITED): the draft. A holder in another run unit is shown by the two-process test listed for GR1."
 }

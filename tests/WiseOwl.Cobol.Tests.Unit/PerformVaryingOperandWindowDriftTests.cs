@@ -41,7 +41,7 @@ public sealed class PerformVaryingOperandWindowDriftTests
     /// <summary>The §2023:15.4 temporary store a function-bearing subscript emits. <c>FUNCTION INTEGER</c> lowers to
     /// the floor intrinsic (ISO §2023:15.36 — "the greatest integer ≤ argument-1"), and each program below writes
     /// exactly one function reference, so every occurrence of this text is one activation of it.</summary>
-    private const string Activation = "CobolIntrinsics.Floor(";
+    private const string Activation = "NumericFunctions.Floor(";
 
     /// <summary>The varying phrase's own loop header. NOT plain <c>"while ("</c>: the paragraph dispatcher's
     /// <c>while ((uint)__pc &lt; (uint)__N)</c> encloses every statement, so that spelling would measure

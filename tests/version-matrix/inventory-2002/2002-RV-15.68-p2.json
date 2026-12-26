@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.68-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_68-p2",
  "notes": "§2002:15.68 p2 'The type of this function is numeric.' Case MATCHES at 2002: SQRT(6.25)*2=5.00 and SQRT(6.25)+1=3.50 (SQRT(6.25)=2.5 keeps its fraction; an integer type would give 4 and 3). Catalog row SQRT is Numeric."
 }

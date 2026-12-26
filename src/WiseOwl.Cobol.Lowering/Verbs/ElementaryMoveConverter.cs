@@ -83,12 +83,12 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target) => FillNumber(ctx, source, target) is { } fill
         ? fill.Digits.Length <= NumValue.LongDigits
             ? new NumX(B.Constant(Long, long.Parse(fill.Digits, CultureInfo.InvariantCulture)), fill.Scale)
-            : new NumX(B.Call(RuntimeRefs.CobolNum.DigitMagnitude_String, null, B.Constant(Text, fill.Digits)), fill.Scale)
+            : new NumX(B.Call(RuntimeRefs.NumericText.DigitMagnitude_String, null, B.Constant(Text, fill.Digits)), fill.Scale)
         : null;
 
     /// <summary>The unsigned digit string a fill sends to <paramref name="target"/> and the scale it is aligned at (<see cref="AllLiteralNumber"/>'s rule, whose
     /// documentation states it), or <see langword="null"/> when the fill sends no number: the one decision the text rendering and the numeric MOVE's nodes
-    /// (<see cref="NumericMove"/>, kb/Work PB6872) both read. Up to 18 digits are a <c>long</c>; more are decoded by <c>CobolNum.DigitMagnitude</c>.</summary>
+    /// (<see cref="NumericMove"/>, kb/Work PB6872) both read. Up to 18 digits are a <c>long</c>; more are decoded by <c>NumericText.DigitMagnitude</c>.</summary>
     internal static (string Digits, int Scale)? FillNumber(EmitContext ctx, BoundOperand source, DataItem target)
     {
         // WHETHER the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
@@ -156,11 +156,11 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (target.IsDynamicLength) return ReceivingStore.DynamicCharacters(b, target, chars);
         var pic = target.OperandPic!;
         if (pic.IsCharacterEdited)
-            return b.Call(RuntimeRefs.CobolEdit.FormatSimpleInsertion, null, chars, b.Constant(Text, pic.EditMask!), NumericMove.EditRules(b, pic));
+            return b.Call(RuntimeRefs.CobolEdit.FormatSimpleInsertion, null, chars, ctx.Masks.Of(b, target));
         switch (pic.Category)
         {
             case PicCategory.NumericEdited:
-                return Edited(target, new NumX(b.Call(RuntimeRefs.CobolNum.FromAlphanumericSending, null, chars), 0), CobolRounding.Truncation, raiseOnSizeError: false);
+                return Edited(target, new NumX(b.Call(RuntimeRefs.NumericText.FromAlphanumericSending, null, chars), 0), CobolRounding.Truncation, raiseOnSizeError: false);
             case PicCategory.Boolean:   // converts, then fits (D-B5): the ONE boolean store, CobolBool.Store
                 if (!DialectBehaviors.IsActive(DialectBehavior.MoveToBooleanContentUnchecked, ctx.Data.DialectLevel))
                     chars = b.Call(RuntimeRefs.CobolBool.MoveSending, null, chars);   // §2002:14.8.24.3 GR4d
@@ -203,7 +203,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// item, the EC-SIZE-TRUNCATION exception condition is set to exist") and rule 5 (the PROHIBITED-inexact value). Each
     /// numeric arm then lands through its CHECKED form and its Try store — the forms the arithmetic statement's store
     /// takes under checking (<c>NumericStoreEmitter.StoreArith</c>) — and a failed store throws the condition as a
-    /// <c>CobolSizeError</c>, the expression-position shape <c>CobolNum.StoreOrRaise</c> already gives the fixed-point
+    /// <c>CobolSizeError</c>, the expression-position shape <c>FixedPointStore.StoreOrRaise</c> already gives the fixed-point
     /// arm. A MOVE never passes it (§2023:14.6.8.2 GR4 truncates by rule, and MOVE is not in §2023:14.7.5's list of statements the
     /// size error condition may occur as a result of). It governs the receivers an implicit COMPUTE can have — numeric
     /// and numeric-edited (§2023:13.18.53.3 SR3) — and nothing else. It is the FINAL TRANSFER only: the operations that develop
@@ -334,17 +334,17 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         {
             var wide = NumericMove.RoundedWithinIntermediate(ctx, NumericRenderer.ExactWhole(e), pic, rounding);
             return raiseOnSizeError
-                ? RaisingImage(target, image => NumericMove.TryEditedFloat(b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
-                : NumericMove.EditedFloat(b, wide, target, rounding);
+                ? RaisingImage(target, image => NumericMove.TryEditedFloat(ctx, b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
+                : NumericMove.EditedFloat(ctx, b, wide, target, rounding);
         }
         int ems = pic.ReceiverScale();
         e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false, lowOrderBits: 0);
         bool nativeScaled = e.Carrier is ScaledCarrier && (rounding == CobolRounding.Truncation || e.Scale <= ems);
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
-            ? RaisingImage(target, image => NumericMove.TryEdited(b, value, target, image))
-            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(b, ctx.Names, value, target)
-            : NumericMove.Edited(b, value, target);
+            ? RaisingImage(target, image => NumericMove.TryEdited(ctx, b, value, target, image))
+            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(ctx, b, value, target)
+            : NumericMove.Edited(ctx, b, value, target);
     }
 
     /// <summary>The raising image of an edited receiver (<see cref="Convert"/>'s <c>raiseOnSizeError</c>): the arm's Try format into a fresh image local, whose false
@@ -419,7 +419,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         var profile = receiverProfile ?? Tree.Places.Profile(target);
         var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)
-            return s.Wrap(b, b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, NumValue.Widened(b, stored) ?? stored, s.Negative, profile));
+            return s.Wrap(b, b.Call(RuntimeRefs.NumericImage.FormatImageSendersSign, null, NumValue.Widened(b, stored) ?? stored, s.Negative, profile));
         // A whole-group-aliased numeric-DISPLAY receiver stores its character image, not the raw carrier.
         return StorageForm(stored, target, profile);
     }
@@ -444,8 +444,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
 
     /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A NUMERIC STORE (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1; DESIGN-data-model §2.1.1), read from what the operand IS,
     /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters or its sign nibble carry, a
-    /// negative zero's included (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
-    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="DecimalFunctionRenderer.SelectedContent"/>); every other
+    /// negative zero's included (<c>ZonedImage.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
+    /// (<c>NumericImage.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="DecimalFunctionRenderer.SelectedContent"/>); every other
     /// sender's is its value's. ⛔ THE SENDER IS READ ONCE
     /// (§2023:14.9.25.4 GR1, §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is CAPTURED and both the sign and the value
     /// read the capture (<paramref name="n"/> is rewritten to read it). An image sender's capture is its image, and its value is decoded from it by the one windowed
@@ -463,7 +463,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 var image = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), StringType);
                 var profile = Tree.Places.Profile(place.Item);
                 n = NumericRenderer.WindowedNode(b.Load(b.LocalAt(image)), place.Item, place.Item.Pic!, SendingRef.MoveToNumeric, WindowedRead.Arithmetic, profile);
-                return new(b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, b.Load(b.LocalAt(image)), Tree.Places.Profile(place.Item)), (Tree.Places.Read(place), image));
+                return new(b.Call(RuntimeRefs.ZonedImage.ImageIsNegative, null, b.Load(b.LocalAt(image)), Tree.Places.Profile(place.Item)), (Tree.Places.Read(place), image));
             }
             default:
             {
@@ -472,24 +472,24 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 var variable = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), n.Node.Type);
                 var value = n.Node;
                 n = n with { Node = b.Load(b.LocalAt(variable)), WithPrecision = null };
-                var isNegative = content && value.Type is PrimitiveType { Kind: Primitive.Double } ? RuntimeRefs.CobolNum.IsNegativeContent : IsNegativeOf(value.Type);
+                var isNegative = content && value.Type is PrimitiveType { Kind: Primitive.Double } ? RuntimeRefs.NumericImage.IsNegativeContent : IsNegativeOf(value.Type);
                 return new(b.Call(isNegative, null, b.Load(b.LocalAt(variable))), (value, variable));
             }
         }
     }
 
-    /// <summary>The <c>CobolNum.IsNegative</c> overload of a sending value's carrier.</summary>
+    /// <summary>The <c>NumericImage.IsNegative</c> overload of a sending value's carrier.</summary>
     private static MethodRef IsNegativeOf(EmitType type) => type switch
     {
-        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.IsNegative_Int64,
-        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.IsNegative_Int128,
-        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.IsNegative_UInt64,
-        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.IsNegative_UInt128,
-        PrimitiveType { Kind: Primitive.Double } => RuntimeRefs.CobolNum.IsNegative_Double,
-        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolDec) => RuntimeRefs.CobolNum.IsNegative_CobolDec,
-        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolWide) => RuntimeRefs.CobolNum.IsNegative_CobolWide,
-        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolExact) => RuntimeRefs.CobolNum.IsNegative_CobolExact,
-        _ => throw new InvalidOperationException($"a sign holder's sending value of type {EmitTypeText.Format(type)} has no CobolNum.IsNegative overload"),
+        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.NumericImage.IsNegative_Int64,
+        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.NumericImage.IsNegative_Int128,
+        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.NumericImage.IsNegative_UInt64,
+        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.NumericImage.IsNegative_UInt128,
+        PrimitiveType { Kind: Primitive.Double } => RuntimeRefs.NumericImage.IsNegative_Double,
+        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolDec) => RuntimeRefs.NumericImage.IsNegative_CobolDec,
+        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolWide) => RuntimeRefs.NumericImage.IsNegative_CobolWide,
+        _ when EmitTypeText.Same(type, RuntimeRefs.Types.CobolExact) => RuntimeRefs.NumericImage.IsNegative_CobolExact,
+        _ => throw new InvalidOperationException($"a sign holder's sending value of type {EmitTypeText.Format(type)} has no NumericImage.IsNegative overload"),
     };
 
     private static readonly PrimitiveType StringType = new(Primitive.String);

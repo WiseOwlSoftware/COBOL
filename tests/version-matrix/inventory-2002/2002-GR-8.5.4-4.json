@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.4-4",
  "rule-digest": "718167a283ee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.VaryMin",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#FileModel.VaryMin",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-4",
  "notes": "§2002:8.5.4 GR4 and §2002:13.16.41.3 GR16 (\"If the number of bytes determined as above is zero, the record is a zero-length item\"). pb721_zero_length_record (accept 2002) passes at --std 2002: READ SQ INTO WS-Z (preset to hyphens) of a zero-byte record leaves ten spaces, the §2002:14.8.24.3 GR1 as-if-SPACE move of a zero-length sender; 2002-GR-8_5_4-4 passes and reads back LEN1=0. A compiler not classing the record as zero-length would leave the hyphens. Code: the BoundCurrentRecord arm of ZeroLengthItemRoute keyed on VaryMin == 0."
 }

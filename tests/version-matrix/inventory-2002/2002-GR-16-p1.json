@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-16-p1",
  "rule-digest": "14998ddb87a3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#OoStandardClasses; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
  "test-ref": "conformance:cases/16@2002-Standard-classes/2002-GR-16-p1",
  "notes": "§2002:16 p1 (checked): a standard class BASE shall be provided; using it as root is optional. The case names CLASS BASE in REPOSITORY and runs INVOKE BASE \"NEW\" RETURNING OBJ, displays BASE OK (non-null); passes at --std 2002 (EXPECT MATCH). Were BASE absent the REPOSITORY entry would be refused. Code: OoStandardClasses builds the BASE symbol, runtime BASE is its implementation; a class not inheriting BASE has no New, matching 'use is not required'."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.57-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_50-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_49-p2-2",
  "notes": "§2014:15.57: FUNCTION MEDIAN is numeric. §2014:8.4.2.2.2 SR11 bars a numeric function from an integer operand position. Arms: value in arithmetic, 50-p2 prints 1.5 for MEDIAN(1 2) (an alphanumeric or national type would not compile or print it); not integer, 49-p2-2 FACTORIAL(MEDIAN(2 4 3)) is refused COBOL1627 at 2014 (an integer type would accept it)."
 }

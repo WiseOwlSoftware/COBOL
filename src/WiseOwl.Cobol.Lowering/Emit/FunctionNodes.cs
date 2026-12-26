@@ -28,16 +28,16 @@ internal static class FunctionNodes
 
     internal static EmitExpr Flg(bool value) => K.Flag(value);
 
-    internal static EmitExpr Body(string method, params EmitExpr[] arguments) => N.Body(method, arguments);
+    internal static EmitExpr Body(RuntimeBody body, params EmitExpr[] arguments) => N.Body(body, arguments);
 
     /// <summary>A body call of the helpers the renderer wrote as plain text and never folded (the integer intakes, the domain screens): folded only as a part of the call that holds them, as the text twin did.</summary>
-    internal static EmitExpr Plain(string method, params EmitExpr[] arguments) => N.StaticUnfolded("CobolIntrinsics", method, arguments);
+    internal static EmitExpr Plain(RuntimeBody body, params EmitExpr[] arguments) => N.StaticUnfolded(body.Type, body.Method, arguments);
 
-    internal static EmitExpr BodyN(string method, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(method, arguments, [.. named.SelectMany(n => n)]);
+    internal static EmitExpr BodyN(RuntimeBody body, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(body, arguments, [.. named.SelectMany(n => n)]);
 
-    internal static EmitExpr DateB(string method, params EmitExpr[] arguments) => N.Date(method, arguments);
+    internal static EmitExpr DateB(RuntimeBody body, params EmitExpr[] arguments) => N.Date(body, arguments);
 
-    internal static EmitExpr DateN(string method, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.DateNamed(method, arguments, [.. named.SelectMany(n => n)]);
+    internal static EmitExpr DateN(RuntimeBody body, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.DateNamed(body, arguments, [.. named.SelectMany(n => n)]);
 
     internal static EmitExpr LocaleB(string method, params EmitExpr[] arguments) => N.Locale(method, arguments);
 

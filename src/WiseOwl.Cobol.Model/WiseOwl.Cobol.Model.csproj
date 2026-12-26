@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Model — what the compiler hands to a back end (kb/Work PB4273; docs/rearchitecture/DESIGN-architecture-review.md section 8.1):
+    the data items, places, files and options (Binding/Model), the bound tree and the rules asked of a bound operand (Binding/Bound), and the
+    back-end contract with the deployment every back end shares (Backend). The binders, the validation and the driver are in
+    WiseOwl.Cobol.Compiler, which references this assembly; the lowering and the back ends reference this assembly and never the compiler, so a
+    back end that reaches a binder is a build error.
+    It references NO code-generation package: a Microsoft.CodeAnalysis or Mono.Cecil type in a model type is a build error too. The source
+    generator below is build-time only.
+    RootNamespace is the compiler's, WiseOwl.Cobol.Compiler, and every namespace is it plus the folder path: the model is the lower half of the
+    compiler, and its types keep the names the compiler, the lowering and the back ends call them by.
+  -->
+  <PropertyGroup>
+    <RootNamespace>WiseOwl.Cobol.Compiler</RootNamespace>
+    <AssemblyName>WiseOwl.Cobol.Model</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Most of the bound tree is internal (kb/Work PB6832 decision 4): the product assemblies granted are the compiler, which builds it, and those
+         that read it, the lowering, the C# back end and the CIL library. The two CIL writer assemblies take no grant: they derive from the CIL
+         library's public CilBackend and see only the writer seam (kb/Work PB6834). -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Compiler" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Lowering" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.Cil" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Source positions, diagnostics and compilation inputs (namespaces WiseOwl.Cobol.Frontend.Common and .Diagnostics); the parser's
+         namespaces, in the same assembly, are not the model's to name (DESIGN-architecture-review section 8.1). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Frontend\WiseOwl.Cobol.Frontend.csproj" />
+    <!-- Edition metadata, the intrinsic catalogue and the diagnostic descriptors. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Editions\WiseOwl.Cobol.Editions.csproj" />
+    <!-- The runtime the GENERATED programs call, whose types the bound tree names: referenced so it is built and lands next to the compiler,
+         where the back end deploys a copy beside each compiled program. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
+  </ItemGroup>
+
+  <!--
+    THE REFERENCE ASSEMBLIES A GENERATED PROGRAM IS COMPILED AGAINST (kb/Work PB4047). An emitted assembly is a .NET
+    library or application that an ordinary MSBuild host project references, and such a project compiles against the
+    targeting pack's REFERENCE assemblies (System.Runtime, System.Console, ...). Compiled against the compiler's own
+    implementation assemblies (the trusted-platform set), the emitted assembly referenced System.Private.CoreLib, which
+    no reference set holds, and the host failed CS0012. So the build lays the very reference assemblies this project
+    compiles against, the Microsoft.NETCore.App targeting pack the SDK resolved, at reference-assemblies/ in the output
+    of every referencing project (the CLI, the test hosts) and in the CLI's publish output, which the tool package
+    packs; Backend/AssemblyPackager.cs reads them there, and refuses one that is not a whole assembly. Same mechanism as
+    the runtime's ReadyToRun images (AssignTargetPaths precedes GetCopyToOutputDirectoryItems and
+    GetCopyToPublishDirectoryItems), copied by equality as they are (the repository's Directory.Build.targets), so a copy
+    stopped part way is replaced by the next build.
+  -->
+  <Target Name="_CobolReferenceAssembliesContent" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <_CobolReferenceAssembly Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+      <None Include="@(_CobolReferenceAssembly)"
+            Link="reference-assemblies$([System.IO.Path]::DirectorySeparatorChar)%(Filename)%(Extension)"
+            CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" Visible="false" />
+    </ItemGroup>
+    <Error Condition="'@(_CobolReferenceAssembly)' == ''"
+           Text="No Microsoft.NETCore.App reference assembly was resolved (kb/Work PB4047): the compiler deploys the targeting pack's reference assemblies, which every generated program is compiled against." />
+  </Target>
+
+  <ItemGroup>
+    <!-- Build-time source generator: the exhaustive I{Root}Visitor<T> + Accept<T> over the [BoundNode] hierarchy, and the walks of the bound tree.
+         Analyzer-only, never a runtime dependency. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

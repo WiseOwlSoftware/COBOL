@@ -21,7 +21,7 @@ internal readonly record struct DateTimeFormatInfo(DateTimeFormatKind Kind, Date
 /// THE RECOGNIZER for the ISO §2023:15.3.1–§2023:15.3.3 date, time and combined date-and-time formats — the answer to
 /// "is this string one of the formats the standard defines?", which no other code asks.
 ///
-/// <para>⛔ <b>WHY A RECOGNIZER AND NOT MORE CHECKS.</b> <c>CobolDate.Tokenize</c> validates a format
+/// <para>⛔ <b>WHY A RECOGNIZER AND NOT MORE CHECKS.</b> <c>DateTimeFormat.Tokenize</c> validates a format
 /// CHARACTER-WISE: each character belongs to a known class and each run has a permitted width. That accepts any
 /// string assembled from legal pieces, so §2023:15.39.3 AR2 ("the content of argument-1 shall be a date format"),
 /// §2023:15.41.3 AR2 (a time format) and §2023:15.40.3 AR2 (a combined format) were enforced NOWHERE, and the failure mode

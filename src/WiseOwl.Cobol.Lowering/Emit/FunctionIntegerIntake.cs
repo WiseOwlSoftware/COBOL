@@ -111,7 +111,7 @@ internal static class FunctionIntegerIntake
         TypeSixClassifier.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic) ? (ic.Sig.Name, i + 1) : null;
 
     /// <summary>The run-time integrality test of <paramref name="value"/> at <paramref name="site"/>, which returns the value it admits.</summary>
-    internal static EmitExpr Checked(string body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
+    internal static EmitExpr Checked(RuntimeBody body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
         scale is { } s ? Plain(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Plain(body, value, Txt(site.Function), Int(site.Argument));
 
     /// <summary>A refused argument of a function whose own rule refuses a negative integer.</summary>
@@ -121,7 +121,7 @@ internal static class FunctionIntegerIntake
     /// scaled integer, narrowed to a <c>long</c> (<paramref name="wide"/> false, <c>IntegerArg</c>, <see cref="AsInt"/>) or kept on the <c>Int128</c> carrier
     /// (<paramref name="wide"/> true, <see cref="AsIntWide"/>). <paramref name="site"/> adds the run-time
     /// integrality check where the value is undecided at compile time. <paramref name="refused"/> is the integer an infinity or a NaN is handed on as with checking off
-    /// (<c>CobolIntrinsics.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
+    /// (<c>NumericArguments.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
     /// <remarks>The unsigned-wide lane funnels through <see cref="NumericRenderer.DeU"/> FIRST, loud past the Int128 intermediate, and then rides the ordinary scaled
     /// arm, scale included. The carrier is read before the scale: an SDIDI value carries scale 0 BY CONVENTION, so a scale test would pass its expression through raw.
     /// <c>IntrinsicCarrierAgreementDriftTests.EveryIntegerIntake_IsTotalOverTheNumXCarriers</c> proves both widths accept every settled one.</remarks>

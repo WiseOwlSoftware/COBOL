@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.4.1-p5",
  "rule-digest": "51c331f68044",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.VarianceExact",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#StatisticalFunctions.VarianceExact",
  "test-ref": "conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1-legal",
  "notes": "§2014:15.4.1 p5. Native approximation of the equivalent expression: VARIANCE prints 4.00, 0.00, 4.67; an unrelated value fails."
 }

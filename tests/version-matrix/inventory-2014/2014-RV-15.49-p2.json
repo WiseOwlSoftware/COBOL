@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.49-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_42-p2-legal",
  "notes": "§2014:15.49: LOCALE-TIME is alphanumeric, also for a national argument. g2002-locale-time-function moves the national-argument call to PIC X(12) (TIME-NAT-DE=[13:05:09    ]); a national-typed function would be refused at that MOVE and a numeric one would not print the time. 42-p2-legal reference-modifies the result."
 }

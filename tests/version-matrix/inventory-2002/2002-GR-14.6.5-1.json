@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.5-1",
  "rule-digest": "b59e3515ee91",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrEligible; src/WiseOwl.Cobol.Compiler/Binding/Model/RedefinesModel.cs#IncludedElementaryItems",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrEligible; src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs#IncludedElementaryItems",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb966_move_corresponding_through_alias; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4",
  "notes": "§2002:14.6.5 GR1 \"A data item in D1 and a data item in D2 are not implicitly or explicitly ...\" Observed at 2002: FILLER is no partner, an item under another group name is not paired, a FILLER level gives no qualifier. Link right: GR-14.7.6-1 has the same words and effect.",
  "next": {

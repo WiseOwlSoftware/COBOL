@@ -21,8 +21,8 @@ public sealed class PrintFileDeclarationTests
         try
         {
             var reg = new FileRegistry();
-            reg.Register(key, host, recordWidth: 3, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, printFile: firstDescriberPrints);
-            if (external) reg.Register(key, host, recordWidth: 3, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, printFile: secondDescriberPrints);
+            reg.Registration.Register(key, host, recordWidth: 3, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, printFile: firstDescriberPrints);
+            if (external) reg.Registration.Register(key, host, recordWidth: 3, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, printFile: secondDescriberPrints);
             reg.OpenStatic(key, FileOpenMode.Output);
             Assert.Equal("00", reg.Status(key));
             foreach (string image in new[] { "AAA", "BBB" })

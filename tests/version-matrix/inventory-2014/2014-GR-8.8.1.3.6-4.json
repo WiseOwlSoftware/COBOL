@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.1.3.6-4",
  "rule-digest": "fe1a1bcc79e5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowDeveloped; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecPower.cs#PowDeveloped; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Exponentiation",
  "test-ref": "conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_6-4",
  "notes": "§2014:8.8.1.3.6 GR4. 0 ** 0 under ARITHMETIC IS STANDARD sets EC-SIZE-EXPONENTIATION and raises the size error: the placed program prints the name and keeps X=005."
 }

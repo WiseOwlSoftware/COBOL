@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.20.2-3",
  "rule-digest": "53d334d7b273",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DateToYyyymmdd; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#IntArg",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#IntArg; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DateToYyyymmdd",
  "test-ref": "conformance:cases/15.23-DATE-TO-YYYYMMDD-function/AR-15_23_3-3",
  "notes": "§2014:15.20.2 AR3, run at 2014: over every YY the omitted form equals 50 (D50 0) and differs from 49 and 51 (D49 1, D51 1)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.1.5-p1",
  "rule-digest": "6d2acd617114",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.3.1.5-Ordinal-date-values/ordinal_date_year_bounds",
  "editions": "2014,2023",
  "notes": "§2023:15.3.1.5: a year outside 1601..9999 in ordinal date data is rejected (ordinal_date_year_bounds)."

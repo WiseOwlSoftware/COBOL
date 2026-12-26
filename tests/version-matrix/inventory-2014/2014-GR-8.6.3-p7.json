@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.3-p7",
  "rule-digest": "6f8fc607205f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass.RouteStaticRoot",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageTierSlice.cs#StorageTierSlice; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass.RouteStaticRoot",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p7; conformance:cases/9.1@2002-Files/2002-GR-9_1_4-p2-2; conformance:cases/13.5-Working-storage-section/recursive_ws",
  "notes": "§2014:8.6.3 p7. One copy of a static item per run unit: across successive activations (p7 prints 1 then 2; a copy per CALL prints 1, 1) and across the active instances of a recursive program and successive function activations (recursive_ws R1, R2, R3 all WS=3; U1 1, U2 2, U3 13; a copy per activation changes them)."
 }

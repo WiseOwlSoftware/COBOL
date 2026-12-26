@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-80",
  "rule-digest": "d027bb047413",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-80; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-80; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#NoRewindPhraseEffect",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
  "notes": "§2002:9.1.12: where more than one value applies the implementor determines which is placed. The case (run at 2002, matches) prints OPT-ABSENT=07 where 05 also applies. The entry's 2002 addition (38 over 61) was probed at --std 2002 and printed 38 (drafts/w4s07/st3861.cob)."
 }

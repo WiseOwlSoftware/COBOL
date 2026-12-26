@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.42.2-15",
  "rule-digest": "747f34f75ddf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#StartBitOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#StartBitOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-misaligned; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-record-storage; conformance:cases/13.16.42@2002-REDEFINES-clause/2002-SR-13_16_42_2-15; conformance:cases/13.18.44-REDEFINES/pb7874-redefines-sync-bit-alignment",
  "notes": "kb/Work PB7874: a synchronized bit item is aligned at a byte, so it does not redefine one inside a byte. §2002:13.16.42.2 SR15: PIC X over an 8-bit BIT item starting mid-byte in a CD record drew COBOL2739 alone at --std 2002, and a 4-bit BIT item over a 4-bit BIT item at the same alignment was accepted and shared its bits (MATCH)."
 }

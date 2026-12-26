@@ -21,6 +21,6 @@
   `§2023:9.1.13.9 GR1`). Two clause-less readers therefore share the file (00), and every other pair answers 61. Toward another run
   unit COBOL-85 promises nothing: no file lock is taken, and a host refusal by a process outside the run unit answers 30. One
   read of the edition decides it, `DialectBehavior.FileSharingFacility` through `FileConnector.SharingFacilityInEffect`, in
-  `FileRegistry.SharedOpenAttempt`. Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
+  `OpenStatement.Attempt`. Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
   (85), `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file` (2002, 2014, 2023), and
   `unit:SharingFacilityEditionTests` (every organization and every pair of modes at each edition, a third connector).

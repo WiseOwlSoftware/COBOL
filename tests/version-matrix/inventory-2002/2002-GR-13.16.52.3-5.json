@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.52.3-5",
  "rule-digest": "a87f7ccf0507",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCountersReached; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCountersReached; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity; conformance:cases/13.18.53-SOURCE/pb1292_source_forms_85",
  "notes": "§2002:13.16.52.3 GR5: \"If a data-name immediately follows the level number in the entry containing the SUM clause, the ...\" Observed: The data-name read by DISPLAY is the signed counter (+003), not the edited item; it is also the operand of a rolled SUM. retired-witness: conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.53-SOURCE/pb1292_source_forms_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.3.1-p5",
  "rule-digest": "51c331f68044",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.VarianceExact",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#StatisticalFunctions.VarianceExact",
  "test-ref": "conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1-legal",
  "notes": "§2002:15.3.1 p5: with native arithmetic the returned value is an implementor-defined approximation of the value of the equivalent arithmetic expression. DOC-A.1-92 determines the approximation (exact, or binary64). The case runs native at 2002 and prints VARIANCE values 4.00, 0.00 and 4.67, digits any approximation of the expression's value rounds to; a compiler returning an unrelated value fails it."
 }

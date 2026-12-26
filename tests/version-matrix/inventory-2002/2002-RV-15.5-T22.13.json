@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.13",
  "rule-digest": "52fddbf63db8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateToYyyymmddAt",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_13-2",
  "notes": "§2002:15.18.3 RV1. Witness case: CONFORMS by reading (CobolDate.cs#DateToYyyymmddAt delegating to YearToYyyyAt; 15.18.3 RV1 and 15.81.3 checked). Cited case 2002-RV-15_5-T22_13 passes but DISPLAYs MOD(result,1000000), which drops the century, so a wrong window would pass. Draft shows full YYYYMMDD: (991231,50,2002)=19991231, (101231,50,2002)=20101231, (520101,50,2002)=20520101, (530101,50,2002)=19530101, (981002,-10,1994)=18981002 (15.18.3 NOTE 1). Passes at 2002. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
 }

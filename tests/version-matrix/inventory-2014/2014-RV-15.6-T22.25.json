@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.25",
  "rule-digest": "db32e4a2c73e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Exp; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_24; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_29-p2-2",
  "notes": "§2014:15.6 Table 22 row 25. e*x or 10**x would change 2.72 and 1.00. Arms: value, numeric argument and numeric type (fraction 2.72): T22_24; not an integer: probe only."
 }

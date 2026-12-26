@@ -2,7 +2,7 @@
  "rule-id": "RV-15.4.1-p4",
  "rule-digest": "a22875cc3ad4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.DeviceForm; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.DeviceForm; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules",
  "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form; conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form_not_copied; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4124_held_function_argument_keeps_description; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4635_parenthesized_argument_description",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.4.1. The implementor's definition is DOC-A.1-92; the cases pin it (argument-copy, fixed-width, value-described and binary64 images) and pass at 2023."

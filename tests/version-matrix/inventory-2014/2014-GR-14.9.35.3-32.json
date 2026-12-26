@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.35.3-32",
  "rule-digest": "b919227f05de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
  "test-ref": "conformance:cases/14.9.39-SET/pb452_set_content_numeric; conformance:cases/14.9.39-SET/GR-14_9_39_4-32",
  "notes": "§2014:14.9.35.3 GR32. Arms: a) farthest value of the item: pb452 A, F, H; c) SIGN and default positive: B, C, K, L; b) IN-ARITHMETIC-RANGE: probe only, no declarable item exceeds the arithmetic range, so no output can differ."
 }

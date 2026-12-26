@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "a temporary elementary data item", §2023:15.4.1 leaves its characteristics to the implementor under native arithmetic, and
 /// §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; docs/CONFORMANCE.md DOC-A.1-92). The standard is silent on
 /// the temporary's description, so CLAUDE.md rule 1's precedence adopts GnuCOBOL 3.2.0's: <c>cob_alloc_field</c> derives it from the
-/// value (<c>CobolNum.DeviceFunctionText</c>), and ABS, MAX, MIN, MEDIAN and MEAN of one argument return a COPY of an argument's
+/// value (<c>DeviceNumber.DeviceFunctionText</c>), and ABS, MAX, MIN, MEDIAN and MEAN of one argument return a COPY of an argument's
 /// item (<c>FunctionValueField</c>). The expected strings below are what <c>cobc -x -std=default</c> 3.2.0 printed for the same
 /// values, EXCEPT the rows marked NOT COPIED, where GnuCOBOL shows a figure the value does not have.
 /// The last section pins the same temporary's LENGTH.
@@ -59,7 +59,7 @@ public sealed class FunctionDeviceTextTests
     [InlineData("18446744073709551616", "18446744073709551616")]    // 65 bits: DISPLAY, exactly 20 digits
     [InlineData("123456789012345678901234567890", "123456789012345678901234567890")]
     public void TheValueDescribesTheTemporary(string value, string expected) =>
-        Assert.Equal(expected, CobolNum.DeviceFunctionText(Dec(value), commaMode: false));
+        Assert.Equal(expected, DeviceNumber.DeviceFunctionText(Dec(value), commaMode: false));
 
     /// <summary>NOT COPIED: GnuCOBOL's 4-byte item has 9 digit positions, so it shows a 10-digit value without its high-order digit
     /// (<c>NUMVAL("2147483647")</c> is <c>147483647</c> there), and a DISPLAY item's digit count there is a GMP size estimate that may exceed
@@ -70,16 +70,16 @@ public sealed class FunctionDeviceTextTests
     [InlineData("-9223372036854775808", "-9223372036854775808")]
     [InlineData("999999999999999999999", "999999999999999999999")]
     public void NoDigitIsCutAndNoneIsInvented(string value, string expected) =>
-        Assert.Equal(expected, CobolNum.DeviceFunctionText(Dec(value), commaMode: false));
+        Assert.Equal(expected, DeviceNumber.DeviceFunctionText(Dec(value), commaMode: false));
 
     /// <summary>The decimal separator is the unit's (§2023:12.3.7.4 GR14a); a scaled integer carrier reaches the same text.</summary>
     [Fact]
     public void TheSeparatorIsTheUnits_AndTheScaledCarrierReachesTheSameRule()
     {
-        Assert.Equal("00000012,5", CobolNum.DeviceFunctionText(Dec("12.50"), commaMode: true));
-        Assert.Equal("-00000012,5", CobolNum.DeviceFunctionText(-1250, 2, commaMode: true));
-        Assert.Equal("00000012.5", CobolNum.DeviceFunctionText(1250, 2, commaMode: false));
-        Assert.Equal("5000000000000000000000000000000", CobolNum.DeviceFunctionText(new CobolDec(5, 30), commaMode: false));
+        Assert.Equal("00000012,5", DeviceNumber.DeviceFunctionText(Dec("12.50"), commaMode: true));
+        Assert.Equal("-00000012,5", DeviceNumber.DeviceFunctionText(-1250, 2, commaMode: true));
+        Assert.Equal("00000012.5", DeviceNumber.DeviceFunctionText(1250, 2, commaMode: false));
+        Assert.Equal("5000000000000000000000000000000", DeviceNumber.DeviceFunctionText(new CobolDec(5, 30), commaMode: false));
     }
 
     /// <summary>A copy of an argument's item for the rows that test the TEXT: the lengths are not under test, so they are the digits.</summary>
@@ -245,7 +245,7 @@ public sealed class FunctionDeviceTextTests
         Assert.Equal(7, FunctionValueField.OfDigits(Dec("0"), 7).ByteLength);
     }
 
-    /// <summary>The item a value describes (<c>CobolNum.ReturnedValueProfile</c>): the 4-byte binary item under 2**31 (2**32 unsigned) with at
+    /// <summary>The item a value describes (<c>DeviceNumber.ReturnedValueProfile</c>): the 4-byte binary item under 2**31 (2**32 unsigned) with at
     /// most 9 fraction digits, the 8-byte one under 2**63 (2**64) with at most 18, otherwise the DISPLAY item of exactly its digits.</summary>
     [Theory]
     [InlineData("0", 4)]

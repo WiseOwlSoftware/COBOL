@@ -2,7 +2,7 @@
  "rule-id": "RV-15.18.1-T1.5",
  "rule-digest": "48f522acc1a3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultRule.cs#FollowsConcatArguments; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultRule.cs#FollowsConcatArguments; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.18.1-Concatenation-result-type/RV-15_18_1-T1_5; conformance:cases/15.18.1-Concatenation-result-type/RV-15_18_1-T1_5-control",
  "editions": "2023",
  "notes": "The function type of the row is enforced: the move Table 16 forbids is refused.",

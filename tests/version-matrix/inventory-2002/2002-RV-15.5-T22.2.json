@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.2",
  "rule-digest": "a177ee9707e8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Acos; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_2",
  "notes": "§2002:15.5 Table 22 row 2 ACOS | Num1 | Num, arccosine of Num1 (row checked). Case tests ACOS(-1) ~ pi, ACOS(0) ~ pi/2, ACOS(0.5) ~ 1.047, ACOS(1) ~ 0; passes at 2002 (MATCH). A different function (asin, cos) fails each bound."
 }

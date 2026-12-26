@@ -459,7 +459,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// (Phase 4d M2-FILE-1) — it routes the file's READs through record-lock governance (§2023:9.1.16) and records the
     /// SHARING clause's mode. Files with neither clause register nothing: they have no LOCK MODE, so §2023:12.4.5.9.4 GR1
     /// sets no record locks for them. They are NOT outside the sharing arbitration — every OPEN is arbitrated
-    /// against ISO §2023:14.9.27.4 Table 19 by <c>FileRegistry.SharedOpenAttempt</c> whether this call is emitted or
+    /// against ISO §2023:14.9.27.4 Table 19 by <c>OpenStatement.Attempt</c> whether this call is emitted or
     /// not.
     /// <para>⛔ A LOCK-MODE-ONLY FILE HAS NO SHARING MODE OF ITS OWN, so it registers <c>null</c> — the
     /// UNDETERMINED implementor default of §2023:9.1.15 (<i>"If no specification is made in either location, the

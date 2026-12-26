@@ -59,7 +59,7 @@ type split — a singular-pattern violation.
 ### 1.4 Value-library folder taxonomy is arbitrary; namespaces are incoherent
 `Text/` holds value types (`CobolString`, `CobolBool`, `CobolClass`) while `Strings/` holds *statement runtime*
 (`CobolStringOps` = STRING/UNSTRING, `CobolInspect` = INSPECT) — the split is by word, not by role. Namespaces are
-mixed: `CobolIntrinsics`, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
+mixed: the function families, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
 **root** `WiseOwl.Cobol.Runtime`; `CobolNum`/`CobolDec` in `.Numeric` reference-only-by-string from the compiler;
 `ExceptionState` in `.Exceptions`; files in `.IO`. There is no `.Control` namespace even though a `Control/` folder
 exists. And the assembly is `WiseOwl.Cobol.Runtime` while the root namespace is still `WiseOwl.Cobol.Runtime` (a deliberate
@@ -256,7 +256,9 @@ internal sealed class IndexedConnector    : FileConnector { … }  // was Indexe
 
 /// The per-run-unit connector registry + the GC-finalizer deferred-close queue. ONE lookup keyed by COBOL
 /// file-name; dispatch is polymorphic on FileConnector — no Sequential-first/Keyed-fallthrough split.
-internal sealed class FileRegistry { … Register/Open/Close/Read/Write/Status/CloseAll … }
+internal sealed class FileRegistry { … Enter/Open/Close/Read/Write/Status/CloseAll … }
+/// The registrations of a program's SELECTs, which enter their connectors in that table, and the clauses that follow one.
+internal sealed class FileRegistration { … Register/RegisterRelative/RegisterIndexed/RegisterCodeSet … }
 ```
 **One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/Host/HostFile.cs`).** "Is the
 physical file there?" is asked in exactly ONE place in the runtime, and its answer has **three** states —
@@ -266,7 +268,7 @@ and insufficient authority exists to open the file"*. `File.Exists` cannot expre
 access error and answers `false` — so it is **banned** everywhere under `Runtime/IO` (with `FileInfo.Exists`; the probe is
 built from the raw `File.GetAttributes`). `FileConnector.Open` takes the probe once per OPEN, answers GR3 there and hands the result to
 `OpenCore(mode, presence)`, so an organization body sees only the two-state Table-18 question it is entitled to
-and no two probes in one statement can disagree; `FileRegistry.DeleteFile` takes the same probe for §2023:14.9.10.4
+and no two probes in one statement can disagree; `DeleteFileStatement.Execute` takes the same probe for §2023:14.9.10.4
 GR14/GR16. GR3's short-circuit deliberately **excludes OUTPUT**: GR18 makes OUTPUT a creation that never
 consults presence, and a directory the process may write but not list legitimately accepts a new file, so an
 OUTPUT authority failure comes from the creating stream and the shared `catch` instead. OPEN and DELETE FILE both take
@@ -391,7 +393,7 @@ OPEN body runs; the view is derived, never stored beside the state, and the medi
 locking one without a second answer.
 
 **The §2023:9.1.15 FILE LOCK is derived, in one place: `FileLockPosture` (`IO/Sharing/`), applied by
-`FileRegistry.SharedOpenAttempt`.** §2023:9.1.15 addresses two audiences with one sharing mode and they need two
+`OpenStatement.Attempt`.** §2023:9.1.15 addresses two audiences with one sharing mode and they need two
 mechanisms. Inside the run unit — *"Multiple paths of access may exist in the same runtime element, contained
 elements, separate runtime elements within the same run unit, or runtime elements in different run units"* — the
 gate is Table 19, already run; outside it, *"The successful opening of a file establishes a file lock for the
@@ -403,11 +405,11 @@ cannot admit this run unit's second connector while refusing a foreign process. 
   `READ ONLY` ⇒ `FileShare.Read` (*"restricts concurrent access … to input mode"*), `ALL OTHER` ⇒
   `FileShare.ReadWrite` (*"allows concurrent access … specifying input, I-O, or extend mode"*);
 - a connector with no SHARING specification holds one of those three modes too, given by its open mode
-  (`FileRegistry.ImplementorDefaultSharing`, Annex A.1 items 77 and 131): `OPEN INPUT` is `READ
+  (`SharingPolicy.ImplementorDefaultSharing`, Annex A.1 items 77 and 131): `OPEN INPUT` is `READ
   ONLY` (⇒ `FileShare.Read`) and every other mode is `NO OTHER` (⇒ `FileShare.None`), so a clause-less updater
   protects its physical file from other PROCESSES exactly as `SHARING WITH NO OTHER` does;
 - the registry hands the posture down ONCE per OPEN, ahead of the handle (`c.HostSharing = sharing`; `HostShare` is derived from it
-  in `SharedOpenAttempt`), and nothing re-derives it while the connector is open. **EVERY organization holds a
+  in `OpenStatement.Attempt`), and nothing re-derives it while the connector is open. **EVERY organization holds a
   long-lived host handle carrying its posture** — §2023:9.1.15 GR3 names none, so all three owe the lock. `KeyedConnector` is where RELATIVE and INDEXED hold theirs: `TakeFileLock` on each `OpenCore` arm that
   has a physical file and `ReleaseFileLock` in the CLOSE and on an unsuccessful OPEN. ⛔ **It is the SAME handle
   the store travels through** — the keyed store engine's pages are read and written positionally through it
@@ -429,7 +431,7 @@ values optional with it, and its clauses are 2002 introductions, so at `--std 85
 connector at registration) `FileConnector.SharingFacilityInEffect` is false. 1985 keys its status 41 to the PHYSICAL file: "file"
 means "the physical file regardless of the file-name used in the COBOL program" (§1985:II.2), a second OPEN of it must follow a
 CLOSE (§1985:VII.4.3.4 GR5), and status 41 is "An OPEN statement is attempted for a file in the open mode" (§1985:VII.1.3.5).
-So `SharedOpenAttempt` answers `'41'` for an OPEN of a physical file another connector of the run unit holds open, in every pair
+So `SharingPolicy.Refusal` answers `'41'` for an OPEN of a physical file another connector of the run unit holds open, in every pair
 of modes, before the connector's body runs (the file is not affected), where from 2002 the same loop asks Table 19 (41 being keyed
 to the file connector there, §2002:9.1.12.6, §2023:9.1.13.7 GR1). Two ASSIGN values name one physical file when they reach one host
 path (WiseOwl's mapping, §1985:VII.2.3.3 SR3). Toward OTHER run units 85 promises nothing: the default mode
@@ -874,7 +876,7 @@ retires a transaction, `IRestoringTrees`), the UNDO and HOLDINGS edits of every 
 (`KeyedStore.Change`), COMMIT as a promotion whose retirement retires the transaction with the region-3 reversal
 (`PagedFile.Commit`, `Retire`), ROLLBACK and the dead-owner rollback as one statement (`KeyedStore.RollBack`), the
 dead-owner step at every exclusive entry and writable OPEN, the holdings lock test (`KeyedConnector.HoldingsGate`), and
-`FileRegistry.RegisterCommitControl` / `Commit` / `Rollback`, with the connector-level cases in
+`TransactionCoordinator.RegisterCommitControl` / `Commit` / `Rollback`, with the connector-level cases in
 `tests/WiseOwl.Cobol.Tests.Unit/Store/CommitRollbackRuntimeTests.cs` (among them the abnormal-ending wiring of each run-unit
 boundary, `RunUnit.Run`, `ProgramTable.RunMain` and the host's `CallFromHost`, which record the ending that
 `RunUnit.Terminate` reads to choose the commit or the file-only ROLLBACK); every transaction row of 2.2.1.16 and 2.2.1.17 runs
@@ -2125,7 +2127,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   ends them like any unpublished lock (§2023:14.9.27.4 GR25). **What a connector holds past its CLOSE belongs to the physical file, not to the
   connector**. A connector that leaves the registry holding it - displaced by the re-registration of its
   element after a CANCEL (`CloseDisplaced`), or dropped with its object (`CloseAndDrop`) - or that an ASSIGN USING associates with ANOTHER
-  physical file (§2023:12.4.5.3 GR3 b: the association is made at the OPEN, `FileRegistry.Associate`) hands its `KeptFile` to the registry
+  physical file (§2023:12.4.5.3 GR3 b: the association is made at the OPEN, `OpenStatement.Associate`) hands its `KeptFile` to the registry
   (`KeyedConnector.RetireKept` through its `KeptSink`, `TransactionCoordinator.Retire`; `TransactionCoordinator._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
   GR5: a canceled element's APPLY COMMIT clause stays active until a COMMIT or ROLLBACK deactivates it; §2023:14.9.7.4 GR3 applies the
   changes of the files of the active clauses, and the changes the connector made to the first file stay changes to a file the clause
@@ -2228,7 +2230,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   COMMIT that succeeds (§2023:14.9.7.4 GR5); a canceled element or a returned INITIAL program RETIRES its participant (no
   longer restored; deactivated by the next COMMIT or ROLLBACK, §2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6), and the deactivation
   takes each file connector the clause named that no remaining active clause names OUT of commit control
-  (`FileRegistry.ReleaseCommitControl`, the inverse of `RegisterCommitControl`, putting back the file control entry's own
+  (`TransactionCoordinator.ReleaseCommitControl`, the inverse of `RegisterCommitControl`, putting back the file control entry's own
   lock posture): the file's later changes are no ROLLBACK's and item 8 does not apply to it. COMMIT and ROLLBACK
   are run-unit calls (`CobolFile.Commit` / `Rollback`, named by their full name, since a statement's element need
   describe no file); a refused file is answered by name with '30' in its status, or the I-O status of the OPEN a ROLLBACK could not
@@ -2930,7 +2932,7 @@ parked file, the same one every time), two writers interleaving, a killed writer
 medium refuses; on Windows it also checks the contended resource, a handle open on the mutex file that admits no rename (every
 share mode but Delete): the writer goes on, the file keeps its name, and a toggling holder's file reads Live, Idle, Live and Dead. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
 `SequentialConnector.JournalLockTest`):** every journal arm of the test — WRITE, REWRITE and READ, covered or not — is ONE
-attempt function under `FileRegistry.RetryLoop` with the statement's phrase, so a statement that meets a holding waits and
+attempt function under `RetryDiscipline.RetryLoop` with the statement's phrase, so a statement that meets a holding waits and
 attempts again exactly as one that meets a region lock does. Each attempt is a whole entry step (a dead owner met on a later
 attempt is settled there); an attempt that needs the entry mutex (a covered connector's first change) takes it for that
 attempt alone and gives it back before the wait, so a waiting statement never keeps another run unit's entry step — or the
@@ -3128,8 +3130,8 @@ files"*, and §2023:9.1.15 releases the file lock of a file not open then; for e
 (`CommittedState`) holds what a ROLLBACK restores of the connector: whether a CLOSE WITH LOCK locks it, and the OPEN that
 stood (its number, the physical file, the open and sharing modes, an OPTIONAL file's absence, the position and WRITE anchor of its
 organization). `TransactionCoordinator.Commit` takes it for every covered connector once the COMMIT succeeded, and the clause's
-activation (`FileRegistry.RegisterCommitControl`) takes the first; the end of the runtime element that owns an internal
-connector drops it (`FileRegistry.EndWithItsElement`: §2023:14.9.5.4 GR9 closed the file, and there is no connector to restore), and an external one keeps it. The
+activation (`TransactionCoordinator.RegisterCommitControl`) takes the first; the end of the runtime element that owns an internal
+connector drops it (`TransactionCoordinator.EndWithItsElement`: §2023:14.9.5.4 GR9 closed the file, and there is no connector to restore), and an external one keeps it. The
 number of the OPEN (`FileConnector.OpenNumber`) tells the same OPEN from a CLOSE and OPEN since. `TransactionCoordinator.Rollback`
 then runs in this order: (i) a file with a journal: its connectors opened since are CLOSED before step 1, so what the CLOSE
 writes (a print file's last line end, `SequentialConnector.EndTheOpenLine`, a journaled change) goes with the transaction and no
@@ -3137,7 +3139,7 @@ handle keeps a file step 2 removes; a keyed file without one: its transaction ro
 closed, the CLOSE promoting the restored store; (ii) every other file opened since closed (`CloseOpenedSince`); (iii) every kept
 state given back, except what the CLOSE of the COMMIT's own OPEN kept, which the OPEN takes over, and what is kept of a file a
 ROLLBACK is still owed; (iv) every file open at the COMMIT and closed now opened again in the order of the OPENs
-(`ReopenClosedSince`, `FileRegistry.OpenAsCommitted`: the one Table 19 arbitration, an OUTPUT file opened as EXTEND opens it so
+(`ReopenClosedSince`, `OpenStatement.MakeAgain`: the one Table 19 arbitration, an OUTPUT file opened as EXTEND opens it so
 that its records stay, then put in the OUTPUT mode), its organization's state put back (`ResumeAsCommitted`). The connector that
 stayed open: an OUTPUT or EXTEND writer's stream is repositioned at the restored end, and every WRITE anchor (a print file's
 LINAGE page and device line, a relative file's last released record number, an indexed file's last prime key) is the COMMIT's
@@ -3314,7 +3316,7 @@ adds one directory listing and nothing else, and its WRITE nothing under a postu
 `SHARING WITH ALL OTHER`, one hold of the entry mutex through its release, 2.2.2.3's uncovered change); a rollback of a transaction with m rewritten records and a appended ones writes
 m records, one truncation when a > 0 and one sync, never a byte of another connector's record.
 
-**2.2.2.14 The keyed organizations' two CAPTURE verbs, and their creation, ride the same journal (`KeyedConnector.JournalCapture`/`JournalCreation`, `FileRegistry.DeleteCovered`/`CommitKeyed`/`RollbackKeyed`,
+**2.2.2.14 The keyed organizations' two CAPTURE verbs, and their creation, ride the same journal (`KeyedConnector.JournalCapture`/`JournalCreation`, `DeleteFileStatement.DeleteCovered`/`CommitKeyed`/`RollbackKeyed`,
 `KeyedStore.AdoptRestored`).** 2.2.2.2's (c) and (d) are not sequential verbs: an OPEN OUTPUT of an EXISTING
 relative or indexed file (§2023:14.9.27.4 GR18: *"After the creation of the file, the file contains no records"*) and a DELETE FILE
 of one (§2023:14.9.10 format 2) replace or remove the whole physical file, and 2.2.1.10's transaction cannot undo either, because
@@ -3329,7 +3331,7 @@ proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMI
 needed. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
 begun (START `P`, `SequentialJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
 the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
-handle once the kept one is given back (`FileRegistry.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
+handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
 creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation as before (its handle, its
 liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
@@ -3390,7 +3392,7 @@ and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`,
 journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
 host's column request, which runs between the probe and the body). **The entry
 step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
-every DELETE FILE, a covered one's and an uncovered one's (`FileRegistry.JournalHoldsAgainstDelete`), so a dead owner's
+every DELETE FILE, a covered one's and an uncovered one's (`DeleteFileStatement.JournalHoldsAgainstDelete`), so a dead owner's
 capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a
 file a later settle would otherwise bring back. **The removal gives the Table 19 file lock back with the kept handle**
 (`GiveBackForRemoval`, both organizations): where the host publishes the column through a handle on the file
@@ -3485,7 +3487,7 @@ clause: the cost of the feature is one null test per terminal.
 ### 2.3 Values — the value library (numeric + text + tables), role-grouped
 ```
 Values/                         namespace WiseOwl.Cobol.Runtime.Values
-  Numeric/  CobolNum, CobolDec, CobolFloat, CobolEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled
+  Numeric/  CobolNum, FixedPointStore, NumericImage, ZonedImage, NumericText, DeviceNumber, CobolDec, CobolFloat, CobolEdit, EditMask, FloatEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled, DecPower
   Text/     CobolString, CobolBool, CobolClass
   Tables/   CobolTable, CobolDynTable
 ```
@@ -3505,8 +3507,9 @@ then are deleted. Pure win, no behavior change (identical values, table-driven).
 `Int128` significand, beside `Pow10`: `DigitCount(UInt128)` reads the digit count off the `Pow10` table by comparison
 (never a divide-by-ten loop) and `StripTrailingZeros(sig, exp, ceiling)` moves trailing zero digits into the exponent up to
 a ceiling (0 normalizes the fraction places; a zero rises straight to the ceiling). `CobolDec` (its order, ln reduction,
-SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `CobolIntrinsics` (`NvfScan`'s capacity test,
-`TryExactInteger`) read it; a second spelling is a defect.
+SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `NumvalFunctions` (`NvfScan`'s capacity test) read it; a second spelling is a defect. The other arithmetic over a raw significand is there too: the
+magnitude (`UAbs`), the digit drops, the division by a power of ten and its rounding, the scaled quotient, the integer
+square root and the transfer of a 256-bit value into the carrier. The development of a power is `DecPower`.
 
 ⛔ **There is deliberately NO `double` view.** The 10^n-as-double table existed for
 exactly one purpose — scaling a binary64 before landing it in a fixed-point receiver — and that multiply was the
@@ -3585,13 +3588,13 @@ Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
 become the engine's `CheckingFlags`). `ExceptionCatalog` is an immutable lookup
 table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
 
-### 2.7 Intrinsics — keep the family split; only the `Pow10` dedup + clock change
-`Intrinsics/CobolIntrinsics.{cs,Exact,Float,Text}` + `CobolDate` are cohesive (the deep-dive's runtime home). The function
+### 2.7 Intrinsics — one type per function family
+DESIGN-architecture-review §8.3 (3) names the types of `Intrinsics/` and what each holds. The function
 temporary `FunctionValueField` and the argument-list ABI (`IntrinsicArguments`: the `table(ALL)` enumeration `AllArgs`, `ArgConcat`,
 `With`, and the ONE §2023:15.3 AR14 empty-list raise that `RequireOccurrences` and `RequireArguments` share) live here too, in the
 layer that may use the value library, so `Values/` names no type of `Intrinsics/` (`CobolTable` keeps the subscript law and the
-whole-table walk `EnumerateOccurrences`/`AllImage`). No
-reorg beyond: `Pow10*` → `Values/Numeric/Pow10`; `CobolDate`'s `AcceptSource.Now` dependency → `RunUnit.Current.Clock`.
+whole-table walk `EnumerateOccurrences`/`AllImage`).
+Powers of ten are `Values/Numeric/Pow10`'s and the clock is `RunUnit.Current.Clock`.
 
 **The clock seam carries the offset (R21):** `IClock.Now()` returns **`DateTimeOffset`** — the local
 wall-clock reading WITH the local time differential factor CURRENT-DATE renders at positions 17–21 (§2023:15.21.3 RV1)
@@ -3610,7 +3613,7 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   `INTEGER-OF-DATE`/`DAY-OF-INTEGER`/…, §2023:15.23.3 AR1's "less than 1 000 000", §2023:15.36.3 AR1's "greater than or
   equal to zero" together with a codomain `Int128` cannot hold). A value the body cannot represent then really
   "results in an incorrect value for that argument or for the returned value according to the rules specified in
-  the function definition" (§2023:15.3 AR14), so the argument crosses `CobolIntrinsics.IntegerArg`, the ONE
+  the function definition" (§2023:15.3 AR14), so the argument crosses `NumericArguments.IntegerArg`, the ONE
   narrowing, which RAISES EC-ARGUMENT-FUNCTION instead of wrapping. **The body's parameter is `long`.**
 - **TOTAL** — the definition constrains nothing but integer-ness, so the returned-value rule answers for every
   integer and §2023:15.3 AR14 has nothing to fire on. Putting the narrowing in front of such a body manufactures
@@ -3632,7 +3635,7 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
   depends on whether n fits a native integer.
   That is standard-decimal arithmetic, where the value equals the expression's (§2023:15.4.1). Native arithmetic approximates the
-  expression's value, so `AnnuityExact` divides by `CobolDec.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
+  expression's value, so `AnnuityExact` divides by `DecPower.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
   power past the range: `ANNUITY(1.0E-38, 1.0E+38)` is 1.58E-38 there and a zero divisor under standard-decimal arithmetic.
 
 ⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and the
@@ -3644,16 +3647,16 @@ neither), so it arrives only under `--permissive`, and docs/CONFORMANCE.md DOC-A
 the integer it holds, or the truncated integer with EC-ARGUMENT-FUNCTION checking off. That is a property of the
 POSITION, so `FunctionNumericArguments.RawArg` — the one indexed argument entry every intake and lane predicate reads —
 takes it there, before a lane is chosen, on every carrier, keeping the VALUE or saying it cannot. An SDIDI operand
-STAYS on the SDIDI (`CobolIntrinsics.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
+STAYS on the SDIDI (`NumericArguments.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
 because an SDIDI holds 34 significant digits at any exponent and its integer reaches far past `Int128` —
 MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A are integers the SDIDI body evaluates,
 and landing them on `Int128` was EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the `Int128` its unscaled
 value rides. A binary64 operand is the integer of its exact expansion on the run-time-scaled exact form
-(`CobolIntrinsics.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
+(`NumericArguments.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
 refused there. ⛔ The position intake never CLAMPS: a clamp
 answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
-those arms alone take `FunctionNumericArguments.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
+those arms alone take `FunctionNumericArguments.IntArgWideSaturating` (`NumericArguments.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
 trio) have no `…Real` body. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float
 argument-2). The lane is witnessed in `FloatIntegerArgumentPermissiveTests`, the coercion lane's home.
@@ -3685,7 +3688,7 @@ surface byte-stable.
 | create | — | `Values/Numeric/Pow10.cs` | ONE table-driven power-of-ten; kills 4 recompute-loop copies (efficiency MEDIUM) |
 | create | — | `IO/FileConnector.cs` | shared §2023:9.1.13 status machine + read-position state for all three organizations |
 | create | — | `IO/FileRegistry.cs` | one polymorphic connector registry; deletes the `Keyed*` fallthrough dispatch |
-| split | `Control/ProgramRegistry.cs` (700, holds registry + ManagedPointer + CobolArg + ICobolProgram + CobolArgAdapt + StorageCell + ExternalStore) | `Control/ProgramTable.cs`, `Control/ManagedPointer.cs`, `Control/CallAbi.cs` (CobolArg/ICobolProgram/CobolArgAdapt), `Control/StorageCell.cs`, `Control/ExternalStore.cs` | one concern per file; the ABI types are not "registry" |
+| split | `Control/ProgramRegistry.cs` (700, holds registry + ManagedPointer + CobolArg + ICobolProgram + CobolArgAdapt + StorageCell + ExternalStore) | `Control/ProgramTable.cs`, `Control/ManagedPointer.cs`, `Control/CobolArg.cs`, `Control/ICobolProgram.cs`, `Control/CobolArgAdapt.cs` and the adapters behind it, `Control/StorageCell.cs`, `Control/ExternalStore.cs` | one concern per file; the ABI types are not "registry" |
 | rename+refactor | `ProgramRegistry` (static) | `ProgramTable` (instance on `RunUnit`) | state ownership; enables concurrent run units; a static shim keeps the emitted surface |
 | rename+refactor | `Exceptions/ExceptionState` (static) | `ExceptionState` (instance on `RunUnit`) | state ownership; ambient EC gates become run-unit-scoped |
 | rename+refactor | `Control/CobolModule` (`[ThreadStatic]`) | `Control/ModuleStack` (instance on `RunUnit`) | remove the lone `[ThreadStatic]`; uniform threading |
@@ -3701,7 +3704,7 @@ surface byte-stable.
 | merge | `KeyedFrames` (relative/indexed) + sequential varying framing | `IO/RecordFraming.cs` | one framing helper across organizations |
 | move | `StopRun`, `MethodReturn`, `ProgramReturn`, `ResumeSignal`, `NotImplemented` | `Control/Signals/` | cohesive control-signal group |
 | rename (G8) | RootNamespace `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (+ real sub-namespaces) | assembly/namespace coherence; one coordinated flip with `CsNames.ImportedNamespaces` |
-| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, `CobolIntrinsics.*`, `CobolDate` (type designs) | — | already coherent; only path/`Pow10`/clock touched |
+| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, the function families (type designs) | — | already coherent; only path/`Pow10`/clock touched |
 
 ---
 

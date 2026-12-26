@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.41.1",
  "rule-digest": "3f9fab0f5baf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Date",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Date",
  "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/2002-FMT-15_41_1; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2002-locale-date-function",
  "notes": "§2002:15.41.1 gives FUNCTION LOCALE-DATE ( argument-1 [ locale-name-1 ] ). The catalog row takes 1..2 operands. 2002-FMT-15_41_1 runs the one-operand form; g2002-locale-date-function (accept 2002) the two-operand form with named locales (DATE-FR=[19/08/2026]); both pass at 2002. Three operands are refused COBOL1504 citing §2002:15.41.1 (probe fmt-neg-date3)."
 }

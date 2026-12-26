@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.8.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.8-ACOS/AR-15_8_3-1; conformance:cases/15.7@2002-ACOS-FUNCTION/g2-acos-alphanumeric-argument",
  "notes": "Arms: numeric accepted; alphanumeric refused (refused at 2014 citing §2014:15.8.2; its refuse-at needs 2014)."
 }

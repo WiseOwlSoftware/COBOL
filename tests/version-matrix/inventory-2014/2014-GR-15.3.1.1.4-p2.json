@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.4-p2",
  "rule-digest": "25a065b84231",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3",
  "notes": "§2014:15.3.1.1.4 p2. Day of year 001 to 365 or 366: the ord and ordx lines 000, 366 in common and leap years, 367, 1900 and 2000. The arm is in this case."
 }

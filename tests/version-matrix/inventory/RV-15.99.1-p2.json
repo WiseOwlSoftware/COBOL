@@ -2,7 +2,7 @@
  "rule-id": "RV-15.99.1-p2",
  "rule-digest": "327acfafb145",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.99-WHEN-COMPILED-function/RV-15_99_3-2",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.99.1 p2: MOVE FUNCTION WHEN-COMPILED TO WS-OUTER (PIC X(21)), LENGTH 21 and the alphanumeric comparison; a national or numeric type is refused at the MOVE or LENGTH line.",

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.72-p1",
  "rule-digest": "38c08e49d2ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Tan; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#TrigonometricFunctions.Tan; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_72-p1",
  "notes": "§2002:15.72 p1 TAN returns a numeric approximation of the tangent of a radian angle. Case passes at 2002: TAN(0.785398163397) within 1 +- 0.0001, TAN(1) in 1.5573..1.5575, TAN(-0.5) in -0.5465..-0.5462, so a wrong function, degree input or integer-truncated result would fail."
 }

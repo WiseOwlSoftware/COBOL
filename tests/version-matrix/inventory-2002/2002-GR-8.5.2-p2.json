@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-p2",
  "rule-digest": "d308829e17a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.IsAlphanumericGroup; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfItem; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.IsAlphanumericGroup; src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p2-2",
  "notes": "§2002:8.5.2 p2, strongly-typed leg: a strongly-typed group's class is its type-name, not alphanumeric, so INSPECT of the group (14.8.21.2 SR1 admits only an alphanumeric or national group) is refused with COBOL1626 at the INSPECT, while INSPECT of its elementary alphanumeric item counts 2. A compiler treating the strong group as alphanumeric would accept it. The alphanumeric, bit and national group legs are covered by the cases already placed."
 }

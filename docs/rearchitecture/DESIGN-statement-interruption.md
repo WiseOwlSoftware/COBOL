@@ -130,7 +130,7 @@ is a lower bound and says so.
 |---|---|---|
 | Is a guard emitted at all | `EcNameSetBinder.EcWrap` wraps the statement in `BoundEcChecked` when a condition is enabled at it; `EcCheckingEmitter.EmitChecked`, `EmitGatesOrInner`, `EmitGatesWithin`, `EmitArgOrPlain` (`Lowering/EcCheckingEmitter.cs`) emit the gates and catches | shared; one creation site, every statement |
 | A fatal condition the run time detects | `ExceptionEngine.FatalIfEnabled` (48 callers in `Runtime/Exceptions/ExceptionState.cs`) throws `CobolFatalException`; the guard's catch selects and applies the default | shared |
-| A nonfatal condition the run time detects | `ExceptionEngine.NonfatalIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
+| A nonfatal condition the run time detects | `ExceptionEngine.RaiseIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `ConditionRaiseEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
 | Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the enum `AfterProcedure` (4 members, a column of the catalog, `EcInfo.After`), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcCheckingEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
@@ -148,7 +148,7 @@ The statement layer is 110 `Visit` methods in `StatementEmitter` over a closed `
 ### 3.2 What forces agreement today
 
 - The disposition after a nonfatal procedure is forced by construction for every raise that goes through
-  `NonfatalIfEnabled` or `ConditionRaiseEmitter.Select`: both call `NonfatalOutcome`.
+  `RaiseIfEnabled` or `ConditionRaiseEmitter.Select`: both call `NonfatalOutcome`.
 - The fatal default is forced by construction: `Select` is the one place it is written.
 - Fatality and the checking bit of each run-time raise are the condition's catalog row (`CheckedConditionTests`).
 - The NOT-phrase gate is forced by nothing but the conformance case that executes nine statements twice. A statement
@@ -377,7 +377,7 @@ private int NonfatalOutcome(int selected, ConditionCompletion condition)
 private bool Leaves => DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
 ```
 
-Callers: `NonfatalIfEnabled` (the run time's raises) and `NonfatalOutcomeOf` (emitted raises, which pass
+Callers: `RaiseIfEnabled` (the run time's raises) and `NonfatalOutcomeOf` (emitted raises, which pass
 `ByStatement`), as today. Each throws `RaiseResumeSignal` or lets the landing transfer when the answer is not "goes on".
 
 What this merges and removes:

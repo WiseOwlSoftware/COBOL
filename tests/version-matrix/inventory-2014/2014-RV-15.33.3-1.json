@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.33.3-1",
  "rule-digest": "6074336eda8a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FactorialDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/FunctionIntegerIntake.cs#AsInt; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/FunctionIntegerIntake.cs#AsInt; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#FactorialDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Factorial",
  "test-ref": "conformance:cases/15.36.4-Returned-value-rule/pb7955_factorial_standard_decimal_left_to_right; conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches; conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_native; conformance:cases/15.4.1-Numeric-and-integer-functions/pb125_factorial_standard_decimal",
  "notes": "§2014:15.33.3 RV1: under standard-decimal arithmetic FACTORIAL (38) equals 38 * 37 * ... * 1 written out, each product rounded (kb/Work PB7955); the native product is exact. Arguments 0, 1 and 2 give 1, 1 and 2: the loop ends at 2. §2014:15.33.3 RV1. Arms a (0 and 1), b (2), c (5, 20, ratio) each have their own output line; a wrong product changes it."
 }

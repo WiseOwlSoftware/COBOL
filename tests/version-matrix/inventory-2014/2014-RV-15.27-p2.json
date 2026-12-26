@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.27-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p2-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p1",
  "notes": "Alphanumeric: MOVE to PIC X (a national result would be refused) and comparison with SPACES; arithmetic use refused COBOL0844 (2002-RV-15_25-p1, refuse-at includes 2014). MATCH and same refusal at 2014."
 }

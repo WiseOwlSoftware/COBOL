@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.10-p2",
  "rule-digest": "1f424db22309",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicCategory",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.5.2.10-p2",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.5.2.10-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says only \"Such an item is referred to as a numeric-edited data item\": it gives the reader the name the standard uses. No behaviour of a compiler and no program can make it false, because it requires nothing. Which items are of the category is stated by the preceding text of the clause (2002-GR-8.5.2.10-p1 and any list it opens), which carries the requirement. See §2002:8.5.2.10 p2."
 }

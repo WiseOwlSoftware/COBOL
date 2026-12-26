@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.6.10.4-4",
  "rule-digest": "8d8a7a49e4f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ImageCapable",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#ImageCapable",
  "test-ref": "conformance:cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03",
  "notes": "§1985:VI.6.10.4 GR4: Every item is transferred whole, the transfer size being unbounded.",
  "next": {

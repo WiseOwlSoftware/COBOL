@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.60",
  "rule-digest": "f9bb06e1b6a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#OrdMaxDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_53; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/g2-ord-max-class-and-position; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-index-pointer; conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/w85_pb7024_ord_max_min; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_58-p2-2",
  "notes": "§2014:15.6 Table 22 row 60. Returning the value or a wrong position changes 2 1. Arms: value, numeric and alphanumeric: T22_53; national: g2-ord-max-class-and-position; index: g2-arg-index-pointer; alphabetic: w85_pb7024; integer type: probe only."
 }

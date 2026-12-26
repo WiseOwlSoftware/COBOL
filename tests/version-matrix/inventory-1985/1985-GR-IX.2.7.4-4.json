@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.2.7.4-4",
  "rule-digest": "611cd3dece78",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItemIdentity; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/ExternalDescriptionEmitter.cs#SelectFingerprint; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Connectors; src/WiseOwl.Cobol.Lowering/Verbs/ExternalDescriptionEmitter.cs#ExternalDescribes; src/WiseOwl.Cobol.Compiler/Binding/Model/AlphabetDef.cs#SequenceIdentity",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Lowering/Verbs/ExternalDescriptionEmitter.cs#SelectFingerprint; src/WiseOwl.Cobol.Lowering/Verbs/ExternalDescriptionEmitter.cs#ExternalDescribes; src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItemIdentity; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterIndexed; src/WiseOwl.Cobol.Model/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#AddAlternateKey; src/WiseOwl.Cobol.Model/Binding/Model/AlphabetDef.cs#SequenceIdentity",
  "test-ref": "conformance:cases/12.4.5-File-control/pb5069_external_entries_agree",
  "notes": "§1985:IX.2.7.4 GR4: external entries with another key position or length refused (COBOL6847); equal ones share the connector. The compiler also asks for the same data-name, a defensible reading of \"same data description entry\". The code location is that of the linked rule (GR-12.4.5.3-1).",
  "next": {

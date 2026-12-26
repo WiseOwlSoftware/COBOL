@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.46",
  "rule-digest": "94cccd7bd034",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MinAt; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#MinAt; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_46",
  "notes": "§2002:15.5 Table 22 row 46 ('Value of minimum argument'). Case passes at 2002: MIN(5 3 9)=3, MIN(\"B\" \"A\" \"C\")=A; a first-argument or max result would change the output. National and index arguments are not exercised by the case."
 }

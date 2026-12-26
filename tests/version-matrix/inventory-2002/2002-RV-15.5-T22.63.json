@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.63",
  "rule-digest": "0e7be15097f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sqrt; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Sqrt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Sqrt; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Sqrt",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_63",
  "notes": "§2002:15.5 Table 22 row 63 + §2002:15.68 (SQRT returns a numeric value approximating the square root; native arithmetic RV3). Case passes under native arithmetic: SQRT(144) in (11.99,12.01) and ROUNDED SQRT(2.25)=1.5. Decision on the refuter's doubt: the row is only the synopsis 'Square root of Num1' (§2002:15.5: details are in the function definition), which holds in both arithmetic modes; the standard-arithmetic 32-digit truncation is §2002:15.68.3 RV2, a separate row that needs its own verdict (known 34-digit defect), not this one."
 }

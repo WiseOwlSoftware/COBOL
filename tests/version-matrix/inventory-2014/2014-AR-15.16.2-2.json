@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.16.2-2",
  "rule-digest": "f8386b86e853",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.CombinedDatetime",
  "test-ref": "conformance:cases/15.17.3-Argument-rules/pb620_combined_datetime_carriers; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_off; conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_on",
  "notes": "§2014:15.16.2 AR2, run at 2014. Arms: 86400 or more raises EC-ARGUMENT-FUNCTION (pb620 G1 to G3); below zero raises (pb1379 line 6); 86400 admitted under LEAP-SECOND ON (pb65)."
 }

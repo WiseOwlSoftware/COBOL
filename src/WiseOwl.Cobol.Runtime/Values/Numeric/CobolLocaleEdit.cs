@@ -90,7 +90,7 @@ public static class CobolLocaleEdit
     {
         var p = Parse(picture);
 
-        UInt128 mag = CobolDec.UAbs(unscaled);
+        UInt128 mag = DecUnscaled.UAbs(unscaled);
 
         // r14 sentence 1 — align on the decimal point position, zero fill or SILENT truncation on either end.
         // Done over the digit STRING so a wide rescale cannot overflow the carrier. ⛔ HOISTED ABOVE r10 and
@@ -199,7 +199,7 @@ public static class CobolLocaleEdit
         out string edited, bool blankWhenZero = false)
     {
         var p = Parse(picture);
-        UInt128 mag = CobolDec.UAbs(unscaled);
+        UInt128 mag = DecUnscaled.UAbs(unscaled);
         int magDigits = mag == 0 ? 1 : mag.ToString().Length;
         if (magDigits - valueScale > p.DigitsLeft)
         {

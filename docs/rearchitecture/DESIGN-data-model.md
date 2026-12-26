@@ -63,7 +63,7 @@ Consequences, all called out by the survey/critique:
    order-dependent on a bind-time side effect*. The data model has no single owning phase.
 2. **Reconciled by C# overload resolution.** Because the field type is undecided when the binder emits reference text,
    the runtime exposes *polymorphic overloads* so the SAME emitted string compiles either way:
-   `CobolPosition<TUse>.Read(long, in NumProfile)` / `Read(string, in NumProfile)` (`CobolPosition.cs#Read`); `CobolNum.StoreDisplay(…, long)` /
+   `CobolPosition<TUse>.Read(long, in NumProfile)` / `Read(string, in NumProfile)` (`CobolPosition.cs#Read`); `ZonedImage.StoreDisplay(…, long)` /
    `(…, Int128)` / `(…, string)` (`CobolNum.cs:227,231,235`); `FormatDisplay(Int128,…)` / `(string,…)`
    (`CobolNum.cs:212,220`). Elegant, but it means a representation bug is **invisible until the generated C# hits
    Roslyn** and picks the wrong overload. ⛔ **Or picks NONE**: a `PositionRead` that emits the profile-less position read (then `CobolTable.Occ(<field>)`) for every carrier, and a `double`, an unscaled `Int128`/`ulong`, a `ManagedPointer` or a group's `record struct` has no overload at all — CS1503 in the default lane, on legal source. The guard is the carrier list `ReferenceResolver.{Numeric,NonNumeric}PositionCarriers`, which names the carriers the runtime methods' overloads take.
@@ -220,10 +220,10 @@ item"; its editing sign follows the stored value at every edition (D-EDIT-SIGN-Z
 numeric arm of `ElementaryMoveConverter.Convert` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
 §1985:VI.6.17.4 GR2b; READ and RETURN INTO, §1985:VII.4.4.4 GR8b; WRITE, REWRITE and RELEASE FROM, §1985:VII.4.7.4 GR3a; the
 report writer's SOURCE and SUM moves into a printable item, §1985:XIII.3.18.3 SR2 and §1985:XIII.3.19.4 GR4; VALIDATE's DESTINATION, §2023:13.18.18.4 GR6). When the receiver is a sign holder that is
-image-carried and the sender may be negative, the image is written by `CobolNum.FormatImageSendersSign(stored, negative,
+image-carried and the sender may be negative, the image is written by `NumericImage.FormatImageSendersSign(stored, negative,
 profile)`: the truncated value's own image, except that a zero value takes the SENDER's sign. The sender's sign is read
 ONCE: a literal's at compile time, `-0` being negative; an image-carried sign holder's from its characters or its sign nibble
-(`CobolNum.ImageIsNegative`, so a negative zero moved on stays negative); a floating-point item's from its content, sign bit included;
+(`ZonedImage.ImageIsNegative`, so a negative zero moved on stays negative); a floating-point item's from its content, sign bit included;
 that of MAX, MIN and MEDIAN, which return the content of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), from the
 selected content (`DecimalFunctionRenderer.SelectedContent`); every other sender's from its value, captured as the store reads it. A
 PACKED-DECIMAL item moved to one of its own description is a copy of its bytes (`SendersSignStore.IsPackedCopy`; §2023:14.9.25.4 GR6c,

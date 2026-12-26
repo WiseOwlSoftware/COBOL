@@ -112,7 +112,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// init-only). The same flag scopes the unit's internal FILE CONNECTORS to the run unit: ONE registration,
     /// LAST-USED across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
     /// cases 1–3; §2023:14.6.2.3.3 keeps them last-used otherwise) — a per-INSTANCE flag would re-run registration on every
-    /// fresh RECURSIVE activation and <c>FileRegistry.Register</c> would silently REPLACE the live connector (the
+    /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently REPLACE the live connector (the
     /// depth-2 WRITE would answer '42'). A containee reaches this unit's static members through the
     /// class name, never an instance (<c>BoundUnit.AnchorOf</c>).
     /// <para><b>The §-derivation this flag realizes</b> (storage class × unit kind → copy semantics):
@@ -740,7 +740,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingAt = s.DependingAt,
             DependingOccurrence = s.DependingOccurrence,
-            DependingWritten = s.DependingWritten,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, CapacityNameAt = s.CapacityNameAt, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,

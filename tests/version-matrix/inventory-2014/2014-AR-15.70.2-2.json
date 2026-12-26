@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.70.2-2",
  "rule-digest": "21d8a7a10499",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Random; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.62@2002-RANDOM-FUNCTION/2002-AR-15_62_2-2; conformance:cases/15.75.3-Argument-rules/pb636_random_total_seed; conformance:cases/15.62@2002-RANDOM-FUNCTION/g2rnd04-random-noninteger-seed",
  "notes": "§2014:15.70.2 AR2: zero and positive accepted and used as the seed (SEED 0 OK, SEED 7 SAME); negative raises EC-ARGUMENT-FUNCTION (pb636 ARMED line); non-integer refused (g2rnd04, COBOL1627 at 2014). All run at 2014."
 }

@@ -89,10 +89,8 @@ public sealed partial class SpecialNamesBinder
         var literalClass = OperandLiteralClass(lit);
         if (literalClass is not (LiteralClass.Alphanumeric or LiteralClass.National))
         {
-            string? found = literalClass.ToString();
             if (nn?.concatenationExpression() is not null)
-                Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConcatenationExpressionClass, what, operand,
-                    found);
+                Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConcatenationExpressionClass, what, operand);
             else
                 Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteral, what, operand);
             return false;

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.8.3-2",
  "rule-digest": "cbf195fec7bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.SelfCallReach",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#OoClassSymbol.SelfCallReach",
  "test-ref": "conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/2002-GR-8_4_2_8_3-2; conformance:cases/8.4.3.8-SELF-and-SUPER/oo_self_polymorphic",
  "notes": "§2014:8.4.2.8.3 GR2. INVOKE SELF resolves on the runtime class (ANIMAL then DOG); static binding prints ANIMAL twice. Both run at 2014."
 }

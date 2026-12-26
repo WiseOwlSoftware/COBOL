@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.4-2",
  "rule-digest": "7d69f98e0f8f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DataItemLayout.MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#DataItemLayout.MinimumLengthIsZero; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-2",
  "notes": "§2002:8.5.4 GR2 (a group containing only a subordinate zero-length item). Case run at --std 2002: OUTER holds only INNER, which holds only an OCCURS 0 TO 5 DEPENDING ON N table at N=0; DISPLAY OUTER shows [] (length 0, not 5 spaces) and MOVE OUTER TO R(\"XYZ\") gives [   ] per §2002:14.8.24.3 GR1. MinimumLengthIsZero is a recurrence over children, so nesting follows."
 }

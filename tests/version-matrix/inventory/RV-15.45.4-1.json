@@ -2,7 +2,7 @@
  "rule-id": "RV-15.45.4-1",
  "rule-digest": "d75dc73d85c0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#IntegerOfBooleanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#IntegerOfBooleanDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#IntegerOfBooleanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#IntegerOfBooleanDec",
  "test-ref": "conformance:cases/15.17.3-Argument-rules/pb65_wide_values; conformance-test:IntrinsicFunctionDifferentialTests.BooleanOfInteger_MsbFirst_LeftTruncates_Spec; conformance-test:IntrinsicFunctionDifferentialTests.IntegerOfBoolean_RoundTrip_Spec; conformance:cases/15.2-Types-of-functions/intrinsics_boolean_conv; conformance:cases/15.45.4-Returned-value-rule/pb8140_integer_of_boolean_any_length_native; conformance:cases/15.45.4-Returned-value-rule/pb8140_integer_of_boolean_standard_decimal; unit:IntegerValuePastTheCarrierTests.IntegerOfBoolean_IsTheUnsignedValue_AtAndPastTheCarriersLimit",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB8140. The unsigned binary value of argument-1's bit configuration at any number of boolean positions: exact in native arithmetic (DOC-A.1-123; 127, 128, 200 and 300 positions), rounded to the 34 digits of the intermediate under STANDARD-DECIMAL (§2023:8.8.1.5.2 GR1). A value of at most 127 positions is on the Int128 lane, any other on the exact form (IntrinsicCarrierFacts.ValueMayLeaveCarrier).",

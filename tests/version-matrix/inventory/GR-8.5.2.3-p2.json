@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.3-p2",
  "rule-digest": "14c90a581860",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-2; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-3; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-4",
  "editions": "2002,2014,2023",
  "notes": "The sentence only names the items of the category (alphanumeric data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.3-1..4 (§2023:8.5.2.3 GR1 \"An elementary data item described as alphanumeric by its PICTURE\")."

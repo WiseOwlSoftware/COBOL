@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.26.2",
  "rule-digest": "f72fde5fea8a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#TableAllPlace; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass; src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs#ArgArray; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass; src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs#ArgArray; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs; src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#TableAllPlace",
  "test-ref": "conformance:cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_bf05_07",
  "notes": "§1989:A.2.26.2 \"FUNCTION MIDRANGE ( { argument-1 } … )\" Written as printed it compiles and runs; 22 further illegal forms with MIDRANGE (no list, \"()\", too many or too few arguments, wrong operands) are refused and 6 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

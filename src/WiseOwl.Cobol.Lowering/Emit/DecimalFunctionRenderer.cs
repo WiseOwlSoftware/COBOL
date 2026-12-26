@@ -82,7 +82,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
         EmitExpr call = body.Intake switch
         {
             SdidiIntake.Numval => BodyN(body.Body, [texts.Str(ic.Args[0])], settings.CommaFlag, settings.DigitCapFlag, settings.NumvalSpacesFlag),
-            SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!, [texts.Str(ic.Args[0]), settings.LocaleTagArg(ic)], FunctionSettings.AnycaseFlag(ic), settings.DigitCapFlag),
+            SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!.Value, [texts.Str(ic.Args[0]), settings.LocaleTagArg(ic)], FunctionSettings.AnycaseFlag(ic), settings.DigitCapFlag),
             SdidiIntake.NumvalC => BodyN(body.Body, [texts.Str(ic.Args[0]), texts.Str(ic.Args[1])], settings.CommaFlag, FunctionSettings.AnycaseFlag(ic), settings.DigitCapFlag, settings.AnycaseClassification(ic),
                 Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)),
             SdidiIntake.NumvalF => BodyN(body.Body, [mode, texts.Str(ic.Args[0])], settings.CommaFlag, settings.DigitCapFlag, settings.ExponentRulesFlags),
@@ -124,7 +124,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// <summary>
     /// ⛔ THE UNARY EXACT FAMILY ON THE RUN-TIME-SCALED EXACT VALUE: ABS, SIGN, INTEGER,
     /// INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (<c>ExactCarrier</c>) return
-    /// their value on the same carrier (<c>CobolIntrinsics.AbsExact</c> and its siblings), which <c>NumericRenderer</c> settles at its
+    /// their value on the same carrier (<c>NumericFunctions.AbsExact</c> and its siblings), which <c>NumericRenderer</c> settles at its
     /// public entry like a nested product; SIGN's −1/0/+1 is an integer. Their value is the argument's own digits, and the expression
     /// around the call keeps its other operands exact (<c>NumericRenderer.CombineCore</c>), so a body over the argument's 34-digit
     /// image made <c>FUNCTION INTEGER (P + FUNCTION NUMVAL ("0")) - P</c> of a 39-digit P the image's residue (99001 for 0). Every other function
@@ -134,7 +134,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// </summary>
     internal NumX RenderExactUnary(BoundIntrinsicCall ic, NumX x)
     {
-        string body = FunctionRecipes.Numeric(ic).ExactUnary ?? throw FunctionRecipes.NoBody(ic, "run-time-scaled exact");
+        RuntimeBody body = FunctionRecipes.Numeric(ic).ExactUnary ?? throw FunctionRecipes.NoBody(ic, "run-time-scaled exact");
 #pragma warning disable CS8524 // every member is named
         return NumericProfiles.Required(ic.Sig.Id).Shape switch
         {
@@ -148,7 +148,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
 #pragma warning restore CS8524
     }
 
-    private static NumX Exact(string body, EmitExpr[] args, int? precision) =>
+    private static NumX Exact(RuntimeBody body, EmitExpr[] args, int? precision) =>
         new(Body(body, args), new ExactCarrier(precision));
 
     /// <summary>
@@ -185,7 +185,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// </remarks>
     internal NumX RenderWide(BoundIntrinsicCall ic, int work)
     {
-        string body = FunctionRecipes.Numeric(ic).Wide ?? throw FunctionRecipes.NoBody(ic, "wide");
+        RuntimeBody body = FunctionRecipes.Numeric(ic).Wide ?? throw FunctionRecipes.NoBody(ic, "wide");
         var xs = Enumerable.Range(0, ic.Args.Count).Select(i => numbers.ArgCarrier(ic, i, lowered: false)).ToList();
         int s = xs.Max(x => x.Scale);
         int one = xs[0].Scale;
@@ -218,7 +218,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
         };
 #pragma warning restore CS8524
 
-        static NumX Wide(string body, EmitExpr[] args, int scale, int digits) =>
+        static NumX Wide(RuntimeBody body, EmitExpr[] args, int scale, int digits) =>
             new(Body(body, args), new WideCarrier(scale, Digits: digits));
     }
 

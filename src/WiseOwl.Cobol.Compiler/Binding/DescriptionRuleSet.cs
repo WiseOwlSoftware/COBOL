@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Diagnostics;
-using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Common;
 
 // CS8509, a switch expression with no arm for a named member, is the point of this file: a clause that one of its switches forgets does not
 // compile. CS8524 asks besides for an arm for a value no member names. Such a value (a set of two clauses) is no clause, and throws as an

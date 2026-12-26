@@ -224,7 +224,7 @@ public sealed class RuntimeAbiPinDriftTests
         yield return "X " + Hex(CobolString.Store("ABC", 5));
     }
 
-    private static string Image(NumProfile p, Int128 v) => $"{p} {v} {Hex(CobolNum.FormatImage(v, p))}";
+    private static string Image(NumProfile p, Int128 v) => $"{p} {v} {Hex(NumericImage.FormatImage(v, p))}";
 
     private static string Hex(string image) => string.Join(" ", image.Select(c => ((int)c).ToString("X4")));
 

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.2.3.4-3",
  "rule-digest": "8eb936e053fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Execute; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02",
  "notes": "§1985:VIII.2.3.4 GR3: \"The OPTIONAL phrase applies only to files opened in the input, I-O, or extend ...\" Observed at --std 85: an absent OPTIONAL file gave 05 at INPUT, I-O and EXTEND and 00 at OUTPUT; the file without OPTIONAL gave 35. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.3-2).",
  "next": {

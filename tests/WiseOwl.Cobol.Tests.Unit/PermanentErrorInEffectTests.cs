@@ -114,7 +114,7 @@ public sealed class PermanentErrorInEffectTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rel");
-        reg.RegisterRelative("F", host, 4, false, (int)KeyedAccess.Dynamic, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 4, false, (int)KeyedAccess.Dynamic, 4, -1, -1);
         try
         {
             reg.OpenStatic("F", FileOpenMode.Output);

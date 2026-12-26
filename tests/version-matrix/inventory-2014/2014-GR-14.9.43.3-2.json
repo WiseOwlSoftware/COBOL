@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.43.3-2",
  "rule-digest": "e607ae250fd8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Unlock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#Unlock",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023",
  "notes": "§2014:14.9.43.3 GR2. UNLOCK of a connector not open sets 42 (U1) and of an open one 00 (U2); treating both alike would change one line."
 }

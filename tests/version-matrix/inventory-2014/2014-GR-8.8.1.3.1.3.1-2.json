@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.1.3.1.3.1-2",
  "rule-digest": "337c0fbe6cca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#RoundsStandardArgument; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#StandardArgument",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#StandardArgument; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#RoundsStandardArgument",
  "test-ref": "conformance:cases/15.44-INTEGER/pb5575-integer-argument-rounded-2014; conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/suite14_function_argument_nearest_away",
  "notes": "§2014:8.8.1.3.1.3.1 GR2. Run at --std 2014: INTEGER (1 / K * K) prints 1; if the argument were not rounded to 31 digits it would print 0. Arms: rounded argument of a function with no equivalent expression: INTEGER line; situation 1 exception (MAX keeps 32 digits): MAX 09 line; a function with an equivalent expression keeps 32 digits (ABS), and 'unless otherwise specified' (SQRT, §2014:15.78.3 item 1): suite14_function_argument_nearest_away."
 }

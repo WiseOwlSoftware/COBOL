@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.8.1.2-p2",
  "rule-digest": "9dacdc083b82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference",
  "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269_group_formal_conforms; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-vs-justified; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-vs-plain-group; conformance:cases/9.3.6-Method-invocation/pb7491_typed_group_argument_no_match",
  "notes": "Arms: group equivalent to an elementary alphanumeric item as parameter and returning item (pb7269_group_formal_conforms would be refused otherwise); same length (shorter refused); as an item with no JUSTIFIED (vs-justified refused); strongly-typed groups are outside it, and §2014:9.3.8.1.2 rule 7 refuses them independently (strong-type-vs-plain-group), so that exception has no separate observable. The twin cases 2002-GR-9_3_7_1_2-p2 and pb7269_group_formal_override are not 2014 witnesses (§2014:9.3.6 matching and §2014:11.7.2 SR3 differ) and must not be widened. The equivalence also lets an INVOKE argument conform while not matching (pb7491_typed_group_argument_no_match, compiled with a warning)."
 }

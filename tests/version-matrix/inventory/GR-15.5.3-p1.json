@@ -2,7 +2,7 @@
  "rule-id": "GR-15.5.3-p1",
  "rule-digest": "1850efa5ea88",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate",
  "test-ref": "conformance:cases/15.22.4-Returned-value-rules/l1_date_of_integer_standard_form",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.5.3. YYYYMMDD - MID=19950215 split into MID-YYYY, MID-MM, MID-DD."

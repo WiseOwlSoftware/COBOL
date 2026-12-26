@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-85",
  "rule-digest": "fbe12914bc51",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-85; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-85; src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#ExhaustionStatus",
  "test-ref": "conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing",
  "notes": "Own verdict from the read lineage-reads-2002/u-40.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-109, witnessed at 2002 by the cases test-ref names. The read: Same item, same 9.1.12.7 text, and 2002 has the same RETRY phrase (14.6.8, word for word the 2023 14.7.9 but 'MSCS'). 2002 defines only 61 for file sharing (2023 adds 62), which narrows nothing the determination says (no sharing conflict answers 52). pb142_retry_conflict_class_ec (DELETE FILE, a 2023 statement) does not run at 2002, but the deadlock arm is shown at 2002 by pb346. Cited: §2002:B.1; §2002:9.1.12.7; §2002:14.6.8.2 GR3."
 }

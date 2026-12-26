@@ -149,7 +149,7 @@ public static class AcceptSource
 
     /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the DECIMAL device form
     /// (<c>--numeric-display decimal</c>, the default): ISO §2023:14.9.1.4 GR1's implementor-defined conversion
-    /// is <see cref="CobolNum.ParseDeviceDecimal"/>, the inverse of DISPLAY's. The transfer is the receiver's own
+    /// is <see cref="DeviceNumber.ParseDeviceDecimal"/>, the inverse of DISPLAY's. The transfer is the receiver's own
     /// <paramref name="size"/> characters whatever its usage (GR3 / GR4b — the leftmost <paramref name="size"/>
     /// characters of a longer record are converted and the rest ignored; the size is the characters in standard data
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
@@ -157,7 +157,7 @@ public static class AcceptSource
     /// whole-record read of a binary or packed item let ignored characters decide the value). Returns the item's unscaled value.</summary>
     [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
-        CobolNum.ParseDeviceDecimal(Device(size), receiver, commaMode);
+        DeviceNumber.ParseDeviceDecimal(Device(size), receiver, commaMode);
 
     /// <summary>The Format 1 device transfer into a FLOATING-POINT receiver (COMP-1 / COMP-2 / FLOAT-*) — the
     /// ISO §2023:14.9.1.4 GR1 conversion ("Any conversion of data required between the device and the data item
@@ -174,17 +174,17 @@ public static class AcceptSource
     /// that does not conform (TEST-NUMVAL-F non-zero — an all-space record included) converts to ZERO and sets
     /// no exception condition, the float twin of the fixed-point arm's "a non-digit contributes no digit". The
     /// value is converted ONCE into the receiver's own format (ISO §2023:14.6.8.3 GR2): the correctly
-    /// rounded binary64 <see cref="CobolIntrinsics.NumvalFDouble"/> returns, or for a binary32 receiver
-    /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="CobolIntrinsics.NumvalFSingle"/> returns,
+    /// rounded binary64 <see cref="NumvalFunctions.NumvalFDouble"/> returns, or for a binary32 receiver
+    /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="NumvalFunctions.NumvalFSingle"/> returns,
     /// widened exactly so the emitter's <c>(float)</c> cast is not a second rounding.</summary>
     [GeneratedCodeCallable]
     public static double DeviceFloat(bool single, int exponentDigits, bool embeddedSpacesIgnored)
     {
         string record = Device(RecordSize);
-        if (CobolIntrinsics.TestNumvalF(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored) != 0) return 0d;
+        if (NumvalFunctions.TestNumvalF(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored) != 0) return 0d;
         return single
-            ? CobolIntrinsics.NumvalFSingle(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored)
-            : CobolIntrinsics.NumvalFDouble(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored);
+            ? NumvalFunctions.NumvalFSingle(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored)
+            : NumvalFunctions.NumvalFDouble(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored);
     }
 
     /// <summary>The Format 1 device transfer into a BOOLEAN receiver (ISO §2023:14.9.1.4 GR1 — conversion between

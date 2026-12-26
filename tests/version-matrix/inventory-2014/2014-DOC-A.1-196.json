@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-196",
  "rule-digest": "3fa76742818b",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-196; src/WiseOwl.Cobol.Compiler/Binding/Model/ImagelessGroup.cs#ImagelessGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-196; src/WiseOwl.Cobol.Model/Binding/Model/ImagelessGroup.cs#ImagelessGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb496_object_reference_storage; conformance:cases/A.1-Implementor-defined-language-element-list/pb1527_object_reference_group_image",
  "notes": "§2014:A.1 item 196. The F=00008 and I=00008 lines change with another size."
 }

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// are unscaled longs carrying their scale, the renderer aligns scales for ±, adds them for ×, and computes a
 /// quotient at the RECEIVER's working scale (<see cref="ReceiverContext.Scale"/> — P7 Step 3: the receiver
 /// travels by parameter into every public entry, never mutable context state) for ÷. The receiver's store
-/// (truncation / capacity) is applied later by <c>CobolNum.Store</c>.
+/// (truncation / capacity) is applied later by <c>FixedPointStore.Store</c>.
 /// </summary>
 internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) : IBoundExprVisitor<NumX>, IBoundOperandVisitor<NumX>
 {
@@ -212,7 +212,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///         the item, where the SDIDI's 34 digits (truncated) sat one binary64 below it.</item>
     ///   <item><b>The final transfer to a FLOATING-POINT NUMERIC-EDITED receiver</b> - its significand holds up to 36 digits
     ///         (§2023:13.18.40.3 SR15), past the SDIDI's 34, so the edit takes the exact value whole and rounds it once
-    ///         (<c>CobolEdit.FormatFloatStoreExact</c>).</item>
+    ///         (<c>FloatEdit.FormatFloatStoreExact</c>).</item>
     ///   <item><b>Anything else</b> (a receiver-less render, an intermediate with no transfer) - it is
     ///         lowered to the SDIDI by ROUND-TO-ODD (<see cref="LowerWide"/>), exactly the intermediate a nested product
     ///         was before the wide form existed, so whatever consumes it next rounds it in any mode as the exact value.</item>
@@ -751,7 +751,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited is { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: not null })
                 return new(new SdidiCarrier(), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(K.B, PlaceValue(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(ctx, K.B, PlaceValue(p), p.Item);
                 });
             // A format-2 (LOCALE) sender DE-EDITS through CobolLocaleEdit under the locale current NOW
             // (§2023:13.18.40.5 GR11; §2023:14.6.13.2 GR4 — impossible content is EC-DATA-INCOMPATIBLE); the scale is the
@@ -761,7 +761,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited.LocaleEdit is not null || edited is { Category: PicCategory.NumericEdited, EditMask: not null })
                 return new(new ScaledCarrier(NumValue.DeEditedScale(edited)), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, PlaceValue(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(ctx, K.B, PlaceValue(p), p.Item);
                 });
         }
         // A reference-modified result is ALPHANUMERIC (ISO §2023:8.4.3.3.4 GR6) — in a numeric context it decodes as an
@@ -879,7 +879,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// (<see cref="ReadOf"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
     /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
     /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNode"/>, as a
-    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>). The
+    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>NumericImage.ParseImageSingle</c>). The
     /// §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that rule's exemption list,
     /// <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
     internal static EmitExpr FloatCarrier(PlaceTree places, Place p, SendingRef sending)
@@ -1038,7 +1038,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // in 11.9.11" — and a 16-byte unsigned container value in [2^127, 2^128) is 39 digits, rounded to the SDIDI's 34
             // (DecOperand → CobolDec.FromUnsigned, as a relation's operand already was). Narrowing it here first
             // made `COMPUTE Q = W + 0` over W = 2^128 - 1 a size error although the sum, and the receiver, hold it; and the
-            // result lands through CobolNum.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
+            // result lands through FixedPointStore.TryStore(CobolDec)'s unsigned arm (CobolDec.ToUnscaledMagnitude).
             case NumericLane.Sdidi:
                 return op == "/" && NestedQuotient ? Divide(a, b) : DecBinary(op, a, b);
             // The Int128 lane, or the exact form its digit bounds need (a wide operand's included). The unsigned-wide funnel: on the NATIVE
@@ -1789,7 +1789,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// boolean identifier-1 (usage display or national, §2023:14.9.42.3 SR2), whose characters are '0' and '1' (kb/Work PB8137),
     /// is interpreted through its CHARACTERS — docs/CONFORMANCE.md item 192's published determination, "its
     /// digit characters decode as an unsigned integer, a non-digit position contributing no digit"
-    /// (<c>CobolNum.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
+    /// (<c>NumericText.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
     /// national identifier-1.
     /// <para>⛔ ONE ARM FOR EVERY NON-NUMERIC LITERAL SHAPE, THROUGH THE ONE CHARACTER-IMAGE READER.
     /// <see cref="AsNum"/> alone is not enough: its figurative / ALL-literal / boolean arms are
@@ -1817,7 +1817,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// is EXACT — binary64 is never the method for a power that has an exact decimal value — and the rest
     /// is the arm below. A native-arithmetic exponentiation whose result has no exact
     /// representation is an IMPLEMENTOR-DEFINED approximation, computed in double and quantized through the ONE
-    /// <c>CobolIntrinsics.FromDouble</c> at the landing <see cref="ReceiverContext.FloatLanding"/> chooses — the
+    /// <c>NumericResults.FromDouble</c> at the landing <see cref="ReceiverContext.FloatLanding"/> chooses — the
     /// resultant identifier's scale + the statement's ROUNDED mode when the power IS the transfer into a fixed-point
     /// resultant, and NO quantization at all (the binary64 stays, as a <c>COMP-2</c> item's content does) when it is a
     /// nested intermediate, a float receiver or a receiver-less render (a hard-coded NEAREST-AWAY-FROM-ZERO would make <c>COMPUTE A = 3 ** 0.5</c> round where
@@ -2016,10 +2016,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal bool ConvertsIntoSdidi(NumCarrier carrier) => carrier is Binary64Carrier && StandardDecimal;
 
     /// <summary>The EXPRESSION-POSITION store of a rendered intermediate into a fixed-point receiver —
-    /// <see cref="StoreNode"/>'s arguments through <c>CobolNum.Store</c> (<c>StoreU</c> on the unsigned-wide lane, by name)
+    /// <see cref="StoreNode"/>'s arguments through <c>FixedPointStore.Store</c> (<c>StoreU</c> on the unsigned-wide lane, by name)
     /// with <paramref name="mode"/> (MOVE truncation by default, §2023:14.6.8.2). Returns the receiver's stored
     /// unscaled integer expression.
-    /// <para><paramref name="raiseOnSizeError"/> selects the RAISING kernel (<c>CobolNum.StoreOrRaise</c>) for
+    /// <para><paramref name="raiseOnSizeError"/> selects the RAISING kernel (<c>FixedPointStore.StoreOrRaise</c>) for
     /// the one caller shape that has neither an ON SIZE ERROR phrase nor an arithmetic statement to latch a
     /// flag in, yet whose statement HAS EC-SIZE checking enabled: the §2023:14.2.3 GR9/GR10 argument crossing of an
     /// INVOKE, where "if the formal parameter is numeric" the transfer IS "a COMPUTE statement without the

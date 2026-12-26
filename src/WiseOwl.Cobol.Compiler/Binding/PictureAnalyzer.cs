@@ -34,7 +34,7 @@ public static class PictureAnalyzer
     /// a symbol outside the legal set is a COBOL0808 error, and the legal-but-unimplemented 2002+ symbols
     /// <c>N</c>/<c>1</c>/<c>E</c> route their introduction gates + a not-implemented error (never the historical
     /// silent fall-through to "pure numeric, zero digits"). Analyze sees the RAW picture — DECIMAL-POINT IS COMMA
-    /// (ISO §2023:13.18.40.3 SR13) swaps the ROLES of <c>,</c> and <c>.</c> at edit time (<c>CobolEdit.MaskScale</c>'s
+    /// (ISO §2023:13.18.40.3 SR13) swaps the ROLES of <c>,</c> and <c>.</c> at edit time (<c>EditMask.Scale</c>'s
     /// flag), not the symbols themselves, and both are whitelisted regardless; <paramref name="decimalPointIsComma"/>
     /// carries that same switch into the COMPOSITION validator (<see cref="PictureComposition"/>), where SR13's
     /// "the rules for the symbol period apply to the symbol comma, and the rules for the symbol comma apply to the

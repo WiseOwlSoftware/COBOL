@@ -4,9 +4,9 @@ area: ir
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs
+  - src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs
   - src/WiseOwl.Cobol.Compiler.SourceGen/BoundVisitorGenerator.cs
-  - src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs
+  - src/WiseOwl.Cobol.Model/Binding/Model/Place.cs
   - docs/rearchitecture/DESIGN-binder-bound-tree.md
 tags:
   - wiseowl-cobol

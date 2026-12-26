@@ -36,12 +36,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <param name="FloatEdited">
 /// True when the resultant identifier is a FLOATING-POINT numeric-edited item (data-model design D21). Such a receiver has NO fixed fraction scale for the ROUNDED transfer — the result normalizes
 /// into the mask and the store rounds its significand to the mask's digits by the receiver's mode
-/// (<c>CobolEdit.TryFormatFloat</c> / <c>FormatFloatStore</c>) — so <see cref="Scale"/> carries the
+/// (<c>FloatEdit.TryFormatFloat</c> / <c>FormatFloatStore</c>) — so <see cref="Scale"/> carries the
 /// mask's significand scale only as a working-scale hint (<c>PicInfo.ReceiverScale</c>) and is NOT the
 /// scale a final transfer rounds at. <see cref="FloatLanding"/> is the one reader.
 /// </param>
 /// <param name="FloatSignificandDigits">
-/// For a <see cref="FloatEdited"/> receiver, the digit positions of its mask's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
+/// For a <see cref="FloatEdited"/> receiver, the digit positions of its mask's significand (<c>FloatEdit.FloatMask.SigDigits</c>,
 /// §2023:13.18.40.3 SR15), 0 otherwise. A final-transfer quotient reduced to 34 digits by round-to-odd serves the receiver's
 /// one rounding only while the receiver is at least two digits coarser, so <c>NumericRenderer.FinalTransferSignificandDigits</c> hands this width to
 /// the quotient (<c>CobolDec.DivFinal</c>, <c>CobolExact.DivToOdd</c>), which keeps the significand plus two digits past 32.

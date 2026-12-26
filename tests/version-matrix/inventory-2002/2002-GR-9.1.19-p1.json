@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.19-p1",
  "rule-digest": "387769a778ec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.IsReportFile",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#FileModel.IsReportFile",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.19-p1",
  "notes": "CONFORMS on the definitional derivation DRV-2002-GR-9.1.19-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines 'report file': an output, sequential file whose description entry has a REPORT clause (§2002:9.1.19 p1). It obliges the implementation to nothing of its own; the requirements on such a file (sequential organization, opened only OUTPUT or EXTEND) are stated by §2002:13.3.4.2 SR7 and §2002:14.8.26.2 SR1, which have their own rows."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.42.4-3",
  "rule-digest": "491b4b58cc84",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#SumScaled; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionCarrierLaw.cs#Decide",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#SumScaled; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
  "test-ref": "conformance:cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08",
  "notes": "§1989:A.2.42.4 RV3 \"If the argument-1 series are not all integers, a numeric value is returned.\" integers, non-integers, mixed usages, OCCURS DEPENDING (ALL) right; SUM of integers is accepted as an integer argument, SUM of (i n) is refused there. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

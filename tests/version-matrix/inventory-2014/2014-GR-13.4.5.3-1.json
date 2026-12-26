@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.4.5.3-1",
  "rule-digest": "a05a77dfd0b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MinRecordSize",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#MaxRecordSize; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#MinRecordSize",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes; conformance:cases/13.4.6-Sort-merge-file-description/pb1277-sd-varying-national-above-max; conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1",
  "notes": "§2014:13.4.5.3 GR1. Arm: RECORD integers compare with bytes (national records; counting characters would accept the refusal case and change the legal one)."
 }

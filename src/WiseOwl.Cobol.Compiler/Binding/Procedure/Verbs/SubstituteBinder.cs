@@ -35,7 +35,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
         // switches to the FLAT form: every operand is a PART (a written operand, or an enumeration),
         // and the flag list carries the keywords preceding each part, which attach to the pair the part's FIRST
         // element starts (§2023:15.3: "as if each table element … were specified", in order — the keywords precede
-        // argument-2 of the pair an element opens). CobolIntrinsics.SubstituteFlat takes the first element as argument-1,
+        // argument-2 of the pair an element opens). TextFunctions.SubstituteFlat takes the first element as argument-1,
         // pairs the rest, and takes each pair's mode from its argument-2 element. The §2023:15.87.2 shapes (an argument-2 without its
         // argument-3, a keyword before an argument-3) are asked HERE of every element whose place is known, as of a list written
         // out; past an element count that is a run-time value SubstituteFlat asks them and raises EC-ARGUMENT-FUNCTION.
@@ -97,7 +97,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     /// ARGUMENT-2. Argument-1's half is the schema's <c>MinWidth(1)</c> predicate; the pairs' first members are
     /// the ODD argument positions (argument-1 is position 0), which one variadic tail kind cannot single out, so they are
     /// walked here. Static widths only: a genuinely run-time width is the documented fail-open, and the runtime
-    /// twin (<c>CobolIntrinsics.Substitute</c>, §2023:15.87.4 RV1) answers it.</summary>
+    /// twin (<c>TextFunctions.Substitute</c>, §2023:15.87.4 RV1) answers it.</summary>
     /// <remarks>⛔ ONE WALK, BOTH EXITS. It runs BEFORE <c>BindSubstitute</c>'s <c>if (flat)</c>
     /// early return; placed below it, the moment any operand was a table(ALL) enumeration the whole rule would go unenforced and
     /// <c>FUNCTION SUBSTITUTE(X3 "" "Q" T(ALL))</c> would bind clean on a STATICALLY known zero-length argument-2. The pair ROLE of an operand is decidable exactly as far as the

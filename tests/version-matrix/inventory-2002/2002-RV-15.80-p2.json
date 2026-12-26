@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.80-p2",
  "rule-digest": "327acfafb145",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_80-p2",
  "notes": "§2002:15.80 p2 'The type of this function is alphanumeric.' Case runs at 2002 MATCH; it reference-modifies FUNCTION WHEN-COMPILED(1:8), admitted only for alphanumeric/national functions (§2002:8.4.2.3.2 SR2; probe VARIANCE(1 2)(1:1) is refused COBOL1629), and MOVEs it to PIC X, so a numeric-typed WHEN-COMPILED would fail the case. Catalog: type Alphanumeric, length 21."
 }

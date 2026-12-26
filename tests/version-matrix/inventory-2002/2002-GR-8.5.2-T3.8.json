@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-T3.8",
  "rule-digest": "9710fe05280f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.IsIndexMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#CheckConditionNameAssociationsPass",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.IsIndexMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#CheckConditionNameAssociationsPass",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-condvar-program-pointer; conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-cd-condvar-pointer",
  "notes": "§2002:8.5.2 Table 3 row 8: class pointer holds data-pointer and program-pointer. §2002:13.16.58.2 SR10 'An elementary data item of class index, object, or pointer shall not be a conditional variable.' Both cases are refused COBOL1976 at 2002 (refuse-at 2002): a USAGE PROGRAM-POINTER item and a USAGE POINTER item each take a level-88 and are refused only because the compiler classes each as pointer. Code: the COBOL1976 refusal comes from ItemCategory.IsIndexMessageTagObjectOrPointer, read by CheckConditionNameAssociationsPass (code-location corrected after the refuter found ClassOfCategory is not on this path). The cited case 2002-GR-8_5_2-T3_8 passes but follows from SET and relation rules (audit WEAK), so it is not named."
 }

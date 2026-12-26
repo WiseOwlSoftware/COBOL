@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.5.3-p2",
  "rule-digest": "86ef827bc9de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p2",
  "notes": "§2002:8.5.1.5.3 p2: a bit item that is not one of the rule-1 same-level followers starts at the first bit of the first available byte. In the case C follows the alphanumeric group G1 (not a bit item or bit group), so it is an 'other' bit item; BYTE-LENGTH(G)=2 passes at --std 2002. A compiler that packed C at the bit after A would print 1. SharesByteWith admits only a bit predecessor of the same level; every other bit item starts a byte."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.93.2-4",
  "rule-digest": "8717e05debe1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15.93@2014-YEAR-TO-YYYY-function/2014-AR-15_93_2-4; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/15.93@2014-YEAR-TO-YYYY-function/2014-AR-15_93_2-4-2",
  "notes": "§2014:15.93.2 AR4. Arms: the limits 1600/1601 and 9999/10000 at run time (first placed case); a non-integral value at run time raises (pb5575-std-arith-argument-rules, line Y3); an item with decimal places refused (second)."
 }

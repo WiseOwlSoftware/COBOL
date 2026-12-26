@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.70.3-2",
  "rule-digest": "e565aaf52c56",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Random",
  "test-ref": "conformance:wiseowl/cases/15.75.4-Returned-value-rules/pb3829_random_fraction_rounded_store; conformance:cases/15.62@2002-RANDOM-FUNCTION/g2rnd01-random-reseed",
  "notes": "§2014:15.70.3 RV2. Arms: a seed gives the same sequence on every run (pb3829 pins RANDOM(97090), so a seed that depended on the process fails it); a repeated seed restarts the same sequence within a run (g2rnd01, RESEED lines)."
 }

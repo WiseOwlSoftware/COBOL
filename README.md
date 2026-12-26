@@ -139,7 +139,8 @@ tree's own base commit, so a restructuring proves it changed no behavior and not
 src/
   WiseOwl.Cobol.Cli/                 the cobol command
   WiseOwl.Cobol.Frontend/            reference format, COPY and REPLACE, directives, the ANTLR grammars and parser
-  WiseOwl.Cobol.Compiler/            binder, bound tree, the back-end contract
+  WiseOwl.Cobol.Model/               the data model, the bound tree, the back-end contract
+  WiseOwl.Cobol.Compiler/            the driver, the binder, validation
   WiseOwl.Cobol.Compiler.SourceGen/  the source generators: the bound-tree and emit-tree visitors, the CIL catalogue
   WiseOwl.Cobol.Analyzers/           the build's own Roslyn analyzers, run over every src project (one decider of a message's words by edition)
   WiseOwl.Cobol.Editions/            the construct registry and per-edition gating

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.1.1-2",
  "rule-digest": "08a522f60bc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#NationalImage.BytesPerNational",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#NationalImage.BytesPerNational",
  "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-2-2",
  "notes": "§2002:8.1.1 GR2: every national character takes the same number of bytes, fixed at compile time. The case measures a CJK ideograph and an ASCII letter in national literals (2 bytes each) and a PIC N(2) item holding both (4 bytes), so a variable-width national encoding (UTF-8 would give 3 and 1) fails it. Code: BytesPerPositionOf and NationalImage.BytesPerNational (2) depend on usage alone."
 }

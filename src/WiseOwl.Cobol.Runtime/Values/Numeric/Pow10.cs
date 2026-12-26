@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The ONE power-of-ten source for the runtime (DESIGN-runtime-library §2.3): the type-shaped views over
 /// constant tables. Replaces the six identical multiply-loop copies that recomputed
 /// these compile-time constants on every numeric store/rescale/format (<c>CobolNum.Pow10/Pow10Wide</c>,
-/// <c>CobolDec.Pow10</c>, <c>CobolDate.Pow10</c>, <c>CobolIntrinsics.Pow10D/Pow10I</c>, <c>CobolFloat.Pow10</c>).
+/// <c>CobolDec.Pow10</c>, the date and intrinsic functions, <c>CobolFloat.Pow10</c>).
 /// Every value is the exact power (the tests recompute each with BigInteger.Pow), so it is
 /// bit-identical to what the cumulative ×10 loops produced. ⛔ AN OUT-OF-TABLE EXPONENT IS A LOUD FAILURE, NEVER A VALUE:
 /// a fallback loop would silently WRAP the Int128 past 10^38 and

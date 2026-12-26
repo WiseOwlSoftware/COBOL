@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.2.3-3",
  "rule-digest": "c65c1b192bd0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/OoFormal.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs; src/WiseOwl.Cobol.Model/Binding/Model/OoFormal.cs",
  "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-GR-14_2_3-3; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args; conformance:cases/14.2-Procedure-division-structure/pb133-omitted-not-optional; conformance:cases/8.4.3.2-Function-identifier/pb757-function-omitted-not-optional; conformance:cases/14.2-Procedure-division-structure/pb757-invoke-omitted-not-optional",
  "notes": "§2014:14.2.3 GR3. OMITTED for an OPTIONAL formal accepted on CALL (pb133_omitted_args) and on INVOKE, inline invocation and function reference (the draft). OMITTED for a formal without OPTIONAL refused: CALL (pb133-omitted-not-optional), function (pb757-function-omitted-not-optional), INVOKE (pb757-invoke-omitted-not-optional)."
 }

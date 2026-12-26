@@ -73,7 +73,7 @@ public enum DialectBehavior
     /// no file lock is taken against other run units, and a host
     /// refusal by a process outside the run unit answers '30'. From 2002, '41' is keyed to the file connector
     /// (§2002:9.1.12.6, §2023:9.1.13.7 GR1) and the facility's Table 19 answers the same OPEN ('00' or '61'). The edge is
-    /// DERIVED (docs/VERSION_CHANGE_REFERENCE.md Table 7 row 7.39). Consumers: <c>FileRegistry.SharedOpenAttempt</c> (the
+    /// DERIVED (docs/VERSION_CHANGE_REFERENCE.md Table 7 row 7.39). Consumers: <c>OpenStatement.Attempt</c> (the
     /// refusal, the arbitration and the default mode) and <c>FileConnector.Open</c> (the cross-run-unit file lock and the
     /// host refusal's status), both through <c>FileConnector.SharingFacilityInEffect</c>.</summary>
     FileSharingFacility = 2,
@@ -166,7 +166,7 @@ public enum DialectBehavior
     /// represents a number of days succeeding December 31, 1600" (§1989:A.2.12.3 AR1, §1989:A.2.13.3 AR1). So at
     /// <c>--std 85</c> INTEGER-OF-DATE (100000101) is 3,067,672 and DATE-OF-INTEGER (3067672) is 100000101
     /// (VCR row 7.61). Both editions are QUOTED. The consumer is <c>IntrinsicBinder.BindFunctionResult</c>, which sets
-    /// <c>BoundIntrinsicCall.IntegerDateFormUnbounded</c> for the four <c>CobolDate</c> bodies.</summary>
+    /// <c>BoundIntrinsicCall.IntegerDateFormUnbounded</c> for the four integer-date bodies of <c>DateTimeFunctions</c>.</summary>
     IntegerDateFormBounded = 11,
 
     /// <summary>ISO/IEC 1989:2023 §2023:15.68.3 AR2 — NUMVAL-C's argument-2 "shall not contain any of the digits 0 through 9;
@@ -176,7 +176,7 @@ public enum DialectBehavior
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
     /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
     /// are <c>NumvalCBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
-    /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
+    /// for a data item) and <c>NumvalFunctions.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
 
     /// <summary>ISO/IEC 1989:2023 §2023:13.18.43.4 GR19 — "If the number of bytes in the logical record to be written is
@@ -248,8 +248,8 @@ public enum DialectBehavior
     /// lock", and the 1985 conventions say "The terms file referenced by file-name and file mean the physical file regardless of the
     /// file-name used in the COBOL program" (§1985:II.2), so at <c>--std 85</c> the PHYSICAL FILE is locked and every OPEN of it
     /// through any file-name answers '38' (VCR row 7.70). Both editions are QUOTED. COBOL-2023 removed the phrase
-    /// (§2023:E.2, COBOL0902), so the 2023 edition never reaches the rule. The consumers are <c>FileRegistry.CloseWithLock</c> and
-    /// <c>FileRegistry.ClosedWithLock</c>.</summary>
+    /// (§2023:E.2, COBOL0902), so the 2023 edition never reaches the rule. The consumers are <c>CloseStatement.ExecuteWithLock</c> and
+    /// <c>CloseStatement.LockPreventsOpen</c>.</summary>
     CloseWithLockLocksFileConnector = 19,
     /// <summary>ISO/IEC 1989:2023 §2023:14.7.5 — a size error condition in a statement with no ON SIZE ERROR phrase is a fatal
     /// exception condition, "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions"; the 2002 text
@@ -325,7 +325,7 @@ public enum DialectBehavior
     /// leaves the file open, with a broken page. §1985:VII.3.7.4 GR2 says only "The value must be greater than zero"; the implementor's status
     /// for the violation, '90', is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessfully executed statement), and §1985:VII.4.3.4 GR1 makes only a
     /// successful OPEN put the file in an open mode. So at <c>--std 85</c> the OPEN is refused, the file is not open, and a WRITE answers
-    /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
+    /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>OpenStatement.Attempt</c>.</summary>
     LinageViolatingOpenLeavesFileOpen = 28,
     /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
     /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
@@ -837,7 +837,7 @@ public enum DialectBehavior
     /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
     /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
     /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
-    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
+    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>NumericResults.NoReturnedValue</c>.</summary>
     IncorrectReturnedValueIsArgumentError = 90,
     /// <summary>§2014:15.62.2 AR2 — NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3
@@ -924,8 +924,8 @@ public enum DialectBehavior
 public static class DialectBehaviors
 {
     /// <summary>One behaviour change: the edition it took effect in, the
-    /// <c>docs/VERSION_CHANGE_REFERENCE.md</c> Table 1 row that owns it, and the normative + informative
-    /// citations the gate is written against.</summary>
+    /// <c>docs/VERSION_CHANGE_REFERENCE.md</c> Table 1 row that owns it, and the
+    /// citations the gate is written against: the rule as it is now and where the change shows.</summary>
     /// <param name="Behavior">The enum member this row describes (its ordinal IS the row's index).</param>
     /// <param name="Id">The kebab identifier, identical to the owning VCR row's <c>&lt;!-- gate:… --&gt;</c>
     /// marker.</param>
@@ -934,11 +934,12 @@ public static class DialectBehaviors
     /// <c>29</c> for a Table 1 row (the 2014 to 2023 window Annex E itemizes), <c>7.39</c> for a Table 7 row (any
     /// earlier window).</param>
     /// <param name="SpecRef">The normative clause the rule is written in.</param>
-    /// <param name="AnnexRef">The informative annex item that records the change: an Annex E item for a 2023 change,
-    /// the Annex A.4 optional module for a facility an earlier edition does not have.</param>
+    /// <param name="ChangeRef">Where the standards show the change: the rule of the edition before that <paramref name="SpecRef"/> replaces, or the
+    /// informative annex item that records it (an Annex E item for a 2023 change, the Annex A.4 optional module for a facility an earlier edition does
+    /// not have).</param>
     /// <param name="Title">A one-line statement of what changed.</param>
     public readonly record struct Row(DialectBehavior Behavior, string Id, int ChangedIn, string VcrRow,
-        string SpecRef, string AnnexRef, string Title);
+        string SpecRef, string ChangeRef, string Title);
 
     private static readonly Row[] Table =
     [

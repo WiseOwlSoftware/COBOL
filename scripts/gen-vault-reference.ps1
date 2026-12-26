@@ -23,11 +23,12 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 
 # (Section name, source dir relative to repo, recurse?)
-# Bound (the IR node defs) is its own section; Compiler covers the REST of WiseOwl.Cobol.Compiler (binder / codegen /
-# model / passes / validation / OO), excluding Binding/Bound so the two don't overlap.
+# Bound (the IR node defs) is its own section; Model covers the REST of WiseOwl.Cobol.Model (the model types and the back-end
+# contract), excluding Binding/Bound so the two don't overlap.
 $sections = @(
-    [pscustomobject]@{ Name = 'Bound';    Dir = 'src/WiseOwl.Cobol.Compiler/Binding/Bound'; Recurse = $false; Exclude = $null },
-    [pscustomobject]@{ Name = 'Compiler';  Dir = 'src/WiseOwl.Cobol.Compiler';              Recurse = $true;  Exclude = '[\\/]Binding[\\/]Bound[\\/]' },
+    [pscustomobject]@{ Name = 'Bound';    Dir = 'src/WiseOwl.Cobol.Model/Binding/Bound'; Recurse = $false; Exclude = $null },
+    [pscustomobject]@{ Name = 'Model';     Dir = 'src/WiseOwl.Cobol.Model';                 Recurse = $true;  Exclude = '[\\/]Binding[\\/]Bound[\\/]' },
+    [pscustomobject]@{ Name = 'Compiler';  Dir = 'src/WiseOwl.Cobol.Compiler';              Recurse = $true;  Exclude = $null },
     [pscustomobject]@{ Name = 'SourceGen'; Dir = 'src/WiseOwl.Cobol.Compiler.SourceGen';     Recurse = $true;  Exclude = $null },
     [pscustomobject]@{ Name = 'Editions';  Dir = 'src/WiseOwl.Cobol.Editions';               Recurse = $true;  Exclude = $null },
     [pscustomobject]@{ Name = 'Runtime';  Dir = 'src/WiseOwl.Cobol.Runtime';                Recurse = $true;  Exclude = $null },

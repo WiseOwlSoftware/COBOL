@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.22.2-3",
  "rule-digest": "53d334d7b273",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyyddd; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#IntArg",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#IntArg; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.DayToYyyyddd",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/g2-day-to-yyyyddd-default-window",
  "notes": "§2014:15.22.2 AR3, run at 2014: on the window edge the omitted form equals 50 and differs by a century from 49 (D49=) and 51 (D51=)."
 }

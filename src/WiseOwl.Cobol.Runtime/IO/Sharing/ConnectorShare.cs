@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>A connector's declared sharing posture (from its SELECT's SHARING / LOCK MODE clauses).
 /// <see cref="Sharing"/> is NULL when the connector carries a LOCK MODE clause but no SHARING clause — a LOCK
 /// MODE clause is not a sharing specification, so such a connector's sharing mode is the same undetermined
-/// implementor default a clause-less connector has (<see cref="FileRegistry.ImplementorDefaultSharing"/>).
+/// implementor default a clause-less connector has (<see cref="SharingPolicy.ImplementorDefaultSharing"/>).
 /// <para>⛔ It holds NO host path, because a copy taken at RegisterSharing time would be stale: every
 /// physical-file-table lookup would read that copy, which is right only while the host path could
 /// not change. ISO §2023:12.4.5.3 GR3 makes it change at every OPEN (dynamic file assignment, §2023:9.1.21), so the
@@ -28,11 +28,11 @@ internal readonly record struct ConnectorShare(FileSharing? Sharing, FileLockMod
     /// associated file connector"</i> — is the clause that would disable the CHECK, which does not apply here.
     /// So this default is the value a clause-less connector is governed under,
     /// NOT a licence to skip the governance: it is why every governed verb reads
-    /// <c>FileRegistry.ShareOf</c> instead of returning early on a miss.</para></summary>
+    /// <c>SharingPolicy.ShareOf</c> instead of returning early on a miss.</para></summary>
     public static readonly ConnectorShare ImplementorDefault = new(Sharing: null, FileLockMode.None, Multiple: false);
 
     /// <summary>⛔ THE ONE RULE FOR WHEN A CONNECTOR SETS RECORD LOCKS, asked per statement by
-    /// <c>GovernedStatement.LocksEffective</c> and per OPEN by <c>FileRegistry.SharedOpenAttempt</c> (which hands the answer to
+    /// <c>GovernedStatement.LocksEffective</c> and per OPEN by <c>OpenStatement.Attempt</c> (which hands the answer to
     /// <see cref="FileConnector.AssociatePhysical"/> as the connector's record-locking participation — the §2023:9.1.16
     /// lock identity a sequential <c>OPEN EXTEND</c> numbers its releases by), so the two cannot disagree. §2023:12.4.5.9.4
     /// GR1: with no LOCK MODE clause <i>"no record locks are set"</i> — whether the file control entry has a SHARING

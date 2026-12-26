@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.7.1-p1",
  "rule-digest": "c8b951095df9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#DynamicLengthStructure",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DynamicLengthStructure.cs#DynamicLengthStructure",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image",
  "notes": "The named PREFIXED/DELIMITED structure decides the record image and maximum (§2014:8.5.1.7.1); ignoring it would change those lines."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.8.4-7",
  "rule-digest": "da06fcefc76e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MaxRecordSize",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#MaxRecordSize",
  "test-ref": "conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01",
  "notes": "§1985:VII.3.8.4 GR7: no integer-3: a length of 8 (the greatest described) 00, 9 gives 44. The code location is that of the linked rule (GR-13.18.43.4-10).",
  "next": {

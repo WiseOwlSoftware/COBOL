@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.19.3-4",
  "rule-digest": "0459ed741cac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#InitializeSetNull; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#RefModInitializeCategory; src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PointerStoreScreen.cs#ScreenImplicitSet",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeSetNull; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#RefModInitializeCategory; src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PointerStoreScreen.cs#ScreenImplicitSet",
  "test-ref": "conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/2002-GR-14_8_19_3-4; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_function_pointer; conformance:cases/14.9.20-INITIALIZE/initialize_program_pointer; conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/g2ini03_initialize_objref_default",
  "notes": "§2014:14.9.19.3 GR4. Using MOVE for a pointer or object reference would fail these cases."
 }

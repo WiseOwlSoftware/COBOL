@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.5.2-p2",
  "rule-digest": "c25326dea8c5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_2-p2",
  "notes": "§2002:8.5.1.5.2 p2: a group and its first national item start at the same storage position. 2002-GR-8_5_1_5_2-p2: GRP sits behind a one-byte LEAD-X; pointers set to ADDRESS OF GRP and ADDRESS OF NAT-ITEM compare equal, SAME (MATCH at 2002); a compiler padding the group's start to a national boundary would print DIFFERENT. The code gives a group the offset of its first child (no filler)."
 }

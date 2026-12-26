@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.57.3-2",
  "rule-digest": "c5e2b6c73923",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#CloneItem",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#CloneItem",
  "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_type_group_hierarchy; conformance:cases/13.18.57-TYPE/GR-13_18_57_4-2; conformance:cases/13.18.1-ALIGNED/pb1569_type_subject_level1_bit_alignment; conformance:cases/13.18.57-TYPE/pb4558_typed_table_condition_name",
  "notes": "Level numbers past 49 and a level-1 subject of a bit type are exercised; capping the adjusted levels or losing level-1 alignment changes the output."
 }

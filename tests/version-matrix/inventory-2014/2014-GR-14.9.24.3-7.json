@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.24.3-7",
  "rule-digest": "df14825862d5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemClass.cs#CharacterContext",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Model/Binding/Model/ItemClass.cs#CharacterContext",
  "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov13_figurative_category_numeric; conformance:cases/14.9.25-MOVE/pb442_numeric_edited_national_class; conformance:cases/8.3.3.6-Figurative-constant-values/pb71_all_national_boolean_figurative; conformance:cases/14.9.25-MOVE/pb3468_figurative_constant_receivers; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in",
  "notes": "§2014:14.9.24.3 GR7 Table 18. Arms: LOW-VALUE into numeric/numeric-edited display vs national: g2mov13 lines 4, 5 and pb442; ZERO to numeric and numeric-edited: g2mov13 lines 1-3; ALL literal alphanumeric/national/boolean: pb71; SPACE, ZERO to alphanumeric/edited/boolean/national, QUOTE, HIGH/LOW-VALUE: the named lines of pb3468; ALL symbolic character: ALL-ZED=Z of pb110_symbolic_and_class_in."
 }

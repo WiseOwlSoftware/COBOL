@@ -2,7 +2,7 @@
  "rule-id": "RV-15.15.1-p2",
  "rule-digest": "327acfafb145",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15.15-CHAR-function/RV-15_15_4-1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.15.1. Alphanumeric: the result moves to PIC X and displays; a national result would be refused at the MOVE.",

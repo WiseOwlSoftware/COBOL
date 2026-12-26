@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.68",
  "rule-digest": "9729f796e9f8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#TestDateYyyymmdd",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#TestDateYyyymmdd",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_68-2",
- "notes": "§2002:15.73.3 RV1 (Table 22 row 68, TEST-DATE-YYYYMMDD). 0 for 20000229 (a valid leap day), 1 for year 1600, 2 for month 13, 3 for 20020229 (day); the existing case separates only zero from nonzero. CobolDate.TestDateYyyymmdd returns the sub-field code."
+ "notes": "§2002:15.73.3 RV1 (Table 22 row 68, TEST-DATE-YYYYMMDD). 0 for 20000229 (a valid leap day), 1 for year 1600, 2 for month 13, 3 for 20020229 (day); the existing case separates only zero from nonzero. DateTimeFunctions.TestDateYyyymmdd returns the sub-field code."
 }

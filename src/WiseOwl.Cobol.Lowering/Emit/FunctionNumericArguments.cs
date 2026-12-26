@@ -110,11 +110,11 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// digit, otherwise EC-ARGUMENT-FUNCTION with checking on and the TRUNCATED integer with it off. That is a
     /// property of the POSITION, so it is taken here, ONCE, before any arm or lane predicate sees the operand, on every
     /// carrier, keeping the operand's VALUE or saying it cannot. An SDIDI operand STAYS on the SDIDI
-    /// (<c>CobolIntrinsics.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
+    /// (<c>NumericArguments.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
     /// reaches far past <c>Int128</c> — MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A
     /// are integers the SDIDI body evaluates, and landing them on <c>Int128</c> would be EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the <c>Int128</c> carrier its
     /// unscaled value already rides, and a binary64 one is the integer of its exact expansion on the run-time-scaled exact form
-    /// (<c>CobolIntrinsics.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
+    /// (<c>NumericArguments.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
     /// <see cref="IntArg"/> and keeps its own range raise.</para>
     /// <para>⛔ IT NEVER SATURATES. Clamping a binary64 past the carrier to
     /// <see cref="Int128.MaxValue"/> answers for a DIFFERENT integer, so every function whose value depends on its
@@ -142,7 +142,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// first, so <c>ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is the exact 39-digit product, as
     /// GnuCOBOL's arbitrary-precision argument temporary is. The bounded integer positions still take the image, and rightly:
     /// a value past 34 significant digits is outside the function's domain on either form. MEAN divides the exact wide sum ONCE
-    /// (<see cref="DecimalFunctionRenderer.RenderWide"/>'s <c>MeanScaled</c> arm, <c>CobolIntrinsics.MeanWide</c>), and the binary64 family's
+    /// (<see cref="DecimalFunctionRenderer.RenderWide"/>'s <c>MeanScaled</c> arm, <c>StatisticalFunctions.MeanWide</c>), and the binary64 family's
     /// ill-conditioned bodies take the exact wide value (<see cref="Binary64FunctionRenderer.WideLeadArg"/>, <see cref="Binary64Intake.WideLead"/>): SIN of a
     /// 39-digit product reduces that product, not an image some 999 radians away. The consumers that still read the image, each
     /// for the reason its value cannot depend on the lost digits: EXP, EXP10 and SQRT (condition numbers of at most 709, 709 and ½,
@@ -162,9 +162,9 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <para>INTAKE(EXACT) — the operand on its OWN carrier at its OWN scale, the exact wide form included, nothing rescaled,
     /// converted or truncated — EXCEPT at a §2023:15.3 type-6 position, where it is INTEGRAL by the one intake of every carrier: an
     /// SDIDI operand becomes its integer on the SDIDI, a wide one its integer on the wide form
-    /// (<c>CobolIntrinsics.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
+    /// (<c>NumericArguments.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
     /// integrality test reads the exact fraction), a run-time-scaled exact one (<c>ExactCarrier</c>) its integer on
-    /// its own carrier (<c>CobolIntrinsics.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
+    /// its own carrier (<c>NumericArguments.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
     /// fixed-point operand lands at scale 0 through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
     /// equivalent arithmetic expression is first rounded to 31 digits, the rule's own value of the argument (<see cref="StandardArgument"/>,
     /// §2002:8.8.1.3.1.3 situation 2).</para>
@@ -240,7 +240,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <summary>
     /// ⛔ THE WIDE INTEGER INTAKE FOR AN ARGUMENT WHOSE FUNCTION ANSWERS THE SAME PAST A BOUND — the one place a binary64
     /// operand past the <c>Int128</c> carrier is CLAMPED to the carrier's extreme of its sign
-    /// (<c>CobolIntrinsics.IntegerArgSaturatingReal</c>) instead of raising.
+    /// (<c>NumericArguments.IntegerArgSaturatingReal</c>) instead of raising.
     /// </summary>
     /// <remarks>
     /// <para>The clamp substitutes one integer for another, so it is correct exactly where the returned value cannot tell
@@ -407,7 +407,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     ///   <item>a FIXED-POINT operand passes through at its own scale with NO narrowing cast — the former
     ///         <c>(long)(expr)</c> silently WRAPPED a wide picture's unscaled form (a 9(5)V9(15) item holding
     ///         the in-range 45296.5 fabricated 02:20:03), and the runtime now takes <see cref="Int128"/>;</item>
-    ///   <item>a FLOAT operand lands through <c>CobolDate.SecondsOfReal</c> at scale 9 — the
+    ///   <item>a FLOAT operand lands through <c>DateTimeFunctions.SecondsOfReal</c> at scale 9 — the
     ///         FORMATTED-CURRENT-DATE nanosecond convention, and every reliable binary64 fraction digit under a
     ///         5-integer-digit bound — where the former cast truncated to WHOLE seconds;</item>
     ///   <item>an SDIDI operand (a legal §2023:15.3 type-10 expression under a standard mode) lands exactly at scale
@@ -420,10 +420,10 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
         x = NumericRenderer.DeU(x);
         // ⛔ BOTH LANDINGS ROUND TOWARD NEGATIVE INFINITY AND NEVER RAISE: the consumers screen the
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
-        // zero (or raised a size error for a huge one) answered that screen before it could. CobolDate.SecondsOfReal
+        // zero (or raised a size error for a huge one) answered that screen before it could. DateTimeFunctions.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
-        if (x.Carrier is Binary64Carrier) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfReal), x.Node), 9);
-        if (x.Carrier is SdidiCarrier) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfDec), x.Node), 18);
+        if (x.Carrier is Binary64Carrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfReal), x.Node), 9);
+        if (x.Carrier is SdidiCarrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfDec), x.Node), 18);
         return (x.Node, x.Scale);
     }
 

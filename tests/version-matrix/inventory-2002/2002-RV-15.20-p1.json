@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.20-p1",
  "rule-digest": "88d16cd3c2c4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayToYyyydddAt",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_20-p1",
  "notes": "§2002:15.20 p1 same sliding-window rule as 15.18, for YYnnn. Case MATCHes at 2002: (50123 50 2000)=2050123, (51001 50 2000)=1951001, (99365 10 1990)=1999365; each depends on argument-2 plus argument-3 as the window end (the clock year would change them)."
 }

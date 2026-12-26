@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.77",
  "rule-digest": "87df5e80ec82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_77-2",
  "notes": "§2002:15.5 Table 22 row 77 footnote: a function with only alphabetic arguments is of type alphanumeric. UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN of PIC A items are accepted as sending operands of MOVE to a numeric item; the same MOVE from a PIC A item is refused (COBOL0819, §2002:14.8.24.2 SR8), so acceptance depends on the footnote's type rule. The existing IS NUMERIC case does not."
 }

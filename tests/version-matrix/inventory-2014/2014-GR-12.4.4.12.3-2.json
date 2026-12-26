@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.12.3-2",
  "rule-digest": "c511b1fb016c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RelativeKeyOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RelativeKeyOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/12.4.5.13-RELATIVE-KEY/l1_read_relative_key_moved; conformance:cases/_unassigned/l1c24_relative_record_numbering; conformance:cases/14.9.10-DELETE/pb4595_relative_sequential_delete_last_read",
  "notes": "§2014:12.4.4.12.3 GR2. Arms: the system sets data-name-1 (K1= 1, K2= 2, K3= 3 over a preset 9999); the program supplies it (l1c24 R2 BBBB 0002)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-9.3.8.2.2-p1",
  "rule-digest": "4374dc676af3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FactoryMethods; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FactoryMethods; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
  "test-ref": "conformance:cases/11.8-OBJECT/GR-11_8_4-2; conformance:cases/11.4-FACTORY/l1c09-factory-implements-nonconforming-method; conformance:cases/9.3.6-Method-invocation/pb3342_slot_named_like_its_class",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.8.2.2. An interface includes inherited methods (GR-11_8_4-2: Child conforms through Parent GREET); factory and instance interfaces are distinct (oo_implements_repeated prints OBJECT SPEAKS then FACTORY SPEAKS)."

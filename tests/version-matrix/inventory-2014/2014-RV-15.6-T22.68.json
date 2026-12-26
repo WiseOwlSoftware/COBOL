@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.68",
  "rule-digest": "53ee98de55b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.SecondsFromFormattedTime",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.SecondsFromFormattedTime",
  "test-ref": "conformance:cases/15.79-SECONDS-FROM-FORMATTED-TIME-function/FMT-15_79_2; conformance:cases/_unassigned/pb2631_seconds_from_formatted_time_wide_fraction; conformance:cases/_unassigned/pb58-sfft-national",
  "notes": "§2014:15.6 Table 22 row 68. A wrong conversion would change FMT-15_79_2's 3723 and 86399. Arms: alphanumeric arguments and value: FMT-15_79_2; numeric type with fraction: pb2631; mixed alphanumeric/national pair refused: pb58-sfft-national; both arguments national accepted: probe only (argcls line SF= 3723)."
 }

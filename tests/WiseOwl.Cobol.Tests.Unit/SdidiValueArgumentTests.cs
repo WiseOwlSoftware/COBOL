@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the argument "without conversion" and fills a numeric formal by "a COMPUTE statement without the ROUNDED phrase", so no
 /// scale the activating element chose may cut the value before the formal does. The expected values are the VALUE's: its
 /// text is the text a MOVE of the function's value sends (<c>CobolDec.ToFunctionText</c>, the sign not moved, GR6 a)), and
-/// its group digits the owner's D-B4 determination (<c>CobolNum.GroupDigits</c>).
+/// its group digits the owner's D-B4 determination (<c>NumericText.GroupDigits</c>).
 /// </summary>
 public sealed class SdidiValueArgumentTests
 {

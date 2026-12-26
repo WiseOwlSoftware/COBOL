@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.48",
  "rule-digest": "861f1318b81a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#NationalOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_48-2",
  "notes": "§2002:15.53 (Table 22 row 48, NATIONAL-OF; 'The type of the function is national'). BYTE-LENGTH of the result is 6 and LENGTH 3, so the result is national (two bytes a position, D-N1); an alphanumeric result would give 3 and 3. The existing case MOVEs to PIC N and compares, which an alphanumeric result also passes."
 }

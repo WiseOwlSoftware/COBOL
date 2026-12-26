@@ -2,7 +2,7 @@
  "rule-id": "AR-15.63.3-1",
  "rule-digest": "4064ba8a0d25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.63.3-Argument-rules/message-tag-refused-min-argument; conformance:cases/15.63-MIN-function/AR-15_63_3-1; conformance:cases/15.63.3-Argument-rules/min-object-argument; conformance:cases/_unassigned/pb58-min-strong; conformance:cases/15.51@2002-MIN-FUNCTION/2002-AR-15_51_2-1",
  "editions": "2002,2014,2023",
  "notes": "LANDED 2026-08-17 (kb/Work PB58 — the argument-screen table's missing predicate kinds and absent rows). MIN's row carries §15.63.3 r1's 'nor shall it be a strongly-typed group item' as the NotStrongGroup predicate (StrongTypeModel.IsStrongGroup on the operand's item): negative pb58-min-strong. The negative class list ('p') was already the row's; the strong-type leg was the residue. retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic)",

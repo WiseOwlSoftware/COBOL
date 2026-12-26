@@ -30,26 +30,26 @@ public static class CobolFile
     public static string MintInstanceKey(string baseKey) => _reg.MintInstanceKey(baseKey);
 
     /// <summary>Register a SELECTed sequential file (emitted at program start, one per SELECT); the host path is
-    /// resolved from the ASSIGN target by <see cref="ResolveHostPath"/>. See <see cref="FileRegistry.Register"/>.</summary>
+    /// resolved from the ASSIGN target by <see cref="ResolveHostPath"/>. See <see cref="FileRegistration.Register"/>.</summary>
     [GeneratedCodeCallable]
     public static void Register(string cobolName, string assignTarget, int recordWidth, bool lineSequential,
         bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023,
         int recordMax = 0, bool printFile = false)
-        => _reg.Register(cobolName, assignTarget, recordWidth, lineSequential, optional, varyMin, varyMax, selectName, edition, recordMax, printFile);
+        => _reg.Registration.Register(cobolName, assignTarget, recordWidth, lineSequential, optional, varyMin, varyMax, selectName, edition, recordMax, printFile);
 
     /// <summary>Register a SELECTed REPORT FILE — a file with no record description (§2023:13.4.5.3 SR8), whose width is
-    /// the widest report line; see <see cref="FileRegistry.RegisterReport"/>.</summary>
+    /// the widest report line; see <see cref="FileRegistration.RegisterReport"/>.</summary>
     [GeneratedCodeCallable]
     public static void RegisterReport(string cobolName, string assignTarget, int lineWidth, bool optional,
         string? selectName = null, int edition = 2023)
-        => _reg.RegisterReport(cobolName, assignTarget, lineWidth, optional, selectName, edition);
+        => _reg.Registration.RegisterReport(cobolName, assignTarget, lineWidth, optional, selectName, edition);
 
     /// <summary>Register a SELECTed RELATIVE file (emitted at program start).</summary>
     [GeneratedCodeCallable]
     public static void RegisterRelative(string cobolName, string assignTarget, int recordWidth, bool optional,
         int accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null,
         int edition = 2023)
-        => _reg.RegisterRelative(cobolName, assignTarget, recordWidth, optional, accessMode, relativeKeyDigits,
+        => _reg.Registration.RegisterRelative(cobolName, assignTarget, recordWidth, optional, accessMode, relativeKeyDigits,
             varyMin, varyMax, selectName, edition);
 
     /// <summary>Register a SELECTed INDEXED file (emitted at program start).</summary>
@@ -57,7 +57,7 @@ public static class CobolFile
     public static void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
         int accessMode, KeySegment[] primeKey, int varyMin = -1, int varyMax = -1,
         CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023)
-        => _reg.RegisterIndexed(cobolName, assignTarget, recordWidth, optional, accessMode, primeKey,
+        => _reg.Registration.RegisterIndexed(cobolName, assignTarget, recordWidth, optional, accessMode, primeKey,
             varyMin, varyMax, primeCollation, primeNational, selectName, edition);
 
     /// <summary>The SELECT-spelled name of a registered connector (ISO §2023:15.28.4 RV1c/r2b) — the
@@ -72,7 +72,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void AddAlternateKey(string name, KeySegment[] key, bool duplicates, CobolCollation? collation = null,
         bool national = false, string? suppress = null)
-        => _reg.AddAlternateKey(name, key, duplicates, collation, national, suppress);
+        => _reg.Registration.AddAlternateKey(name, key, duplicates, collation, national, suppress);
 
     // ⛔ EVERY OPEN ENTRY CARRIES THE EXECUTING ELEMENT'S OWN ASSIGN SPECIFICATION AND LINAGE PAGE, and none of
     // the three parameters has a default: ISO §2023:12.4.5.3 GR3 a)/b) and §2023:13.18.34.4 GR6b both name the runtime
@@ -206,7 +206,7 @@ public static class CobolFile
 
     /// <summary>A READ whose just-landed record has an OCCURS DEPENDING ON item that makes it exceed the file
     /// description's maximum is unsuccessful with '34' (§2023:9.1.13.6 item 4 b)) — see
-    /// <see cref="FileRegistry.ReadExceedsRecordMaximum"/>. Returns the status.</summary>
+    /// <see cref="GovernedStatement.ReadExceedsRecordMaximum"/>. Returns the status.</summary>
     [GeneratedCodeCallable]
     public static string ReadExceedsRecordMaximum(string name) => _reg.ReadExceedsRecordMaximum(name);
 
@@ -336,7 +336,7 @@ public static class CobolFile
     /// <summary>Declare a SELECTed file's record area NATIONAL (§2023:14.9.30.4 GR15 — the short-record fill is then
     /// the national space character).</summary>
     [GeneratedCodeCallable]
-    public static void RegisterNationalArea(string name) => _reg.RegisterNationalArea(name);
+    public static void RegisterNationalArea(string name) => _reg.Registration.RegisterNationalArea(name);
 
     /// <summary>A record's image as the VALIDATE statement processes it (ISO §2023:14.9.50.4 GR8: "as though filled or extended on the right, as
     /// applicable, by spaces"): the character positions from <paramref name="length"/>, the record length the RECORD clause's DEPENDING item holds,
@@ -347,20 +347,20 @@ public static class CobolFile
         length >= image.Length ? image : RecordFill.Fit(image[..(int)Math.Max(0, length)], image.Length, national);
 
     /// <summary>Declare a SELECTed file's RECORD clause as carrying a DEPENDING phrase — see
-    /// <see cref="FileRegistry.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22).</summary>
+    /// <see cref="FileRegistration.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22).</summary>
     [GeneratedCodeCallable]
-    public static void RegisterRecordLengthFromDepending(string name) => _reg.RegisterRecordLengthFromDepending(name);
+    public static void RegisterRecordLengthFromDepending(string name) => _reg.Registration.RegisterRecordLengthFromDepending(name);
 
     /// <summary>Register the file's RESERVE clause, its input-output area count (§2023:12.4.5.14.3 GR1) — see
-    /// <see cref="FileRegistry.RegisterReserve"/>.</summary>
+    /// <see cref="FileRegistration.RegisterReserve"/>.</summary>
     [GeneratedCodeCallable]
-    public static void RegisterReserve(string name, int areas) => _reg.RegisterReserve(name, areas);
+    public static void RegisterReserve(string name, int areas) => _reg.Registration.RegisterReserve(name, areas);
 
     /// <summary>Register the file's RERUN clause of the integer-1 RECORDS form, X3.23-1985 §1985:VII.2.12.4 GR2 d — see
-    /// <see cref="FileRegistry.RegisterRerunRecords"/>.</summary>
+    /// <see cref="FileRegistration.RegisterRerunRecords"/>.</summary>
     [GeneratedCodeCallable]
     public static void RegisterRerunRecords(string name, long every, string device, string file) =>
-        _reg.RegisterRerunRecords(name, every, device, file);
+        _reg.Registration.RegisterRerunRecords(name, every, device, file);
 
     // ── COMMIT AND ROLLBACK (ISO §2023:9.1.18) — see TransactionControl ───────────────────────────────────
 
@@ -407,17 +407,17 @@ public static class CobolFile
     }
 
     /// <summary>Register the file's §2023:13.18.13 CODE-SET conversion — see
-    /// <see cref="FileRegistry.RegisterCodeSet"/>.</summary>
+    /// <see cref="FileRegistration.RegisterCodeSet"/>.</summary>
     [GeneratedCodeCallable]
-    public static void RegisterCodeSet(string name, char[] toNative) => _reg.RegisterCodeSet(name, toNative);
+    public static void RegisterCodeSet(string name, char[] toNative) => _reg.Registration.RegisterCodeSet(name, toNative);
 
-    /// <summary>Register the national alphabet of the file's CODE-SET clause (<see cref="FileRegistry.RegisterNationalCodeSet"/>).</summary>
+    /// <summary>Register the national alphabet of the file's CODE-SET clause (<see cref="FileRegistration.RegisterNationalCodeSet"/>).</summary>
     [GeneratedCodeCallable]
-    public static void RegisterNationalCodeSet(string name, NationalMediumCode code) => _reg.RegisterNationalCodeSet(name, code);
+    public static void RegisterNationalCodeSet(string name, NationalMediumCode code) => _reg.Registration.RegisterNationalCodeSet(name, code);
 
-    /// <summary>Declare a file's record format (<see cref="FileRegistry.RegisterRecordFormat"/>).</summary>
+    /// <summary>Declare a file's record format (<see cref="FileRegistration.RegisterRecordFormat"/>).</summary>
     [GeneratedCodeCallable]
-    public static void RegisterRecordFormat(string name, RecordFormat format) => _reg.RegisterRecordFormat(name, format);
+    public static void RegisterRecordFormat(string name, RecordFormat format) => _reg.Registration.RegisterRecordFormat(name, format);
 
     /// <summary>Name the operand entry the READ, WRITE or REWRITE about to execute translates its record by (<see cref="FileRegistry.NameOperandEntry"/>).</summary>
     [GeneratedCodeCallable]
@@ -431,17 +431,17 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static bool SelectedRecordIsNational(string name, string internalImage) => _reg.SelectedRecordIsNational(name, internalImage);
 
-    /// <summary>Declare a file's SELECT WHEN selector (<see cref="FileRegistry.RegisterRecordSelector"/>).</summary>
+    /// <summary>Declare a file's SELECT WHEN selector (<see cref="FileRegistration.RegisterRecordSelector"/>).</summary>
     [GeneratedCodeCallable]
-    public static void RegisterRecordSelector(string name, Func<string, int> selector) => _reg.RegisterRecordSelector(name, selector);
+    public static void RegisterRecordSelector(string name, Func<string, int> selector) => _reg.Registration.RegisterRecordSelector(name, selector);
 
     /// <summary>Register a SELECTed file's declared SHARING / LOCK MODE (§2023:12.4.5.15/§2023:12.4.5.9). A null
     /// <paramref name="sharing"/> means the file control entry writes no SHARING clause — a LOCK MODE clause is not
     /// a sharing specification (§2023:9.1.15) — so each OPEN gives the connector the
-    /// <see cref="FileRegistry.ImplementorDefaultSharing"/> of its open mode (/).</summary>
+    /// <see cref="SharingPolicy.ImplementorDefaultSharing"/> of its open mode (/).</summary>
     [GeneratedCodeCallable]
     public static void RegisterSharing(string name, FileSharing? sharing, FileLockMode lockMode, bool multiple)
-        => _reg.RegisterSharing(name, sharing, lockMode, multiple);
+        => _reg.Sharing.RegisterSharing(name, sharing, lockMode, multiple);
 
     /// <summary>OPEN with an explicit SHARING override and/or a RETRY phrase (§2023:14.9.27). <paramref name="tape"/>
     /// carries the independent per-file-name TAPE PHRASE, which a sharing-phrase OPEN may also write

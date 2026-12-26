@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2-p1",
  "rule-digest": "1119d0396e37",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicCategory",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p1; conformance:cases/15.59.3-Argument-rules/pb31-max-mixed-argument-classes; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof01-argument-class-national",
  "notes": "§2014:8.5.2 p1. Arms: data items (a wrong class or category changes the IS NUMERIC or MOVE lines of 2002-GR-8_5_2-p1); numeric and alphanumeric literals (MAX(1 \"A\") refused COBOL1627); national literal (g2dof01, line NAT-LIT)."
 }

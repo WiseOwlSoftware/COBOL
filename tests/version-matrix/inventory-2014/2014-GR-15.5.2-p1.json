@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.5.2-p1",
  "rule-digest": "1850efa5ea88",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_4-p3",
  "notes": "§2014:15.5.2 p1. YYYYMMDD: DATE-OF-INTEGER gives 20240301 and its YYYY/MM/DD redefinition; another layout changes them."
 }

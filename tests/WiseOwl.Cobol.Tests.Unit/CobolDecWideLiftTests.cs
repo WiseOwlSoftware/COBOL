@@ -132,10 +132,10 @@ public sealed class CobolDecWideLiftTests
         Assert.Equal(RoundedMaximum, sum.ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: false));
 
         // Through the receiver's own store: the container's bits, which the emitted unchecked((UInt128)) cast reads back.
-        Assert.True(CobolNum.TryStore(sum, Unsigned16, CobolRounding.Truncation, out Int128 stored));
+        Assert.True(FixedPointStore.TryStore(sum, Unsigned16, CobolRounding.Truncation, out Int128 stored));
         Assert.Equal(RoundedMaximum, unchecked((UInt128)stored));
-        Assert.Equal(RoundedMaximum, unchecked((UInt128)CobolNum.Store(sum, Unsigned16, CobolRounding.Truncation)));
-        Assert.Equal(RoundedMaximum, unchecked((UInt128)CobolNum.StoreOrRaise(sum, Unsigned16, CobolRounding.Truncation)));
+        Assert.Equal(RoundedMaximum, unchecked((UInt128)FixedPointStore.Store(sum, Unsigned16, CobolRounding.Truncation)));
+        Assert.Equal(RoundedMaximum, unchecked((UInt128)FixedPointStore.StoreOrRaise(sum, Unsigned16, CobolRounding.Truncation)));
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class CobolDecWideLiftTests
     {
         CobolDec past = new(Int128.Parse("6805647338418769269267492148635364"), 5);   // 6.8E+38 > 2^128
         Assert.Throws<CobolSizeError>(() => past.ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: true));
-        Assert.False(CobolNum.TryStore(past, Unsigned16, CobolRounding.Truncation, out _));
+        Assert.False(FixedPointStore.TryStore(past, Unsigned16, CobolRounding.Truncation, out _));
         // The unchecked disposition is the signed twin's: the low-order digits a <= 38-digit store can use.
         // 680564733841876926926749214863536400000 keeps its 33 low-order significand digits (805647338418769269267492148635364)
         // followed by the five scale zeros.
@@ -173,6 +173,6 @@ public sealed class CobolDecWideLiftTests
     {
         var signed16 = Unsigned16 with { Signed = true };
         CobolDec past = new(Int128.Parse("3402823669209384634633746074317682"), 5);   // past 2^127 - 1
-        Assert.False(CobolNum.TryStore(past, signed16, CobolRounding.Truncation, out _));
+        Assert.False(FixedPointStore.TryStore(past, signed16, CobolRounding.Truncation, out _));
     }
 }

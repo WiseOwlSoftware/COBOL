@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.5.3-7",
  "rule-digest": "e117dedb1cd7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#KindOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#KindOf",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars",
  "notes": "Own verdict from the read lineage-reads-2002/w-01.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.3.3.6.4-8, witnessed at 2002 by the cases test-ref names. The read: Format 5 is 1985's [ALL] QUOTE/QUOTES; both rules say it is one or more of the character '\"' and that QUOTE cannot bound a literal. 2002's 'literal' (any literal kind) for 1985's 'nonnumeric literal' forbids nothing new a program could write. How many characters and whether the value is national are set by 2002 GR1/GR2 (context), not by this rule; the national-context case belongs to GR1. Cited: §2002:8.3.1.2.5.3 GR7."
 }
