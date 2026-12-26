@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.44.2-9",
  "rule-digest": "9da4fc1dc5f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#UnstringInto",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Model/ImplicitMovePhrase.cs#UnstringInto",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-9",
  "notes": "§2014:14.9.44.2 SR9. Arms: data goes to identifier-4 (N1, J1, A1 lines, sender S1 unchanged); delimiters go to identifier-5 (D1, D2, D3 lines). Swapping either changes those lines."
 }
