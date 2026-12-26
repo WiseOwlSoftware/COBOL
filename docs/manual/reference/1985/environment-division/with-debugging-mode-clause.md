@@ -160,9 +160,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85-control`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-FMT-XV_2_1_2`

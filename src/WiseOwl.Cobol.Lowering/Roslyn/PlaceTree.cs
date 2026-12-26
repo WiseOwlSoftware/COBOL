@@ -1131,7 +1131,7 @@ internal sealed partial class PlaceTree
     {
         RedefViewPlace => Write(group, value),
         { Item.IsAsIfElementary: true } => ElementaryWrite(group, value, dir),
-        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, dir) => ReceiveInto(o, value),
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, dir) => ReceiveInto(o, value, fromFile: false),
         _ => WriteGroupImage(group, value, context),
     };
 
@@ -1164,17 +1164,19 @@ internal sealed partial class PlaceTree
     /// REDEFINES view's storage image is its window (a national group view's byte window; a bit group view's packed bits unpacked to its m boolean positions first,
     /// §2023:13.18.60.4 GR5); a level-66 alias and the DEBUG-ITEM register distribute it through their own stores. An occurs-depending group with data-name-1 OUTSIDE takes only
     /// its current extent (§2023:13.18.38.4 GR8a, <see cref="ReceiveInto"/>), with data-name-1 inside the maximum length (GR8b). A group with no image is the Tier-C island, a
-    /// statement that fails loud naming the item and <paramref name="context"/>.</summary>
-    public EmitStmt WriteGroupImage(Place group, EmitExpr image, string context = "whole-group image of") => group switch
+    /// statement that fails loud naming the item and <paramref name="context"/>. <paramref name="fromFile"/> says that a file may have carried the image, so the positions of a
+    /// pointer or message-tag leaf hold its TOKEN and the group is asked for <see cref="Place.RecordImageCapable"/>: a file record area, and the receiver of a group MOVE, whose
+    /// only sender without the receiver's type is the record a READ INTO implies (<see cref="DataItem.IsImpliedRecord"/>).</summary>
+    public EmitStmt WriteGroupImage(Place group, EmitExpr image, string context = "whole-group image of", bool fromFile = false) => group switch
     {
         RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => AfterValue(v, image, value => WindowWrite(v, value)),
         RedefViewPlace { Coding: BitWindow bits, ViewItem.IsGroup: true } v => Write(v, _b.Call(RuntimeRefs.CobolBits.Unpack, null, image, _b.Constant(Int, bits.Bits))),
         // a level-66 alias is an alphanumeric group over the storage it spans (§2023:13.18.45.4 GR2): its group image is its value, distributed into its leaves
         RenamesPlace n => WriteRenames(n, image),
         RedefViewPlace or DebugRegisterPlace => Write(group, image),
-        _ when !group.ImageCapable => LoudStatement(TierCIsland.Reason(group.Item, context)),
-        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image),
-        OdoGroupPlace o => Tested(o, WriteGroupImage(o.Inner, image, context)),
+        _ when !(fromFile ? group.RecordImageCapable : group.ImageCapable) => LoudStatement(TierCIsland.Reason(group.Item, context)),
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image, fromFile),
+        OdoGroupPlace o => Tested(o, WriteGroupImage(o.Inner, image, context, fromFile)),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
         DynTablePlace d => AfterValue(d, image, value => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, value))),
         _ => throw new InvalidOperationException($"PlaceTree.WriteGroupImage has no arm for a {group.GetType().Name}"),
@@ -1190,25 +1192,19 @@ internal sealed partial class PlaceTree
     /// <summary>A receiving store over an occurs-depending group's CURRENT extent (§2023:13.18.38.4 GR8a, data-name-1 outside): the stored prefix spliced over the live image, the
     /// positions past the count unmodified. A zero extent is a no-op store, never a reference-modification violation: the window is the compiler's, not a reference modification
     /// the program wrote (<c>CobolString.WindowInto</c>).</summary>
-    private EmitStmt ReceiveInto(OdoGroupPlace o, EmitExpr image) =>
-        WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: false), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
-            "occurs-depending group receive");
+    private EmitStmt ReceiveInto(OdoGroupPlace o, EmitExpr image, bool fromFile) =>
+        WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: fromFile), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
+            "occurs-depending group receive", fromFile);
 
     /// <summary>The FULL-image store into a group at a storage boundary (a FILE STATUS group, a file record area, an activation's copy-in and copy-out), never the
     /// §2023:13.18.38.4 GR8 slice: an occurs-depending group's inner takes the whole image; every other group is <see cref="WriteGroupImage"/>'s.</summary>
     public EmitStmt WriteFullGroupImage(Place group, EmitExpr image, string context = "whole-group image of") =>
         group is OdoGroupPlace o ? WriteFullGroupImage(o.Inner, image, context) : WriteGroupImage(group, image, context);
 
-    /// <summary>⛔ THE FULL-IMAGE STORE OF A FILE RECORD AREA (kb/Work PB6999). An occurs-depending record's inner takes the whole image; a record whose pointer or message-tag leaf
-    /// gives it no two-way character image (<see cref="Place.ImageCapable"/>) but whose file carried the leaf's TOKEN (<see cref="Place.RecordImageCapable"/>) decodes it through the
-    /// struct's <c>FromImage</c>, on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3); every other record is <see cref="WriteGroupImage"/>'s.</summary>
-    public EmitStmt WriteRecordAreaImage(Place record, EmitExpr image, string context = "whole-group image of") => record switch
-    {
-        OdoGroupPlace o => WriteRecordAreaImage(o.Inner, image, context),
-        MemberPlace m when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
-        DynTablePlace d when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
-        _ => WriteGroupImage(record, image, context),
-    };
+    /// <summary>⛔ THE FULL-IMAGE STORE OF A FILE RECORD AREA (kb/Work PB6999). An occurs-depending record's inner takes the whole image; every other record is
+    /// <see cref="WriteGroupImage"/>'s, whose pointer and message-tag leaves decode the tokens the file carried.</summary>
+    public EmitStmt WriteRecordAreaImage(Place record, EmitExpr image, string context = "whole-group image of") =>
+        record is OdoGroupPlace o ? WriteRecordAreaImage(o.Inner, image, context) : WriteGroupImage(record, image, context, fromFile: true);
 
     /// <summary>⛔ THE STORAGE IMAGE OF A PLACE (kb/Work PB6999): the bytes an item occupies, one character per byte, each shape through THE mechanism that defines its storage
     /// (CONVERT's ANY source, §2023:15.19.3 AR7, and every record-area image). A reference-modified slice is its characters (§2023:8.4.3.3.4 GR6), a national slice's as UTF-16BE pairs

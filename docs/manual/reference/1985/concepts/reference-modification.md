@@ -208,7 +208,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
@@ -240,6 +240,8 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modified-item-as-a-numeric-operand-control`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved-control`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments-control`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_function_of_an_alphabetic_item_85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_item_is_elementary_alphanumeric_85`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`

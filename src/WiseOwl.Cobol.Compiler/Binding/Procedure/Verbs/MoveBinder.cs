@@ -585,7 +585,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         }
         // identifier-1 "shall not contain a data item described with a USAGE OBJECT REFERENCE clause" (SR8, SR12): asked before
         // the class check below, which would refuse an object-class item as no MOVE sender and so name the other rule.
-        if (source is BoundFieldOperand { Place: var described } && HoldsObjectReference(described.Item))
+        if (source is BoundFieldOperand { Place: var described } && ItemCategory.HoldsObjectReference(described.Item))
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
                 $"{rules.Statement} {WrittenSource.Of(send)}: the description of identifier-1, including its subordinate data "
@@ -618,10 +618,6 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                 + $"({rules.MoveRule.At(ctx.Edition.DialectLevel, file.Organization)})");
         return held;
     }
-
-    /// <summary>Does <paramref name="item"/>'s description, its subordinate data items included, hold a USAGE OBJECT REFERENCE item?</summary>
-    private static bool HoldsObjectReference(DataItem item) =>
-        item.Pic?.Usage == Usage.ObjectReference || item.Children.Any(HoldsObjectReference);
 
     /// <summary>
     /// Bind a <c>… INTO identifier-1</c> phrase into its implicit MOVE — the sequential READ, the keyed READ and

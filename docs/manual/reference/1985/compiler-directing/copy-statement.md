@@ -288,8 +288,8 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-second-pseudo-text-1-without-a-text-word-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-text-in-one-library-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-text-in-one-library-85-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-with-two-libraries-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-with-two-libraries-85-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-debugging-line-before-the-delimiter`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-replacing-comparison-starts-again`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_f28_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-a`

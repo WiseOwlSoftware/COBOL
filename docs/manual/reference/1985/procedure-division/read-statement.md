@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-196 conformance-suite test(s) name a rule of this entry in their header:
+197 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -498,6 +498,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/g85_f25_03`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/idx-random-read-47-ignores-invalid-key-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/idx85-read-into-elementary-move`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/indexed-record-truncated-to-its-description-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5352-read-into-indexed-cites-1985`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5525-indexed-not-at-end-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb5525-indexed-not-at-end-85-control`
