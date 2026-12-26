@@ -2348,7 +2348,7 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    GR29 b)'s highest permitted RRN is `RelativeConnector.HighestRelativeRecordNumber`; above it (or below 1) is '34' from 2014 (§2014:14.9.47.3 GR26b is the first text with the sentence), and '24' below 2014 (`DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError`).
 3. **Does the host medium take it?** A sequential file's boundary is the host medium's capacity (§2023:9.1.13.6
    item 3; Annex A.1 item 108). `HostFaultClassifier.IsMediumBoundary` is the one classification of the host's refusal and
-   `HostFaultClassifier.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
+   `HostFaultStatus.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
    `Rewrite` are the only three entry points a record reaches the medium through, and each wraps its body in
    that one catch. Windows refuses a write past the largest file of a volume with the code of any wrong request, so the
    catch says where the refused write ended and `WindowsFileSizeLimit` compares it with the volume's largest file. A keyed store meets the host only at the CLOSE, whose failure is '30'. The READ side has the

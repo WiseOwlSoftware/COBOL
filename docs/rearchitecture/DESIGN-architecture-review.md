@@ -198,7 +198,7 @@ The layers, bottom up:
 
 | # | Layer id | Namespaces | ISO anchor |
 |---|---|---|---|
-| 0 | `runtime` | `WiseOwl.Cobol.Runtime` and every `WiseOwl.Cobol.Runtime.*` namespace (`.Collation` with `.Cache`, `.Cldr` and `.Locale`; `.Communication`, `.Exceptions`, `.Globalization`, `.Interop`, `.IO` with `.IO.Store`, `.Mcs`, `.Messaging`, `.Repository`, `.Unicode` with `.Unicode.Segmentation`) | none: the standard defines no run-time library; its general rules assign duties to "the runtime system" (§2023:8.4.3.2.4 GR6b, "the runtime system attempts to locate the function being activated"), which this layer is part of. It is not a runtime module: "A runtime module results from compiling a compilation unit" (§2023:14.6.1), which is the emitted `Cobol.<S>` assembly |
+| 0 | `runtime` | `WiseOwl.Cobol.Runtime` and every `WiseOwl.Cobol.Runtime.*` namespace (`.Collation` with `.Cache`, `.Cldr` and `.Locale`; `.Communication`, `.Exceptions`, `.Globalization`, `.Interop`, `.IO` with `.IO.Host` and `.IO.Store`, `.Mcs`, `.Messaging`, `.Repository`, `.Unicode` with `.Unicode.Segmentation`) | none: the standard defines no run-time library; its general rules assign duties to "the runtime system" (§2023:8.4.3.2.4 GR6b, "the runtime system attempts to locate the function being activated"), which this layer is part of. It is not a runtime module: "A runtime module results from compiling a compilation unit" (§2023:14.6.1), which is the emitted `Cobol.<S>` assembly |
 | 1 | `editions` | `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Editions.Diagnostics` | the editions' word lists (§2023:8.9, Reserved words) and the conformance criteria (§2023:4.2.1: "To conform to this Working Draft International Standard, an implementation of standard COBOL shall provide the required normative elements") |
 | 2 | `frontend.common` | `WiseOwl.Cobol.Frontend.Common` | source text, spans, literals, compilation inputs (`CompilationInputs`) |
 | 3 | `frontend.diagnostics` | `WiseOwl.Cobol.Frontend.Diagnostics` | the front end's diagnostic bag and the compile's phase timings (`PhaseTimings`); its severity is the one `DiagnosticSeverity` of `editions`, so a layer that writes a diagnostic's severity (the C# back end's Roslyn diagnostics, `backend.csharp → editions`) names that layer |
@@ -220,6 +220,11 @@ The layers, bottom up:
 | 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`, `ParseNodeReader`, `ExpansionAssemblies`, `OptionsSectionBuilder`) | the driver, a composition root; it is handed its back end and names none |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root: it selects the back end (`BackendSelection`: `--backend`, else `WISEOWL_COBOL_BACKEND`, else `auto`) and constructs it (`Backends.Create`) |
 | — | (tools) | `WiseOwl.Cobol.Compiler.SourceGen`, `WiseOwl.Cobol.Analyzers` | build-time generators and analyzers with no product reference; outside the graph by rule, not by omission |
+
+Inside `runtime`, the file I/O namespaces have an order of their own: `.IO.Host` (the host adapter: `HostFile`,
+`HostFaultClassifier`, the region locks, the seam `IHostMedium`) uses no type of the other I/O namespaces, `.IO.Store` (the
+page store) uses `.IO.Host`, and `.IO` (the connectors, the sharing layer in `IO/Sharing/`, the registry) uses both. The
+I-O status a host failure takes is the connectors' (`HostFaultStatus`).
 
 The ISO anchors are the seams the standard itself draws: §2023:7.1 names the "two logical stages of compilation group
 processing — the text manipulation stage and the compilation stage" (layers 5 and 4); §2023:10.3's source units are what

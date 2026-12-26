@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>What an honest probe of a physical file's presence can answer — <b>three</b> states, not two.
 /// <para>ISO/IEC 1989:2023 draws the distinction and prices it in two different I-O status values: §2023:9.1.13.6

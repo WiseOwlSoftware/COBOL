@@ -258,7 +258,7 @@ public sealed class IndexedConnector    : FileConnector { … }  // was IndexedF
 /// file-name; dispatch is polymorphic on FileConnector — no Sequential-first/Keyed-fallthrough split.
 public sealed class FileRegistry { … Register/Open/Close/Read/Write/Status/CloseAll … }
 ```
-**One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/HostFile.cs`).** "Is the
+**One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/Host/HostFile.cs`).** "Is the
 physical file there?" is asked in exactly ONE place in the runtime, and its answer has **three** states —
 `Absent` · `Present` · `Unauthorized` — because the standard prices two of them differently: §2023:9.1.13.6 GR5
 sets '35' when *"the physical file is not present"*, while §2023:14.9.27.4 GR3 sets '37' when *"the file … is present
@@ -463,7 +463,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   simultaneous OPENs unable to pass each other; it needs a lock the asker's OWN description does not conflict
   with, because the classes that refuse their own kind (NO OTHER, an OUTPUT) would otherwise refuse themselves.
   The table is read, never restated: the cross-run-unit verdict and the in-run-unit verdict are ONE lookup.
-- **The host primitive is `OfdRegionLocks` (`IO/Sharing/`): Linux open-file-description locks** (`fcntl`
+- **The host primitive is `OfdRegionLocks` (`IO/Host/`): Linux open-file-description locks** (`fcntl`
   `F_OFD_SETLK`/`F_OFD_GETLK`, kernel 3.15; x86-64 and arm64). Classic `fcntl` locks and `FileStream.Lock` are
   keyed on the PROCESS and are dropped when ANY descriptor the process holds on the file closes, which this runtime
   does constantly for its own bookkeeping handles; an OFD lock belongs to the one descriptor that took it, conflicts
@@ -524,7 +524,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   per column (Linux) cannot answer "does any holder OTHER than me hold this column" about a column the asker holds
   (READ ONLY beside a READ ONLY connector that writes, every OUTPUT). A holder opens a READ handle of its own
   (`HostFile.OpenColumnHolder`: share `ReadWrite`, so it refuses nobody the connector's handle admits) and publishes by
-  holding exclusively ONE byte, chosen at random, of its column's 2^32-byte range (`HostRegionLocks.ColumnRangeStart`,
+  holding exclusively ONE byte, chosen at random, of its column's 2^32-byte range (`RunUnitFileLock.ColumnRangeStart`,
   from 2^62 + 2^61 + 2^60, past the liveness region); it tests another column by a shared request over the whole range
   (released at once, conflicting only with an exclusive hold, so testers never exclude each other) and its own column
   by two shared requests either side of its own byte. A collision with a holder or a tester's instant costs a retry.
@@ -702,7 +702,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   `PhysicalFileTable.State.ReleaseGeneration` above, which can live in memory only because a sequential sibling is in
   the same run unit.
 - **The coherent STATEMENT (`KeyedConnector.BeginStatement` → `StoreStatement`).** A connector whose sharing mode admits
-  ANY other run unit's connector — every mode but `SHARING WITH NO OTHER` (`FileLockPosture.AdmitsAnotherRunUnit`) —
+  ANY other run unit's connector — every mode but `SHARING WITH NO OTHER` (`HostFile.AdmitsAnotherRunUnit`) —
   runs every record statement inside the store's cross-run-unit MUTEX (`HostRegionLocks.StoreMutexByte`; exclusive
   through a writable handle, shared through an `OPEN INPUT` connector's, whose entry is a reader's and writes nothing,
   not even beside a writable sibling of its run unit): it enters (taking the mutex, waiting for another run unit's
@@ -735,7 +735,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   gives the grant back (`ReleaseUnusedReadLockGrant`). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
   by its own model, and a refusal there is a locked record it skips.
 
-**The host primitive is the `RegionLocks` endpoint (`IO/Sharing/`), and the byte map in `HostRegionLocks` is its one
+**The host primitive is the `RegionLocks` endpoint (`IO/Host/`), and the byte map in `HostRegionLocks` is its one
 table.** A connector holds one endpoint per handle, made by the host of the process (`IRegionLockHost`,
 `HostRegionLocks.HostOfThisProcess`, chosen once): `HandleRegionLocks` — Windows `LockFileEx`/`UnlockFileEx` (per
 handle, mandatory for the covered bytes, all of which lie at 2^62 or beyond) and Linux open-file-description locks
@@ -830,7 +830,7 @@ the store for the statement's life:
   otherwise it writes the last chunk and merges runs until at most F remain. The return phase is `SortMergeCursor`, a
   k-way merge whose tie goes to the earliest run — the one rule that gives both §2023:14.9.40.4 GR3 and §2023:14.9.24.4 GR4.
   `Rewind` restarts it for each GIVING file.
-- **Run files** are a fifth `HostFile` role (`HostFile.CreateSortWork`, `IO/HostFile.cs`): a new file in the work
+- **Run files** are a fifth `HostFile` role (`HostFile.CreateSortWork`, `IO/Host/HostFile.cs`): a new file in the work
   directory, delete-on-close on Windows and unlinked at creation elsewhere, one handle per run, read back through the
   same handle (`SortRunFile`). `SortWork._files` is the ONE owner of every open run file: `NewRun` registers a file
   before its first record is written, a merge closes its inputs (`SortWork.Close`) only once its output is complete,
@@ -1479,7 +1479,7 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
 
 - **The generation lives in the WORK meta** (offset 52), stamped by every statement that changed the file (one more than the
   generation it read). **A connector whose sharing mode admits ANY other run unit's connector — every mode but `SHARING WITH NO
-  OTHER`** (`FileLockPosture.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
+  OTHER`** (`HostFile.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
   every record statement, and its OPEN's adoption rule (R6), inside the store mutex (`HostRegionLocks.StoreMutexByte`,
   exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read; a page 2
   that does not validate under a live store is answered '30' by a writer, which cannot know what another run unit
@@ -1554,7 +1554,7 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   on the last CLOSE), so a sibling's change is visible instantly because there is one cache and one set of trees.
   **A path names a physical file only at the instant it is asked.** Each entry also remembers the host's
   identity of the file its store was opened on (`HostFile.IdentityOf` of the attaching handle: `st_dev`/`st_ino` from
-  `statx` on Linux, the volume serial number and the 128-bit file id of `FILE_ID_INFO` on Windows; `IO/Sharing/HostFileIdentity.cs`,
+  `statx` on Linux, the volume serial number and the 128-bit file id of `FILE_ID_INFO` on Windows; `IO/Host/HostFileIdentity.cs`,
   the runtime's one `statx` binding), and a connector attaching through a handle on ANOTHER file at the path — the first one
   removed or renamed away and another made there outside the run unit, which Linux permits under an open handle — gets a store
   of its own: the path's entry becomes the new file's, the old store stays its connectors' alone, and `Detach` is by store, so
@@ -2465,7 +2465,7 @@ Deleted with their callers: `RecordFraming.ComposeStore`, `DecodeStore`, `Decode
 `ReadGeneration`, `Reload`, `Fill`, `PersistFrames`, `ReleaseMint`, `StoreHolds`, `_storeHeaderBytes`, `HostFaultObserver` and
 `HostFaultPoint`; `KeyedStore.Version`/`PersistedVersion`/`Generation`/`VersionAtEntry`; `RelativeStore` and `IndexedStore` as
 in-memory record maps (their names may survive as the two tree-handle views, their maps may not); `KeyedStoreTable` as the
-store of records; `KeyedConnector._coherent`'s derivation from `FileLockPosture.AdmitsAnotherWriter` — the keyed connector
+store of records; `KeyedConnector._coherent`'s derivation from `HostFile.AdmitsAnotherWriter` — the keyed connector
 asks `AdmitsAnotherRunUnit` (2.2.1.7), a new predicate beside the old one. `AdmitsAnotherWriter` itself STAYS:
 its four callers outside the keyed store — `HostFile.OpenConnectorWriteStream` (the unbuffered shared append stream),
 `EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium) and the
@@ -2742,7 +2742,7 @@ the keyed stores' tests.
 
 ⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/SequentialJournal.cs`, the
 run unit's transactions `IO/Sharing/SequentialTransactions.cs` (owned by `FileRegistry`), the covered connector
-`IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/IHostMedium.cs`, and
+`IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/Host/IHostMedium.cs`, and
 its rows run over real bytes in `SequentialJournalTests` and `SequentialCommitControlTests` through the fault-injecting medium
 (`FaultHostMedium`, 2.2.2.12). The protocol below is
 EXECUTED by `scripts/models/sequential_journal_model.py` (2.2.2.12), a hand-run model, over every program of
@@ -2858,7 +2858,7 @@ also needs no other connector's handle on the file (Table 19's OUTPUT rows and D
 which is what lets a capture copy the file with no one writing it (invariant I4 of the model). The transaction's READ locks
 (the implicit AUTOMATIC posture's, §2023:12.4.5.9.4 GR4, on records a covered I-O connector READ) stay region locks as in 2.2.1.10,
 released by COMMIT, ROLLBACK and termination. **The lock test** of READ (not IGNORING LOCK), WRITE and REWRITE, at
-DOC-A.1-104's point of their order, under a posture that admits another writer (`FileLockPosture.AdmitsAnotherWriter`, `SHARING
+DOC-A.1-104's point of their order, under a posture that admits another writer (`HostFile.AdmitsAnotherWriter`, `SHARING
 WITH ALL OTHER`; under `NO OTHER` and `READ ONLY` the host refuses the other connector's handle and no test is needed), lists
 the file's open journals (2.2.2.4): this run unit's own transaction through a covered connector proceeds; any other
 transaction's holdings — another run unit's, or this run unit's through an uncovered connector — are READ FROM ITS JOURNAL
@@ -3153,7 +3153,7 @@ whose holdings the entering statement's test then meets (a REPLACED one: '61' to
 transaction on the file at all); its holder free → SETTLED, from the record: no record, or a torn header → litter (the holder,
 a before file, the record: deleted); the decision `C` or `R` → the retirement completed; open → the rollback of 2.2.2.7. At the
 entry of every WRITE, READ not IGNORING LOCK and REWRITE through a connector whose file lock admits another run unit's writer
-(`FileLockPosture.AdmitsAnotherWriter`, `SHARING WITH ALL OTHER` only — the one posture under which a transaction can begin and
+(`HostFile.AdmitsAnotherWriter`, `SHARING WITH ALL OTHER` only — the one posture under which a transaction can begin and
 its owner die between two of this connector's statements), the same listing and probes run WITHOUT the mutex (a live
 transaction's holdings are read from its record; a dead one is settled under the mutex, taken for that alone, before the
 statement proceeds). The cost to a file NOT under APPLY COMMIT: ONE directory listing per writable OPEN and DELETE FILE (the
@@ -3247,7 +3247,7 @@ R1's, R3's and R4's write-ahead order broken — each naming the rows below that
 each witness RED under its mutation on its own (a RED from some other row proves nothing about the row named for the
 finding), so a change that weakens the oracle, the fault injector or a row shows as a
 watchdog that does not bite (`--mutations` runs that arm alone, `--mutation <name>` applies one to a hand sweep). It models the PROTOCOL, not the bytes (a record is a token,
-L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/IHostMedium.cs`) — `HostFile`'s
+L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/Host/IHostMedium.cs`) — `HostFile`'s
 roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
 journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
 retirement of a name and of the directory, the entry mutex) made instance-scoped on the run unit (`FileRegistry.Medium`, handed

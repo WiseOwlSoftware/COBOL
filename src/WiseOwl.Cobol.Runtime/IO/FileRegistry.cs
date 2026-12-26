@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.ExceptionServices;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -977,7 +978,7 @@ public sealed class FileRegistry
                     catch (FileNotFoundException) { status = FileStatusCode.OptionalFileNotFound; }      // '05' GR14
                     catch (DirectoryNotFoundException) { status = FileStatusCode.OptionalFileNotFound; } // '05' GR14
                     catch (UnauthorizedAccessException) { status = FileStatusCode.PermissionDenied; }    // '37' GR16
-                    catch (IOException ex) { status = HostFaultClassifier.DeleteFileStatus(ex); }         // '37' GR17 / '30'
+                    catch (IOException ex) { status = HostFaultStatus.DeleteFileStatus(ex); }         // '37' GR17 / '30'
                     break;
             }
         // ⛔ NOTHING ELSE IS DELETED, and the absence is the design (kb/Work PB802). A physical file's §2023:9.1.6
@@ -1077,7 +1078,7 @@ public sealed class FileRegistry
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16
-        catch (IOException ex) { return HostFaultClassifier.DeleteFileStatus(ex); }          // '37' GR17 / '30'
+        catch (IOException ex) { return HostFaultStatus.DeleteFileStatus(ex); }          // '37' GR17 / '30'
         finally
         {
             // An unsuccessful DELETE FILE leaves the file and the run unit's transaction on it as the CLOSE left them:

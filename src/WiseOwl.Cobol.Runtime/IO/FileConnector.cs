@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -344,13 +346,13 @@ public abstract class FileConnector
 
     /// <summary>⛔ MUST THIS CONNECTOR'S RELEASES AND READS ACCOUNT FOR ANOTHER FILE CONNECTOR?
     /// Where the file sharing facility is in effect, the sharing mode's file lock is the answer and it is
-    /// fixed at OPEN (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c> may meet a
+    /// fixed at OPEN (<see cref="HostFile.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c> may meet a
     /// sibling at any moment, in this run unit or another, so every WRITE is released to the medium). At COBOL-85 no other
     /// connector of the run unit can be open on the physical file while this one is (an OPEN of an open physical file answers
     /// '41', §1985:VII.1.3.5), and no run unit is promised another's records (§2023:A.4.1: the facility's rules are optional
     /// with it), so a lone writer buffers its OUTPUT until the area fills or the file closes, as the 2002 program with no
     /// sharing clause does.</summary>
-    internal bool OtherConnectorsMayShare => SharingFacilityInEffect && FileLockPosture.AdmitsAnotherRunUnit(HostShare);
+    internal bool OtherConnectorsMayShare => SharingFacilityInEffect && HostFile.AdmitsAnotherRunUnit(HostShare);
 
     /// <summary>The registry's per-physical-file record-store table (§2023:14.9.10.4 GR5's "removed
     /// from the physical file"): the keyed connectors attach their record images through it so every connector
@@ -580,7 +582,7 @@ public abstract class FileConnector
     /// <summary>Whether this (closed) connector still holds a kept handle (<see cref="HoldsKeptHandle"/>) whose share mode
     /// refuses every other open of the file (<see cref="FileShare.None"/>: a CLOSE under SHARING WITH NO OTHER), so that no
     /// other run unit can hold the file while it stands (<see cref="TakeRunUnitFileLock"/>).</summary>
-    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !FileLockPosture.AdmitsAnotherRunUnit(share);
+    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !HostFile.AdmitsAnotherRunUnit(share);
 
     /// <summary>⛔ DOES THE HANDLE THIS OPEN IN <paramref name="mode"/> HOLDS STAND OPEN FOR WRITING THOUGH THE MODE IS INPUT
     ///? That is an INPUT opener that still owes its transaction's writes (2.2.1.10 in

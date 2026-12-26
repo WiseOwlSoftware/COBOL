@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -327,10 +328,10 @@ public sealed class HandleColumnLockHostDriftTests
     [Fact]
     public void TheOwedWritesRangeLiesPastEveryColumnsRange()
     {
-        long last = Enum.GetValues<ExistingSharingColumn>().Max(column => HostRegionLocks.ColumnRangeStart(column));
+        long last = Enum.GetValues<ExistingSharingColumn>().Max(column => RunUnitFileLock.ColumnRangeStart(column));
         Assert.Equal(HostRegionLocks.OwedWritesRangeStart, last + HostRegionLocks.ColumnRangeWidth);
         foreach (var column in Enum.GetValues<ExistingSharingColumn>())
-            Assert.True(HostRegionLocks.ColumnRangeStart(column) + HostRegionLocks.ColumnRangeWidth <= HostRegionLocks.OwedWritesRangeStart);
+            Assert.True(RunUnitFileLock.ColumnRangeStart(column) + HostRegionLocks.ColumnRangeWidth <= HostRegionLocks.OwedWritesRangeStart);
     }
 
     /// <summary>⛔ CONTENTION BETWEEN PUBLISHERS AND TESTERS NEVER MAKES THE HOST UNAVAILABLE. A tester's shared request over a
@@ -403,7 +404,7 @@ public sealed class HandleColumnLockHostDriftTests
         try
         {
             var (sharing, mode) = (FileSharing.AllOther, FileOpenMode.IO);
-            long start = HostRegionLocks.ColumnRangeStart(Table19.Column(sharing, mode));
+            long start = RunUnitFileLock.ColumnRangeStart(Table19.Column(sharing, mode));
             // No column is held, so nothing refuses the request but the exhausted publication: unavailable, nothing left behind.
             using (var outsider = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
             {
@@ -452,7 +453,7 @@ public sealed class HandleColumnLockHostDriftTests
         try
         {
             var (sharing, mode) = (FileSharing.AllOther, FileOpenMode.IO);
-            long start = HostRegionLocks.ColumnRangeStart(Table19.Column(sharing, mode));
+            long start = RunUnitFileLock.ColumnRangeStart(Table19.Column(sharing, mode));
             long owedStart = HostRegionLocks.OwedWritesRangeStart;
             // Two READ ONLY INPUT holders, taken before the outsider (a holder of another column would meet it as a holder).
             Assert.Equal(RunUnitFileLock.Outcome.Held, RunUnitFileLock.Take(Host, file, FileSharing.ReadOnly, FileOpenMode.Input, out var kept));
@@ -539,7 +540,7 @@ public sealed class HandleColumnLockHostDriftTests
         try
         {
             var (sharing, mode) = (FileSharing.AllOther, FileOpenMode.Input);
-            long column = HostRegionLocks.ColumnRangeStart(Table19.Column(sharing, mode));
+            long column = RunUnitFileLock.ColumnRangeStart(Table19.Column(sharing, mode));
             Assert.Equal(RunUnitFileLock.Outcome.Held, RunUnitFileLock.Take(Host, file, FileSharing.ReadOnly, FileOpenMode.Input, out var kept));
             using (var outsider = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
             using (var probe = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))

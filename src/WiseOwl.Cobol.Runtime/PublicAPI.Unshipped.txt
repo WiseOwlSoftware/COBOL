@@ -788,7 +788,7 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.Write(string! name, string! image, int len
 WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteAdvancing(string! name, string! image, int lines, bool before, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistryKey
-WiseOwl.Cobol.Runtime.IO.HostFaultClassifier
+WiseOwl.Cobol.Runtime.IO.Host.HostFaultClassifier
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.KeySegment
 WiseOwl.Cobol.Runtime.IO.KeySegment.Deconstruct(out int Offset, out int Length, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout) -> void
@@ -1950,7 +1950,7 @@ override sealed WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(WiseOwl.Co
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.AbandonOpen() -> void
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.CloseCore() -> string!
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.InvalidateFilePosition() -> void
-override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.OpenCore(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.FilePresence presence) -> string!
+override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.OpenCore(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.Host.FilePresence presence) -> string!
 readonly WiseOwl.Cobol.Runtime.VarImageMode.Agree -> bool
 readonly WiseOwl.Cobol.Runtime.VarImageMode.ByReference -> bool
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceContent(int length, int maximum) -> string!
@@ -2519,7 +2519,7 @@ static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointe
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.ManagedPointer! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int width, int components) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator !=(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator ==(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
-static WiseOwl.Cobol.Runtime.IO.FileLockPosture.AdmitsAnotherRunUnit(System.IO.FileShare share) -> bool
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.AdmitsAnotherRunUnit(System.IO.FileShare share) -> bool
 static WiseOwl.Cobol.Runtime.IO.FileLockPosture.WhenOwedWritesAreAdmitted(WiseOwl.Cobol.Runtime.IO.FileSharing sharing) -> System.IO.FileShare
 static WiseOwl.Cobol.Runtime.IO.FileRegistryKey.IsExternal(string! key) -> bool
 static WiseOwl.Cobol.Runtime.IO.KeySegment.operator !=(WiseOwl.Cobol.Runtime.IO.KeySegment left, WiseOwl.Cobol.Runtime.IO.KeySegment right) -> bool
@@ -2752,3 +2752,44 @@ abstract WiseOwl.Cobol.Runtime.IO.FileConnector.StartFirstLast(bool last) -> str
 override WiseOwl.Cobol.Runtime.IO.IndexedConnector.StartFirstLast(bool last) -> string!
 override WiseOwl.Cobol.Runtime.IO.RelativeConnector.StartFirstLast(bool last) -> string!
 override WiseOwl.Cobol.Runtime.IO.SequentialConnector.StartFirstLast(bool last) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FilePresence
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FilePresence.Absent = 0 -> WiseOwl.Cobol.Runtime.IO.FilePresence
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FilePresence.Present = 1 -> WiseOwl.Cobol.Runtime.IO.FilePresence
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FilePresence.Unauthorized = 2 -> WiseOwl.Cobol.Runtime.IO.FilePresence
+*REMOVED*WiseOwl.Cobol.Runtime.IO.HostFile
+*REMOVED*abstract WiseOwl.Cobol.Runtime.IO.FileConnector.OpenCore(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.FilePresence presence) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.FileLockPosture.AdmitsAnotherWriter(System.IO.FileShare share) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.DeleteFileStatus(System.IO.IOException! ex) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.WriteStatus(System.IO.IOException! ex) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.IsHeldByAnother(string! hostPath) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.IsMediumBoundary(System.IO.IOException! failure) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.IsSharingRefusal(System.IO.IOException! refusal) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.OpenAuxiliary(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access) -> System.IO.FileStream!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.OpenConnectorStore(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) -> System.IO.FileStream!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.OpenConnectorStream(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.IO.FileOptions options = System.IO.FileOptions.None) -> System.IO.FileStream!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.OpenConnectorWriteStream(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) -> System.IO.Stream!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.PermitsWrite(string! hostPath) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.PhysicalFileComparer.get -> System.StringComparer!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.Probe(string! hostPath) -> WiseOwl.Cobol.Runtime.IO.FilePresence
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.HostFile.ShareModesAreMandatory.get -> bool
+WiseOwl.Cobol.Runtime.IO.Host.FilePresence
+WiseOwl.Cobol.Runtime.IO.Host.FilePresence.Absent = 0 -> WiseOwl.Cobol.Runtime.IO.Host.FilePresence
+WiseOwl.Cobol.Runtime.IO.Host.FilePresence.Present = 1 -> WiseOwl.Cobol.Runtime.IO.Host.FilePresence
+WiseOwl.Cobol.Runtime.IO.Host.FilePresence.Unauthorized = 2 -> WiseOwl.Cobol.Runtime.IO.Host.FilePresence
+WiseOwl.Cobol.Runtime.IO.Host.HostFile
+abstract WiseOwl.Cobol.Runtime.IO.FileConnector.OpenCore(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.Host.FilePresence presence) -> string!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.AdmitsAnotherWriter(System.IO.FileShare share) -> bool
+static WiseOwl.Cobol.Runtime.IO.HostFaultStatus.DeleteFileStatus(System.IO.IOException! ex) -> string!
+static WiseOwl.Cobol.Runtime.IO.HostFaultStatus.WriteStatus(System.IO.IOException! ex) -> string!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.IsHeldByAnother(string! hostPath) -> bool
+static WiseOwl.Cobol.Runtime.IO.Host.HostFaultClassifier.IsMediumBoundary(System.IO.IOException! failure) -> bool
+static WiseOwl.Cobol.Runtime.IO.Host.HostFaultClassifier.IsSharingRefusal(System.IO.IOException! refusal) -> bool
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.OpenAuxiliary(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access) -> System.IO.FileStream!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.OpenConnectorStore(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) -> System.IO.FileStream!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.OpenConnectorStream(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.IO.FileOptions options = System.IO.FileOptions.None) -> System.IO.FileStream!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.OpenConnectorWriteStream(string! hostPath, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) -> System.IO.Stream!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.PermitsWrite(string! hostPath) -> bool
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.PhysicalFileComparer.get -> System.StringComparer!
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.Probe(string! hostPath) -> WiseOwl.Cobol.Runtime.IO.Host.FilePresence
+static WiseOwl.Cobol.Runtime.IO.Host.HostFile.ShareModesAreMandatory.get -> bool
+WiseOwl.Cobol.Runtime.IO.HostFaultStatus
