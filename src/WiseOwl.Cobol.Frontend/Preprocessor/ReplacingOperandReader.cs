@@ -289,20 +289,30 @@ internal static class ReplacingOperandReader
     /// <paramref name="nonPseudoText"/> is told of each operand that is not <c>==pseudo-text==</c> (COPY: the Annex
     /// E.2 removal gate; REPLACE: COBOL1641), except partial-word-2 of COPY, whose format never had another form
     /// (<see cref="OperandScreen.PartialWord2NotPseudoText"/>); <paramref name="nestedCopy"/> (COPY only) of each COPY word inside
-    /// pseudo-text (§2023:7.2.3.3 SR1); <paramref name="identifierOperand"/> (COPY only) of each operand that is an identifier
+    /// pseudo-text and of a COPY statement that begins where an operand or BY is expected (§2023:7.2.3.3 SR1;
+    /// <see cref="BeginsCopyStatement"/>), which is the statement's error and ends the phrase; <paramref name="identifierOperand"/> (COPY only) of each operand that is an identifier
     /// and not a single word — qualified, subscripted, reference-modified or a function-identifier, the 2002 text-1 / text-2
     /// that §2002:7.1.2.2 SR9 calls archaic (a single word satisfies word-1's rule, §2002:7.1.2.2 SR10, and is never told).</summary>
     internal static void ParseReplacingOperands(StatementCursor c, List<Replacement> into, OperandScreen screen,
         Action<int>? nonPseudoText, Action<int>? nestedCopy, Action<int>? identifierOperand = null)
     {
+        bool RefusedCopyStatement(in TextWord word, bool afterBy = false)
+        {
+            if (nestedCopy is null || !BeginsCopyStatement(c, word, afterBy)) return false;
+            if (!c.HasError) nestedCopy(word.Start);
+            c.MarkError();
+            return true;
+        }
+
         bool any = false;
         while (c.TryPeek(out var w) && !w.IsSeparatorPeriod)
         {
+            if (RefusedCopyStatement(w)) return;
             // LEADING and TRAILING open the partial-word phrase only where partial-word-1 follows them, and partial-word-1
             // is always pseudo-text (§2023:7.2.3.2); elsewhere each is a word operand like any other COBOL word (§1985:XII.2.3 SR6 "may be any single COBOL word except", the edition with no partial-word phrase).
             ReplaceKind kind = ReplaceKind.Whole;
-            bool phrase = (w.IsWord("LEADING") || w.IsWord("TRAILING"))
-                && c.TryPeekAfter(w, out var next) && next.Kind == TextWordKind.PseudoTextDelimiter;
+            if (IsPartialWordKeyword(w) && c.TryPeekAfter(w, out var afterKeyword) && RefusedCopyStatement(afterKeyword)) return;
+            bool phrase = OpensPartialWordPhrase(c, w);
             if (phrase)
             {
                 kind = w.IsWord("LEADING") ? ReplaceKind.Leading : ReplaceKind.Trailing;
@@ -312,23 +322,52 @@ internal static class ReplacingOperandReader
 
             if (ReadOperand(c, screen, nonPseudoText, nestedCopy, identifierOperand, placed: false) is not { } from) return;
             bool more = c.TryPeek(out var by);
+            if (more && RefusedCopyStatement(by)) return;
             if (!more || !by.IsWord("BY"))
             {
                 c.Error(more ? by.Start : c.Pos, "BY and the replacement operand must follow each REPLACING operand");
                 return;
             }
             c.Advance(by);
+            if (c.TryPeek(out var second) && RefusedCopyStatement(second, afterBy: true)) return;
             // Only a whole replacement places its operand as text; partial-word-2 replaces characters INSIDE the matched
             // text-word (§2023:7.2.3.4 GR9f, §2023:7.2.4.4 GR8f), so the separators beside its delimiters are not its own.
             bool copyPartialWord = phrase && screen.Rules.Statement == "COPY";
             if (ReadOperand(c, screen, copyPartialWord ? screen.PartialWord2NotPseudoText : nonPseudoText, nestedCopy,
                     copyPartialWord ? null : identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
+            any = true;
+            // A replacement operand of COPY that holds the word COPY is refused where it is written (COBOL2451 or COBOL7006, and
+            // COBOL0902 where 2023 has no word operand). Placed, it would draw COBOL2574 for the same COPY.
+            if (nestedCopy is not null && to.Elements.Exists(e => e.IsWord("COPY"))) continue;
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
                 kind == ReplaceKind.Whole ? IntroducedLiterals(c, to) : null));
-            any = true;
         }
         if (!any) c.Error(c.Pos, "the REPLACING phrase names no operands");
+    }
+
+    private static bool IsPartialWordKeyword(in TextWord word) => word.IsWord("LEADING") || word.IsWord("TRAILING");
+
+    /// <summary>Whether <paramref name="word"/> opens the partial-word phrase: LEADING or TRAILING with pseudo-text after it.</summary>
+    private static bool OpensPartialWordPhrase(StatementCursor c, in TextWord word) =>
+        IsPartialWordKeyword(word) && c.TryPeekAfter(word, out var next) && next.Kind == TextWordKind.PseudoTextDelimiter;
+
+    /// <summary>Whether <paramref name="word"/>, met in a REPLACING phrase outside pseudo-text, is a COPY that begins a COPY
+    /// statement (§2023:7.2.3.3 SR1 forbids it there) and not the word COPY written as an operand (which §1985:XII.2.3 SR6,
+    /// §2002:7.1.2.2 SR10 and §2014:7.2.2.2 SR10 forbid, <see cref="OperandScreen.CopyWord"/>). The general format
+    /// decides: COPY is an operand where the words after it are the ones that follow an operand. After the first operand that
+    /// is BY. After the second (<paramref name="afterBy"/>) it is the end of the phrase or the next pair, which pseudo-text,
+    /// the partial-word phrase or an operand with its BY opens: <c>X BY COPY Y BY Z</c> is two pairs, and
+    /// <c>X BY COPY Y</c> holds a COPY statement.</summary>
+    private static bool BeginsCopyStatement(StatementCursor c, in TextWord word, bool afterBy)
+    {
+        if (!word.IsWord("COPY")) return false;
+        bool more = c.TryPeekAfter(OperandWords(c, word)[^1], out var next);
+        if (more && next.IsWord("BY")) return false;
+        if (!afterBy) return true;
+        if (!more || next.IsSeparatorPeriod || next.Kind == TextWordKind.PseudoTextDelimiter || OpensPartialWordPhrase(c, next))
+            return false;
+        return !(c.TryPeekAfter(OperandWords(c, next)[^1], out var by) && by.IsWord("BY"));
     }
 
     /// <summary>The literals replacement operand <paramref name="to"/> places into the resultant text, each with the
@@ -442,48 +481,48 @@ internal static class ReplacingOperandReader
             return null;
         }
 
-        // identifier-1/2 or word-1/2, read in the identifier's general format: a data-name with its OF/IN
-        // qualifiers, then "a syntactically correct combination of qualifiers, subscripts, or reference modifiers"
-        // (§1985:IV.4.3.8.5.1, the identifier's format 2), e.g. TBL OF GRP (2) (1:1) — or a function-identifier
-        // (its format 1, Amendment 1), FUNCTION function-name with its argument list and a reference modifier
-        // (§1985:IV.4.3.8.3.2), e.g. FUNCTION UPPER-CASE ("ab") (1:1). Every parenthesized group that
-        // follows belongs to the operand: no operand begins with a left parenthesis, so the next operand, BY or the
-        // period ends it. A plain word (including a signed number such as +2) is the degenerate single-text-word case.
         // The verbatim span is returned with the text-words it holds: those are compared (GR4: "treated as pseudo-text
         // containing only identifier-1"), and as a replacement it is inserted as written.
-        int start = w.Start;
-        var words = new List<TextWord> { w };
-        c.Advance(w);
-        if (w.IsWord("FUNCTION") && c.TryPeek(out var name) && name.Kind == TextWordKind.CharacterString && !name.IsWord("BY"))
-        {
-            c.Advance(name);
+        var words = OperandWords(c, w);
+        while (c.Pos < words[^1].End && c.TryTake(out _)) { }
+        screen.Identifier(words);
+        if (words.Count > 1) identifierOperand?.Invoke(w.Start);
+        return new Operand(c.Slice(w.Start, c.Pos), words, w.Start, IsPseudoText: false);
+    }
+
+    /// <summary>The text-words of the operand outside pseudo-text that begins at <paramref name="first"/>, not consumed. A
+    /// literal is one text-word. identifier-1/2 or word-1/2 is read in the identifier's general format: a data-name with its
+    /// OF/IN qualifiers, then "a syntactically correct combination of qualifiers, subscripts, or reference modifiers"
+    /// (§1985:IV.4.3.8.5.1, the identifier's format 2), e.g. TBL OF GRP (2) (1:1) — or a function-identifier
+    /// (its format 1, Amendment 1), FUNCTION function-name with its argument list and a reference modifier
+    /// (§1985:IV.4.3.8.3.2), e.g. FUNCTION UPPER-CASE ("ab") (1:1). Every parenthesized group that
+    /// follows belongs to the operand: no operand begins with a left parenthesis, so the next operand, BY or the
+    /// period ends it. A plain word (including a signed number such as +2) is the degenerate single-text-word case.</summary>
+    private static List<TextWord> OperandWords(StatementCursor c, in TextWord first)
+    {
+        var words = new List<TextWord> { first };
+        if (first.Kind != TextWordKind.CharacterString) return words;
+        if (first.IsWord("FUNCTION") && c.TryPeekAfter(first, out var name) && name.Kind == TextWordKind.CharacterString && !name.IsWord("BY"))
             words.Add(name);
-        }
         else
-            while (c.TryPeek(out var q) && (q.IsWord("OF") || q.IsWord("IN")))
+            while (c.TryPeekAfter(words[^1], out var q) && (q.IsWord("OF") || q.IsWord("IN")))
             {
-                c.Advance(q);
                 words.Add(q);
-                if (c.TryPeek(out var qualifier) && qualifier.Kind == TextWordKind.CharacterString)
-                {
-                    c.Advance(qualifier);
-                    words.Add(qualifier);
-                }
+                if (c.TryPeekAfter(q, out var qualifier) && qualifier.Kind == TextWordKind.CharacterString) words.Add(qualifier);
             }
-        while (c.TryPeek(out var open) && open.Kind == TextWordKind.Separator && open.Span[0] == '(')
+        while (c.TryPeekAfter(words[^1], out var open) && open.Kind == TextWordKind.Separator && open.Span[0] == '(')
         {
-            int depth = 0;
-            while (c.TryTake(out var t))
+            words.Add(open);
+            int depth = 1;
+            while (depth > 0 && c.TryReadAfter(words[^1], out var t))
             {
                 words.Add(t);
                 if (t.Kind != TextWordKind.Separator) continue;
                 if (t.Span[0] == '(') depth++;
-                else if (t.Span[0] == ')' && --depth == 0) break;
+                else if (t.Span[0] == ')') depth--;
             }
             if (depth != 0) break;   // the text ended inside the group: the statement's own end reports it
         }
-        screen.Identifier(words);
-        if (words.Count > 1) identifierOperand?.Invoke(start);
-        return new Operand(c.Slice(start, c.Pos), words, start, IsPseudoText: false);
+        return words;
     }
 }
