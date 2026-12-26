@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.10.3-2",
  "rule-digest": "4b515b1c5adf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateArithmeticOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateArithmeticOperand",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_numeric_literal_operand; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-2",
  "notes": "§2014:7.3.10.3 GR2: a sole numeric literal keeps its fraction as subject, object, signed and THRU bound (lines A, D, E), while an expression is truncated (lines B, C, F); truncating a literal would change A-LIT-1.5."
 }

@@ -2,7 +2,7 @@
  "rule-id": "SR-7.3.12.3-2",
  "rule-digest": "bce9e99ae35a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DisplayDirective.cs#ApplyDisplay; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand",
  "test-ref": "conformance:cases/7.3.12-DISPLAY/pb807-display-directive-junk-operand; unit:DisplayDirectiveTests.AMalformedOperand_IsDiagnosedAndTransfersNothing; unit:DisplayDirectiveTests.ConversionOfData_FollowsTheDeterminedImages; conformance:cases/7.3.12-DISPLAY/SR-7_3_12_3-2; conformance:cases/7.3.12-DISPLAY/pb8017-display-directive-operator-without-its-space; conformance:cases/7.3.12-DISPLAY/display-directive-exponentiation; conformance:cases/7.3.12-DISPLAY/display-directive-nonnumeric-operand; conformance:cases/7.3.12-DISPLAY/display-directive-division-by-zero",
  "editions": "2023",
  "notes": "kb/Work PB807 landed (w1004b). An arithmetic-expression operand of the DISPLAY directive goes through the shared compile-time evaluator (7.3.6) exactly as a DEFINE value does; )( 3 + is COBOL1619.",

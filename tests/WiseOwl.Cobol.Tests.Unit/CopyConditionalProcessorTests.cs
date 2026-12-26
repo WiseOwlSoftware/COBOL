@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The MERGED conditional-compilation + COPY text-manipulation driver (ISO §2023:7.2.1) —
-/// <see cref="ConditionalCompilationProcessor.ProcessWithCopy"/>: directives INSIDE copybooks are processed
+/// <see cref="TextManipulationDriver.ProcessWithCopy"/>: directives INSIDE copybooks are processed
 /// (Step 1 incorporate → Step 2 CC over the expanded group), while a main-source <c>&gt;&gt;IF</c> still gates a
 /// COPY and an omitted-branch COPY is never expanded. Design SSOT: <c>docs/rearchitecture/DESIGN-cc-in-copy.md</c>.
 /// </summary>
@@ -25,7 +25,7 @@ public sealed class CopyConditionalProcessorTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
-        string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
+        string text = TextManipulationDriver.ProcessWithCopy(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }

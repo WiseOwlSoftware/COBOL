@@ -9,7 +9,7 @@
  ],
  "directiveOperand": {
   "form": "stage",
-  "owner": "ConditionalCompilationProcessor",
+  "owner": "TextManipulationRun",
   "operandRequired": true,
   "citation": "ISO §2023:7.3.12.2 general format: the operand braces are not bracketed, so at least one operand is written: arithmetic-expression-1, boolean-expression-1, literal-1 or PARAMETER compilation-variable-name-1, repeated, then the optional UPON phrase."
  },

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// The WiseOwl COBOL <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> / <c>&gt;&gt;FLAG-85</c> /
 /// <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> migration-flagging directive stage (ISO §2023:7.3.14 / §2023:7.3.15;
 /// §2002:7.2.11 / §2002:7.2.12; greenfield-only — the legacy pipeline keeps consuming the words via
-/// <see cref="ConditionalCompilationProcessor"/>'s <c>KnownIgnoredDirectives</c>): parses each surviving
+/// <see cref="TextManipulationRun"/>): parses each surviving
 /// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the FINAL preprocessed text into a
 /// <see cref="FlagEvent"/> (via the ONE <see cref="FlagDirectiveLine"/> parser), reports a malformed operand, and
 /// blanks the line — line-count preserving, so every later token line number is stable (the <c>&gt;&gt;TURN</c> H3

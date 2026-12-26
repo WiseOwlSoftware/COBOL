@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.9.3-7",
  "rule-digest": "5a1703223cf0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#AssignDefine",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#AssignDefine",
  "test-ref": "conformance:cases/7.3.11-DEFINE/l1c06_define_literal_categories; conformance:cases/7.3.11-DEFINE/suite14_define_literal_categories",
  "notes": "§2002:7.2.9.3 GR7: \"If literal-1 is specified, compilation-variable-name-1 references literal-1\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-7.3.11.4-8).",
  "next": {

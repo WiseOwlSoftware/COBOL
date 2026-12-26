@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.2-7",
  "rule-digest": "98d50a47835e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine",
  "test-ref": "conformance:cases/7.3.25-TURN/pb5599_turn_file_name_flag_85; conformance:cases/7.3-Compiler-directives/pb1366-define-name-is-directive-word-imp; conformance:cases/7.3-Compiler-directives/pb5599_directive_word_as_data_name",
  "notes": "§2014:7.3.2 SR7. Arms: reserved inside a directive (TURN file-name FLAG-85 refused COBOL0718; DEFINE name IMP refused COBOL2650); free outside directives (pb5599_directive_word_as_data_name runs). All pass at --std 2014."
 }

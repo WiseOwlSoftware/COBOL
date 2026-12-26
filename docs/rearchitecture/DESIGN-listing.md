@@ -105,12 +105,12 @@ The design names the structures each part reads. Every claim is from the tree at
 | The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns, and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `FrontendResult.LineMap` |
-| Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
+| Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `TextManipulationRun.Render` |
 | COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, the library text as written, the REPLACING operands), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
 | COPY text-names and library-names | `CopyNameUse`, `FrontendResult.CopyNames` |
 | REPLACE and COPY REPLACING | `ReplaceStatementProcessor.ApplyReplaceStatements`, `ReplacingMatcher.ApplyReplacements` |
-| `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
-| `>>DISPLAY` | `ConditionalCompilationProcessor.ApplyDisplay` and `DisplayDestinations` (ConditionalCompilationProcessor.Display.cs): (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
+| `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `TextManipulationRun.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
+| `>>DISPLAY` | `DisplayDirective.ApplyDisplay` and `DisplayDestinations`: (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
 | Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; `CompilerDriver.Result.Errors` and `Result.Warnings` are strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`; section 6.3 |
 | Edition citation in a message | `EditionInfo.Cite` (src/WiseOwl.Cobol.Editions/EditionInfo.cs), chooses the edition's text when the message is built |
@@ -352,7 +352,7 @@ most when the compile fails, which is when a listing is most read.
 The text stages run several times per compilation (the §2023:14.9.28.4 GR14 fixed point and the comment-entry fixed point
 in `Frontend.Parse` and `TextStages.Run`). The trace follows the discipline the per-pass `DiagnosticBag` already
 follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `passDiagnostics`, handed to
-`CopyProcessor` and to `ConditionalCompilationProcessor`. When no listing is requested the front end passes
+`CopyProcessor` and to `TextManipulationRun`. When no listing is requested the front end passes
 `TextStageTrace.None`, whose methods do nothing.
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
@@ -374,10 +374,10 @@ Events, each recorded at the one place the stage acts:
 
 | Event | Recorded in | Carries |
 |---|---|---|
-| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `ConditionalCompilationProcessor.Run.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `ConditionalCompilationProcessor.Manipulate` through `ReplaceStatementProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
+| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `TextManipulationRun.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `TextManipulationDriver.Manipulate` through `ReplaceStatementProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
 | `Replaced` | `ReplacingMatcher.ApplyReplacements` (COPY REPLACING) and `ReplaceStatementProcessor.ApplyReplaceStatements` (REPLACE) | the inclusion or REPLACE statement that acted, the physical span of the matched text, the matched text and the replacement, the resultant line |
-| `ListingDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin, ON or OFF |
-| `PageDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin |
+| `ListingDirective` | `TextManipulationRun.Render`, emitting branch only | origin, ON or OFF |
+| `PageDirective` | `TextManipulationRun.Render`, emitting branch only | origin |
 
 **As built (step 4a), with the corrections the code proved.**
 
@@ -387,7 +387,7 @@ Events, each recorded at the one place the stage acts:
   and a POP restores it (the LISTING directive is pushable, §2023:7.3.22.4 GR2 saves every directive "other than EVALUATE, IF,
   PAGE, POP, or PUSH"), and the implicit PUSH ALL / POP ALL of an exception-checking PERFORM (§2023:14.9.28.4 GR14) restore it
   at END-PERFORM. Deciding GR5 in the listing would have been a second implementation of a rule the driver must apply anyway
-  (a PUSH after the COPY saves the restored state). So `ConditionalCompilationProcessor.Run` holds `_listingOn` (ON by default,
+  (a PUSH after the COPY saves the restored state). So `TextManipulationRun` holds `_listingOn` (ON by default,
   §2023:7.3.18.3 GR2), carried by its `DirectiveStateStack` (`DirectiveStateRegistry`'s LISTING row names the driver) and
   restored in `RenderCopybook` at the end of each library text, and records every change as a `TextListingSwitch(Cause, On,
   Inclusion, Line)`: `Directive` (the directive's physical line in its inclusion; the line itself is always listed, GR3),

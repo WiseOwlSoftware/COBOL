@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectivePhrase.cs#SplitAt",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-7.3.10.2-10",
- "notes": "CONFORMS on the informative derivation DRV-2014-SR-7.3.10.2-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#FindRangeWord (the range is split at its THROUGH or THRU text-word by DirectivePhrase.SplitAt (kb/Work PB8015))"
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-7.3.10.2-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen (the range is split at its THROUGH or THRU text-word by DirectivePhrase.SplitAt (kb/Work PB8015))"
 }

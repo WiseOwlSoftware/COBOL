@@ -80,7 +80,7 @@ public sealed record FlagOptionInfo(FlagOption Option, FlagDirective Directive, 
 
 /// <summary>The single source of truth for the option catalog + the word→option parse: enumerates every option of
 /// both directives once. Reused by BOTH collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
-/// the in-scan tracker in <see cref="ConditionalCompilationProcessor"/>) so directive-line parsing is
+/// the in-scan tracker in <see cref="TextManipulationRun"/>) so directive-line parsing is
 /// single-sourced.</summary>
 public static class FlagOptions
 {

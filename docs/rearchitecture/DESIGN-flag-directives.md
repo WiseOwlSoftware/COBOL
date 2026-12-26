@@ -80,8 +80,8 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | Opt | Construct (GR4) | Visible at | Incr | Notes |
 |-----|-----------------|-----------|------|-------|
 | a ALL | fan-out to b–m | directive parse | 0 | sets every FLAG-14 option; `ALL OFF` is the GR2 reset |
-| b COMPILE-TIME-ARITHMETIC-EXPRESSIONS | a compile-time arithmetic expr with a real operator, at EVERY site §2023:7.3.6.1 lists: the DEFINE / EVALUATE / DISPLAY directive operands, a constant conditional expression, and a CONSTANT entry's arithmetic-expression-1 | `[F]` `ConditionalCompilationProcessor` (the directive operands) + `[B]` `FlagConformancePass.VisitConstantEntryBody` (the constant entry) — both ask the ONE predicate `FlagOptions.IsFlaggableCompileTimeArithmetic` | 2 | E.2 item 6. Guard on operator present (sole literal not flagged) |
-| c EVALUATE | a `>>EVALUATE` directive with both a WHEN and a WHEN OTHER | `[F]` `ConditionalCompilationProcessor` Evaluate/When frames | 2 | E.2 item 8. NOT the EVALUATE statement |
+| b COMPILE-TIME-ARITHMETIC-EXPRESSIONS | a compile-time arithmetic expr with a real operator, at EVERY site §2023:7.3.6.1 lists: the DEFINE / EVALUATE / DISPLAY directive operands, a constant conditional expression, and a CONSTANT entry's arithmetic-expression-1 | `[F]` `DirectiveFragmentScreen.FlagArithmetic` (the directive operands) + `[B]` `FlagConformancePass.VisitConstantEntryBody` (the constant entry) — both ask the ONE predicate `FlagOptions.IsFlaggableCompileTimeArithmetic` | 2 | E.2 item 6. Guard on operator present (sole literal not flagged) |
+| c EVALUATE | a `>>EVALUATE` directive with both a WHEN and a WHEN OTHER | `[F]` `LineSelection`'s Evaluate/When frames | 2 | E.2 item 8. NOT the EVALUATE statement |
 | d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present (only the NOT phrase is without the phrase; the declarative is the element's own or a container's GLOBAL one, §2023:14.9.49.4 GR4) | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + the element's recorded declaratives' modes (`ProcedureElement.Declaratives`) + the org and access mode of the file the binder resolved (`ResolvedOperands.FileOf`) through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4d is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
 | e I-O-STATUS-04 | a reference testing a FILE STATUS item for `'04'` — a relation (including the abbreviated combined relation `FS = "00" OR "04"`), a level-88 whose VALUE is `'04'`, or an EVALUATE subject/object pair in either order (value or partial-expression object); the other side is what the operand stands for: a literal, a constant-name, a concatenation expression, an integer literal's digits or an ALL literal | `[B]` DONE — `FlagConformancePass.FileStatus.cs` (`VisitCondition` / `VisitEvaluateStatement`); the operand is RESOLVED in the current unit's scope and is the reference when it IS (reference identity) a visible file's `FileStatusItem`, or the conditional variable of the level-88 it names | 4 | E.2 item 15 |
 | f I-O-STATUS-07 | a reference testing a FILE STATUS item for `'07'` — a relation, or a level-88 whose VALUE is `'07'` | `[B]` DONE — same detector as e (only the literal differs) | 4 | E.2 item 16 |
@@ -155,7 +155,7 @@ draws (code, construct id, message, citation), which both reporters report.
   stage template; H3 line-count-preserving; introduction-gates the directive word). Its events build the
   compiler-side `FlagState`.
 * **Frontend-only options b, c** are CONSUMED by the conditional-compilation stage (pre-COPY) and never reach
-  the bound tree, so they MUST be flagged inside `ConditionalCompilationProcessor`, which already walks every
+  the bound tree, so they MUST be flagged inside `TextManipulationRun`, which already walks every
   `>>` line in order. It tracks FLAG on/off state as it scans (a `FlagState.Scan`, fed by the SAME
   `FlagDirectiveLine` parser and folded by the SAME `FlagState` fold) and reports b/c inline through the
   `DiagnosticBag` with the SAME `FlagOptions.Warning`.
@@ -184,12 +184,12 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
    (Options empty ⇒ ALL). New `FlagDirectiveProcessor` (`WiseOwl.Cobol.Frontend/Preprocessor`), a line-by-line
    clone of `RefModZeroLengthDirectiveProcessor` (blank-not-delete, H3-preserving). ⛔ The introduction gate is
    NOT here: every directive's edition check is made at the ONE point
-   `ConditionalCompilationProcessor` recognizes a `>>` word, so this stage takes no dialect at all and
+   `TextManipulationRun` recognizes a `>>` word, so this stage takes no dialect at all and
    `flag-02-directive-2014` / `flag-14-directive-2023` gate through their `directiveWords`. Wired by
    `TextStages.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
    way, so legacy callers still consume them) and a new stage call in `TextStages.Preprocess` after the
    REF-MOD-ZERO-LENGTH stage, exposing `FrontendResult.Directives.FlagEvents`. The frontend-only b/c flags are emitted here-adjacent
-   inside `ConditionalCompilationProcessor` from its own in-scan `FlagState.Scan`.
+   inside `TextManipulationRun` from its own in-scan `FlagState.Scan`.
 2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Frontend/Preprocessor`): `Build(events)` + `IsOnAt(int siteLine,
    FlagOption)` folding "last toggle strictly before the site wins, default OFF" per option, with ALL fan-out
    and `ALL OFF` reset. Threaded `parsed.Directives` (the ONE `DirectiveResults` record) →
@@ -240,7 +240,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     usage's length; USAGE DISPLAY or NATIONAL alone specifies none. An entry that bound no item (66, 88, malformed) is not
     flagged. The pass reads no clause and makes no `PictureAnalyzer` call.
 * **Incr 2 (DONE)** the frontend-inline options b COMPILE-TIME-ARITHMETIC-EXPRESSIONS + c EVALUATE, emitted in
-  `ConditionalCompilationProcessor` (these are consumed at the CC stage, never reach the bound tree). A
+  `TextManipulationRun` (these are consumed at the CC stage, never reach the bound tree). A
   `FlagState.Scan` tracks FLAG-14 ON/OFF as the stage scans (still leaving the >>FLAG line for the post-COPY
   bound-option `FlagState`); `DirectiveDiag.FlagWarning` reports the same `FlagOptions.Warning` as
   `FlagConformancePass`. c: the `Frame` records `>>WHEN`/`>>WHEN OTHER` presence, flagged at `>>END-EVALUATE`. b:

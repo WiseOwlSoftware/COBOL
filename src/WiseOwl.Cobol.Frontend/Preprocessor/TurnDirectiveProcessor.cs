@@ -23,7 +23,7 @@ public sealed record TurnEvent(int Line, IReadOnlyList<(string Ec, string? File)
 
 /// <summary>
 /// The WiseOwl COBOL <c>&gt;&gt;TURN</c> directive stage (ISO §2023:7.3.25; greenfield-only — the legacy pipeline keeps
-/// consuming TURN in <see cref="ConditionalCompilationProcessor"/>): parses each surviving <c>&gt;&gt;TURN</c>
+/// consuming TURN in <see cref="TextManipulationRun"/>): parses each surviving <c>&gt;&gt;TURN</c>
 /// line of the FINAL preprocessed text into a <see cref="TurnEvent"/>, enforces the directive's syntax rules
 /// (SR2 — every exception-name is one of §2023:14.6.13.1's, in this edition; SR3 — no duplicate (exception-name,
 /// file-name) pair per directive; SR4 — a file-name only with an <c>EC-I-O…</c> name), and blanks the line (line-count preserving, so every later token line number is stable

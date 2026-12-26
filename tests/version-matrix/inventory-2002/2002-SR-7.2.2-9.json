@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-7.2.2-9",
  "rule-digest": "2e732b6fc777",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine",
  "test-ref": "conformance:cases/7.3-Compiler-directives/w59h-imp-directive-undefined; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_2-9",
  "notes": "§2002:7.2.2 SR9: \"The compiler-directive word 'IMP' is reserved for use by the implementor\". Observed at --std 2002: >>IMP, for which nothing is defined, is refused with COBOL9509. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.3-9).",
  "next": {

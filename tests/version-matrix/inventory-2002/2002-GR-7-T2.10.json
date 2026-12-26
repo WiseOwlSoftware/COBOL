@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7-T2.10",
  "rule-digest": "73dc468c7b86",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_10-2",
  "notes": "§2002:7 Table 2 row 10 with §2002:7.1 step 1 (SOURCE FORMAT processed during text manipulation, including in a false IF path). The free-format lines after the false path compile and print FREE OK; had the directive been skipped they would be misread as fixed form. The citing case T2_10 passes whatever stage processed the directive."
 }

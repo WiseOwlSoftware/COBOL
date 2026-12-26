@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.14.3-3",
  "rule-digest": "aabfe1b61329",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/7.3.16-IF/GR-7_3_16_4-3; conformance:cases/7.3.16-IF/l1c13_if_directive_multiline_texts",
  "notes": "§2014:7.3.14.3 GR3: a FALSE condition omits text-1 and includes text-2 (L2 TEXT-2, TEXT-2 INCLUDED, B1); the omitted text's SOURCE FORMAT directive still acts."
 }
