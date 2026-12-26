@@ -12,8 +12,10 @@
       *> LX is a locale that is available and whose content for dates
       *> and times is not complete. LOCALE-DATE and LOCALE-TIME set the
       *> condition with it; with L1, a complete locale, they do not.
+      *> The operation is unsuccessful: X keeps the text that it had.
       *> Fails if default content stands in for the content that is not
-      *> there and no condition is set, or if another condition is set.
+      *> there and no condition is set, if another condition is set,
+      *> or if the statement stores a value in X all the same.
        >>TURN EC-LOCALE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCINCOM.
@@ -39,8 +41,12 @@
            MOVE FUNCTION LOCALE-DATE("20021231" L1) TO X
            MOVE FUNCTION LOCALE-TIME("134507" L1) TO X
            DISPLAY "LOCALE-DATE"
+           MOVE "KEPT" TO X
            MOVE FUNCTION LOCALE-DATE("20021231" LX) TO X
+           DISPLAY X(1:4)
            DISPLAY "LOCALE-TIME"
+           MOVE "KEPT" TO X
            MOVE FUNCTION LOCALE-TIME("134507" LX) TO X
+           DISPLAY X(1:4)
            DISPLAY "END"
            STOP RUN.
