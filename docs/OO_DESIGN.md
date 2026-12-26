@@ -524,7 +524,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
 
 **Implementation (INTERFACE-ID / IMPLEMENTS / PROPERTY).** INTERFACE-ID (§2023:11.5/§2023:11.6) is live end-to-end.
 GRAMMAR: `interfaceDefinition` (an alternative of `compilationGroup`, superset-parsed and introduction-gated post-bind
-by `VersionConformancePass` ParseArm.VisitInterfaceDefinition; INTERFACE_ID token; interface INHERITS
+by OoConstructGate.CheckInterfaceDefinition; INTERFACE_ID token; interface INHERITS
 repetition supported — C#-native, the deliberate asymmetry with single class inheritance), the
 `implementsClause` in both FACTORY/OBJECT paragraphs, `methodPropertySelector` on METHOD-ID, the
 `propertyClause` in dataDescriptionClause, and the REPOSITORY INTERFACE/PROPERTY specifiers. WORDS:

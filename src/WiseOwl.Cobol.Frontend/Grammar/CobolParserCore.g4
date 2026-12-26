@@ -45,7 +45,7 @@ compilationUnit
     ;
 
 compilationGroup
-    : (programUnit | classDefinition | interfaceDefinition)+   // OO/2002 rules live in Core/CobolOO.g4; introduction-gated post-bind by VersionConformancePass ParseArm.VisitClass/InterfaceDefinition (rearch 14g.3)
+    : (programUnit | classDefinition | interfaceDefinition)+   // OO/2002 rules live in Core/CobolOO.g4; introduction-gated post-bind by OoConstructGate.CheckClassDefinition / OoConstructGate.CheckInterfaceDefinition
     ;
 
 programUnit

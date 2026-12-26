@@ -220,7 +220,7 @@ logicalOrExpression
 // COBOL-2023 logical exclusive-or (ISO §2023:8.8.4.9; precedence NOT > AND > XOR > OR). XOR and EXCLUSIVE-OR are
 // equivalent (§2023:8.8.4.11.1 NOTE). The OPERATOR is a 2023 addition (Annex E.2 item 25 reserves both words; VCR rows
 // 32/41): it parses at every edition (superset — a user-word XOR is never valid in a connective slot) and is
-// gated on RECOGNITION of the one `xorOperator` rule (VersionConformancePass.VisitXorOperator, and the
+// gated on RECOGNITION of the one `xorOperator` rule (ExpressionConstructGate.CheckXorOperator, and the
 // conditional-compilation stage for a >>IF — the ONE LogicalOperatorGate body); below 2023 both words are
 // USER-DEFINED words (cobolWord admits the tokens; the §2023:8.9 funnel enforces the 2023 reservation as 0901).
 logicalXorExpression
@@ -261,7 +261,7 @@ succeedingCondition
 // (§2002:8.8.4.2.4.3 GR2b; AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
 // abbreviated-not-is-simple-operator-removed-2014), and every other shape, which 2002 prohibits (§2002:F.1 item 22:
 // "The word NOT is prohibited before the relational operators meaning"; §2002:8.8.4.2.4.2 SR3) (construct
-// abbreviated-not-logical-removed-2002, COBOL0902). VersionConformancePass.VisitNegatedAbbreviatedRelation asks the
+// abbreviated-not-logical-removed-2002, COBOL0902). ExpressionConstructGate.CheckNegatedAbbreviatedRelation asks the
 // reader and gates each.
 negatedAbbreviatedRelation
     : NOT abbreviatedRelation
@@ -364,7 +364,7 @@ primaryCondition
 // only valueOperand here `IF P = ADDRESS OF X` was a bare COBOL0001 on conforming source. It is the ONE
 // `addressIdentifier` rule PB239 gave the CALL argument (below, among the identifiers), so the §2023:8.4.3.11 storage forcing
 // (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and the 2002 introduction gate
-// (VersionConformancePass.VisitAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
+// (ExpressionConstructGate.CheckAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
 // reserved word that heads no valueOperand, so the new arm is unambiguous and every relation that parsed before
 // parses identically — the shared comparison DFA (the DEVLOG-621 lesson) is not re-predicted on any old input.
 // The abbreviated relation (§2023:8.8.4.12) reaches it through the same rule.
@@ -880,7 +880,7 @@ argument
 // ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
 // CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
 // ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
-// Every boolean operator written here meets its introduction gate in VersionConformancePass.VisitExpressionArgument.
+// Every boolean operator written here meets its introduction gate in ExpressionConstructGate.CheckExpressionArgument.
 expressionArgument
     : addressIdentifier
     | {boolExprAhead()}? booleanExpression
