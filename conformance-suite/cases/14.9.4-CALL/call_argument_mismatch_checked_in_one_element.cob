@@ -4,7 +4,12 @@
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: what an unchecked violation does is the
+      *> implementor's (§2023:14.6.13.1.3 GR8); that the called
+      *> program runs in CALL 2 and CALL 3 is WiseOwl COBOL's
+      *> determination (docs/conformance/3/D-FATAL-UNCHECKED.md).
       *> §2023:14.9.4.4 GR3 d): if a violation of the conformance rules
       *> is detected, "the EC-PROGRAM-ARG-MISMATCH exception condition
       *> is set to exist if checking for it is enabled in both the
