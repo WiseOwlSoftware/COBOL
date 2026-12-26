@@ -1,0 +1,30 @@
+*>--- conformance-case
+*> id: pb132-call-returning-bit-unaligned-control
+*> rules: [2002-SR-14.8.4.2-8, 2014-SR-14.9.4.2-8, SR-14.9.4.3-8]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of pb132-call-returning-bit-unaligned: A has eight bits, so B starts on a byte boundary.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB132N12C.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 G.
+   02 A PIC 1(8) USAGE BIT.
+   02 B PIC 1(5) USAGE BIT.
+PROCEDURE DIVISION.
+MAIN-P.
+    CALL "PB132N12CS" RETURNING B
+    DISPLAY "DONE"
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB132N12CS.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L PIC 1(5) USAGE BIT.
+PROCEDURE DIVISION RETURNING L.
+SUB-P.
+    MOVE B"10110" TO L
+    GOBACK.
+END PROGRAM PB132N12CS.
+END PROGRAM PB132N12C.
