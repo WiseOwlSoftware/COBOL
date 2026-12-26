@@ -180,11 +180,11 @@ off-by-one through every later counter check.
   `ReportSectionBinder` (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) binds the RD entries;
   `ReportResolver` (`DataBinder.ReportResolution`) resolves them once the data division is built; `ReportItemReferences`
   (`DataBinder.ReportReferences`) answers the report-item refusal other sections ask (`ReportEntryReferenceRefused`,
-  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/ReportScope.cs`,
+  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/Bound/Reports/ReportScope.cs`,
   `DataBindState.Reports`): the reports a unit `Declared`, the `Visible` ones (its own, then its containers' GLOBAL ones),
   each report's `Depth`, the sum counters, the refused PRESENT WHEN conditions, and the name lookups over them
   (`EntriesNamed`, `NearestInScope`; the report entry arm of the one name-set resolver, `NameSet.NearestInNameSet`, reads `EntriesNamed`). The report model types (`ReportModel` and what it holds) are
-  `Binding/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
+  `Binding/Bound/Reports/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
 - `BindReportSection` runs in `DataBinder.Bind` right after `BindFileSection`; `ResolveReports` runs
   post-build after `ResolveFiles` (the FILE STATUS capture-then-resolve pattern — ONE resolution point).
 - **Geometry defaults** per §2023:13.18.39.4 GR3 (HEADING→1; FIRST DETAIL→HEADING; LAST CH→LD else FOOTING else

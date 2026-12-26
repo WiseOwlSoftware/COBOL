@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
 /// What gates an occurrence of a report entry when its group is presented: the PRESENT WHEN chain (§2023:13.18.41.4 GR2b), the VARYING counters

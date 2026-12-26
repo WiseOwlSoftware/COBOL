@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>One PRESENT WHEN clause as written (ISO §2023:13.18.41 Format 1): one object, shared by the chain of every occurrence its
 /// condition gates (<see cref="IReportPresence.PresentWhenClauses"/>). The condition itself is bound from

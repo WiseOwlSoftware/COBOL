@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -38,8 +39,8 @@ internal sealed class DataBindResult
     /// <summary>The report description entries the element declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>).</summary>
     public required ReportScope Reports { get; init; }
 
-    /// <summary>The screen records the element declares and the GLOBAL ones it inherits (<see cref="ScreenSection.ScreenScope"/>).</summary>
-    public ScreenSection.ScreenScope Screens { get; init; } = new();
+    /// <summary>The screen records the element declares and the GLOBAL ones it inherits (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope"/>).</summary>
+    public WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope Screens { get; init; } = new();
 
     /// <summary>The element's checking flags (<see cref="Model.UnitChecking"/>).</summary>
     public required UnitChecking UnitChecking { get; init; }
@@ -124,7 +125,7 @@ internal sealed record ConfigurationFacts(
 
     /// <summary>The CRT status item and the cursor locator the SPECIAL-NAMES paragraph names (ISO §2023:12.3.7.3 SR29, SR30), which
     /// every ACCEPT screen statement of the element stores through (<c>ConfigurationSlice.Screen</c>).</summary>
-    public Bound.ScreenSpecialNames Screen { get; init; } = Bound.ScreenSpecialNames.None;
+    public WiseOwl.Cobol.Compiler.Binding.Model.ScreenSpecialNames Screen { get; init; } = WiseOwl.Cobol.Compiler.Binding.Model.ScreenSpecialNames.None;
 
     /// <summary>The characters of every currency string the element's CURRENCY SIGN clauses define (ISO §2023:12.3.7.4 GR13), the
     /// implied one included: what an operator may key as currency in a numeric-edited screen field (§2023:14.9.1.4 GR20).</summary>
