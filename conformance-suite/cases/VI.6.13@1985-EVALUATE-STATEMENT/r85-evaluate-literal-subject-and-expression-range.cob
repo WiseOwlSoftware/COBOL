@@ -11,6 +11,10 @@
       *> included (§1985:VI.6.13.4 GR1g), so the literal 4 is in the
       *> third. The literal "B" is not equal to X, which is "A", and is
       *> in the range X to Y, "A" to "C".
+      *> Arithmetic-expression-3 and -4: after ALSO, 4 is not in the
+      *> range 5 to 7 and is in the range 3 to 5. Fails if a range
+      *> after ALSO takes only identifiers and literals, or if only its
+      *> first end is evaluated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85EVLX.
        DATA DIVISION.
@@ -29,6 +33,13 @@
            EVALUATE "B"
                WHEN X DISPLAY "A"
                WHEN X THRU Y DISPLAY "A TO C"
+               WHEN OTHER DISPLAY "OTHER"
+           END-EVALUATE.
+           EVALUATE X ALSO N
+               WHEN "A" ALSO N + 1 THRU N + 3
+                   DISPLAY "ALSO 5 TO 7"
+               WHEN "A" ALSO N - 1 THROUGH N + 1
+                   DISPLAY "ALSO 3 TO 5"
                WHEN OTHER DISPLAY "OTHER"
            END-EVALUATE.
            STOP RUN.
