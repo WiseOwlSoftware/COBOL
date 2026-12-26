@@ -102,10 +102,10 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             // A phrase word this function does not take — REPORTED, not silently staged: the
             // OMITTED arm above reports and this arm does too, so `FUNCTION EXP10(LEADING)` never compiles with zero
             // diagnostics and throws at run time (§2023:4.2.2 ¶3 obliges the indication).
-            ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentNotAValue.ReservedWordWrittenArgumentNot, kw.GetText(), function is { } named
+            ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentNotAValue.ReservedWordWrittenArgumentNot, WrittenSource.Of(kw), function is { } named
                     ? $", and the general format of FUNCTION {named.Name} has no phrase that takes it there ({IntrinsicCitations.GeneralFormat(ctx.Edition.Edition, named.Id)})"
                     : "");
-            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{WrittenSource.Of(kw)}'");
         }
         if (a.nonNumericLiteral() is { } nn)
             // Asked of the parse node first, so an ordinary literal is bound ONCE (by NonNumericOperand) and its

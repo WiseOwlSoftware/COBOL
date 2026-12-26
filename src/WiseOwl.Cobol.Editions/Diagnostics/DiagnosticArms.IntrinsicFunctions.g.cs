@@ -152,8 +152,8 @@ public static partial class DiagnosticArms
             "FUNCTION {0} argument-2 shall contain at least one non-space character and none of the digits 0-9, the characters '*' "
             + "'+' '-' ',' '.', or the letter pair CR/DB in any case ({1})");
 
-        public static readonly DiagnosticArm FunctionSubstituteArgument2PairZero = new(DiagnosticCatalog.IntrinsicArgumentClass,
-            "FUNCTION SUBSTITUTE argument-2 of pair {0} is of zero length, which {1} does not admit");
+        public static readonly DiagnosticArm FunctionSubstituteArgument2Zero = new(DiagnosticCatalog.IntrinsicArgumentClass,
+            "FUNCTION SUBSTITUTE argument-{0} is of zero length, which {1} does not admit");
 
         public static readonly DiagnosticArm PermissiveAcceptsCoercionExtension = new(DiagnosticCatalog.IntrinsicArgumentClass,
             "{0}. --permissive accepts it as a coercion extension");

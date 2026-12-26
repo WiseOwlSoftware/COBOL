@@ -53,8 +53,8 @@
       "citations": []
     },
     {
-      "name": "FunctionSubstituteArgument2PairZero",
-      "template": "FUNCTION SUBSTITUTE argument-2 of pair {0} is of zero length, which {1} does not admit",
+      "name": "FunctionSubstituteArgument2Zero",
+      "template": "FUNCTION SUBSTITUTE argument-{0} is of zero length, which {1} does not admit",
       "citations": []
     },
     {
