@@ -16989,6 +16989,12 @@
     "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
    }
   },
+  "report_names_each_in_one_clause": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
   "release-record-of-an-fd-file-control": {
    "VCR-7.111": {
     "reached": false,
