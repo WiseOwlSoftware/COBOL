@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-L2_1-2",
- "notes": "§2002:9.1.13 GR L2.1: the USE EXCEPTION exception-name arm: an EC-I-O-AT-END procedure runs on AT END and an EC-I-O-INVALID-KEY procedure declared beside it does not. EcEmitter.EmitIoCheckEc dispatches by the raised condition."
+ "notes": "§2002:9.1.13 GR L2.1: the USE EXCEPTION exception-name arm: an EC-I-O-AT-END procedure runs on AT END and an EC-I-O-INVALID-KEY procedure declared beside it does not. DeclarativeDispatchEmitter.EmitIoCheckEc dispatches by the raised condition."
 }
