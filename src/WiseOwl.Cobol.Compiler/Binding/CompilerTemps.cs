@@ -139,6 +139,54 @@ internal sealed class CompilerTemps(DataBinder data)
         return Create(model, "__ARG-TEMP-", "__arg", "OTHER-KIND");
     }
 
+    /// <summary>THE ONE description of a RUN-TIME-LENGTH character carrier (§2023:8.5.1.10.4 — a dynamic-length elementary item "used as a sending operand … is treated as a fixed-length
+    /// data item whose length is the dynamic-length elementary item's current length"): a PICTURE of the category and usage with no static length. The temporary created from it is
+    /// given the §2023:8.5.1.10 limit. A sending value whose length is known at run time (<c>SendingValueTemp</c>) and the item of <see cref="ForExaminedCharacters"/> are this one
+    /// shape.</summary>
+    internal static DataItem CharacterCarrier(string cobolName, string csName, PicCategory category, Usage usage) => new()
+    {
+        Level = 1, CobolName = cobolName, ClrName = csName,
+        Pic = new PicInfo(category, usage, Length: 0, Digits: 0, Scale: 0, Signed: false),
+    };
+
+    /// <summary>The usage of a function result's character carrier: NATIONAL for category national, BIT for category boolean,
+    /// DISPLAY otherwise. ⛔ A boolean function's returned value "is a boolean item of usage bit" (ISO §2023:15.13.4 RV1), and
+    /// §2023:15.2 GR2 gives every boolean function "an implicit usage bit" - so the temporary that stands for it has that usage,
+    /// or a MOVE of it into a group (§2023:14.9.25.4 GR4's move "without conversion of data from one form of internal
+    /// representation to another") copies its '0'/'1' TEXT, a DISPLAY representation the function never had
+    /// (`MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G8` must store 11111111, not 00110001).</summary>
+    internal static Usage CharacterUsage(PicCategory category) => category switch
+    {
+        PicCategory.National => Usage.National,
+        PicCategory.Boolean => Usage.Bit,
+        _ => Usage.Display,
+    };
+
+    /// <summary>
+    /// ⛔ <b>THE CONCEPTUAL SENDING ITEM</b> of a statement whose own general rule DEFINES an elementary sender and
+    /// then stores it "according to the rules for the MOVE statement". ISO §2023:14.9.48.4 GR11c:
+    /// "The characters examined, excluding any delimiting characters, shall be treated as an elementary national
+    /// data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric data item,
+    /// and shall be moved into the current receiving area according to the rules for the MOVE statement" — and
+    /// GR11 d) says the same of the delimiting characters.
+    /// <para>The item has a RUN-TIME length (the number of characters examined), so it is the
+    /// <see cref="CharacterCarrier"/> shape, limited only by the largest character value the runtime carries. The
+    /// statement's emitter writes the characters into it and the receiver's store is an ordinary
+    /// <c>BoundMove</c> from it, BOUND through <c>MoveBinder.BindMoveOf</c> — so every receiver shape the
+    /// MOVE statement knows (ANY LENGTH, reference-modified, dynamic-length, national, group, JUSTIFIED, numeric)
+    /// is stored by the one MOVE mechanism rather than by a verb-private copy of it.</para>
+    /// <para>No step ahead of the statement fills it: its value is produced INSIDE the
+    /// statement, once per receiving area, by the carrying statement itself.</para></summary>
+    /// <param name="category">Category alphanumeric or national — GR11 c)'s two cases.</param>
+    /// <param name="tag">A short source tag for the temp's synthesized names.</param>
+    internal DataItem ForExaminedCharacters(PicCategory category, string tag)
+    {
+        var temp = Create(CharacterCarrier("__CONCEPT", "__concept", category, CharacterUsage(category)), "__CONCEPT-", "__concept", tag);
+        temp.IsDynamicLength = true;
+        temp.DynMaxSize = WiseOwl.Cobol.Runtime.CobolDynString.MaxLength;
+        return temp;
+    }
+
     /// <summary>The (temp, model) clone pairs <see cref="Create"/> produced — consumed by the
     /// run-unit emitter's post-bind re-sync: <c>StoreAsImage</c> is still MUTABLE while procedure bodies
     /// bind (a ref-mod store or a figurative MOVE inside the MODEL's own unit flips it AFTER a temp cloned
