@@ -103,8 +103,10 @@ public static partial class ConditionalCompilationProcessor
         // Step 3 — REPLACE over the expanded compilation group; a listing records the output-frame line and the physical line
         // of each match, which ToResultantFrame below carries to the resultant frame (DESIGN-listing.md section 4.4).
         var trace = copyProcessor.Trace;
+        var replacements = new ReplacementsInForce(edition, copyProcessor.InclusionReplacements);
         var resultant = ReplaceStatementProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
-            trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null);
+            trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null,
+            inForce: replacements);
         IReadOnlyList<(int Inclusion, int First, int Last)> LibraryTexts(int[] resultantLine) =>
             [.. run.LibraryTexts.Where(t => t.Count > 0).Select(t => (t.Inclusion, resultantLine[t.First] + 1, resultantLine[t.First + t.Count - 1] + 1))];
         if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records)
@@ -112,7 +114,7 @@ public static partial class ConditionalCompilationProcessor
             {
                 OmittedCobolWords = run.OmittedCobolWords,
                 LibraryTexts = new(() => LibraryTexts(ReplaceStatementProcessor.ReplaceLineMap(expanded, edition))),
-                InclusionFormats = copyProcessor.InclusionFormats,
+                InclusionFormats = copyProcessor.InclusionFormats, Replacements = replacements,
             };
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
@@ -127,7 +129,7 @@ public static partial class ConditionalCompilationProcessor
         {
             OmittedCobolWords = run.OmittedCobolWords,
             LibraryTexts = new(() => LibraryTexts(resultantLine)),
-            InclusionFormats = copyProcessor.InclusionFormats,
+            InclusionFormats = copyProcessor.InclusionFormats, Replacements = replacements,
         };
     }
 

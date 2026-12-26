@@ -547,6 +547,135 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>The phrase is one of the text that text manipulation gives (§2023:7.2.1): the text that the REPLACE statements in force there
+    /// replace by END-PERFORM stands after the implicit POP ALL, so its line, or the first of its lines, is read in the format saved. A
+    /// REPLACE statement no longer in force writes nothing.</summary>
+    [Theory]
+    [InlineData("REPLACE ==ENDPERF== BY ==END-PERFORM==.", "ENDPERF")]
+    [InlineData("REPLACE ==A B C== BY ==CONTINUE END-PERFORM==.", "A B C")]
+    [InlineData("REPLACE ==A B C== BY ==END-PERFORM==.", "A|B|C")]
+    [InlineData("REPLACE LEADING ==FIN-== BY ==END-==.", "FIN-PERFORM")]
+    [InlineData("REPLACE TRAILING ==-PERF== BY ==-PERFORM==.", "END-PERF")]
+    [InlineData("REPLACE ==E1== BY ==END-PERFORM==.|REPLACE ALSO ==E2== BY ==CONTINUE==.", "E1")]
+    [InlineData("REPLACE ==E1== BY ==END-PERFORM==.|REPLACE ALSO ==E1== BY ==CONTINUE==.|REPLACE LAST OFF.", "E1")]
+    [InlineData("REPLACE ==END-PERFORM== BY ==CONTINUE==.|REPLACE OFF.", "END-PERFORM")]
+    public void ThePhrase_IsTheOneAReplaceStatementWrites(string replace, string phrase)
+    {
+        foreach (bool savedFixed in (bool[])[false, true])
+        {
+            string Fixed(string line) => "           " + line;
+            string Saved(string line) => savedFixed ? Fixed(line) : line;
+            // The first line of the phrase is one of the format saved alone: at column 1, or after a sequence number area that holds a
+            // quotation symbol.
+            string[] phraseLines = phrase.Split('|');
+            if (savedFixed) phraseLines = ["A.\"   " + "     " + phraseLines[0], .. phraseLines[1..].Select(Fixed)];
+            var tree = Parse(savedFixed ? InitialReferenceFormat.Fixed : InitialReferenceFormat.Free, string.Join('\n',
+                [.. replace.Split('|').Select(Saved), Saved("IDENTIFICATION DIVISION."), Saved("PROGRAM-ID. PB8341U."),
+                Saved("PROCEDURE DIVISION."), Saved("PERFORM"), Saved("DISPLAY \"A\""), Saved("WHEN EC-SIZE"),
+                savedFixed ? "       >>SOURCE FORMAT IS FREE" : ">>SOURCE FORMAT IS FIXED", savedFixed ? "DISPLAY \"H\"" : Fixed("DISPLAY \"H\""),
+                .. phraseLines, savedFixed ? "      * A comment line of fixed form (" : "*> A comment line (", Saved("DISPLAY \"AFTER\"."),
+                Saved("STOP RUN."), ""]));
+            Assert.Contains("END-PERFORMDISPLAY\"AFTER\".STOPRUN.", tree.GetText(), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>The same for the text a REPLACING phrase replaces in the library text its COPY statement brings in: in that inclusion alone,
+    /// for another COPY statement brings in the same library text with another phrase.</summary>
+    [Fact]
+    public void ThePhrase_IsTheOneAReplacingPhraseWritesInItsInclusion()
+    {
+        string dir = ScratchDirectory.Create("pb8341_");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "PB8341U.cpy"), ">>SOURCE FORMAT IS FIXED\n           DISPLAY \"H\"\nE1\nE2\n");
+            var tree = Parse(InitialReferenceFormat.Free, """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PB8341V.
+                PROCEDURE DIVISION.
+                PERFORM
+                DISPLAY "ONE"
+                WHEN EC-SIZE
+                COPY PB8341U REPLACING ==E1== BY ==END-PERFORM== ==E2== BY ==DISPLAY "E2"==.
+                PERFORM
+                DISPLAY "TWO"
+                WHEN EC-SIZE
+                COPY PB8341U REPLACING ==E1 E2== BY ==END-PERFORM==.
+                DISPLAY "AFTER".
+                STOP RUN.
+                """, dir);
+            Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"E2\"PERFORM", tree.GetText(), StringComparison.Ordinal);
+            Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"AFTER\".", tree.GetText(), StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A line that both formats read as statements: in the fixed form in force, whose sequence number area holds EXIT, an inline
+    /// PERFORM of its own; in the free form saved, an EXIT PERFORM statement and the phrase. The handler goes on after it, so it is
+    /// the first.</summary>
+    [Fact]
+    public void ALineThatIsWholeInTheFormatInForce_IsReadInIt()
+    {
+        var tree = Parse(InitialReferenceFormat.Free, """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB8564U.
+            PROCEDURE DIVISION.
+            PERFORM
+            DISPLAY "A"
+            WHEN EC-SIZE
+            >>SOURCE FORMAT IS FIXED
+            EXIT       PERFORM 2 TIMES CONTINUE END-PERFORM
+            000100     DISPLAY "H"
+            END-PERFORM
+            DISPLAY "AFTER".
+            STOP RUN.
+            """);
+        Assert.Contains("WHENEC-SIZEPERFORM2TIMESCONTINUEEND-PERFORMDISPLAY\"H\"END-PERFORMDISPLAY\"AFTER\".", tree.GetText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>Two lines are comments of the free form the handler specifies and END-PERFORM in the fixed form saved. The sentence has no
+    /// legal text with both as comments, nor with the second as the phrase, which is tried first: that is taken back, and the first is
+    /// the phrase.</summary>
+    [Fact]
+    public void ALineTriedAsThePhrase_IsTakenBack_WhenTheTextAfterItIsNone()
+    {
+        var tree = Parse(InitialReferenceFormat.Fixed, """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB8564T.
+                   PROCEDURE DIVISION.
+                       PERFORM
+                         DISPLAY "ONE"
+                       WHEN EC-SIZE
+                   >>SOURCE FORMAT IS FREE
+            DISPLAY "H"
+            *>01       END-PERFORM
+                   >>SOURCE FORMAT IS FREE
+            >>PUSH SOURCE
+            *>         END-PERFORM
+            DISPLAY "FREE ONE"
+            >>POP SOURCE
+            STOP RUN.
+            """);
+        Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"FREE ONE\"STOPRUN.", tree.GetText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>What a source in error costs: each line of two readings in the sentence of the error adds readings, and no more than the
+    /// bound are tried. The error reported is the source's own.</summary>
+    [Fact]
+    public void ASourceInErrorWithManyLinesOfTwoReadings_IsRefusedAfterBoundedReadings()
+    {
+        var lines = new List<string> { "IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8564E.", "PROCEDURE DIVISION." };
+        for (int i = 0; i < 12; i++) lines.AddRange(["PERFORM", "CONTINUE", "WHEN EC-SIZE", "CONTINUE"]);
+        lines.Add(">>SOURCE FORMAT IS FIXED");
+        for (int i = 0; i < 24; i++) lines.Add("           CONTINUE".PadRight(75) + "END-PERFORM");
+        lines.AddRange(["           MOVE TO TO", .. Enumerable.Repeat("END-PERFORM", 12), "CONTINUE.", "STOP RUN."]);
+        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, DialectLevel = 2023 };
+        var fixedPoint = new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options));
+        var diagnostics = new DiagnosticBag();
+        Assert.Null(fixedPoint.Run(string.Join('\n', lines) + "\n", "pb8564e.cob", diagnostics).Tree);
+        Assert.InRange(fixedPoint.Readings, 2, 64);
+        Assert.Contains("near 'TO'", Assert.Single(diagnostics.Diagnostics, d => d.IsError).Message, StringComparison.Ordinal);
+    }
+
     // ── the normalizer's boundary rule, directly ───────────────────────────────────────────────────────────────
 
     /// <summary>The ops are boundaries BETWEEN physical lines: the PUSH after the line that ends imperative-statement-1
