@@ -2838,7 +2838,7 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.Concat(params System.ReadOnlySpan<s
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! source) -> string?
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.Cos(WiseOwl.Cobol.Runtime.CobolExact x) -> double
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.CosWide(WiseOwl.Cobol.Runtime.CobolWide x, int scale) -> double
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.CurrencyStringViolatesContentRules(string! currency) -> bool
+static WiseOwl.Cobol.Runtime.NumvalFunctions.CurrencyStringViolatesContentRules(string! currency) -> bool
 static WiseOwl.Cobol.Runtime.NumericArguments.DomainExactAdmitted(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain domain, string! function, string! rule) -> WiseOwl.Cobol.Runtime.CobolExact?
 static WiseOwl.Cobol.Runtime.NumericArguments.DomainWideAdmitted(WiseOwl.Cobol.Runtime.CobolWide value, int scale, WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain domain, string! function, string! rule) -> WiseOwl.Cobol.Runtime.CobolWide?
 static WiseOwl.Cobol.Runtime.NumericFunctions.Exp(WiseOwl.Cobol.Runtime.CobolExact x) -> double
@@ -2899,8 +2899,8 @@ static WiseOwl.Cobol.Runtime.SelectionFunctions.MinWide(params System.ReadOnlySp
 static WiseOwl.Cobol.Runtime.NumericFunctions.ModDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.NumericFunctions.ModWhole(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.NumericFunctions.ModWide(WiseOwl.Cobol.Runtime.CobolWide a, WiseOwl.Cobol.Runtime.CobolWide b) -> WiseOwl.Cobol.Runtime.CobolWide
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCDec(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDec(WiseOwl.Cobol.Runtime.CobolRounding mode, string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalCDec(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalFDec(WiseOwl.Cobol.Runtime.CobolRounding mode, string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.SelectionFunctions.OrdMaxAt(System.ReadOnlySpan<System.Int128> v, System.ReadOnlySpan<int> s) -> long
 static WiseOwl.Cobol.Runtime.SelectionFunctions.OrdMaxDec(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolDec> xs) -> long
 static WiseOwl.Cobol.Runtime.SelectionFunctions.OrdMaxExact(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolExact> xs) -> long
@@ -2948,8 +2948,8 @@ static WiseOwl.Cobol.Runtime.StatisticalFunctions.SumWhole(params System.ReadOnl
 static WiseOwl.Cobol.Runtime.StatisticalFunctions.SumWide(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolWide> xs) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.Tan(WiseOwl.Cobol.Runtime.CobolExact x) -> double
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.TanWide(WiseOwl.Cobol.Runtime.CobolWide x, int scale) -> double
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalC(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> long
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalF(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true, int? capacityExponent = null) -> long
+static WiseOwl.Cobol.Runtime.NumvalFunctions.TestNumvalC(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> long
+static WiseOwl.Cobol.Runtime.NumvalFunctions.TestNumvalF(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true, int? capacityExponent = null) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Trim(string! s, long mode, params System.ReadOnlySpan<string!> chars) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TrimEnumerated(string![]! lead, long mode, params System.ReadOnlySpan<string!> chars) -> string!
 static WiseOwl.Cobol.Runtime.NumericFunctions.TruncDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -3542,6 +3542,14 @@ static WiseOwl.Cobol.Runtime.NumericFunctions.Log10(WiseOwl.Cobol.Runtime.CobolD
 static WiseOwl.Cobol.Runtime.NumericFunctions.Log10(double x) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.ModScaled(System.Int128 a, System.Int128 b) -> System.Int128
 static WiseOwl.Cobol.Runtime.NumericFunctions.ModScaled(System.Int128 a, System.Int128 b) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCLocaleDec(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalCLocaleDec(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalDec(string! text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalDec(string! text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) -> WiseOwl.Cobol.Runtime.CobolDec
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDouble(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalFDouble(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFSingle(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
+static WiseOwl.Cobol.Runtime.NumvalFunctions.NumvalFSingle(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.Pi() -> double
 static WiseOwl.Cobol.Runtime.NumericFunctions.Pi() -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.PresentValueBase(WiseOwl.Cobol.Runtime.CobolDec? rate) -> double
@@ -3576,6 +3584,10 @@ static WiseOwl.Cobol.Runtime.NumericFunctions.Sqrt(double x) -> double
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.Tan(WiseOwl.Cobol.Runtime.CobolDec x) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.Tan(double x) -> double
 static WiseOwl.Cobol.Runtime.TrigonometricFunctions.Tan(double x) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumval(string! text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) -> long
+static WiseOwl.Cobol.Runtime.NumvalFunctions.TestNumval(string! text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalCLocale(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> long
+static WiseOwl.Cobol.Runtime.NumvalFunctions.TestNumvalCLocale(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> long
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.Truncate(System.Int128 v, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.NumericFunctions.Truncate(System.Int128 v, int scale) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.TruncateReal(double v) -> double
@@ -3584,6 +3596,7 @@ WiseOwl.Cobol.Runtime.FinancialFunctions
 WiseOwl.Cobol.Runtime.NumericArguments
 WiseOwl.Cobol.Runtime.NumericFunctions
 WiseOwl.Cobol.Runtime.NumericResults
+WiseOwl.Cobol.Runtime.NumvalFunctions
 WiseOwl.Cobol.Runtime.SelectionFunctions
 WiseOwl.Cobol.Runtime.StatisticalFunctions
 WiseOwl.Cobol.Runtime.TrigonometricFunctions

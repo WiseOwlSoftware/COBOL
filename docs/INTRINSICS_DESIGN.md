@@ -1221,7 +1221,7 @@ argument: `IntegerDateFormBounded` (2002; the year of the four integer-date conv
 `CobolDate` counts Gregorian days arithmetically instead of through `System.DateTime`, which ends at 9999;
 `IntegerDateFormUnbounded` → `unbounded: true`) and `NumvalCCurrencyContentRules` (2002; NUMVAL-C's argument-2 has no content
 rule at 85; `CurrencyContentUnrestricted` → `contentUnrestricted: true`, and the one copy of the rule,
-`CobolIntrinsics.CurrencyStringViolatesContentRules`, serves the binder's literal screen and the runtime's data-item screen).
+`NumvalFunctions.CurrencyStringViolatesContentRules`, serves the binder's literal screen and the runtime's data-item screen).
 A per-position argument PREDICATE whose wording starts later carries that edition itself (`ArgPredicate.Since`, asked through
 `AppliesAt`): ORD's category predicate starts at 2002 because §1989:A.2.31.3 AR1 says CLASS alphanumeric, which holds the
 edited categories; every 1985 function's category row follows its 1989 sentence.

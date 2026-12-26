@@ -178,45 +178,45 @@ public sealed class CobolIntrinsicsDecTests
     [Fact]
     public void NumvalDec_IsTheParsedValueAtTheParsedScale()
     {
-        var v = CobolIntrinsics.NumvalDec("1.2345678");
+        var v = NumvalFunctions.NumvalDec("1.2345678");
         Assert.Equal((System.Int128)12345678, v.Sig);                        // identity: the PARSED scale (7),
         Assert.Equal(-7, v.Exp);                                             //   never the native ≥6 floor
-        AssertDec(D(-5, 1), CobolIntrinsics.NumvalDec("0.5CR"));             // §2023:15.67.4 RV2 — CR negates
-        AssertDec(D(-5, 1), CobolIntrinsics.NumvalDec(" - 0.5 "));           // §2023:15.67.3 AR2 — spaces before the digit
-        AssertDec(D(1500, 3), CobolIntrinsics.NumvalDec("1.500"));           // trailing zeros keep their scale
+        AssertDec(D(-5, 1), NumvalFunctions.NumvalDec("0.5CR"));             // §2023:15.67.4 RV2 — CR negates
+        AssertDec(D(-5, 1), NumvalFunctions.NumvalDec(" - 0.5 "));           // §2023:15.67.3 AR2 — spaces before the digit
+        AssertDec(D(1500, 3), NumvalFunctions.NumvalDec("1.500"));           // trailing zeros keep their scale
         // A 34-digit argument is legal under the standard-decimal cap (§2023:15.67.3 AR4) and exact (§2023:8.8.1.5.2's
         // 34 digits) — the native projection saturated its Int128 rescale on this input.
         // ⛔ The cap is passed EXPLICITLY because the family's one convention is that the OMITTED default is the
         // NATIVE §2023:15.67.3 AR3 cap of 31 (these bodies serve native arithmetic too, and the
         // emitter names the cap exactly when the mode's cap differs).
-        var n34 = CobolIntrinsics.NumvalDec("1234567890123456789012345678901234", digitCap: 34);
+        var n34 = NumvalFunctions.NumvalDec("1234567890123456789012345678901234", digitCap: 34);
         Assert.Equal(System.Int128.Parse("1234567890123456789012345678901234"), n34.Sig);
         Assert.Equal(0, n34.Exp);
-        AssertDec(D(125, 1), CobolIntrinsics.NumvalDec("12,5", commaMode: true));   // §2023:15.67.3 AR5
+        AssertDec(D(125, 1), NumvalFunctions.NumvalDec("12,5", commaMode: true));   // §2023:15.67.3 AR5
     }
 
     [Fact]
     public void NumvalCDec_ConsumesCurrencyAndGrouping_Exactly()
     {
-        AssertDec(D(12345678901234, 10), CobolIntrinsics.NumvalCDec("$1,234.5678901234", "$"));   // §2023:15.68.4 RV2
-        AssertDec(D(-12345, 2), CobolIntrinsics.NumvalCDec("R123.45CR", "R"));                    // the r4a position
-        AssertDec(D(-12345, 2), CobolIntrinsics.NumvalCDec("usd 123.45-", "USD", anycase: true)); // r4f
+        AssertDec(D(12345678901234, 10), NumvalFunctions.NumvalCDec("$1,234.5678901234", "$"));   // §2023:15.68.4 RV2
+        AssertDec(D(-12345, 2), NumvalFunctions.NumvalCDec("R123.45CR", "R"));                    // the r4a position
+        AssertDec(D(-12345, 2), NumvalFunctions.NumvalCDec("usd 123.45-", "USD", anycase: true)); // r4f
     }
 
     [Fact]
     public void NumvalFDec_LiftsTheExponent_ThroughTheOneRangeCheck()
     {
-        AssertDec(D(15, 9), CobolIntrinsics.NumvalFDec(Nafz, "1.5E-8"));                  // 15 × 10^(−8−1)
-        AssertDec(D(123456789012345, 17), CobolIntrinsics.NumvalFDec(Nafz, "1.23456789012345E-3"));
-        var big = CobolIntrinsics.NumvalFDec(Nafz, "1E+40");                               // in range, exact
+        AssertDec(D(15, 9), NumvalFunctions.NumvalFDec(Nafz, "1.5E-8"));                  // 15 × 10^(−8−1)
+        AssertDec(D(123456789012345, 17), NumvalFunctions.NumvalFDec(Nafz, "1.23456789012345E-3"));
+        var big = NumvalFunctions.NumvalFDec(Nafz, "1E+40");                               // in range, exact
         Assert.Equal((System.Int128)1, big.Sig);
         Assert.Equal(40, big.Exp);
-        AssertDec(D(-350, 1), CobolIntrinsics.NumvalFDec(Nafz, " - 35E+0 "));              // §2023:15.69.3 AR5's legal spaces
-        var split = CobolIntrinsics.NumvalFDec(Nafz, "1.5E+1 2");                          // AR5: a space inside n is ignored
+        AssertDec(D(-350, 1), NumvalFunctions.NumvalFDec(Nafz, " - 35E+0 "));              // §2023:15.69.3 AR5's legal spaces
+        var split = NumvalFunctions.NumvalFDec(Nafz, "1.5E+1 2");                          // AR5: a space inside n is ignored
         Assert.Equal((System.Int128)15, split.Sig);
         Assert.Equal(11, split.Exp);                                                       // 1.5 × 10^12
         // A 4-digit E-exponent can leave decimal128 (§2023:8.8.1.5.2 GR2) — the ONE range check every SDIDI result gets.
-        var ex = Assert.Throws<CobolSizeError>(() => CobolIntrinsics.NumvalFDec(Nafz, "1E+9999"));
+        var ex = Assert.Throws<CobolSizeError>(() => NumvalFunctions.NumvalFDec(Nafz, "1E+9999"));
         Assert.Equal("EC-SIZE-OVERFLOW", ex.EcName);
     }
 
@@ -237,10 +237,10 @@ public sealed class CobolIntrinsicsDecTests
         // §2023:15.69.4 RV2 approximation is resolved to r3's exact value, so ONE projection serves every mode and the
         // agreement question is answered by construction. What is still worth asserting is that the three read one
         // scan: the value is the parsed one at its OWN scale — no working scale, no receiver.
-        AssertDec(CobolIntrinsics.NumvalDec(text), CobolIntrinsics.NumvalCDec(text, "¤"));
+        AssertDec(NumvalFunctions.NumvalDec(text), NumvalFunctions.NumvalCDec(text, "¤"));
         if (!text.Contains("CR"))   // NUMVAL-F has no CR form (§2023:15.69.3 AR1)
-            Assert.Equal(CobolIntrinsics.NumvalDec(text).ToUnscaled(9, CobolRounding.Truncation),
-                         CobolIntrinsics.NumvalFDec(Nafz, text).ToUnscaled(9, CobolRounding.Truncation));
+            Assert.Equal(NumvalFunctions.NumvalDec(text).ToUnscaled(9, CobolRounding.Truncation),
+                         NumvalFunctions.NumvalFDec(Nafz, text).ToUnscaled(9, CobolRounding.Truncation));
     }
 
     /// <summary>The reject projections are SHARED: a non-conforming argument yields the §2023:15.3 default (0)
@@ -251,8 +251,8 @@ public sealed class CobolIntrinsicsDecTests
     [InlineData("")]                                         // r1c — no digit anywhere
     public void NumvalFamily_RejectProjection_IsSharedAcrossModes(string text)
     {
-        AssertDec(D(0, 0), CobolIntrinsics.NumvalDec(text, digitCap: 34));
-        AssertDec(D(0, 0), CobolIntrinsics.NumvalCDec(text, "¤", digitCap: 34));
-        AssertDec(D(0, 0), CobolIntrinsics.NumvalFDec(Nafz, text));
+        AssertDec(D(0, 0), NumvalFunctions.NumvalDec(text, digitCap: 34));
+        AssertDec(D(0, 0), NumvalFunctions.NumvalCDec(text, "¤", digitCap: 34));
+        AssertDec(D(0, 0), NumvalFunctions.NumvalFDec(Nafz, text));
     }
 }

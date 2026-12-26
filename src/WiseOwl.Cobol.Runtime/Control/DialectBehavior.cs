@@ -176,7 +176,7 @@ public enum DialectBehavior
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
     /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
     /// are <c>NumvalCBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
-    /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
+    /// for a data item) and <c>NumvalFunctions.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
 
     /// <summary>ISO/IEC 1989:2023 §2023:13.18.43.4 GR19 — "If the number of bytes in the logical record to be written is

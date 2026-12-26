@@ -232,7 +232,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   §2023:15.68.4 RV1 "the numeric value represented by argument-1", and §2023:15.69.4 RV3 says it outright for NUMVAL-F
 >   under standard-decimal (r2 grants NATIVE and standard-binary the approximation) — and §2023:15.4.1 places it in
 >   an SDIDI temporary. So the standard-mode value is the ONE positional scan's (sign, unscaled, frac[, exp])
->   lifted to `CobolDec` EXACTLY at the parsed scale (`CobolIntrinsics.NumvalDec` / `NumvalCDec` / `NumvalFDec`
+>   lifted to `CobolDec` EXACTLY at the parsed scale (`NumvalFunctions.NumvalDec` / `NumvalCDec` / `NumvalFDec`
 >   — projections of the same `NvScan`/`NvfScan` the native twins and the TEST- validators ride, sharing the
 >   native twins' reject projections), dispatched by `IntrinsicRenderer.RenderDec`'s NUMVAL arm, which routes
 >   UNCONDITIONALLY under the standard modes (the argument is a string — no carrier question arises). No working

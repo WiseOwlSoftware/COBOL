@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_70",
- "notes": "§2002:15.5 Table 22 row 70 + §2002:15.75.3 RV1 (checked): 0 when conforming, else the position of the first character in error. T22_70 passes at 2002: ' 123' gives 0 and '1X3' gives 2; a compiler returning another code for the bad string fails. National argument accepted (my probe drafts/w3s04/probe71.cob: TEST-NUMVAL(N' 1x3') = 3). Code: CobolIntrinsics.TestNumval."
+ "notes": "§2002:15.5 Table 22 row 70 + §2002:15.75.3 RV1 (checked): 0 when conforming, else the position of the first character in error. T22_70 passes at 2002: ' 123' gives 0 and '1X3' gives 2; a compiler returning another code for the bad string fails. National argument accepted (my probe drafts/w3s04/probe71.cob: TEST-NUMVAL(N' 1x3') = 3). Code: NumvalFunctions.TestNumval."
 }

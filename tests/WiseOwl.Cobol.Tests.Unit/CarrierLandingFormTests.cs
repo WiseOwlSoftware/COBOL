@@ -141,14 +141,14 @@ public sealed class CarrierLandingFormTests
     public void NumvalFamily_PastTheCarrier_IsTheExactValue_WithNoLanding()
     {
         Assert.Equal(Int128.Parse("5000000000000000000000000000000"),
-            CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, "5E+30").ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, "5E+30").ToUnscaled(0, CobolRounding.Truncation));
         Assert.Equal(Int128.Parse("-1000000"),
-            CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, "-1E+6").ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, "-1E+6").ToUnscaled(0, CobolRounding.Truncation));
         // The same 31-digit argument through the ONE NUMVAL projection: exact, with no landing to choose.
         Assert.Equal(Int128.Parse("1234567890123456789012345678901"),
-            CobolIntrinsics.NumvalDec("1234567890123456789012345678901").ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalDec("1234567890123456789012345678901").ToUnscaled(0, CobolRounding.Truncation));
         Assert.Equal(Int128.Parse("1234567890123456789012345678901"),
-            CobolIntrinsics.NumvalCDec("$1234567890123456789012345678901", "$").ToUnscaled(0, CobolRounding.Truncation));
+            NumvalFunctions.NumvalCDec("$1234567890123456789012345678901", "$").ToUnscaled(0, CobolRounding.Truncation));
     }
 
     // ── the NATIVE Int128 carrier's two landings ─────────────────────────────────────────────

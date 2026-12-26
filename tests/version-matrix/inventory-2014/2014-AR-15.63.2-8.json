@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.63.2-8",
  "rule-digest": "d9a27dcb47d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#DigitCapExceeded; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#DigitCapExceeded; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/l1_numval_family_standard_decimal_cap",
  "notes": "§2014:15.63.2 AR8. Arms: standard-decimal 34 accepted and 35 refused (NVC34, NVC35=0); standard-binary cannot be put in effect (not claimed)."
 }

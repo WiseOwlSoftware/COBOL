@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.64.2-3",
  "rule-digest": "72fc7224fbbc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#DigitCapExceeded; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#DigitCapExceeded; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/l1_numval_family_standard_decimal_cap",
  "notes": "§2014:15.64.2 AR3. Arms: standard-decimal 34 significand digits accepted, 35 refused (NVF34, NVFS34, NVF35=0); standard-binary cannot be put in effect (not claimed)."
 }
