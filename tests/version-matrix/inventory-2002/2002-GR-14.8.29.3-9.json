@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-14.8.29.3-9",
  "rule-digest": "9d2049712ed2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ConflictOnLockedRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PeekSequentialRecordId; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PeekRandomReadRecordId; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PeekSequentialRecordId; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PeekRandomReadRecordId; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ConflictOnLockedRecord",
  "test-ref": "conformance:cases/14.9.30-READ/pb338_read_conflict_position; conformance:cases/14.9.30-READ/pb338_random_read_conflict_position",
- "notes": "§2002:14.8.29.3 GR9 \"If the record operation conflict condition exists as a result of the READ statement: a) The ...\" Observed at 2002: a conflict gave '51', the next READ NEXT met the same record, and it was read when the lock went. Link right: GR-14.9.30.4-10 has the same words and effect.",
+ "notes": "§2002:14.8.29.3 GR9 \"If the record operation conflict condition exists as a result of the READ statement: a) The ...\" Observed at 2002: a conflict gave '51', the next READ NEXT met the same record, and it was read when the lock went. Link right: GR-14.9.30.4-10 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ConflictOnLockedRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

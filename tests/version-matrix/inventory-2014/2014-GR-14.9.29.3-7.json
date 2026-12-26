@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.29.3-7",
  "rule-digest": "4bdcbe676ef8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#LocksEffective; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ApplyPostReadLockActions",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_read_lock_mode_governs; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-6-2",
- "notes": "Legs that differ only in the LOCK MODE clause give R1-R3 00 against R4 51. §2014:14.9.29.3 GR7."
+ "notes": "Legs that differ only in the LOCK MODE clause give R1-R3 00 against R4 51. §2014:14.9.29.3 GR7. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

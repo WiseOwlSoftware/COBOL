@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.29.3-9",
  "rule-digest": "27429e9d3c2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ConflictOnLockedRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ConflictOnLockedRecord",
  "test-ref": "conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-8-2",
- "notes": "Arms: no RETRY gives the conflict 51; each RETRY form makes the further attempts and sets its own status (pb346 lines). §2014:14.9.29.3 GR9."
+ "notes": "Arms: no RETRY gives the conflict 51; each RETRY form makes the further attempts and sets its own status (pb346 lines). §2014:14.9.29.3 GR9. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ConflictOnLockedRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

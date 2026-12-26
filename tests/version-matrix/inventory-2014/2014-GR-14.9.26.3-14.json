@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-14",
  "rule-digest": "c9fb299f4294",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermissionDenied",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermissionDenied; src/WiseOwl.Cobol.Runtime/IO/Host/HostFile.cs#PermitsWrite",
  "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_not_read_back; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_open_use_declarative; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_seq_relative",
- "notes": "OPEN I-O of a file that cannot support I-O gives 37 (PA OPEN I-O 37); a successful I-O open is in I-O mode (REWRITE cells of Table 21)."
+ "notes": "OPEN I-O of a file that cannot support I-O gives 37 (PA OPEN I-O 37); a successful I-O open is in I-O mode (REWRITE cells of Table 21). retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }
