@@ -329,8 +329,9 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+130 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.7-SPECIAL-NAMES/alphabet-character-twice-in-one-literal`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb1557_full_alphabet_ordinals_85`

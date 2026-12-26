@@ -346,7 +346,7 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-101 conformance-suite test(s) name a rule of this entry in their header:
+102 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
@@ -379,6 +379,7 @@ TOTAL  400
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column-control`
 - `conformance-suite/cases/13.15-Report-group-description/report-group-level-00`
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/sum-counter-qualified-by-its-report-group-85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_4-p1`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`

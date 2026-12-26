@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-101 conformance-suite test(s) name a rule of this entry in their header:
+102 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
@@ -256,5 +256,6 @@ OBO
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-function-operand-m3`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-function-operand-s3`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2-function-advancing-operand`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-numeric-function-85`
 - `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5240_key_function_identifier`
 <!-- /generated:proven-by -->

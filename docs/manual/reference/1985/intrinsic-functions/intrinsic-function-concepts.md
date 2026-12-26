@@ -219,7 +219,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb62-all-subscript-mod`
 - `conformance-suite/cases/15.3-Arguments/pb62-subscript-mod-control`
@@ -274,4 +274,6 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x03`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x42`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x43`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
 <!-- /generated:proven-by -->
