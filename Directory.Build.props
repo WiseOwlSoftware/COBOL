@@ -23,7 +23,7 @@
          public surface (src/WiseOwl.Cobol.Runtime/PublicAPI.Shipped.txt) or a codec's image layout changes incompatibly;
          RuntimeAbiPinDriftTests pins it beside the surface's hash in src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin, a file
          scripts/abi_pin.py writes (its bump command raises this number and measures; kb/Work PB3610). -->
-    <Version>62.0.0</Version>
+    <Version>63.0.0</Version>
     <!-- IDE0005 (an unnecessary using directive) is reported by every build (owner 2026-12-16), and so is an error under
          TreatWarningsAsErrors. The compiler reports it only with the code-style analyzers on in the build and with the
          documentation comments parsed (GenerateDocumentationFile). Parsing them also reports the documentation-comment

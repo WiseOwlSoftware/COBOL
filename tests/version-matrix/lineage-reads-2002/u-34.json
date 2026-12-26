@@ -1019,7 +1019,7 @@
      "the subset of argument-1 values giving distinct sequences (>= 0..32767)"
     ],
     "evidence-2002": [
-     "unit:RandomSeedSubsetTests are runtime-only (NumericFunctions.Random, no edition)",
+     "unit:RandomSeedSubsetTests are runtime-only (CobolIntrinsics.Random, no edition)",
      "probe rnd/rnd.cob at --std 2002: RANDOM(0), (32767), (65535), (2147483648 -> aliases to 0, as documented) identical to 2023"
     ],
     "citations": [

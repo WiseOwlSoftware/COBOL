@@ -375,7 +375,7 @@
       "check": "OK"
      }
     ],
-    "reason": "Same words. In 2002 the implied OFF means only GR3: no seconds value above 59 from ACCEPT ... TIME, CURRENT-DATE or WHEN-COMPILED. 2023 widened what OFF governs (FORMATTED-CURRENT-DATE, SECONDS-PAST-MIDNIGHT, formatted time values), and that is where the twin's witness l1_fdt_argument3_time_form lives (2014 functions, refused at 2002). At 2002 the three sources read the runtime clock (DateTimeFunctions.CurrentDate -> RunUnit.Current.Clock.Now(); the leap-second flag reaches only the 2014 formatted-time intrinsics via IntrinsicRenderer LeapSecondFlag), which never yields second 60, so the implied OFF holds; probe leap-default.cob prints SECONDS<=59 at 2002.",
+    "reason": "Same words. In 2002 the implied OFF means only GR3: no seconds value above 59 from ACCEPT ... TIME, CURRENT-DATE or WHEN-COMPILED. 2023 widened what OFF governs (FORMATTED-CURRENT-DATE, SECONDS-PAST-MIDNIGHT, formatted time values), and that is where the twin's witness l1_fdt_argument3_time_form lives (2014 functions, refused at 2002). At 2002 the three sources read the runtime clock (CobolDate.CurrentDate -> RunUnit.Current.Clock.Now(); the leap-second flag reaches only the 2014 formatted-time intrinsics via IntrinsicRenderer LeapSecondFlag), which never yields second 60, so the implied OFF holds; probe leap-default.cob prints SECONDS<=59 at 2002.",
     "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-q-03/leap-default.cob",
     "widening": "2023 OFF also governs FORMATTED-CURRENT-DATE, SECONDS-PAST-MIDNIGHT and formatted time values (7.3.17.4 GR5, GR7); 2002 OFF governs only the three sources of GR3",
     "scope-2002": [

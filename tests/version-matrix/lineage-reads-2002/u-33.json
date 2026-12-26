@@ -1529,7 +1529,7 @@
    {
     "rule-id": "2002-RV-15.80.2-1",
     "verdict": "UPHELD",
-    "reason": "The 21-position table is character-for-character the same, ranges included (the '+' hours are 00 through 13 in both). The LEAP-SECOND directive exists in 2002 (7.2.14) with the same ON/OFF positions 13-14 semantics. The pointer row RV-15.99.3-1 is DOCUMENTED-NON-SUPPORT only for a host at +14:00, which neither table can express, and the 2002 table has the same hole. One formatter (DateTimeFunctions.Format21) serves every edition, and the row's own 'editions' field is '85,2002,2014,2023'. No 2002-only form.",
+    "reason": "The 21-position table is character-for-character the same, ranges included (the '+' hours are 00 through 13 in both). The LEAP-SECOND directive exists in 2002 (7.2.14) with the same ON/OFF positions 13-14 semantics. The pointer row RV-15.99.3-1 is DOCUMENTED-NON-SUPPORT only for a host at +14:00, which neither table can express, and the 2002 table has the same hole. One formatter (CobolDate.Format21) serves every edition, and the row's own 'editions' field is '85,2002,2014,2023'. No 2002-only form.",
     "citations": [
      {
       "cite": "§2002:15.80.2 RV1",
