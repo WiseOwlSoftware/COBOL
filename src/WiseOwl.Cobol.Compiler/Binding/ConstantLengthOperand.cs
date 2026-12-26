@@ -22,6 +22,15 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// whose home is the data binder's.</summary>
 internal sealed class ConstantLengthOperand(DataBinder owner)
 {
+    /// <summary>The last length phrase read has no value because the description it measures is refused: that refusal is the one report.</summary>
+    internal bool RestsOnRefusedDescription { get; private set; }
+
+    private T? OfRefusedDescription<T>() where T : class
+    {
+        RestsOnRefusedDescription = true;
+        return null;
+    }
+
     /// <summary>Is the token <paramref name="name"/> an INTEGER constant-name — the shape §2023:13.10.3 SR2 admits where a format
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
@@ -51,6 +60,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     {
         using var atOperand = owner.Edition.At(dref);
         waits = false;
+        RestsOnRefusedDescription = false;
         string? baseName = dref.cobolWord()?.GetText();
         if (baseName is null) return null;
         // The phrase and operand as §2023:13.10.2 names them, for every diagnostic below.
@@ -99,7 +109,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             }
             subscripts = resolver.Subscripts.SubscriptSegments(dref)?.Count ?? 0;
         }
-        if (LengthOperandItem(resolver, dref, baseName, w.Qualifiers, name, phrase, written, where, demanded, out waits)
+        if (LengthOperandItem(resolver, dref, baseName, w.Qualifiers, name, phrase, written, where, demanded, out waits, out var supply)
             is not { } item)
             return null;
         // ⛔ §2023:8.4.2.3.3 SR2/SR3/SR5 — THE SUBSCRIPTS AGAINST THE ITEM'S DIMENSIONS, through the ONE screen every
@@ -114,9 +124,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (isRegister && resolver.RegisterLengthOperandRefused(dref, item, w.SubscriptGroup is not null)) return null;
         if (LiteralSubscriptsRequired || w.SubscriptGroup is null)
         {
-            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, supply ?? item, subscripts)) return null;
         }
-        else if (resolver.Subscripts.ReadSubscripts(w, item, out _) is { } unread)
+        else if (resolver.Subscripts.ReadSubscripts(w, supply ?? item, out _) is { } unread)
         {
             // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
             // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
@@ -189,20 +199,22 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 else continue;
                 return null;
             }
-            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, supply ?? item, subscripts)) return null;
         }
         // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
         // and group SIGN applied — and the pipeline that applies them has not run yet: the operand's
         // description is completed now, by the same passes, before anything below reads it.
-        if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
+        // A level-66 item has none of its own: the item its RENAMES clause describes is measured (RenamedItem).
         if (item.Renames is { } renames)
         {
-            if (renames.Describes is false) return null;   // the RENAMES clause was refused, and that is its report
-            if (renames.IsAlias) item = renames.From!;     // "all of the data attributes of data-name-2" (§2023:13.18.45.4 GR1)
+            if (RenamedItem(owner.Demand.OutlineOf(item), renames.FromOperand, renames.ThruOperand, baseName, name, phrase, written, where)
+                is not { } renamed) return null;
+            item = renamed;
         }
+        if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
         // A description that was refused, or one that holds a refused entry, states no length to measure: that refusal is the report, and
         // the constant is a failed one, which no rule measures anything against.
-        if (RecordTree.SelfAndDescendantsOf(item).Any(static d => d.Pic is { IsRecovery: true })) return null;
+        if (RecordTree.SelfAndDescendantsOf(item).Any(static d => d.Pic is { IsRecovery: true })) return OfRefusedDescription<ConstantDef>();
         if (item.IsAnyLength)
         {
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandNotDescribedAnyLengthClause, where, phrase);
@@ -268,12 +280,15 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// its record is the one being described, its own entry and subordinates are
     /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>; the walk attaches them at their position).</item>
     /// <item>being described by the entry whose own description demanded the constant → the SR4 cycle.</item>
-    /// </list></summary>
+    /// </list>
+    /// <paramref name="supply"/> is set when the item is one written in an open description that a TYPE or SAME AS clause will copy: the
+    /// subordinate the clause supplies, which stands under the tables of the subject and so decides the subscripts.</summary>
     private DataItem? LengthOperandItem(
         ReferenceResolver resolver, Core.DataReferenceContext dref, string baseName, IReadOnlyList<string> qualifiers, string constantName,
-        string phrase, string written, string where, bool demanded, out bool waits)
+        string phrase, string written, string where, bool demanded, out bool waits, out DataItem? supply)
     {
         waits = false;
+        supply = null;
         // A subordinate a TYPE or SAME AS clause supplies exists once its subject is composed:
         // `M OF V` with `01 V TYPE T.` names T's M, copied under V only when V's clause is expanded.
         var reference = WrittenQualifiedName.Of(dref);
@@ -299,25 +314,43 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (laterWord is not null)
         {
             if (!demanded) { waits = true; return null; }
-            // A level-66 item of the record being described: "all of the data attributes of data-name-2 become the data attributes of
-            // data-name-1" (§2023:13.18.45.4 GR1), so data-name-2 is measured, and may be described already; the storage window a THROUGH
-            // phrase gives it (GR2) is the record's, whose description is not complete.
-            if (owner.Demand.RenamesOfOpenRecord(baseName) is { } renames)
-            {
-                if (renames.THRU() is null && renames.THROUGH() is null && WrittenQualifiedName.Of(renames.dataReference(0)) is { } renamed)
-                    return LengthOperandItem(resolver, renames.dataReference(0), renamed.Name, renamed.QualifierWords, constantName, phrase,
-                        written, where, demanded, out waits);
-                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DescriptionNotCompleteWhereReferencesLength, where, phrase, written,
-                    baseName, constantName);
-                return null;
-            }
             // Both orders are asked (`|`, not `||`): a word may be declared in a record not yet begun AND later in the
             // record being described, and qualification picks among them once all are bound.
             bool bound = false;
             foreach (var word in words.Where(owner.Demand.IsDescribedLater))
                 bound |= owner.Demand.BindLaterRecords(word) | owner.Demand.BindLaterEntriesOfOpenRecord(word);
             if (bound) item = FindComposed();
+            // A level-66 item of the record being described, whose entry follows every other of the record.
+            if (unresolvedHere() && owner.Demand.RenamesOfOpenRecord(baseName, qualifiers) is { } renames)
+            {
+                var clause = renames.Clause;
+                if (WrittenQualifiedName.Of(clause.dataReference(0)) is not { } from) return OfRefusedDescription<DataItem>();
+                WrittenDataName? thru = null;
+                if (clause.dataReference(1) is { } last)
+                {
+                    if (WrittenQualifiedName.Of(last) is not { } through) return OfRefusedDescription<DataItem>();
+                    thru = OperandOf(through);
+                }
+                return RenamedItem(renames.Record, OperandOf(from), thru, baseName, constantName, phrase, written, where);
+            }
             laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
+        }
+        // A subordinate that a TYPE or SAME AS clause supplies from a description that is still open: the clause cannot copy it yet, and the
+        // subordinate it will supply has the length of the one written there (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1).
+        if (unresolvedHere() && reference is { } supplied && owner.Demand.OutlinesWithOpenSource() is { Count: > 0 } outlines)
+        {
+            var found = outlines.Select(o => (Item: o.ItemNamed(OperandOf(supplied), out var place), Place: place)).Where(static f => f.Item is not null).ToList();
+            if (found is [var one])
+            {
+                supply = one.Place;
+                return one.Item;
+            }
+            if (item is null && outlines.Exists(static o => o.DependsOnOpenEntry))
+            {
+                owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DescriptionNotCompleteWhereReferencesLength, where, phrase, written,
+                    baseName, constantName);
+                return null;
+            }
         }
         if (item is not null && ambiguousRegister)
         {
@@ -350,6 +383,34 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         }
         return item;
     }
+
+    private static WrittenDataName OperandOf(WrittenQualifiedName name) => new(name.Name, name.QualifierWords);
+
+    /// <summary>What a length phrase measures for the level-66 item <paramref name="name"/> of <paramref name="record"/>: without THROUGH the item
+    /// <paramref name="from"/>, for "all of the data attributes of data-name-2 become the data attributes of data-name-1" (§2023:13.18.45.4 GR1);
+    /// with it, the area through <paramref name="thru"/> (GR2). Each is measured from the entries it needs alone, and the length depends on the
+    /// constant only when one of these does, which is reported here. Null then, and when a clause is refused, which is its own report.</summary>
+    private DataItem? RenamedItem(RecordOutline record, WrittenDataName from, WrittenDataName? thru, string name, string constantName,
+        string phrase, string written, string where)
+    {
+        if ((thru is { } last ? RenamedArea(record, name, from, last) : record.RenamesOperand(from)) is { } renamed) return renamed;
+        if (!record.DependsOnOpenEntry) return OfRefusedDescription<DataItem>();
+        owner.Edition.Error(DiagnosticArms.ConstantEntryRule.DescriptionNotCompleteWhereReferencesLength, where, phrase, written, name, constantName);
+        return null;
+    }
+
+    /// <summary>"An alphanumeric group item" (§2023:13.18.45.4 GR2) over the area from <paramref name="from"/> through <paramref name="thru"/> of
+    /// <paramref name="record"/>, so its length in character positions and in bytes is the area's; null when the area has none to state
+    /// (<see cref="RecordOutline.BytesThrough"/>).</summary>
+    private DataItem? RenamedArea(RecordOutline record, string name, WrittenDataName from, WrittenDataName thru) =>
+        record.BytesThrough(from, thru) is not { } bytes ? null : new DataItem
+        {
+            Level = 66,
+            CobolName = name,
+            ClrName = CsNames.WordIdentifier(name),
+            DeclaredAt = owner.Edition.Cursor,
+            Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: RecordLayout.ItemSize(bytes), Digits: 0, Scale: 0, Signed: false),
+        };
 
     /// <summary>A length phrase's operand that names a REPORT SECTION entry. §2023:13.10.3 SR11: "Data-name-1
     /// and data-name-2, if defined in the report section, shall reference elementary report items" — so a report
