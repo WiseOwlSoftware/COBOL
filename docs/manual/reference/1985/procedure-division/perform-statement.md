@@ -208,6 +208,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
+- **D-PERFORM-ACTIVE-LIMIT** (determination): how many out-of-line PERFORM statements can be active at once ([§2023:14.9.28.4 GR5](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr5))
 - **D-PERFORM-WHEN-IO** (determination): WHEN EXCEPTION IO in the format of the exception-checking PERFORM ([§2023:14.9.28.2 Format 3](../../../../standard/2023/clause-14-9-28/#14-9-28-2), a typesetting slip of the standard)
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
 - **D-SR8** (determination): what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" reaches (row SR-14.9.28.3-8)

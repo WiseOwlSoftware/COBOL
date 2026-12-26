@@ -51,11 +51,18 @@ public static class ActivationStack
     /// process).</summary>
     public const int ActivationReserveBytes = 1024 * 1024;
 
+    /// <summary>The stack a performed range is guaranteed beyond its own entry on the run unit's thread, less than <see cref="ActivationReserveBytes"/> because the PERFORM
+    /// nesting of the deepest activation lives in that reserve: the room for the statements of the range and for the end of the run unit when no more is left.</summary>
+    public const int RangeReserveBytes = 256 * 1024;
+
     /// <summary>On the run unit's thread, the stack address below which an activation is refused
     /// (<see cref="ActivationReserveBytes"/> above the bottom of the thread's stack); 0 on every other thread, which
     /// leaves only the runtime's own margin. [ThreadStatic]: a property of the THREAD, set once when the run unit's
     /// thread starts.</summary>
     [ThreadStatic] private static nint t_activationFloor;
+
+    /// <summary><see cref="t_activationFloor"/>'s twin for a performed range (<see cref="RangeReserveBytes"/> above the bottom); 0 on every other thread.</summary>
+    [ThreadStatic] private static nint t_rangeFloor;
 
     /// <summary>Run <paramref name="body"/> — the run unit's main program and its termination epilogue — on a new
     /// thread whose stack is <see cref="RunUnitThreadStackBytes"/>, and wait for it. The thread is transparent to the
@@ -69,7 +76,9 @@ public static class ActivationStack
         var thread = new Thread(() =>
         {
             // The thread's entry frame is within a few KB of the top of its stack, which the reserve absorbs.
-            t_activationFloor = StackAddress() - RunUnitThreadStackBytes + ActivationReserveBytes;
+            nint bottom = StackAddress() - RunUnitThreadStackBytes;
+            t_activationFloor = bottom + ActivationReserveBytes;
+            t_rangeFloor = bottom + RangeReserveBytes;
             try { body(); }
             catch (Exception e) { escaped = ExceptionDispatchInfo.Capture(e); }
         }, RunUnitThreadStackBytes)
@@ -108,6 +117,28 @@ public static class ActivationStack
             throw ExceptionState.Violation(CheckedCondition.OoMethod,    // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
+    }
+
+    /// <summary>The check at the head of every execution of a range of procedures: an out-of-line PERFORM, a SORT or MERGE procedure, a USE procedure. A PERFORM statement stays
+    /// active until control reaches the end of its range (ISO §2023:14.9.28.4 GR5), however far a GO TO has gone meanwhile, so a loop that leaves each range by GO TO and never
+    /// returns to it holds one more active PERFORM every time round. Each needs stack, and when that is used the run unit ends abnormally with a message at the PERFORM
+    /// statement; no exception-name covers it (docs/conformance D-PERFORM-ACTIVE-LIMIT). One comparison on the run unit's thread; a host thread that activates COBOL
+    /// directly has the .NET runtime's own margin.</summary>
+    [GeneratedCodeCallable]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void RequireForRange()
+    {
+        byte probe = 0;
+        nint floor = t_rangeFloor;
+        if (floor == 0 || Unsafe.ByteOffset(ref Unsafe.NullRef<byte>(), ref probe) <= floor) RequireForRange(floor);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RequireForRange(nint floor)
+    {
+        if (floor == 0 && RuntimeHelpers.TryEnsureSufficientExecutionStack()) return;
+        throw new CobolImplementorFatalException("a range of procedures cannot be performed: the active PERFORM statements, those whose range control has left without "
+            + "reaching its end included, have used the stack the implementation provides (ISO §2023:14.9.28.4 GR5)");
     }
 
     /// <summary>The address of a local of this frame — the running thread's stack position (the stack grows down on

@@ -36,38 +36,107 @@ public sealed class StorageCell
 
     /// <summary>The characters of a view (<see cref="CharacterArea.Window"/>).</summary>
     [GeneratedCodeCallable]
-    public string Window(int leftmost, int length) => _area.Window(leftmost, length);
+    public string Window(int leftmost, int length)
+    {
+        Reach(leftmost, length);
+        return _area.Window(leftmost, length);
+    }
 
     /// <summary>Store <paramref name="slice"/> through a view (<see cref="CharacterArea.StoreWindow"/>).</summary>
     [GeneratedCodeCallable]
-    public void StoreWindow(int leftmost, int length, string? slice) => _area.StoreWindow(leftmost, length, slice);
+    public void StoreWindow(int leftmost, int length, string? slice)
+    {
+        Reach(leftmost, length);
+        _area.StoreWindow(leftmost, length, slice);
+    }
+
+    /// <summary>⛔ A REFERENCE ENDS WHERE THE STORAGE ENDS. Every member that reads or stores character positions of this cell asks this of the positions it takes, the first
+    /// at <paramref name="leftmost"/> (1-based): a based item may be described wider than the storage at its address, and a reference to a part of it that lies in the
+    /// storage is a reference to valid storage, but one that takes a position past the end has no such address (ISO §2023:13.18.5.4 GR4). A position below 1 is an occurrence
+    /// out of range, which names no storage and takes none (<see cref="CobolTable.WindowPosition"/>), and a length below zero is "to the end".</summary>
+    private void Reach(int leftmost, int length)
+    {
+        if (leftmost >= 1 && length > _area.Length - (leftmost - 1)) throw CobolPtr.OutsideStorage(leftmost - 1L, length, _area.Length);
+    }
+
+    /// <summary><see cref="Reach"/> of <paramref name="positions"/> national positions from the zero-based <paramref name="startByte"/> on.</summary>
+    private void ReachNational(int startByte, int positions)
+    {
+        long bytes = (long)NationalImage.BytesPerNational * positions;
+        if (startByte >= 0 && bytes > _area.Length - (long)startByte) throw CobolPtr.OutsideStorage(startByte, bytes, _area.Length);
+    }
+
+    /// <summary><see cref="Reach"/> of <paramref name="count"/> boolean positions from the zero-based bit <paramref name="startBit"/> on.</summary>
+    private void ReachBits(int startBit, int count)
+    {
+        if (startBit < 0) return;
+        long first = startBit / CobolBits.BitsPerByte, end = ((long)startBit + count + CobolBits.BitsPerByte - 1) / CobolBits.BitsPerByte;
+        if (end > _area.Length) throw CobolPtr.OutsideStorage(first, end - first, _area.Length);
+    }
+
+    /// <summary>The positions a reference modification of a view takes, the first at the 1-based position returned and <paramref name="count"/> of them, each in storage.</summary>
+    private int SliceReached(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, string operand, out int count)
+    {
+        (int start, count) = CobolString.SliceOf(leftmost, length, view < 1 ? 0 : viewLength, allowZeroLength, operand);
+        if (count != 0) Reach(view + start, count);
+        return view + start;
+    }
+
+    /// <summary><see cref="SliceReached"/> of a national view: the zero-based first byte.</summary>
+    private int NationalSliceReached(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, string operand, out int count)
+    {
+        (int start, count) = CobolString.SliceOf(leftmost, length, startByte < 0 ? 0 : positions, allowZeroLength, operand);
+        int first = startByte + NationalImage.BytesPerNational * start;
+        if (count != 0) ReachNational(first, count);
+        return first;
+    }
 
     /// <summary>The reference-modified part of a view (<see cref="CharacterArea.Slice"/>).</summary>
     [GeneratedCodeCallable]
-    public string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength) => _area.Slice(view, viewLength, leftmost, length, allowZeroLength);
+    public string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = SliceReached(view, viewLength, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? "" : _area.Window(first, count);
+    }
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a view (<see cref="CharacterArea.StoreSlice"/>).</summary>
     [GeneratedCodeCallable]
-    public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) =>
-        _area.StoreSlice(view, viewLength, leftmost, length, slice, pad, allowZeroLength, repeat);
+    public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        int first = SliceReached(view, viewLength, leftmost, length, allowZeroLength, "receiver", out int count);
+        if (count != 0) CobolString.StoreSlice(_area.Writable().Slice(first - 1, count), slice, pad, repeat);
+    }
 
     /// <summary>Where the reference-modified part of a view stands (<see cref="CharacterArea.SliceAt"/>).</summary>
     [GeneratedCodeCallable]
     public int SliceAt(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
-        _area.SliceAt(view, viewLength, leftmost, length, allowZeroLength, out size);
+        SliceReached(view, viewLength, leftmost, length, allowZeroLength, "receiver", out size);
 
     /// <summary>Move one sending operand of a STRING into a view (<see cref="CharacterArea.StringTransfer"/>).</summary>
     [GeneratedCodeCallable]
-    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) =>
-        _area.StringTransfer(leftmost, size, source, delimiter, ref pointer, ref overflow);
+    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = CobolStringOps.Moved(leftmost < 1 ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
+        if (moved.IsEmpty) return;
+        Reach(leftmost + at, moved.Length);
+        moved.CopyTo(_area.Writable()[(leftmost - 1 + at)..]);
+    }
 
     /// <summary>A view as identifier-1 of an UNSTRING (<see cref="CharacterArea.UnstringFrom"/>).</summary>
     [GeneratedCodeCallable]
-    public UnstringSender UnstringFrom(int view, int length) => _area.UnstringFrom(view, length);
+    public UnstringSender UnstringFrom(int view, int length)
+    {
+        Reach(view, length);
+        return _area.UnstringFrom(view, length);
+    }
 
     /// <summary>A national view as identifier-1 of an UNSTRING (<see cref="CharacterArea.NationalUnstringFrom"/>).</summary>
     [GeneratedCodeCallable]
-    public UnstringSender NationalUnstringFrom(int startByte, int positions) => _area.NationalUnstringFrom(startByte, positions);
+    public UnstringSender NationalUnstringFrom(int startByte, int positions)
+    {
+        ReachNational(startByte, positions);
+        return _area.NationalUnstringFrom(startByte, positions);
+    }
 
     /// <summary>The carrier of a BY REFERENCE argument that is <paramref name="width"/> characters of this cell from 1-based <paramref name="view"/> (ISO §2023:14.2.3 GR8). It
     /// knows the characters it is, so a slice of a formal over it is read and stored in the cell (<see cref="TextViews"/>).</summary>
@@ -83,39 +152,67 @@ public sealed class StorageCell
 
     /// <summary>The boolean positions of a bit view (<see cref="CharacterArea.BitWindow"/>).</summary>
     [GeneratedCodeCallable]
-    public string BitWindow(int startBit, int count) => _area.BitWindow(startBit, count);
+    public string BitWindow(int startBit, int count)
+    {
+        ReachBits(startBit, count);
+        return _area.BitWindow(startBit, count);
+    }
 
     /// <summary>Store <paramref name="bits"/> through a bit view (<see cref="CharacterArea.StoreBitWindow"/>).</summary>
     [GeneratedCodeCallable]
-    public void StoreBitWindow(int startBit, string bits) => _area.StoreBitWindow(startBit, bits);
+    public void StoreBitWindow(int startBit, string bits)
+    {
+        ReachBits(startBit, bits.Length);
+        _area.StoreBitWindow(startBit, bits);
+    }
 
     /// <summary>The national characters of a national view (<see cref="CharacterArea.NationalWindow"/>).</summary>
     [GeneratedCodeCallable]
-    public string NationalWindow(int startByte, int positions) => _area.NationalWindow(startByte, positions);
+    public string NationalWindow(int startByte, int positions)
+    {
+        ReachNational(startByte, positions);
+        return _area.NationalWindow(startByte, positions);
+    }
 
     /// <summary>Store <paramref name="value"/> through a national view (<see cref="CharacterArea.StoreNationalWindow"/>).</summary>
     [GeneratedCodeCallable]
-    public void StoreNationalWindow(int startByte, int positions, string value) => _area.StoreNationalWindow(startByte, positions, value);
+    public void StoreNationalWindow(int startByte, int positions, string value)
+    {
+        ReachNational(startByte, positions);
+        _area.StoreNationalWindow(startByte, positions, value);
+    }
 
     /// <summary>The reference-modified part of a national view (<see cref="CharacterArea.NationalSlice"/>).</summary>
     [GeneratedCodeCallable]
-    public string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength) =>
-        _area.NationalSlice(startByte, positions, leftmost, length, allowZeroLength);
+    public string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? "" : _area.NationalWindow(first, count);
+    }
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a national view (<see cref="CharacterArea.StoreNationalSlice"/>).</summary>
     [GeneratedCodeCallable]
-    public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) =>
+    public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "receiver", out _);
         _area.StoreNationalSlice(startByte, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
+    }
 
     /// <summary>Where the reference-modified part of a national view stands (<see cref="CharacterArea.NationalSliceAt"/>).</summary>
     [GeneratedCodeCallable]
     public int NationalSliceAt(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
-        _area.NationalSliceAt(startByte, positions, leftmost, length, allowZeroLength, out size);
+        NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "receiver", out size);
 
     /// <summary>Move one sending operand of a STRING into a national view (<see cref="CharacterArea.NationalStringTransfer"/>).</summary>
     [GeneratedCodeCallable]
-    public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) =>
-        _area.NationalStringTransfer(startByte, size, source, delimiter, ref pointer, ref overflow);
+    public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = CobolStringOps.Moved(startByte < 0 ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
+        if (moved.IsEmpty) return;
+        int first = startByte + NationalImage.BytesPerNational * at;
+        ReachNational(first, moved.Length);
+        NationalImage.StoreCharacters(_area.Writable(), first, moved);
+    }
 
     /// <summary>True for a cell obtained by ALLOCATE (ISO §2023:14.9.3) — the only cells FREE releases (§2023:14.9.15.4 GR1a).</summary>
     public bool Allocated;
@@ -241,8 +338,9 @@ public sealed class StorageCell
     /// <summary>The <paramref name="width"/> positions at <paramref name="byteOffset"/>, or none when the area does not hold them all.</summary>
     internal ReadOnlySpan<char> PositionsAt(int byteOffset, int width)
     {
-        var all = _area.Characters;
-        return byteOffset >= 0 && byteOffset <= all.Length - width ? all.Slice(byteOffset, width) : default;
+        if (byteOffset < 0) return default;
+        Reach(byteOffset + 1, width);
+        return _area.Characters.Slice(byteOffset, width);
     }
 
     /// <summary>⛔ A DETACHED COPY OF THE AREA <paramref name="width"/> positions from <paramref name="offset"/>: a new cell holding those characters of <see cref="Ref"/> and the managed slots keyed inside them, each
@@ -260,6 +358,7 @@ public sealed class StorageCell
     public StorageCell CopyArea(long offset, int width, int dynBase = 0, int components = 0)
     {
         int at = checked((int)offset);
+        Reach(at + 1, width);
         var copy = new StorageCell(new string(_area.Characters.Slice(at, width)));
         if (_slots is { } m)
             foreach (var (key, slot) in m)
@@ -304,6 +403,7 @@ public sealed class StorageCell
     public void StoreArea(long offset, StorageCell source, int dynBase = 0, int components = 0)
     {
         int at = checked((int)offset), width = source.Length;
+        Reach(at + 1, width);
         source._area.Characters.CopyTo(_area.Writable().Slice(at, width));
         if (_slots is { } m)
             foreach (int key in m.Keys.Where(k => k >= at && k < at + width).ToList()) m.Remove(key);
@@ -673,8 +773,7 @@ public sealed class StorageCell
     private void StoreRun(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable, string run) =>
         StoreWindow(fixedAt + 1, width, VarGroupRunCodec.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
 
-    private string FixedRun(int fixedAt, int fixedWidth) =>
-        CobolString.Window(_area.Characters, fixedAt + 1, fixedWidth);
+    private string FixedRun(int fixedAt, int fixedWidth) => Window(fixedAt + 1, fixedWidth);
 
     /// <summary>Drop every managed slot — FREE (§2023:14.9.15.4 GR1a, "the contents of any data items located
     /// within the released storage area become undefined"): the byte image and the managed slots are one

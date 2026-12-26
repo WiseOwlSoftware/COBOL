@@ -17,8 +17,7 @@
 *> 7 and -2.5. The statement after the CALL has its own operands: A - 3
 *> is 4, and ADD -1 A gives 6.
 *> WHY IT CAN FAIL. A reader that takes the sign after an argument as an
-*> operator refuses the statement or passes one argument (kb/Work
-*> PB9850).
+*> operator refuses the statement or passes one argument.
 CLASS-ID. P9850C INHERITS BASE.
 ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS BASE.
 OBJECT.
