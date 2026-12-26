@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.35-T1.2",
  "rule-digest": "c115a81bfb33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/_unassigned/pb15-formatted-date-national-result-to-an",
  "notes": "§2014:15.35 T1 row 2: a national literal gives a national function: MOVE of FORMATTED-DATE(N\"YYYYMMDD\" W-DATE) to PIC X refused COBOL0819 (refuse-at 2014, 2023; one violation); an alphanumeric typing would accept it."
 }

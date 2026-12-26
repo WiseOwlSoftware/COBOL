@@ -18,19 +18,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The lowering and the C# back end read the bound tree, most of which is internal (kb/Work PB6832 decision 4, PB6839): the product
-         assemblies granted. ArchitectureEdgesDriftTests pins this list. -->
-    <InternalsVisibleTo Include="WiseOwl.Cobol.Lowering" />
-    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
-    <!-- The shared CIL lowering reads the bound tree too (kb/Work PB6834). Its two writer assemblies take no grant:
-         they derive from its public CilBackend and see only the writer seam. -->
-    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.Cil" />
+    <!-- The tests alone. No back end and no lowering is granted, or references this assembly: they read WiseOwl.Cobol.Model. -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
     <!-- Every compile of the conformance tests has the bind's completeness hook on (CompilerDriver.Options.UnrecordedReferences). -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The model: the bound tree this library fills and hands to a back end, and the back-end contract. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Model\WiseOwl.Cobol.Model.csproj" />
     <!-- Front-end only: preprocessor + ANTLR lexer/parser + parse-tree (CobolParserCore) context types
          (namespaces WiseOwl.Cobol.Frontend.*). -->
     <ProjectReference Include="..\WiseOwl.Cobol.Frontend\WiseOwl.Cobol.Frontend.csproj" />
@@ -44,37 +40,6 @@
     <!-- The runtime the GENERATED programs call: referenced so it is built + lands next to the compiler, where
          the back end deploys a copy beside each compiled program. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
-  </ItemGroup>
-
-  <!--
-    THE REFERENCE ASSEMBLIES A GENERATED PROGRAM IS COMPILED AGAINST (kb/Work PB4047). An emitted assembly is a .NET
-    library or application that an ordinary MSBuild host project references, and such a project compiles against the
-    targeting pack's REFERENCE assemblies (System.Runtime, System.Console, ...). Compiled against the compiler's own
-    implementation assemblies (the trusted-platform set), the emitted assembly referenced System.Private.CoreLib, which
-    no reference set holds, and the host failed CS0012. So the build lays the very reference assemblies this project
-    compiles against, the Microsoft.NETCore.App targeting pack the SDK resolved, at reference-assemblies/ in the output
-    of every referencing project (the CLI, the test hosts) and in the CLI's publish output, which the tool package
-    packs; Backend/AssemblyPackager.cs reads them there, and refuses one that is not a whole assembly. Same mechanism as
-    the runtime's ReadyToRun images (AssignTargetPaths precedes GetCopyToOutputDirectoryItems and
-    GetCopyToPublishDirectoryItems), copied by equality as they are (the repository's Directory.Build.targets), so a copy
-    stopped part way is replaced by the next build.
-  -->
-  <Target Name="_CobolReferenceAssembliesContent" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
-    <ItemGroup>
-      <_CobolReferenceAssembly Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
-      <None Include="@(_CobolReferenceAssembly)"
-            Link="reference-assemblies$([System.IO.Path]::DirectorySeparatorChar)%(Filename)%(Extension)"
-            CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" Visible="false" />
-    </ItemGroup>
-    <Error Condition="'@(_CobolReferenceAssembly)' == ''"
-           Text="No Microsoft.NETCore.App reference assembly was resolved (kb/Work PB4047): the compiler deploys the targeting pack's reference assemblies, which every generated program is compiled against." />
-  </Target>
-
-  <ItemGroup>
-    <!-- Build-time source generator:emits the exhaustive I{Root}Visitor<T> + Accept<T> over the [BoundNode]
-         hierarchy (PHASE-07 Step 6). Analyzer-only — never a runtime dependency. -->
-    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
-                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

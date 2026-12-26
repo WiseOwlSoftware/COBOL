@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.90.1",
  "rule-digest": "d9578b7f140d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#HasLocalePhrase; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#HasLocalePhrase; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/15.97-UPPER-CASE-function/RV-15_97_4-5; conformance:cases/15.3-Arguments/pb64t5-case-phrase-name-undeclared; conformance:cases/15.57-LOWER-CASE-function/suite14_locale_phrase_formats; conformance:cases/15.97-UPPER-CASE-function/suite14-upper-case-locale-without-name; conformance:cases/15.97-UPPER-CASE-function/suite14-upper-case-name-without-locale",
  "notes": "§2014:15.90.1 general format. Format: argument-1 [LOCALE locale-name-1]. Arms: argument alone, the [ABC XYZ 1] line of RV-15_97_4-5; LOCALE locale-name-1, the PHRASE-UP line of pb64t5; an undeclared locale-name refused, pb64t5-case-phrase-name-undeclared (COBOL1664); LOCALE without a name and a name without LOCALE refused, suite14_locale_phrase_formats, suite14-upper-case-locale-without-name, suite14-upper-case-name-without-locale."
 }

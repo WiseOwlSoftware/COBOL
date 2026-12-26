@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.9-p1",
  "rule-digest": "fcea694c4722",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility.IsVariableLength",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility.IsVariableLength",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/pb1467-variable-length-group-incompatible-relation; conformance:cases/13.18.45-RENAMES/pb907-through-alias-vlg-incompatible",
  "notes": "Groups holding a dynamic item or dynamic table are refused against incompatible operands (§2014:8.5.1.9); classing them as fixed would accept both programs."
 }

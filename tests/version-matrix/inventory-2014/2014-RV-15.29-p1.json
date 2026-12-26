@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.29-p1",
  "rule-digest": "b29abacf8597",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_27-p1; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-RV-15_27_2-3",
  "notes": "Name of the statement that raised: a COMPUTE size error gives COMPUTE; DIVIDE then COMPUTE give DIVIDE, COMPUTE (a fixed or stale name changes output). Both MATCH at 2014 with LOCATION on, the condition §2014:15.29.2 RV2 sets."
 }

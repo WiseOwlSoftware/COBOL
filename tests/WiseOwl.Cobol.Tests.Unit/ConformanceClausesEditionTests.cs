@@ -248,15 +248,14 @@ public sealed class ConformanceClausesEditionTests
 
     /// <summary>⛔ NO COMPILER-SIDE CALLER LEAVES THE TABLE TO ITS DEFAULT. The default (null) is the run time's — the 2023 chapter,
     /// because the run time has no edition. A bind-time caller that omitted the argument would print the 2023 number at every
-    /// edition again, so each call of the relation under <c>src/WiseOwl.Cobol.Compiler</c> names its clauses.</summary>
+    /// edition again, so each call of the relation in the model, the compiler and the lowering names its clauses.</summary>
     [Fact]
     public void EveryCompilerCall_OfTheRelation_PassesItsEditionsClauses()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var call = new Regex(@"(?:ArgumentConformance|ReturningConformance)\.(CallArgumentViolation|ParameterViolation|ActiveClassFormalViolation|CallReturningViolation)\(([^;]*?)\)\s*(;|\)|is\b|\?)",
             RegexOptions.Singleline);
         int found = 0;
-        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
+        foreach (string file in new[] { "Model", "Compiler", "Lowering" }.SelectMany(d => Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol." + d), "*.cs", SearchOption.AllDirectories)))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\r\n]*", "");
             foreach (Match m in call.Matches(code))

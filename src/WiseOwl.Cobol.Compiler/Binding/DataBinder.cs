@@ -740,7 +740,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingAt = s.DependingAt,
             DependingOccurrence = s.DependingOccurrence,
-            DependingWritten = s.DependingWritten,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, CapacityNameAt = s.CapacityNameAt, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,

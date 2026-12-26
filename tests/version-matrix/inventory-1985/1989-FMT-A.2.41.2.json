@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.41.2",
  "rule-digest": "746f57722db4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/g85_f37_08",
  "notes": "§1989:A.2.41.2 \"FUNCTION STANDARD-DEVIATION ( { argument-1 } … )\" Written as printed it compiles and runs; 22 further illegal forms with STANDARD-DEVIATION (no list, \"()\", too many or too few arguments, wrong operands) are refused and 6 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

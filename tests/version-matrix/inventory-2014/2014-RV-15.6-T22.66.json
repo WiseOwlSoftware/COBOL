@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.66",
  "rule-digest": "5cd65cc53ef6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemScaled",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemScaled",
  "test-ref": "conformance:cases/15.77-REM-function/AR-15_77_3-1; conformance:cases/15.77.3-Argument-rules/pb1-numeric-arg2-alphanumeric; conformance:cases/15.64@2002-REM-FUNCTION/g2-rem-alphanumeric-argument",
  "notes": "§2014:15.6 Table 22 row 66. A wrong remainder or an integer-only result would change AR-15_77_3-1's lines 1, -1 and 1.5. Arms: value and numeric type: AR-15_77_3-1; argument-2 class numeric: pb1-numeric-arg2-alphanumeric; argument-1 class numeric: probe only (REMX refused, COBOL1627)."
 }

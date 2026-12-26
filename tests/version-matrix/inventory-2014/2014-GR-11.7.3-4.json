@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.7.3-4",
  "rule-digest": "00a00a5ff545",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindMethod; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#FindMethod; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs",
  "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-4; conformance:cases/11.7-METHOD-ID/oo_hello",
  "notes": "§2014:11.7.3 GR4. The method name is referenced in an invocation for an object of its class: oo_hello, GR-11_7_4-4 (their output is the invoked method's). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

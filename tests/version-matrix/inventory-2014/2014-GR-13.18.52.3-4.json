@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.52.3-4",
  "rule-digest": "3e8fb4513ae3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#ZonedSign.Punch; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#ZonedSign.Punch; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation",
  "notes": "§2014:13.18.52.3 GR4. A separate or leading default sign would change NEG=[12L|] and LEN=3 4. Arms: has a sign, position and representation the implementor's (documented, shown); GR5/GR6 not applied (no added position)."
 }

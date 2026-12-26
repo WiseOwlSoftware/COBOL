@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.18.1",
  "rule-digest": "3ef6641fed3e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-FMT-15_18_1-legal-2",
  "notes": "§2002:15.18.1 and §2002:15.18.2 AR3/AR5: argument-2 and argument-3 are optional, so one- and two-argument references are accepted; the window defaults put the year within the stated window of the clock year, so the checks hold on any date. The existing cases witness only the three-argument and four-argument (refused) forms."
 }

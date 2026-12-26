@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.63.3-6",
  "rule-digest": "6689115055a2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#OdoModel; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OdoModel.cs#OdoModel; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb577_odo_value_initial_state; conformance:cases/13.18.63-VALUE/pb577_odo_value_initialize",
  "notes": "§2014:13.18.63.3 GR6. Arms: a) group containing the table (G6A 5=[IJ]), b) the table (G6B), c) subordinate items (G6C), and the DEPENDING item's own VALUE placed afterwards (G6O N4=2). At INITIALIZE with the DEPENDING item outside the operand the current count governs (§2014:14.9.19.3 GR7; determination D-ODO1, which cites 2023 only)."
 }

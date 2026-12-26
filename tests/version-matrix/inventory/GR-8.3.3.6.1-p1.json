@@ -2,7 +2,7 @@
  "rule-id": "GR-8.3.3.6.1-p1",
  "rule-digest": "bf31a60f02a9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FigurativeConstants",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FigurativeConstants",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character; conformance:cases/8.3.3.6-Figurative-constant-values/pb1414_inspect_low_value_follows_program_collating_sequence; conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-10; conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-5; conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-8; conformance:cases/8.3.3.6-Figurative-constant-values/pb51_compute_figurative_zero; conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_figurative",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.3.3.6.1 p1. ZERO/ZEROS/SPACES/QUOTES/ALL literal (2002-GR-8_3_1_2_5-p1), ZEROES (pb51), SPACE (GR-8_3_3_6_4-5), QUOTE (-8), HIGH-VALUE (pb1759), LOW-VALUE (pb1414 inspect), symbolic-character (-10). The values are 8.3.3.6.4 rows. add 2023 to 2002-GR-8_3_1_2_5-p1 (run at 2023: passes)."

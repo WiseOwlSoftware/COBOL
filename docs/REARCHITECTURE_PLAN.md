@@ -670,7 +670,7 @@ answer in the current compiler).
 
 **Cut 3 and the documentation set:**
 - `src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj`: `RootNamespace` → `WiseOwl.Cobol.Runtime`.
-- `CsNames.ImportedNamespaces` (`src/WiseOwl.Cobol.Compiler/Binding/Model/CsNames.cs`): the ONE place the emitted `using`
+- `CsNames.ImportedNamespaces` (`src/WiseOwl.Cobol.Model/Binding/Model/CsNames.cs`): the ONE place the emitted `using`
   namespace(s) is produced, held in `ModuleDecl.Imports`. Every runtime member reference in generated code is a generated
   `RuntimeRefs` member and follows.
 - `docs/CONFORMANCE.md` — the complete ISO §2023:4.2.16 conformance / user-documentation set.
@@ -855,7 +855,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   `BoundCompilation` through Roslyn AND `DisplayBackend`, asserting byte-identical stdout.
 
 **Production CIL back ends (Milestones 1–6 — two writers under one IL emitter)** (`DESIGN-backend-abstraction.md §3`)
-- assembly `src/WiseOwl.Cobol.Backend.Cil/` (refs `WiseOwl.Cobol.Compiler` and `WiseOwl.Cobol.Lowering`; no writer
+- assembly `src/WiseOwl.Cobol.Backend.Cil/` (refs `WiseOwl.Cobol.Model` and `WiseOwl.Cobol.Lowering`; no writer
   library): the IL data model and the writer seam (`Model/`), the generated runtime catalogue `RuntimeMembers` and its
   importer `ReferenceImporter` (`Catalog/`), the IL emitter (`Backend.Cil/Emission/`: `IlEmitter`, whose `Emit` translates
   the `EmitModule` the lowering builds to an `IlModule`, and `IlBodyEmitter`, which lowers each body's structured control
@@ -919,7 +919,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 
 ##### Step 1.1 — create the isolated assembly + `CilBackend` skeleton
 
-- **Files:** create `src/WiseOwl.Cobol.Backend.Cil/WiseOwl.Cobol.Backend.Cil.csproj` (refs `WiseOwl.Cobol.Compiler`,
+- **Files:** create `src/WiseOwl.Cobol.Backend.Cil/WiseOwl.Cobol.Backend.Cil.csproj` (refs `WiseOwl.Cobol.Model`,
   `WiseOwl.Cobol.Runtime`, `Mono.Cecil` NuGet); `CilBackend.cs`; add the project to the solution, to the compiler's
   `InternalsVisibleTo` grants and to the host's `Backends.Create` (an arm per `BackendId` it ships).
 - **Change:** `CilBackend : CodeGenBackend` with a `ModuleDefinition` targeting `net11.0`, a `Program`

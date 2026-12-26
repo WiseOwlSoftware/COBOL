@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.38",
  "rule-digest": "89f1e9e49478",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.IntegerOfFormattedDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.IntegerOfFormattedDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1_iofd_two_argument_format; conformance:cases/15.48.3-Argument-rules/l1_iofd_national_literal_arg1",
  "notes": "§2014:15.6 Table 22 row 38. A wrong decode of any format changes BASIC=0143951 and its siblings. Arms: value, alphanumeric format and data: l1_iofd_two_argument_format; national format and data: l1_iofd_national_literal_arg1; integer type: probe only."
 }

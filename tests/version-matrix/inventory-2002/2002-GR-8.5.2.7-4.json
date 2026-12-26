@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.7-4",
  "rule-digest": "7d99adc20826",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.AsIfPic",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.AsIfPic",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-4",
  "notes": "§2002:8.5.2.7 GR4: a GROUP-USAGE NATIONAL group is category national (§2002:13.16.27.3 GR2a/GR2b: class and category national, treated as an elementary item of usage national described with PICTURE N(m)). Case passes at 2002: MOVE \"ABC\" TO NG fills national NF1 = N\"ABC\" and NF2 = spaces, and LENGTH(NG) = 5 national positions; an alphanumeric group would give other content and 10 bytes. Code gives the group an as-if PIC of category National over its national positions."
 }

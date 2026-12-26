@@ -61,15 +61,15 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private const string ModelAttrFullName = ModelAttrNamespace + "." + ModelAttrSimpleName;
 
     /// <summary>The one assembly this generator serves. The analyzer assembly is also loaded by <c>WiseOwl.Cobol.Lowering</c> (for
-    /// <see cref="EmitNodeGenerator"/>, kb/Work PB6848), and a compilation that is not the compiler's gets nothing from this generator: its
-    /// marker attributes would otherwise be declared a second time, in an assembly that sees the compiler's internals.</summary>
-    private const string CompilerAssemblyName = "WiseOwl.Cobol.Compiler";
+    /// <see cref="EmitNodeGenerator"/>, kb/Work PB6848), and a compilation that is not the model's gets nothing from this generator: its
+    /// marker attributes would otherwise be declared a second time, in an assembly that sees the model's internals.</summary>
+    private const string ModelAssemblyName = "WiseOwl.Cobol.Model";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // The marker attributes are source of the compilation, like the visitors: an attribute the compiler's own types carry is bound against the generated
+        // The marker attributes are source of the compilation, like the visitors: an attribute the model's own types carry is bound against the generated
         // declaration in the final compilation, and the roots are found below by the attribute's NAME, since the generator's own input compilation does not yet hold it.
-        var attributes = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName);
+        var attributes = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == ModelAssemblyName);
         context.RegisterSourceOutput(attributes, static (spc, serves) =>
         {
             if (serves) spc.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8));
@@ -77,7 +77,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
 
         // Regenerate from the whole compilation: the bound hierarchy is ~120 types, so a full-model pass every build
         // is negligible and keeps the discovery semantic (correctness over micro-incrementality).
-        var source = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName ? BuildSource(compilation) : "");
+        var source = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == ModelAssemblyName ? BuildSource(compilation) : "");
         context.RegisterSourceOutput(source, static (spc, text) =>
         {
             if (text.Length > 0) spc.AddSource("BoundVisitors.g.cs", SourceText.From(text, Encoding.UTF8));
@@ -712,7 +712,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     {
         if (Unwrap(type) is not INamedTypeSymbol nt || !visited.Add(nt)) return false;
         if (roots.Any(r => IsDerivedFrom(nt, r) || SymbolEqualityComparer.Default.Equals(nt, r))) return false;
-        if (!nt.IsTupleType && (nt.ContainingAssembly is null || !nt.ContainingAssembly.Name.StartsWith("WiseOwl.Cobol.Compiler"))) return false;
+        if (!nt.IsTupleType && nt.ContainingAssembly?.Name != ModelAssemblyName) return false;
         foreach (var p in Members(nt))
         {
             var t = p.Type;

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.12.2-p2",
  "rule-digest": "308d70721c57",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Walk; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Tail; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#Atoms",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Walk; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Tail; src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#Atoms",
  "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb7913_fixed_table_of_variable_elements; conformance:cases/8.5.1.12-Variable-length-groups/pb7913_nested_tables_of_variable_elements; conformance:cases/8.5.1.12-Variable-length-groups/pb7913_variable_elements_by_reference",
  "editions": "2014,2023",
  "notes": "§2023:8.5.1.12.2 paragraph 2: two tables correspond when one of them at least is a dynamic-capacity table and they start at the same relative byte position. A fixed or OCCURS DEPENDING table whose elements are variable-length groups is such a table too (kb/Work PB7913): GroupAtom.HoldsVariableElements keeps it a table opposite a dynamic-capacity table and gives its occurrences' items one by one opposite anything else. A dynamic-capacity table beyond the shorter group's last character corresponds to a space-filled table (GroupCompatibility.Tail). The refusals beside the witnesses are pb7913-variable-elements-do-not-match-move and -relation."

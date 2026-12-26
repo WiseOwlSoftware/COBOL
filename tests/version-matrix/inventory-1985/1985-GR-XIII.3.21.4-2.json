@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.21.4-2",
  "rule-digest": "eb5b34d47d25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#ParseUsage; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#Truncation",
  "test-ref": "conformance:cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf12_04",
  "notes": "§1985:XIII.3.21.4 GR2 \"The USAGE clause specifies the manner in which a data item is ...\". Observed at 85: DISPLAY and unspecified usage give the character form of the item; use of the item is unchanged. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.60.4-2).",
  "next": {

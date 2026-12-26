@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.43",
  "rule-digest": "4be58ea8e90b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_37-value; conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
  "notes": "§2014:15.6 Table 22 row 43. A wrong time field or locale changes the minute and second counts and TIME-US. Arms: value: T22_37-value; national argument-1 and locale argument-2: g2002-locale-time-function (TIME-NAT-DE, TIME-US)."
 }

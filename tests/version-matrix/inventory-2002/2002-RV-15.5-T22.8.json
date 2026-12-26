@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.8",
  "rule-digest": "d16f7b66ef0c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
  "notes": "§2002:15.5 Table 22 row 8 + §2002:15.13.3 RV1 (checked): the character at ordinal position Int1 of the alphanumeric program collating sequence, alphanumeric type. pb59_char_representative (accept 2002, passes) builds a program collating sequence with ALSO and gets CHAR(1)='C', ORD(CHAR(n))=n; l1c01_native_ordinal_positions_wide (accept 2002, passes) gets CHAR(8365)='€'. A compiler ignoring the program collating sequence or the position fails both. Code: CobolIntrinsics.Char."
 }

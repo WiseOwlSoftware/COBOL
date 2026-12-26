@@ -2,7 +2,7 @@
  "rule-id": "SR-14.9.48.3-6",
  "rule-digest": "60c5dd910fdb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#CanHoldUnscaledValue",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#CanHoldUnscaledValue",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-pointer-not-integer; conformance:cases/14.9.48-UNSTRING/pb5734-unstring-pointer-refmod; conformance:cases/14.9.48-UNSTRING/pb5607-unstring-pointer-too-small; conformance:cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits; conformance:cases/14.9.48-UNSTRING/pb8138-unstring-pointer-binary-char; conformance:cases/14.9.48-UNSTRING/pb8138-unstring-pointer-binary-short; conformance:cases/14.9.43-STRING/pb8138_string_unstring_pointer_binary_fits",
  "editions": "85,2002,2014,2023",
  "notes": "kb/Work PB5734 and PB5607 landed: identifier-7 is asked as an operand as bound (a reference-modified numeric item is alphanumeric, §2023:8.4.3.3.4 GR6) and, for a size known at compile time, for 1 plus the size of identifier-1 (PointerTooSmall): COBOL1651 at 85, 2002, 2014 and 2023. Prior record (CONFORMS), kb/Work PB88: a bind-time rejection of a non-integer or P-scaled pointer.",

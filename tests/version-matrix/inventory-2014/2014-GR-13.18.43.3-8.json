@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-8",
  "rule-digest": "f8efab00e778",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/GR-13_18_43_4-8; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-8-legal; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-8; conformance:cases/13.18.43-RECORD/pb3256_fd_record_size_redefiners_add_nothing; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02",
  "notes": "§2014:13.18.43.3 GR8. Arms: redefinitions excluded (GR-13_18_43_4-8, pb3256); table minimum for the minimum size and maximum for the maximum (8-legal writes 17 and 8 bytes; either swapped gives 44). RENAMES excluded is probe only (drafts/same-037/gr8-renames.cob W4=00 W5=44). No implicit synchronization FILLER exists (gr8-sync.cob)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.13-p2",
  "rule-digest": "327acfafb145",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_13-p2",
  "notes": "§2002:15.13 p2 (checked): type alphanumeric. Case passes at 2002 (MATCH): reference modification CHAR(67)(1:1) moved to PIC X and CHAR(67) = \"B\". Catalog row CHAR is IntrinsicType.Alphanumeric, Fixed length 1. Corroborated by probe: FUNCTION DISPLAY-OF(FUNCTION CHAR(66)) is refused COBOL1546 (CHAR is not national)."
 }

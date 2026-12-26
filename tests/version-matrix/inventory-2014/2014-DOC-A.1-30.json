@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-30",
  "rule-digest": "07ce4ba5ced4",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-30; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-30; src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values; conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national",
  "notes": "§2014:A.1 item 30. Both MATCH at 2014; any other value of a figurative or editing character changes them."
 }

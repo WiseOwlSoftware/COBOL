@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.17.4-4",
  "rule-digest": "5f676516c2ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
  "test-ref": "conformance:cases/13.18.52-SIGN/l1_sign_signed_item_conversion",
  "notes": "§1985:XIII.3.17.4 GR4 \"Every numeric data description entry whose PICTURE contains the character 'S' is ...\". Observed at 85: a signed item is converted when moved to separate-sign and edited items and when summed. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.52.4-7).",
  "next": {

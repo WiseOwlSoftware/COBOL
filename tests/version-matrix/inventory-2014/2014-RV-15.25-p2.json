@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.25-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_18",
  "notes": "Alphanumeric: MOVE of FUNCTION EXCEPTION-FILE to PIC X(31) (a national result would be refused), and COMPUTE N = FUNCTION EXCEPTION-FILE refused COBOL0844 (numeric arm). MATCH and same refusal at 2014."
 }

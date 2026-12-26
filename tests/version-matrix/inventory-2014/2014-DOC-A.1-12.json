@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-12",
  "rule-digest": "21b2c171e14c",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-12; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitsPerCharacter",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-12; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitsPerCharacter",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "§2014:A.1 item 12. The case MATCHes at 2014; another byte size changes the BYTE-LENGTH lines."
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.27",
  "rule-digest": "41bf823db0b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Status; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Status; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.32.3-Returned-value-rules/l1_exception_statement_table12; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_28-p2",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: exception-name - L-S=[EC-USER-LO]; type alphanumeric - probe only."

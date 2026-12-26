@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.92-p2",
  "rule-digest": "327acfafb145",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_80-p2",
  "notes": "WHEN-COMPILED(1:8) is reference-modified and the whole value moved to PIC X(21): a numeric type refuses the reference modification, a national type the MOVE. Run at 2014, expected output."
 }

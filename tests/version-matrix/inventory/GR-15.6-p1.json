@@ -2,7 +2,7 @@
  "rule-id": "GR-15.6-p1",
  "rule-digest": "4db2cdec4652",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.37.3-Argument-rules/find_string_argument1_classes",
  "editions": "2002,2014,2023",
  "notes": "Introduces Table 21; the RV-15.6-T21 rows and each function's clause carry its effect (all 93 names are in the catalog); §2023:15.6 \"Table 21, Table of functions, summarizes the functions\"."

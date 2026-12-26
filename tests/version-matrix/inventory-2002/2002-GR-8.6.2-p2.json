@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.6.2-p2",
  "rule-digest": "94c6ccb33999",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.ExternalizedRecordName",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.ExternalizedRecordName",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p2; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p1",
  "notes": "§2002:8.6.2 p2. Both cases run at --std 2002: an EXTERNAL working-storage record SHARED-REC (and its subordinate SH-A, SH-B) is one item across MAINP and SUBP (BBBBB, 42), while LOCAL-REC without EXTERNAL stays per-program (MAIN, LOCAL). Sharing would break if EXTERNAL or its subordinates were not external, and the internal items would show the callee's value if not internal. HasExternalAttribute is read from the item's root, so subordinates attain it."
 }

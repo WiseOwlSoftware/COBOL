@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.5-p1",
  "rule-digest": "f41b8618d96c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundAlterSwitches.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Model/Binding/Bound/BoundAlterSwitches.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
  "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/pb400_evaluate_condition_subject_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/pb1464_parenthesized_bare_conditions; conformance:cases/VI.6.3.1@1985-Simple-Conditions/pb5924-switch-mnemonic-85",
  "notes": "§2014:8.8.4.1.5 p1: switch and ON/OFF value named in SPECIAL-NAMES. The named ON/OFF condition-names determine the status (pb400, l1_search, pb1464); the switch mnemonic alone is not a condition (pb5924-switch-mnemonic-85, COBOL2318 at 2014)."
 }

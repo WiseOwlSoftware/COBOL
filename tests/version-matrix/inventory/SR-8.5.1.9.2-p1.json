@@ -2,7 +2,7 @@
  "rule-id": "SR-8.5.1.9.2-p1",
  "rule-digest": "007796968c0f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceBuilder; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PlaceBuilder.cs#PlaceBuilder; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
  "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/14.9.37-SEARCH/pb3365_search_nested_dynamic_table",
  "editions": "2014,2023",
  "notes": "Subscripted reference to a dynamic element (dyn_implicit_grow E5= and E3= lines, run at 2023: MATCH); index-name subscripting (pb3365).",

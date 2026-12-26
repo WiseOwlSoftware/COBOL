@@ -135,7 +135,7 @@ tree checker and the mandatory Roslyn `Compile` (a bind-success-⇒-emit-compile
 
 ### 2.2 Decision B — `CodeGenBackend`
 
-The contract is the COMPILER's (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`; kb/Work PB6832,
+The contract is the COMPILER's (`src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`; kb/Work PB6832,
 DESIGN-backend-abstraction §2.1). Each back end is an assembly of its own that derives it; the compiler references none.
 
 ```csharp
@@ -143,7 +143,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// The one seam between the backend-neutral BoundCompilation and a target. An abstract class, not an interface:
 /// BoundCompilation is internal, so a public interface could not name it. Any host can hold and pass a back end;
-/// only an assembly the compiler grants its internals (InternalsVisibleTo) can be one.
+/// only an assembly the model grants its internals (InternalsVisibleTo) can be one.
 public abstract class CodeGenBackend
 {
     public abstract BackendId Id { get; }

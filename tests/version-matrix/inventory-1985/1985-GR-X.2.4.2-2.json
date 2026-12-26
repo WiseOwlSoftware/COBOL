@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.2.4.2-2",
  "rule-digest": "2835c89218a6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Model/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02",
  "notes": "§1985:X.2.4.2 GR2: \"The first time the program is called after the execution of a CANCEL statement referencing the program or a CANCEL statement referencing a ...\" Observed at --std 85: after CANCEL of the program or of its container the contained counter restarted at its VALUE. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.2.3.2-3).",
  "next": {

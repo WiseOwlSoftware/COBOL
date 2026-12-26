@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-17",
  "rule-digest": "993cf2769b33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/LengthClauseRules.cs#AnyLengthCoPermitted",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKinds.cs#LengthClauseCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/LengthClauseRules.cs#AnyLengthCoPermitted",
  "test-ref": "conformance:cases/13.16-Data-description/pb487-any-length-excluded-clauses; conformance:cases/13.16-Data-description/SR-13_16_3-17; conformance:cases/13.16-Data-description/pb5708-any-length-value-2014",
  "notes": "§2014:13.16.2 SR17. Arms: another clause refused (pb487, GLOBAL: COBOL5978 would go); PICTURE and USAGE accepted (SR-13_16_3-17), VALUE accepted (pb5708)."
 }

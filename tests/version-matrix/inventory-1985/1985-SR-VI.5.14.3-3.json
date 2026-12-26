@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.14.3-3",
  "rule-digest": "2c08f9b83618",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsPictureless; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#IsPictureless; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
  "test-ref": "conformance:cases/13.18.60-USAGE/ca35_comp_alpha_picture; conformance:cases/13.18.60-USAGE/ca35_packed_alpha_picture; conformance:cases/13.18.60-USAGE/pb495-sr2-contradicting-group-usage",
  "notes": "§1985:VI.5.14.3 SR3: \"An elementary data item whose declaration contains, or an elementary data item subordinate to a group item whose declaration contains, a ...\" Observed at --std 85: an X, Z9 or 9.9 picture under these usages refused, also when the usage is the group's; S, V, P and 9 accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.60.3-3).",
  "next": {

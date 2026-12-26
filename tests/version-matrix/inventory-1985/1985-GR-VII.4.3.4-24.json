@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.4.3.4-24",
  "rule-digest": "055addc9002f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundFileIo.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundFileIo.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenSharingAllOther; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/BoundFileIo.cs#BoundOpenFile; src/WiseOwl.Cobol.Model/Binding/Bound/BoundFileIo.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenSharingAllOther; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
  "test-ref": "conformance:cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01",
  "notes": "§1985:VII.4.3.4 GR24: OPEN of several files opened each. The code location is that of the linked rule (GR-14.9.27.4-20).",
  "next": {

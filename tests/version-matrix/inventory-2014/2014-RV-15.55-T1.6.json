@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.55-T1.6",
  "rule-digest": "14a4c9e70184",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_6; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_6-2",
  "notes": "§2014:15.55 table: numeric, some arguments integer, gives numeric. 47-T1_6 prints 2.5 for MAX(1, 2.5, 2); 47-T1_6-2 FACTORIAL(MAX(1 V)) is refused COBOL1627, which also shows argument-1 alone does not decide integer."
 }

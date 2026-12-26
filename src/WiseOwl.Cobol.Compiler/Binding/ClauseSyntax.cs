@@ -91,6 +91,21 @@ internal sealed class ClauseSyntax
     /// <summary>Data-name-1 of a report OCCURS clause's DEPENDING phrase when a subscript on it is not an integer literal.</summary>
     public Dictionary<ReportOccursSpec, Core.DataReferenceContext> OccursDependingOperands { get; } = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Data-name-1 of a data division OCCURS clause's DEPENDING phrase when a subscript on it is not an integer literal:
+    /// <c>OdoResolvePass</c> binds its positions into <see cref="OccursSpec.DependingOccurrence"/>.</summary>
+    public Dictionary<OccursSpec, Core.DataReferenceContext> TableDependingOperands { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Record that <paramref name="copy"/>, the table of an entry copied by a TYPE or SAME AS clause, has the DEPENDING object
+    /// <paramref name="table"/> is written with: it is resolved again where the copy stands.</summary>
+    public void CopyTableDependingOperand(OccursSpec table, OccursSpec copy)
+    {
+        if (TableDependingOperands.TryGetValue(table, out var written)) TableDependingOperands.Add(copy, written);
+    }
+
+    /// <summary>Data-name-1 of the SAME AS clause an entry writes (ISO §2023:13.18.49), its subscripts included: those COBOL-2002 lets it
+    /// write are screened once data-name-1 resolves (<see cref="SubscriptedClauseOperand.DescribesOnly"/>).</summary>
+    public Dictionary<DataItem, Core.DataReferenceContext> SameAsOperands { get; } = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>The words and expressions of a VARYING clause that declare each counter (ISO §2023:13.18.64.2).</summary>
     public Dictionary<VaryingCounterModel, VaryingCounterSyntax> VaryingCounters { get; } = new(ReferenceEqualityComparer.Instance);
 

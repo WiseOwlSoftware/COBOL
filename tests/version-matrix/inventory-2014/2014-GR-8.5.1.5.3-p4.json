@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.3-p4",
  "rule-digest": "26c385c056e0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.FillersOf; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.FillersOf; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/8.5.1.5@2014-Alignment-of-data-items-in-storage/2014-GR-8_5_1_5_3-p4; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p4-2; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "§2014:8.5.1.5.3 p4. Arms: a SYNCHRONIZED bit item positioned by the implementor's rule (pb7874); filler after a bit item to the next item's boundary in an alphanumeric group (2002-GR-8_5_1_5_3-p4-2) and in a bit group (pb7874 BG); in a strongly-typed group (the placed case); after the last bit item of a record to a whole character (l1_byte_length_implicit_filler TRAIL)."
 }

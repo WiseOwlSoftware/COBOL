@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.1.1-p5",
  "rule-digest": "95936f2016e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.1.1-p5",
  "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-8.1.1-p5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row permits an implementor to recognize mixed data and requires rules only \"When this capability is provided\" (§2014:8.1.1 p5; §2014:A.1 item 36); it is not provided, so no program reaches the antecedent."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-141",
  "rule-digest": "734b9d498585",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-141; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DisplayTextWidth; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-141; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#DisplayTextWidth; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
  "notes": "§2014:A.1 item 141. The case MATCHes at 2014; two columns per national character shifts the printed line."
 }

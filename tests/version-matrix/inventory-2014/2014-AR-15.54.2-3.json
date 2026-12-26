@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.54.2-3",
  "rule-digest": "a75eaf61fefa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#OptionsModel",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs#OptionsModel",
  "test-ref": "conformance:cases/15.54@2014-LOWEST-ALGEBRAIC-function/2014-AR-15_54_2-3; conformance:cases/15.58.3-Argument-rules/l1-lowest-algebraic-std-decimal-binary-float; conformance:cases/15.43.3-Argument-rules/l1_algebraic_standard_binary_usage_mode_bar",
  "notes": "§2014:15.54.2 AR3. Arms: FLOAT-BINARY-64 refused under standard-decimal, l1-lowest-algebraic-std-decimal-binary-float; FLOAT-BINARY-32 refused, the placed case; FLOAT-BINARY-32 accepted under native arithmetic, l1_algebraic_standard_binary_usage_mode_bar (L32)."
 }

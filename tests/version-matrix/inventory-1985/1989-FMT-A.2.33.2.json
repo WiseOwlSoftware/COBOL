@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.33.2",
  "rule-digest": "9acbfd39320e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf42_02",
  "notes": "§1989:A.2.33.2 \"FUNCTION ORD-MIN ( { argument-1 } … )\" Written as printed it compiles and runs; 14 further illegal forms with ORD-MIN (no list, \"()\", too many or too few arguments, wrong operands) are refused and 11 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

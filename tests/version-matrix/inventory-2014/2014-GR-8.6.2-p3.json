@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.2-p3",
  "rule-digest": "304628e11a3e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3-2",
  "notes": "§2014:8.6.2 p3. EXTERNAL FD gives an external connector: 2002-GR-8_6_2-p3, where SUBP's WRITE on the connector MAINP opened would fail and line SUBREC02 would be lost. No EXTERNAL gives an internal one: p3-2, where ST=48 would become 00."
 }

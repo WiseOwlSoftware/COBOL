@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.28.4-1",
  "rule-digest": "657dc4742ae5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#ModWhole; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionCarrierLaw.cs#Decide",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#ModWhole; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
  "test-ref": "conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_bf41_01",
  "notes": "§1989:A.2.28.4 RV1 \"The returned value is argument-1 modulo argument-2. The returned value is defined as: argument-1 ...\" nine sign combinations and 18-digit operands right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.6.2-p1",
  "rule-digest": "2727eb6b13ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p1; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p4",
  "notes": "§2002:8.6.2 p1: the storage of a data item or file connector may be external or internal. p1 shows an external record shared by two programs while the internal item of the same name stays separate; p3 shows one external file connector written by both programs (MAINREC1, SUBREC02); p4 shows external against internal file records (AAA, BBB). Treating either attribute as the other changes the output. Ran at --std 2002 on pin6: match."
 }

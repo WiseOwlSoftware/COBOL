@@ -2,7 +2,7 @@
  "rule-id": "GR-16.2-p1",
  "rule-digest": "11e3e19c0c0f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseInterface",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#OoStandardClasses; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseInterface",
  "test-ref": "conformance:cases/16.2-BASE-class/base_class_interfaces_by_name; conformance:cases/16.2-BASE-class/base_interfaces_implemented_outside_base; conformance:cases/16.2-BASE-class/class_without_base_not_a_base_interface",
  "editions": "2002,2014,2023",
  "notes": "§2023:16.2: BASE implements BaseFactoryInterface and BaseInterface, both nameable (base_class_interfaces_by_name, base_interfaces_implemented_outside_base); a class without BASE does not conform to them, COBOL0867."

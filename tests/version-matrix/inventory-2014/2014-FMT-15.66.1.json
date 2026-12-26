@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.66.1",
  "rule-digest": "7b2eeebaca33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1-legal; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/g2-ord-max-class-and-position; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.66.1. FUNCTION ORD-MAX, the printed format. Suite cases run at 2014: several arguments: the ORD-MAX(3 9 1) line changes [pb1_intrinsic_formats]; one argument, an ALL operand [2002-AR-15_58_2-1-legal]; one argument, a second case [g2-ord-max-class-and-position]. The unit test's ORD-MAX row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name); the format repeats its last argument, so there is no upper bound."
 }

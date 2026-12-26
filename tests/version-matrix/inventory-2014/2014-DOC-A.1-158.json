@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-158",
  "rule-digest": "74f00bf021c8",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-158; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProfileValues; src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs#Of",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-158; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#ProfileValues; src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs#Of",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation; conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85; conformance:wiseowl/cases/13.18.52-SIGN/pb803_sign_encoding_ascii",
  "notes": "§2014:A.1 item 158. All three MATCH at 2014; another sign position or representation changes the printed characters."
 }

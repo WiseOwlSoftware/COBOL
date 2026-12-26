@@ -2,7 +2,7 @@
  "rule-id": "GR-9.3.8.2.3-p3",
  "rule-digest": "9dacdc083b82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformsTo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformsTo",
  "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269_group_formal_conforms; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-vs-plain-group",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.8.2.3. A 3+3 group formal and a 2+2 group returning item conform to PIC X(6) / X(4) (pb7269 conforms); a 5-character group against X(6) is refused (shorter); a strongly typed group is not treated as alphanumeric (l1c05)."

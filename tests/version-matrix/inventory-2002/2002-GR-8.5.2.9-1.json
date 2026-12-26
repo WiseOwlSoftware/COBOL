@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.9-1",
  "rule-digest": "01d1c1dfe642",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.IsClassNumeric",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.IsClassNumeric",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-1",
  "notes": "§2002:8.5.2.9 GR1: PIC 9(3) without BLANK WHEN ZERO is numeric. Case passes at 2002: ADD 5 TO N, MOVE N to an edited item and N IS NUMERIC work, while B (PIC 9(3) BLANK WHEN ZERO) is numeric-edited (8.5.2.10 GR2) and displays blank at zero, the exclusion this item states. Code: PictureAnalyzer promotes a numeric picture with BLANK WHEN ZERO to NumericEdited."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.79.1",
  "rule-digest": "fd3425f05f68",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1-legal; conformance:cases/15.79@2002-VARIANCE-FUNCTION/2002-FMT-15_79_1",
  "notes": "§2002:15.79.1 FUNCTION VARIANCE ( { argument-1 } ... ) takes one or more arguments. -legal runs at 2002 MATCH (8, 1 and ALL-subscript argument lists); refusal case 2002-FMT-15_79_1 (sidecar refuse-at 2002) is refused at 2002 with COBOL1504 'takes at least 1 argument(s); 0 given'. Catalog: VARIANCE variadic, min 1."
 }

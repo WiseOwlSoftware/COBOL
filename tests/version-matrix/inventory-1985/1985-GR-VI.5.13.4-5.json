@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.13.4-5",
  "rule-digest": "66869ac52298",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf11_07",
  "notes": "§1985:VI.5.13.4 GR5: \"Whenever a SYNCHRONIZED item is referenced in the source program, the original size of the item, as shown in the PICTURE clause, the USAGE ...\" Observed at --std 85: the synchronized items keep their picture sizes in the group image, and a MOVE pads at that size; truncation, justification and size error are shown by the test-ref. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-6).",
  "next": {

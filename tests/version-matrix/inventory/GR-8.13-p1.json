@@ -2,7 +2,7 @@
  "rule-id": "GR-8.13-p1",
  "rule-digest": "9d280d2053a8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RepositoryRecord.cs#RepositoryRecord; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryCodec.cs#RepositoryCodec",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RepositoryRecord.cs#RepositoryRecord; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryCodec.cs#RepositoryCodec",
  "test-ref": "unit:RepositoryCodecTests.TheRecord_StatesTheUnitFactsSection813Lists; unit:RepositoryCodecTests.AClassAndAnInterfaceRecord_StateTheFactsSection813Lists; conformance-test:ExternalRepositoryResolutionTests.APrototypeAndItsDefinition_StoreTheSameSignature",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.13 p1 list: kind, externalized name, formals with mode and OPTIONAL, returning item, RAISING, entry convention, properties, methods, type declarations, DECIMAL-POINT IS COMMA, currency symbols and locale identification are each asserted by the two codec theories at 2023. Implementor extras are DOC-A.1-67."

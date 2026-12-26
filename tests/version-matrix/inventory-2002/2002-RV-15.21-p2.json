@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.21-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_21-p2-legal",
  "notes": "§2002:15.21 p2: the type of DISPLAY-OF is alphanumeric. 2002-RV-15_21-p2-legal (accept 2002, PASSES) puts DISPLAY-OF in a STRING with alphanumeric literals into a PIC X item and reference-modifies it ((2:1)), printing [AB] and B. A national-typed result would be refused there: the same STRING with FUNCTION NATIONAL-OF is refused (COBOL2306, class mix) on the pinned build, and DISPLAY-OF as an arithmetic operand is refused COBOL0844 as an alphanumeric function (probe drafts/w3s08/probe-dispof-arith.cob). Catalog row DISPLAY-OF is IntrinsicType.Alphanumeric. Caution: the sibling refusal case 2002-RV-15_21-p2 (refuse-at 2002, COBOL0844) is about EXCEPTION-STATUS, not DISPLAY-OF; it does not witness this row."
 }

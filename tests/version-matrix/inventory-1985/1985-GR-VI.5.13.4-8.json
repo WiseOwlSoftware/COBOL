@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.13.4-8",
  "rule-digest": "38d9f7fcabb1",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02",
  "notes": "§1985:VI.5.13.4 GR8: \"This clause is hardware dependent and in addition to rules 1 through 7, the implementor must specify how elementary items associated with ...\" Observed at --std 85: the implementor's rule (DOC-A.1-195: no implicit FILLER) holds in the group size and in the redefinition. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-9).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.6.3-p4",
  "rule-digest": "9f26fe314fbf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#HasExternalAttribute; src/WiseOwl.Cobol.Model/Binding/Model/FileConnectorKey.cs#FileConnectorKey",
  "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_2-p4",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.6.3 p4: a record of an EXTERNAL file is external, of another file internal. Subordinate items and the sort-merge arm match in probes."

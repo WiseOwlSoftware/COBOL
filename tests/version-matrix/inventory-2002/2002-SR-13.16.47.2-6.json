@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.47.2-6",
  "rule-digest": "1cce0bc633c1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsInFileSectionRecord; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#HasObjectReferenceLeaf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#IsInFileSectionRecord; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#HasObjectReferenceLeaf",
  "test-ref": "conformance:cases/13.18.49-SAME-AS/l1c27-same-as-file-objref-elementary; conformance:cases/13.18.49-SAME-AS/l1c27-same-as-file-objref-group; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-SR-13_16_47_2-6",
  "notes": "§2002:13.16.47.2 SR6: \"When the SAME AS clause is specified in the file section, the description of data-name-1, including ...\" Observed: 1 legal form(s) accepted (safok), 2 illegal form(s) refused (safor, safor2; COBOL1556).",
  "next": {

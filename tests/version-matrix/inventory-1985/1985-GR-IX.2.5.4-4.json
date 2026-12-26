@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.2.5.4-4",
  "rule-digest": "142c9c985c3a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
  "test-ref": "conformance:cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_f17_07",
  "notes": "§1985:IX.2.5.4 GR4: an alternate key named in one record description is the key for records written through the others. The code location is that of the linked rule (GR-12.4.5.6.4-5, SR-12.4.5.6.3-2).",
  "next": {

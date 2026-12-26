@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.35-T1.1",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats",
  "notes": "§2014:15.35 T1 row 1: FORMATTED-DATE of an alphanumeric literal is alphanumeric: MOVE to PIC X (FD-MIN=16010101, FD-MAX=99991231); a national typing would refuse the MOVE. MATCH at 2014."
 }

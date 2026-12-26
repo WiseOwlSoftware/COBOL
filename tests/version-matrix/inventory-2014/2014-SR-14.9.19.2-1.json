@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.19.2-1",
  "rule-digest": "c0b2afa7978e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOfPlace",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/OperandClass.cs#ClassOfPlace",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_category_set; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form; conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/g2ini03_initialize_objref_default; conformance:cases/14.9.20-INITIALIZE/pb6074_initialize_refmod_national_boolean; conformance:cases/13.18.60-USAGE/pb416-initialize-target-class-index",
  "notes": "Arms: alphabetic and numeric (operand_screens SOLO-ALPHA, SOLO-NUM), boolean and national (pb6074), alphanumeric group (category_set), object (g2ini03, set_form O1), pointer and strongly typed (set_form P1, GV); another class refused (index, COBOL2030). operand_screens header lacks 2014."
 }

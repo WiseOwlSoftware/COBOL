@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.2-6",
  "rule-digest": "8a6ad058385a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage; src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#DynTableAt; src/WiseOwl.Cobol.Compiler/Binding/Model/AccessPath.cs#CellTableSegment; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#DynTableNew",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage; src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#DynTableAt; src/WiseOwl.Cobol.Model/Binding/Model/AccessPath.cs#CellTableSegment; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#DynTableNew",
  "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb1042_dyn_table_agreement",
  "notes": "§2014:14.6.12.2 GR6. Dropping the agreement check would remove the raise lines of pb1042."
 }

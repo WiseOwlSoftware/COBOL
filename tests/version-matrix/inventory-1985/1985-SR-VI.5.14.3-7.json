@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.14.3-7",
  "rule-digest": "84d00c138c77",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsIndexMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#CheckConditionNameAssociationsPass",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#IsIndexMessageTagObjectOrPointer; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#CheckConditionNameAssociationsPass",
  "test-ref": "conformance:cases/13.16-Data-description/pb488-cond-var-class-index",
  "notes": "§1985:VI.5.14.3 SR7: \"An elementary data item described with a USAGE IS INDEX clause must not be a conditional variable.\" Observed at --std 85: refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.60.3-11).",
  "next": {
