@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-192",
  "rule-digest": "fe49e1fb607f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-192; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-192; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-174; conformance:cases/A.1-Implementor-defined-language-element-list/l1_usage_fixed_width_lengths",
  "notes": "§2014:A.1 item 192. Another width or range changes the lines. Both MATCH at 2014."
 }

@@ -1837,7 +1837,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // the §2023:8.5.1.12 walk ActivationClauses.VariableLengthViolation asks at all three Format-2 / INVOKE
         // boundaries, with the crossing carried by CobolVarGroup — so this gate stays
         // exactly as narrow as SR12's own sentence.
-        if (!isReturning && !formatTwo && item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
+        if (!isReturning && !formatTwo && item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
             ctx.Edition.Error(DiagnosticCatalog.CallVariableLengthGroup,
                 $"CALL USING argument '{name}' references a variable-length group (a DYNAMIC LENGTH item or "
                 + $"dynamic-capacity table is subordinate to it) — {CallSyntaxRules.Rule(ctx.Edition.Edition, 12)}");

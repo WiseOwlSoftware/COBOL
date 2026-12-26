@@ -685,8 +685,8 @@ public sealed class RepositoryCodecTests
         Assert.True(x.ByteWidth == y.ByteWidth, $"{at}: ByteWidth {x.ByteWidth} vs {y.ByteWidth}");
         Assert.True(BitLayout.ExtentBits(x) == BitLayout.ExtentBits(y), $"{at}: ExtentBits");
         Assert.True(HostSurface.TypeOf(x) == HostSurface.TypeOf(y), $"{at}: host type {HostSurface.TypeOf(x)} vs {HostSurface.TypeOf(y)}");
-        var xs = DataItem.DescendantsOf(x).Prepend(x).ToList();
-        var ys = DataItem.DescendantsOf(y).Prepend(y).ToList();
+        var xs = RecordTree.DescendantsOf(x).Prepend(x).ToList();
+        var ys = RecordTree.DescendantsOf(y).Prepend(y).ToList();
         Assert.True(xs.Count == ys.Count, $"{at}: {xs.Count} entries vs {ys.Count}");
         for (int i = 0; i < xs.Count; i++)
         {

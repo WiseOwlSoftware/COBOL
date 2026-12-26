@@ -76,7 +76,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     {
         string where = $"data item '{group.DisplayName}'";
         using var _ = binder.Edition.At(group);
-        if (!DataItem.DescendantsOf(group).Any(IsSignedNumericEntry))
+        if (!RecordTree.DescendantsOf(group).Any(IsSignedNumericEntry))
             ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.SignGroupUnsignedSubordinates2002, where);
         if (SignedSubordinatesTheClauseReaches(group).FirstOrDefault(d => d.Pic!.Usage is not Usage.Display) is { } other)
             ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.SignGroupNondisplaySubordinate2002,

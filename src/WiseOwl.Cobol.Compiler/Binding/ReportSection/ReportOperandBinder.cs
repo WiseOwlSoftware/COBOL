@@ -276,7 +276,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// characters ('B', '0', '/').</summary>
     private static int CharacterDigits(PicInfo pic) => pic.EditMask is { } mask
         ? mask.Count(c => c is not ('B' or '0' or '/'))
-        : DataItem.DisplayTextWidthOf(pic);
+        : DataItemLayout.DisplayTextWidthOf(pic);
 
     /// <summary>Bind ONE OCCURRENCE of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
     /// whose id is <paramref name="id"/> (<see cref="ReportSumFamily.IdAt"/>): the addend TERMS, their UPON

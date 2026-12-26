@@ -98,7 +98,7 @@ internal static class FileKeyMatching
                     if (c.RedefinesTargetName is null) { preceding++; maxBytes += MaxDynamicExtent(c); }
                     continue;   // §2023:8.5.1.12.3 — contributes nothing to the fixed run
                 }
-                if (c.IsGroup && DataItem.HasVariableLengthSubordinate(c) && c.RedefinesTargetName is null)
+                if (c.IsGroup && RecordTree.HasVariableLengthSubordinate(c) && c.RedefinesTargetName is null)
                 {
                     running = Walk(c, cStart);   // a nested variable-length group flattens in place
                     continue;

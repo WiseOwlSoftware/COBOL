@@ -58,7 +58,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     /// later passes over these entries.</summary>
     internal static void SynthesizeImpliedPicturesUnder(DataBinder binder, DataItem root)
     {
-        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+        foreach (var item in RecordTree.SelfAndDescendantsOf(root))
             if (DataBinder.IsWrittenEntry(item)) SynthesizeImpliedPicture(binder, item);
     }
 

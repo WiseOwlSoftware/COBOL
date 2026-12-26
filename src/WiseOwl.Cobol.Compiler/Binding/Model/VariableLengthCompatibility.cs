@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// within their groups"; §2023:8.5.1.12.3 sentence 1 then makes any two of them match "regardless of their
 /// definitions".</item>
 /// </list>
-/// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItem.ByteWidth"/>, which already
+/// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
 /// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
 /// <c>ElementaryImageWidth</c> is 0 ("all dynamic-length elementary items are considered to be of zero length"),
 /// and a dynamic-capacity table carries no <c>Occurs</c>, so a parent sums <c>ByteWidth * (Occurs ?? 1)</c> =
@@ -50,12 +50,12 @@ internal static class VariableLengthCompatibility
 {
     /// <summary>True for a VARIABLE-LENGTH GROUP (§2023:8.5.1.12.1 sentence 1: "a group item whose data description
     /// has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item"). The
-    /// ONE spelling — <see cref="DataItem.IsImageCapable"/>'s dynamic axis answers the same question about a
-    /// single item, and <c>DataItem.HasVariableLengthSubordinate</c> is the walk both share. Asked of the
+    /// ONE spelling — <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>'s dynamic axis answers the same question about a
+    /// single item, and <c>RecordTree.HasVariableLengthSubordinate</c> is the walk both share. Asked of the
     /// entry's own form (<see cref="DataItem.IsGroupEntry"/>) so it agrees with <c>ItemCategory.GroupKindsOf</c>, which reads
     /// it, before the usage walk too.</summary>
     public static bool IsVariableLength(DataItem item) =>
-        item.IsGroupEntry && DataItem.HasVariableLengthSubordinate(item);
+        item.IsGroupEntry && RecordTree.HasVariableLengthSubordinate(item);
 
     /// <summary>True for a VARIABLE-LENGTH DATA ITEM (§2023:8.5.1.11.1: "The term variable-length data item refers to
     /// either a dynamic-capacity table or a dynamic-length elementary item") — the ITEM, not a group containing one
@@ -170,7 +170,7 @@ internal static class VariableLengthCompatibility
         }
 
         /// <summary>One occurrence of <paramref name="item"/> in the characters of the carrier (<see cref="GroupAtom.Chars"/>), where a national
-        /// position is two storage characters (<see cref="RecordLayout.StorageCharacters"/>). The item's own <see cref="DataItem.ImageWidth"/> counts it
+        /// position is two storage characters (<see cref="RecordLayout.StorageCharacters"/>). The item's own <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> counts it
         /// once, and a reshape by that number takes every item after the first element from the wrong place.</summary>
         public static int CharsOf(DataItem item) => RecordLayout.ItemSize(RecordLayout.StorageCharacters(item));
 
@@ -191,7 +191,7 @@ internal static class VariableLengthCompatibility
     /// flatten through). A table with a fixed number of occurrences whose element is itself a variable-length group is a
     /// table too: whether its occurrences' dynamic-length items are taken as items of the group is decided for the PAIR
     /// (<see cref="GroupAtom.HoldsVariableElements"/>).
-    /// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItem.ByteWidth"/>, which already
+    /// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
     /// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
     /// <c>ElementaryImageWidth</c> is 0, and a dynamic-capacity table carries no <c>Occurs</c>, so its atom is ONE
     /// element.</para>
@@ -353,7 +353,7 @@ internal static class VariableLengthCompatibility
 
     /// <summary>⛔ THE PAIR-RELATIVE LENGTHS of two groups at least one of which is a variable-length group, in
     /// CHARACTER positions — the only lengths a size rule may compare for such a pair. A
-    /// variable-length group has no length of its own: its collapsed <see cref="DataItem.ImageWidth"/> counts a
+    /// variable-length group has no length of its own: its collapsed <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> counts a
     /// dynamic-capacity table as one element, which is a convention for a pair of MATCHING dynamic-capacity
     /// tables only (§2023:8.5.1.12.3 sentence 4). When the corresponding table is NOT a dynamic-capacity table,
     /// §2023:8.5.1.12.3 sentence 3 decides instead — "For purposes of determining compatibility, the dynamic-capacity

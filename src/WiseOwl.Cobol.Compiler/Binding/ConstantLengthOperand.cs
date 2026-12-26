@@ -31,7 +31,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <summary>The two length phrases of the constant entry, ONE binder: <b>AS LENGTH OF
     /// data-name-2</b> (§2023:13.10.4 GR6 — the value of the §2023:15.50 LENGTH function: <see cref="ItemLength.Positions"/>, THE
     /// §2023:15.50.4 RV1/r2/r3 fold the FUNCTION LENGTH binder reads) and <b>AS BYTE-LENGTH OF data-name-1</b> (GR5 — the value
-    /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItem.ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
+    /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
     /// fixed item). Both are maximum-allocation based, so each rule's occurs-depending-group exception — "the maximum
     /// size of the data item is used" — holds by construction. Every syntax rule of §2023:13.10.3 names data-name-1 and
     /// data-name-2 TOGETHER, so the two operands take the same screens: SR3 all subscripts shall be literals; §2023:8.4.2.3.3
@@ -398,7 +398,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             Level = DataBinder.ReportEntryLevel(entry.Entry),
             CobolName = baseName,
-            ClrName = DataItem.WordIdentifier(baseName),
+            ClrName = CsNames.WordIdentifier(baseName),
             DeclaredAt = owner.Edition.Cursor,
             Pic = pic,
             OwnSign = described.OwnSign,

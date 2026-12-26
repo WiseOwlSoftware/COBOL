@@ -234,7 +234,7 @@ internal static class OverrideResolver
         m.Binding is { } binding && (binding.HeaderItemRefused || binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
 
     private static bool Refused(DataItem item) =>
-        DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
+        RecordTree.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
 
     /// <summary>The method of <paramref name="roster"/>'s class whose CLR member the prototype <paramref name="proto"/> is implemented by, or null when the class has none of the name: of the
     /// several members a class can have of one name (<see cref="OoMethodSymbol.Slot"/>), the one described as the prototype is, since methods that conform have one description.</summary>

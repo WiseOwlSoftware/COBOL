@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ONE-WIDTH INVARIANT (V59). An item that participates in the record/group character image must occupy
-/// THE SAME number of positions there as it occupies in storage — <see cref="DataItem.ImageWidth"/> and
-/// <see cref="DataItem.ByteWidth"/> are two views of one fact, never two answers.
+/// THE SAME number of positions there as it occupies in storage — <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> and
+/// <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> are two views of one fact, never two answers.
 /// <para>
 /// This is a CLASS-retiring test, not an instance test. The compiler shipped two answers for two whole phases:
 /// <c>PicInfo.StorageWidth</c> pinned BINARY at 1-2-4-8 and PACKED at <c>Digits/2+1</c> BCD, <c>ByteWidth</c>
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>NATIONAL is excluded because it is deliberately 2 bytes per character POSITION (D-N1/D-N3) — the two
 /// views legitimately differ by exactly that factor, which this test asserts rather than skips.</item>
 /// <item>BOOLEAN is excluded because its unit is a boolean position, not a character position (§2023:15.50.4 RV1).</item>
-/// <item>Everything NOT <see cref="DataItem.IsImageCapable"/> is excluded because it never reaches an image at
+/// <item>Everything NOT <see cref="ImageCapability.extension(DataItem).IsImageCapable"/> is excluded because it never reaches an image at
 /// all — USAGE INDEX is the loud Tier-C island (floats and COMP-5 are in the image and are enumerated below). An item outside the image cannot contradict it.</item>
 /// </list>
 /// </para>
@@ -146,7 +146,7 @@ public sealed class ImageWidthIsStorageWidthTests
 
     /// <summary>
     /// ⛔ THE SEED-WIDTH AXIS — the drift test for the seed width. The one-width invariant above says
-    /// <see cref="DataItem.ImageWidth"/> and <see cref="DataItem.ByteWidth"/> agree; this says the third
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> and <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> agree; this says the third
     /// number, <c>Pic.Length</c> (the PICTURE's character/digit count), DOES NOT — for exactly the leaves
     /// the byte-form usages admit to the image.
     /// <para>That divergence is a hazard. A <c>StoreAsImage</c> numeric leaf's storage is a

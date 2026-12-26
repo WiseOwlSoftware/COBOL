@@ -255,7 +255,7 @@ public sealed partial class FileControlBinder
     /// null when it satisfies all three (category, size, section) — asked in the rule's own word order.</summary>
     private string? FileStatusShapeFault(DataItem item) =>
         !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"{ItemCategory.Face(item, Edition.Edition)}, not of the category alphanumeric"
-        : DataItem.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
+        : RecordTree.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
         : item.ByteWidth != 2 ? $"{item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not a two-character data item"
         : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
             ? $"defined in the {s.Words()}"

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-190",
  "rule-digest": "94a85199be37",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-190; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-190; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/13.18.60-USAGE/l1_usage_computational_identity; conformance:cases/13.18.60-USAGE/l1_usage_binary_storage; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/highest_algebraic_comp5_unsigned",
  "notes": "§2014:A.1 item 190. Another radix, width or byte order changes the storage lines. MATCH at 2014."
 }

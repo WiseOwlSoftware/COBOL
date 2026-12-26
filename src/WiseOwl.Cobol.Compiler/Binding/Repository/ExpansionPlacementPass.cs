@@ -93,7 +93,7 @@ internal static class ExpansionPlacementPass
         ResolutionRecord Resolution(Core.RepositoryEntryContext specifier) => CarriedDefinitions.Resolution(table, elements, specifier);
 
         var skeletons = table.Skeletons.Select(source => new PublishedSkeleton(source.Name, source.Identity, source.IsInterface,
-            DataItem.WordIdentifier(source.Name), source.ToRecord(Resolution))).ToList();
+            CsNames.WordIdentifier(source.Name), source.ToRecord(Resolution))).ToList();
 
         var placements = new Dictionary<object, ExpansionPlacement>(ReferenceEqualityComparer.Instance);
         var order = new List<ExpansionToWrite>();

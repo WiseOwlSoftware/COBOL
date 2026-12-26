@@ -104,7 +104,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             if (binder.Edition.Edition.ContentEntryTakesGroupValueRule
                 && IsGroupValueSubject(item, GroupValueFormat.ContentValidation)
                 && !AncestorIsGroupValueSubject(item, GroupValueFormat.ContentValidation))
-                foreach (var sub in DataItem.DescendantsOf(item))
+                foreach (var sub in RecordTree.DescendantsOf(item))
                     ScreenSubordinateValue(binder, item, sub, GroupValueFormat.ContentValidation);
 
             // The SUBJECT: a GROUP entry that WROTE a VALUE clause — format 1 (RawValue) or, per SR16,
@@ -213,7 +213,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // from it.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
-            foreach (var sub in DataItem.DescendantsOf(item))
+            foreach (var sub in RecordTree.DescendantsOf(item))
             {
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
@@ -311,7 +311,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// national arms are §2023:13.18.29.4 GR1b/GR2b's as-if PICTURE, already derived once on the model
     /// (<see cref="DataItem.AsIfPic"/>) — boolean positions for a bit group, national positions for a national
     /// one; the alphanumeric arm is GR3's residue, its character positions being
-    /// <see cref="DataItem.ImageWidth"/> and its usage display (§2023:8.5.2 — "An alphanumeric group item is treated as
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> and its usage display (§2023:8.5.2 — "An alphanumeric group item is treated as
     /// though it had a usage of display").</para></summary>
     internal static PicInfo GroupSubjectPic(DataItem group) =>
         group.AsIfPic
@@ -381,7 +381,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// subordinate item" — NOT an occurs-depending group, whose size is its maximum.</summary>
     internal static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
-        : DataItem.HasVariableLengthSubordinate(item)
+        : RecordTree.HasVariableLengthSubordinate(item)
             ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a dynamic-length elementary item or a "
               + "dynamic-capacity table is subordinate to it)"
         : null;

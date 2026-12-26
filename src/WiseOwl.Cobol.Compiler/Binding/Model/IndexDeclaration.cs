@@ -31,7 +31,7 @@ public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
     public static IEnumerable<IndexDeclaration> Under(DataItem root)
     {
         // SelfAndDescendantsOf, not a recursive iterator.
-        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+        foreach (var item in RecordTree.SelfAndDescendantsOf(root))
             foreach (var d in item.Indexes) yield return d;
     }
 }

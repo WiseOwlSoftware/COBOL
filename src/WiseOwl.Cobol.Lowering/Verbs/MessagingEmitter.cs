@@ -85,7 +85,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // GR3: a message longer than identifier-1's capacity is EC-MCS-MESSAGE-LENGTH. An elementary message tag is its 8 positions (DOC-A.1-212, the token image of
         // a message tag); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
         // RecordLayout.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
-        bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && DataItem.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
+        bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && RecordTree.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
         int capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth
             : unbounded ? AsyncMessaging.UnboundedCapacity
             : RecordLayout.MaxRecordSize(n.Into.Item);

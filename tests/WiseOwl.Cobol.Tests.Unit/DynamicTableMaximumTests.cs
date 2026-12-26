@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>OccursSpec.Max</c> is zero for such a table (it has no allocated maximum), and the two layouts that size a
 /// component by its maximum — the cell group window (<see cref="VarGroupWindow"/>, with its element shapes) and a
 /// declared group's contiguous layout — each read it, so a contiguous image stored into a group holding one dropped
-/// the table's occurrences. <see cref="DataItem.VariableComponentMax"/> is now the one reader; this pins its answer for
+/// the table's occurrences. <see cref="DataItemLayout.extension(DataItem).VariableComponentMax"/> is now the one reader; this pins its answer for
 /// every component kind and that the cell window carries it, so the table arm cannot go back to reading
 /// <see cref="OccursSpec.Max"/>.
 /// </summary>

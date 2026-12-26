@@ -64,9 +64,9 @@ internal sealed class Declarations
         // the type declaration of that type" — a data-name or a condition-name such an entry declares.
         foreach (var declaration in _table.Types.VisibleTypeDeclarations(scope))
         {
-            if (DataItem.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
+            if (RecordTree.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
                 return new(DeclarationKind.TypeDeclarationMember, declaration.CobolName);
-            if (DataItem.DescendantsOf(declaration).Prepend(declaration)
+            if (RecordTree.DescendantsOf(declaration).Prepend(declaration)
                     .Any(i => i.Own88s.Exists(c => CobolNames.Same(c.Name, name))))
                 return new(DeclarationKind.TypeDeclarationCondition, declaration.CobolName);
         }

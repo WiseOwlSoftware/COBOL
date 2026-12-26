@@ -52,7 +52,7 @@ internal static class RecordPlans
     {
         if (IsWholeItem(record)) return null;
         if (UnplaceableReason(record) is { } unplaceable) return unplaceable;
-        foreach (var table in DataItem.SelfAndDescendantsOf(record).Where(d => d.OccursSpec is { DependingOperand: not null }))
+        foreach (var table in RecordTree.SelfAndDescendantsOf(record).Where(d => d.OccursSpec is { DependingOperand: not null }))
             if (OdoRefusal(record, table, file) is { } why) return why;
         return null;
     }
@@ -61,13 +61,13 @@ internal static class RecordPlans
     /// (<see cref="FileModel.ConvertsByStatementOperand"/>). An OCCURS DEPENDING ON table keeps the places of its maximum, so it is no reason.</summary>
     public static string? UnplaceableReason(DataItem record) =>
         !IsWholeItem(record) && (RecordLayout.IsVariableLengthRecord(record)
-            || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
+            || RecordTree.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
             ? "holds an item whose length or number of occurrences varies as the program runs, so its items have no fixed place in the record" : null;
 
     /// <summary>Whether every elementary item of the entry is described with usage display, so that an alphabet converting "each data item described with
     /// usage display" (§2023:13.18.13.4 GR4) converts the record whole.</summary>
     public static bool HoldsOnlyDisplayItems(DataItem entry) =>
-        DataItem.SelfAndDescendantsOf(entry).Where(d => d.IsElementary).All(d => KindOf(d) is RecordStepKind.Display or RecordStepKind.Zoned);
+        RecordTree.SelfAndDescendantsOf(entry).Where(d => d.IsElementary).All(d => KindOf(d) is RecordStepKind.Display or RecordStepKind.Zoned);
 
     /// <summary>Whether the entry is one elementary item of usage display or national whose length is decided at run time: a dynamic-length item (§2023:13.18.19), or
     /// the unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6, held as one: <c>SequentialIoBinder.FormatEntryOf</c>). It has no items but itself.
@@ -84,7 +84,7 @@ internal static class RecordPlans
         string name = table.DisplayName;
         if (table.Parent is { } parent && InTable(parent))
             return $"holds the OCCURS DEPENDING ON table '{name}' within another table, so its occurrences have no one place in the record";
-        if (DataItem.DescendantsOf(table).Any(d => d.OccursSpec is { DependingOperand: not null }))
+        if (RecordTree.DescendantsOf(table).Any(d => d.OccursSpec is { DependingOperand: not null }))
             return $"holds the OCCURS DEPENDING ON table '{name}', which holds another OCCURS DEPENDING ON table";
         if (table.HasBitDescendant)
             return $"holds the OCCURS DEPENDING ON table '{name}', which holds items of usage bit";
@@ -172,7 +172,7 @@ internal static class RecordPlans
             at = first + length;
         }
         if (at < width) steps.Add(new PlanStep(RecordStepKind.Raw, at, width - at));
-        var outside = DataItem.SelfAndDescendantsOf(record).Select(d => d.OccursSpec).FirstOrDefault(o => o is { DependingOperand: not null, Depending: { } dep } && !Within(dep, record))?.Depending;
+        var outside = RecordTree.SelfAndDescendantsOf(record).Select(d => d.OccursSpec).FirstOrDefault(o => o is { DependingOperand: not null, Depending: { } dep } && !Within(dep, record))?.Depending;
         return new RecordPlanModel(width, Merge(Guarded(steps, occurrences)), outside);
     }
 

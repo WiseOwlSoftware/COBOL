@@ -288,7 +288,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (!item.IsWithinConstantRecord) return false;
         var carrier = item.TypeName is null
             ? (Sr4ConstantRecordUsage(item) is null ? null : item)
-            : DataItem.SelfAndDescendantsOf(item).FirstOrDefault(d => Sr4ConstantRecordUsage(d) is not null);
+            : RecordTree.SelfAndDescendantsOf(item).FirstOrDefault(d => Sr4ConstantRecordUsage(d) is not null);
         if (carrier is null) return false;
 
         string phrase = Sr4ConstantRecordUsage(carrier)!;

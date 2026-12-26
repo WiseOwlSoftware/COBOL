@@ -1560,7 +1560,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (!IsDescribedInContainer(item)) return false;
         for (var n = item; n is not null; n = n.Parent)
             if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return true;
-        return DataItem.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
+        return RecordTree.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
     }
 
     /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
@@ -1888,7 +1888,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             DeclaredAt = Edition.Cursor,
             CobolName = name,
             WrittenName = CobolWordRule.WrittenSpelling(entry.dataName(), name),
-            ClrName = DataItem.Sanitize(name),
+            ClrName = CsNames.Sanitize(name),
             Renames = new RenamesInfo
             {
                 // The base word AND its IN/OF qualifiers (`SUB-GRP-1 OF GRP` — NC252A RENAMES-TEST-2). The
@@ -2579,7 +2579,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isFiller = cobolName is null || CobolNames.Same(cobolName, "FILLER");
         // The name a diagnostic about this entry prints: the declaring token as written (the lexer's spelling is the comparison key).
         string entryName = isFiller ? "FILLER" : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!);
-        string csName = isFiller ? $"_filler{TakeFillerOrdinal()}" : DataItem.Sanitize(cobolName!);
+        string csName = isFiller ? $"_filler{TakeFillerOrdinal()}" : CsNames.Sanitize(cobolName!);
 
         string? pictureText = null, rawValue = null, redefinesTargetName = null;
         Core.DataReferenceContext? redefinesWritten = null;   // REDEFINES data-name-2 as written: its occurrence (listing step 7b)
@@ -4432,7 +4432,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal IEnumerable<DataItem> ClauseResolutionForest() => AllItems().Concat(AllTypeDecls()).Concat(TemplateItems());
 
     /// <summary>Every item in the WORKING-STORAGE forest, in declaration (pre-order DFS) order.</summary>
-    internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf);
+    internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf);
 
     /// <summary>The entry named <paramref name="name"/> whose level-number was refused, or null. Such an entry may be of the kind, or in the place, that a
     /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9221).</summary>
@@ -4442,11 +4442,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Every data item a consumer may ask a <see cref="Place"/> of by item (<c>PlaceTablePass</c>): the
     /// forest, and the LINKAGE formals and the RETURNING item with their subordinates - a formal a method declares can sit
     /// outside <see cref="ForestSlice.Roots"/>. Each item once, and each with its level-66 entries
-    /// (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>): a FILE STATUS, RELATIVE KEY, LINAGE, RECORD DEPENDING ON or
+    /// (<see cref="RecordTree.SelfDescendantsAndAliasesOf"/>): a FILE STATUS, RELATIVE KEY, LINAGE, RECORD DEPENDING ON or
     /// CONTROL operand may name one, and its place is asked by item.</summary>
     internal IEnumerable<DataItem> PlaceableItems() => State.Forest.Roots
         .Concat(Linkage.Formals.Select(f => f.Item).Concat(Linkage.Returning is { } ret ? [ret] : []))
-        .SelectMany(DataItem.SelfDescendantsAndAliasesOf)
+        .SelectMany(RecordTree.SelfDescendantsAndAliasesOf)
         .Distinct(ReferenceEqualityComparer.Instance).Cast<DataItem>();
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
@@ -4549,7 +4549,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// it hold of the declaration as written (§2023:4.3): the REDEFINES passes ask them here. A template's
     /// level-1 entry is not included: it is the type declaration itself, and an inherited GLOBAL template is its
     /// container's.</summary>
-    internal IEnumerable<DataItem> TemplateItems() => AllTypeDecls().SelectMany(t => t.Children).SelectMany(DataItem.SelfAndDescendantsOf);
+    internal IEnumerable<DataItem> TemplateItems() => AllTypeDecls().SelectMany(t => t.Children).SelectMany(RecordTree.SelfAndDescendantsOf);
 
     /// <summary>
     /// Every SOURCE-DECLARED data item this unit binds, for the post-bind <c>VersionConformancePass</c> data-attribute
@@ -4604,7 +4604,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal IEnumerable<DataItem> DeclaredForest() => WalkForest(writtenOnly: false);
 
     /// <summary>The ONE walk of both forests: an explicit stack, one iterator for the whole forest, never a recursive
-    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: <see cref="DataItem.DescendantsOf"/>).
+    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: <see cref="RecordTree.DescendantsOf"/>).
     /// <paramref name="writtenOnly"/> is <see cref="ConformanceForest"/>'s filter, <see cref="IsWrittenEntry"/> (no TYPE anchor among the item and
     /// its ancestors) answered by carrying the anchor DOWN the walk instead of walking up from every item: a typed item and everything below it
     /// is skipped whole. Children are read after the consumer has resumed from their parent, so a pass that composes children under an item it was
