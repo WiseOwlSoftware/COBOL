@@ -474,7 +474,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                        f"code-location(s) — it is computed from the rule-id, never chosen")
 
         # ⛔ A DERIVATION IS THE OWNER'S ALTERNATIVE TO §1(c)'s TEST, AND IT IS CHECKED, NOT TRUSTED.
-        # admits an owner-signed determination in docs/CONFORMANCE.md §8 in place of
+        # admits a signed determination in docs/CONFORMANCE.md §8 in place of
         # a spec-derived test-ref, for a rule that carries no observable obligation — and its second stated cost
         # is that the determination be CHECKABLE, "or the GAP metric becomes cheaper to move than the work it
         # stands for". The bounds live in ONE predicate (`Derivation.refusals`) that `Schema.state_for` also
