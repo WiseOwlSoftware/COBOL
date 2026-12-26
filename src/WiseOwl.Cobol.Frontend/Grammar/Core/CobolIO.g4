@@ -84,8 +84,8 @@ fileControlClauses
     | paddingCharacterClause
     // COBOL-2002 file sharing / record locking (ISO §2023:12.4.5.15 / §2023:12.4.5.9) — unique leading tokens
     // (SHARING / LOCK), ADDITIVE (the DEVLOG 621/622 lesson).
-    | sharingClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass ParseArm.VisitSharingClause (rearch 14g.4)
-    | lockModeClause   // LOCK MODE (LOCK/MODE hard-reserved) introduction-gated post-bind by VersionConformancePass ParseArm.VisitLockModeClause (rearch 14g.4)
+    | sharingClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by IoConstructGate.CheckSharingClause
+    | lockModeClause   // LOCK MODE (LOCK/MODE hard-reserved) introduction-gated post-bind by IoConstructGate.CheckLockModeClause
     | fileCollatingSequenceClause   // §2023:12.4.5.7 INDEXED per-key collating; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass
     // ⛔ THE §2023:12.4.5.1 GENERAL FORMATS ARE CLOSED (kb/Work PB829; RENDERED from the printed pages — PDF p342-344 /
     // folios 312-314). The union of Format 1 (indexed), 2 (relative), 3 (sequential) and 4 (sort-merge) is SELECT
@@ -138,7 +138,7 @@ sharingMode
 // folio 325: LOCK's box 86.56–112.03 carries a rule at 87.96–111.07 (90.8% cover) while MODE's box
 // 115.12–144.04 has NO rule under it at all, and neither does IS. LOCK heads no other file-control clause, so
 // dropping MODE introduces no new prediction ambiguity. The COBOL-2002 introduction gate keys on the CLAUSE
-// (VersionConformancePass ParseArm.VisitLockModeClause), never on `ctx.MODE()`, so it survives the omission —
+// (IoConstructGate.CheckLockModeClause), never on `ctx.MODE()`, so it survives the omission —
 // probed, `lock85-bare-gated` → COBOL0900.
 lockModeClause
     : LOCK MODE? IS? (MANUAL | AUTOMATIC) lockOnPhrase?
@@ -165,7 +165,7 @@ fileReserveClause
 // §2023:12.4.5.4 (the ACCESS MODE clause) through §2023:12.4.5.15 (the SHARING clause) and none of them is PADDING
 // (§2023:12.4.5.9, which this comment once cited, is the LOCK MODE
 // clause; kb/Work PB159), and the word occurs NOWHERE in the 2023 text — §2023:8.9's list runs PACKED-DECIMAL → PAGE.
-// SUPERSET PARSE at every edition, gated post-bind from 2014 by VersionConformancePass ParseArm
+// SUPERSET PARSE at every edition, gated post-bind from 2014 by ConformanceWalk
 // .VisitPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902 — an error under
 // strict, a warning with the pre-removal no-op reading under --permissive). Deleting the rule was MEASURED and
 // rejected: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
@@ -204,7 +204,7 @@ organizationClause
 // ISO §2023:12.4.5.10.2 prints `{ {LINE|RECORD} SEQUENTIAL | RELATIVE | INDEXED }`; RENDERED (PDF p.357 / folio 327):
 // LINE is underlined, RECORD is NOT — an optional word (§2023:5.2.3), so the RECORD arm is written `RECORD? SEQUENTIAL`
 // and bare SEQUENTIAL is the same alternative (§2023:12.4.5.10.3 GR6). The written-out RECORD word is the 2023 inner
-// choice and is edition-gated by VersionConformancePass.ParseArm.VisitOrganizationClause (kb/Work PB706).
+// choice and is edition-gated by IoConstructGate.CheckOrganizationClause (kb/Work PB706).
 organizationType
     : LINE SEQUENTIAL
     | RECORD? SEQUENTIAL
@@ -247,7 +247,7 @@ accessMode
 // capability processor-dependent and this implementation provides it (docs/CONFORMANCE.md DOC-A.3-40): the
 // binder's FileControlBinder.CaptureRecordKeySource reads the phrase and the key is a list of byte windows end to end
 // (docs/FILES_DESIGN.md, "THE SECOND KEY FORM"). It is a post-1985 form, gated once on this shared
-// rule (VersionConformancePass.VisitRecordKeySourcePhrase, record-key-source-2002).
+// rule (IoConstructGate.CheckRecordKeySourcePhrase, record-key-source-2002).
 // ⛔ ONE RULE, USED BY BOTH CLAUSES. A.3 item 40 names RECORD KEY and ALTERNATE RECORD KEY in ONE sentence and
 // the two general formats print the same brace group, so they get ONE shared sub-rule, ONE capture and ONE gate;
 // a change touching only `recordKeyClause` would be this repo's most reproducible defect shape
@@ -282,7 +282,7 @@ recordKeyName
 // ISO §2023:12.4.5.6.2 — SUPPRESS [WHEN] literal-1: alternate-key suppression (a COBOL-2023 addition). literal-1 is the
 // key suppression value: a record's alternate access path is withheld when the key equals literal-1 (§2023:12.4.5.6.4
 // GR6). Fixed order — DUPLICATES precedes SUPPRESS. Parses at all editions (superset); introduction-gated at 2023
-// by VersionConformancePass ParseArm.VisitAlternateKeySuppressWhen (recognition-fire on this dedicated rule, NOT
+// by IoConstructGate.CheckAlternateKeySuppressWhen (recognition-fire on this dedicated rule, NOT
 // on the WHEN token — so the gate survives the omission; probed, `alt85-suppress-bare-gated` → COBOL0900).
 // ⛔ WHEN IS AN OPTIONAL WORD (§2023:8.3.2.4.3: an un-underlined uppercase word "may be specified at the user's option
 // with no effect on the semantics of the format"; kb/Work PB695 family 3). MEASURED on printed page 350 / folio
@@ -350,7 +350,7 @@ ioControlClause
     // The APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338). It must precede unrecognizedClause, which would
     // otherwise match the bare word APPLY and then die on COMMIT with an unnamed error. UNGATED, the union grammar
     // (kb/Work PB5025, replacing the {is2023()}? construct gate PB2291 recorded): the commit-and-rollback facility is a
-    // COBOL-2023 addition (§2023:E.3.2 item 2), and below 2023 VersionConformancePass ParseArm.VisitApplyCommitClause names
+    // COBOL-2023 addition (§2023:E.3.2 item 2), and below 2023 IoConstructGate.CheckApplyCommitClause names
     // the edition (COBOL0900) where the gate made it the closed-format refusal (COBOL1970). No earlier edition has an
     // APPLY clause, and no other I-O-CONTROL clause begins with a user-defined word, so `APPLY COMMIT` has no other
     // reading here; APPLY (a §2023:8.10 context-sensitive word) and COMMIT (reserved from 2023) as user-defined words of
@@ -603,7 +603,7 @@ readKey
 //
 // `FILE fileName` is Annex A.4.13's element (item 2), claimed from COBOL-2002 (kb/Work PB5579): the binder
 // (SequentialIoBinder.BindFileFormat) takes the FROM operand as the implicit record, and the 1985 edition's refusal is the
-// parse-arm gate VersionConformancePass.VisitWriteStatement (COBOL0900). Both printed formats — Format 1 (sequential) and
+// parse-arm gate IoConstructGate.CheckWriteStatement (COBOL0900). Both printed formats — Format 1 (sequential) and
 // Format 2 (random) — carry the same `{ record-name-1 | FILE file-name-1 }` choice, so ONE alternative
 // serves both and the sequential/keyed reroute below inherits the one binding.
 //
@@ -616,7 +616,7 @@ readKey
 // ONE `retryLockPhrases`, so a WRITE writes the pair once, in one place, and splitting it around the phrases (RETRY
 // before END-OF-PAGE, WITH LOCK after) is printed by no edition and stays a syntax error. A WRITE with no conditional
 // phrase takes the first alternative (the two places are then adjacent). Which place the edition prints is asked in ONE
-// place, VersionConformancePass.ParseArm.GateRetryLockPlace, from the written order alone.
+// place, IoConstructGate.CheckRetryLockPlace, from the written order alone.
 writeStatement
     : WRITE (recordName | FILE refFileName1=fileName)
       recordFromPhrase?
@@ -645,7 +645,7 @@ retryLockPhrases
 // §2023:14.9.51.2, §2023:14.9.35.2 and §2023:14.9.32.2 print the same phrase, and each statement's general rules make it the same
 // implicit MOVE to record-name-1 (§2023:14.9.51.4 GR5a, §2023:14.9.35.4 GR7a, §2023:14.9.32.4 GR4a), so its operand is MOVE's
 // sending operand, function-identifier included (fix-queue PB10; kb/Work PB2114). One rule is what lets the phrase's
-// edition edge (literal-1 is post-1985: VersionConformancePass.ParseArm.VisitRecordFromPhrase) be asked once: it was
+// edition edge (literal-1 is post-1985: IoConstructGate.CheckRecordFromPhrase) be asked once: it was
 // three copies, and the gate sat on RELEASE's alone while WRITE and REWRITE took a literal at --std 85.
 // Each verb's OWN syntax rules for the phrase are its row in FromPhraseRules (MoveBinder.BindFromPhrase).
 recordFromPhrase
@@ -676,7 +676,7 @@ recordFromPhrase
 //
 // The combined form is a COBOL-2023 addition (Annex §2023:E.3.3 item 2, "Both BEFORE and AFTER are allowed together
 // in WRITE ADVANCING") and is introduction-gated on the CO-OCCURRENCE OF THE TWO WORDS in
-// VersionConformancePass.VisitWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
+// IoConstructGate.CheckWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
 // SR17 then forbids PAGE with the pair (WriteRules.CheckWriteBeforeAfterPage). A single BEFORE or a
 // single AFTER is edition-invariant (85+).
 // identifier-2 is an IDENTIFIER, so it is the one sendingIdentifier. §2023:14.9.51.3 SR14's "an integer data

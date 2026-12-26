@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 // ⛔ THE PADDING CHARACTER CLAUSE'S OPERAND RULES, IN ONE PLACE: CapturePadding and
 // ScreenPaddingDataName. The clause exists at COBOL-85
 // (§1985:VII.2.7) and COBOL-2002 (§2002:12.3.4.10, obsolete there) and is deleted from 2014 (the version gate,
-// VersionConformancePass.VisitPaddingCharacterClause). WiseOwl COBOL has no blocking model, so the padding character
+// IoConstructGate.CheckPaddingCharacterClause). WiseOwl COBOL has no blocking model, so the padding character
 // changes no I-O (§1985:VII.2.7.4 GR2: "If the PADDING CHARACTER clause is not applicable to the device type to which the
 // file is assigned, the creation or recognition of padding characters does not occur"); the clause's syntax rules are
 // still rules of the source program and are enforced, and the clause as written is part of an external file connector's

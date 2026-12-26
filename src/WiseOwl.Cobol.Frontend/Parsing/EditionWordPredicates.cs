@@ -136,7 +136,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     private HashSet<string>? _freeGatedDeclarations;
 
     /// <summary>The <c>reservedGatedWord</c> action: <paramref name="word"/> was read as a USER-DEFINED WORD — every use
-    /// of that rule is a user-defined-word slot (VersionConformancePass.VisitReservedGatedWord relies on the same fact):
+    /// of that rule is a user-defined-word slot (CobolWordGate.CheckReservedGatedWord relies on the same fact):
     /// a definition slot, or <c>procedureName</c>, whose REFERENCES match the word only where the full-context parse
     /// found no keyword reading of it that parses — the evidence <see cref="NoteGatedOffender"/> takes from a syntax
     /// error, or the computer-name, a system-name slot that offers the rule only where the word is free

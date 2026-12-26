@@ -116,7 +116,7 @@ public sealed class OptionalFacilityTests
 
                """;
 
-    /// <summary>⛔ THE GRAMMAR CONTRACT <c>VersionConformancePass.ParseArm.ClauseName</c> RESTS ON, made observable. The
+    /// <summary>⛔ THE GRAMMAR CONTRACT <c>ValidationConstructGate.ClauseName</c> RESTS ON, made observable. The
     /// namer takes the LEADING TERMINAL RUN of the matched alternative, which is what lets a new alternative of
     /// <c>validationClause</c> be named with no code change. Every alternative before the §2023:13.18.11 CLASS clause
     /// took operands that were already sub-rules (<c>literal</c> / <c>dataReference</c> / <c>condition</c>), so

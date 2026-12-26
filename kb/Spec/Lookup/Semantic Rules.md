@@ -64,9 +64,9 @@ they attach to, and the runtime consequence. See [[kb/Semantics/Validation Rules
 ## Edition-gating rules (the sole gate)
 | Rule | Description | Spec Source | Validation Pass | IR Node | Runtime Impact |
 |---|---|---|---|---|---|
-| Introduction gate (0900) | construct requires COBOL-YYYY | Annex E / `constructs.json` | `VersionConformancePass` (ParseArm) | any node | — |
+| Introduction gate (0900) | construct requires COBOL-YYYY | Annex E / `constructs.json` | `VersionConformancePass` (ConformanceWalk) | any node | — |
 | Removal gate (0902) | construct removed in COBOL-YYYY | Annex F / VCR | `VersionConformancePass` | any node | strict reject / permissive warn |
-| Reserved-word gate (0901) | word reserved in target edition used as user word | §2023:8.9 | §2023:8.9 funnel (ParseArm) | `cobolWord` | — |
+| Reserved-word gate (0901) | word reserved in target edition used as user word | §2023:8.9 | §2023:8.9 funnel (ConformanceWalk) | `cobolWord` | — |
 | Obsolete flag (0903) | archaic/obsolete element warning | Annex F | `VersionConformancePass` | any node | warning |
 | Severity policy | strict=error / permissive=warn for removals | project / editions | `EditionSeverityPolicy` | — | — |
 | Migration flags (1620/1621) | `>>FLAG-02`/`>>FLAG-14` warnings | §2023:7.3.14/.15 | `FlagConformancePass` | flag visitor | — |

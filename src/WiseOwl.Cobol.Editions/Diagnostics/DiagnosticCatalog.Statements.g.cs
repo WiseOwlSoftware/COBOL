@@ -2360,7 +2360,7 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL7486 — an IF statement that has the END-IF phrase also has the NEXT SENTENCE phrase. §1985:VI.6.16.3 SR3: "If
     /// the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." From 2002 the general formats say it: only
     /// Format 2 (historic) takes NEXT SENTENCE, and it has no END-IF (§2002:14.8.18.1, §2014:14.9.18.1, §2023:14.9.19.2). Asked by
-    /// <c>VersionConformancePass.VisitIfStatement</c>.</summary>
+    /// <c>ControlFlowConstructGate.CheckIfStatement</c>.</summary>
     public static readonly DiagnosticDescriptor NextSentenceWithEndIf = new(
         "COBOL7486", "next-sentence-with-end-if", DiagnosticSeverity.Error,
         "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. Only the historic format of the IF statement "

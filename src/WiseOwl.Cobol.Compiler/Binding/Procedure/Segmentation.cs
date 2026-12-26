@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// COBOL-85: from 2002 the segment-number is removed (COBOL0902), and --permissive, which accepts it with a warning, keeps
 /// its run-time meaning and the rules that keep that meaning well-defined (<see cref="MeaningKept"/>: the number's range and
 /// <see cref="CheckAlter"/>), not the PERFORM / SORT / MERGE syntax rules of <see cref="CheckProcedures"/>.
-/// <para>Every reader asks here: the range screen (<c>VersionConformancePass.ParseArm.ScreenSegmentNumber</c>, COBOL6819),
+/// <para>Every reader asks here: the range screen (<c>SegmentNumberScreen.Check</c>, COBOL6819),
 /// the section's own number (<see cref="SectionInfo.Segment"/>), the restrictions on program flow of §1985:XVI.3.3
 /// (<see cref="CheckAlter"/> and <see cref="CheckProcedures"/>, COBOL6877, asked where each statement binds, because
 /// every section's number is collected before any statement binds) and the run-time initial state of an independent

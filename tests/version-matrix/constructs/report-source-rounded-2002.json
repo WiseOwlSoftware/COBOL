@@ -1,7 +1,7 @@
 {
  "id": "report-source-rounded-2002",
  "status": "active",
- "description": "The ROUNDED phrase of the SOURCE clause of a report group description entry (kb/Work PB3964). ANSI X3.23-1985's SOURCE clause has no rounded phrase; ISO/IEC 1989:2002 Annex F.2 item 115 QUOTES the change: 'SOURCE allows arithmetic expressions and functions and a ROUNDED phrase'. The 2023 text is 13.18.53.2 (`[ rounded-phrase ]`) with 13.18.53.3 SR3 and 13.18.53.4 GR2. Gated by recognition, VersionConformancePass ParseArm.VisitReportSourceClause, once per written clause.",
+ "description": "The ROUNDED phrase of the SOURCE clause of a report group description entry (kb/Work PB3964). ANSI X3.23-1985's SOURCE clause has no rounded phrase; ISO/IEC 1989:2002 Annex F.2 item 115 QUOTES the change: 'SOURCE allows arithmetic expressions and functions and a ROUNDED phrase'. The 2023 text is 13.18.53.2 (`[ rounded-phrase ]`) with 13.18.53.3 SR3 and 13.18.53.4 GR2. Gated by recognition, ReportWriterConstructGate.CheckReportSourceClause, once per written clause.",
  "display": "the ROUNDED phrase of the SOURCE clause (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO/IEC 1989:2002 Annex F.2 (substantive changes not affecting existing programs), item 115; ISO §2023:13.18.53.2, §2023:13.18.53.3 SR3, §2023:13.18.53.4 GR2 (2023 text)",

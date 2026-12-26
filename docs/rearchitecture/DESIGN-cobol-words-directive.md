@@ -138,7 +138,7 @@ word is the offending token or the one before it, `CobolErrorListener.NoteWithdr
 directive (`RemovedBy`, `CobolWordsOp.At` through the line map) naming it as the likely cause, once per directive, as
 the margin-R note (COBOL5788) names a cut beside the error it may explain.
 
-⛔ **THE PARSER'S RESERVATION READS (`reservedHere`, `userWordHere`, `IsKeywordReadingHere`) AND THE FUNNEL'S (`VersionConformancePass.FlagReservedUserWord`)
+⛔ **THE PARSER'S RESERVATION READS (`reservedHere`, `userWordHere`, `IsKeywordReadingHere`) AND THE FUNNEL'S (`CobolWordGate.FlagReservedUserWord`)
 ASK A KEYWORD TOKEN ABOUT ITS OWN WORD, not about the group's overlay.** The word of a non-`IDENTIFIER`
 token is its original's spelling (above), and the original of a SUBSTITUTE synonym is exactly the word GR4 frees, so the
 overlay (`Canonical`, `ReservedWordSet.Compose`) answered "no keyword, no reservation" for the synonym that stands in its
@@ -185,7 +185,7 @@ like `FlagState`/`OnOffDirectiveState`.
   `Frontend` exposes `CobolWordsMap` and primes every lexer of the group (the main parse and every fragment
   re-parse) with it.
 - **`WiseOwl.Cobol.Compiler`** — `CompilationGroupBinder.Bind` receives the map; `VersionConformancePass` consults a
-  **composed** `ReservedWordSet` (replacing the hard-coded `ReservedWordSet.Default` at `ParseArm._reservedWords`)
+  **composed** `ReservedWordSet` (replacing the hard-coded `ReservedWordSet.Default` at `CobolWordGate._reservedWords`)
   so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 do not reject. `VersionConformancePass.Run`
   also runs the **SR3/SR4 semantic validation** of the map (needs all three registries — `ReservedWords`
   [Editions, §2023:8.9], `ContextSensitiveWords` [Editions, §2023:8.10], `IntrinsicCatalog` [Compiler, §2023:8.11]).
@@ -214,7 +214,7 @@ is the user-word token type.
   `undefFn+=lit4`.
 - **RESERVE lit6.** lit6 added to the ReservedWordSet reserve overlay (high-confidence, reserved at the target
   edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence. A system-name position
-  (`VersionConformancePass.IsSystemNamePosition`, the one list of them) takes the word: GR5 bars it from the user-defined words
+  (`CobolWordGate.IsSystemNamePosition`, the one list of them) takes the word: GR5 bars it from the user-defined words
   alone. A word §2023:8.9 reserves and a synonym of one are refused there (§2023:8.3.2.1 SR1).
 - **A synonym of a reserved word is reserved** (GR2, GR4 with §2023:8.3.2.1 SR1). The retype above makes a
   synonym its original's keyword token only where the original HAS a token; the §2023:8.9 words with none (COPY, REPLACE,
