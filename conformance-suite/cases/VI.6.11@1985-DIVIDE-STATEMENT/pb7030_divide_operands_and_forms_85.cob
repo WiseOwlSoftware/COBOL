@@ -2,7 +2,8 @@
       *> id: pb7030_divide_operands_and_forms_85
       *> rules: [1985-SR-VI.6.11.3-1, 1985-SR-VI.6.11.3-2,
       *>     1985-SR-VI.6.11.3-3, 1985-FMT-VI.6.11.2,
-      *>    2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2]
+      *>    2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2,
+      *>    GR-14.7.5-p2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -17,28 +17,37 @@
 *> §2002:13.16.60.3 GR1): the VALIDATE-STATUS clause "takes effect during the final, error indication stage", so D
 *> has the value of B by then: 7, then 6. A compiler that applies the clause when the format stage is over moves
 *> the content D had before the statement: 0, then 7.
+*> Stage c) is content validation, the level 88 entries. Q stands before B, and 1 is an invalid value of Q when D
+*> is 7: B is moved to D before the content of Q is checked, so Q is invalid on content for B = 7 and valid for
+*> B = 6. A compiler that distributes and checks element by element finds D = 0, then 7: valid, then invalid.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. VSFAE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 D PIC 9 VALUE 0.
 01 REC.
+   05 Q PIC 9.
+      88 VALUE 1 IS INVALID WHEN D = 7.
    05 A PIC 9 INVALID WHEN D = 7.
    05 B PIC 9 DESTINATION IS D.
 01 STAT.
    05 S1 PIC X VALIDATE-STATUS IS "R" WHEN ERROR ON RELATION FOR A.
    05 S2 PIC X VALIDATE-STATUS IS D WHEN NO ERROR ON FORMAT FOR A.
+   05 S3 PIC X VALIDATE-STATUS IS "C" WHEN ERROR ON CONTENT FOR Q.
 PROCEDURE DIVISION.
 M-P.
+    MOVE 1 TO Q
     MOVE 1 TO A
     MOVE 7 TO B
     MOVE "-" TO S1
     MOVE "-" TO S2
+    MOVE "-" TO S3
     VALIDATE REC
-    DISPLAY "FIRST  [" S1 "][" S2 "]"
+    DISPLAY "FIRST  [" S1 "][" S2 "][" S3 "]"
     MOVE 6 TO B
     MOVE "-" TO S1
     MOVE "-" TO S2
+    MOVE "-" TO S3
     VALIDATE REC
-    DISPLAY "SECOND [" S1 "][" S2 "]"
+    DISPLAY "SECOND [" S1 "][" S2 "][" S3 "]"
     STOP RUN.
