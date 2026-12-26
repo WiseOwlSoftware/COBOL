@@ -158,11 +158,11 @@ public sealed class ListingCrossReferenceTests : IDisposable
         Assert.Equal(TextListingRenderer.DefinitionsMark + "13", row24[(TextListingRenderer.MarginColumn - 1)..]);
         // The page links each name on a source line to its definition's line.
         var page = XDocument.Parse(File.ReadAllText(Path.Combine(_dir, "xref.lst.html")));
-        var row = page.Descendants().Single(e => (string?)e.Attribute("id") == HtmlListingRenderer.LineId(24));
+        var row = page.Descendants().Single(e => (string?)e.Attribute("id") == HtmlAnchors.LineId(24));
         var link = Assert.Single(row.Descendants(), e => e.Name.LocalName == "a" && (string?)e.Attribute("class") == "nm");
-        Assert.Equal("#" + HtmlListingRenderer.LineId(13), (string?)link.Attribute("href"));
+        Assert.Equal("#" + HtmlAnchors.LineId(13), (string?)link.Attribute("href"));
         Assert.Equal("WS-B", link.Value);
         // The cross-reference section lists the symbol's references; its rows hold every symbol.
-        Assert.Contains(page.Descendants(), e => (string?)e.Attribute("id") == HtmlListingRenderer.SymbolId(Symbol(xref, "WS-B").Id));
+        Assert.Contains(page.Descendants(), e => (string?)e.Attribute("id") == HtmlAnchors.SymbolId(Symbol(xref, "WS-B").Id));
     }
 }

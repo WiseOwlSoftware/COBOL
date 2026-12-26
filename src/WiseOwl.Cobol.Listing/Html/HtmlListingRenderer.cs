@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Listing.Text;
+using static WiseOwl.Cobol.Listing.Html.HtmlAnchors;
+using static WiseOwl.Cobol.Listing.Html.HtmlMarkup;
 
 namespace WiseOwl.Cobol.Listing.Html;
 
@@ -66,50 +68,6 @@ public static class HtmlListingRenderer
         page.Write("\n//]]></script>\n</body>\n</html>\n");
     }
 
-    /// <summary>The element id of a section's block: <c>S-</c> and its <c>--listing-sections</c> word.</summary>
-    public static string SectionId(ListingSection section) => "S-" + ListingSections.Spelling(section);
-
-    /// <summary>The element id of a listing line's row: <c>L</c> and its number.</summary>
-    public static string LineId(int line) => LinePrefix + line.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of the block under a statement's line that holds one stretch of its object code (and its instructions):
-    /// <c>C</c> and the stretch's 1-based place in <see cref="ListingObjectCodeMap.Ranges"/>.</summary>
-    public static string RangeId(int range) => RangePrefix + range.ToString(CultureInfo.InvariantCulture);
-
-    private const string LinePrefix = "L";
-    private const string RangePrefix = "C";
-
-    /// <summary>The element id of a diagnostic under its line: <c>D</c> and its id.</summary>
-    public static string DiagnosticId(int diagnostic) => "D" + diagnostic.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of an inclusion's block: <c>I</c> and its id.</summary>
-    public static string InclusionId(int inclusion) => "I" + inclusion.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of a data map entry's row: <c>M</c> and its id.</summary>
-    public static string DataItemId(int item) => "M" + item.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of a file map entry's row: <c>F</c> and its id.</summary>
-    public static string FileEntryId(int file) => "F" + file.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of a program map row: <c>P</c> and the unit's id.</summary>
-    public static string ProgramId(int program) => "P" + program.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The element id of a method of the object-code map: <c>X</c> and its id.</summary>
-    public static string MethodId(int method) => "X" + method.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>The id of a cross-reference symbol's row (<see cref="ListingSymbol.Id"/>).</summary>
-    public static string SymbolId(int symbol) => SymbolPrefix + symbol.ToString(CultureInfo.InvariantCulture);
-
-    private const string SymbolPrefix = "Y";
-
-    /// <summary>⛔ WHERE A NAME ON A SOURCE LINE LINKS (DESIGN-listing.md section 7.2): a reference to the line its symbol is defined
-    /// on when the page holds that line, else to the symbol's cross-reference row; the definition itself to that row, which lists the
-    /// symbol's references as links. Null when the page holds neither (a link is written only to an element the page holds).</summary>
-    internal static string? NameHref(ListingSymbol symbol, ListingUse use, IReadOnlySet<int> lines, bool rowsHeld) =>
-        use != ListingUse.Defined && CrossReferenceText.DefinedLine(symbol) is { } line && lines.Contains(line)
-            ? "#" + LineId(line)
-            : rowsHeld ? "#" + SymbolId(symbol.Id) : null;
-
     /// <summary>Why a line stands in a collapsed block, or null for a line the text listing prints: not listed (a LISTING
     /// directive or COPY SUPPRESS), replaced with the DATE-COMPILED paragraph, or omitted by conditional compilation.</summary>
     public static string? HiddenReason(ListingLine line) => line.Printing switch
@@ -170,12 +128,8 @@ public static class HtmlListingRenderer
         private readonly IReadOnlyDictionary<int, ListingMethod> _methods =
             document.ObjectCode?.Methods.ToDictionary(m => m.Id) ?? new Dictionary<int, ListingMethod>();
 
-        /// <summary>A link to a listing line when the page holds it, else the number.</summary>
-        private void LineLink(int line)
-        {
-            if (_lines.Contains(line)) NumberLink(page, LinePrefix, line);
-            else Number(page, line);
-        }
+        /// <summary>A line's number, a link to it when the page holds the line (<see cref="HtmlMarkup.LineLink"/>).</summary>
+        private void LineLink(int line) => HtmlMarkup.LineLink(page, line, _lines);
 
         public TextWriter Source()
         {
@@ -687,8 +641,7 @@ public static class HtmlListingRenderer
                     for (int i = 0; i < margin.Definitions.Count; i++)
                     {
                         if (i > 0) page.Write(' ');
-                        if (lines.Contains(margin.Definitions[i])) NumberLink(page, LinePrefix, margin.Definitions[i]);
-                        else Number(page, margin.Definitions[i]);
+                        LineLink(page, margin.Definitions[i], lines);
                     }
                     page.Write("</span>");
                 }
@@ -887,144 +840,12 @@ public static class HtmlListingRenderer
         page.Write("ch\"");
     }
 
-    /// <summary>The CSS class of a span of <paramref name="cls"/> (DESIGN-listing.md section 7.2): <c>s-</c> and the member's name in
-    /// lower case, so a class added to the model has its markup by construction; <c>HtmlListingRendererTests</c> holds that the style
-    /// colours every one, for a light and a dark page.</summary>
-    public static string SpanClass(ListingSpanClass cls) => s_spanClasses[cls];
-
-    private static readonly IReadOnlyDictionary<ListingSpanClass, string> s_spanClasses =
-        Enum.GetValues<ListingSpanClass>().ToDictionary(c => c, c => "s-" + c.ToString().ToLowerInvariant());
-
     /// <summary>The diagnostic columns of a line that marks none: read only.</summary>
     private static readonly HashSet<int> s_noColumns = [];
-
-
-    /// <summary>A number as the page prints it, written without a string of its own (a number per line and per
-    /// instruction).</summary>
-    private static void Number(TextWriter page, int value) => Formatted(page, value);
-
-    /// <summary>A link to the element <paramref name="prefix"/> and <paramref name="number"/> name (an element id made of a prefix and a
-    /// number: <see cref="LineId"/>), whose text is that number, written without a string of its own.</summary>
-    private static void NumberLink(TextWriter page, string prefix, int number)
-    {
-        page.Write("<a href=\"#");
-        page.Write(prefix);
-        Number(page, number);
-        page.Write("\">");
-        Number(page, number);
-        page.Write("</a>");
-    }
-
-    /// <summary><paramref name="value"/> formatted in the invariant culture straight to <paramref name="page"/>: for a value whose text
-    /// holds no markup character (a number, an IL offset).</summary>
-    private static void Formatted<T>(TextWriter page, T value) where T : ISpanFormattable
-    {
-        Span<char> text = stackalloc char[32];
-        if (!value.TryFormat(text, out int length, default, CultureInfo.InvariantCulture))
-            throw new InvalidOperationException($"'{value}' is longer than a number");
-        page.Write(text[..length]);
-    }
-
-    /// <summary>The kind's name in lower case, which follows <c>k-</c> in a line's class on the page; made once per kind.</summary>
-    private static string KindClass(ListingLineKind kind) => s_kindClasses[kind];
-
-    private static readonly IReadOnlyDictionary<ListingLineKind, string> s_kindClasses =
-        Enum.GetValues<ListingLineKind>().ToDictionary(k => k, k => k.ToString().ToLowerInvariant());
-
-    private static string SeverityClass(ListingSeverity severity) => "sev-" + TextListingRenderer.SeverityWord(severity);
 
     /// <summary>The heading of a stretch of a statement's code: its column and the text listing's <see cref="ObjectCodeText.StretchText"/>.</summary>
     private static string StretchHeading(ListingObjectRange range, IReadOnlyDictionary<int, ListingMethod> methods) =>
         string.Create(CultureInfo.InvariantCulture, $"col {range.Column}  ") + ObjectCodeText.StretchText(range, methods[range.Method]);
-
-    /// <summary>Open a table whose head row is <paramref name="headings"/>, and its body.</summary>
-    private static void Head(TextWriter page, IEnumerable<string> headings, string? cssClass = null)
-    {
-        page.Write(cssClass is null ? "<table>\n<thead><tr>" : "<table class=\"" + cssClass + "\">\n<thead><tr>");
-        foreach (string heading in headings)
-        {
-            page.Write("<th>");
-            Escape(page, heading);
-            page.Write("</th>");
-        }
-        page.Write("</tr></thead>\n<tbody>\n");
-    }
-
-    private static void Term(TextWriter page, string term, string value)
-    {
-        page.Write("<dt>");
-        Escape(page, term);
-        page.Write("</dt><dd>");
-        Escape(page, value);
-        page.Write("</dd>");
-    }
-
-    private static void Cell(TextWriter page, string text, string? cssClass = null)
-    {
-        page.Write(cssClass is null ? "<td>" : "<td class=\"" + cssClass + "\">");
-        Escape(page, text);
-        page.Write("</td>");
-    }
-
-    private static void Indented(TextWriter page, string name, int depth)
-    {
-        page.Write("<td class=\"nm\" style=\"padding-left:");
-        page.Write((0.3 + 1.5 * depth).ToString("0.0", CultureInfo.InvariantCulture));
-        page.Write("em\">");
-        Escape(page, name);
-        page.Write("</td>");
-    }
-
-    private static void Note(TextWriter page, string text)
-    {
-        page.Write("<p class=\"np\">");
-        Escape(page, text);
-        page.Write("</p>\n");
-    }
-
-    private static void Link(TextWriter page, string href, string text, string? cssClass = null)
-    {
-        page.Write("<a href=\"");
-        page.Write(href);
-        page.Write('"');
-        if (cssClass is not null)
-        {
-            page.Write(" class=\"");
-            page.Write(cssClass);
-            page.Write('"');
-        }
-        page.Write('>');
-        Escape(page, text);
-        page.Write("</a>");
-    }
-
-    /// <summary>⛔ THE ONE ESCAPE: <paramref name="text"/> with the five characters markup gives a meaning replaced by their
-    /// predefined entities, so every text of the model is printed as text, in an element or an attribute.</summary>
-    public static void Escape(TextWriter page, ReadOnlySpan<char> text)
-    {
-        while (!text.IsEmpty)
-        {
-            int special = text.IndexOfAny(Markup);
-            if (special < 0)
-            {
-                page.Write(text);
-                return;
-            }
-            page.Write(text[..special]);
-            page.Write(text[special] switch
-            {
-                '&' => "&amp;",
-                '<' => "&lt;",
-                '>' => "&gt;",
-                '"' => "&quot;",
-                _ => "&#39;",
-            });
-            text = text[(special + 1)..];
-        }
-    }
-
-    /// <summary>The five characters markup gives a meaning (<see cref="Escape"/>).</summary>
-    private static readonly System.Buffers.SearchValues<char> Markup = System.Buffers.SearchValues.Create("&<>\"'");
 
     private const string Style = """
 
