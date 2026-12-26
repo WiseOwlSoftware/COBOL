@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `redefines-subject-is-dynamic-table`
-- **Rule:** ISO [§2023:13.18.44.4 GR1](../../../standard/2023/clause-13-18-44/#13-18-44-4-gr1); [§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1)
+- **Rule:** ISO [§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1) / [§2023:13.18.44.4 GR1](../../../standard/2023/clause-13-18-44/#13-18-44-4-gr1)
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 The subject of a REDEFINES clause is itself a dynamic-capacity table. Its capacity "may vary during execution" ([§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1)), so it has no fixed area for the storage association [§2023:13.18.44.4 GR1](../../../standard/2023/clause-13-18-44/#13-18-44-4-gr1) requires: "Storage association for the subject of the entry starts at the first bit of the data item referenced by data-name-2 and continues over an area sufficient to contain the number of bits required by the data item referenced by the subject of the entry."

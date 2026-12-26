@@ -1,0 +1,35 @@
+{
+  "name": "ReportGenerateDetailCount",
+  "code": "COBOL6823",
+  "id": "report-generate-detail-count",
+  "severity": "error",
+  "title": [
+    "§1985:XIII.3.20.3 SR6: \"When a GENERATE report-name statement is specified in the Procedure Division, the ",
+    "corresponding report description entry must include no more than one detail report group.\" (COBOL-2002 and later ",
+    "have no such limit, §2023:14.9.16.3 SR2.)"
+  ],
+  "doc": [
+    "COBOL6823 — GENERATE report-name names a report whose description holds more than one detail report group, at a",
+    "dialect that allows the summary form only for a report with at most one. §1985:XIII.3.20.3 SR6: \"When a",
+    "GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must",
+    "include no more than one detail report group.\" (§1985:XIII.4.3.3 SR2 b says the same.) COBOL-2002 and later keep only",
+    "the CONTROL-clause condition (§2023:14.9.16.3 SR2)."
+  ],
+  "arms": [
+    {
+      "name": "ReportDescriptionEntryHoldsDetailReport",
+      "template": [
+        "GENERATE {0}: the report description entry holds {1} detail report groups; when a GENERATE report-name statement is ",
+        "specified, the report description entry must include no more than one detail report group ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.20.3 SR6",
+          "later": "§1985:XIII.3.20.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

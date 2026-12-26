@@ -1,0 +1,10 @@
+{
+  "name": "COBOL0313",
+  "twinOf": "DiagnosticCatalog.ExtensionReservedWordWritten",
+  "template": "{0}",
+  "comment": [
+    "COBOL0313: a word reserved for a nonstandard extension written as a user-defined word, or a vendor JSON/XML",
+    "statement behind a parse error — NOT the 0900 edition band (no ISO edition has the construct). Same single-sourcing",
+    "as 2072/2073 below: the CODE comes from the catalogue descriptor, the message is composed at the hint site."
+  ]
+}

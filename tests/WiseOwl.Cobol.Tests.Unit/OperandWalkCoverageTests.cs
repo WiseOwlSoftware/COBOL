@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ EVERY OPERAND WRAPPER THE WALK SERVES MUST HOLD SOMETHING THE WALK CAN BIND.
 ///
-/// <para><b>The defect this exists for.</b> <c>ExpressionBinder.BindOperandExprCore</c> is a breadth-first walk
+/// <para><b>The defect this exists for.</b> <c>ArithmeticExpressionBinder.BindOperandExprCore</c> is a breadth-first walk
 /// over an operand wrapper's subtree with an arm per bindable shape, and a fallback that
 /// <c>return new BoundNumLiteral("0")</c> would let a grammar alternative nobody wrote an arm for not fail, but
 /// become ZERO. The grammar's <c>valueOperand : arithmeticExpression | nonNumericLiteral</c> names
@@ -141,12 +141,12 @@ public sealed class OperandWalkCoverageTests
         {
             Assert.True(rules.ContainsKey(served),
                 $"grammar rule '{served}' not found — if it was renamed, this guard must move with it, because "
-                + "the walk still serves whatever replaced it (ExpressionBinder.BindOperandExprCore)");
+                + "the walk still serves whatever replaced it (ArithmeticExpressionBinder.BindOperandExprCore)");
             // A FRESH memo per served rule: a cached `false` cannot carry the alternative-level `why` that names
             // the shape to fix, and the walk is tiny, so the precise message is worth the re-derivation.
             bool ok = Covered(served, rules, [], out string why);
             Assert.True(ok,
-                $"ExpressionBinder.BindOperandExprCore has no arm for a shape '{served}' can produce: {why}. "
+                $"ArithmeticExpressionBinder.BindOperandExprCore has no arm for a shape '{served}' can produce: {why}. "
                 + "Add the arm to the walk (and route it through an EXISTING screen — a second copy of a literal "
                 + "dispatch is DA3's defect), or this operand degrades at bind time.");
         }
@@ -160,7 +160,7 @@ public sealed class OperandWalkCoverageTests
     public void TheWalkArmsList_MatchesTheBindersOwnArms()
     {
         string src = File.ReadAllText(Path.Combine(TestRepo.Root,
-            "src", "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ExpressionBinder.cs"));
+            "src", "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ArithmeticExpressionBinder.cs"));
         int start = src.IndexOf("private BoundExpr BindOperandExprCore", StringComparison.Ordinal);
         Assert.True(start >= 0, "BindOperandExprCore not found — the walk moved; move this guard with it");
         string body = src[start..];

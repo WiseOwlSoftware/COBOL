@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.6.3-2",
  "rule-digest": "18ddaecf7578",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close; conformance:cases/13.18.33-Level-number/pb5761_typed_pointer_records; conformance:cases/12.4.6.4-SAME/pb6074_same_record_area_redefines_in_second_record",
  "notes": "§2002:12.3.6.3 GR2: \"A record-area format SAME clause specifies that two or more files referenced by file-name-1, file-name-2 are to share a memory area for processing the current logical record\". Observed at --std 2002: sequential, relative and indexed files, all open, share one record area: each write is seen through the others. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.6.4.4-2).",
  "next": {

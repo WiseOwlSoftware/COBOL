@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.61.2-21",
  "rule-digest": "73c4a76a1221",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#BindCondition",
  "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-21-2",
  "notes": "§2002:13.16.61.2 SR21. Refused at 2002 with COBOL5983 at line 10; the format-5 form is refused the same way. DataBinder.BindCondition. Message cites §2023 (message only)."
 }

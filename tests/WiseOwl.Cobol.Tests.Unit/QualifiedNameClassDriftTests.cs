@@ -52,7 +52,7 @@ public sealed class QualifiedNameClassDriftTests
     /// <summary>Each row names the member that owns its format's resolution, and each verdict site the member that counts a name
     /// class's candidates: a row whose owner no longer declares its member (the member moved and the row stayed) routes the
     /// format to nothing. A verdict site's member must also call the one §2023:8.4.2.2.3 SR1 verdict,
-    /// <c>DataBinder.UniqueOrReportAmbiguous</c>, read from its IL.</summary>
+    /// <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>, read from its IL.</summary>
     [Fact]
     public void EveryRowAndVerdictSite_NamesAMemberItsOwnerDeclares_AndEachVerdictSiteCallsTheVerdict()
     {
@@ -68,7 +68,7 @@ public sealed class QualifiedNameClassDriftTests
                     faults.Add($"{row.Format} / {site.NameClass}: {site.Owner.Name} declares no method '{site.Member}'");
                 else if (!methods.Any(CallsTheVerdict))
                     faults.Add($"{row.Format} / {site.NameClass}: {site.Owner.Name}.{site.Member} does not call "
-                        + "DataBinder.UniqueOrReportAmbiguous");
+                        + "ReferenceUniqueness.UniqueOrReportAmbiguous");
             }
         }
         Assert.True(faults.Count == 0, "QualifiedNameClasses names a member that is not there or does not count its candidates "
@@ -76,7 +76,7 @@ public sealed class QualifiedNameClassDriftTests
     }
 
     /// <summary>Does <paramref name="method"/>'s IL hold a <c>call</c> or <c>callvirt</c> of
-    /// <c>DataBinder.UniqueOrReportAmbiguous</c>? Each opcode byte is followed by a metadata token, resolved in the method's module;
+    /// <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>? Each opcode byte is followed by a metadata token, resolved in the method's module;
     /// a byte that is no such opcode resolves to no method of that name.</summary>
     private static bool CallsTheVerdict(MethodInfo method)
     {
@@ -90,7 +90,7 @@ public sealed class QualifiedNameClassDriftTests
             MethodBase? callee;
             try { callee = method.Module.ResolveMethod(token, typeArgs, methodArgs); }
             catch (ArgumentException) { continue; }
-            if (callee is { Name: "UniqueOrReportAmbiguous" } && callee.DeclaringType == typeof(DataBinder)) return true;
+            if (callee is { Name: "UniqueOrReportAmbiguous" } && callee.DeclaringType == typeof(ReferenceUniqueness)) return true;
         }
         return false;
     }

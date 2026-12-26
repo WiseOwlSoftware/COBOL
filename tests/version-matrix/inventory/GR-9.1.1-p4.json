@@ -2,8 +2,8 @@
  "rule-id": "GR-9.1.1-p4",
  "rule-digest": "cc4162b78957",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindBlockContainsClause",
  "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/FMT-13_18_10_2",
  "editions": "85,2002,2014,2023",
- "notes": "Defines the physical record and says its size is hardware dependent; the only source construct that states it is the BLOCK CONTAINS clause, whose rows (§2023:13.18.10.1) carry the effect. (§2023:13.18.10.1 \"specifies the size of a physical record\")"
+ "notes": "Defines the physical record and says its size is hardware dependent; the only source construct that states it is the BLOCK CONTAINS clause, whose rows (§2023:13.18.10.1) carry the effect. (§2023:13.18.10.1 \"specifies the size of a physical record\") retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

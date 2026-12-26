@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.31.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.34.3-Argument-rules/pb12-exp-alphanumeric-argument; conformance:cases/15.34-EXP/AR-15_34_3-1",
  "notes": "§2014:15.31.2 AR1. Refuse arm: alphanumeric item (the COBOL1627 citing this rule would vanish). Accept arm: numeric items (EXP1 OK, EXP2 OK; AR-15_34_3-1)."
 }

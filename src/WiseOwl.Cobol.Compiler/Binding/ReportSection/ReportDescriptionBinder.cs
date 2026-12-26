@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -49,7 +50,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         {
             // §2023:13.18.27.3 SR1e) — the report-name is a global name. The containment half (visibility in contained
             // programs, §2023:13.18.27.4 GR1/GR2, and the declarative a contained GENERATE selects, §2023:14.9.49.4 GR4) is
-            // BinderDriver's inheritance walk and the emitter's GR4 selector.
+            // CompilationGroupBinder's inheritance walk and the emitter's GR4 selector.
             if (clause.globalClause() is not null)
                 model.IsGlobal = true;
             else if (clause.reportCodeClause() is { } code)
@@ -72,12 +73,10 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                             // FINAL level that could never break, and `CONTROL CX FINAL` made FINAL the MINOR
                             // level — contradicting GR2 — so TERMINATE printed CF FINAL before CF CX.
                             if (model.Controls.Count > clauseStart)
-                                Edition.Error(DiagnosticCatalog.ReportControlFinalPlacement, $"RD '{model.DisplayName}': "
-                                    + (model.Controls.Skip(clauseStart).Any(c => c.IsFinal)
+                                Edition.Error(DiagnosticArms.ReportControlFinalPlacement.AdmitsFinalOnceFirstOperandFinal,
+                                    model.DisplayName, model.Controls.Skip(clauseStart).Any(c => c.IsFinal)
                                         ? "FINAL is written more than once in the CONTROL clause"
-                                        : $"FINAL is written after the data-name '{model.Controls[^1].Display}'")
-                                    + $" — {Edition.Edition.CiteRule("§1985:XIII.3.7.2", "§2023:13.18.16.2", y2002: "§2002:13.16.15.1", y2014: "§2014:13.18.16.1")} admits FINAL once, as the first operand (`FINAL "
-                                    + $"[ data-name-1 ] …`, {Edition.Edition.Cite("§1985:XIII.3.7.2", "§2023:5.2.7", y2002: "§2002:5.1.6", y2014: "§2014:5.2.6")}), and {Edition.Edition.Cite("§1985:XIII.3.7.4 GR1", "§2023:13.18.16.4 GR2", y2002: "§2002:13.16.15.3 GR2", y2014: "§2014:13.18.16.3 GR2")} makes it the highest level");
+                                        : $"FINAL is written after the data-name '{model.Controls[^1].Display}'");
                             model.Controls.Add(new ReportControlModel { IsFinal = true });
                             break;
                         case Core.DataReferenceContext dref:
@@ -99,11 +98,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                         for (int j = 0; j < i; j++)
                             if (model.Controls[j].Operand is { } earlier && earlier.SameOperandAs(later))
                             {
-                                Edition.Error(DiagnosticCatalog.ReportControlOperandShape, $"RD '{model.DisplayName}': CONTROL operand "
-                                    + $"'{later}' appears twice: data-name-1 shall be unique in any given CONTROL "
-                                    + "clause (ISO §2023:13.18.16.3 SR6). Two operands may refer to the same item or to "
-                                    + "overlapping data — write them as distinct references (a qualification or a "
-                                    + "reference modification), never as the same one twice.");
+                                Edition.Error(DiagnosticArms.ReportControlOperandShape.ControlOperandAppearsTwiceDataName,
+                                    model.DisplayName, later);
                                 break;
                             }
             }
@@ -139,15 +135,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                 // phrase may be specified only if integer-1 is specified." Each phrase subdivides the page
                 // (GR2c–GR2g) and a report with no page limit has no page to subdivide.
                 if (page.integerOperand() is null && subs.Length > 0)
-                    Edition.Error(DiagnosticCatalog.ReportPagePhraseWithoutLimit, $"{rdWhere}: the PAGE clause "
-                        + $"specifies {string.Join(", ", subs.Select(s => PagePhraseWords(PagePhraseOf(s))).Distinct())} "
-                        + "but no integer-1 (the page limit): "
-                        + Edition.Edition.Cite(
-                            "the general format prints integer-1 as a required element of the clause, with those phrases after "
-                            + "it (§1985:XIII.3.8.2)",
-                            "those phrases may be specified only if integer-1 is specified (ISO §2023:13.18.39.3 SR3)",
-                                y2002: "those phrases may be specified only if integer-1 is specified (ISO §2002:13.16.37.2 SR3)",
-                                y2014: "those phrases may be specified only if integer-1 is specified (ISO §2014:13.18.39.2 SR3)"));
+                    Edition.Error(DiagnosticArms.ReportPagePhraseWithoutLimit.PageClauseSpecifiesNoInteger1, rdWhere,
+                        string.Join(", ", subs.Select(s => PagePhraseWords(PagePhraseOf(s))).Distinct()));
                 var writtenPhrases = new List<(PagePhrase Phrase, int Value, Core.ReportPageSubclauseContext Ctx)>();
                 foreach (var sub in subs)
                 {
@@ -198,20 +187,14 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         {
             model.PageRefused = true;
             using var at = Edition.At(limitCtx);
-            Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the page limit {limit} exceeds "
-                + $"{MaxPageLimit}; " + Edition.Edition.Cite(
-                    "integer-1 must not exceed three significant digits in length (§1985:XIII.3.8.3 SR2)",
-                    $"integer-1 shall not exceed {MaxPageLimit} (ISO §2023:13.18.39.3 SR5)",
-                        y2002: $"integer-1 shall not exceed {MaxPageLimit} (ISO §2002:13.16.37.2 SR5)",
-                        y2014: $"integer-1 shall not exceed {MaxPageLimit} (ISO §2014:13.18.39.2 SR5)"));
+            Edition.Error(DiagnosticArms.ReportPageClauseRule.PageLimitExceedsInteger1Not, model.DisplayName, limit, MaxPageLimit);
         }
         // §1985:XIII.3.8.3 SR2 — "Integer-1 must not exceed three significant digits in length."
         else if (limit is { } written && ExceedsThreeSignificantDigits85(written) && page.integerOperand() is { } limit85Ctx)
         {
             model.PageRefused = true;
             using var at = Edition.At(limit85Ctx);
-            Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the page limit {limit} has more than "
-                + "three significant digits; integer-1 must not exceed three significant digits in length (§1985:XIII.3.8.3 SR2)");
+            Edition.Error(DiagnosticArms.ReportPageClauseRule.PageLimitMoreThanThreeSignificant, model.DisplayName, limit);
         }
         phrases.Sort((a, b) => a.Phrase.CompareTo(b.Phrase));
         for (int k = 0; k < phrases.Count; k++)
@@ -232,10 +215,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             if (nextWords is null || value <= next) continue;
             model.PageRefused = true;
             using var at = Edition.At(ctx);
-            Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the {PagePhraseWords(phrase)} integer "
-                + $"{value} is greater than {nextWords} {next}; the PAGE clause's integers shall be in ascending order, "
-                + "HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, then the page limit, with equality "
-                + $"allowed ({Edition.Edition.CiteRule($"§1985:XIII.3.8.3 {rule1985}", "§2023:13.18.39.3 SR6", y2002: "§2002:13.16.37.2 SR6", y2014: "§2014:13.18.39.2 SR6")})");
+            Edition.Error(DiagnosticArms.ReportPageClauseRule.IntegerGreaterThanPageClauseIntegers, model.DisplayName,
+                PagePhraseWords(phrase), value, nextWords, next, rule1985);
         }
     }
 
@@ -276,8 +257,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             }
             if (_d.SpecialNames.OperandLiteralClass(lit) != LiteralClass.Alphanumeric)
             {
-                Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(lit)}, which is not an "
-                    + $"alphanumeric literal: literal-1 shall be an alphanumeric literal ({EditionInfo.Designated(CodeLiteralRule)})");
+                Edition.Error(DiagnosticArms.ReportCodeClauseRule.Literal1AlphanumericLiteral, where, WrittenSource.Of(lit),
+                    EditionInfo.Designated(CodeLiteralRule));
                 return null;
             }
             string chars = _d.SpecialNames.LiteralCharsOf(lit, sr11: false);
@@ -289,9 +270,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         {
             if (k.Category != PicCategory.Alphanumeric)
             {
-                Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names the constant-name '{WrittenSource.Of(dref)}' "
-                    + $"for {k.StandsFor}, which is not an alphanumeric literal: literal-1 shall be an alphanumeric literal "
-                    + $"({EditionInfo.Designated(CodeLiteralRule)}{Edition.Edition.Cite("", "; §2023:13.10.4 GR1", y2002: "; §2002:13.9.3 GR1", y2014: "; §2014:13.10.3 GR1")})");
+                Edition.Error(DiagnosticArms.ReportCodeClauseRule.Literal1AlphanumericLiteral2, where, WrittenSource.Of(dref), k.StandsFor,
+                    EditionInfo.Designated(CodeLiteralRule));
                 return null;
             }
             return Screen85CodeLiteral(k.Text, WrittenSource.Of(dref), where)
@@ -300,22 +280,20 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         if (dref is not null && (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null))
         {
             // LINE-COUNTER / PAGE-COUNTER — the report's registers, numeric: never an alphanumeric data item.
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(dref)}, a report "
-                + "counter, which is numeric: identifier-1 shall reference an alphanumeric data item "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR2", "§2023:13.18.12.3 SR2", y2014: "§2014:13.18.12.2 SR2")})");
+            Edition.Error(DiagnosticArms.ReportCodeClauseRule.Identifier1ReferenceAlphanumericDataItem, where, WrittenSource.Of(dref));
             return null;
         }
         // §1985:XIII.3.6.2 prints `CODE IS literal-1` alone: the identifier-1 form is COBOL-2002's (§2023:13.18.12.2).
         if (!DialectBehaviors.IsActive(DialectBehavior.ReportCodeClauseOperand, Edition.DialectLevel))
         {
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{WrittenSource.Of(identifier)}', an identifier; "
-                + "the CODE clause of this dialect names a literal (CODE IS literal-1), and literal-1 must be a two-character "
-                + "nonnumeric literal (§1985:XIII.3.6.2; §1985:XIII.3.6.3 SR1)");
+            Edition.Error(DiagnosticArms.ReportCodeClauseRule.NamesIdentifierCodeClauseDialectNames, where, WrittenSource.Of(identifier));
             return null;
         }
         // The WHOLE written reference rides on the model — a subscript and a reference modification are part of an
         // identifier (§2023:8.4.3.1.2) and bind in the procedure phase, exactly as the SOURCE clause's identifier-1 does.
-        return new ReportCodeModel { Identifier = identifier, Written = WrittenSource.Of(identifier) };
+        var code = new ReportCodeModel { Written = WrittenSource.Of(identifier) };
+        _d.ClauseSyntax.CodeIdentifiers.Add(code, identifier);
+        return code;
     }
 
     /// <summary>The characters a figurative constant written as the CODE clause's literal-1 stands for, or null after a
@@ -330,8 +308,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         if (ConcatFolder.FoldAllLiteral(fig, _d.LiteralEnv, Edition) is { } folded)
         {
             if (folded.Category == PicCategory.Alphanumeric) return folded.Value;
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(fig)}, whose literal-1 is not an "
-                + $"alphanumeric literal: literal-1 shall be an alphanumeric literal ({EditionInfo.Designated(CodeLiteralRule)})");
+            Edition.Error(DiagnosticArms.ReportCodeClauseRule.Literal1AlphanumericLiteral3, where, WrittenSource.Of(fig),
+                EditionInfo.Designated(CodeLiteralRule));
             return null;
         }
         if (ConcatFolder.FigurativeChar(fig, PicCategory.Alphanumeric, _d.LiteralEnv) is { } fill) return fill.ToString();
@@ -341,14 +319,11 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             if (!symbolic.National) return symbolic.Value;
             // A symbol declared SYMBOLIC CHARACTERS FOR NATIONAL is a NATIONAL figurative constant (§2023:12.3.7.4 GR11c), the
             // same class ALL N"C" is refused for above.
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(fig)}, a national symbolic character, "
-                + "whose literal-1 is not an alphanumeric literal: literal-1 shall be an alphanumeric literal "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR1", "§2023:13.18.12.3 SR1", y2014: "§2014:13.18.12.2 SR1")}; "
-                + $"{Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR11c", "§2023:12.3.7.4 GR11c", y2014: "§2014:12.3.6.3 GR11c")})");
+            Edition.Error(DiagnosticArms.ReportCodeClauseRule.Literal1AlphanumericLiteral4, where, WrittenSource.Of(fig));
             return null;
         }
-        Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(fig)}, which is no alphanumeric literal "
-            + $"({EditionInfo.Designated(CodeLiteralRule)})");
+        Edition.Error(DiagnosticArms.ReportCodeClauseRule.NamesNoAlphanumericLiteral, where, WrittenSource.Of(fig),
+            EditionInfo.Designated(CodeLiteralRule));
         return null;
     }
 
@@ -357,8 +332,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     private bool Screen85CodeLiteral(string chars, string written, string where)
     {
         if (DialectBehaviors.IsActive(DialectBehavior.ReportCodeClauseOperand, Edition.DialectLevel) || chars.Length == 2) return true;
-        Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {written}, a literal of {chars.Length} "
-            + $"character{(chars.Length == 1 ? "" : "s")}; literal-1 must be a two-character nonnumeric literal (§1985:XIII.3.6.3 SR1)");
+        Edition.Error(DiagnosticArms.ReportCodeClauseRule.NamesLiteralCharacterLiteral1Must, where, written, chars.Length,
+            chars.Length == 1 ? "" : "s");
         return false;
     }
 

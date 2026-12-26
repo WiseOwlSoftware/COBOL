@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `rerun-phrase-repeated`
-- **Rule:** X3.23-1985 RERUN clause syntax rules 4 and 5 ([§1985:VII.2.12.3](../../../standard/1985/section-vii/#vii-2-12-3))
+- **Rule:** [§1985:VII.2.12.3 SR4](../../../standard/1985/section-vii/#vii-2-12-3-sr4), SR5
 
 Two X3.23-1985 RERUN clauses of one I-O-CONTROL paragraph repeat a phrase the syntax rules allow once. Syntax rule 4: "a. When multiple integer-1 RECORDS phrases are specified, no two of them may specify the same file-name-2. b. When multiple END OF REEL or END OF UNIT phrases are specified, no two of them may specify the same file-name-2." Syntax rule 5: "Only one RERUN clause containing the CLOCK-UNITS phrase may be specified." A RECORDS phrase and an END OF REEL/UNIT phrase may name the same file-name-2.
 <!-- /generated:summary -->

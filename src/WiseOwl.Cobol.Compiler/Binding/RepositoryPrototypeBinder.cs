@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 
@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <see cref="PrototypeNames.FunctionSpecifiersInScope"/>, <see cref="PrototypeNames.NamesContainingDefinition"/>, and the one write per
 /// resolution, <see cref="PrototypeNames.ProgramPrototypesResolved"/> and <see cref="PrototypeNames.FunctionPrototypesResolved"/>); this
 /// pass searches the compilation group's REPOSITORY through <see cref="RepositoryResolver"/> and reports REPO-1 (§2023:12.3.8.3 SR10,
-/// SR14) and COBOL2969 at the specifier. Asked by <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's
-/// procedure division binds (<c>BinderDriver.BindUnitProcedure</c>, <c>OoDriver.BindClassBody</c>), with the same inputs; each call
+/// SR14) and COBOL2969 at the specifier. Asked by <c>PointerRestrictionResolver.Resolve</c> and again where the element's
+/// procedure division binds (<c>ProcedureBindPass.BindUnitProcedure</c>, <c>OoDriver.BindClassBody</c>), with the same inputs; each call
 /// makes the table's prototypes anew. The two resolutions are two entries because their callers interleave them with other work.
 /// </summary>
 internal static class RepositoryPrototypeBinder
@@ -37,7 +37,7 @@ internal static class RepositoryPrototypeBinder
     /// (<paramref name="unit"/> null) has neither.</item>
     /// </list>
     /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
-    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>).</summary>
+    /// against this table decide that (<c>CallTargetResolver.ProgramPrototypeNamesExist</c>).</summary>
     internal static void ResolvePrograms(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;
@@ -73,7 +73,7 @@ internal static class RepositoryPrototypeBinder
         // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored"). The prototype NAME
         // is the referable word, its EXTERNALIZED name what a CALL activates.
         // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
-        foreach (var u in BinderDriver.ContainingDefinitions(unit))
+        foreach (var u in unit?.SelfAndContainers() ?? [])
             if (!u.IsFunction)
                 resolved.Add((u.Name, new ProgramPrototype(u.Name, u.ExternalizedName,
                     new ProgramAnswer(u.ExternalizedName, binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
@@ -92,7 +92,7 @@ internal static class RepositoryPrototypeBinder
     /// <para>The table starts from the group's functions by word as of <paramref name="position"/>
     /// (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>: each word's first answer), which lets a reference to a function the
     /// element did not declare say which function it could have meant. A specifier naming the function definition it is written in
-    /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BinderDriver.ContainingDefinitions"/>' function member) and the
+    /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BoundUnit.SelfAndContainers"/>' function member) and the
     /// name resolves to its own signature, registered LAST, as <see cref="ResolvePrograms"/> registers its self entry: a
     /// function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
     /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1)
@@ -124,7 +124,7 @@ internal static class RepositoryPrototypeBinder
             RepositoryNameRule.ReportShadowed(RepositoryFamily.Function, name, named, data.Edition);
         }
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
-        foreach (var u in BinderDriver.ContainingDefinitions(unit).Where(static u => u.IsFunction))
+        foreach (var u in (unit?.SelfAndContainers() ?? []).Where(static u => u.IsFunction))
         {
             var signature = binders.SignatureOf(u);
             resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,

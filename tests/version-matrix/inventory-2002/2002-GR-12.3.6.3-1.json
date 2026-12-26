@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.6.3-1",
  "rule-digest": "a9a0d9d82c17",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl",
  "test-ref": "conformance:cases/12.4.6.4-SAME/l1c28_same_area_mixed_org",
  "notes": "§2002:12.3.6.3 GR1: \"A file-area format SAME clause specifies that two or more files referenced by file-name-1, file-name-2 are to use the same memory area during processing\". Observed at --std 2002: two files of one SAME AREA, open one after the other, keep their records. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.4.6.4.4-1).",
  "next": {

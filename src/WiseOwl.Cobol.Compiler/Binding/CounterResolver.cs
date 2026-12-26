@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -50,17 +52,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ TWO ENTRIES MAY LEGALLY CARRY ONE NAME (GR1): §2023:8.4.2.2.1's uniqueness requirement
     /// is about a REFERENCE, so the collision is diagnosed HERE, where a reference exists, and never by dropping
     /// a declaration.</para></summary>
-    internal RefResolution? SumCounterFor(Core.DataReferenceContext dref, bool report)
+    internal RefResolution? SumCounterFor(WrittenReference reference, bool report)
     {
-        if (SumCounterFamilyFor(dref, report) is not ({ } rep, { } family)) return null;
-        var written = ReferenceResolver.ReadWritten(dref);
-        string name = dref.cobolWord().GetText();
+        if (SumCounterFamilyFor(reference, report) is not ({ } rep, { } family)) return null;
+        string name = reference.Head!.GetText();
         // §2023:8.4.3.3.3 SR3 — the count screen every identifier entry runs (ScreenRefModCount), asked of the counter too.
-        if (!refs.RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return RefResolution.Refused(WrittenSource.Of(dref));
-        if (refs.Subscripts.ReadSubscripts(dref, family.Register, written.SubscriptGroup, out var indexExprs) is { } refusal)
+        if (!refs.RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return RefResolution.Refused(reference.Text);
+        if (refs.Subscripts.ReadSubscripts(reference, family.Register, out var indexExprs) is { } refusal)
             return refusal;
         var counter = SumCounterPlace(rep, family, indexExprs);
-        if (written.RefModCount == 0) return RefResolution.Resolved(counter, "");
+        if (!reference.IsReferenceModified) return RefResolution.Resolved(counter, "");
         // ⛔ A REFERENCE-MODIFIED COUNTER TAKES THE ONE REFERENCE-MODIFICATION TAIL, after its
         // subscripts like every item: §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", and the
         // counter's register IS one (PicInfo.SumCounterItem — GR1 states no usage, so DISPLAY is the implementor's
@@ -68,10 +69,10 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // (RefModView: the counter's DISPLAY character image, GR1's digits) as every other numeric item. This used
         // to return null here, which sent the reference to ordinary resolution, where a sum counter is not in
         // ByName: COBOL1639 "'CF-T(1:2)' is not defined", naming a rule the program had not broken.
-        if (refs.RefMods.ReadScreenedRefMod(dref, written, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
+        if (refs.RefMods.ReadScreenedRefMod(reference, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
         return refs.RefMods.RefModView(counter.Item, counter, spec) is { } view
             ? RefResolution.Resolved(view, "")
-            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, WrittenSource.Of(dref));
+            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, reference.Text);
     }
 
     /// <summary>The place of one counter occurrence of <paramref name="family"/>: its rendered one-based subscripts
@@ -98,18 +99,17 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// counter's, when an ordinary item answers the qualifiers, or when the reference was diagnosed (no counter
     /// is subordinate to the qualifiers; two counters are; a counter and an ordinary data item of the same source
     /// element are, the counters and the ordinary items being ONE §2023:8.4.2.2.3 SR1 candidate set).</summary>
-    internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor(Core.DataReferenceContext dref, bool report)
+    internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor(WrittenReference reference, bool report)
     {
         // §2023:13.18.53.3 SR4 — inside a report's own clauses the only sum counters a SOURCE operand may name are those "defined in
         // the current report", so a homonym of another report is no candidate: the reference is unambiguous by the rule
         // and never needs a qualifier to say so. §2023:8.4.6.2.1 GR3 — a counter of a report this source
         // element declares hides a same-named counter of a container's GLOBAL report; only candidates of the NEAREST
-        // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.Identify, NameClass.SumCounter), which reads
+        // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.IdentifySumCounter), which reads
         // the written name and its qualifiers from the reference and the enclosing report from its site.
-        if (data.Symbols.Identify(dref, NameClasses.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
+        if (data.Symbols.IdentifySumCounter(reference, report, refs.ReportSite.Report)?.Symbol
             is not { Hits: var matches }) return null;
-        List<string> qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
-        var written = WrittenQualifiedName.OfRead(dref, qualifiers);
+        var written = reference.Name;
         string name = written.Name;
         if (matches.Count == 0)
         {
@@ -118,16 +118,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // resolution carries on; otherwise the name IS a sum counter and the ordinary resolver would only say
             // "not defined", so name the real rule (§2023:8.4.2.2.2 / §2023:8.4.2.2.3 SR4).
             if (data.Symbols.IdentifyDataName(written, report: false).Single is not null) return null;
-            if (report && refs.ReportOnce(dref))
-                data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': '{name}' is a sum counter "
-                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5",
-                        y2002: "§2002:13.16.52.3 GR5",
-                        y2014: "§2014:13.18.54.3 GR5")}), "
-                    + "but none is subordinate to the qualifiers written — a sum counter is "
-                    + "qualified by the data-names of the report group description entries above it, innermost "
-                    + "first, and by the report-name last ("
-                    + data.Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR5", "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1",
-                        y2002: "§2002:8.4.1.1.2 SR4, §2002:8.4.1.1.1 Format 1", y2014: "§2014:8.4.1.1.2 SR4, §2014:8.4.1.1.1 Format 1") + ").");
+            if (report && refs.ReportOnce(reference))
+                data.Edition.Error(DiagnosticArms.ReportSumCounterReference.SumCounterNoneSubordinateQualifiersWritten, reference.Text,
+                    name);
             return null;
         }
         // §2023:8.4.6.2.1 GR3b ACROSS NAME CLASSES: a counter of a container's GLOBAL report
@@ -140,7 +133,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
-            && (qualifiers.Count == 0
+            && (reference.Qualifiers.Count == 0
                 ? data.Symbols.Declared.DeclaredNearerThan(name, counterDepth)
                 : data.Symbols.IdentifyDataName(written, report: false).Single is { } nearer
                   && data.State.Forest.DeclaringDepth(nearer) < counterDepth))
@@ -156,7 +149,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
         var ordinary = data.Symbols.IdentifyDataName(written, report: false)
             .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
-        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous): this method
+        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (ReferenceUniqueness.UniqueOrReportAmbiguous): this method
         // builds the candidate set and supplies the words, built only for a report. An ambiguity is reported once per written
         // reference (ReportOnce).
         if (ordinary.Count == 0)
@@ -165,8 +158,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // Under --permissive the verdict warns and takes the first-declared counter.
             var families = matches.Select(m => m.Family).ToList();
             var counters = new NameCandidates<ReportSumFamily>(families);
-            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(dref);
-            return data.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
+            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(reference);
+            return data.Uniqueness.UniqueOrReportAmbiguous(counters, "", reference.Text, out _, reportIt,
                     reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
                 is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
         }
@@ -175,8 +168,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // so the first-declared candidate --permissive takes is a data item and the reference is that item's. Null either way:
         // refused here, or handed to ordinary resolution, whose own --permissive warning (NameResolution.DataItemNamed) is the one
         // this reference gets.
-        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(dref);
-        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
+        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(reference);
+        data.Uniqueness.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", reference.Text, out _, reportBoth,
             reportBoth
                 ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
                     $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
@@ -201,9 +194,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // scope, and this is the ONE producer of the LINAGE-COUNTER operand, so one test here refuses every such position
         // — present and future — by BINDING CONTEXT; before it, `SOURCE LINAGE-COUNTER + 1` and `PRESENT WHEN
         // LINAGE-COUNTER > 1` bound and read the live counter.
-        if (refs.EnclosingReport is { } report)
+        if (refs.ReportSite.Report is { } report)
         {
-            DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
+            DataNameOperands.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
             return null;
         }
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name
@@ -219,20 +212,15 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                 // A visible name of the WRONG KIND is a fault of the kind, never of the scope.
                 string? declaredAs = DeclaredAsOtherThan(q, DeclarationKind.FileName);
                 if (declaredAs is not null)
-                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
-                        + $"is declared as {declaredAs}, and only the file-name of a file whose file description "
-                        + $"entry contains a LINAGE clause can qualify LINAGE-COUNTER ({EditionInfo.Designated(LinageCounterRule)})");
+                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.DeclaredOnlyFileNameFileWhose, q.GetText(), q.GetText(),
+                        declaredAs, EditionInfo.Designated(LinageCounterRule));
                 else
-                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
-                        + "names no file this program can reference — a file-name declared in another program is referenced here "
-                        + "only when it is global, its file description entry specifying the GLOBAL clause ("
-                        + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
+                    data.Edition.Error(DiagnosticArms.FileKeyClauseRule.NamesNoFileProgramCanReference, q.GetText(), q.GetText());
             }
             // A LINAGE clause of the file that was refused where the file is described is the one report of it.
             else if (!(named.LinageWritten && data.Edition.NoteCauseReportedAtEntry(named)))
-                data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': the qualifier shall name a "
-                    + $"file whose file description entry contains a LINAGE clause, and the entry of '{named.DisplayName}' has none "
-                    + $"({EditionInfo.Designated(LinageCounterRule)})");
+                data.Edition.Error(DiagnosticArms.FileKeyClauseRule.QualifierNameFileWhoseFileDescription, q.GetText(), named.DisplayName,
+                    EditionInfo.Designated(LinageCounterRule));
             return null;
         }
         // The counters of the set of names, not of the program's own FD list: it carries the
@@ -257,16 +245,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         if (linageFiles.Count == 1) return linageFiles[0];
         if (linageFiles.Count == 0
             && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Files.FilesOfContainingChain.Where(f => f.LinageWritten && f.Linage is null))) return null;
-        data.Edition.Error(DiagnosticCatalog.LinageCounterWithoutLinage, linageFiles.Count == 0
-            ? data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.Linage is not null) is { } local
-                ? $"LINAGE-COUNTER referenced, but no file described in this program has a LINAGE clause, and the file '{local.DisplayName}' of a "
-                  + "containing program, which has one, is not GLOBAL: its LINAGE-COUNTER is a name of the containing program alone ("
-                  + data.Edition.Edition.CiteRule("§1985:X.4.2.4 GR1", "§2023:8.4.6.2.6", y2002: "§2002:8.4.5.1.5", y2014: "§2014:8.4.5.1.5")
-                  + "). Specify the GLOBAL clause in the file description entry of that file to reference it here"
-                : $"LINAGE-COUNTER referenced, but no file description entry contains a LINAGE clause ({EditionInfo.Designated(LinageCounterRule)}: "
-                  + "the register is generated by the presence of a LINAGE clause)"
-            : "unqualified LINAGE-COUNTER with more than one LINAGE file: qualify by file-name ("
-              + UnqualifiedLinageCounterRule(data.Edition.Edition));
+        if (linageFiles.Count == 0)
+        {
+            if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.Linage is not null) is { } local)
+                data.Edition.Error(DiagnosticArms.LinageCounterWithoutLinage.LinageCounterNameContainingProgramAlone, local.DisplayName);
+            else
+                data.Edition.Error(DiagnosticArms.LinageCounterWithoutLinage.RegisterGeneratedPresenceLinageClause,
+                    EditionInfo.Designated(LinageCounterRule));
+        }
+        else
+            data.Edition.Error(DiagnosticArms.LinageCounterWithoutLinage.QualifyFileName, UnqualifiedLinageCounterRule(data.Edition.Edition));
         return null;
     }
 
@@ -313,49 +301,38 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // the name is not a reference to it).
             if (DeclaredAsOtherThan(q, DeclarationKind.ReportName) is { } declaredAs)
             {
-                data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
-                    + $"is declared as {declaredAs}, and only a report-name can qualify " + reg + " ("
-                    + $"{EditionInfo.Designated(CounterQualificationRule(reg))}"
-                    + data.Edition.Edition.Cite("; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"", "", y2002: "", y2014: "") + ")");
+                data.Edition.Error(DiagnosticArms.ReportCounterQualification.DeclaredOnlyReportNameCanQualify, reg, q.GetText(),
+                    q.GetText(), declaredAs, EditionInfo.Designated(CounterQualificationRule(reg)));
                 return null;
             }
             // The qualifier names no report this program can see: a report-name declared in another program is referenced here
             // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
             // scope and not a qualifier that fails to name a report description entry (LinageFileOf makes the same check for a file).
-            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
-                + "names no report this program can reference — a report-name declared in another program is referenced here "
-                + "only when it is global, its report description entry specifying the GLOBAL clause ("
-                + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.2", y2002: "§2002:8.4.5.1.1", y2014: "§2014:8.4.5.1.1")
-                + "); a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the "
-                + $"different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
-                + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2",
-                    y2002: "; the qualification requirements for the counters are those of §2002:8.4.1.1, §2002:8.4.2.14.2 SR2",
-                    y2014: "; the qualification requirements for the counters are those of §2014:8.4.1.1, §2014:8.4.2.15.2 SR2")
-                + ")");
+            data.Edition.Error(DiagnosticArms.ReportCounterQualification.NamesNoReportProgramCanReference, reg, q.GetText(), q.GetText(),
+                EditionInfo.Designated(CounterQualificationRule(reg)));
             return null;
         }
         // §2023:8.4.2.2.3 SR9/SR10 — "In the report section, an unqualified reference to the [LINE-COUNTER | PAGE-COUNTER] is
         // qualified implicitly by the name of the report in whose report description entry the reference is made": the
         // enclosing RD answers, whatever number of reports the program has.
-        if (refs.EnclosingReport is { } enclosing) return enclosing;
+        if (refs.ReportSite.Report is { } enclosing) return enclosing;
         // §2023:8.4.6.2.5 — the counters of a GLOBAL report are global; §2023:8.4.6.2.1 GR3 — the nearest declaring
         // source element's reports hide a container's, so "exactly one report" is asked of the nearest ones.
         var nearest = data.State.Reports.NearestInScope(data.State.Reports.Visible, r => r);
         if (nearest.Count == 1) return nearest[0];
-        data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, nearest.Count == 0
-            ? data.State.Inherited.ContainerLocalReport is { } local
-                ? $"{reg} referenced, but no report is described in this program, and the report '{local.DisplayName}' of a containing program "
-                  + $"is not GLOBAL: its {reg} is a name of the containing program alone ("
-                  + data.Edition.Edition.CiteRule("§1985:X.4.4.4 GR1", "§2023:8.4.6.2.5", y2002: "§2002:8.4.5.1.4", y2014: "§2014:8.4.5.1.4")
-                  + "). Specify the GLOBAL clause in the report description entry of that report to reference it here"
-            : $"{reg} referenced, but the program has no report description entry ("
-              + data.Edition.Edition.Cite(reg == "PAGE-COUNTER" ? "§1985:XIII.1.2.2" : "§1985:XIII.1.2.3", "ISO §2023:8.4.3.15.1",
-                  y2002: "ISO §2002:8.4.2.14",
-                  y2014: "ISO §2014:8.4.2.15")
-              + " — the counters are generated per report)"
-            : $"unqualified {reg} with more than one report description entry: {reg} shall be qualified each time it is "
-              + $"referenced in the procedure division if more than one report description entry is specified in the "
-              + $"source element ({EditionInfo.Designated(CounterQualificationRule(reg))})");
+        if (nearest.Count == 0)
+        {
+            if (data.State.Inherited.ContainerLocalReport is { } local)
+                data.Edition.Error(DiagnosticArms.ReportCounterQualification.NameContainingProgramAloneSpecifyGlobal, reg, local.DisplayName);
+            else
+                if (reg == "PAGE-COUNTER")
+                    data.Edition.Error(DiagnosticArms.ReportCounterQualification.ReferencedProgramNoReportDescriptionEntry, reg);
+                else
+                    data.Edition.Error(DiagnosticArms.ReportCounterQualification.ReferencedProgramNoReportDescriptionEntryCounters, reg);
+        }
+        else
+            data.Edition.Error(DiagnosticArms.ReportCounterQualification.QualifiedEachTimeReferencedProcedureDivision, reg,
+                EditionInfo.Designated(CounterQualificationRule(reg)));
         return null;
     }
 

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -24,7 +25,7 @@ public sealed class RunUnitTerminationTests
         string src = Path.Combine(dir, name + ".cob");
         src = CompiledProgramCache.StageSource(src, source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, name + ".dll"), SourceFormat: TestSourceFormat.Inline));
-        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
+        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Diagnostics.Errors())}");
     }
 
     // ── V52: a fatal EC in an EC-free MAIN reaches the §2023:14.6.12 abnormal-termination surface (not a raw CLR crash) ──

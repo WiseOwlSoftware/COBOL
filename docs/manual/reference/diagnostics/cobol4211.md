@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `raising-object-operand-rule`
-- **Rule:** ISO [§2023:14.9.18.2](../../../standard/2023/clause-14-9-18/#14-9-18-2) / [§2023:14.9.18.3 SR4](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr4) / [§2023:14.9.14.2](../../../standard/2023/clause-14-9-14/#14-9-14-2) / [§2023:14.9.14.3 SR5](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr5)
+- **Rule:** ISO [§2023:14.9.18.4 GR1b.2](../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1) / [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3) / [§2023:14.9.18.2](../../../standard/2023/clause-14-9-18/#14-9-18-2) / [§2023:14.9.18.3 SR4](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr4) / [§2023:14.9.14.2](../../../standard/2023/clause-14-9-14/#14-9-14-2) / [§2023:14.9.14.3 SR5](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr5)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object reference and shall not be a universal object reference, and the class (or a superclass) or interface its description names — the containing object's class for ACTIVE-CLASS — shall be specified, with the same presence or absence of FACTORY, in the RAISING phrase of the procedure division header. The site names the sub-rule it caught.

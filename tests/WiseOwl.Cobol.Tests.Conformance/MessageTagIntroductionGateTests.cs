@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -20,7 +21,7 @@ public sealed class MessageTagIntroductionGateTests
     private const string Bare = "01 M MESSAGE-TAG.";
     private const string Group = "01 G USAGE MESSAGE-TAG.\n   05 M PIC X.";
 
-    private static IReadOnlyList<string> ErrorsAt(string entry, int edition) =>
+    private static IReadOnlyList<Diagnostic> ErrorsAt(string entry, int edition) =>
         EditionHarness.CompileFull($"""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. MTIG.
@@ -195,7 +196,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no second message
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no second message
         }
     }
 
@@ -274,7 +275,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no COBOL0869 beside it
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no COBOL0869 beside it
         }
     }
 
@@ -320,7 +321,7 @@ public sealed class MessageTagIntroductionGateTests
                 """);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(caller, EditionInfo.Of(edition), Path.Combine(dir, "MTFCALL.dll"), SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [dir]));
             Assert.False(r.Success);
-            EditionHarness.AssertHasDiagnostic(r.Errors, "COBOL0869");
+            EditionHarness.AssertHasDiagnostic(r.Diagnostics.Errors(), "COBOL0869");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -373,14 +374,14 @@ public sealed class MessageTagIntroductionGateTests
                 """);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(caller, EditionInfo.Of(edition), Path.Combine(dir, "MTPCALL.dll"), SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [dir]));
             Assert.Equal(succeeds, r.Success);
-            if (!succeeds) EditionHarness.AssertHasDiagnostic(r.Errors, "COBOL0869");
+            if (!succeeds) EditionHarness.AssertHasDiagnostic(r.Diagnostics.Errors(), "COBOL0869");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
     /// <summary>The gate is the whole answer for a statement of ANY verb that names a gated message tag, a same-file function
     /// returning one, or a statement nested in a statement that does, and not only for SET. The statement is asked once, at the funnel every
-    /// statement passes through (<c>StatementBinder.NamesGatedMessageTag</c>), over its own operands: a statement NESTED in one that names the
+    /// statement passes through (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>), over its own operands: a statement NESTED in one that names the
     /// tag is bound on its own, so an unrelated refusal inside an IF whose condition names no tag still speaks. At 2023 the same statements are
     /// bound, so the class refusals the gate suppressed speak and no COBOL0900 does.</summary>
     [Theory]
@@ -449,7 +450,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
         }
     }
 
@@ -475,7 +476,7 @@ public sealed class MessageTagIntroductionGateTests
             """, 2014).Errors;
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
         EditionHarness.AssertHasDiagnostic(errors, "UNDEFINED-NAME");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0809"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0809");
     }
 
     /// <summary>A statement that ACTIVATES a same-file method or function whose signature has a message-tag item — its
@@ -483,7 +484,7 @@ public sealed class MessageTagIntroductionGateTests
     /// argument conforms to (§2023:14.8.2) — is the gate's below 2023, through EVERY receiver the invocation can name: a typed data item, a
     /// FACTORY OF reference, a class-name, an interface-typed reference, SELF, SUPER, an object view of SELF or of a universal reference,
     /// a chained segment, and the INVOKE statement with or without RETURNING. The funnel's diagnostic-free probe
-    /// (<c>OoBinder.InvokedMethodsOf</c> / <c>InvokedMethodOf</c>) selects the method as the binding does, so at 2023 the same statements
+    /// (<c>InvokedMethodProbe.InvokedMethodsOf</c> / <c>InvokedMethodOf</c>) selects the method as the binding does, so at 2023 the same statements
     /// draw the class refusal the gate suppressed (COBOL0869, COBOL0809, COBOL0828, COBOL2470) and no COBOL0900. A statement in the
     /// method of the class (<c>inMethod</c>) is written in MTQ's method MUSE, whose SUPER is MTP.</summary>
     [Theory]
@@ -627,14 +628,14 @@ public sealed class MessageTagIntroductionGateTests
             else
             {
                 EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-                Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+                Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
             }
         }
     }
 
     /// <summary>A Format-2 CALL whose callee's signature has a message-tag formal is the gate's below 2023 (§2023:14.9.4.3 SR25 imports
     /// §2023:14.8.2 to it), through each spelling that names the callee statically: <c>AS NESTED</c> (SR15), <c>AS program-prototype-name-1</c> and the
-    /// bare <c>CALL program-prototype-name-1</c> (§2023:14.9.4.2 Format 2). The funnel's diagnostic-free <c>CallBinder.CalleeSignatureOf</c> names the
+    /// bare <c>CALL program-prototype-name-1</c> (§2023:14.9.4.2 Format 2). The funnel's diagnostic-free <c>CallTargetResolver.CalleeSignatureOf</c> names the
     /// callee as the binding does, so at 2023 the same CALL draws the argument-conformance refusal the gate suppressed (COBOL1688) and no COBOL0900.</summary>
     [Theory]
     [InlineData("CALL \"SUBN\" AS NESTED USING N", "")]
@@ -687,7 +688,7 @@ public sealed class MessageTagIntroductionGateTests
             else
             {
                 EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-                Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+                Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
             }
         }
     }
@@ -708,7 +709,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone
         }
         EditionHarness.AssertNoDiagnostic(errors, "floating-point usage");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1521");

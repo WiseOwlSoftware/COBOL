@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-175",
  "rule-digest": "c01a41ae522a",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-175; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundIndexRef; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-175; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundExpr.cs#BoundIndexRef; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb215_index_windows",
  "notes": "§2014:A.1 item 175. The case MATCHes at 2014; another index mapping selects other occurrences."
 }

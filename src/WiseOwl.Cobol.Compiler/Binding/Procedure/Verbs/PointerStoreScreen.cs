@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// performs such a store asks it: the SET Format 7, 8 and 9 binders, and the implicit SET of INITIALIZE … REPLACING
 /// (§2023:14.9.20.4 GR4). It holds pointer rules only, so neither a SET format binder nor INITIALIZE owns a rule the
 /// other asks (DESIGN-architecture-review §8.3).</summary>
-internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host)
+internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>§2023:14.9.39.3 SR19's first and THIRD sentences over ONE identifier-5 receiver of a Format-7
     /// statement whose sender is a pointer item or a data-address-identifier. Both directions are asked here
@@ -65,10 +65,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// report every other §2023:14.9.39 / §2023:14.9.3 operand rule (SR1, SR2, SR3, SR17, SR18, SR23) — these are
     /// operand rules of the same statements, so they belong to the same band rather than to new codes.</summary>
     internal void RejectRestriction(string lead, string what) =>
-        ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape, $"{lead}: {what}. "
-            + ctx.Edition.Edition.Cite("Annex D.9.2.2", "Annex D.9.2.2", y2002: "§2002:13.16.58.3 GR15", y2014: "§2014:13.18.60.3 GR22")
-            + ": a restricted data-pointer \"shall contain only the predefined address NULL or the address of a data item of the specified "
-            + "type\"");
+        ctx.Edition.Error(DiagnosticArms.PointerOperandShape.AnnexD922Restricted, lead, what);
 
     /// <summary>⛔ THE ONE §2023:14.9.39.3 VERDICT FOR A PROGRAM- OR FUNCTION-POINTER IDENTIFIER STORED INTO A POINTER
     /// RECEIVER — the SET of one (receiver, sender) pair whose two items are already of one pointer category. Asked by
@@ -135,7 +132,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// <c>INITIALIZE g REPLACING PROGRAM-POINTER</c> are the group's program-pointers, each restricted (or not) on its own.
     /// The data-pointer arm is <see cref="ScreenPointerReceiverRestriction"/>, the Format-7 route's own; the
     /// program-pointer and function-pointer arms are <see cref="PointerAssignmentReason"/>, the Format-8/9 routes'; the
-    /// object-reference arm is <c>OoBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
+    /// object-reference arm is <c>SetObjectReferenceBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
     /// ⛔ ALL FOUR ARMS NAME THE STATEMENT AND THE RECEIVER the same way (<paramref name="statement"/> up to the word BY and
     /// identifier-2 as the source writes it, then
     /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a SUBORDINATE of the
@@ -151,10 +148,10 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
             return ScreenPointerReceiverRestriction(receiver, recvName, StrongTypeModel.PointerRestriction(sender),
                 replacement.AddressOf ?? written, addressSender: replacement.AddressOf is not null, writtenSender: null, implicitSet);
         if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic && sender.Pic is { Category: PicCategory.ObjectReference } spic)
-            return host.Oo.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
+            return host.SetObjectReference.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
         string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
-        ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
+        ctx.Edition.Error(DiagnosticArms.PrototypePointerSignature.ImplicitSet, implicitSet, why);
         return false;
     }
 }

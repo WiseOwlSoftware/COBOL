@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.29.3-2",
  "rule-digest": "a56843d703c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#AsIfPic; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#OperandPic; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#AsIfPic; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#OperandPic; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Of",
  "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national",
  "notes": "§2014:13.18.29.3 GR2. Arms: a) class national and b) PICTURE N(m): pb79_group_usage_national would print another LEN=5, NR, NS padding, INSPECT count and reference-modified slice if the group were treated as alphanumeric."
 }

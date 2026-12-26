@@ -59,7 +59,7 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
         // Whole-string (vectorized) operations, never a loop per character: an expansion holds as many characters as
         // the item has positions. A period or comma that is the currency symbol is no separator, so the
         // separators are looked for after the currency symbol is canonicalized.
-        // The expansion is already folded by the edition's rule (PictureAnalyzer.FoldPictureCase) and the currency symbol
+        // The expansion is already folded by the edition's rule (PictureCharacterString.FoldPictureCase) and the currency symbol
         // is a key of the same fold (CurrencySymbolEquivalence.Fold), so both are compared as they stand: a second
         // upper-casing here lost a non-ASCII lowercase symbol below COBOL-2014.
         bool hasCurrency = expanded.Contains(currencySymbol);
@@ -76,7 +76,7 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
             $"{r.Char1}:{r.Neg}:{r.Pos}:{(r.SimpleInsertion ? 'S' : '-')}{(r.Floating ? 'F' : '-')}"));
 
     /// <summary>The identity as one key, for the universal-dispatch activation description
-    /// (<c>ActivationDescriptions.ElementaryClauses</c>) — equal keys ⇔ the same PICTURE clause. The character-string
+    /// (<c>ItemDescriptions.ElementaryClauses</c>) — equal keys ⇔ the same PICTURE clause. The character-string
     /// holds picture symbols only (never '|'), the currency string is length-prefixed and the free-text editing rules
     /// come last, so no two identities share a key. Invariant culture: the key is compiled into the program and
     /// compared ordinally with another compilation's, and the absent currency string's <c>-1</c> printed U+2212 under

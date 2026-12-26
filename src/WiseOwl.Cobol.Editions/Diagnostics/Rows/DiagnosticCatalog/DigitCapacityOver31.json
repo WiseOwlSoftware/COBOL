@@ -1,0 +1,39 @@
+{
+  "name": "DigitCapacityOver31",
+  "code": "COBOL0801",
+  "id": "digit-capacity-over-31",
+  "severity": "error",
+  "title": "A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.",
+  "citation": "§2023:8.3.3.3.2",
+  "rule1985": "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1 / §1985:IV.4.2.2.2.2",
+  "comment": "Digit-capacity band (emitted by EditionContext.CheckDigitCapacity)",
+  "arms": [
+    {
+      "name": "DigitPositions",
+      "template": "{0} has {1} digit positions; {cite0}",
+      "citations": [
+        {
+          "y1985": "ANSI X3.23-1985 limits a numeric item to 18 digit positions (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)",
+          "later": "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2023:13.18.40.3 SR14)",
+          "y2002": "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2002:13.16.38.2 SR6)",
+          "y2014": "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2014:13.18.40.2 SR11)"
+        }
+      ]
+    },
+    {
+      "name": "DigitPositionsCobol85LimitsFixed",
+      "template": [
+        "{0} has {1} digit positions; COBOL-85 limits fixed-point items and literals to 18 digits — 19–31 digits require --std ",
+        "2002 or later (targeting COBOL-{2}){cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)",
+          "later": "",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    }
+  ]
+}

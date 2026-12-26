@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-178",
  "rule-digest": "e2aea7d9ed1f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-178; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-178; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002_usage_packed_decimal_storage",
  "notes": "§2002:13.16.58.3 GR10; DOC-A.1-215: two BCD digits per byte, trailing sign nibble, digits/2+1 bytes, unaligned. The case passes at 2002 and shows the lengths for 1 to 31 digits and the byte image (018 063 / 001 035 077)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.2-p1",
  "rule-digest": "f2f6afda6763",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-p1",
  "notes": "§2002:15.2 p1 'The order in which arguments are specified in a function-identifier determines the interpretation given to each value' and 'For some functions, the number of arguments may be variable.' Case MATCH at 2002: MOD(11 3)=2 vs MOD(3 11)=3 (order matters), ORD-MAX(3 9 4)=2 vs ORD-MAX(9 3 4 1)=1, MAX over 5 arguments = 9 (variable count). Swapped interpretation or a fixed count would change these lines. The required count is enforced too: FUNCTION MOD(11) is refused COBOL1504 'takes 2 argument(s); 1 given' (probe ar1.cob)."
 }

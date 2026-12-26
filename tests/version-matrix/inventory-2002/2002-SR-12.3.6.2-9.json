@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.3.6.2-9",
  "rule-digest": "a5438b4526d5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/pb1087-same-file-area-partly-in-record-area",
  "notes": "§2002:12.3.6.2 SR9: when a file-area SAME clause shares files with a record-area SAME clause, all its file-names shall be in the record-area clause; additional file-names may be there. At --std 2002: pb1087_same_clauses_legal (accept [85, 2002]; SAME AREA F1 F2 with SAME RECORD AREA F1 F2 F3 S1, the second sentence's additional names) MATCH; pb1087-same-file-area-partly-in-record-area (no accept line, a refusal) refused COBOL2738. ScreenSameClauses reports when some but not all of a file-area clause's members are missing from a record-area clause. Note: at --std 2002 the message cites §2023:12.4.6.4.3 SR9 (citation wording only)."
 }

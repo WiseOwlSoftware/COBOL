@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `algebraic-float-edited-range`
-- **Rule:** ISO [§2023:15.43.4](../../../standard/2023/clause-15/#15-43-4) r1 / [§2023:15.58.4](../../../standard/2023/clause-15/#15-58-4) r1
+- **Rule:** ISO [§2023:8.8.4.4.4 GR3l](../../../standard/2023/clause-8-8/#8-8-4-4-4-gr3) / [§2023:15.43.4](../../../standard/2023/clause-15/#15-43-4) r1 / [§2023:15.58.4](../../../standard/2023/clause-15/#15-58-4) r1
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 FUNCTION HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: the floating-point numeric-edited argument-1's data description entry shall be such that its value farthest from zero (all-nines significand at the maximum exponent) would pass an IN-ARITHMETIC-RANGE test under the arithmetic mode in effect — the intermediate data item cannot hold it (ISO [§2023:15.43.4](../../../standard/2023/clause-15/#15-43-4) r1 / [§2023:15.58.4](../../../standard/2023/clause-15/#15-58-4) r1; [§2023:8.8.4.4.4 GR3l](../../../standard/2023/clause-8-8/#8-8-4-4-4-gr3)). Narrow the exponent, or change ARITHMETIC.

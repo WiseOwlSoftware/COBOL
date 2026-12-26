@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `picture-with-floating-point-usage`
-- **Rule:** ISO [§2023:13.16.3 SR8](../../../standard/2023/clause-13-16/#13-16-3-sr8)
+- **Rule:** ISO [§2023:13.16.3 SR8](../../../standard/2023/clause-13-16/#13-16-3-sr8) / [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2)
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 A PICTURE clause is written for an item of a floating-point usage, which is picture-less. [§2023:13.16.3 SR8](../../../standard/2023/clause-13-16/#13-16-3-sr8): "The PICTURE clause shall not be specified for the subject of a RENAMES clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer."

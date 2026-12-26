@@ -1,0 +1,83 @@
+{
+  "name": "PerformUntilExitPlacement",
+  "code": "COBOL2954",
+  "id": "perform-until-exit-placement",
+  "severity": "error",
+  "title": [
+    "The UNTIL EXIT phrase is specified in a PERFORM statement with, or under, a PERFORM statement with the ",
+    "VARYING phrase or a TEST BEFORE or TEST AFTER phrase. §2023:14.9.28.3 SR8: \"The UNTIL EXIT phrase shall not be ",
+    "specified in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the ",
+    "TEST BEFORE or TEST AFTER phrase.\""
+  ],
+  "no1985Rule": [
+    "The UNTIL EXIT phrase of the PERFORM statement is not in ANSI X3.23-1985, whose PERFORM has no EXIT phrase, so",
+    " there is no 1985 rule to cite; the phrase begins in COBOL-2023."
+  ],
+  "doc": [
+    "COBOL2954— the UNTIL EXIT phrase is specified in a PERFORM statement that also carries the",
+    "VARYING phrase or a written TEST BEFORE / TEST AFTER phrase, or in a PERFORM that is UNDER one (in its range:",
+    "lexically inside an inline PERFORM's imperative-statement-1, or in a procedure the PERFORM's range reaches",
+    "through an out-of-line PERFORM, a SORT/MERGE procedure or an exception-checking PERFORM handler). §2023:14.9.28.3",
+    "SR8: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement",
+    "with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\". The ONE screen is",
+    "<c>PerformBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from",
+    "<c>UntilExitPlacement.Report</c> once every procedure of the source element is bound."
+  ],
+  "arms": [
+    {
+      "name": "StatementParagraphPerformRangeUntilExit",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement under the PERFORM statement at line {0}, which has the ",
+        "VARYING phrase or a TEST BEFORE / TEST AFTER phrase: this statement's paragraph is in that PERFORM's range ({rule0}), ",
+        "and \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with the ",
+        "VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.4 GR1",
+          "later": "§2023:14.9.28.4 GR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UntilExitPhraseNotSpecifiedPerform",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement with the VARYING phrase or a TEST BEFORE / TEST AFTER ",
+        "phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with ",
+        "the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UntilExitPhraseNotSpecifiedPerformStatement",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement under an inline PERFORM statement with the VARYING phrase ",
+        "or a TEST BEFORE / TEST AFTER phrase: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or ",
+        "under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

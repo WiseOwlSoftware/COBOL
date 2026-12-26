@@ -57,7 +57,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         string name = HeaderName(header, "paragraph");
         ctx.Data.Words.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel
-        string baseName = "P_" + DataItem.IdentifierCharacters(name);   // extended letters too
+        string baseName = "P_" + CsNames.IdentifierCharacters(name);   // extended letters too
         string method = baseName;
         for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
         // ⛔ DECLARE, never TryAdd: a repeated spelling is KEPT, so §2023:8.4.2.2.1's "No other name
@@ -120,7 +120,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     // The WHEN / WHEN OTHER / WHEN COMMON handler bodies (imp-2/3/4) are bound IN LEXICAL CONTEXT (in
     // EcBindExceptionPerform — correct §2023:8.4.2.2 scope + the GR14 overlay already popped) and registered here as
     // synthetic, UNREFERENCEABLE pc-range paragraphs. They are APPENDED ABOVE the whole main pc space by
-    // StatementBinder after the main bind loop (so `_paras.Count` is the frozen main count throughout binding),
+    // ProcedureDivisionBinder after the main bind loop (so `_paras.Count` is the frozen main count throughout binding),
     // then walled off the top-level fall-through by the dispatcher (design §9.5.3). imp-1 and imp-5 (FINALLY) stay
     // inline in the host paragraph; only imp-2/3/4 become pc-ranges (run via the reused __RunUse).
     private readonly List<BoundParagraph> _f3Handlers = [];
@@ -138,7 +138,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
 
     /// <summary>Register one already-bound Format-3 handler body (imp-2/3/4) as a synthetic pc-range paragraph and
     /// return its pc: the frozen main paragraph count (declaratives + all nondeclarative paragraphs) + the
-    /// registration ordinal — dense, collision-free, and equal to its index once StatementBinder appends the
+    /// registration ordinal — dense, collision-free, and equal to its index once ProcedureDivisionBinder appends the
     /// side-list (the base it records as <c>BoundProgram.F3HandlerBasePc</c>). The body is a
     /// single sentence-group (a handler has no paragraph structure); an empty body still gets one no-op pc (the
     /// bounded <c>__RunUse</c>/<c>__Dispatch(pc,pc)</c> needs a range). Registered in NO name map — unreferenceable
@@ -154,7 +154,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     }
 
     /// <summary>The NONDECLARATIVE portion's walk, ONE for a program's procedure division (<see cref="CollectParagraphs"/>)
-    /// and a method's (<c>StatementBinder.BindClassBody</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
+    /// and a method's (<c>ProcedureDivisionBinder.BindMethodRoster</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
     /// every name registers method-locally): the unnamed lead sentences at the next pc, then each paragraph and section
     /// at its header's position, every procedure-name declared through the one funnel. The method arm kept its own copy
     /// of this walk, which declared no section-name and reported a procedure-name's §2023:8.3.2.2 conflict without a
@@ -259,21 +259,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         if (!ProcedureNameShape.IsQualified(pn)) return ProcedureNameShape.Head(pn);
         using (ctx.Edition.At(pn))   // the HEADER's position — a paragraph in a section is collected under its section's At
-            ctx.Edition.Error(DiagnosticCatalog.QualifiedProcedureHeader,
-                $"{kind}-name '{ProcedureNameShape.AsWritten(pn)}' is written qualified in its "
-                + $"{kind} header — a {kind}-name that is being defined is written alone ("
-                + ctx.Edition.Edition.CiteRule("§1985:IV.6.4.1.4.2: \"section-name SECTION.\", \"paragraph-name.\"",
-                    "§2023:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
-                    y2002: "§2002:14.1.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
-                    y2014: "§2014:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"")
-                + "); qualification ("
-                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.1", "§2023:8.4.2.2.2", y2002: "§2002:8.4.1.1.1", y2014: "§2014:8.4.1.1.1") + ") belongs to a "
-                + "reference"
-                + ctx.Edition.Edition.Cite("", ", and §2023:14.4.1 gives it to the procedure-name that refers to a paragraph",
-                    y2002: ", and §2002:14.3 gives it to the procedure-name that refers to a paragraph",
-                    y2014: ", and §2014:14.4 gives it to the procedure-name that refers to a paragraph")
-                + ". Write "
-                + $"'{ProcedureNameShape.Head(pn)}' in the header and qualify the references.");
+            ctx.Edition.Error(DiagnosticArms.QualifiedProcedureHeader.NameWrittenQualifiedHeaderNameBeing, kind,
+                ProcedureNameShape.AsWritten(pn), ProcedureNameShape.Head(pn));
         return ProcedureNameShape.Head(pn);
     }
 
@@ -307,7 +294,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// PERFORM COMPILED, produced an assembly, and aborted the run unit claiming WiseOwl COBOL had not implemented a
     /// feature; on a path the flow skipped it said nothing at all. ISO §2023:4.2.2 ¶2 requires the compile-time
     /// mechanism. The message itself lives in the ONE syntax-rule catalog
-    /// (<see cref="Validation.StatementValidation.RejectProcedureName"/>), never here.</para>
+    /// (<see cref="ProcedureReferenceRules.RejectProcedureName"/>), never here.</para>
     /// <para>⛔ THE DECLARATIVES BOUNDARY IS TESTED HERE, ONCE, FOR EVERY STATEMENT. ISO §2023:14.9.49.3
     /// SR3 and SR4 restrict every procedure-name REFERENCE, and this is the funnel every statement reference passes
     /// through, so a verb that takes a procedure-name inherits both rules by construction. The quiet prescan
@@ -326,7 +313,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         using var atName = ctx.Edition.At(pn);
         var resolved = Resolve(pn, report: true);
         if (resolved.Procedure is { } procedure)
-            return ctx.Validation.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)
+            return ctx.ProcedureReferences.CheckDeclarativesBoundary(procedure, ctx.CurrentSection, ProcedureNameShape.AsWritten(pn), verb, kind)
                 ? procedure : null;
         string head = ProcedureNameShape.Head(pn);
         // ⛔ "IDENTIFIES MORE THAN ONE" IS NOT "IDENTIFIES NONE". Both fail §2023:8.4.2.1's "a
@@ -336,10 +323,10 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // a program that carries the name twice.
         if (resolved.Ambiguity is { } ambiguity)
         {
-            ctx.Validation.RejectAmbiguousProcedureName(ambiguity, verb);
+            ctx.ProcedureReferences.RejectAmbiguousProcedureName(ambiguity, verb);
             return null;
         }
-        ctx.Validation.RejectProcedureName(ProcedureNameShape.AsWritten(pn), head, verb, rule, ctx.CurrentMethodScope is not null);
+        ctx.ProcedureReferences.RejectProcedureName(ProcedureNameShape.AsWritten(pn), head, verb, rule, ctx.CurrentMethodScope is not null);
         return null;
     }
 
@@ -485,8 +472,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             || leading[0].statement() is not { Length: 1 } first
             || first[0].useStatement() is not { } use)
         {
-            ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{name}': the first sentence shall consist "
-                + $"of a single USE statement ({ctx.Edition.Edition.CiteRule("§1985:VII.4.6.3 SR1", "§2023:14.9.49.3 SR1", y2002: "§2002:14.8.45.2 SR1", y2014: "§2014:14.9.45.2 SR1")})");
+            ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.FirstSentenceConsistSingleUseStatement, name);
             _nonDebuggingDeclarativeSeen = true;
         }
         else if (use.DEBUGGING() is not null)
@@ -503,9 +489,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             // §1985:XV.3.2.3 SR1: "Debugging section(s), if specified, must appear together immediately after the
             // DECLARATIVES header." — so no other declarative section may precede one.
             if (_nonDebuggingDeclarativeSeen)
-                ctx.Edition.Error(DiagnosticCatalog.DebuggingSectionPlacement, $"declarative section '{name}' is a debugging "
-                    + "section and follows a declarative section that is not one; §1985:XV.3.2.3 SR1: \"Debugging section(s), if "
-                    + "specified, must appear together immediately after the DECLARATIVES header.\"");
+                ctx.Edition.Error(DiagnosticArms.DebuggingSectionPlacement.DebuggingSectionIfSpecifiedMustAppear, name);
             info.MarkDebugging();
             ctx.Data.Symbols.DebugRegisters.Activate();   // make DEBUG-* references resolvable while this section binds
             _pendingDebug.Add((info, use));      // info.EndPc is filled after the body is collected below

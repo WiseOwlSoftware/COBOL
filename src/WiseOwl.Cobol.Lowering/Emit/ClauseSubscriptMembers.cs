@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// ⛔ THE MEMBERS THAT EVALUATE A CLAUSE OPERAND'S SUBSCRIPT. A <see cref="PositionEvaluated"/> is a position whose steps — the §2023:15.4
-/// temporary's store and any activation it needs — run each time its clause reads it (<c>StatementBinder.BindClauseOccurrences</c>):
+/// temporary's store and any activation it needs — run each time its clause reads it (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>):
 /// at an input-output statement for FILE STATUS and RELATIVE KEY (§2002:14.5.4), at each page for a LINAGE operand, at each control break for a
 /// CONTROL, at each reference to the table for an OCCURS DEPENDING ON object. Those sites are expressions anywhere in the unit (a place's
 /// access path, a lambda, the report construction), and no statement can precede an expression, so the position renders as a call of a
@@ -90,7 +91,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
     private List<EmitStmt> Body(EmitBuilder b, TreeEmission tree, PositionEvaluated position)
     {
         var body = new List<EmitStmt>(Data.TemporaryLocals(position.Temporaries));
-        foreach (var step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
+        foreach (BoundStatement step in position.Steps) body.AddRange(statements.EmitStatement(step).Statements);
         body.Add(b.Return(tree.Places.PositionOf(position.Value)));
         var (entry, exit) = ActivationPointerSeed.Around(b, [.. OoEmitter.ActivationPointerSeeds(ctx, b, tree.Self, ctx.Data, position.Temporaries)]);
         return entry.IsEmpty ? body : [.. entry, b.Try(b.Block([.. body]), [], b.Block(exit))];

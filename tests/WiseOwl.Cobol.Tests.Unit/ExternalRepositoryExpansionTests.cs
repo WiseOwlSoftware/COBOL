@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Tests.Shared;
@@ -132,7 +133,7 @@ public sealed class ExternalRepositoryExpansionTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Errors.Concat(r.Warnings));
+    private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Diagnostics);
 
     /// <summary>The records the assembly at <paramref name="path"/> publishes, read as a later compilation reads them.</summary>
     private static IReadOnlyList<RepositoryRecord> Records(string path)
@@ -175,7 +176,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + Hold()).Success);
             var r = Compile(dir, "CLIENT1", Client("CLIENT1"));
             Assert.True(r.Success, Codes(r));
-            Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL5969"));
+            Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Code == "COBOL5969");
             var own = Records(Path.Combine(dir, "HOLD-BOX.dll")).Single();
             Assert.Equal(RepositoryUnitKind.Expansion, own.Kind);
             Assert.Equal("HOLD-BOX", own.ExternalizedName);
@@ -204,8 +205,8 @@ public sealed class ExternalRepositoryExpansionTests
             Directory.CreateDirectory(Path.Combine(dir, "HOLD-BOX.g.cs"));
             var r = Compile(dir, "CLIENT1", Client("CLIENT1"));
             Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, r.Status);
-            Assert.Contains(r.Errors, e => e.Contains("cannot write the output of", StringComparison.Ordinal)
-                && e.Contains("HOLD-BOX", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Message.Contains("cannot write the output of", StringComparison.Ordinal)
+                && e.Message.Contains("HOLD-BOX", StringComparison.Ordinal));
             Assert.False(File.Exists(Path.Combine(dir, "CLIENT1.dll")));
         });
     }
@@ -267,7 +268,7 @@ public sealed class ExternalRepositoryExpansionTests
             Thread.Sleep(50);
             var r = Compile(dir, "LIBX", Box + Hold() + "\n" + Client("LIBMAIN", 9));
             Assert.True(r.Success, Codes(r));
-            Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL5969"));
+            Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Code == "COBOL5969");
             Assert.Equal(written, File.GetLastWriteTimeUtc(file));
             Assert.DoesNotContain(Records(Path.Combine(dir, "LIBX.dll")), x => x.Kind is RepositoryUnitKind.Expansion);   // imported, not copied
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "LIBX.dll"), dir);
@@ -296,7 +297,7 @@ public sealed class ExternalRepositoryExpansionTests
             Thread.Sleep(50);
             var r = Compile(dir, second, Source(second, 7));
             Assert.True(r.Success, Codes(r));
-            Assert.DoesNotContain(r.Errors.Concat(r.Warnings), m => m.Contains("COBOL5969") || m.Contains("CS0012"));   // no stale copy was named
+            Assert.DoesNotContain(r.Diagnostics, m => m.Code == "COBOL5969" || m.Code == "CS0012");   // no stale copy was named
             // The group that writes BOX has the expansion in its own assembly; the other imported nothing it could not name.
             var inGroup = Assert.Single(Records(Path.Combine(dir, "CLIENT2.dll")), x => x.Kind is RepositoryUnitKind.Expansion);
             Assert.False(inGroup.Expansion!.OwnAssembly);
@@ -339,7 +340,7 @@ public sealed class ExternalRepositoryExpansionTests
             Thread.Sleep(50);
             var second = Make("CLIENT4", boxes2);
             Assert.True(second.Success, Codes(second));
-            Assert.DoesNotContain(second.Errors.Concat(second.Warnings), m => m.Contains("COBOL5969") || m.Contains("CS0012"));
+            Assert.DoesNotContain(second.Diagnostics, m => m.Code == "COBOL5969" || m.Code == "CS0012");
             Assert.Equal(written, File.GetLastWriteTimeUtc(file));
             Assert.Equal(key, Records(file).Single().Expansion!.Key);
             var inGroup = Assert.Single(Records(Path.Combine(outs, "CLIENT4.dll")), x => x.Kind is RepositoryUnitKind.Expansion);
@@ -447,7 +448,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(first.Success, Codes(first));
             var second = Make(outs, "CLIENT2", Program("CLIENT2"), holds, liba, outs);
             Assert.True(second.Success, Codes(second));
-            Assert.DoesNotContain(second.Errors.Concat(second.Warnings), m => m.Contains("COBOL5969") || m.Contains("CS0012"));
+            Assert.DoesNotContain(second.Diagnostics, m => m.Code == "COBOL5969" || m.Code == "CS0012");
             Assert.Single(Records(Path.Combine(outs, "CLIENT2.dll")), x => x.Kind is RepositoryUnitKind.Expansion);   // made again, in the group
         });
     }
@@ -472,9 +473,9 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Make("CLIENT1", boxes1, 2014).Success);
             var r = Make("CLIENT4", boxes2, 2023);   // HOLD is of 2014: its expansion cannot be bound in this group, and the file it would go to is taken
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, m => m.Contains("COBOL2240"));
-            Assert.Contains("holds the same expansion compiled against other assemblies than this compilation's classes", refusal);
-            Assert.DoesNotContain("names a class or interface of this compilation group", refusal);
+            var refusal = Assert.Single(r.Diagnostics.Errors(), m => m.Code == "COBOL2240");
+            Assert.Contains("holds the same expansion compiled against other assemblies than this compilation's classes", refusal.Message);
+            Assert.DoesNotContain("names a class or interface of this compilation group", refusal.Message);
         });
     }
 
@@ -489,10 +490,10 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + Hold("INVOKE ITEM \"SHOW\" DISPLAY \"HELD\".")).Success);
             var r = Compile(dir, "CLIENT2", Client("CLIENT2"));
             Assert.True(r.Success, Codes(r));
-            string stale = Assert.Single(r.Warnings, w => w.Contains("COBOL5969"));
-            Assert.Contains("is stale", stale);
-            Assert.Contains("skeleton source", stale);
-            Assert.Contains("CLIENT1.dll", stale);   // the assembly compiled against the earlier class
+            var stale = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL5969");
+            Assert.Contains("is stale", stale.Message);
+            Assert.Contains("skeleton source", stale.Message);
+            Assert.Contains("CLIENT1.dll", stale.Message);   // the assembly compiled against the earlier class
             Assert.NotEqual(oldKey, Records(Path.Combine(dir, "HOLD-BOX.dll")).Single().Expansion!.Key);
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "CLIENT2.dll"), dir);
             Assert.True(exit == 0, stderr);
@@ -684,9 +685,9 @@ public sealed class ExternalRepositoryExpansionTests
             byte[] before = File.ReadAllBytes(file);
             var r = Compile(dir, "CLIENTCRATE", ClientOfCrate("CLIENTCRATE"));
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors.Concat(r.Warnings), m => m.Contains("COBOL2240"));
-            Assert.Contains("shall not have the same externalized class-name", refusal);
-            Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal);
+            var refusal = Assert.Single(r.Diagnostics, m => m.Code == "COBOL2240");
+            Assert.Contains("shall not have the same externalized class-name", refusal.Message);
+            Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal.Message);
             Assert.Equal(before, File.ReadAllBytes(file));
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "CLIENTBOX.dll"), dir);   // the first group's class is the one the file still holds
             Assert.True(exit == 0, stderr);
@@ -705,8 +706,8 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.Contains(Records(Path.Combine(dir, "LIBX.dll")), x => x.Kind is RepositoryUnitKind.Expansion && x.ExternalizedName == "HOLD-BOX");
             var r = Compile(dir, "CLIENTCRATE", ClientOfCrate("CLIENTCRATE"));
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, m => m.Contains("COBOL2240"));
-            Assert.Contains("LIBX.dll", refusal);
+            var refusal = Assert.Single(r.Diagnostics.Errors(), m => m.Code == "COBOL2240");
+            Assert.Contains("LIBX.dll", refusal.Message);
             Assert.False(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
         });
     }
@@ -721,8 +722,8 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(a, "CLIENTBOX", Client("CLIENTBOX")).Success);
             var r = CompileSearching(b, "CLIENTCRATE", ClientOfCrate("CLIENTCRATE"), a);
             Assert.True(r.Success, Codes(r));
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL5963"));
-            Assert.Contains("HOLD-BOX", warning);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL5963");
+            Assert.Contains("HOLD-BOX", warning.Message);
             Assert.Equal(["CRATE"], Records(Path.Combine(b, "HOLD-BOX.dll")).Single().Expansion!.ActualIdentities.ToList());
             Assert.Equal(["BOX"], Records(Path.Combine(a, "HOLD-BOX.dll")).Single().Expansion!.ActualIdentities.ToList());   // the other class is untouched
         });
@@ -740,8 +741,8 @@ public sealed class ExternalRepositoryExpansionTests
             byte[] skewed = File.ReadAllBytes(file);
             var r = Compile(dir, "CLIENT2", Client("CLIENT2", 7));
             Assert.True(r.Success, Codes(r));
-            string skew = Assert.Single(r.Warnings, w => w.Contains("COBOL5972"));
-            Assert.Contains("is replaced", skew);
+            var skew = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL5972");
+            Assert.Contains("is replaced", skew.Message);
             Assert.NotEqual(skewed, File.ReadAllBytes(file));
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "CLIENT2.dll"), dir);
             Assert.True(exit == 0, stderr);
@@ -763,10 +764,10 @@ public sealed class ExternalRepositoryExpansionTests
                 .Replace("INVOKE BOX", "INVOKE LBOX").Replace("USING BOX", "USING LBOX");
             var r = Compile(dir, "CLIENT3", own + client, level: clientLevel);
             Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, m => m.Contains("COBOL2240"));
-            Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal);
-            Assert.Contains("another compile state", refusal);
-            Assert.Contains(cite, refusal);   // the rule of the edition the client is compiled at
+            var refusal = Assert.Single(r.Diagnostics.Errors(), m => m.Code == "COBOL2240");
+            Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal.Message);
+            Assert.Contains("another compile state", refusal.Message);
+            Assert.Contains(cite, refusal.ToString());   // the rule of the edition the client is compiled at
         });
     }
 
@@ -808,7 +809,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + iput, level: 2014).Success);
             var r = Compile(dir, "CLIENT3", Box.Replace("BOX", "LBOX") + client, level: 2023);
             Assert.False(r.Success);
-            Assert.Contains("REPOSITORY INTERFACE 'IPUT-LBOX'", Assert.Single(r.Errors, m => m.Contains("COBOL2240")));
+            Assert.Contains("REPOSITORY INTERFACE 'IPUT-LBOX'", Assert.Single(r.Diagnostics.Errors(), m => m.Code == "COBOL2240").Message);
         });
     }
 
@@ -902,10 +903,10 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));   // placement (a): the warning is the sub-compilation's
             // The EXPANDS entry is `CLASS HOLD-BOX EXPANDS HOLD USING BOX.` on line 8 of the client, column 5; the expansion is named.
             string entry = Path.Combine(dir, "CLIENT1.cob") + "(8,5)";
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
-            Assert.StartsWith($"{entry}: warning COBOL0903:", warning, StringComparison.Ordinal);
-            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning, StringComparison.Ordinal);
-            Assert.DoesNotContain(r.Warnings, w => System.Text.RegularExpressions.Regex.IsMatch(w, "expansion-[0-9a-f]{32}\\.cob"));   // none names the throw-away file
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL0903");
+            Assert.StartsWith($"{entry}: warning COBOL0903:", warning.ToString(), StringComparison.Ordinal);
+            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(r.Diagnostics.Warnings(), w => System.Text.RegularExpressions.Regex.IsMatch(w.ToString(), "expansion-[0-9a-f]{32}\\.cob"));   // none names the throw-away file
         });
     }
 
@@ -923,9 +924,9 @@ public sealed class ExternalRepositoryExpansionTests
             var r = Compile(dir, "CLIENT1", Client("CLIENT1"), level: 2023);
             Assert.True(r.Success, Codes(r));
             Assert.True(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));   // placement (a): the expansion's compilation owns the text's warnings
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL3146", StringComparison.Ordinal));
-            Assert.StartsWith($"{Path.Combine(dir, "CLIENT1.cob")}(8,5): warning COBOL3146:", warning, StringComparison.Ordinal);
-            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning, StringComparison.Ordinal);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL3146");
+            Assert.StartsWith($"{Path.Combine(dir, "CLIENT1.cob")}(8,5): warning COBOL3146:", warning.ToString(), StringComparison.Ordinal);
+            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning.Message, StringComparison.Ordinal);
         });
     }
 
@@ -941,8 +942,8 @@ public sealed class ExternalRepositoryExpansionTests
             Directory.CreateDirectory(Path.Combine(dir, "CLIENT1.g.cs"));
             var r = Compile(dir, "CLIENT1", Client("CLIENT1"), level: 2023);
             Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, r.Status);
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL3146", StringComparison.Ordinal));
-            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning, StringComparison.Ordinal);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL3146");
+            Assert.EndsWith("[in the expansion 'HOLD-BOX']", warning.Message, StringComparison.Ordinal);
             Assert.Contains(r.OutputFiles, f => Path.GetFileName(f) == "HOLD-BOX.dll");
         });
     }
@@ -959,8 +960,8 @@ public sealed class ExternalRepositoryExpansionTests
                 SourceFormat: InitialReferenceFormat.Free, CheckOnly: true), new RoslynBackend());
             Assert.True(r.Success, Codes(r));
             Assert.False(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL3146", StringComparison.Ordinal));
-            Assert.StartsWith($"{src}(8,5): warning COBOL3146:", warning, StringComparison.Ordinal);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL3146");
+            Assert.StartsWith($"{src}(8,5): warning COBOL3146:", warning.ToString(), StringComparison.Ordinal);
         });
     }
 
@@ -978,8 +979,8 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(r.Success, Codes(r));
             Assert.False(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));   // placement (b): the group's bind is the only one that sees the text
             int entryLine = source.Split('\n').ToList().FindIndex(l => l.Contains("EXPANDS HOLD", StringComparison.Ordinal)) + 1;   // the entry begins at column 5
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL3146", StringComparison.Ordinal));
-            Assert.StartsWith($"{Path.Combine(dir, "CLIENT3.cob")}({entryLine},5): warning COBOL3146:", warning, StringComparison.Ordinal);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL3146");
+            Assert.StartsWith($"{Path.Combine(dir, "CLIENT3.cob")}({entryLine},5): warning COBOL3146:", warning.ToString(), StringComparison.Ordinal);
         });
     }
 
@@ -1000,7 +1001,7 @@ public sealed class ExternalRepositoryExpansionTests
     private static int EntryLine(string source) =>
         source.Split('\n').ToList().FindIndex(l => l.Contains("EXPANDS HOLD", StringComparison.Ordinal)) + 1;
 
-    private static string[] WithCode(CompilerDriver.Result r, string code) => [.. r.Warnings.Where(w => w.Contains(code, StringComparison.Ordinal))];
+    private static Diagnostic[] WithCode(CompilerDriver.Result r, string code) => [.. r.Diagnostics.Warnings().Where(w => w.Code == code)];
 
     [Theory]   // ISO §2023:9.3.12: an imported expansion is a class this compilation compiles nothing of; the client that made it reported its text.
     [InlineData("CLIENT1", "CLIENT2")]
@@ -1014,9 +1015,9 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(made.Success, Codes(made));
             foreach (string code in new[] { "COBOL3146", "COBOL0903" })
             {
-                string once = Assert.Single(WithCode(made, code));
-                Assert.StartsWith($"{Path.Combine(dir, first + ".cob")}(8,5): warning {code}:", once, StringComparison.Ordinal);
-                Assert.EndsWith("[in the expansion 'HOLD-BOX']", once, StringComparison.Ordinal);
+                var once = Assert.Single(WithCode(made, code));
+                Assert.StartsWith($"{Path.Combine(dir, first + ".cob")}(8,5): warning {code}:", once.ToString(), StringComparison.Ordinal);
+                Assert.EndsWith("[in the expansion 'HOLD-BOX']", once.Message, StringComparison.Ordinal);
             }
             var written = File.GetLastWriteTimeUtc(Path.Combine(dir, "HOLD-BOX.dll"));
             var imported = Compile(dir, second, Client(second, 7), level: 2023);
@@ -1043,9 +1044,9 @@ public sealed class ExternalRepositoryExpansionTests
             string entry = $"{Path.Combine(dir, "CLIENT3.cob")}({EntryLine(source)},5)";
             foreach (string code in new[] { "COBOL3146", "COBOL0903" })
             {
-                string once = Assert.Single(WithCode(r, code));
-                Assert.StartsWith($"{entry}: warning {code}:", once, StringComparison.Ordinal);
-                Assert.EndsWith("[in the expansion 'HOLD-BOX']", once, StringComparison.Ordinal);
+                var once = Assert.Single(WithCode(r, code));
+                Assert.StartsWith($"{entry}: warning {code}:", once.ToString(), StringComparison.Ordinal);
+                Assert.EndsWith("[in the expansion 'HOLD-BOX']", once.Message, StringComparison.Ordinal);
             }
         });
     }
@@ -1073,8 +1074,8 @@ public sealed class ExternalRepositoryExpansionTests
                 Assert.True(r.Success, Codes(r));
                 var two = WithCode(r, "COBOL3146");
                 Assert.Equal(2, two.Length);
-                Assert.All(two, w => Assert.StartsWith($"{file}({line},5): warning COBOL3146:", w, StringComparison.Ordinal));
-                Assert.All(two, w => Assert.EndsWith($"[in the expansion '{name}']", w, StringComparison.Ordinal));
+                Assert.All(two, w => Assert.StartsWith($"{file}({line},5): warning COBOL3146:", w.ToString(), StringComparison.Ordinal));
+                Assert.All(two, w => Assert.EndsWith($"[in the expansion '{name}']", w.Message, StringComparison.Ordinal));
             }
         });
     }
@@ -1146,15 +1147,15 @@ public sealed class ExternalRepositoryExpansionTests
             {
                 Assert.True(r.Success, Codes(r));
                 var reports = WithCode(r, code);
-                Assert.All(reports, w => Assert.Contains($"'{word}'", w, StringComparison.Ordinal));
-                string keep = Assert.Single(reports, w => w.EndsWith("[in the expansion 'KEEP-LBOX']", StringComparison.Ordinal));
-                Assert.StartsWith($"{At("EXPANDS KEEP")}5): warning {code}:", keep, StringComparison.Ordinal);
-                var holdBox = reports.Where(w => w.EndsWith("[in the expansion 'HOLD-BOX']", StringComparison.Ordinal)).ToArray();
+                Assert.All(reports, w => Assert.Contains($"'{word}'", w.Message, StringComparison.Ordinal));
+                var keep = Assert.Single(reports, w => w.Message.EndsWith("[in the expansion 'KEEP-LBOX']", StringComparison.Ordinal));
+                Assert.StartsWith($"{At("EXPANDS KEEP")}5): warning {code}:", keep.ToString(), StringComparison.Ordinal);
+                var holdBox = reports.Where(w => w.Message.EndsWith("[in the expansion 'HOLD-BOX']", StringComparison.Ordinal)).ToArray();
                 Assert.Equal(holdReports, holdBox.Length);
-                Assert.All(holdBox, w => Assert.StartsWith($"{At("EXPANDS HOLD")}5): warning {code}:", w, StringComparison.Ordinal));
-                var own = reports.Where(w => !w.Contains("[in the expansion", StringComparison.Ordinal)).ToArray();
+                Assert.All(holdBox, w => Assert.StartsWith($"{At("EXPANDS HOLD")}5): warning {code}:", w.ToString(), StringComparison.Ordinal));
+                var own = reports.Where(w => !w.Message.Contains("[in the expansion", StringComparison.Ordinal)).ToArray();
                 Assert.Equal(declares ? 1 : 0, own.Length);
-                Assert.All(own, w => Assert.StartsWith(At($"01 {word} PIC X."), w, StringComparison.Ordinal));
+                Assert.All(own, w => Assert.StartsWith(At($"01 {word} PIC X."), w.ToString(), StringComparison.Ordinal));
                 Assert.Equal(1 + holdReports + own.Length, reports.Length);
             }
         });
@@ -1171,9 +1172,9 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.False(r.Success);
             string file = Path.Combine(dir, "CLIENTV.cob");
             int line = source.Split('\n').ToList().FindIndex(l => l.Contains("EXPANDS HOLD", StringComparison.Ordinal)) + 1;
-            var reports = r.Errors.Where(e => e.Contains("COBOL2773", StringComparison.Ordinal)).ToArray();
-            Assert.StartsWith($"{file}({line},", Assert.Single(reports), StringComparison.Ordinal);
-            Assert.DoesNotContain(r.Errors, e => e.Contains("[in the expansion", StringComparison.Ordinal));
+            var reports = r.Diagnostics.Errors().Where(e => e.Code == "COBOL2773").ToArray();
+            Assert.StartsWith($"{file}({line},", Assert.Single(reports).ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
         });
     }
 
@@ -1197,8 +1198,8 @@ public sealed class ExternalRepositoryExpansionTests
             string name = new('H', 70);
             var r = Compile(dir, "CLIENTG", GroupClient(name), level: 2023);
             Assert.False(r.Success);
-            Assert.Contains("HHHHHHHHHH", Assert.Single(r.Errors, e => e.Contains("COBOL1567", StringComparison.Ordinal)), StringComparison.Ordinal);
-            Assert.DoesNotContain(r.Errors, e => e.Contains("[in the expansion", StringComparison.Ordinal));
+            Assert.Contains("HHHHHHHHHH", Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1567").Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
         });
     }
 
@@ -1211,7 +1212,7 @@ public sealed class ExternalRepositoryExpansionTests
             var r = Compile(dir, "CLIENTA", Client("CLIENTA").Replace("HOLD-BOX", "HOLD-BOX・"), level: 2023, permissive: true);
             Assert.True(r.Success, Codes(r));
             Assert.True(File.Exists(Path.Combine(dir, "HOLD-BOX・.dll")), "the expansion is placed in an assembly of its own");
-            Assert.DoesNotContain(r.Warnings, w => w.Contains("[in the expansion", StringComparison.Ordinal));
+            Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Message.Contains("[in the expansion", StringComparison.Ordinal));
             Assert.Single(WithCode(r, "COBOL0902"));
         });
     }
@@ -1226,9 +1227,9 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + "\n" + Hold(), level: 2023).Success);
             var r = Compile(dir, "CLIENTG", GroupClient(name, asPhrase), level: 2023);
             Assert.False(r.Success);
-            var reports = r.Errors.Where(e => e.Contains(code, StringComparison.Ordinal)).ToArray();
+            var reports = r.Diagnostics.Errors().Where(e => e.Code == code).ToArray();
             Assert.True(reports.Length == 1, Codes(r));
-            Assert.DoesNotContain(r.Errors, e => e.Contains("[in the expansion", StringComparison.Ordinal));
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
         });
     }
 
@@ -1240,8 +1241,8 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + "\n" + Hold(), level: 2023).Success);
             var r = Compile(dir, "CLIENTG", Box.Replace("BOX", "LBOX_") + Client("CLIENTG").Replace("BOX", "LBOX_"), level: 2023);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL2773", StringComparison.Ordinal));
-            Assert.DoesNotContain(r.Errors, e => e.Contains("[in the expansion", StringComparison.Ordinal));
+            Assert.Contains(r.Diagnostics.Errors(), e => e.Code == "COBOL2773");
+            Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
         });
     }
 
@@ -1262,9 +1263,9 @@ public sealed class ExternalRepositoryExpansionTests
             foreach (var r in new[] { apart, imported })
             {
                 Assert.True(r.Success, Codes(r));
-                Assert.StartsWith($"{at}8): warning COBOL3146:", Assert.Single(WithCode(r, "COBOL3146")), StringComparison.Ordinal);
-                Assert.StartsWith($"{at}14): warning COBOL0903:", Assert.Single(WithCode(r, "COBOL0903")), StringComparison.Ordinal);
-                Assert.DoesNotContain(r.Warnings, w => w.Contains("[in the expansion", StringComparison.Ordinal));
+                Assert.StartsWith($"{at}8): warning COBOL3146:", Assert.Single(WithCode(r, "COBOL3146")).ToString(), StringComparison.Ordinal);
+                Assert.StartsWith($"{at}14): warning COBOL0903:", Assert.Single(WithCode(r, "COBOL0903")).ToString(), StringComparison.Ordinal);
+                Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.Message.Contains("[in the expansion", StringComparison.Ordinal));
             }
         });
     }
@@ -1293,20 +1294,18 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Contains("the text of the expansion 'HOLD-BOX'", mention, StringComparison.Ordinal);
         // A Roslyn diagnostic of the generated C# is no position in the text: it keeps its own.
         Assert.Equal("HOLD-BOX.g.cs(12,3): error CS0103: no", At("CS0103", "no", new("HOLD-BOX.g.cs", 0, 11, 2)));
-        // A line of the compilation's report with no record (an output the host refused) names no source: it is kept, with a
-        // mention of the throw-away file made the expansion's name; each line with a record is that record, moved.
+        // A fault of the host (an output it refused) names no source: it keeps no position, and a mention of the throw-away file
+        // is made the expansion's name; each other diagnostic is moved.
         var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error,
             "boom", InTemp(41, 9), default);
-        var result = new CompilerDriver.Result(CompilerDriver.Outcome.OutputNotWritable, "", null,
-            [record.ToString(), $"cannot write the output of '{temp}': denied"], []) { Diagnostics = [record] };
-        var (errors, warnings, records) = ExpansionAssemblies.AtTheEntry(result, temp, "HOLD-BOX", entry);
+        var result = new CompilerDriver.Result(CompilerDriver.Outcome.OutputNotWritable, "", null)
+            { Diagnostics = [record, WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic.OfTheHost($"cannot write the output of '{temp}': denied")] };
+        var moved = ExpansionAssemblies.AtTheEntry(result, temp, "HOLD-BOX", entry);
         Assert.Equal(["client.cob(8,5): error COBOL2690: boom [in the expansion 'HOLD-BOX']",
-            "cannot write the output of 'the text of the expansion 'HOLD-BOX'': denied"], errors);
-        Assert.Empty(warnings);
-        Assert.Equal(errors[0], Assert.Single(records).ToString());
+            "cannot write the output of 'the text of the expansion 'HOLD-BOX'': denied"], moved.Select(d => d.ToString()));
     }
     [Fact]   // the CLI names the generated C# only when there is a file to open.
-    public void TheBackendFailureHeadline_NamesTheGeneratedCSharp_OnlyWhenItExists()
+    public void TheBackendFailureHeadline_NamesTheGeneratedSource_OnlyWhenItExists()
     {
         Assert.Equal("error: backend compilation failed:", Program.BackendFailureHeadline(null));
         Assert.Equal("error: backend compilation failed:", Program.BackendFailureHeadline(""));
@@ -1315,7 +1314,7 @@ public sealed class ExternalRepositoryExpansionTests
         {
             string cs = Path.Combine(dir, "X.g.cs");
             File.WriteAllText(cs, "// generated");
-            Assert.Equal($"error: backend compilation failed (generated C# at {cs}):", Program.BackendFailureHeadline(cs));
+            Assert.Equal($"error: backend compilation failed (generated source at {cs}):", Program.BackendFailureHeadline(cs));
         });
     }
 }

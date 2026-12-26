@@ -16,7 +16,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
     /// <summary>Where the OCCURS DEPENDING table lies in a member that holds it as its TRAILING storage
     /// (§2023:13.18.38.3 SR22), read off <see cref="OdoModel.GeometryOf"/>, THE ONE geometry <c>OdoGroupPlace</c> also reads
     /// for a group operand (§2023:13.18.38.4 GR8), so the member's CURRENT image is the same character prefix of its maximum
-    /// image the operand takes. ⛔ It does not take one occurrence's <see cref="DataItem.ImageWidth"/>, a national
+    /// image the operand takes. ⛔ It does not take one occurrence's <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>, a national
     /// element's POSITIONS, where the image holds its BYTES (the two widths differ).
     /// <para>The table is counted in the member's own unit: CHARACTERS (bytes on the physical basis), or BITS when a
     /// USAGE BIT leaf lies in the subtree (§2023:8.5.1.6.3 places a bit item "at the next bit position in storage", so a bit
@@ -27,7 +27,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
     private readonly record struct OdoMemberTail(OdoTail Tail, int MemberWidth)
     {
         public static OdoMemberTail Of(VarPart p) =>
-            new(OdoModel.FixedImageTail(p.Item!, DataItem.OdoTableOnOrBeneath(p.Item!)!), p.Field.Width);
+            new(OdoModel.FixedImageTail(p.Item!, RecordTree.OdoTableOnOrBeneath(p.Item!)!), p.Field.Width);
 
         /// <summary>The character offset in the member where the table starts: the RECORD layout takes the table out of the
         /// fixed run there and makes it its last component (determination D-FRA (ix); <c>CobolContiguousLayout.Of</c> reads
@@ -125,7 +125,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
         var composite = group.StorageChildren
             .Where(c => (c.IsGroup || c.IsElementary)
                 && (c.IsDynamicTable || c.IsDynamicLength || (c.IsGroup && !c.TransferImageCapable)
-                    || DataItem.HasOdoOnOrBeneath(c)))
+                    || RecordTree.HasOdoOnOrBeneath(c)))
             .ToDictionary(c => c.ClrName, StringComparer.Ordinal);
         var parts = new List<VarPart>();
         var runContinuations = new HashSet<string>(StringComparer.Ordinal);
@@ -170,8 +170,8 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
     /// count and the element's own component count, whose components the layout lists at the maximum
     /// (<see cref="VarPartKind.OdoTable"/>, flattened in place). <c>default</c> for a group without one.</summary>
     private OdoTail RecordOdo(DataItem group) =>
-        DataItem.OdoTableBeneath(group) is not { } t ? default
-        : !DataItem.HasVariableLengthSubordinate(t)
+        RecordTree.OdoTableBeneath(group) is not { } t ? default
+        : !RecordTree.HasVariableLengthSubordinate(t)
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, t), t)
         : new OdoTail(VarFixedWidth(t), RecordLayout.Occurrences(t), VarComponentCount(t));
 
@@ -186,7 +186,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
 
     /// <summary>One variable-length component of a declared group's record layout, as <c>CobolContiguousLayout.Of</c> takes
     /// it (the one builder a cell-backed group's layout calls too): its offset in the FIXED run, its maximum
-    /// (a table's maximum capacity; a dynamic-length item's maximum size in image characters, <see cref="DataItem.SlotMaxSize"/>),
+    /// (a table's maximum capacity; a dynamic-length item's maximum size in image characters, <see cref="DataItemLayout.extension(DataItem).SlotMaxSize"/>),
     /// its layout code and its table element width (<see cref="CellComponents.TableWidthOf"/>).</summary>
     private readonly record struct LayoutComponent(int FixedAt, int MaxSize, int LayoutCode, int TableWidth);
 
@@ -206,9 +206,9 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
             switch (p.Kind)
             {
                 case VarPartKind.Fixed: off = RecordLayout.Advance(off, p.Field.Width); break;
-                case VarPartKind.DynLeaf: layout.Add(new(off, p.Item!.SlotMaxSize, RecordLayout.LayoutCodeOf(p.Item), CellComponents.TableWidthOf(p.Item))); break;
+                case VarPartKind.DynLeaf: layout.Add(new(off, p.Item!.SlotMaxSize, RecordLayout.LayoutCodeOf(p.Item!), CellComponents.TableWidthOf(p.Item!))); break;
                 case VarPartKind.DynTable:
-                case VarPartKind.DynGroupTable: layout.Add(new(off, p.Item!.VariableComponentMax, RecordLayout.LayoutCodeOf(p.Item), CellComponents.TableWidthOf(p.Item))); break;
+                case VarPartKind.DynGroupTable: layout.Add(new(off, p.Item!.VariableComponentMax, RecordLayout.LayoutCodeOf(p.Item!), CellComponents.TableWidthOf(p.Item!))); break;
                 case VarPartKind.Nested: ContiguousLayout(p.Item!, off, layout, tails); off = RecordLayout.Advance(off, p.FixedWidth); break;
                 case VarPartKind.NestedTable:
                 case VarPartKind.OdoTable:   // the components at the table's MAXIMUM: where compare / the boundary look for them

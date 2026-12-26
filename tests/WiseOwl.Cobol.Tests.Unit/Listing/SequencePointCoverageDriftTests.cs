@@ -76,9 +76,9 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
         Assert.NotNull(tree);
 
         var result = CompilerDriver.Compile(options, new RoslynBackend());
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var points = SequencePoints(Path.ChangeExtension(options.OutputDll(), ".pdb"), SourceDocuments.RootOf(options.SourcePath));
-        var folded = Header.Matches(File.ReadAllText(result.GeneratedCsPath!)).Where(m => Folded(m.Groups[3].Value))
+        var folded = Header.Matches(File.ReadAllText(result.GeneratedSourcePath!)).Where(m => Folded(m.Groups[3].Value))
             .Select(m => (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))).ToHashSet();
 
         var expected = new HashSet<(string, int, int)>();

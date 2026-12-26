@@ -108,7 +108,7 @@ public sealed class TextStages(FrontendOptions options)
             commentEntryPins: pins,   // library text reads the candidates a previous run proved to be program text as such
             trace: trace);   // the source listing's record of each COPY statement (DESIGN-listing.md section 4.4)
         copy.RegisterReferenceFormat(sourcePath, referenceFormats);
-        var manipulated = ConditionalCompilationProcessor.Manipulate(normalized, copy, LeftDirectives,
+        var manipulated = TextManipulationDriver.Manipulate(normalized, copy, LeftDirectives,
             diagnostics, sourcePath, options.DialectLevel, options.Permissive, options.Inputs, implicitOps);
         // The --nist CCVS placeholder substitution is the first text stage after COPY (so placeholders in library text are
         // substituted). A placeholder and its substitute differ in length, so it is a MAPPED stage like every other that
@@ -190,8 +190,17 @@ public sealed class TextStages(FrontendOptions options)
         var leapSecondEvents = LeapSecondDirectiveProcessor.Process(finalLines, stackOps);
 
         return (new MappedText(finalLines.Text, lineOrigins),   // the constructor re-asserts the line-count invariant
-            new DirectiveResults(turnEvents, refModZeroLengthEvents, flagEvents, propagateEvents, cobolWordsMap, leapSecondEvents,
-                compilationVariables, directiveSites),
+            new DirectiveResults
+            {
+                TurnEvents = turnEvents,
+                RefModZeroLengthEvents = refModZeroLengthEvents,
+                FlagEvents = flagEvents,
+                PropagateEvents = propagateEvents,
+                CobolWordsMap = cobolWordsMap,
+                LeapSecondEvents = leapSecondEvents,
+                CompilationVariables = compilationVariables,
+                DirectiveSites = directiveSites,
+            },
             manipulated, copy.ReferenceFormats, resolved.ProgramText, copy.CopyNames, copy.FoundSavedFormats);
     }
 

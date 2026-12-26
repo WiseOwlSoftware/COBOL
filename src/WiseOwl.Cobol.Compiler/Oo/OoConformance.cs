@@ -41,7 +41,7 @@ public static class OoConformance
                 string where = $"class '{cls.DisplayName}', method '{m.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}'";
                 foreach (var err in MethodConformanceMismatches(table, edition.Edition, m, baseM,
                              $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
-                    edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; {edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9")}");
+                    edition.Error(DiagnosticArms.OverrideSignatureMismatch.Message2, where, err);
             }
     }
 
@@ -81,27 +81,22 @@ public static class OoConformance
                     static string Named(IEnumerable<OoMethodSymbol> methods) => string.Join(" and ", methods.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
                     string owners = Named(inherited);
                     if (different.Any(m => m.IsFinal))
-                        edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                            $"class '{cls.DisplayName}' inherits the different {kind}s {Named(different)}, one of them FINAL; if two or more different "
-                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
-                            + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
-                            + ")");
+                        edition.Error(DiagnosticArms.InheritsClauseRule.ClassInheritsDifferentOneThemFinal, cls.DisplayName, kind,
+                            Named(different));
                     if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                     if (own is null)
                     {
                         if (inherited.Count > 1 && !OverrideResolver.ResolvesBySignature(edition) && !inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
                                 || !MethodConformanceMismatches(table, edition.Edition, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
-                            edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                                $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
-                                + "method with the same method-name shall be declared in this class ("
-                                + EditionInfo.Designated("§2002:11.2.2 SR7") + ")");
+                            edition.Error(DiagnosticArms.InheritsClauseRule.ClassInheritsWhosePrototypesNoOne, cls.DisplayName, kind,
+                                owners);
                         continue;
                     }
                     foreach (var baseM in inherited.Concat(different.Where(m => inherited.TrueForAll(i => i.Slot != m.Slot)).DistinctBy(m => m.Slot)).Where(m => !ReferenceEquals(m, own.OverrideOf)))
                         foreach (var err in MethodConformanceMismatches(table, edition.Edition, own, baseM,
                                      $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
-                            edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
-                                $"class '{cls.DisplayName}', method '{own.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}': {err}; {edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9")}");
+                            edition.Error(DiagnosticArms.OverrideSignatureMismatch.ClassMethodOverriding, cls.DisplayName, own.DisplayName,
+                                baseM.Owner.DisplayName, baseM.DisplayName, err);
                 }
             }
         }
@@ -157,9 +152,8 @@ public static class OoConformance
                 using var at = edition.At(set.Owner == cls && set.Origin is OoSymbolOrigin.Source ? sources.Of(set)
                     : get.Owner == cls && get.Origin is OoSymbolOrigin.Source ? sources.Of(get)
                     : sources.Of(cls).classIdParagraph().className(0));
-                edition.Error(DiagnosticCatalog.PropertyAccessorDescriptionMismatch,
-                    $"class '{cls.DisplayName}', property '{prop}' (get property method of '{get.Owner.DisplayName}', set property "
-                    + $"method of '{set.Owner.DisplayName}'): {why} (ISO §2023:8.4.3.9.3 SR7)");
+                edition.Error(DiagnosticArms.PropertyAccessorDescriptionMismatch.ClassPropertyGetPropertyMethodSet, cls.DisplayName, prop,
+                    get.Owner.DisplayName, set.Owner.DisplayName, why);
             }
         }
     }
@@ -213,11 +207,8 @@ public static class OoConformance
                         // question is each expansion's, as ResolveOverrides leaves the override question.
                         if (cls.FormalBaseName is not null || cls.LineageUndecided) continue;
                         using var atClass = edition.At(SiteOf(iface));
-                        edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
-                            $"class '{cls.DisplayName}': the {side}interface '{iface.DisplayName}' requires a method "
-                            + $"'{proto.SourceName}' and none is defined or inherited ({edition.Edition.CiteRule("§2023:9.3.11", "§2023:9.3.11", y2002: "§2002:9.3.11", y2014: "§2014:9.3.11")} — a class "
-                            + "shall implement ALL the method prototypes of its interfaces, including "
-                            + "inherited ones)");
+                        edition.Error(DiagnosticArms.InterfaceNotImplemented.InterfaceRequiresMethodNoneDefinedInherited, cls.DisplayName,
+                            side, iface.DisplayName, proto.SourceName);
                         continue;
                     }
                     bool conforms = true;   // asked whatever --conformance-checking says: the emitted class realizes the prototype's signature, so a pair that differs cannot be built
@@ -229,7 +220,7 @@ public static class OoConformance
                         foreach (var err in Mismatches(cls, iface, impl, proto))
                         {
                             conforms = false;
-                            edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
+                            edition.Error(DiagnosticArms.InterfaceNotImplemented.ClassMethod, cls.DisplayName, impl.SourceName, err);
                         }
                     // An inherited prototype is adapted where the closure reaches the interface that declares its member.
                     if (!conforms || table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
@@ -444,7 +435,7 @@ public static class OoConformance
     /// <see cref="ObjectClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
     /// (every method of the group is emitted to the same .NET calling convention), so that clause holds. Asked by
     /// GOBACK §2023:14.9.18.3 SR4b / EXIT §2023:14.9.14.3 SR5b; runs after every interface's prototype
-    /// formals have bound (<c>BinderDriver</c> binds interface data before any procedure body).
+    /// formals have bound (<c>CompilationGroupBinder</c> binds interface data before any procedure body).
     /// </summary>
     public static bool InterfaceConformsTo(OoClassTable table, EditionInfo edition, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
@@ -475,11 +466,9 @@ public static class OoConformance
             var first = protos[0];
             var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, edition.Edition, isym, first, o).Any());
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
-            edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
-                $"interface '{isym.DisplayName}': method '{first.Proto.DisplayName}' is inherited from interfaces "
-                + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'"))} whose prototypes do not all conform "
-                + $"to one another, so '{isym.DisplayName}' cannot conform to all inherited interfaces — "
-                + $"{string.Join("; ", InheritedPrototypeMismatches(table, edition.Edition, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
+            edition.Error(DiagnosticArms.InterfaceInheritedPrototypesConflict.MethodInheritedFromInterfacesWhosePrototypes,
+                isym.DisplayName, first.Proto.DisplayName, string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'")),
+                string.Join("; ", InheritedPrototypeMismatches(table, edition.Edition, isym, first, second)));
         }
     }
 
@@ -492,11 +481,11 @@ public static class OoConformance
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'
-    /// corresponding items? It describes both through the ONE builder (<see cref="ActivationDescriptions.Of"/>) and asks
+    /// corresponding items? It describes both through the ONE builder (<see cref="ItemDescriptions.Of"/>) and asks
     /// the ONE relation over the descriptions (<see cref="ActivationSignature.SignatureDifference"/>), the description
     /// identity the §2023:9.3.6 match and the activation conformance read too, so a pair-mode rule cannot mean one thing here
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
-    /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every "same description"
+    /// description as nothing (<see cref="ItemDescriptions.NoDescriptionReason"/>). Asked by every "same description"
     /// asker — <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface) asks it through
     /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence and its
     /// variable-length groups' rule —
@@ -507,16 +496,16 @@ public static class OoConformance
     /// elementary tables (<c>MoveBinder.ElementMovesOf</c>). There is no <c>DataItem</c> comparator beside it.
     /// A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker.
     /// These askers' rules list no clauses, so ALIGNED is compared at every edition
-    /// (<see cref="ActivationDescriptions.Of"/>'s <c>everyClause</c>); <see cref="InterfaceConformanceDifference"/>'s rules list them.
+    /// (<see cref="ItemDescriptions.Of"/>'s <c>everyClause</c>); <see cref="InterfaceConformanceDifference"/>'s rules list them.
     /// Null when the two are the same description, else the difference with the two sides named
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.Of(first, classes: null) is not { } a)
-            return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.Of(second, classes: null) is not { } b)
-            return ActivationDescriptions.NoDescriptionReason(second, secondRole);
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.Of(first) is not { } a)
+            return ItemDescriptions.NoDescriptionReason(first, firstRole);
+        if (ItemDescriptions.Of(second) is not { } b)
+            return ItemDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole, everyClause: true);
     }
 
@@ -537,7 +526,7 @@ public static class OoConformance
     /// false of such a group even against itself). Null when the two are the same.</summary>
     public static string? DescriptionDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
         if (SignatureDifference(first, second, firstRole, secondRole, edition) is { } difference) return difference;
         if (first.IsPlainGroup && second.IsPlainGroup)
             return StrongTypeModel.SameElementaryLayout(first, second, EditionInfo.Latest)
@@ -562,7 +551,7 @@ public static class OoConformance
 
     /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,
     /// 6 and 7 and its closing paragraphs, §2002:9.3.7.1.2): <see cref="ActivationSignature.InterfaceDifference"/> over the descriptions
-    /// <see cref="ActivationDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
+    /// <see cref="ItemDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
     /// alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be
     /// equivalent to an elementary alphanumeric data item of the same length". Asked by
     /// <see cref="MethodConformanceMismatches"/> alone; every other pair-mode asker states "the same description" and reads
@@ -570,11 +559,11 @@ public static class OoConformance
     internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole,
         EditionInfo edition)
     {
-        if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.OfInterfaceConformance(first) is not { } a)
-            return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.OfInterfaceConformance(second) is not { } b)
-            return ActivationDescriptions.NoDescriptionReason(second, secondRole);
+        if (ItemDescriptions.EitherRefused(first, second)) return null;
+        if (ItemDescriptions.OfInterfaceConformance(first) is not { } a)
+            return ItemDescriptions.NoDescriptionReason(first, firstRole);
+        if (ItemDescriptions.OfInterfaceConformance(second) is not { } b)
+            return ItemDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.InterfaceDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }
 

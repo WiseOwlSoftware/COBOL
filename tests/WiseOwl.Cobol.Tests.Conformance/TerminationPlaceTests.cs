@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -26,7 +27,7 @@ public sealed class TerminationPlaceTests
         var result = CompilerDriver.Compile(
             new CompilerDriver.Options(path, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"), CopyPaths: [dir], SourceFormat: TestSourceFormat.Inline),
             Backends.Create(Backend(backend)));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
     }
 
     private static BackendId Backend(string name) => Enum.GetValues<BackendId>().Single(b => BackendNames.Of(b) == name);

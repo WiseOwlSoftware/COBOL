@@ -2,7 +2,7 @@
  "rule-id": "SR-8.10-T1.14",
  "rule-digest": "5ca4976953f6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConvertBinder.cs#BindConvert",
  "test-ref": "conformance:cases/15.3-Arguments/intrinsics_convert; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/8.10-Context-sensitive-words/SR-8_10-in-context",
  "editions": "2023",
  "notes": "§2023:8.10. BYTE: intrinsics_convert HEX BYTE. Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): probe only. The arm \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",

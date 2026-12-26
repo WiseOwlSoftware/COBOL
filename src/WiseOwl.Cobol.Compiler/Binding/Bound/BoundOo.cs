@@ -215,7 +215,7 @@ public sealed record BoundInvokeArg(
     public bool SelfObject { get; init; }
 
     /// <summary>Why this BY REFERENCE argument, which conforms to <see cref="Formal"/> (§2023:14.8.2), does not MATCH it under §2023:9.3.6 match rule 3 — an
-    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. No method the search inspects matches (<c>OoBinder.OoBindSearchedInvoke</c>),
+    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. No method the search inspects matches (<c>MethodSearchBinder.OoBindSearchedInvoke</c>),
     /// so the invocation never locates one (<see cref="BoundInvoke.NoMatch"/>).</summary>
     public string? NoMatch { get; init; }
 
@@ -287,7 +287,7 @@ public sealed record BoundInvokeUniversal(
 /// exist and execution of the INVOKE statement is terminated" — so the node carries no arguments and no returning item:
 /// the binder screened them by the syntax rules that read no method, and nothing is ever passed or delivered. The
 /// activations an argument carries still run ahead of the node, since §2023:14.9.23.4 GR7a evaluates the arguments with
-/// identifier-1 at the beginning of the statement (see <c>OoBinder.OoBindNullInvoke</c>).</summary>
+/// identifier-1 at the beginning of the statement (see <c>InvokeBinder.OoBindNullInvoke</c>).</summary>
 public sealed record BoundInvokeNull : BoundStatement;
 
 /// <summary>One universal-dispatch argument: the storage and its description.</summary>

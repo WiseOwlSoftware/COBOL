@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-1",
  "rule-digest": "acf4be3f6dec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSum; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SumCounterItem; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportSumModel; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumCounterDigits",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSum; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SumCounterItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportSumModel.cs#ReportSumModel; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumCounterDigits",
  "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum02_sum_counter_digits_sign; conformance:cases/13.18.54-SUM/GR-13_18_54_4-1; conformance:cases/13.18.54-SUM/pb1296_sum_counter_digits_85",
  "notes": "§2014:13.18.54.3 GR1. Arms: an independent counter and indicator per entry (g2sum02: KE blank while KG prints 10); integral and fractional digits without insertion editing (g2sum02 KH, KI, KJ; pb1296 120 120 $120 0,120 and a blank 99); a signed counter under an unsigned PICTURE (g2sum02 KA 02 would be 08; GR-13_18_54_4-1 NEGATIVE)."
 }

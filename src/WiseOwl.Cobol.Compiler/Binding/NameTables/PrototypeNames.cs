@@ -45,7 +45,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// and the externalized name it gave.</summary>
     private readonly Dictionary<CobolName, (RepositorySpecification Spec, string Externalized)> _repositorySpecified = [];
 
-    /// <summary>The names of the definitions CONTAINING this source element (<see cref="BinderDriver.ContainingDefinitions"/>): its own
+    /// <summary>The names of the definitions CONTAINING this source element (<see cref="BoundUnit.SelfAndContainers"/>): its own
     /// and, for a contained program, every program containing it, all of the unit's own kind (<see cref="_containingAreFunctions"/>).
     /// They are the no-specifier leg of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the
     /// containing function definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program
@@ -59,16 +59,16 @@ internal sealed class PrototypeNames(ElementEntries entries)
     // ---- declaration -----------------------------------------------------------------------------------------------------
 
     /// <summary>Declare the definitions containing this source element (<paramref name="unit"/>, null for a class forest), once, by
-    /// <c>BinderDriver.BindUnitData</c> before the element's data binds.</summary>
+    /// <c>UnitDataBinder.Bind</c> before the element's data binds.</summary>
     internal void DeclareContainingDefinitions(BoundUnit? unit)
     {
         _containingAreFunctions = unit?.IsFunction == true;
-        foreach (var u in BinderDriver.ContainingDefinitions(unit)) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
+        foreach (var u in unit?.SelfAndContainers() ?? []) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
     }
 
     /// <summary>Declare the program-name or user-function-name of <paramref name="unit"/>, this source element (§2023:8.3.2.2): its
     /// entry, at the unit's first token, is the program map's, and the one a program-prototype-name or function-prototype-name of a
-    /// containing definition (§2023:8.4.6.8, §2023:8.4.6.6) answers. Made by <c>BinderDriver.BindUnitData</c> before the unit's
+    /// containing definition (§2023:8.4.6.8, §2023:8.4.6.6) answers. Made by <c>UnitDataBinder.Bind</c> before the unit's
     /// containing definitions are declared, so the unit is its own. The END PROGRAM or END FUNCTION header's name,
     /// <paramref name="endMarker"/>, is a reference to the unit (§2023:10.7.3 SR2, SR7: it names the program it ends), recorded as an
     /// occurrence of the entry when it spells the unit's name.</summary>
@@ -105,7 +105,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal bool SpecifierNamesOwnUnit(string word, UserWordKind kind)
         => kind == (_ownUnitIsFunction ? UserWordKind.FunctionPrototypeName : UserWordKind.ProgramPrototypeName) && OwnUnitName?.Word == NameKeys.Key(word);
 
-    /// <summary>Declare a program-specifier as written (<c>DataBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
+    /// <summary>Declare a program-specifier as written (<c>RepositorySpecifierBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
@@ -141,7 +141,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// repeats, answers the FIRST specification's externalized name and, when this one differs from it, the first as written
     /// (<see cref="RepositorySpecification.ToString"/>); null when the name is new, which records <paramref name="specification"/>
     /// with <paramref name="externalized"/> as its first. The one reporter of a difference is the data binder's
-    /// (<see cref="DataBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
+    /// (<see cref="RepositorySpecifierBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
     /// 8.3 (10) step 7).</summary>
     internal (string Externalized, string? DifferentFirst)? RepeatOfRepositorySpecification(string name,
         RepositorySpecification specification, string externalized)
@@ -188,7 +188,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// table does not hold.</summary>
     internal RestrictedPrototype? RestrictedProgramPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(NameKeys.Key(name)) is { } program
-            ? RestrictedPrototype.Of(program)
+            ? program.Restriction
             : null;
 
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
@@ -210,7 +210,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The two restrictions an address-identifier's prototype-name arm is described with (§2023:8.4.3.13.4 GR3 for a program,
     /// §2023:8.4.3.12.4 GR3 for a function): its TO phrase by
-    /// the prototype's externalized name (<see cref="PrototypeSignatures.NamedRestriction(string)"/>) and what it may contain, the
+    /// the prototype's externalized name (<see cref="PointerRestrictions.NamedRestriction(string)"/>) and what it may contain, the
     /// identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>). Null for the
     /// identifier and literal arms and for a data-address-identifier. A name the table does not hold was refused where it was declared (REPO-1), and both its
     /// restrictions are its TO phrase as written, which no signature identity can equal.</summary>
@@ -218,17 +218,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         if ((address?.Program?.Prototype ?? address?.Function?.Prototype) is not { } name) return null;
         var prototype = address!.Function is { } function ? function.Restriction
-            : ProgramPrototypeNamed(NameKeys.Key(name)) is { } program ? RestrictedPrototype.Of(program) : null;
+            : ProgramPrototypeNamed(NameKeys.Key(name)) is { } program ? program.Restriction : null;
         return prototype is { } p
-            ? new(PrototypeSignatures.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(p))
-            : new(PrototypeSignatures.NamedRestriction(name), PrototypeSignatures.NamedRestriction(name));
+            ? new(PointerRestrictions.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(p))
+            : new(PointerRestrictions.NamedRestriction(name), PointerRestrictions.NamedRestriction(name));
     }
 
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------
 
     /// <summary>Whether a PROGRAM specifier of the REPOSITORY paragraph in scope declares <paramref name="name"/>, whatever became of
     /// its externalized name: the one question every reader of "is this word a declared program-prototype-name"
-    /// asks (the spelling-(b) arm of <c>CallBinder</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
+    /// asks (the spelling-(b) arm of <c>CallTargetResolver</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
     /// <c>SetBinder</c> and the USAGE PROGRAM-POINTER TO screen of the data binder).</summary>
     internal bool DeclaresProgramSpecifier(string name) =>
         _programSpecifiers.ContainsKey(NameKeys.Key(name)) || _refusedProgramSpecifiers.ContainsKey(NameKeys.Key(name));
@@ -267,7 +267,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
             ? refusal.Entry : null;
 
-    /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
+    /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallTargetResolver.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
     /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
@@ -405,7 +405,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
         && _userFunctions.GetValueOrDefault(NameKeys.Key(name)) is { } function
-            ? RestrictedPrototype.Of(function)
+            ? function.Restriction
             : null;
 
     /// <summary>The function-prototype-name a function-pointer <paramref name="pointer"/> is restricted to by its USAGE TO phrase

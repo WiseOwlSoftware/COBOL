@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `perform-varying-operand-shape`
-- **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2)
+- **Rule:** ISO [§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** [§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2)
 
 A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO [§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2) varying-phrase prints in that slot. FROM admits { identifier-3 \| index-name-2 \| literal-1 } and BY admits { identifier-4 \| literal-2 } — an identifier in every [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2) form (qualified, subscripted, reference-modified, a function-identifier), an index-name, or a numeric literal including the figurative ZERO, but not an arithmetic expression. Compute the expression into a data item first.

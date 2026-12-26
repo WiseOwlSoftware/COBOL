@@ -28,7 +28,7 @@
   statement, a SUM clause or an arithmetic expression with an operator whose operand is described with usage binary-char,
   -short, -long, -double, float-short, -long or -extended (COMP-1, COMP-2) while ARITHMETIC IS STANDARD is in effect for the
   source element (§2002:8.8.1.3). **Every one of these is edition-GATED**: the roster is the `directiveWords` column of `tests/version-matrix/constructs/`, inverted by
-  `CompilerDirectiveCatalog` and checked once, where `ConditionalCompilationProcessor` recognizes a `>>` word
+  `CompilerDirectiveCatalog` and checked once, where `TextManipulationRun` recognizes a `>>` word
   (`>>SOURCE FORMAT` too: below 2002 `LogicalLineConverter` recognizes no directive line, so the driver gates it; from 2002 that stage consumes the line and checks its operand). Recognizing
   a directive the targeted edition does not have is not a leniency, it is an under-rejection — the `>>` facility
   itself is a COBOL-2002 introduction (VCR Table 7 row 7.21) and `>>FLAG-85` / `>>FLAG-NATIVE-ARITHMETIC` were

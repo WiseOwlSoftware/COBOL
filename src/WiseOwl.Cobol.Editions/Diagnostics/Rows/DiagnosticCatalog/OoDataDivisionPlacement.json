@@ -1,0 +1,34 @@
+{
+  "name": "OoDataDivisionPlacement",
+  "code": "COBOL1519",
+  "id": "oo-data-division-placement",
+  "severity": "error",
+  "title": [
+    "The data division of a method, factory or instance definition carries a section that kind of definition may ",
+    "not: within a class definition the file, working-storage, report and screen sections are admitted only in a ",
+    "factory definition or an instance definition, never in a method definition (ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, ",
+    "§2023:13.8.3 SR1, §2023:13.9.3 SR1); the local-storage section is admitted in a method definition but not in a ",
+    "factory or instance definition (§2023:13.6.3 SR1); the linkage section is admitted in a method definition but ",
+    "not in a factory or instance definition (§2023:13.7.3 SR1)."
+  ],
+  "citation": "ISO §2023:13.4.3 SR1, §2023:13.5.3 SR1, §2023:13.6.3 SR1, §2023:13.7.3 SR1, §2023:13.8.3 SR1, §2023:13.9.3 SR1",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL1519 — a data-division section a class-body definition may not carry (the",
+    "DATA-division twin of <see cref=\"OoEnvironmentPlacement\"/>). ONE code for the one placement table,",
+    "<c>OoDefinitionRules.Screen</c>, its only reporter: \"Within a class definition, the file section may be",
+    "specified only in a factory definition or an instance definition, but not in a method definition.\" (ISO",
+    "§2023:13.4.3 SR1; the same sentence for the working-storage, report and screen sections, §2023:13.5.3 SR1, §2023:13.8.3 SR1,",
+    "§2023:13.9.3 SR1); \"The local-storage section may be specified in a program definition or function definition or",
+    "in a method definition contained in a class definition.\" (§2023:13.6.3 SR1); \"The linkage section may be",
+    "specified in a program definition, function definition, method definition, program prototype definition, or",
+    "function prototype definition.\" (§2023:13.7.3 SR1)."
+  ],
+  "arms": [
+    {
+      "name": "NotContain",
+      "template": "{0}: {1} shall not contain a {2} — {3} ({4})",
+      "citations": []
+    }
+  ]
+}

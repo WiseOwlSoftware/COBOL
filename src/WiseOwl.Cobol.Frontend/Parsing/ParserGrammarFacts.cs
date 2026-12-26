@@ -663,4 +663,60 @@ internal static class ParserGrammarFacts
         set.SetReadonly(true);
         return set;
     }
+
+    /// <summary>Is <paramref name="tokenType"/> SECTION or DIVISION, the word a section or division header writes after its
+    /// first word (<c>LINKAGE SECTION</c>, <c>PROCEDURE DIVISION</c>)?</summary>
+    internal static bool ClosesAHeader(int tokenType) => tokenType is CobolLexer.SECTION or CobolLexer.DIVISION;
+
+    /// <summary>The LL(1) follow walk behind <see cref="EditionWordPredicates.keywordContinuesHere"/>: can <paramref name="tokenType"/>
+    /// be matched as a TOKEN (not as a name) starting at <paramref name="start"/>, following rule returns through
+    /// <paramref name="outer"/> once the local invocation stack empties.</summary>
+    internal static bool KeywordFollows(ATN atn, ATNState start,
+                                       RuleContext? outer, int tokenType)
+    {
+        var visited = new HashSet<(int, ReturnFrame?, RuleContext?)>();
+        var work = new Stack<(ATNState S, ReturnFrame? Local, RuleContext? Outer)>();
+        work.Push((start, null, outer));
+        while (work.Count > 0)
+        {
+            var (s, local, ctx) = work.Pop();
+            if (!visited.Add((s.stateNumber, local, ctx))) continue;
+            if (s is RuleStopState)
+            {
+                if (local is not null) work.Push((local.Follow, local.Next, ctx));
+                else if (ctx is { invokingState: >= 0 } && atn.states[ctx.invokingState].Transition(0)
+                             is RuleTransition back)
+                    work.Push((back.followState, null, ctx.Parent));
+                continue;
+            }
+            for (int i = 0; i < s.NumberOfTransitions; i++)
+            {
+                var t = s.Transition(i);
+                switch (t)
+                {
+                    case RuleTransition rt:
+                        if (rt.target.ruleIndex is CobolParserCore.RULE_cobolWord or CobolParserCore.RULE_reservedGatedWord)
+                            continue;   // a NAME position — never the keyword reading
+                        // ANTLR's own LL1Analyzer guard: a rule already on the local stack is not re-entered
+                        // at the same lookahead (an epsilon cycle through a rule would never terminate).
+                        bool onStack = false;
+                        for (var f = local; f is not null && !onStack; f = f.Next) onStack = f.RuleIndex == rt.target.ruleIndex;
+                        if (!onStack) work.Push((rt.target, new ReturnFrame(rt.followState, rt.target.ruleIndex, local), ctx));
+                        break;
+                    case WildcardTransition or NotSetTransition:
+                        break;         // matches "anything": no keyword is named there
+                    default:
+                        if (t.IsEpsilon) work.Push((t.target, local, ctx));
+                        else if (t.Matches(tokenType, TokenConstants.MinUserTokenType, atn.maxTokenType)) return true;
+                        break;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>One frame of the follow walk's LOCAL rule-invocation stack (the rules it descended into itself,
+    /// above the parser's live <see cref="RuleContext"/> chain). A reference type so the visited set keys on
+    /// frame identity.</summary>
+    private sealed record ReturnFrame(ATNState Follow, int RuleIndex, ReturnFrame? Next);
 }

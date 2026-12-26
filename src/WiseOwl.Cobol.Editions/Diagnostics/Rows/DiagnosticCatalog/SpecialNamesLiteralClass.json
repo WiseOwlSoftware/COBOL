@@ -1,0 +1,83 @@
+{
+  "name": "SpecialNamesLiteralClass",
+  "code": "COBOL5987",
+  "id": "special-names-literal-class",
+  "severity": "error",
+  "title": [
+    "An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national ",
+    "literal. §2023:12.3.7.3 SR10: \"Literal-4 and literal-9 shall be alphanumeric or national literals.\""
+  ],
+  "no1985Rule": "Literal-4 and literal-9 are the operands of the LOCALE and ORDER TABLE clauses (the only callers of TryClauseTextLiteral), both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format (§1985:VI.4.5.2) has neither clause.",
+  "doc": "COBOL5987 — special names literal class.",
+  "arms": [
+    {
+      "name": "LiteralNamesNoConstantEntryWord",
+      "template": [
+        "{0}: {1} is a literal, and '{2}' names no constant entry — a word stands there only as a constant-name ({rule0}: ",
+        "\"constant-name-1 may be used anywhere that a format specifies a literal of the class and category of constant-name-1\")"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "AlphanumericNationalLiteralConstantNameStands",
+      "template": [
+        "{0}: {1} shall be an alphanumeric or national literal ({rule0}); the constant-name '{2}' stands for {3}, of category ",
+        "{4} ({cite1}/GR2)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.7.3 SR10",
+          "later": "§2023:12.3.7.3 SR10",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.10.4 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "AlphanumericNationalLiteralConcatenationExpressionClass",
+      "template": [
+        "{0}: {1} shall be an alphanumeric or national literal ({rule0}); this concatenation expression is class {2} ",
+        "({cite1}/GR3)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR10",
+          "later": "§2023:12.3.7.3 SR10",
+          "y2002": "§2002:12.2.6.2 SR10",
+          "y2014": "§2014:12.3.6.2 SR10"
+        },
+        {
+          "y1985": "§2023:8.8.3.3 GR1",
+          "later": "§2023:8.8.3.3 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "AlphanumericNationalLiteral",
+      "template": "{0}: {1} shall be an alphanumeric or national literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.2 SR10",
+          "later": "§2023:12.3.7.3 SR10",
+          "y2002": "§2002:12.2.6.2 SR10",
+          "y2014": "§2014:12.3.6.2 SR10"
+        }
+      ]
+    }
+  ]
+}

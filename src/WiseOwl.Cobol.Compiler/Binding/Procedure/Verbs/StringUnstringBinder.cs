@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -20,9 +22,9 @@ using Core = CobolParserCore;
 /// <summary>The STRING/UNSTRING verb binder (P7 Step 10d — a real collaborator over
 /// <see cref="BinderContext"/>, extracted from the <c>StatementBinder.StringUnstring</c> partial; the
 /// operand spine is reached through transitional host edges until 10q). The SR rejections here are
-/// CONTROL FLOW (each aborts the statement with a placeholder), so none lift to StatementValidation.
+/// CONTROL FLOW (each aborts the statement with a placeholder), so none is a statement rule of <c>Binding.StatementRules</c>.
 /// The five bound records stayed in <c>Binding/Bound/BoundStringUnstring.cs</c>.</summary>
-internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder host)
+internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind STRING (ISO §2023:14.9.43). Each <c>stringSendingPhrase</c> carries ONE sender and optionally the
     /// DELIMITED phrase that closes its run; the phrase governs every phraseless sender back to the previous
@@ -45,10 +47,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             using var atOperand = ctx.Edition.At(phrases[i].strUnstrOperand());
             values[i] = order.Operand(() => StrUnstrOperand(phrases[at].strUnstrOperand(), "STRING sending operand"));
             if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
-                values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                    $"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' is a figurative constant that "
-                    + $"begins with the word ALL, which literal-1 {ctx.Edition.Edition.Cite("must not be", "shall not be", y2002: "shall not be", y2014: "shall not be")} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})");
+                values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                    DiagnosticArms.StatementOperandRule.StringSendingOperandFigurativeConstantBegins,
+                    $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
+                    WrittenSource.Of(phrases[i].strUnstrOperand()));
             // ⛔ SR1 IS ONE SENTENCE ABOUT EVERY OPERAND OF THE STATEMENT, and it is enforced at ALL of its
             // three identifier positions.
             // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would otherwise reach the emitter, which has no
@@ -57,9 +59,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
-                return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' {sendSr8}");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.StringSendingOperand.With(WrittenSource.Of(phrases[i].strUnstrOperand()),
+                    sendSr8));
             if (values[i] is BoundFieldOperand { Place: var sendPlace } && IsVariableLengthGroup(sendPlace))
-                return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}': identifier-1 {StringVariableLengthOffence()}");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier1NotSpecifyVariableLength.With(WrittenSource.Of(phrases[i].strUnstrOperand())));
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
@@ -67,10 +70,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             var d = order.Operand(() => StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter"));
             // SR2 — literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
             if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
-                d = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                    $"STRING DELIMITED BY '{(dp.ALL() is not null ? "ALL " : "")}{WrittenSource.Of(dp.strUnstrOperand())}': the delimiter is a figurative constant that begins with "
-                    + $"the word ALL, which literal-2 {ctx.Edition.Edition.Cite("must not be", "shall not be", y2002: "shall not be", y2014: "shall not be")} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    $"STRING DELIMITED BY ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})");
+                d = BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                    DiagnosticArms.StatementOperandRule.DelimiterFigurativeConstantBeginsWordAll,
+                    $"STRING DELIMITED BY ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
+                    dp.ALL() is not null ? "ALL " : "", WrittenSource.Of(dp.strUnstrOperand()));
             if (Sr1Offence(d, ctx.Edition.Edition) is { } delimOffence)     // identifier-2 / literal-2 — SR1's second named position
                 return Sr1Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}'", delimOffence);
             // SR3 — literal-2 shall not be a zero-length literal (§2023:8.3.3.1: contiguous delimiters). The run-time kernel
@@ -80,13 +83,12 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             // literal: SR2 asks a nonnumeric literal, and the implementor allows "nonnumeric literals of 1 through 160
             // characters in length" (§1985:IV.4.2.2.2.1). So this citation is written by hand.
             if (IsZeroLengthLiteral(d))
-                return Reject($"STRING DELIMITED BY {WrittenSource.Of(dp.strUnstrOperand())}: literal-2 is a zero-length literal "
-                    + $"({ctx.Edition.Edition.CiteRule("§1985:VI.6.25.3 SR2; §1985:IV.4.2.2.2.1", "§2023:14.9.43.3 SR3",
-                        y2002: "§2002:8.3.1.2.1.2 SR1", y2014: "§2014:14.9.39.2 SR3")}{ctx.Edition.Edition.Cite("", "; §2023:8.3.3.1", y2002: "", y2014: "; §2014:8.3.1.2")})");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Literal2ZeroLengthLiteral.With(WrittenSource.Of(dp.strUnstrOperand())));
             if (Sr8Offence(d, ctx.Edition.Edition) is { } delimSr8)
-                return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}' {delimSr8}");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.StringDelimited.With(WrittenSource.Of(dp.strUnstrOperand()),
+                    delimSr8));
             if (d is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
-                return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}': identifier-2 {StringVariableLengthOffence()}");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier2NotSpecifyVariableLength.With(WrittenSource.Of(dp.strUnstrOperand())));
             delims[i] = d;
         }
         // Back-propagate each DELIMITED phrase over its preceding phraseless run (the general format attaches the
@@ -102,16 +104,16 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // receivers — §2023:14.9.43.4 GR6 moves the characters into identifier-3 and has identifier-4 "increased by
         // one prior to the move of the next character"; §2023:14.9.48.4 GR13 increments identifier-7 "for each character
         // examined" and GR14 identifier-8 by "the number of identifier-4 receiving data items accessed" — so each
-        // asks ExpressionBinder.ResolveReceiving, where the
+        // asks ReceivingOperandBinder.ResolveReceiving, where the
         // receiver-side rules live ONCE: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER (an integer-data-item context) and SR3
         // refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT. The
         // sending resolver these sites used knew none of them.
-        if (order.Receiving(() => host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
+        if (order.Receiving(() => host.Receiving.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
         {
             // The chokepoint reported it — not a deferral. The POINTER phrase and the ON OVERFLOW statements report their own faults.
-            if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Expr.ResolveReceiving(pointerBeside) is { } besidePlace)
+            if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Receiving.ResolveReceiving(pointerBeside) is { } besidePlace)
                 _ = OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, besidePlace, WrittenSource.Of(pointerBeside));
-            _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+            _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
             return new BoundUnsupported("STRING INTO operand");
         }
         using var atInto = ctx.Edition.At(st.stringIntoPhrase().receivingIdentifier());
@@ -119,17 +121,17 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (each is refused at bind, not by a run-time loud stage on ILLEGAL
         // source: a statement that compiles clean would die when control reaches it).
         if (into is RefModPlace)
-            return Reject($"STRING INTO '{intoText}': identifier-3 shall not be reference-modified ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR4", y2002: "§2002:14.8.39.2 SR3", y2014: "§2014:14.9.39.2 SR4")})");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotReferenceModified.With(intoText));
         if (into.Item.Pic is { } intoPic && ItemCategory.IsEditedCategory(intoPic))
             // SR5 excludes ANY edited item, so it asks the ONE reader of Table 2's three edited categories:
             // a private copy at this site would cover only the numeric-edited and alphanumeric-edited forms.
-            return Reject($"STRING INTO '{intoText}': identifier-3 shall not reference an edited data item ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR5", y2002: "§2002:14.8.39.2 SR4", y2014: "§2014:14.9.39.2 SR5")})");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotReferenceEditedData.With(intoText));
         if (into.Item.Justified)
-            return Reject($"STRING INTO '{intoText}': identifier-3 shall not be described with the JUSTIFIED clause ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR5", y2002: "§2002:14.8.39.2 SR4", y2014: "§2014:14.9.39.2 SR5")})");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotDescribedJustifiedClause.With(intoText));
         if (StrongTypeModel.IsStrongGroup(into.Item))
-            return Reject($"STRING INTO '{intoText}': identifier-3 shall not reference a strongly-typed group item ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR6", y2002: "§2002:14.8.39.2 SR5", y2014: "§2014:14.9.39.2 SR6")})");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotReferenceStronglyTyped.With(intoText));
         if (IsVariableLengthGroup(into))
-            return Reject($"STRING INTO '{intoText}': identifier-3 {StringVariableLengthOffence()}");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotSpecifyVariableLength.With(intoText));
         // ⛔ DA7 — SR1 at BIND time. This check previously existed ONLY in StringEmitter as a run-time loud stage,
         // so `STRING … INTO <a COMP item>` compiled clean and crashed at the statement. It now asks the SAME
         // reader the two SENDING positions ask: one sentence, one predicate, three positions.
@@ -142,34 +144,33 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // PIC X(8). STRING NN DELIMITED BY SIZE INTO XX` must not compile clean and transcode silently. A rule
         // implemented at only some of its positions is a defect.
         // The ONE all-or-nothing predicate (UNSTRING SR3 and INSPECT SR4 state the same rule).
-        CobolClass?[] stringClasses =
-            [IntrinsicArgumentRules.ClassOf(intoOperand), .. values.Select(IntrinsicArgumentRules.ClassOf),
-             .. delims.Select(d => d is null ? null : IntrinsicArgumentRules.ClassOf(d))];
-        if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, stringClasses))
+        Table2Class?[] stringClasses =
+            [OperandClass.ClassOf(intoOperand), .. values.Select(OperandClass.ClassOf),
+             .. delims.Select(d => d is null ? null : OperandClass.ClassOf(d))];
+        if (AllOrNothingClass.Violated(ctx.Edition.Edition, Table2Class.National, stringClasses))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.39.2 SR1", "§2023:14.9.43.3 SR1", y2014: "§2014:14.9.39.2 SR1");
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"STRING INTO '{intoText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandClassMix.StringInto, intoText,
+                AllOrNothingClass.Offence(Table2Class.National, rule), rule);
         }
 
         Place? pointer = null;
         if (st.stringWithPointer()?.receivingIdentifier() is { } pd)
         {
             using var atPointer = ctx.Edition.At(pd);
-            if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
+            if (order.Receiving(() => host.Receiving.ResolveReceiving(pd)) is not { } pp)
             {
-                _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+                _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it
             }
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
             if (PointerTooSmall(pp, into))
-                return Reject($"STRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-4 is too small to contain 1 plus the size of "
-                    + $"identifier-3 '{intoText}' ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR7", y2002: "§2002:14.8.39.2 SR6", y2014: "§2014:14.9.39.2 SR7")})");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier4TooSmallContain1.With(WrittenSource.Of(pd), intoText));
             pointer = pp;
         }
 
-        var (onOvf, notOvf) = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onOvf, notOvf) = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         // StringEmitter identifies identifier-3 and identifier-4 at the start and stores each before ON OVERFLOW, so an
         // object-property receiver's accessors go there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(into, pointer);
@@ -189,7 +190,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         return new BoundStringStmt(identifiedSendings, identifiedInto, identifiedPointer, onOvf, notOvf)
         {
             // §2023:14.9.43.4 GR2 — a figurative literal-1 / literal-2 takes identifier-3's usage.
-            CharacterCategory = IntrinsicArgumentRules.ClassOf(intoOperand) is CobolClass.National
+            CharacterCategory = OperandClass.ClassOf(intoOperand) is Table2Class.National
                 ? PicCategory.National : PicCategory.Alphanumeric,
         };
     }
@@ -197,13 +198,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <summary>Whether an operand is a variable-length group (§2023:8.5.1.12), which §2023:14.9.43.3 SR11 bars from identifier-1, -2 and -3 of STRING
     /// and §2023:14.9.48.3 SR10 from identifier-1 to -5 of UNSTRING: the one question every one of those eight positions asks. The rules and the
     /// variable-length items are COBOL-2014's; no COBOL-2002 item has a variable length group's description.</summary>
-    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && DataItem.HasVariableLengthSubordinate(operand.Item);
-
-    private string StringVariableLengthOffence() => "shall not specify a variable-length group "
-        + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.39.2 SR11", "§2023:14.9.43.3 SR11")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})";
-
-    private string UnstringVariableLengthOffence() => "shall not reference a variable-length group "
-        + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.44.2 SR10", "§2023:14.9.48.3 SR10")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})";
+    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && RecordTree.HasVariableLengthSubordinate(operand.Item);
 
     /// <summary>Bind UNSTRING (ISO §2023:14.9.48). The sender must be category alphanumeric or national (SR2 — a
     /// numeric [INCLUDING usage DISPLAY], numeric-edited, or boolean sender is rejected); each INTO target's data references arrive in
@@ -230,22 +225,20 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // "Identifier-1 is a data item": 2023 says so in SR8, whose lineage record is 1985's GR2 ("represents the sending
         // area"); the 1985 rule that refuses a literal here is SR2 ("Identifier-1 ... must reference data items"), so the
         // citation is by hand.
-        if (un.sendingIdentifier().dataReference() is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { } alias)
-            return Reject(alias.Constant is not null
-                ? $"UNSTRING sender '{senderText}' is a constant-name, which stands only where a format specifies a "
-                    + $"literal; identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")}{ctx.Edition.Edition.Cite("", "; §2023:13.10.3 SR2", y2002: "; §2002:13.9.2 SR2", y2014: "; §2014:13.10.2 SR2")})"
-                : $"UNSTRING sender '{senderText}' is a symbolic-character, a figurative constant ({ctx.Edition.Edition.CiteRule("§1985:III.2", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}); "
-                    + $"identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")})");
+        if (un.sendingIdentifier().dataReference() is { } aliasRef && host.Literal.LiteralAliasOf(aliasRef) is { } alias)
+            return Reject((alias.Constant is not null
+                ? DiagnosticArms.StringUnstringOperandRule.UnstringSenderConstantNameStandsOnly
+                : DiagnosticArms.StringUnstringOperandRule.UnstringSenderSymbolicCharacterFigurativeConstant).With(senderText));
         // SR2 — identifier-1 (the sender) shall be category alphanumeric or national (a fixed-length group and a
         // reference-modified slice are alphanumeric-image senders and remain permitted). A numeric item — INCLUDING
         // usage DISPLAY, whose zoned image would otherwise be examined as characters — a numeric-edited item, or a
         // boolean item is not a permitted sender. The screen reads the CATEGORY off whichever shape arrived: a
         // field's PICTURE, or an intrinsic's §2023:15.2 result category.
         if (UnstringSenderCategory(source) is { } badCat)
-            return Reject($"UNSTRING sender '{senderText}' is category {badCat} "
-                + $"(identifier-1 shall reference a data item of category {UnstringCategories}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringSenderCategoryIdentifier1Reference.With(senderText, badCat,
+                UnstringCategories));
         if (source is BoundFieldOperand { Place: var sentPlace } && IsVariableLengthGroup(sentPlace))
-            return Reject($"UNSTRING sender '{senderText}' {UnstringVariableLengthOffence()}");
+            return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringSenderNotReferenceVariableLength.With(senderText));
 
         var delims = new List<BoundUnstringDelimiter>();
         if (un.unstringDelimiterPhrase() is { } dp)
@@ -259,22 +252,22 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // followed by exactly such a figurative; the fold below would otherwise read both ALLs as one.
                 string delimText = WrittenSource.Of(item.strUnstrOperand());
                 if (all && BeginsWithAllWord(item.strUnstrOperand(), v))
-                    return Reject($"UNSTRING DELIMITED BY ALL: the delimiter '{delimText}' is a figurative constant that "
-                        + $"begins with the word ALL, which literal-1 and literal-2 shall not be ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:14.8.44.2 SR1", y2014: "§2014:14.9.44.2 SR1")})");
+                    return Reject(DiagnosticArms.StringUnstringOperandRule.DelimiterFigurativeConstantBeginsWordAll.With(delimText));
                 if (IsZeroLengthLiteral(v))
-                    return Reject($"UNSTRING DELIMITED BY {(all ? "ALL " : "")}{delimText}: the delimiter is "
-                        + $"a zero-length literal, which literal-1 and literal-2 shall not be ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:8.3.1.2.1.2 SR1", y2014: "§2014:14.9.44.2 SR1")}{ctx.Edition.Edition.Cite("", "; §2023:8.3.3.1", y2002: "", y2014: "; §2014:8.3.1.2")})");
+                    return Reject(DiagnosticArms.StringUnstringOperandRule.DelimiterZeroLengthLiteralLiteral1.With(all ? "ALL " : "",
+                        delimText));
                 // SR1 names the LITERAL positions (category alphanumeric or national) and SR2 the identifier ones, in
                 // the same clause. The sweep that screened only the sender left a numeric or edited DELIMITED BY
                 // operand binding clean, and the literal arms were never asked at all.
+                // a folded function is an identifier (SR2), not a literal
                 if (UnstringSenderCategory(v) is { } badDelim)
-                    return Reject(v is BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }   // a folded function is an identifier (SR2), not a literal
-                        ? $"UNSTRING delimiter '{delimText}' is category {badDelim} (identifier-2 and identifier-3 shall "
-                          + $"reference data items of category {UnstringCategories}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})"
-                        : $"UNSTRING delimiter '{delimText}' is a {badDelim} literal (literal-1 and literal-2 shall be "
-                          + $"{ctx.Edition.Edition.Choose("nonnumeric literals", "literals of the category alphanumeric or national")}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:14.8.44.2 SR1", y2014: "§2014:14.9.44.2 SR1")})");
+                    return Reject(v is BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }
+                        ? DiagnosticArms.StringUnstringOperandRule.UnstringDelimiterCategoryIdentifier2Identifier.With(delimText,
+                        badDelim, UnstringCategories)
+                        : DiagnosticArms.StringUnstringOperandRule.UnstringDelimiterLiteralLiteral1Literal.With(delimText,
+                        badDelim));
                 if (v is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
-                    return Reject($"UNSTRING delimiter '{delimText}' {UnstringVariableLengthOffence()}");
+                    return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringDelimiterNotReferenceVariableLength.With(delimText));
                 // ⛔ A FIGURATIVE ALL-LITERAL IS THE ALL PHRASE ONLY WHEN THE WORD ALL IS WRITTEN. The grammar
                 // reads `DELIMITED BY ALL "0"` as the ALL figurative (BeginsWithAll), and SR1 forbids that figurative here, so
                 // the binder reads it as the ALL phrase over the plain literal. A BARE symbolic-character is the same
@@ -294,7 +287,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             var drefs = t.receivingIdentifier();
             using var atInto = ctx.Edition.At(drefs[0]);
-            var target = order.Receiving(() => host.Expr.ResolveReceiving(drefs[0]));
+            var target = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[0]));
             if (target is null) refusal ??= new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
             // SR4 — identifier-4 shall be (usage display + category alphabetic/alphanumeric/numeric) or (usage
             // national + category national/numeric). A fixed-length group (SR10) and a reference-modified slice
@@ -312,43 +305,35 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                     ? target.Item.GroupUsage is GroupUsage.Bit || StrongTypeModel.IsStrongGroup(target.Item)
                     : !UnstringReceiverAllowed(target.Item.Pic)))
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                    $"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' requires "
-                    + ctx.Edition.Edition.Cite(
-                        "a usage-display alphabetic, alphanumeric or numeric receiver, a numeric one without the symbol P; "
-                        + "edited, COMP, packed, index and float receivers have no character image (§1985:VI.6.27.3 SR3)",
-                        UnstringReceiverSr4("§2023:8.5.2.1", "ISO §2023:14.9.48.3 SR4"),
-                        y2002: UnstringReceiverSr4("§2002:8.5.2", "ISO §2002:14.8.44.2 SR4"),
-                        y2014: UnstringReceiverSr4("§2014:8.5.2", "ISO §2014:14.9.44.2 SR4")));
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandUsage.UnstringIntoRequiresUsageDisplayAlphabetic,
+                    WrittenSource.Of(drefs[0]));
             }
             bool hasDelim = t.DELIMITER() is not null, hasCount = t.COUNT() is not null;
             if ((hasDelim || hasCount) && un.unstringDelimiterPhrase() is null)
-                return Reject("UNSTRING DELIMITER IN / COUNT IN: the DELIMITED BY phrase shall be specified when either "
-                    + $"is written ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR7", y2002: "§2002:14.8.44.2 SR7", y2014: "§2014:14.9.44.2 SR7")})");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.DelimitedPhraseSpecifiedWhenEitherWritten.With());
             if (target is not null && IsVariableLengthGroup(target))
-                return Reject($"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' {UnstringVariableLengthOffence()}");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringIntoNotReferenceVariableLength.With(WrittenSource.Of(drefs[0])));
             int next = 1;
             Place? delimIn = null, countIn = null;
             if (hasDelim)
             {
                 using var atDelimiterIn = ctx.Edition.At(drefs[next]);
-                var d5 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                var d5 = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[next]));
                 if (d5 is null) refusal ??= new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
                 // identifier-5 is SR2's fourth name — the delimiter RECEIVER shares the
                 // category rule, not SR4's receiver list.
                 if (d5 is not null && Sr2OffendingCategory(d5) is { } badD5)
-                    return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' is category {badD5} "
-                        + $"(identifier-5 shall reference a data item of category {UnstringCategories}, "
-                        + $"{ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
+                    return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringDelimiterCategoryIdentifier5Reference.With(WrittenSource.Of(drefs[next]),
+                        badD5, UnstringCategories));
                 if (d5 is not null && IsVariableLengthGroup(d5))
-                    return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' {UnstringVariableLengthOffence()}");
+                    return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringDelimiterNotReferenceVariableLengthGroup.With(WrittenSource.Of(drefs[next])));
                 delimIn = d5;
                 next++;
             }
             if (hasCount)
             {
                 using var atCountIn = ctx.Edition.At(drefs[next]);
-                var c6 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                var c6 = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[next]));
                 if (c6 is null) refusal ??= new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
                 else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
                     return BoundRejected.Reported(ctx.Edition);
@@ -367,47 +352,46 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // of the two rules together supports. SR4's own pairing is the answer: a usage-national numeric receiver
         // stands with the national operands, a usage-display one with the others (DETERMINATION D-UN3,
         // docs/CONFORMANCE.md §3).
-        CobolClass?[] sr3Classes =
+        Table2Class?[] sr3Classes =
         [
-            IntrinsicArgumentRules.ClassOf(source),
-            .. delims.Select(d => IntrinsicArgumentRules.ClassOf(d.Value)),
+            OperandClass.ClassOf(source),
+            .. delims.Select(d => OperandClass.ClassOf(d.Value)),
             .. areas.Select(a => a.Target.DenotedItem is not null && a.Target.Item.OperandPic is { Category: PicCategory.Numeric } np
-                ? (CobolClass?)(np.Usage is Usage.National ? CobolClass.National : CobolClass.Alphanumeric)
-                : IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(a.Target))),
-            .. areas.Where(a => a.DelimiterIn is not null).Select(a => IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(a.DelimiterIn!))),
+                ? (Table2Class?)(np.Usage is Usage.National ? Table2Class.National : Table2Class.Alphanumeric)
+                : OperandClass.ClassOf(new BoundFieldOperand(a.Target))),
+            .. areas.Where(a => a.DelimiterIn is not null).Select(a => OperandClass.ClassOf(new BoundFieldOperand(a.DelimiterIn!))),
         ];
-        if (AllOrNothingClass.Violated(ctx.Edition.Edition, CobolClass.National, sr3Classes))
+        if (AllOrNothingClass.Violated(ctx.Edition.Edition, Table2Class.National, sr3Classes))
         {
             string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.44.2 SR3", "§2023:14.9.48.3 SR3", y2014: "§2014:14.9.44.2 SR3");
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"UNSTRING '{senderText}' "
-                + AllOrNothingClass.Offence(CobolClass.National, rule) + $" ({rule})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandClassMix.Unstring, senderText,
+                AllOrNothingClass.Offence(Table2Class.National, rule), rule);
         }
 
         Place? pointer = null;
         if (un.unstringWithPointer()?.receivingIdentifier() is { } pd)
         {
             using var atPointer = ctx.Edition.At(pd);
-            var pp = order.Receiving(() => host.Expr.ResolveReceiving(pd));
+            var pp = order.Receiving(() => host.Receiving.ResolveReceiving(pd));
             if (pp is null) refusal ??= new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
             if (pp is not null && source is BoundFieldOperand { Place: var sizedSender } && PointerTooSmall(pp, sizedSender))
-                return Reject($"UNSTRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-7 is too small to contain 1 plus the size of "
-                    + $"identifier-1 '{senderText}' ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR6", y2002: "§2002:14.8.44.2 SR6", y2014: "§2014:14.9.44.2 SR6")})");
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier7TooSmallContain1.With(WrittenSource.Of(pd), senderText));
             pointer = pp;
         }
         Place? tallying = null;
         if (un.unstringTallying()?.receivingIdentifier() is { } td)
         {
             using var atTallying = ctx.Edition.At(td);
-            var tp = order.Receiving(() => host.Expr.ResolveReceiving(td));
+            var tp = order.Receiving(() => host.Receiving.ResolveReceiving(td));
             if (tp is null) refusal ??= new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
                 return BoundRejected.Reported(ctx.Edition);
             tallying = tp;
         }
 
-        var (onOvf, notOvf) = PhraseBlocks.Bind(un.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
+        var (onOvf, notOvf) = PhraseBlocks.Bind(un.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.Statements.BindBlocks([b]));
         if (refusal is not null) return refusal;
 
         // ⛔ GR11 c) / d) ARE MOVES. "The characters examined … shall be treated as an elementary
@@ -418,7 +402,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // per receiver category: a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
         // go missing. Bound AFTER every syntax screen above, so a refused statement mints nothing. The same
         // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory).
-        var itemCategory =IntrinsicArgumentRules.ClassOf(source) is CobolClass.National
+        var itemCategory =OperandClass.ClassOf(source) is Table2Class.National
             ? PicCategory.National : PicCategory.Alphanumeric;
         var examined = ConceptualItem(itemCategory, "unstring");
         Place? delimiting = areas.Any(a => a.DelimiterIn is not null) ? ConceptualItem(itemCategory, "unsdelim") : null;
@@ -489,8 +473,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     private BoundOperand StrUnstrOperand(Core.StrUnstrOperandContext? op, string role)
         => op is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, role)
         : op.sendingIdentifier() is { } snd ? StrUnstrSender(snd, role)
-        : op.literal() is { } lit ? host.Expr.LiteralOperand(lit)
-        : op.figurativeConstant() is { } fig ? host.Expr.FigurativeOperand(fig)
+        : op.literal() is { } lit ? host.Literal.LiteralOperand(lit)
+        : op.figurativeConstant() is { } fig ? host.Literal.FigurativeOperand(fig)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
     /// <summary>The narrower SENDER shape — an identifier only, no literal, as §2023:14.9.48.2's `UNSTRING identifier-1` prints it —
@@ -502,7 +486,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     {
         using var operandAt = ctx.Edition.At(sender);   // the operand's own position, not the statement's
         var op = host.SendingId.Bind(sender, role);
-        return host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(sender), role)
+        return host.Operand.ScreenIndexNameOperand(op, WrittenSource.Of(sender), role)
             ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(sender)}' (ISO §2023:13.18.38.3 r7)")
             : op;
     }
@@ -540,8 +524,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // the binder FOLDS to a numeric literal, was refused as "a numeric literal" — a function-identifier is "the unique
         // data item that results from the evaluation of a function" (§2023:8.4.3.2.1), never a literal. One arm for the
         // call, the lowered tree and the fold; it precedes the literal arm so the fold never reaches it.
-        _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var functionCategory) =>
-            $"is {IntrinsicArgumentRules.FunctionUsageReason(functionCategory, edition)}, so it is not described as usage display or national; "
+        _ when OperandUsage.FunctionIsNotDisplayOrNational(op, out var functionCategory) =>
+            $"is {OperandUsage.FunctionUsageReason(functionCategory, edition)}, so it is not described as usage display or national; "
             + UsageRequirement(edition),
         BoundNumericLiteral => "is a numeric literal; " + edition.Cite("SR2 admits only nonnumeric literals",
             "SR1 admits only alphanumeric, boolean and national literals",
@@ -563,7 +547,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
+        BoundComputedOperand when InspectRules.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 
@@ -589,16 +573,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// share, and reports through <see cref="AllOrNothingClass"/> as COBOL2306.</summary>
     private BoundStatement Sr1Reject(string where, string offence)
     {
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-            $"{where} {offence} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR1", y2002: "§2002:14.8.39.2 SR1", y2014: "§2014:14.9.39.2 SR1")})");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandUsage.StringOperand, where, offence);
     }
-
-    /// <summary>UNSTRING's receiver rule as the 2002 text and later word it, naming the edition's category clause
-    /// (<paramref name="categoryClause"/>) and its own rule (<paramref name="rule"/>).</summary>
-    private static string UnstringReceiverSr4(string categoryClause, string rule) =>
-        "a usage-display alphabetic/alphanumeric/numeric or usage-national national/numeric receiver, a numeric one without the symbol P; "
-        + "edited, COMP, packed, index, float and boolean (bit-group) receivers have no character image, "
-        + $"and a strongly-typed group's category is its type-name ({categoryClause}) ({rule})";
 
     /// <summary>The usage sentence of STRING's identifier rule, as the edition in force words and numbers it: SR1 of the
     /// 2002 text and later ("shall be usage display or national"), SR2 of COBOL-85 ("must be described implicitly or
@@ -629,7 +605,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         BoundNumericLiteral => "numeric",
         // The literal's category is asked of the ONE operand classifier, which answers none for a literal its edition gate
         // refuses (a B"…" below COBOL-2002 is its gate's alone; kb/Work PB7431).
-        BoundStringLiteral or BoundAllLiteral when IntrinsicResultType.OperandCategory(source) is PicCategory.Boolean => "boolean",
+        BoundStringLiteral or BoundAllLiteral when OperandClass.OperandCategory(source) is PicCategory.Boolean => "boolean",
         // ⛔ THE FUNCTION ARM OF THE ALPHABETIC FOLD: FUNCTION CONCAT over arguments that are all PIC A
         // returns a value of category ALPHABETIC (§2023:15.18.4 RV3), which the model carries as `ResultCategory`
         // Alphanumeric plus the `ResultIsAlphabetic` rider — the alphabetic result is none of SR2's two categories.
@@ -696,9 +672,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <summary>The categories SR2 admits in the edition in force: COBOL-85 has no category national.</summary>
     private string UnstringCategories => ctx.Edition.Edition.Choose("alphanumeric", "alphanumeric or national");
 
-    private BoundStatement Reject(string message)
+    private BoundStatement Reject(DiagnosticMessage message)
     {
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StringUnstringOperandRule, message);
+        return BoundRejected.Report(ctx.Edition, message);
     }
 
     /// <summary>⛔ THE POINTER'S SIZE RULE: "Identifier-4 shall be described as an elementary numeric integer data
@@ -707,11 +683,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// §1985:VI.6.27.3 SR5 say the same). True when the size of <paramref name="sized"/> is a COMPILE-TIME quantity and the
     /// pointer cannot hold 1 plus it; the size of an ANY LENGTH / DYNAMIC LENGTH item or of a run-time slice is a run-time
     /// value, so the rule is not decidable here and nothing is refused. Nor is it where either item's description was refused
-    /// (<see cref="DataItem.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
+    /// (<see cref="RecordTree.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
     /// (kb/Work PB7383).</summary>
     private static bool PointerTooSmall(Place pointer, Place sized)
     {
-        if (DataItem.HasRefusedDescription(pointer.Item) || DataItem.HasRefusedDescription(sized.Item)) return false;
+        if (RecordTree.HasRefusedDescription(pointer.Item) || RecordTree.HasRefusedDescription(sized.Item)) return false;
         int? size = sized is RefModPlace slice
             ? slice.StaticLength(slice.StaticInnerPositions)
             : sized.Item is { IsAnyLength: false, IsDynamicLength: false } fixedItem ? RefModPlace.PositionCount(fixedItem) : null;

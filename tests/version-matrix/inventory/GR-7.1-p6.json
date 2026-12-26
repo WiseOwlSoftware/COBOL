@@ -2,7 +2,7 @@
  "rule-id": "GR-7.1-p6",
  "rule-digest": "cdcb10d4eca5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; docs/CONFORMANCE.md#DOC-A.1-200",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate; docs/CONFORMANCE.md#DOC-A.1-200",
  "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/w59h_listing_stage_inert; conformance-test:Listing2023Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed; conformance-test:Listing2023Tests.CopySuppress_ListsTheCopyStatement_ButNotTheLibraryText",
  "editions": "2002,2014,2023",
  "notes": "§2023:7.1: the stage is the implementor's; DOC-A.1-200 defines it (text manipulation records, the listing replays) and the listing tests show those effects."

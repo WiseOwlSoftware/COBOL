@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -48,8 +49,8 @@ public sealed class FlagOrderingLevelTests : WiseOwlCobolTestBase
                     STOP RUN.
 
                 """, year);
-            Assert.True(result.Success, string.Join("\n", result.Errors));
-            Assert.Equal(flagged ? 1 : 0, result.Warnings.Count(w => w.Contains("COBOL7391", StringComparison.Ordinal)));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+            Assert.Equal(flagged ? 1 : 0, result.Diagnostics.Warnings().Count(w => w.Code == "COBOL7391"));
         }
     }
 
@@ -62,7 +63,7 @@ public sealed class FlagOrderingLevelTests : WiseOwlCobolTestBase
     public void AWrittenArgument_IsAskedAtItsPositionOfTheFormat(int written, int count, bool arithmetic)
     {
         Assert.True(IntrinsicCatalog.TryGet("STANDARD-COMPARE", out var function));
-        Assert.Equal(arithmetic, IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, written, count));
+        Assert.Equal(arithmetic, function.FlagsAsArithmetic(written, count));
     }
 
     private CompilerDriver.Result Compile(string source, int year)

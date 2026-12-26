@@ -2,7 +2,7 @@
  "rule-id": "SR-8.3.2.2-p13",
  "rule-digest": "8bfc01a00ff5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2.2-User-defined-words/pb303_as_module_name_and_invoke; conformance:cases/8.3.2.2-User-defined-words/SR-8_3_2_2-p13",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.2 p13. The AS literal names the externalized element (pb303); a word in the AS phrase is refused COBOL1794 (SR-8_3_2_2-p13).",

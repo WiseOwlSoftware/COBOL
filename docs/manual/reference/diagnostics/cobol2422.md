@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `sign-clause-subject`
-- **Rule:** ISO [§2023:13.18.52.3 SR1](../../../standard/2023/clause-13-18-52/#13-18-52-3-sr1) / SR2
+- **Rule:** ISO [§2023:13.18.52.3 SR1](../../../standard/2023/clause-13-18-52/#13-18-52-3-sr1), SR2
 - **At `--std 85`:** [§1985:VI.5.12.3 SR1](../../../standard/1985/section-vi-5/#vi-5-12-3-sr1) / [§1985:VI.5.12.3 SR2](../../../standard/1985/section-vi-5/#vi-5-12-3-sr2) / [§1985:XIII.3.17.3 SR1](../../../standard/1985/section-xiii/#xiii-3-17-3-sr1) / [§1985:XIII.3.17.3 SR2](../../../standard/1985/section-xiii/#xiii-3-17-3-sr2)
 
 A SIGN clause is written on an entry it may not be written on. ISO [§2023:13.18.52.3 SR1](../../../standard/2023/clause-13-18-52/#13-18-52-3-sr1): "The SIGN clause may be specified only for: — a numeric data or screen description entry whose picture character-string contains the symbol 'S' — a numeric report group description entry whose picture character-string contains the symbol 'S' — an alphanumeric group item, national group item, or strongly-typed group item." SR2: "The usage of an elementary item for which the SIGN clause is specified shall be display or national." An unsigned, alphanumeric, national, edited or PICTURE-less elementary item, a bit group or variable-length group item, and a signed item of any usage other than display or national each violate one of the two rules.

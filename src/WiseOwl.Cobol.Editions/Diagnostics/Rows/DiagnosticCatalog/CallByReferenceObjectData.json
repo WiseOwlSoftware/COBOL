@@ -1,0 +1,23 @@
+{
+  "name": "CallByReferenceObjectData",
+  "code": "COBOL1678",
+  "id": "call-by-reference-object-data",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.4.3 syntax rule 3: \"If the BY REFERENCE phrase is specified or implied, identifier-2 ",
+    "shall not be defined in the working-storage or file section of a factory or an instance object.\" ",
+    "Object data is shared state; only BY CONTENT or BY VALUE may carry it out of a method's CALL."
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR3",
+  "no1985Reason": "No1985Oo",
+  "arms": [
+    {
+      "name": "Identifier2NotDefinedWorkingStorage",
+      "template": [
+        "CALL USING BY REFERENCE '{0}': identifier-2 shall not be defined in the working-storage or file section of a factory ",
+        "or an instance object ({1})"
+      ],
+      "citations": []
+    }
+  ]
+}

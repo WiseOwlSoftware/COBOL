@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inspect-operand-rule`
-- **Rule:** ISO [§2023:14.9.22.3 SR2](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr2) / SR5
+- **Rule:** ISO [§2023:14.9.22.3 SR5](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr5) / [§2023:14.9.22.3 SR2](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr2) / SR5
 - **At `--std 85`:** [§1985:VI.6.18.3 SR6](../../../standard/1985/section-vi-6/#vi-6-18-3-sr6) / [§1985:VI.6.18.3 SR2](../../../standard/1985/section-vi-6/#vi-6-18-3-sr2) / [§1985:IV.4.3.8.4.4 GR5](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5)
 
 An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary numeric data item ([§2023:14.9.22.3 SR5](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr5)), and identifier-3 … identifier-n shall reference an elementary item described implicitly or explicitly as usage display or national (SR2) — which a binary, packed, float, index or pointer item, and a numeric, integer, index or boolean function-identifier ([§2023:15.2](../../../standard/2023/clause-15/#15-2)), are not. Rejected at bind.

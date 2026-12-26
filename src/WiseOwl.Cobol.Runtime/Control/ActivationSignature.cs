@@ -30,14 +30,14 @@ public static class ActivationSignature
     /// <list type="bullet">
     /// <item>A bit / national group is "treated as though it were an elementary data item … described with PICTURE 1(m)"
     /// / "N(m)" (§2023:13.18.29.4 GR1b / GR2 b)), so it is the same description as the elementary item of that picture and
-    /// usage, and its <see cref="ActivationDescription.Clauses"/> carry that picture (<c>ActivationDescriptions.Of</c>).</item>
+    /// usage, and its <see cref="ActivationDescription.Clauses"/> carry that picture (<c>ItemDescriptions.Of</c>).</item>
     /// <item>An alphanumeric group carries none of rule 3's clauses, and an elementary item carries its PICTURE clause, so
     /// a group is never the same description as an elementary item, whatever their lengths; two groups are the same
     /// description at the same length. The conformance between
     /// two interfaces states otherwise ("An alphanumeric group item that is not strongly typed is, for the purpose of
     /// conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length",
     /// §2023:9.3.8.2.3), so its askers describe such a group as that elementary item before they ask this relation
-    /// (the compiler's <c>ActivationDescriptions.OfInterfaceConformance</c>).</item>
+    /// (the compiler's <c>ItemDescriptions.OfInterfaceConformance</c>).</item>
     /// <item>A variable-length group's matching information is part of the method resolution signature (§2023:9.3.5.3 GR7:
     /// "If the parameter is a variable-length group, sufficient information to determine if this group would match the
     /// group is specified in the invoke statement"), so it is never the same description as a fixed-length group, and two

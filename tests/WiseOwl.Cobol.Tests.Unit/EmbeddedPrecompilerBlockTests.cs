@@ -48,7 +48,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statements));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"{Code}: EXEC {language}: ISO/IEC 1989 defines no EXEC construct.", errors[0]);
+        Assert.Contains($"{Code}: EXEC {language}: ISO/IEC 1989 defines no EXEC construct.", errors[0].ToString());
     }
 
     /// <summary>Every block of a program is reported, in WORKING-STORAGE and in the procedure division, a run of blocks
@@ -61,8 +61,8 @@ public sealed class EmbeddedPrecompilerBlockTests
         var errors = RecoverySources.Errors(RecoverySources.Program(
             "EXEC SQL SELECT A INTO :W-H FROM T END-EXEC\nDISPLAY W-H.\nMOVE 1 W-N.", ws));
         Assert.True(errors.Count == 5, $"expected four blocks and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.All(errors.Take(4), e => Assert.Contains($"{Code}:", e));
-        Assert.Contains("'W-N'", errors[4]);
+        Assert.All(errors.Take(4), e => Assert.Equal(Code, e.Code));
+        Assert.Contains("'W-N'", errors[4].Message);
     }
 
     /// <summary>⛔ The blocks of both branches of an IF, the block after it and the program's own fault after them are each
@@ -76,8 +76,8 @@ public sealed class EmbeddedPrecompilerBlockTests
             "IF W-N = 1 EXEC SQL COMMIT END-EXEC ELSE EXEC SQL ROLLBACK END-EXEC END-IF.\nDISPLAY W-A.\n"
             + "EXEC SQL COMMIT END-EXEC.\nMOVE 1 W-N."));
         Assert.True(errors.Count == 4, $"expected three blocks and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.All(errors.Take(3), e => Assert.Contains($"{Code}:", e));
-        Assert.Contains("'W-N'", errors[3]);
+        Assert.All(errors.Take(3), e => Assert.Equal(Code, e.Code));
+        Assert.Contains("'W-N'", errors[3].Message);
     }
 
     /// <summary>⛔ A block read as one token stays one when the §2023:8.9 reservation gate parses the source again (at COBOL-85, ALLOCATE is a user word this program declares, so the first pass's tokens are retyped and the
@@ -88,7 +88,7 @@ public sealed class EmbeddedPrecompilerBlockTests
         var errors = RecoverySources.Errors(RecoverySources.Program(
             "MOVE W-A TO ALLOCATE.\nIF W-N = 1 EXEC SQL COMMIT END-EXEC END-IF.", "01 ALLOCATE PIC X(10)."), edition: 85);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"{Code}:", errors[0]);
+        Assert.Equal(Code, errors[0].Code);
     }
 
     /// <summary>⛔ A source that writes EXEC as a COBOL word anywhere (here a data item, which no edition's §2023:8.9 list
@@ -100,7 +100,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     public void ASourceThatWritesExecAsAWord_HasNoBlock()
     {
         var errors = RecoverySources.Errors(RecoverySources.Program("EXEC SQL COMMIT END-EXEC.", "01 EXEC PIC X."));
-        Assert.True(errors.Count > 0 && !errors.Any(e => e.Contains($"{Code}:")),
+        Assert.True(errors.Count > 0 && !errors.Any(e => e.Code == Code),
             $"expected the COBOL reading's diagnostics and no {Code}, got:\n{RecoverySources.Listing(errors)}");
     }
 
@@ -116,10 +116,10 @@ public sealed class EmbeddedPrecompilerBlockTests
             "EXEC SQL SELECT A INTO :W-A FROM T END-EXEC.\nEXEC SQL SELECT B INTO :W-A FROM T\nDISPLAY W-A.\n"
             + "EXEC SQL COMMIT END-EXEC.\nMOVE 1 W-N."));
         Assert.True(errors.Count == 4, $"expected three blocks and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"{Code}:", errors[0]);
-        Assert.Contains("COBOL5842: EXEC SQL: the embedded SQL block has no END-EXEC.", errors[1]);
-        Assert.Contains($"{Code}:", errors[2]);
-        Assert.Contains("'W-N'", errors[3]);
+        Assert.Equal(Code, errors[0].Code);
+        Assert.Contains("COBOL5842: EXEC SQL: the embedded SQL block has no END-EXEC.", errors[1].ToString());
+        Assert.Equal(Code, errors[2].Code);
+        Assert.Contains("'W-N'", errors[3].Message);
     }
 
     /// <summary>The unterminated block where a statement, a branch's only statement or an entry of WORKING-STORAGE may
@@ -133,7 +133,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statements, workingStorage));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"COBOL5842: EXEC {language}: the embedded {language} block has no END-EXEC.", errors[0]);
+        Assert.Contains($"COBOL5842: EXEC {language}: the embedded {language} block has no END-EXEC.", errors[0].ToString());
     }
 
     /// <summary>⛔ A source that declares EXEC as a data item and also holds a block left without its END-EXEC is read as
@@ -143,7 +143,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     public void ADeclaredExec_KeepsTheWholeSourceCobol_EvenWithAnUnterminatedBlock()
     {
         var errors = RecoverySources.Errors(RecoverySources.Program("EXEC SQL COMMIT.", "01 EXEC PIC X."));
-        Assert.True(errors.Count > 0 && !errors.Any(e => e.Contains("COBOL5818:") || e.Contains("COBOL5842:")),
+        Assert.True(errors.Count > 0 && !errors.Any(e => e.ToString().Contains("COBOL5818:") || e.ToString().Contains("COBOL5842:")),
             $"expected the COBOL reading's diagnostics and neither code, got:\n{RecoverySources.Listing(errors)}");
     }
 
@@ -194,7 +194,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statements));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"{Code}: EXEC SQL:", errors[0]);
+        Assert.Contains($"{Code}: EXEC SQL:", errors[0].ToString());
     }
 
     /// <summary>⛔ The period of a qualified SQL name is text of the block, not the end of its sentence:
@@ -211,7 +211,7 @@ public sealed class EmbeddedPrecompilerBlockTests
             "EXEC SQL SELECT T.A INTO :W-A FROM T END-EXEC.\nDISPLAY W-A.\n"
             + "EXEC SQL INSERT INTO S.T (A,B) VALUES (:W-REC.W-X,'Q') END-EXEC.\nMOVE 1 W-N."));
         Assert.True(errors.Count == 3, $"expected two blocks and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.All(errors.Take(2), e => Assert.Contains($"{Code}:", e));
-        Assert.Contains("'W-N'", errors[2]);
+        Assert.All(errors.Take(2), e => Assert.Equal(Code, e.Code));
+        Assert.Contains("'W-N'", errors[2].Message);
     }
 }

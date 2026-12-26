@@ -521,7 +521,7 @@ p.Item.Pic is { Category: PicCategory.NumericEdited } pe
 A floating-point edited item's *value* is read on exactly one path: the de-editing MOVE (§1.6 — it is class
 alphanumeric, so it is barred from arithmetic expressions and compares as characters). Every other reference
 (`DISPLAY`, `STRING`, `INSPECT`, `UNSTRING`, a relation condition, an intrinsic argument classified
-`CobolClass.NumericEditedDeEditing` in `IntrinsicArgumentRules.cs:319`, reference modification, the group image)
+`Table2Class.NumericEditedDeEditing` in `IntrinsicArgumentRules.cs:319`, reference modification, the group image)
 consumes the IMAGE and is already correct under D-EF1. So the `NumX.Dec` consumers this wave must verify under
 NATIVE arithmetic are: `NumericRenderer.Align`, the numeric store (`CobolNum.Store`/`TryStore` via
 `CobolDec.ToUnscaled`), and the edited store (a float-edited sender into a fixed-point edited receiver). Three,
@@ -632,7 +632,7 @@ The receiver store is the existing `CobolDec.ToUnscaled(receiverScale, mode)`, w
 | `MOVE float-edited TO alphanumeric` | the IMAGE moves (Table 16 row Numeric-edited → Alphanumeric: Yes) | unchanged |
 | `MOVE float-edited TO alphabetic` | **invalid** (Table 16: No) | `MoveTable16.cs` — already correct via the category |
 | `ADD/SUBTRACT/MULTIPLY/DIVIDE … GIVING float-edited`, `COMPUTE float-edited = …` | §6.4 arithmetic column | `ArithmeticEmitter` |
-| float-edited as an arithmetic SENDING operand | **rejected** — class alphanumeric (§2023:14.9.2.3 SR2, §2023:8.8.1.1) | `ExpressionBinder.NonNumericOperandKind` (`:400`) already rejects any `NumericEdited` operand, citing §2023:8.5.2.13 + §2023:8.5.2.1 Table 2 — correct for both forms, no change |
+| float-edited as an arithmetic SENDING operand | **rejected** — class alphanumeric (§2023:14.9.2.3 SR2, §2023:8.8.1.1) | `ArithmeticOperandScreen.NonNumericOperandKind` (`:400`) already rejects any `NumericEdited` operand, citing §2023:8.5.2.13 + §2023:8.5.2.1 Table 2 — correct for both forms, no change |
 | relation condition | alphanumeric comparison of the image (§2023:8.8.4.2.3 SR2) | unchanged |
 | `IS NUMERIC` class test | admitted by usage display (§2023:8.8.4.4.3 SR8); the category is not numeric, so §2023:8.8.4.4.4 GR3 n 2 makes it "all characters 0–9" — always FALSE for a real image (it contains `.`/`E`) | unchanged; a golden pins it |
 | `IS POSITIVE/NEGATIVE/ZERO` sign condition | §2023:8.8.4.7 requires a numeric operand — rejected | unchanged |
@@ -722,7 +722,7 @@ Probe `pb66d03` proves the floating-point literal channel already works end to e
 
 ### 9.6 The 2023 `PICTURE … EDITING` phrase
 
-Banned for this form (§1.2 / §2023:13.18.40.3 SR12a. `PictureAnalyzer.ValidateEditing` runs BEFORE the `E` scan
+Banned for this form (§1.2 / §2023:13.18.40.3 SR12a. `EditingPhraseAnalyzer.ValidateEditing` runs BEFORE the `E` scan
 today; the float analyzer rejects an `EDITING` phrase on a float-edited picture with `COBOL1645`'s
 character-1 leg before `ValidateEditing`'s SR10 ("character-1 shall appear at least once") can produce a
 confusing secondary error.

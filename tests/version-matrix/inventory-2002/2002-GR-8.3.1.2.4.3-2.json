@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-8.3.1.2.4.3-2",
  "rule-digest": "70b02872227a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundOperand.cs#BoundStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#QuotedLiteralOperand",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/8.3.3.5-National-literals/l1c19-national-hex-literal-not-alphanumeric; conformance:cases/8.3.3.5-National-literals/l1c19-national-literal-not-alphanumeric",
- "notes": "§2002:8.3.1.2.4.3 GR2: \"National literals are of the class and category national\". Observed at --std 2002: class national governs what the literal may be used for: the class violations are refused, national to numeric MOVE is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.5.4-2).",
+ "notes": "§2002:8.3.1.2.4.3 GR2: \"National literals are of the class and category national\". Observed at --std 2002: class national governs what the literal may be used for: the class violations are refused, national to numeric MOVE is accepted. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.3.3.5.4-2). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -48,9 +48,9 @@ public sealed class RecordDelimiterClauseTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, $"--std {edition}: expected {code}, the program compiled");
-        var hits = errors.Where(e => e.Contains(code, StringComparison.Ordinal)).ToList();
+        var hits = errors.Where(e => e.Code == code).ToList();
         Assert.True(hits.Count == 1, $"--std {edition}: expected exactly one {code}; got:\n{string.Join("\n", errors)}");
-        foreach (string text in named) Assert.Contains(text, hits[0], StringComparison.Ordinal);
+        foreach (string text in named) Assert.Contains(text, hits[0].ToString(), StringComparison.Ordinal);
     }
 
     private static void AssertCompiles(string source, int edition)
@@ -84,7 +84,7 @@ public sealed class RecordDelimiterClauseTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Program("               " + clause, Varying), edition);
         Assert.True(ok, $"--std {edition}: {string.Join("\n", errors)}");
-        Assert.DoesNotContain(warnings, w => w.Contains("RECORD DELIMITER", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Message.Contains("RECORD DELIMITER", StringComparison.Ordinal));
     }
 
     /// <summary>SR1 on both arms: a format 1 RECORD clause, and an entry with no RECORD clause whose one record is
@@ -169,7 +169,7 @@ public sealed class RecordDelimiterClauseTests
         {
             var (ok, errors, warnings) = EditionHarness.CompileFull(Program(select, select.EndsWith("LINE-SEQUENTIAL", StringComparison.Ordinal) ? "" : Varying, body: body), 85);
             Assert.True(ok, $"--std 85 {select.Trim()}: {string.Join("\n", errors)}");
-            Assert.Single(warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
+            Assert.Single(warnings, w => w.Code == "COBOL0903");
         }
     }
 

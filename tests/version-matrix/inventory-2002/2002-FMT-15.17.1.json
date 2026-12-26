@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.17.1",
  "rule-digest": "8ae90e3cff5f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.17@2002-DATE-OF-INTEGER-function/2002-FMT-15_17_1-legal; conformance:cases/15.17@2002-DATE-OF-INTEGER-function/2002-FMT-15_17_1",
  "notes": "§2002:15.17.1 format is FUNCTION DATE-OF-INTEGER ( argument-1 ): exactly one argument. Catalog row is Fixed 1..1 and RowArityRefused emits COBOL1504. At --std 2002 the legal control (2002-FMT-15_17_1-legal, one argument N) MATCHes its .out; the refusal case 2002-FMT-15_17_1 (two arguments) is refused COBOL1504 at 2002, sidecar refuse-at [2002]. Both ran on the pinned build."
 }

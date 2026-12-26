@@ -2,7 +2,7 @@
  "rule-id": "GR-14.8.4.3-p3",
  "rule-digest": "8bb56229ac3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordDescription.cs#Of; src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#Disagreement",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ExternalRecordDescription.cs#Of; src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#Disagreement",
  "test-ref": "conformance:cases/14.8.4-External-items/pb7957_external_strong_type_equivalence",
  "editions": "2023",
  "notes": "Each clause the equivalence of §2023:8.5.3.1 compares is a record of its own in the case, with equivalent controls (other data-names, another group level), the records of an external file and the CONSTANT RECORD presence. The comparison is the run time's at the activation, EC-EXTERNAL-FORMAT-CONFLICT. kb/Work PB7957."

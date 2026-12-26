@@ -121,7 +121,7 @@
 66 cccf2f717 | tests/Cobol.Net.Tests.Unit/TypeSameAsCompositionTests.cs | status A
 66 c66fce7be | src/Cobol.Net.Runtime/IO/ReportWriter.cs:166 | public List<(int Column, int Width)> IndicateFields { get; } = [];
 66 4cc02c0fc | src/Cobol.Net.Compiler/Binding/Bound/BoundInspect.cs:33 | public sealed record BoundInspectConvert(BoundOperand From, BoundOperand To, BoundOperand? Before, BoundOperan
-66 4cc02c0fc | src/Cobol.Net.Compiler/Binding/IntrinsicArgumentRules.cs:1082 | [CobolClass.Alphanumeric, CobolClass.NumericEditedDeEditing, CobolClass.National];
+66 4cc02c0fc | src/Cobol.Net.Compiler/Binding/IntrinsicArgumentRules.cs:1082 | [Table2Class.Alphanumeric, Table2Class.NumericEditedDeEditing, Table2Class.National];
 66 4cc02c0fc | src/Cobol.Net.Compiler/Binding/Procedure/Verbs/InspectBinder.cs:305 | private (BoundOperand Op, bool Figurative) InspectCharOperand(Core.InspectCharContext c)
 66 4cc02c0fc | src/Cobol.Net.Compiler/CodeGen/Roslyn/PlaceRenderer.cs:565 | public static string WriteBits(Place group, string bits) =>
 66 4cc02c0fc | src/Cobol.Net.Compiler/CodeGen/Roslyn/RuntimeApi.cs:720 | public static string InspectReplace(string image, string kinds, string pats, string reps, string befs, string 

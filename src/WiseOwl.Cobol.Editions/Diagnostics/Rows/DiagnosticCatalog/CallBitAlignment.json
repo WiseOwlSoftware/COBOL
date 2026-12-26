@@ -1,0 +1,31 @@
+{
+  "name": "CallBitAlignment",
+  "code": "COBOL1683",
+  "id": "call-bit-alignment",
+  "severity": "error",
+  "title": [
+    "A bit data item passed BY REFERENCE (ISO §2023:14.9.4.3 syntax rule 6) or used as the CALL RETURNING ",
+    "item (rule 8) shall be aligned on a byte boundary, and its subscripts and reference-modification ",
+    "leftmost position shall consist of only fixed-point numeric literals or all-literal arithmetic ",
+    "expressions without exponentiation — the referenced address must be statically byte-aligned."
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR6/SR8 / §2023:8.5.1.6.3",
+  "no1985Reason": "No1985Boolean",
+  "arms": [
+    {
+      "name": "BitItemReferenceModification",
+      "template": "{0} '{1}': a bit item's reference-modification {2} {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "BitItemSubscripts",
+      "template": "{0} '{1}': a bit item's subscripts {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "StartsAtBitRecordAlignedByte",
+      "template": "{0} '{1}' starts at bit {2} of its record — {3} shall be aligned on a byte boundary ({4} / {5})",
+      "citations": []
+    }
+  ]
+}

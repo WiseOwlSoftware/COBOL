@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.5.1-2",
  "rule-digest": "80c205587275",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#TryResolve; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConditionNames.cs#TryResolveCondition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#TryResolve; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConditionNames.cs#TryResolveCondition",
  "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-GR-8_4_5_1-2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_1-p1",
  "notes": "§2014:8.4.5.1 GR2. A single identified item is the referenced item: 2002-GR-8_4_5_1-2 (OUTER) and 2002-SR-8_4_5_1-p1 (GLOBL, the only item in the set, not the nearer local)."
 }

@@ -1,0 +1,92 @@
+{
+  "name": "RaisingObjectOperandRule",
+  "code": "COBOL4211",
+  "id": "raising-object-operand-rule",
+  "severity": "error",
+  "title": [
+    "The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be ",
+    "an object reference and shall not be a universal object reference, and the class (or a superclass) or ",
+    "interface its description names — the containing object's class for ACTIVE-CLASS — shall be specified, ",
+    "with the same presence or absence of FACTORY, in the RAISING phrase of the procedure division header. ",
+    "The site names the sub-rule it caught."
+  ],
+  "citation": "ISO §2023:14.9.18.2 / §2023:14.9.18.3 SR4 / §2023:14.9.14.2 / §2023:14.9.14.3 SR5",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL4211 — the RAISING phrase of a GOBACK or EXIT statement names an identifier-1 that breaks the",
+    "statement's object-reference rule (GOBACK §2023:14.9.18.3 SR4, EXIT §2023:14.9.14.3 SR5): it is",
+    "not an object reference (NULL included — it references no object), it is a universal object reference",
+    "(sub-rule d)), or what its description names is not specified in the RAISING phrase of the procedure division",
+    "header (a) class, b) interface, c) ACTIVE-CLASS).",
+    "Split off COBOL0849, which had carried this mandatory rule beside the Annex A.4.10 decline."
+  ],
+  "arms": [
+    {
+      "name": "PredefinedNullReferencesNoObjectObject",
+      "template": [
+        "{0} NULL: the predefined NULL references no object, and the object referenced by identifier-1 is what becomes the ",
+        "exception object in the activating runtime element ({1}; {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.13.3 GR3b",
+          "later": "§2023:14.9.18.4 GR1b.2",
+          "y2002": "§2002:14.8.13.3 GR3b",
+          "y2014": "§2014:14.9.13.3 GR3b"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1NotUniversalObjectReference",
+      "template": "{0} '{1}': identifier-1 shall not be a UNIVERSAL object reference ({2})",
+      "citations": []
+    },
+    {
+      "name": "NoClassInterfaceRaisingPhraseProcedure",
+      "template": [
+        "{0}: no class or interface the RAISING phrase of the procedure division header of the containing source element ",
+        "specifies can be the one '{1}' names in an expansion — it shall be specified there ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "InterfaceConformInterfaceSpecifiedRaisingPhrase",
+      "template": [
+        "{0}: its interface '{1}' shall conform to an interface specified in the RAISING phrase of the procedure division ",
+        "header of the containing source element — interface conformance per {rule0}, and ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.8.2.3",
+          "later": "§2023:9.3.8.2.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RaisingPhraseProcedureDivisionHeaderSpecifies",
+      "template": [
+        "{0}: the RAISING phrase of the procedure division header specifies '{1}', and the FACTORY phrase is {2}specified in ",
+        "the description of identifier-1 — its presence or absence shall be the same in both ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ItselfSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} shall itself be specified in the RAISING phrase of the procedure division header of the containing source ",
+        "element ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SuperclassSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} (or a superclass) shall be specified in the RAISING phrase of the procedure division header of the ",
+        "containing source element ({2})"
+      ],
+      "citations": []
+    }
+  ]
+}

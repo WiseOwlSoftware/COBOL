@@ -1,0 +1,42 @@
+{
+  "name": "RenamesRangeContent",
+  "code": "COBOL2561",
+  "id": "renames-range-content",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.45.3 syntax rule 8: \"None of the items within the range, including data-name-2 and data-name-3, ",
+    "if specified, shall be of class object, message-tag, or pointer, a strongly-typed group item, an item ",
+    "subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table.\" ",
+    "This code names the class, variable-length (a dynamic-length elementary item or dynamic-capacity table, ",
+    "§2023:8.5.1.11.1) and occurs-depending arms; the strongly-typed arms report COBOL1532."
+  ],
+  "rule1985": "§1985:VI.5.11.3 SR6",
+  "doc": [
+    "COBOL2561 — an item within a level-66 RENAMES range has a shape §2023:13.18.45.3 SR8 bars.",
+    "The range is enumerated over the declaration tree (§2023:13.18.45.4 GR1/GR2) by",
+    "<c>ResolveRedefinesPass.RenamesRangeFault</c>; the strongly-typed arms of the same rule are COBOL1532's."
+  ],
+  "arms": [
+    {
+      "name": "NoneItemsWithinRangeIncludingData",
+      "template": [
+        "'{0}' RENAMES {1}{2}: {3}; none of the items within the range, including data-name-2 and data-name-3, {cite0} ",
+        "({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "if specified, can be variable occurrence data items",
+          "later": "shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table",
+          "y2002": "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, or a variable-occurrence data item",
+          "y2014": "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or an occurs-depending table"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.45.3 SR8",
+          "y2002": "§2002:13.16.43.2 SR7",
+          "y2014": "§2014:13.18.45.2 SR8"
+        }
+      ]
+    }
+  ]
+}

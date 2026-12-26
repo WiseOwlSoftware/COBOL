@@ -2,7 +2,7 @@
  "rule-id": "GR-8.1.2-p16",
  "rule-digest": "233dab2e2a25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_2023; conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_national_mixed",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.1.2: the values are identical in both sets (same ORD) and compare equal across classes (l1c32 R7-1 to R7-4); MATCH at 2023; add 2023."

@@ -1,0 +1,34 @@
+{
+  "name": "RaiseOperandRule",
+  "code": "COBOL0848",
+  "id": "raise-operand-rule",
+  "severity": "error",
+  "title": [
+    "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 ",
+    "shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" ",
+    "(§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002."
+  ],
+  "citation": "ISO §2023:14.9.29.2; §2023:14.9.29.3 SR2",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0848 — the operand of a RAISE statement.",
+  "arms": [
+    {
+      "name": "NullSuperNotSpecifiedRaisedObject",
+      "template": "RAISE {0}: NULL and SUPER shall not be specified as the raised object ({1})",
+      "citations": []
+    },
+    {
+      "name": "Identifier1UsageObjectReferenceData",
+      "template": "{0} '{1}': identifier-1 shall be a USAGE OBJECT REFERENCE data item ({2})",
+      "citations": []
+    },
+    {
+      "name": "ExceptionNameKeywordExceptionIntroducesWrite",
+      "template": [
+        "{0} {1}: '{1}' is an exception-name, which the keyword EXCEPTION introduces — write {0} EXCEPTION {2} ({3}); without ",
+        "it the word stands as identifier-1, an object reference, and no data item of that name is declared"
+      ],
+      "citations": []
+    }
+  ]
+}

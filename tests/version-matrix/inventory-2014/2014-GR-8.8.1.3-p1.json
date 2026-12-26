@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.1.3-p1",
  "rule-digest": "bcd3119ae354",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#InForce; src/WiseOwl.Cobol.Compiler/Binding/NativeArithmeticOperations.cs#IsNativeUsage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/BinderContext.cs#OperationArithmetic; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardIntermediate; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#InForce; src/WiseOwl.Cobol.Compiler/Binding/Bound/NativeOperands.cs#IsNativeUsage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/BinderContext.cs#OperationArithmetic; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardIntermediate; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
  "test-ref": "conformance:cases/8.8.1@2014-Arithmetic-expressions/2014-GR-8_8_1_3-p1",
  "notes": "§2014:8.8.1.3 p1. Arms: standard arithmetic in effect (2002-GR-8_8_1_2-p1 DEC=1.00); native usages BINARY-LONG (same case), FLOAT-LONG (pb6730_sum_clause_native_under_standard), FLOAT-SHORT in a comparison (pb7740); BINARY-CHAR, BINARY-SHORT, BINARY-DOUBLE and FLOAT-EXTENDED (this draft: 0.99 and the binary digits)."
 }

@@ -784,7 +784,7 @@ both, so slice 6 moves no measurable allocation; the `None` budget holds. Time r
 
 **Step 6b, slice 7 (kb/Work PB5932, the function-prototype-names resolved by `SymbolTable.Identify`): the `None` row against the
 parent.** Slice 7 changes where every element's user-defined functions are made and read (the symbol table, made twice per element as
-`BinderDriver.UserFunctionsOf` was, now always as the element's own table where a forest with no specifier shared the group's view), so
+`CompilationGroupBinder.UserFunctionsOf` was, now always as the element's own table where a forest with no specifier shared the group's view), so
 it measures the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project
 tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'` twice in a detached worktree of the slice's commit
 (4525d45aae) and twice in one of its parent `84097a3e22`, alternating (parent, slice, slice, parent). Allocated bytes per front end and
@@ -880,7 +880,7 @@ compilation is identified through the new path, so the slice measures the no-lis
 Windows host, the built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*'` on the parent `8dd07d2eab` and
 the `listing-step-6b-r1` branch, alternating (parent, branch, branch, parent, then branch, branch, parent). The first build
 (0b3ea76906) read the reference's head word twice and a qualified reference's qualifier words twice; the measured branch (8e36bf0de5)
-reads each once (`WrittenQualifiedName.OfRead`). Allocated bytes per front end and bind:
+reads each once (`WrittenReference.Name`). Allocated bytes per front end and bind:
 
 | Program | Listing | Parent 8dd07d2eab (3 runs) | First build 0b3ea76906 | Branch 8e36bf0de5 |
 |---|---|---|---|---|

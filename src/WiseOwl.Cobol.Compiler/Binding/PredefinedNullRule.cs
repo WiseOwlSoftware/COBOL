@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// method invocation; or in a pointer-or-object-reference relation condition".
 /// <para>The grammar parses NULL wherever a non-numeric literal may stand (a superset parse: <c>nonNumericLiteral</c>
 /// carries the <c>predefinedNull</c> arm), so every consumer of that rule meets it. The PROCEDURE DIVISION operands
-/// meet it through <c>ExpressionBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly — a
+/// meet it through <c>LiteralOperandBinder.NonNumericLiteralOperand</c>; the positions that read a literal directly — a
 /// constant entry's AS operand, a VALUE clause operand, a concatenation operand, an externalized name — each ask
 /// this, so the refusal names ONE rule with ONE text wherever the slot is (a
 /// constant entry's decoder that assumed the last arm was a boolean literal would throw on NULL, and a VALUE clause
@@ -38,13 +38,6 @@ internal static class PredefinedNullRule
             UnreservedKeywordReference.Report(edition, "NULL");
             return;
         }
-        edition.Error(DiagnosticCatalog.PredefinedNullContext,
-            "NULL is the predefined address / object reference — an identifier ("
-            + edition.Edition.CiteRuleFrom2002("§2002:8.4.2.1.1 Format 8", "§2023:8.4.3.1.2 Format 8", y2014: "§2014:8.4.2.1.1 Format 8") + "; "
-            + edition.Edition.CiteFrom2002("§2002:8.4.2.7", "§2023:8.4.3.7", y2014: "§2014:8.4.2.7") + "), "
-            + $"not a literal or a figurative constant — and {edition.Edition.CiteRule("§2023:8.4.3.10.3 SR1", "§2023:8.4.3.10.3 SR1", y2002: "§2002:8.4.2.10.2 SR1", y2014: "§2014:8.4.2.10.2 SR1")} admits it only as a sending operand in "
-            + "an INITIALIZE or a SET statement, as an argument in a program-prototype CALL, a function-prototype "
-            + "activation or a method invocation, or in a pointer-or-object-reference relation condition; "
-            + position + " is none of these");
+        edition.Error(DiagnosticArms.PredefinedNullContext.NullPredefinedAddressObjectReferenceIdentifier, position);
     }
 }

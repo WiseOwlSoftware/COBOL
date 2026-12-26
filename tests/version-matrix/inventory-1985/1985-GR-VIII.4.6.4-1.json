@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.6.4-1",
  "rule-digest": "efaea9d94438",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationTargetRecordId; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationTargetRecordId; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_not_open_statements; conformance:cases/14.9.32-RELEASE/pb348_from_into_move_rules_2023",
  "notes": "§1985:VIII.4.6.4 GR1: \"The file referenced by the file-name associated with record-name-1 must be a mass storage ...\" Observed at --std 85: REWRITE on INPUT and OUTPUT gave 49. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-3, GR-14.9.35.4-2).",
  "next": {

@@ -1,0 +1,46 @@
+{
+  "name": "ClassConditionOperandClass",
+  "code": "COBOL2200",
+  "id": "class-condition-operand-class",
+  "severity": "error",
+  "title": [
+    "A class condition's identifier-1 references a data item of class index, message-tag, object, or ",
+    "pointer, or a variable-length group. ISO §2023:8.8.4.4.3 SR1: \"Identifier-1 shall not reference a data ",
+    "item of class index, message-tag, object, or pointer, nor a strongly-typed group, nor a ",
+    "variable-length group.\""
+  ],
+  "citation": "§2023:13.18.60.4",
+  "rule1985": "§1985:VI.6.3.1.2",
+  "doc": [
+    "A class condition's identifier-1 references a data item of class index, message-tag, object or",
+    "pointer, or a variable-length group. ISO §2023:8.8.4.4.3 SR1 closes the operand: \"Identifier-1 shall not",
+    "reference a data item of class index, message-tag, object, or pointer, nor a strongly-typed group, nor a",
+    "variable-length group.\"",
+    "<para>⛔ IT IS A WRONG ANSWER THAT WAS BEING GIVEN, NOT A MISSING REFUSAL. An index data",
+    "item's storage profile carries category NUMERIC (the occurrence number IS a number), so",
+    "<c>IF IX IS NUMERIC</c> over a USAGE INDEX item compiled clean and printed TRUE — the exact contradiction",
+    "of §2023:13.18.60.4 GR10, \"The class and category of an index data item are index\". The class question about a",
+    "class-INDEX item was answered as though its class were numeric.</para>"
+  ],
+  "comment": [
+    "The class condition's §2023:8.8.4.4.3 OPERAND rules. The screen does not return",
+    "early unless the operand's category is boolean: SR1 is asked of every operand and SR3/SR5 each have an",
+    "arm. SR4 and SR8 keep COBOL0844, which already reported them; these are the rules that had",
+    "none. ⛔ SR1 is ONE rule reported through TWO codes — its strongly-typed-group arm stays in the",
+    "COBOL1533 strong-typing family (StrongClassCondition), which is split by rule on purpose."
+  ],
+  "arms": [
+    {
+      "name": "ClassConditionIdentifier1NotReference",
+      "template": "a class condition's identifier-1 {cite0}",
+      "citations": [
+        {
+          "y1985": "must reference a data item whose usage is explicitly or implicitly DISPLAY, and shall not reference {0} (§1985:VI.6.3.1.2)",
+          "later": "shall not reference {0} (ISO §2023:8.8.4.4.3 SR1)",
+          "y2002": "shall not reference {0} (ISO §2002:8.8.4.1.3.2 SR1)",
+          "y2014": "shall not reference {0} (ISO §2014:8.8.4.1.3.2 SR1)"
+        }
+      ]
+    }
+  ]
+}

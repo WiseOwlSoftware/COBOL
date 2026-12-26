@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.24.3-3",
  "rule-digest": "25a4cd3afcb9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Sender; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#CanBeZeroLengthItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#SubstitutesForZeroLength; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Sender; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundMove.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#CanBeZeroLengthItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#SubstitutesForZeroLength; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/14.9.24@2014-MOVE-statement/2014-GR-14_9_24_3-3; conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move; conformance:cases/14.9.25-MOVE/pb425-boolean-zero-length-to-numeric",
  "notes": "§2014:14.9.24.3 GR3. B\"\" into a dynamic-length item gives length 0, the exception to acting as ZERO (draft). Suite arm: B\"\" acting as ZERO (pb425 B- lines, pb425-boolean-zero-length-to-numeric). Draft: refute/same-056-drafts/2014-GR-14.9.24.3-3-dynamic.cob."
 }

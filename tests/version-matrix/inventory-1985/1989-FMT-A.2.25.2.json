@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.25.2",
  "rule-digest": "490671734bf1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#TableAllPlace; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ArgArray; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#TableAllPlace; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ArgArray; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs",
  "test-ref": "conformance:cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf05_06",
  "notes": "§1989:A.2.25.2 \"FUNCTION MEDIAN ( { argument-1 } … )\" Written as printed it compiles and runs; 22 further illegal forms with MEDIAN (no list, \"()\", too many or too few arguments, wrong operands) are refused and 6 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

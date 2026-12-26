@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The <c>&gt;&gt;DEFINE</c> directive (ISO §2023:7.3.11) Wave-D behaviour in <see cref="ConditionalCompilationProcessor"/>:
+/// The <c>&gt;&gt;DEFINE</c> directive (ISO §2023:7.3.11) Wave-D behaviour in <see cref="TextManipulationDriver"/>:
 /// the §2023:7.3.11.3 SR2 no-OVERRIDE redefinition check (COBOL1618), the GR3 OVERRIDE phrase, and the GR4
 /// <c>AS PARAMETER</c> operating-environment source.
 /// </summary>
@@ -18,8 +18,8 @@ public sealed class ConditionalCompilationDefineTests
     {
         var bag = new DiagnosticBag();
         string outp = edition is { } level
-            ? ConditionalCompilationProcessor.Process(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
-            : ConditionalCompilationProcessor.Process(src, diagnostics: bag, sourcePath: "t.cob");
+            ? TextManipulationDriver.Process(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
+            : TextManipulationDriver.Process(src, diagnostics: bag, sourcePath: "t.cob");
         return (outp, bag);
     }
 
@@ -177,7 +177,7 @@ public sealed class ConditionalCompilationDefineTests
         try
         {
             var bag = new DiagnosticBag();
-            string text = ConditionalCompilationProcessor.Process(
+            string text = TextManipulationDriver.Process(
                 $">>DEFINE {name} AS PARAMETER\n>>IF {name} > 0\nPOSITIVE\n>>END-IF\n>>IF {name} = {digits}\nEQUAL\n>>END-IF\n>>DEFINE {name} AS {digits}\n",
                 diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
             Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));

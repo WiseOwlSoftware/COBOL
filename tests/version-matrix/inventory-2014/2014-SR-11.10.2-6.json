@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-11.10.2-6",
  "rule-digest": "8edbef759fb9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind",
  "test-ref": "conformance:cases/11.10@2014-PROGRAM-ID-paragraph/2014-SR-11_10_2-6; conformance:cases/11.10-PROGRAM-ID/pb1507-recursive-in-initial-program; conformance:cases/11.10@2014-PROGRAM-ID-paragraph/2014-SR-11_10_2-6-legal",
  "notes": "§2014:11.10.2 SR6. RECURSIVE in a program an initial program contains directly (pb1507-recursive-in-initial-program) or indirectly (placed, COBOL2755) is refused; the control without INITIAL runs."
 }

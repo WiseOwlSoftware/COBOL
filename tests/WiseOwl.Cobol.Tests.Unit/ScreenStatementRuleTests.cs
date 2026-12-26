@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -601,7 +602,7 @@ public sealed class ScreenStatementRuleTests
             var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var context = new EditionContext(edition);
-            var bound = new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
+            var bound = new CompilationGroupBinder().Bind(parsed.Tree!, context, parsed.Directives);
             List<BoundStatement> statements = [];
             var programs = bound.Units.Select(u => u.Bound).Concat(bound.ClassUnits.SelectMany(c => new[] { c.Bound, c.FactoryBound }));
             foreach (var statement in programs.SelectMany(p => p.Paragraphs).SelectMany(p => p.Statements)) Flatten(statement, statements);

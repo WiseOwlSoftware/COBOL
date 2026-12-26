@@ -1,0 +1,22 @@
+{
+  "name": "StandardCompareArgument",
+  "code": "COBOL1663",
+  "id": "standard-compare-argument",
+  "severity": "error",
+  "title": [
+    "A FUNCTION STANDARD-COMPARE argument violates ISO §2023:15.85.3: ordering-name-1 shall be a name associated ",
+    "with a cultural ordering table in the ORDER TABLE clause of the SPECIAL-NAMES paragraph (r5; §2023:15.3 ",
+    "argument type 12, and §2023:12.3.7.3 SR9 makes this function the only place such a name may be specified), ",
+    "and argument-4 shall be a positive nonzero integer (r6). The §2023:15.85.2 general format admits at most one ",
+    "of each, so a second ordering-name or a second level violates the format."
+  ],
+  "citation": "ISO §2023:15.85.3 AR5 / r6 / §2023:15.85.2",
+  "no1985Reason": "No1985OrderTable",
+  "arms": [
+    {
+      "name": "FunctionStandardCompare",
+      "template": "FUNCTION STANDARD-COMPARE {0}",
+      "citations": []
+    }
+  ]
+}

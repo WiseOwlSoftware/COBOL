@@ -1,0 +1,38 @@
+{
+  "name": "ClassConditionNotStandardFloat",
+  "code": "COBOL2215",
+  "id": "class-condition-not-standard-float",
+  "severity": "error",
+  "title": [
+    "A FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET or FLOAT-NOT-A-NUMBER-SIGNALING class ",
+    "condition references an operand that is not described with a standard floating-point usage. ISO ",
+    "§2023:8.8.4.4.3 SR7: \"If the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or ",
+    "FLOAT-NOT-A-NUMBER-SIGNALING phrase is specified, identifier-1 shall reference a data item described ",
+    "with a standard floating-point usage.\""
+  ],
+  "no1985Reason": "No1985Float",
+  "doc": [
+    "COBOL2215 — a FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING] class condition over an",
+    "operand that is not described with a STANDARD floating-point usage (ISO §2023:8.8.4.4.3 SR7). The",
+    "SET Format 15 twin of the same restriction is COBOL1940 (§2023:14.9.39.3 SR32)."
+  ],
+  "arms": [
+    {
+      "name": "IfFloatInfinityFloatNotNumber",
+      "template": [
+        "{0}: if the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or FLOAT-NOT-A-NUMBER-SIGNALING phrase is ",
+        "specified, identifier-1 shall reference a data item described with a standard floating-point usage ",
+        "(FLOAT-BINARY-32/-64/-128, FLOAT-DECIMAL-16/-34 — not FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or COMP-2) ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.8.4.1.3.2 SR7",
+          "later": "§2023:8.8.4.4.3 SR7",
+          "y2002": "§2014:8.8.4.1.3.2 SR7",
+          "y2014": "§2014:8.8.4.1.3.2 SR7"
+        }
+      ]
+    }
+  ]
+}

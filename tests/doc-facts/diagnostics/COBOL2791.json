@@ -6,7 +6,7 @@
       "id": "inherits-clause-rule",
       "severity": "error",
       "title": "The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule: §2023:11.3.3 SR3 — object-class-name-2 shall not be the name of the class declared by this class definition; SR4 — object-class-name-2 shall not inherit from object-class-name-1 directly or indirectly; SR5 — object-class-name-2 shall not be the name of a class defined with the FINAL clause; SR7 — a given class name shall not appear more than once in an INHERITS clause; §2023:11.6.3 SR3 — interface-name-2 shall not inherit directly or indirectly from interface-name-1; SR6 — a given interface-name shall not appear more than once in an INHERITS clause; and of a class that inherits from several classes, §2023:11.3.3 SR6 — two different inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught.",
-      "rule": "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
+      "rule": "ISO §2023:11.6.3 SR3, SR6 / §2023:11.3.3 SR3, SR4, SR5, SR6, SR7 / §2023:11.3.4 GR3 / §2002:11.2.2 SR7",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

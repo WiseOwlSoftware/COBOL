@@ -1,0 +1,39 @@
+{
+  "name": "ReturnInGlobalDeclarative",
+  "code": "COBOL2102",
+  "id": "return-in-global-declarative",
+  "severity": "error",
+  "title": [
+    "A statement that returns from the source element is written inside a declarative procedure whose USE ",
+    "statement carries the GLOBAL phrase. ISO §2023:14.9.18.3 SR1: \"The GOBACK statement shall not be specified ",
+    "in a declarative procedure for which the GLOBAL phrase is specified in the associated USE statement\", ",
+    "and §2023:14.9.14.3 SR2 states the same prohibition for the Format-2 EXIT statement. A GLOBAL declarative ",
+    "may be selected on behalf of a CONTAINED program (§2023:14.9.49.4 GR4b) while running in the DECLARING ",
+    "program's data, so \"return to the activator\" has no single meaning there. Move the return out of the ",
+    "declarative — let the declarative fall through to its own end — or drop the GLOBAL phrase from the USE ",
+    "statement. A GOBACK written OUTSIDE the declarative but executed within its RANGE is legal source ",
+    "and is governed by §2023:14.9.18.4 GR6 (EC-FLOW-GLOBAL-GOBACK) instead, at run time."
+  ],
+  "citation": "ISO §2023:14.9.18.3 SR1 / §2023:14.9.14.3 SR2",
+  "rule1985": "§1985:X.5.4.3 SR2",
+  "doc": [
+    "COBOL2102 — the GLOBAL-declarative prohibition: ISO §2023:14.9.14.3 SR2 (EXIT Format 2) and",
+    "§2023:14.9.18.3 SR1 (GOBACK), which are the same sentence about two statements."
+  ],
+  "comment": [
+    "COBOL2102 / COBOL2103 — THE TWO PLACEMENT RULES THE EXIT / GOBACK / RESUME FAMILY SHARES",
+    "Each of the two is written down THREE TIMES in the standard, once per",
+    "statement under its own ordinal — §2023:14.9.14.3 SR2 / §2023:14.9.18.3 SR1 / §2023:14.9.33.3 SR2 for the GLOBAL",
+    "declarative, and §2023:14.9.14.3 SR6 / §2023:14.9.18.3 SR5 / §2023:14.9.33.3 SR1 for the \"declarative or PERFORM WHEN\"",
+    "position — so ONE descriptor per RULE carries the shared explanation and each raising site supplies its",
+    "own statement and its own ordinal (the EcRaiseSite value). RESUME keeps COBOL0712/0713: its rules are",
+    "about the whole statement and carry a second sentence (the NEXT STATEMENT operand) these do not."
+  ],
+  "arms": [
+    {
+      "name": "NotSpecifiedDeclarativeProcedureWhoseUse",
+      "template": "{0} shall not be specified in a declarative procedure whose USE statement carries the GLOBAL phrase ({1})",
+      "citations": []
+    }
+  ]
+}

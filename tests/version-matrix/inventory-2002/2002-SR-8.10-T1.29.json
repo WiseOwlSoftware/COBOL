@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.10-T1.29",
  "rule-digest": "492daa2033ce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs#LocalePredicates.setLocaleAhead",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_29-2",
  "notes": "§2002:8.10 (the context-sensitive words table row for LC_MONETARY: the SET statement) with §2002:8.3.1.1 SR3. The case declares LC_MONETARY as a data-name and uses the keyword in SET LOCALE LC_MONETARY TO USER-DEFAULT and TO SYSTEM-DEFAULT: a compiler that reserved the word everywhere refuses the declaration, one that stopped admitting the keyword refuses the clause, and either would change the output. Passes at --std 2002 with the output shown. Code: cobolWord admits the token as a user word and the context-sensitive table row (introduced 2002) lets the clause grammar take it as the keyword."
 }

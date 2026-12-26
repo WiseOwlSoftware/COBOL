@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.54",
  "rule-digest": "20f026b3fd46",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.60-MEAN-function/AR-15_60_3-1; conformance:cases/15.60.3-Argument-rule/stat-mean-arg-class-numeric; conformance:cases/15.60-MEAN-function/rv_mean_is_no_integer_operand",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: line 1.5 (MEAN(1 2)) of AR-15_60_3-1, so the type is numeric. Alphanumeric argument refused."

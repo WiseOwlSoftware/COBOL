@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.46.3-7",
  "rule-digest": "6ed4e6b173cc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryImageWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryImageWidth",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/_unassigned/pb2964_length_bit_variable_group; conformance:cases/14.9.11-DISPLAY/pb244_vlg_display_element_tables; conformance:cases/_unassigned/pb24_length_variable_length_group; conformance:cases/15.50.4-Returned-value-rules/suite14_length_dynamic_item_in_table_and_group",
  "notes": "§2014:15.46.3 RV7. Arms: a) fixed items and b) current dynamic lengths, VLG=9, VLN=10; c) dynamic-capacity table at current capacity, DCG0=002, DCG4=014; all together MIX=020. Dynamic items inside a table element or a subordinate group: suite14_length_dynamic_item_in_table_and_group."
 }

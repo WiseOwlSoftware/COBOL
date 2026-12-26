@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.58.3-2",
  "rule-digest": "2f15218b7dce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryRunWalk.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/13.18.58-TYPEDEF/l1-typedef-name-no-storage; conformance:cases/13.18.58-TYPEDEF/GR-13_18_58_4-2",
  "notes": "A type declaration allocates nothing; giving it storage would let the refused reference compile."
 }

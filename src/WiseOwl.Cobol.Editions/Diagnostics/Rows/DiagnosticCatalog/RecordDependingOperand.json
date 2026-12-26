@@ -1,0 +1,58 @@
+{
+  "name": "RecordDependingOperand",
+  "code": "COBOL2922",
+  "id": "record-depending-operand",
+  "severity": "error",
+  "title": [
+    "The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not one the rule admits. ISO ",
+    "§2023:13.18.43.3 SR6: 'Data-name-1 shall describe an elementary unsigned integer in the working-storage, ",
+    "local-storage, or linkage section.' A group item, a signed or non-integer item, or an item described in ",
+    "the file section (the record itself included) is refused; describe the length item in working-storage."
+  ],
+  "citation": "ISO §2023:13.18.43.3 SR6",
+  "rule1985": "§1985:VII.3.8.3 SR4",
+  "doc": [
+    "COBOL2922 — §2023:13.18.43.3 SR6: the data-name-1 of a Format 2 RECORD clause's DEPENDING phrase is",
+    "not an elementary unsigned integer described in the working-storage, local-storage or linkage section.",
+    "One code for the rule's three obligations, each a row of <c>RecordClauseRules</c>; the",
+    "message names the one broken."
+  ],
+  "arms": [
+    {
+      "name": "RecordClauseDependingGroupItemData",
+      "template": "{0} '{1}': the RECORD clause's DEPENDING ON '{2}' is a group item; {cite0} ({3})",
+      "citations": [
+        {
+          "y1985": "data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
+          "later": "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecordClauseDependingNotUnsignedInteger",
+      "template": "{0} '{1}': the RECORD clause's DEPENDING ON '{2}' is not an unsigned integer; {cite0} ({3})",
+      "citations": [
+        {
+          "y1985": "data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
+          "later": "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecordClauseDependingDescribedDataName",
+      "template": "{0} '{1}': the RECORD clause's DEPENDING ON '{2}' is described in the {3}; {cite0} ({4})",
+      "citations": [
+        {
+          "y1985": "data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
+          "later": "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

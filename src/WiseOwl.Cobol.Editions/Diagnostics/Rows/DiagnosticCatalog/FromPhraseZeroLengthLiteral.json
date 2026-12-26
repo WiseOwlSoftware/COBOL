@@ -1,0 +1,27 @@
+{
+  "name": "FromPhraseZeroLengthLiteral",
+  "code": "COBOL1915",
+  "id": "from-phrase-zero-length-literal",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.32.3 syntax rule 4: \"Literal-1 shall not be a zero-length literal.\" A RELEASE statement ",
+    "writes literal-1 as the sending operand of the FROM phrase, and a zero-length alphanumeric literal ",
+    "there has no characters to move into record-name-1. The rule is stated for RELEASE only — the FROM ",
+    "phrases of WRITE (§2023:14.9.51.3) and REWRITE (§2023:14.9.35.3) carry no such sentence, so this diagnostic ",
+    "does not reach them."
+  ],
+  "citation": "ISO §2023:14.9.32.3 SR4",
+  "no1985Rule": "1985 RELEASE takes no literal operand (its general format §1985:XI.4.2.2 prints 'RELEASE record-name-1 [ FROM identifier-1 ]'), and a FROM literal and a zero-length literal are later constructs (rows from-literal-2002 and zero-length-literal-2014), so the gate refuses the source before this rule is asked.",
+  "doc": [
+    "COBOL1915 — ISO §2023:14.9.32.3 SR4, RELEASE's own zero-length-literal rule. It is",
+    "RELEASE's alone: neither §2023:14.9.51.3 nor §2023:14.9.35.3 states it for the FROM phrase, so it rides the verb's",
+    "rules row rather than every FROM phrase."
+  ],
+  "arms": [
+    {
+      "name": "FromPhrase",
+      "template": "{0}: {1}",
+      "citations": []
+    }
+  ]
+}

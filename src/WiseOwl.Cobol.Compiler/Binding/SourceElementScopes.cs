@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -16,7 +15,7 @@ using Core = CobolParserCore;
 /// §2023:8.4.6.4 REPOSITORY scope of each element (<see cref="RepositoryScopeFor"/>), the §2023:8.3.2.2 user-word census of each
 /// element (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>, <see cref="CensusOf(OoMethodSymbol)"/>) and the reference-use
 /// recorder (<see cref="RecordReferenceUse"/>). The bind session makes one per compilation, before the class table
-/// (<c>BinderDriver.CollectUnits</c>), so a program-only group reaches it without the OO table, and a change to the non-OO
+/// (<c>SourceUnitForest.Collect</c>), so a program-only group reaches it without the OO table, and a change to the non-OO
 /// §2023:8.3.2.2 rule edits this file alone. The class table registers its one OO question, which method a method definition
 /// declares (<see cref="LocateMethodsBy"/>), when it is made.
 /// </summary>
@@ -39,6 +38,9 @@ internal sealed class SourceElementScopes
     /// section 6.7.1, "Step 6b, the entry ids"): every element's table and the group tier enter the names they declare here, so an
     /// entry id is unique in the group. Every binder of the group reaches this one (<c>DataBinder.Elements</c>).</summary>
     internal EntryStore Entries { get; } = new();
+
+    /// <summary>The parse trees behind the group's report descriptions and VARYING counters (<see cref="Binding.ClauseSyntax"/>).</summary>
+    internal ClauseSyntax ClauseSyntax { get; } = new();
 
     private readonly EditionContext _edition;
     private readonly DirectiveTimeline<CompilationVariableEvent> _variables;
@@ -84,7 +86,7 @@ internal sealed class SourceElementScopes
         if (CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
         using (_edition.At(written ?? site as Antlr4.Runtime.ParserRuleContext))   // at the word, where the caller holds it
-            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
+            _edition.Error(UserWordCensus.Conflict(name, first, kind, _edition.Edition));
         return true;
     }
 
@@ -93,7 +95,7 @@ internal sealed class SourceElementScopes
     /// (<see cref="RecordReferenceUse"/>) record into the same object whatever order they run in. A method's is its
     /// symbol's (<see cref="CensusOf(OoMethodSymbol)"/>), found through the class table's method question
     /// (<see cref="LocateMethodsBy"/>). Every other element's is kept here by its parse node: a program's (outermost or
-    /// contained, the node its identification division hangs from: <c>BinderDriver.BindUnitData</c> passes that division), an
+    /// contained, the node its identification division hangs from: <c>UnitDataBinder.Bind</c> passes that division), an
     /// interface's, a class definition's, and its factory and instance definitions', each its own: the class definition's
     /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
     /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>).

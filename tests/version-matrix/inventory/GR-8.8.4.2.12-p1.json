@@ -2,7 +2,7 @@
  "rule-id": "GR-8.8.4.2.12-p1",
  "rule-digest": "e58081e03b7b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/strong_groups_of_equivalent_types; conformance:cases/8.5.3-Types/pb7956_same_type_through_any_declaration; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-12; conformance:cases/8.8.4.2-Simple-relation-conditions/strong-group-heterogeneous-compare",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.8.4.2.12. Two strongly-typed groups of one type are compared, the type found by either case of §2023:8.5.3.1: equivalent declarations of two source elements (strong_groups_of_equivalent_types), subordinate items at one position of one type (pb7956_same_type_through_any_declaration, legs 3 and 8)."

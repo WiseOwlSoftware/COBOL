@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -75,15 +76,12 @@ internal static class RepositoryCheck
                 if (difference is null) continue;
                 if (previous) space.Inputs.RecordRepositoryRead();
                 using var _ = session.Edition.At(subject.At);
-                session.Edition.Warning(DiagnosticCatalog.RepositorySignatureDiffers,
-                    $"{subject.Described} AS \"{subject.ExternalizedName}\" differs from "
-                    + $"{(record.Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? "the prototype" : "the definition")} "
-                    + $"{source} records, first in {difference}: "
-                    + (family == subject.Family && family is RepositoryFamily.Program or RepositoryFamily.Function
-                        ? "callers compiled against that entry are checked at run time "
-                          + $"by {session.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.3 GR3d", "§2023:14.9.4.4 GR3d", y2014: "§2014:14.9.4.3 GR3d")} when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them"
-                        : "recompile the source units compiled against that entry")
-                    + " (ISO §2023:8.13; --repository-check off does not compare)");
+                session.Edition.Warning(family == subject.Family && family is RepositoryFamily.Program or RepositoryFamily.Function
+                    ? DiagnosticArms.RepositorySignatureDiffers.CallersCompiledAgainstEntryCheckedAt
+                    : DiagnosticArms.RepositorySignatureDiffers.RecompileSourceUnitsCompiledAgainstEntry, subject.Described,
+                    subject.ExternalizedName,
+                    record.Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? "the prototype" : "the definition",
+                    source, difference);
             }
         }
     }
@@ -192,8 +190,7 @@ internal static class RepositoryCheck
             if (RepositoryCompatibility.Skew(index.SchemaVersion, index.RuntimeVersion, index.CallAbi) is { } skew)
             {
                 session.SearchSpace.Inputs.RecordRepositoryRead();
-                session.Edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,
-                    $"the previous build '{output}' is not compared with this compilation: {skew} (ISO §2023:8.13)");
+                session.Edition.Warning(DiagnosticArms.RepositoryPreviousBuildSkew.PreviousBuildNotComparedCompilation, output, skew);
                 return [];
             }
             var outcome = RepositoryReader.Read(index);

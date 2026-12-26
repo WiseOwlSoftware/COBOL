@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.10.3-6",
  "rule-digest": "43f916e32973",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataForests.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-external-larger; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-larger-below-level-01",
  "notes": "§1985:VI.5.10.3 SR6: \"If the data item referenced by data-name-2 is either declared to be an external data record or is specified with a level-number other than ...\" Observed at --std 85: a larger 05, 77 or redefinition of an EXTERNAL record refused; larger over a level 01, and smaller, accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-8).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "SR-8.3.3.3.2-p2",
  "rule-digest": "d61cd5f950b2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/LookaheadPredicates.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb6366-index-subscript-decimal-literal; conformance:cases/15.12.3-Argument-rules/pb7331-baseconvert-decimal-point-base",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.3.3.3.2 p2. A literal with a decimal point is no integer literal: OCCURS 3.0 is refused COBOL5506. add 2023 to 1985-GR-III_2-p141 (run at 2023: passes).",

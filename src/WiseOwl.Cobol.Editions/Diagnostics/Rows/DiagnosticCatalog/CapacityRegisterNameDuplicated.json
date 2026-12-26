@@ -1,0 +1,29 @@
+{
+  "name": "CapacityRegisterNameDuplicated",
+  "code": "COBOL1523",
+  "id": "capacity-register-name-duplicated",
+  "severity": "error",
+  "title": [
+    "The data-name-3 of a CAPACITY IN phrase duplicates another data-name or capacity register. §2023:13.18.38.3 SR30: ",
+    "\"Data-name-3 shall not be defined elsewhere in the source element.\""
+  ],
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL1523 — capacity register name duplicated.",
+  "arms": [
+    {
+      "name": "DataName3ImplicitlyDefinedOccurs",
+      "template": [
+        "CAPACITY IN '{0}' on '{1}': data-name-3 is implicitly defined by the OCCURS DYNAMIC entry and shall not be defined ",
+        "elsewhere in the source element, neither as a data item or constant nor as another CAPACITY register ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR30",
+          "later": "§2023:13.18.38.3 SR30",
+          "y2002": "§2014:13.18.38.2 SR30",
+          "y2014": "§2014:13.18.38.2 SR30"
+        }
+      ]
+    }
+  ]
+}

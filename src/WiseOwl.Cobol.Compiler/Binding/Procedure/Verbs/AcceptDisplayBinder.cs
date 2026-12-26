@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -17,7 +18,7 @@ using Core = CobolParserCore;
 /// SR13 / zero-advance consumers in SequentialIoBinder share it. The <c>BoundAccept</c>/<c>AcceptKind</c>
 /// nodes stayed in <c>Binding/Bound/BoundAccept.cs</c>; the 0815 four-digit-year gate moved VERBATIM
 /// (Exec Step E folds it).</summary>
-internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder host)
+internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContext host)
 {
         /// <summary>Bind ACCEPT (ISO §2023:14.9.1). Format 1: no FROM (the implementor default device, GR5) or FROM a
     /// SPECIAL-NAMES mnemonic-name (SR2). Format 2: FROM a temporal source; the <c>YYYYMMDD</c>/<c>YYYYDDD</c>
@@ -40,7 +41,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
                 + " Format 1 (device)",
                 "Format 3 (screen), whose operand is screen-name-1") is { } shape)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
+            return BoundRejected.Report(ctx.Edition, shape);
 
         // END-ACCEPT: the explicit scope terminator is a COBOL-2002 introduction (ISO §2023:14.9.1 general formats; the
         // 1985 ACCEPT has none). The edition gate (EndAccept2002) moved to the post-bind VersionConformancePass
@@ -51,19 +52,18 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2 — an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 UNDEFINED report the demanding resolve would produce.
-        if (ac.receivingIdentifier().dataReference() is { } dref && host.Expr.IndexFieldOf(dref) is not null)
+        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IndexFieldOf(dref) is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext, $"ACCEPT receiver '{WrittenSource.Of(dref)}' is an index-name — an "
-                + $"index-name is not an identifier ({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}) and ACCEPT is not among the contexts that "
-                + $"may reference one ({ctx.Edition.Edition.Contexts()}); SET a data item to it first ({ctx.Edition.Edition.Cite("§1985:VI.6.23.1", "§2023:14.9.39", y2002: "§2002:14.8.35", y2014: "§2014:14.9.35")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.AcceptReceiverIndexNameIndexName,
+                WrittenSource.Of(dref));
         }
 
         // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER. ACCEPT's operand is the
         // statement's RECEIVER (§2023:14.9.1.4 GR6 — the transfer is "in accordance with the rules of the MOVE
-        // statement"), so it asks ExpressionBinder.ResolveReceiving, where the receiver-side rules are written
+        // statement"), so it asks ReceivingOperandBinder.ResolveReceiving, where the receiver-side rules are written
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
-        if (host.Expr.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
+        if (host.Receiving.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
             return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it — not a deferral
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
@@ -86,22 +86,19 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             : null;
         if (excluded is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.DisplayName}' is {excluded}, which "
-                + (temporal ? "the temporal format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5",
-                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : ""),
-                                  "§2002:14.8.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6" : ""),
-                                  "§2014:14.9.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6" : "")) + ")"
-                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1",
-                                  "§2002:14.8.1.2 SR1", "§2014:14.9.1.2 SR1") + ")"));
+            return BoundRejected.Report(ctx.Edition, !temporal
+                ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverDeviceFormatExcludes
+                : StrongTypeModel.IsStrongGroup(rItem)
+                    ? DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes
+                    : DiagnosticArms.AcceptReceiverExcluded.AcceptReceiverTemporalFormatExcludes2, rItem.DisplayName, excluded);
         }
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12 —
         // a group with a DYNAMIC LENGTH elementary item or dynamic-capacity table subordinate at any depth).
-        if (rItem.IsGroup && DataItem.HasVariableLengthSubordinate(rItem))
+        if (rItem.IsGroup && RecordTree.HasVariableLengthSubordinate(rItem))
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptVariableLengthGroup, $"ACCEPT receiver '{rItem.DisplayName}' references a "
-                + "variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is subordinate to "
-                + $"it) — {ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.1.2 SR6", "§2023:14.9.1.3 SR6")}");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.AcceptVariableLengthGroup.AcceptReceiverReferencesVariableLengthGroup,
+                rItem.DisplayName);
         }
 
         // §2023:14.6.4 GR7 (§1985:IV.4.3.8): the receiver is identified as the first operation of the statement. An exception condition of its subscript or reference
@@ -146,8 +143,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // here under ACCEPT's own rule. ImplicitMovePhrase.AcceptTemporal tells BindMoveOf not to ask it twice.
         if (MoveTable16.Validity(sender, target, ctx.Edition.Edition) is { } refusal)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.DisplayName}': the temporal transfer "
-                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3", "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3", "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3")}) and this move is invalid — {refusal.Reason}");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.AcceptReceiverExcluded.TemporalTransferStoresMoveRulesMove,
+                rItem.DisplayName, refusal.Reason);
         }
         return new BoundAccept(target, kind)
         {
@@ -200,8 +197,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// item out of DISPLAY — the old numeric arm printed a zero-digit EMPTY image for it; and the
     /// grammar-carried NULL word (class pointer — NOT a §2023:8.3.3.6.2 figurative) rejects through the same
     /// gate, where it previously printed U+0000.</summary>
-    private static readonly CobolClass[] DisplayExcludedClasses =
-        [CobolClass.Pointer, CobolClass.MessageTag, CobolClass.Object, CobolClass.Index];
+    private static readonly Table2Class[] DisplayExcludedClasses =
+        [Table2Class.Pointer, Table2Class.MessageTag, Table2Class.Object, Table2Class.Index];
 
     private const string DisplayClassCite2023 =
         "ISO §2023:14.9.11.3 SR1 (class message-tag/object/pointer); §2023:13.18.60.3 SR10 (an index data item may be referenced "
@@ -266,15 +263,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// declare: one of a containing program's GLOBAL screen record at an edition whose gate refuses the screen section,
     /// where no record is bound to inherit. The statement-format shape COBOL2269, the parse layer's code for an unowned
     /// phrase.</summary>
-    private string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
+    private DiagnosticMessage? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase
-            ? $"{verb} {ConditionalPhrases.KindOf(phrase).Words}: "
-              + (operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'")
-              + " is not declared in the SCREEN SECTION, "
-              + $"so this is {format1}, which prints no exception phrase — only {screenFormat}, "
-              + "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here "
-              + $"({ctx.Edition.Edition.CiteRule("§1985:IV.6.4.3", "§2023:14.5.3.3", y2002: "§2002:14.4.2.2 p2", y2014: "§2014:14.5.2.2 p2")})"
+            ? DiagnosticArms.StatementFormatShape.NotDeclaredScreenSectionPrintsNo.With(verb, ConditionalPhrases.KindOf(phrase).Words,
+        operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'", format1, screenFormat)
             : null;
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
@@ -292,7 +285,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (DeviceFormatPhrase(display.conditionalPhrases(), "DISPLAY", display.dataReference(0),
                 ctx.Edition.Edition.CiteRule("§1985:VI.6.10.2", "§2023:14.9.11.2", y2002: "§2002:14.8.10.1", y2014: "§2014:14.9.10.1")
                 + " Format 1 (device)", "Format 2 (screen), whose one operand is screen-name-1") is { } shape)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
+            return BoundRejected.Report(ctx.Edition, shape);
 
         var ops = new List<BoundOperand>();
         using var shown = ctx.Data.Procedure.ShowsValues.Push(true);
@@ -306,7 +299,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             using var operandAt = ctx.Edition.At(child as Antlr4.Runtime.ParserRuleContext);   // null (a terminal) leaves the position standing
             Func<BoundOperand>? bind = child switch
             {
-                Core.LiteralContext lit => () => host.Expr.LiteralOperand(lit),
+                Core.LiteralContext lit => () => host.Literal.LiteralOperand(lit),
                 // §2023:14.9.11.2's identifier-1, in every format (§2023:8.4.3.1.3 SR1); the operand-class gate below refuses one of
                 // class object or pointer.
                 Core.DataReferenceContext or Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.AddressIdentifierContext
@@ -318,14 +311,14 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
-            if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))
+            if (child is Core.DataReferenceContext && host.Operand.ScreenIndexNameOperand(op, text, "DISPLAY"))
             {
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
                 continue;
             }
             // The operand-class gate — every operand shape, literals and intrinsic results
             // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
-            if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
+            if (host.Operand.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
             {
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
                 continue;
@@ -374,38 +367,27 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         string syntaxRules = specialNames + edition.Choose(".2", ".3", y2002: ".2", y2014: ".2");
         if (!ctx.Mnemonics.TryUse(at, out var row))
         {
-            ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': not a mnemonic-name declared in SPECIAL-NAMES "
-                + "(" + ctx.Edition.Edition.CiteRule(
-                    $"{rule1985} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device",
-                    $"{sr2} — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'",
-                    // §2002:14.8.1.2 SR2 and §2002:14.8.10.2 SR2 say "a hardware device", the words 2014 replaced.
-                    $"{sr2} — mnemonic-name-1 shall be associated with a hardware device, §2002:12.2.6.1 'device-name-1 IS mnemonic-name-3'",
-                    $"{sr2} — mnemonic-name-1 shall be associated with an implementor device-name, §2014:12.3.6.1 'device-name-1 IS mnemonic-name-3'")
-                + ")");
+            // §2002:14.8.1.2 SR2 and §2002:14.8.10.2 SR2 say "a hardware device", the words 2014 replaced.
+            ctx.Edition.Error(DiagnosticArms.MnemonicNameNotDevice.NotMnemonicNameDeclaredSpecialNames, verb, name, rule1985, sr2);
             return null;
         }
         if (row.Kind != SystemNameKind.Device)
         {
-            ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': '{name}' is the mnemonic-name of the "
-                + $"{ImplementorNames.KindWord(row.Kind)} '{row.Name}', not of a device-name"
-                + (row.Kind is SystemNameKind.Switch
-                    // The rule that confines a switch's mnemonic-name to SET.
-                    ? $", and may be specified only in the SET statement ({edition.Choose("§1985:VI.4.5.3 SR1", $"{syntaxRules} SR5")}; {edition.Choose(rule1985, sr2)})"
-                    // COBOL-85 names no feature-name: a mnemonic-name that is no switch's may stand in ACCEPT and DISPLAY
-                    // (§1985:VI.4.5.3 SR2), and the statement's own rule refuses one of no hardware device.
-                    : edition.Choose($" ({rule1985} — mnemonic-name-1 shall be associated with a hardware device)",
-                        $", and may not be specified in the {verb.Split(' ')[0]} statement ({syntaxRules} SR6; {sr2})")));
+            // The rule that confines a switch's mnemonic-name to SET.
+            // COBOL-85 names no feature-name: a mnemonic-name that is no switch's may stand in ACCEPT and DISPLAY
+            // (§1985:VI.4.5.3 SR2), and the statement's own rule refuses one of no hardware device.
+            if (row.Kind is SystemNameKind.Switch)
+                ctx.Edition.Error(DiagnosticArms.MnemonicNameNotDevice.MnemonicNameNotDeviceNameMay, verb, name,
+                    ImplementorNames.KindWord(row.Kind), row.Name, syntaxRules, edition.Choose(rule1985, sr2));
+            else
+                ctx.Edition.Error(DiagnosticArms.MnemonicNameNotDevice.MnemonicNameNotDeviceNameMayNot, verb, name,
+                    ImplementorNames.KindWord(row.Kind), row.Name, rule1985, verb.Split(' ')[0], syntaxRules, sr2);
             return null;
         }
         if (!row.Device.HasFlag(need))
         {
-            ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': device '{row.Name}' is not {capable} ("
-                + ctx.Edition.Edition.CiteRule($"{rule1985}; the available device-names and their capabilities are this implementation's "
-                    + "specification of the hardware devices",
-                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.3 SR7/SR8 specification",
-                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.2 SR7/SR8 specification",
-                    $"{sr2}; the available device-names and their capabilities are this implementation's {specialNames}.2 SR7/SR8 specification")
-                + $": {ImplementorNames.DescribeDevices()})");
+            ctx.Edition.Error(DiagnosticArms.MnemonicNameNotDevice.DeviceNotAvailableDeviceNamesTheir, verb, name, row.Name, capable,
+                rule1985, sr2, specialNames, ImplementorNames.DescribeDevices());
             return null;
         }
         return row;

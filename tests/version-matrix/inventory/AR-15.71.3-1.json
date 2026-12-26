@@ -2,7 +2,7 @@
  "rule-id": "AR-15.71.3-1",
  "rule-digest": "4064ba8a0d25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.71.3-Argument-rules/message-tag-refused-ord-max-argument; conformance:wiseowl/cases/15.71.3-Argument-rules/ord-max-object-argument; conformance:wiseowl/cases/15.71.3-Argument-rules/pb58-ordmax-strong; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/2002-AR-15_58_2-1",
  "editions": "2002,2014,2023",
  "notes": "LANDED 2026-08-17 (kb/Work PB58 — the argument-screen table's missing predicate kinds and absent rows). ORD-MAX's row carries the NotStrongGroup predicate for §15.71.3 r1's strong-type leg (negative pb58-ordmax-strong); an ordinary same-class list binds (golden ORDMAX). retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic) retired-witness: conformance:cases/_unassigned/pb58-ordmax-strong (the same test under the name of its earlier folder; the row cites it where it stands, in the wiseowl tree)",

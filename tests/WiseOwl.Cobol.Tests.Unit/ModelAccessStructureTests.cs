@@ -76,7 +76,7 @@ public sealed class ModelAccessStructureTests
         // Every data item of every unit keeps a NAME — the carrier-resident formal included.
         var notNames = comp.Units
             .SelectMany(u => u.Data.Forest.Roots.Concat(u.Data.Linkage.Roots))
-            .SelectMany(DataItem.SelfAndDescendantsOf)
+            .SelectMany(RecordTree.SelfAndDescendantsOf)
             .Where(d => !Identifier.IsMatch(d.ClrName))
             .Select(d => $"{d.CobolName}: '{d.ClrName}'")
             .Distinct()

@@ -128,11 +128,9 @@ public static class CobolWordRule
     /// Annex B.1 makes every character of the repertoire beyond the basic ones an extended letter, a combining mark or another
     /// script's digit included (<see cref="CobolCharacterRepertoire.IsLetter"/>, not char.IsLetter). The one body for the
     /// declarations of a source unit and for the words of a compiler directive.</summary>
-    public static string? LetterViolation(string word, string type, EditionInfo edition) =>
+    public static DiagnosticMessage? LetterViolation(string word, string type) =>
         word.Any(CobolCharacterRepertoire.IsLetter) ? null
-            : $"the {type} '{word}' contains no letter — with the exception of section-names, paragraph-names "
-              + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
-              + $"({edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2", y2002: "§2002:8.3.1.1.1", y2014: "§2014:8.3.1.1.1")})";
+            : DiagnosticArms.UserWordWithoutLetter.NoLetter.With(type, word);
 
     /// <summary>Every violation of a directive-carried word that is a USER-DEFINED word of the type spelled <paramref name="type"/>, a
     /// compilation-variable-name: those of any COBOL word (<see cref="DirectiveWordViolations"/>) and the letter it shall contain
@@ -140,7 +138,7 @@ public static class CobolWordRule
     public static IEnumerable<(string Code, string Message, EditionFlag? Flag)> UserDefinedWordViolations(string word, string type, EditionInfo edition)
     {
         foreach (var violation in DirectiveWordViolations(word, edition.Year)) yield return violation;
-        if (LetterViolation(word, type, edition) is { } letter) yield return (DiagnosticCatalog.UserWordWithoutLetter.Code, letter, null);
+        if (LetterViolation(word, type) is { } letter) yield return (letter.Descriptor.Code, letter.In(edition), null);
     }
 
     /// <summary>True when <paramref name="word"/>'s character violation at <paramref name="dialectLevel"/> is one the

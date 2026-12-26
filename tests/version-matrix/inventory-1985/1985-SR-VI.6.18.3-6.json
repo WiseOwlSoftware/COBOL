@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.6.18.3-6",
  "rule-digest": "71330cfc7f53",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectTallyCounter",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#CheckInspectTallyCounter",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1127-inspect-index-item-tally-counter; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5859-inspect-tallying-refmod-counter; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5859-inspect-tallying-whole-counter",
  "notes": "§1985:VI.6.18.3 SR6: Only an elementary numeric tally item is accepted.",
  "next": {

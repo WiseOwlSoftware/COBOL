@@ -1,0 +1,11 @@
+{
+  "name": "COBOL2072",
+  "twinOf": "DiagnosticCatalog.RequiredImperativeMissing",
+  "template": "{0}",
+  "comment": [
+    "COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER.",
+    "Parse-layer twins of catalogue descriptors — the CODE is single-sourced from DiagnosticCatalog so the two",
+    "registries cannot drift. The message is composed at the CobolErrorStrategy site (it names the enclosing",
+    "statement and the offending token)."
+  ]
+}

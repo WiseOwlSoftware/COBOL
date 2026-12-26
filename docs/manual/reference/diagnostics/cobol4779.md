@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `validate-operand-description`
-- **Rule:** ISO [§2023:14.9.50.3 SR4](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr4) / SR5
+- **Rule:** ISO [§2023:14.9.50.3 SR3](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr3), SR4, SR5
 - **At `--std 85`:** The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A VALIDATE operand references a 66-level (RENAMES) entry or a data item described with the ANY LENGTH clause. [§2023:14.9.50.3 SR4](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr4): "Identifier-1 shall not reference a 66-level entry." SR5: "Identifier-1 shall not be described with the ANY LENGTH clause."

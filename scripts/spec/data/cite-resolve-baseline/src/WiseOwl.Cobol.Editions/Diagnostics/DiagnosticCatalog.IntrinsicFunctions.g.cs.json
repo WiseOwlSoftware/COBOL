@@ -1,0 +1,176 @@
+[
+ {
+  "line": 21,
+  "citation": "§2023:15.19.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 25,
+  "citation": "§2023:15.19.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 31,
+  "citation": "§2023:15.65.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 33,
+  "citation": "§2023:15.65.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 59,
+  "citation": "§2023:15.66.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 61,
+  "citation": "§2023:15.26.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 62,
+  "citation": "§2023:15.66.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 62,
+  "citation": "§2023:15.26.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 68,
+  "citation": "§2023:15.28.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 69,
+  "citation": "§2023:15.28.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 85,
+  "citation": "§2023:15.71.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 103,
+  "citation": "§2023:15.39.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 104,
+  "citation": "§2023:15.41.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 104,
+  "citation": "§2023:15.40.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 107,
+  "citation": "§2023:15.39.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 107,
+  "citation": "§2023:15.40.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 107,
+  "citation": "§2023:15.41.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 121,
+  "citation": "§2023:15.40.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 131,
+  "citation": "§2023:15.33.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 135,
+  "citation": "§2023:15.33.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 141,
+  "citation": "§2023:15.12.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 145,
+  "citation": "§2023:15.12.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 151,
+  "citation": "§2023:15.68.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 155,
+  "citation": "§2023:15.68.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 155,
+  "citation": "§2023:15.94.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 178,
+  "citation": "§2023:15.43.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 178,
+  "citation": "§2023:15.58.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 179,
+  "citation": "§2023:15.43.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 179,
+  "citation": "§2023:15.58.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ }
+]

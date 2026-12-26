@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `type-name-undefined`
-- **Rule:** ISO [§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57); [§2023:13.18.60.4 GR23](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr23); [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)
+- **Rule:** ISO [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58) / [§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57) / [§2023:13.18.60.4 GR23](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr23)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry ([§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57), [§2023:13.18.60.4 GR23](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr23), [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)).

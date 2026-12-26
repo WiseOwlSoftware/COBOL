@@ -249,7 +249,10 @@ SIZE ERROR
 - [COBOL0801](../../../../reference/diagnostics/cobol0801/) (error): A numeric item describes more than 31 digit positions, or a fixed-point literal has more than 31 digits.
 - [COBOL0802](../../../../reference/diagnostics/cobol0802/) (error): A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).
 - [COBOL0805](../../../../reference/diagnostics/cobol0805/) (error): The composite of the operands of an arithmetic statement spans more than 31 digits (18 at COBOL-85).
+- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other…
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
+- [COBOL2045](../../../../reference/diagnostics/cobol2045/) (error): §2023:13.18.54.3 SR5: "If the addend is identifier-1, it shall specify a numeric data item not defined in the report…
+- [COBOL2148](../../../../reference/diagnostics/cobol2148/) (error): IMPLEMENTOR-DEFINED LIMIT.
 - [COBOL2882](../../../../reference/diagnostics/cobol2882/) (error): A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR14's range starts at 1).
 <!-- /generated:diagnostics -->
 

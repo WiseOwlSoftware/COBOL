@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class StandardClassBaseTests
 {
-    private static IReadOnlyList<string> ErrorsOf(string source, int edition = 2002)
+    private static IReadOnlyList<Diagnostic> ErrorsOf(string source, int edition = 2002)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, "must be rejected");
@@ -32,7 +33,7 @@ public sealed class StandardClassBaseTests
             string src = CompiledProgramCache.StageSource(Path.Combine(dir, "prog.cob"), source);
             string dll = Path.Combine(dir, "prog.dll");
             var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline));
-            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Diagnostics.Errors()));
             return CutRunner.Run(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }

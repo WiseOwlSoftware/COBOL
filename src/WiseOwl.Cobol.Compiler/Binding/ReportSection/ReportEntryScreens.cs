@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -49,8 +52,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// items that are immediately subordinate to a given group item shall be described using numerically equal
     /// level-numbers greater than the level-number used to describe that group item." §2023:13.18.33.1 gives level-numbers
     /// 1 through 49 one meaning in a data description entry and a report group description entry, so the rule the
-    /// data arm asks in <see cref="DataBinder.BindEntries"/> is asked here too, through the same
-    /// <see cref="DataBinder.ScreenImmediateMemberLevel"/>. Screened ONCE per WRITTEN entry over one run of the flat entry array
+    /// data arm asks in <see cref="DataEntryBinder.BindEntries"/> is asked here too, through the same
+    /// <see cref="EntryLevelRules.ScreenImmediateMemberLevel"/>. Screened ONCE per WRITTEN entry over one run of the flat entry array
     /// (the <see cref="ScreenReportLineNesting"/> shape): a §2023:13.18.38 Format 3 subtree replay in
     /// <c>BindReportEntry</c> would report it once per repetition. A first entry that is not
     /// level 1 is <see cref="DiagnosticCatalog.ReportGroupBefore01"/>'s, reported by the walk. An entry whose
@@ -68,7 +71,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 var group = open[^1];
                 if (group.MemberLevel is null) open[^1] = group with { MemberLevel = level };
                 using var _ = Edition.At(ge);
-                _d.ScreenImmediateMemberLevel(group.MemberLevel, level, $"RD '{model.DisplayName}' entry '{name}'",
+                _d.EntryLevels.ScreenImmediateMemberLevel(group.MemberLevel, level, $"RD '{model.DisplayName}' entry '{name}'",
                     $"the report group entry '{group.Name}'");
             }
             open.Add((level, name, null));
@@ -107,28 +110,23 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 || (c.reportLineClause()?.reportLineOperand().Length ?? 0) > 1
                 || (c.reportColumnClause()?.reportColumnOperand().Length ?? 0) > 1);
             if (!repeating)
-                Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where}: a VARYING clause requires the entry to also "
-                    + $"contain an OCCURS clause or a multiple LINE or multiple COLUMN clause ({VaryingRule(1)})");
+                Edition.Error(DiagnosticArms.ReportGroupClauseRule.VaryingClauseRequiresEntryAlsoContain, where, 1, 1, 1, 1, Since2002);
             foreach (var spec in specs)
             {
                 string name = spec.cobolWord().GetText();
                 using (Edition.At(spec.cobolWord())) _d.Words.DeclareUserWord(name, UserWordKind.DataName);   // §2023:8.3.2.2
                 var declared = counters.Declare(spec.cobolWord());
                 if (declared == VaryingCounterDeclaration.TwiceInEntry)
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{name}': the counter is defined twice in "
-                        + "this entry; data-name-1 shall not be defined elsewhere in the source element, except as "
-                        + "data-name-1 in another VARYING clause of an entry not subordinate to the subject of the "
-                        + $"current entry ({VaryingRule(2)})");
+                    Edition.Error(DiagnosticArms.ReportGroupClauseRule.CounterDefinedTwiceEntryDataName, where, name, 2, 2, 2, 2,
+                        Since2002);
                 else if (declared == VaryingCounterDeclaration.DeclaredAbove)
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{name}': an entry above this one already "
-                        + "defines the counter in its VARYING clause; a reuse of the name is permitted only in an entry "
-                        + $"not subordinate to the subject of the current entry ({VaryingRule(2)})");
+                    Edition.Error(DiagnosticArms.ReportGroupClauseRule.EntryAboveOneAlreadyDefinesCounter, where, name, 2, 2, 2, 2,
+                        Since2002);
             }
             foreach (var spec in specs)
                 if (spec.FROM() is not null && counters.OwnCounterWhere(n => HasWord(spec.arithmeticExpression(0), n)) is { } hit)
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{spec.cobolWord().GetText()}': the "
-                        + $"counter '{hit}' shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
-                        + $"({VaryingRule(3)})");
+                    Edition.Error(DiagnosticArms.ReportGroupClauseRule.CounterNotReferencedArithmeticExpression1, where,
+                        spec.cobolWord().GetText(), hit, 3, 3, 3, 3, Since2002);
             counters.EndEntry(level);
         }
     }
@@ -142,12 +140,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     internal void ScreenReportDescriptionHasGroup(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
         if (entries.Length > 0) return;
-        Edition.Error(DiagnosticCatalog.ReportDescriptionWithoutGroup, $"RD '{model.DisplayName}' is followed by no report "
-            + "group description entry ("
-            + Edition.Edition.CiteRule("§1985:XIII.3.4: the description of each report \"must begin with a report description entry (RD entry) and be followed by one or more report group description entries\")",
-                "§2023:13.8.4: an RD entry shall be followed by one or more report group description entries)",
-                y2002: "§2002:13.7.3: an RD entry shall be followed by one or more report group description entries)",
-                y2014: "§2014:13.8.3: an RD entry shall be followed by one or more report group description entries)"));
+        Edition.Error(DiagnosticArms.ReportDescriptionWithoutGroup.RdFollowedNoReportGroupDescription, model.DisplayName);
     }
 
     /// <summary>⛔ THE LINE CLAUSE'S OPERAND RULES (ISO §2023:13.18.35.3 SR3, SR5, SR7, SR8),
@@ -186,7 +179,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (clause.reportLineClause() is not { } lc) continue;
                 using var _ = Edition.At(lc);
                 void Violation(string rule) =>
-                    Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': {rule}");
+                    Edition.Error(DiagnosticArms.ReportLineClauseRule.Rd, model.DisplayName, rule);
                 var ops = lc.reportLineOperand();
                 for (int k = 0; k < ops.Length; k++)
                 {
@@ -254,18 +247,15 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 using var _ = Edition.At(cc);
                 string where = $"RD '{model.DisplayName}' entry '{ge.dataName().NameOrNull() ?? "FILLER"}'";
                 if (ge.reportGroupBody().reportGroupClause().Any(c => c.occursClause() is not null))
-                    Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"{where}: a multiple COLUMN clause and an OCCURS "
-                        + "clause may not both be present in the same report group description entry (ISO §2023:13.18.14.3 SR10 a)"
-                        + NotInCobol85("a multiple COLUMN clause") + ")");
+                    Edition.Error(DiagnosticArms.ReportColumnClauseRule.MultipleColumnClauseOccursClauseMay, where, Edition.DialectLevel);
                 int? last = null;
                 foreach (var op in cc.reportColumnOperand())
                 {
                     if (op.reportRelativeSign() is not null || op.integerOperand() is not { } lit) continue;
                     if (_d.IntegerOperands.IntegerOperandValue(lit, where) is not { } v) continue;
                     if (last is { } previous && v <= previous)
-                        Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"{where}: in a multiple COLUMN clause all the "
-                            + $"occurrences of integer-1 shall be in increasing order of magnitude — {v} follows {previous} "
-                            + "(ISO §2023:13.18.14.3 SR10 b)" + NotInCobol85("a multiple COLUMN clause") + ")");
+                        Edition.Error(DiagnosticArms.ReportColumnClauseRule.MultipleColumnClauseAllOccurrencesInteger, where, v, previous,
+                            Edition.DialectLevel);
                     last = v;
                 }
             }
@@ -287,8 +277,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (entries[k].levelNumber().Value() is not { } sub || sub <= level) break;
                 if (!entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) continue;
                 using var _ = Edition.At(entries[k]);
-                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': an entry that contains a LINE "
-                    + $"clause shall not have a subordinate entry that also contains a LINE clause ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR4", y2002: "§2002:13.16.33.2 SR4", y2014: "§2014:13.18.35.2 SR4")})");
+                Edition.Error(DiagnosticArms.ReportLineClauseRule.EntryContainsLineClauseNotSubordinate, model.DisplayName);
                 break;
             }
         }
@@ -372,43 +361,32 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
             // entry." Both halves are properties of the WRITTEN entry. A TYPE clause below level 1 and a TYPE-less level 1
             // entry are each refused below.
             if (level == 1 && !type)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a level 1 entry with no TYPE clause; "
-                    + $"the TYPE clause shall be specified in every level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2 Format 1", "§2023:13.15.3 SR5", y2002: "§2002:13.13.2 SR5", y2014: "§2014:13.15.2 SR5")})");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.Level1EntryNoTypeClause, where);
             else if (level != 1 && type)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes a TYPE clause at level {level}; "
-                    + $"the TYPE clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2", "§2023:13.15.3 SR5", y2002: "§2002:13.13.2 SR5", y2014: "§2014:13.15.2 SR5")})");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.WritesTypeClauseAtLevelType, where, level);
             // SR9 — "Every elementary entry with a COLUMN clause but no LINE clause shall be subordinate to an entry
             // with a LINE clause" (and §2023:13.18.14.3 SR3, the same rule from the COLUMN clause's side). It is a rule
             // about the entry's ANCESTRY, so it reads the level hierarchy — never the line the build happens to have
             // opened last, which a COLUMN entry that follows a LINE entry's subtree without being subordinate to it
             // would wrongly inherit.
             if (elementary && column && !line && !SubordinateToLineClause(entries, i))
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a COLUMN clause but neither a LINE "
-                    + "clause of its own nor an entry above it that has one; every elementary entry with a COLUMN clause "
-                    + "but no LINE clause shall be subordinate to an entry with a LINE clause ("
-                    + Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR10c", "§2023:13.15.3 SR9, §2023:13.18.14.3 SR3", y2002: "§2002:13.13.2 SR9, §2002:13.16.14.2 SR3", y2014: "§2014:13.15.2 SR9, §2014:13.18.14.2 SR3") + ")");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.ColumnClauseNeitherLineClauseOwn, where);
             // SR12 — "A PICTURE clause shall be specified in every elementary entry that has a SOURCE or SUM clause."
             // The rule has no COLUMN condition: an unprintable SOURCE entry and a SUM entry that prints nothing need
             // one too (§2023:13.18.54.4 GR1 sizes the counter from it). SR14's VALUE-implied picture is the VALUE
             // clause's alone.
             if (elementary && (source || sum) && !picture)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a {(sum ? "SUM" : "SOURCE")} clause "
-                    + "but no PICTURE clause; a PICTURE clause shall be specified in every elementary entry that has a "
-                    + $"SOURCE or SUM clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12", y2002: "§2002:13.13.2 SR12", y2014: "§2014:13.15.2 SR12")})");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.ClauseNoPictureClausePictureClause, where, sum ? "SUM" : "SOURCE");
             // §2023:13.18.54.2 — the SUM clause is the repeated `SUM OF … [UPON …]` group followed by ONE RESET phrase and ONE
             // rounded-phrase; the grammar's reportSumClause takes the groups together, so a SECOND clause in an entry
             // means a RESET or ROUNDED phrase (or another clause) was written BETWEEN two SUM groups.
             if (ge.reportGroupBody().reportGroupClause().Count(c => c.reportSumClause() is not null) > 1)
-                Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} writes its SUM clause in more than one "
-                    + "piece: the RESET phrase and the rounded-phrase come once, after the whole repeated SUM … UPON "
-                    + "group, so neither of them, nor any other clause, may be written between two SUM groups ("
-                    + Edition.Edition.CiteRule("§1985:XIII.3.19.2", "§2023:13.18.54.2", y2002: "§2002:13.16.52.1", y2014: "§2014:13.18.54.1") + ")");
+                Edition.Error(DiagnosticArms.ReportGroupClauseRule.ResetPhraseRoundedPhraseComeOnce, where);
             // §1985:XIII.3.19.3 SR3 — "A SUM clause can appear only in the description of a control footing report group."
             // COBOL-2002 lifts it (§2023:13.18.54.3 SR4f names a detail, report footing and page footing as SUM groups).
             if (sum && !DialectBehaviors.IsActive(DialectBehavior.SumOnlyInControlFooting, Edition.DialectLevel) && groupKind != ReportGroupKindModel.ControlFooting)
-                Edition.Error(DiagnosticCatalog.ReportSumNotInControlFooting, $"{where} writes a SUM clause in a "
-                    + $"{ReportGroupTypeWords(groupKind)} report group; a SUM clause can appear only in the description of a "
-                    + "control footing report group (§1985:XIII.3.19.3 SR3)");
+                Edition.Error(DiagnosticArms.ReportSumNotInControlFooting.WritesSumClauseReportGroupSum, where,
+                    ReportGroupTypeWords(groupKind));
             if (!elementary)
             {
                 var notElementary = new List<string>();
@@ -419,9 +397,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (sum) notElementary.Add("SUM");
                 if (groupIndicate) notElementary.Add("GROUP INDICATE");
                 if (notElementary.Count > 0)
-                    Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a group entry and writes "
-                        + $"{string.Join(", ", notElementary)}; the PICTURE, COLUMN, SOURCE, VALUE, SUM, and GROUP INDICATE "
-                        + $"clauses may be written only in an elementary entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR4d", "§2023:13.15.3 SR11", y2002: "§2002:13.13.2 SR11", y2014: "§2014:13.15.2 SR11")})");
+                    Edition.Error(DiagnosticArms.ReportEntryClausePresence.GroupEntryWritesPictureColumnSource, where,
+                        string.Join(", ", notElementary));
             }
             else
             {
@@ -429,27 +406,20 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 // and "The VALUE clause must not conflict with other clauses in the data description of the item"
                 // (§1985:XIII.3.22.4 GR1): the entry takes one operand list, and a second clause was dropped in silence.
                 if (ReportEntryClauseTable.AlternativesWritten(written) is var several and not ReportEntryClause.None)
-                    Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes {ReportEntryClauseTable.Words(several)}; "
-                        + "the SOURCE, SUM and VALUE clauses are alternatives of one another, and an entry takes one of them "
-                        + "(ISO §2023:13.15.2; §1985:XIII.3.9.2; §1985:XIII.3.22.4 GR1)");
+                    Edition.Error(DiagnosticArms.ReportEntryClausePresence.WritesSourceSumValueClausesAlternatives, where,
+                        ReportEntryClauseTable.Words(several));
                 if (!DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel)) ScreenReportEntryClauseTable(where, written, picture || column || source || value || sum
                     || groupIndicate || justifiedOrBwz || sign);
                 // COBOL-2002 and later: the entry's own syntax rules. At COBOL-85 Table 1 above holds all of them (its M cells
                 // are SR10 and SR13, its blank JUSTIFIED and BLANK WHEN ZERO cells SR15's, with a COLUMN clause required only of
                 // the rows that print by VALUE or SUM).
                 if (DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel) && column && !source && !value && !sum)
-                    Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a COLUMN clause but no "
-                        + "SOURCE, VALUE or SUM clause; every elementary entry with a COLUMN clause shall also "
-                        + "contain either a SOURCE, VALUE or SUM clause (ISO §2023:13.15.3 SR10)");
+                    Edition.Error(DiagnosticArms.ReportEntryClausePresence.ColumnClauseNoSourceValueSum, where);
                 if (DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel) && value && !column)
-                    Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a VALUE clause but no "
-                        + "COLUMN clause; a COLUMN clause shall be specified in each elementary entry that has a "
-                        + "VALUE clause (ISO §2023:13.15.3 SR13)");
+                    Edition.Error(DiagnosticArms.ReportEntryClausePresence.ValueClauseNoColumnClauseColumn, where);
             }
             if (DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel) && justifiedOrBwz && !column)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} specifies BLANK WHEN ZERO or "
-                    + "JUSTIFIED without a COLUMN clause; if BLANK WHEN ZERO or JUSTIFIED is specified, a COLUMN "
-                    + "clause shall also be specified (ISO §2023:13.15.3 SR15)");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.SpecifiesBlankWhenZeroJustifiedWithout, where);
             if (!DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel))
                 ScreenReportEntryFormats(entries, i, level, where, usage, line, column,
                     picture, elementary, formatThreeOnly: source || value || sum || groupIndicate || justifiedOrBwz || sign, hasName: ge.dataName().NameOrNull() is not null,
@@ -471,16 +441,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (elementary && !column) faults.Add("has no COLUMN clause");
                 if (elementary && DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel) && !source && !value) faults.Add("has neither a SOURCE nor a VALUE clause");
                 if (faults.Count > 0)
-                    Edition.Error(DiagnosticCatalog.ReportGroupIndicatePlacement, $"{where} specifies GROUP INDICATE "
-                        + $"but {string.Join(" and ", faults)}; the GROUP INDICATE clause may be specified only within "
-                        + (Edition.Edition.Cite(
-                            "a detail report group entry that defines a printable item, one with a COLUMN NUMBER clause (§1985:XIII.3.13.3 SR1; §1985:III.2)",
-                            "a detail report group description, in an elementary entry that also contains a COLUMN "
-                                + "clause and a SOURCE or VALUE clause (ISO §2023:13.18.28.3 SR1)",
-                                y2002: "a detail report group description, in an elementary entry that also contains a COLUMN "
-                                + "clause and a SOURCE or VALUE clause (ISO §2002:13.16.26.2 SR1)",
-                                y2014: "a detail report group description, in an elementary entry that also contains a COLUMN "
-                                + "clause and a SOURCE or VALUE clause (ISO §2014:13.18.28.2 SR1)")));
+                    Edition.Error(DiagnosticArms.ReportGroupIndicatePlacement.SpecifiesGroupIndicateGroupIndicateClause, where,
+                        string.Join(" and ", faults));
             }
         }
     }
@@ -495,9 +457,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         // stricter than the table's USAGE cells of rows 3 and 4 and names the same fault as row 1's blank one: ask it once, there.
         if ((written & ReportEntryClause.Column) == 0) written &= ~ReportEntryClause.Usage;
         if (!ReportEntryClauseTable.Permits(written, out string problem))
-            Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes {ReportEntryClauseTable.Words(written)}, a "
-                + $"combination that no row of Table 1 permits ({problem}); a blank in Table 1 means the clause is not permitted "
-                + "(§1985:XIII.3.9.3 SR11)");
+            Edition.Error(DiagnosticArms.ReportEntryClausePresence.WritesCombinationNoRowTable1, where,
+                ReportEntryClauseTable.Words(written), problem);
     }
 
     /// <summary>⛔ THE 1985 REPORT GROUP ENTRY FORMATS (§1985:XIII.3.9.2, §1985:XIII.3.9.3 SR4, SR6, SR8),
@@ -526,35 +487,28 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
             | ReportEntryClause.BlankWhenZero | ReportEntryClause.Column | ReportEntryClause.Source | ReportEntryClause.Value
             | ReportEntryClause.Sum | ReportEntryClause.GroupIndicate;
         if (level == 1 && (written & FormatThreeClauses) is var levelOneFormatThree and not ReportEntryClause.None)
-            Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a level 01 entry and writes "
-                + $"{ReportEntryClauseTable.Words(levelOneFormatThree)}; the first entry of a report group is a format 1 entry, which "
-                + "has none of them, and a format 3 entry's level-number is an integer from 02 to 49 (§1985:XIII.3.9.3 SR3, "
-                + "SR4a)");
+            Edition.Error(DiagnosticArms.ReportEntryClausePresence.Level01EntryWritesFirstEntry, where,
+                ReportEntryClauseTable.Words(levelOneFormatThree));
         // JUSTIFIED and BLANK WHEN ZERO are clauses of the Nucleus (§1985:XIII.3.9.4 GR2 makes the Report Writer's the same), each
         // "only at the elementary item level" (§1985:VI.5.6.3 SR1) and "only for an elementary item" (§1985:VI.5.4.3 SR1), and
         // the group formats (format 1 and format 2, §1985:XIII.3.9.2) do not print them: a group entry below level 01 that writes
         // one is refused here (the 2002 and later screen refuses it as §2023:13.15.3 SR15's missing COLUMN clause).
         if (level > 1 && !elementary
             && (written & (ReportEntryClause.Justified | ReportEntryClause.BlankWhenZero)) is var groupClauses and not ReportEntryClause.None)
-            Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a group entry and writes "
-                + $"{ReportEntryClauseTable.Words(groupClauses)}; the JUSTIFIED clause can be specified only at the elementary item "
-                + "level and the BLANK WHEN ZERO clause only for an elementary item, and a Report Writer entry takes both as the "
-                + "Nucleus does (§1985:VI.5.6.3 SR1; §1985:VI.5.4.3 SR1; §1985:XIII.3.9.4 GR2)");
+            Edition.Error(DiagnosticArms.ReportEntryClausePresence.GroupEntryWritesJustifiedClauseCan, where,
+                ReportEntryClauseTable.Words(groupClauses));
         bool formatTwo = level > 1 && !picture && !formatThreeOnly && !column;
         // A level 49 entry can have no subordinate entry, so SR4 c and SR8 b would refuse it too: SR3 is the rule it breaks,
         // and it is reported alone.
         if (formatTwo && level == 49)
         {
-            Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a level 49 entry with no PICTURE clause and "
-                + "none of the clauses of a format 3 entry, so it is a format 2 entry, whose level-number is an integer from 02 "
-                + "to 48 (§1985:XIII.3.9.3 SR3)");
+            Edition.Error(DiagnosticArms.ReportEntryClausePresence.Level49EntryNoPictureClause, where);
             return;
         }
         if (formatTwo)
         {
             if (!hasName && !line && !usage)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a format 2 entry with no clause after its "
-                    + "level-number; a format 2 entry must contain at least one optional clause (§1985:XIII.3.9.3 SR6)");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.Format2EntryNoClauseAfter, where);
             // SR4 b — the levels: the entry a format 2 entry is immediately subordinate to is the group's format 1 entry, so a
             // report group has at most three hierarchic levels. The nearest earlier entry of a lower level is
             // that parent; a format 3 entry is elementary (SR4 d), so a parent below level 01 is a format 2 entry.
@@ -563,10 +517,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 if (entries[j].levelNumber().Value() is not { } parentLevel) break;
                 if (parentLevel >= level) continue;
                 if (parentLevel != 1)
-                    Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a format 2 entry immediately "
-                        + $"subordinate to the level {parentLevel:00} entry, which is not the group's format 1 entry; a description of "
-                        + "a report group may consist of one, two, or three hierarchic levels, and both format 2 and format 3 "
-                        + "entries may be immediately subordinate to a format 1 entry (§1985:XIII.3.9.3 SR4b)");
+                    Edition.Error(DiagnosticArms.ReportEntryClausePresence.Format2EntryImmediatelySubordinateLevel, where,
+                        $"{parentLevel:00}");
                 break;
             }
             bool formatThreeChild = false;
@@ -579,18 +531,13 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 formatThreeChild = entries[j].reportGroupBody().reportGroupClause().Any(c => c.pictureClause() is not null);
             }
             if (!formatThreeChild && !entries[self].HasRefusedEntryBelow())
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a format 2 entry with no format 3 entry "
-                    + "immediately subordinate to it; at least one format 3 entry must be immediately subordinate to a format 2 "
-                    + "entry (§1985:XIII.3.9.3 SR4 c)");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.Format2EntryNoFormat3, where);
         }
         if (!usage) return;
         if (level > 1 && picture)
         {
             if (!column)
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes a USAGE clause but no COLUMN clause: "
-                    + "it defines a sum counter or a SOURCE item that is not presented, and if the USAGE clause appears in a "
-                    + "format 3 entry, that entry must define a printable item (§1985:XIII.3.9.3 SR8 a; "
-                    + "§1985:XIII.3.11.4 GR1)");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.DefinesSumCounterSourceItemNot, where);
         }
         else if (level == 1 || formatTwo)
         {
@@ -601,10 +548,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 printableBelow = entries[j].reportGroupBody().reportGroupClause().Any(c => c.reportColumnClause() is not null);
             }
             if (!printableBelow && !entries[self].HasRefusedEntryBelow())
-                Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes a USAGE clause in a format "
-                    + $"{(level == 1 ? "1" : "2")} entry with no subordinate entry that defines a printable item; if the USAGE "
-                    + "clause appears in a format 1 or format 2 entry, at least one subordinate entry must define a printable "
-                    + "item (§1985:XIII.3.9.3 SR8b)");
+                Edition.Error(DiagnosticArms.ReportEntryClausePresence.WritesUsageClauseFormatEntryNo, where, level == 1 ? "1" : "2");
         }
     }
 
@@ -621,10 +565,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     internal void ScreenReportUsage(Usage usage, string reportName, string? entryName, string? written)
     {
         if (usage is Usage.Display or Usage.National) return;
-        Edition.Error(DiagnosticCatalog.ReportUsageNotDisplayOrNational, $"RD '{reportName}' entry "
-            + $"'{entryName ?? "FILLER"}'{(written is null ? "" : $" ({written})")}: usage {UsageFamilies.UsageWord(usage)} is not "
-            + "admitted here — only the " + Edition.Edition.Cite("DISPLAY", "DISPLAY or NATIONAL", y2002: "DISPLAY or NATIONAL", y2014: "DISPLAY or NATIONAL") + " phrase may be specified in any USAGE clause "
-            + $"associated with a report group item ({Edition.Edition.CiteRule("§1985:XIII.3.21.3 SR3", "§2023:13.18.60.3 SR7", y2002: "§2002:13.16.58.2 SR6", y2014: "§2014:13.18.60.2 SR7")})");
+        Edition.Error(DiagnosticArms.ReportUsageNotDisplayOrNational.UsageNotAdmittedHereOnlyDisplay, reportName, entryName ?? "FILLER",
+            written is null ? "" : $" ({written})", UsageFamilies.UsageWord(usage));
     }
 
     /// <summary>The report entries whose analysed PICTURE has been screened by <see cref="ScreenReportEntryPicture"/>: a
@@ -649,9 +591,6 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
         if (picText is null || pic is null || !_reportPicturesScreened.Add(ge)) return;
         _d.ValueLiterals.ScreenPictureDigitCapacity(pic, $"{where} (PICTURE {picText})");
         if (summed && MoveTable16.NumericSenderRefusal(Table16Operand.Of(pic), Edition.Edition) is { } why)
-            Edition.Error(DiagnosticCatalog.ReportSumEntryCategory, $"{where}: its PICTURE {picText} is of a category that cannot "
-                + $"receive a numeric sum, and the entry contains a SUM clause: {why}. The category of the subject of the entry "
-                + "shall be valid as the category of a receiving operand in a MOVE statement for a sending operand of the "
-                + $"category numeric ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR2", y2002: "§2002:13.16.52.2 SR2", y2014: "§2014:13.18.54.2 SR2")})");
+            Edition.Error(DiagnosticArms.ReportSumEntryCategory.PictureCategoryCannotReceiveNumericSum, where, picText, why);
     }
 }

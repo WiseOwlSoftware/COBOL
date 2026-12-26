@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.53.2-1",
  "rule-digest": "78cc089871b2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RepertoireArgumentScreen.cs#CheckRepertoireArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor",
  "test-ref": "conformance:cases/15.66.3-Argument-rules/l1_national_of_argument_classes; conformance:cases/15.53@2002-NATIONAL-OF-FUNCTION/2002-AR-15_53_2-1; conformance:cases/15.66.3-Argument-rules/l1-national-of-numeric-argument1; conformance:cases/15.3-Arguments/national-of-wrong-category",
  "notes": "§2002:15.53.2 AR1: \"Argument-1 shall be of class alphabetic or class alphanumeric\". Observed at --std 2002: national and numeric arguments are refused with COBOL1546. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.66.3-1).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.34.2-1",
  "rule-digest": "2282c423761b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveSearchTable; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateSearchIdentifier1; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveTableOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#Identifier1",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchRules.cs#ResolveSearchTable; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveTableOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#Identifier1; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ControlFlowConstructGate.cs#CheckSearchIdentifier1",
  "test-ref": "conformance:cases/14.8.34@2002-SEARCH-STATEMENT/g2-search-identifier-1-subscripted; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/g2-search-identifier-1-refmod; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/g2-search-identifier-1-no-indexed; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/g2-search-nested-unsubscripted",
- "notes": "§2014:14.9.34.2 SR1. The 2014 text forbids any subscript on identifier-1, superordinate ones included; the later allowance is gated off at 2014 (GateSearchIdentifier1, COBOL0900). A break would let one of the three refused programs compile."
+ "notes": "§2014:14.9.34.2 SR1. The 2014 text forbids any subscript on identifier-1, superordinate ones included; the later allowance is gated off at 2014 (ControlFlowConstructGate.CheckSearchIdentifier1, COBOL0900). A break would let one of the three refused programs compile. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateSearchIdentifier1 (the member moved, DESIGN-architecture-review section 8.3)"
 }

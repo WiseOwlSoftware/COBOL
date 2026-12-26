@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.12",
  "rule-digest": "2a47bebbcc5e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.18-CONCAT-function/RV-15_18_4-4; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/15.12-BASECONVERT/intrinsics_string_2023; conformance:cases/15.3-Arguments/pb124_boolean_argument_boundary; conformance:cases/15.12.3-Argument-rules/pb306_concat_usage_national; conformance:cases/15.2-Types-of-functions/pb15-concat-national-result-to-an",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric, national (CONCAT-N) and boolean operands; numeric and alphabetic probed. The Value returned cell repeats 15.2; 15.18.4 carries the value."

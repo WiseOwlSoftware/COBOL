@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-argument-data-item-rule`
-- **Rule:** ISO [§2023:15.43.3](../../../standard/2023/clause-15/#15-43-3); [§2023:15.58.3](../../../standard/2023/clause-15/#15-58-3); [§2023:15.83.3](../../../standard/2023/clause-15/#15-83-3)
+- **Rule:** ISO [§2014:15.39.2 AR2](../../../standard/2014/clause-15/#15-39-2-ar2) / [§2014:15.54.2 AR2](../../../standard/2014/clause-15/#15-54-2-ar2) / [§2023:15.43.3](../../../standard/2023/clause-15/#15-43-3); [§2023:15.58.3](../../../standard/2023/clause-15/#15-58-3); [§2023:15.83.3](../../../standard/2023/clause-15/#15-83-3)
 - **At `--std 85`:** It is reported only for the HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC and SMALLEST-ALGEBRAIC functions, which are not in the 1989 intrinsic function module (its list of functions, [§1989:A.2.4](../../../standard/1985/amendment-1/#a-2-4), which "summarizes the functions that are available", has none of them), so the COBOL1502 function-introduction gate refuses them at 85 first.
 
 The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not the data item its argument rule 1 requires — a data item of category numeric (and, for HIGHEST and LOWEST, numeric-edited) that "shall not be an integer function or numeric function" (ISO [§2023:15.43.3 AR1](../../../standard/2023/clause-15/#15-43-3-ar1), [§2023:15.58.3 AR1](../../../standard/2023/clause-15/#15-58-3-ar1), [§2023:15.83.3 AR1](../../../standard/2023/clause-15/#15-83-3-ar1)): a FUNCTION RESULT, a literal, an arithmetic expression, a group item, a reference-modified item or an index — or it specifies a floating-point usage the ARITHMETIC mode in effect excludes (rules 2 and 3).

@@ -1,0 +1,30 @@
+{
+  "name": "ParagraphNameDuplicatedInSection",
+  "code": "COBOL2122",
+  "id": "paragraph-name-duplicated-in-section",
+  "severity": "error",
+  "title": [
+    "A paragraph-name that is explicitly referenced is declared more than once within one section. ISO ",
+    "§2023:8.4.2.2.3 SR7: \"If explicitly referenced, a paragraph-name shall not be duplicated within a ",
+    "section.\" Qualification cannot repair this one — §2023:8.4.2.2.2 format 4 offers a paragraph-name only ",
+    "its section-name as a qualifier and both declarations carry the same one — so one of the two ",
+    "paragraphs shall be renamed. A duplicated paragraph-name that is never referenced is legal and is ",
+    "not reported: SR7 is conditioned on the explicit reference, which is why the check lives at the ",
+    "reference and not at the declaration."
+  ],
+  "rule1985": "§1985:IV.4.3.8.1 / §1985:IV.4.3.8.1 SRL2.6",
+  "arms": [
+    {
+      "name": "ParagraphNameDeclaredTimesWithinSection",
+      "template": "{0} '{1}': that paragraph-name is declared {2} times within section '{3}' ({4}), {cite0}",
+      "citations": [
+        {
+          "y1985": "and it is explicitly referenced here (§1985:IV.4.3.8.1 SRL2.6 — \"If explicitly referenced, a paragraph-name must not be duplicated within a section\"). No qualifier can separate the two: the qualification format of a paragraph-name gives it only its section-name as a qualifier (§1985:IV.4.3.8.1), and both declarations carry the same one — rename one of the paragraphs.",
+          "later": "and it is explicitly referenced here (ISO §2023:8.4.2.2.3 SR7 — \"If explicitly referenced, a paragraph-name shall not be duplicated within a section\"). No qualifier can separate the two: §2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and both declarations carry the same one — rename one of the paragraphs.",
+          "y2002": "and it is explicitly referenced here (ISO §2002:8.4.1.1.2 SR5 — \"If explicitly referenced, a paragraph-name shall not be duplicated within a section\"). No qualifier can separate the two: §2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and both declarations carry the same one — rename one of the paragraphs.",
+          "y2014": "and it is explicitly referenced here (ISO §2014:8.4.1.1.2 SR7 — \"If explicitly referenced, a paragraph-name shall not be duplicated within a section\"). No qualifier can separate the two: §2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and both declarations carry the same one — rename one of the paragraphs."
+        }
+      ]
+    }
+  ]
+}

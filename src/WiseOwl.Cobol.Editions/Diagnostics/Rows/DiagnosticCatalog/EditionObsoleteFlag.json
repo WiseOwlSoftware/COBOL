@@ -1,0 +1,9 @@
+{
+  "name": "EditionObsoleteFlag",
+  "twinOf": "EditionCodes.ObsoleteFlag",
+  "id": "edition-obsolete-flag",
+  "severity": "warning",
+  "title": "An obsolete/archaic element is used (still conforming; flagged).",
+  "citation": "ISO §2023:4.2.12/§2023:4.2.13, ann. §2023:F.2; §2023:8.8.1.4; §2023:11.9.5",
+  "rule1985": "§1985:I.1.5.2.3"
+}

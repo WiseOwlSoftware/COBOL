@@ -1,0 +1,48 @@
+{
+  "name": "DebuggingProcedureReferenced",
+  "code": "COBOL6946",
+  "id": "debugging-procedure-referenced",
+  "severity": "error",
+  "title": [
+    "A procedure-name defined within a debugging section is referenced by a statement outside the set of debugging ",
+    "sections, or names a subject of a USE FOR DEBUGGING statement. §1985:XV.3.2.3 SR3: \"Statements appearing outside ",
+    "of the set of debugging sections must not reference procedure-names defined within the set of debugging ",
+    "sections.\" (with no PERFORM exception), and SR5: \"Procedure-names defined within debugging sections must not ",
+    "appear within USE FOR DEBUGGING statements.\" A debugging section is entered only by the debugging facility ",
+    "(general rule 3), so nothing else may name its procedures."
+  ],
+  "comment": "A procedure-name of a debugging section is referenced from where §1985:XV.3.2.3 SR3 or SR5 forbids it.",
+  "arms": [
+    {
+      "name": "UseDebuggingNamesProcedureDebuggingSection",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING ON '{1}' names a procedure of the debugging section '{2}'; {cite0}: ",
+        "\"Procedure-names defined within debugging sections must not appear within USE FOR DEBUGGING statements.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR5",
+          "later": "§1985:XV.3.2.3 SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ProcedureDebuggingSectionStatementOutsideSet",
+      "template": [
+        "{0} '{1}': '{1}' is a procedure of the debugging section '{2}', and this statement is outside the set of debugging ",
+        "sections; {cite0}: \"Statements appearing outside of the set of debugging sections must not reference procedure-names ",
+        "defined within the set of debugging sections.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR3",
+          "later": "§1985:XV.3.2.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

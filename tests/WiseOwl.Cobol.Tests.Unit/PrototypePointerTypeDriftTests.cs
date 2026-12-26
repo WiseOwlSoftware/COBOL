@@ -14,12 +14,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "shall contain only … the address of a program with the same signature as that identified by the specified
 /// program-prototype-name"), so §2023:14.9.39.3 SR20 / SR22 admit a SET between pointers restricted to two differently named
 /// prototypes of one signature, and so do the rules that send to SET (§2023:14.8.2.3.3; §2023:9.3.6 4 c), 5 c), 6). Those ask
-/// <c>PrototypeSignatures.SignatureRestriction</c> (the identity of the prototype's signature
+/// <c>PointerRestrictions.SignatureRestriction</c> (the identity of the prototype's signature
 /// <c>PrototypeSignatures.StampContentRestrictions</c> attached) or, with the unit's prototype tables in hand,
 /// <c>PrototypeSignatures.Same</c>. The identity rules — §2023:9.3.6 3 e), §2023:14.8.2.3.2's "of the same type", §2023:14.8.3.3, the
 /// pair-mode checks of §2023:9.3.8.2.3 and the signature graph itself (§2023:13.7.3 SR2) — compare the USAGE clause's
 /// TO phrase by the prototype it NAMES, which is
-/// <c>PrototypeSignatures.NamedRestriction</c>: the folded EXTERNALIZED name, so neither a spelling's case nor a
+/// <c>PointerRestrictions.NamedRestriction</c>: the folded EXTERNALIZED name, so neither a spelling's case nor a
 /// prototype's local word decides. A comparison of <c>PicInfo.RestrictedPrototypeName</c> itself is
 /// neither relation: it would refuse two prototypes of one signature in a SET-governed relation. Behaviour is pinned by
 /// <c>conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type</c>,
@@ -102,19 +102,19 @@ public sealed class PrototypePointerTypeDriftTests
             return RepositoryCodec.Decode(record).Formals.Single().Item;
         }
 
-        string groupContent = PrototypeSignatures.SignatureRestriction(held)!;
+        string groupContent = PointerRestrictions.SignatureRestriction(held)!;
         Assert.StartsWith(PrototypeSignatures.CanonicalPrefix, groupContent, StringComparison.Ordinal);
 
         var sameSignature = DecodedPointer("PB", "9(4)");
-        Assert.Equal(groupContent, PrototypeSignatures.SignatureRestriction(sameSignature));
+        Assert.Equal(groupContent, PointerRestrictions.SignatureRestriction(sameSignature));
 
         var sameName = DecodedPointer("PA", "X(2)");
-        Assert.NotEqual(groupContent, PrototypeSignatures.SignatureRestriction(sameName));
-        Assert.StartsWith(PrototypeSignatures.CanonicalPrefix, PrototypeSignatures.SignatureRestriction(sameName), StringComparison.Ordinal);
+        Assert.NotEqual(groupContent, PointerRestrictions.SignatureRestriction(sameName));
+        Assert.StartsWith(PrototypeSignatures.CanonicalPrefix, PointerRestrictions.SignatureRestriction(sameName), StringComparison.Ordinal);
 
         var again = DecodedPointer("PA", "S9(3)");
-        Assert.NotEqual(PrototypeSignatures.SignatureRestriction(sameName), PrototypeSignatures.SignatureRestriction(again));
-        Assert.NotEqual(groupContent, PrototypeSignatures.SignatureRestriction(again));
-        Assert.Equal(groupContent, PrototypeSignatures.SignatureRestriction(held));   // decoding moved no group pointer
+        Assert.NotEqual(PointerRestrictions.SignatureRestriction(sameName), PointerRestrictions.SignatureRestriction(again));
+        Assert.NotEqual(groupContent, PointerRestrictions.SignatureRestriction(again));
+        Assert.Equal(groupContent, PointerRestrictions.SignatureRestriction(held));   // decoding moved no group pointer
     }
 }

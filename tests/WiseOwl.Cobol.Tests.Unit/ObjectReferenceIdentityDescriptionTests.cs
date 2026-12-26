@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -16,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:6.4). A word is per source element; two separately compiled groups name one class by its EXTERNALIZED
 /// name (ISO §2023:11.3.4 GR1: "literal-1, if specified, is the name of the class that is externalized to the operating
 /// environment"; §2023:11.6.4 GR1 for an interface), and the run-time relations compare the descriptions of the two (§2023:14.9.4.4
-/// GR3 d), §2023:14.8.2.3.2 rule 3: "the same object-class-name"). So <c>ActivationDescriptions.Of</c> spells the class or
+/// GR3 d), §2023:14.8.2.3.2 rule 3: "the same object-class-name"). So <c>ItemDescriptions.Of</c> spells the class or
 /// interface a description names, and every class and interface of its facts, by the externalized name, while the
 /// compile-time SET table (<c>ObjectReferenceFacts.SetOperand</c>), which relates two descriptions of one scope, keeps the words.
 /// The fixture's class and interface are each declared with one word and externalized under another.
@@ -70,7 +72,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(2023);
-            var driver = new BinderDriver();
+            var driver = new CompilationGroupBinder();
             var comp = driver.Bind(tree!, edition, parsed.Directives);
             Assert.True(edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
             var unit = comp.Units.Single(u => u.Name == "P2104D");
@@ -106,8 +108,8 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         var (klass, iface, _, _) = Bind();
         Assert.Equal("PB2104-ACCOUNT", klass.Pic!.ObjectRef!.Value.Identity);
         Assert.Equal("PB2104-SPEAKER", iface.Pic!.ObjectRef!.Value.Identity);
-        Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), ActivationDescriptions.Of(klass, classes: null)!.ObjectName);
-        Assert.Equal(CobolNames.Fold("PB2104-SPEAKER"), ActivationDescriptions.Of(iface, classes: null)!.ObjectName);
+        Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), ItemDescriptions.Of(klass)!.ObjectName);
+        Assert.Equal(CobolNames.Fold("PB2104-SPEAKER"), ItemDescriptions.Of(iface)!.ObjectName);
     }
 
     [Fact]
@@ -116,8 +118,8 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         var (item, _, classes, _) = Bind();
         var operand = ObjectReferenceFacts.SetOperand(classes, item.Pic!.ObjectRef!.Value);
         Assert.Equal("K1", operand.Name);
-        Assert.Equal(["K1", OoClassTable.ImportedKey("WiseOwl.Cobol.Runtime.BASE")], operand.Classes);
-        Assert.Equal(["I1", OoClassTable.ImportedInterfaceKey("WiseOwl.Cobol.Runtime.BaseInterface")], operand.Interfaces);   // BASE's (§2023:16.2)
+        Assert.Equal(["K1", OoClassSymbol.ImportedKey("WiseOwl.Cobol.Runtime.BASE")], operand.Classes);
+        Assert.Equal(["I1", OoInterfaceSymbol.ImportedKey("WiseOwl.Cobol.Runtime.BaseInterface")], operand.Interfaces);   // BASE's (§2023:16.2)
     }
 
     /// <summary>The descriptions the backend renders are the builder's, written at bind time: P2104D publishes a

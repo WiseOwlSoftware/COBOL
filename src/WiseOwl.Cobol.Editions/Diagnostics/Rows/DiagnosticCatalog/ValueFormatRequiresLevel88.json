@@ -1,0 +1,47 @@
+{
+  "name": "ValueFormatRequiresLevel88",
+  "code": "COBOL2167",
+  "id": "value-format-requires-level-88",
+  "severity": "error",
+  "title": [
+    "§2023:13.18.63.3 SR33: \"Formats 3 and 5 may be specified only when the level-number of the subject of the ",
+    "entry is 88.\" The THROUGH phrase and the IN alphabet-name phrase belong to formats 3 and 5, the ",
+    "WHEN SET TO FALSE phrase to format 3 and the VALID / INVALID phrase to format 5; none of them ",
+    "describes a data item's initial value, so on a level-01/05/77 entry there is no rule under which ",
+    "they could take effect."
+  ],
+  "citation": "§2023:13.18.63.2",
+  "rule1985": "§1985:VI.5.15.5 GR2",
+  "doc": [
+    "COBOL2167 — a VALUE clause that carries a FORMAT-3 or FORMAT-5 phrase on an entry whose",
+    "level-number is not 88 (ISO §2023:13.18.63.3 SR33). The grammar admits every VALUE format through one rule on",
+    "purpose — formats 3 and 5 share their literal / THROUGH list — so the format-vs-level rule is the",
+    "binder's, and nothing screened it: `01 X PIC 9 VALUE 1 THRU 5.` reached the emitter as the glued text",
+    "`1THRU5` and failed the Roslyn compilation (CS1002), while `05 X PIC XXX VALUE \"A\" THRU \"C\".` compiled",
+    "clean and stored the three characters `\"A`. A syntax-rule violation is a compile-time reject, never a",
+    "backend failure and never a silently stored value."
+  ],
+  "arms": [
+    {
+      "name": "BelongsValueClauseConditionNameContent",
+      "template": [
+        "{0}: {1} belongs to the VALUE clause's {cite0}, which may be specified only on a level-88 entry; this entry is level ",
+        "{2} ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "condition-name format",
+          "later": "condition-name / content-validation formats",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.63.3 SR33",
+          "y2002": "§2002:13.16.61.2 SR25",
+          "y2014": "§2014:13.18.63.2 SR28"
+        }
+      ]
+    }
+  ]
+}

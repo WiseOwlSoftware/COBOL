@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.79.2-2",
  "rule-digest": "467cd96b2a14",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-argument-classes; conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-national-numeric-argument-2",
  "notes": "§2014:15.79.2 AR2. Arms: alphabetic, alphanumeric, numeric-edited and national accepted (g2-stdcmp-argument-classes: A2ALPHA, A2ALNUM, A2NE, A2NAT, R3LIT); a numeric argument-2 refused (g2-stdcmp-national-numeric-argument-2)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.49.2-1",
  "rule-digest": "6284b5adf8de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
  "test-ref": "conformance:cases/15.49@2014-LOCALE-TIME-function/2014-AR-15_49_2-1; conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function; conformance:wiseowl/cases/15.42@2002-LOCALE-TIME-FUNCTION/pb5922-locale-time-numeric-argument; conformance:wiseowl/cases/15.42@2002-LOCALE-TIME-FUNCTION/pb5922-locale-time-short-argument; conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/2002-AR-15_42_2-1; conformance:cases/15.49@2014-LOCALE-TIME-function/2014-AR-15_49_2-1-2",
  "notes": "§2014:15.49.2 AR1. Arms: national item (g2002-locale-time-function TN) and alphanumeric item and literal (2002-AR-15_42_2-1) accepted; numeric refused, pb5922-locale-time-numeric-argument; 4 positions refused, pb5922-locale-time-short-argument; alphabetic refused and 7 positions refused, the two placed cases."
 }

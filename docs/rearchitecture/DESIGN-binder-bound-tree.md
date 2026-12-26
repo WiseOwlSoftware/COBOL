@@ -4,11 +4,11 @@ Status: IMPLEMENTED (rearchitecture — PHASE-07 Steps 1–12, phase complete). 
 is built in the tree: the DAG-validated pass framework, the immutable `BoundCompilation` + the ONE scoped
 `SymbolTable`, the source-generated exhaustive bound-tree visitor, the god-class dissolution into
 `BinderContext`-threaded per-verb collaborators, the `StorageFormPass`, the structural (non-string) `Place`
-(Step 11), and the FUNCTION-argument grammar (Step 12 — arguments bind through the ONE `ExpressionBinder.BindExpr`;
+(Step 11), and the FUNCTION-argument grammar (Step 12 — arguments bind through the ONE `ArithmeticExpressionBinder.BindExpr`;
 the hand-rolled intrinsic argument parser is deleted). The §7 open questions were resolved during execution (the
 source generator was adopted).
 Scope: the binding middle-end of the greenfield compiler (`src/WiseOwl.Cobol.Compiler/Binding/**`) and the
-bound-tree contract it produces (`Binding/Bound/BoundTree.cs`). Dimension: **Target binder pipeline &
+bound-tree contract it produces (`Binding/Bound/`). Dimension: **Target binder pipeline &
 bound-tree/IR design**. Sibling design docs own the data model (`DataItem`/`PicInfo`/`Place`/`StorageForm`),
 the emitter decomposition, the editions framework, and the driver/pipeline shell; this doc cites them where
 they meet the binder and declares the dependencies explicitly at the end.
@@ -22,7 +22,7 @@ semantic-normalization-on-the-bound-tree, and the structured **emit tree** below
 > **The binder is edition-agnostic (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1).** Version conformance is one mechanism, and this doc's binder contract reflects it
 > in three ways: (1) the binder makes ZERO `ConstructRegistry.Check` calls — edition gating is a single
 > `VersionConformancePass` over the bound tree (the sole syntactic+semantic gate). (2) NO
-> `.Syntax` back-reference is added to any bound node — the `BoundTree.cs` invariant stands. The pass identifies
+> `.Syntax` back-reference is added to any bound node — the bound tree's invariant (the header of `BoundProgram.cs`) stands. The pass identifies
 > syntactic introduction/removal/phrase gates via a PRESENCE-based parse-tree arm (over `GroupBindContext.Tree`, running
 > after bind) — introduction gates must fire on the construct's RECOGNITION, not its bound node, which a below-edition +
 > semantically-invalid construct never produces; semantic gates use bound-node type/attribute. (3) Bind and emit are separate driver-gated
@@ -35,7 +35,7 @@ semantic-normalization-on-the-bound-tree, and the structured **emit tree** below
 ## 1. Current problem (grounded)
 
 This section records the problems this design removes. The single C# emitter it names is gone: its work is the
-lowering's emitters (`src/WiseOwl.Cobol.Lowering`), and its binding half is `BindPipeline`, run by `BinderDriver`.
+lowering's emitters (`src/WiseOwl.Cobol.Lowering`), and its binding half is `BindPipeline`, run by `CompilationGroupBinder`.
 
 The binding middle-end is one of the two worst architectural-debt centers in the tree. Five concrete,
 code-anchored problems:
@@ -89,7 +89,7 @@ rather than a compile error. The same bound tree is walked by ≥5 more independ
 zero compiler help; a forgotten arm ships as a runtime throw.
 
 ### 1.5 Smart emitter / semantics leaking past the bound tree
-The bound tree is supposed to be the SSOT (`BoundTree.cs:7-13` — "the backend renders the bound tree, it never
+The bound tree is supposed to be the SSOT (the header of `BoundProgram.cs` — "the backend renders the bound tree, it never
 re-walks the parse tree"). In practice the emitter re-derives semantics the binder resolved: `EmitMove`'s
 `ConvertSource` re-classifies MOVE category at emit time; the emitter reads
 binder-set `DataItem.StoreAsImage`/`IsStrongGroup`/`ImageWidth` — a binder→emitter channel OUTSIDE the bound
@@ -286,7 +286,7 @@ tree" or "the IR":
   C# output. Not introduced.
 - **Semantic normalization ON the bound tree (ADOPTED):** the bound node carries the fully-resolved *semantic
   classification* of the operation, so no consumer re-derives it. This is not a new IR layer — it is completing
-  the bind-once contract that §2/`BoundTree.cs:16` already promises but the emitter violates (§1.5).
+  the bind-once contract that §2 and the header of `BoundProgram.cs` already promises but the emitter violates (§1.5).
 - **The emit tree BELOW the bound tree (ADOPTED, kb/Work PB6838):** the .NET program the lowering
   decides (typed expressions, exact runtime members, explicit conversions, places, structured control, exception
   regions, closure environments, metadata declarations), printed as C# by one printer and as IL by another. It holds
@@ -339,7 +339,7 @@ splice and §2023:8.3.3.6.4 GR2's whole-slice figurative fill) over the ONE `Sen
 or a HIGH-VALUE / LOW-VALUE whose character a PROGRAM COLLATING SEQUENCE makes a digit, into a numeric or
 numeric-edited receiver sends a NUMBER, converted or edited by the receiver (§2023:14.9.25.4 GR6; the number's width by edition
 is the register row `DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.138). The digit is a bind-time fact of the operand:
-the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, records it in the alphanumeric and the national
+the one producer of a written figurative, `LiteralOperandBinder.FigurativeOperand`, records it in the alphanumeric and the national
 sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
 the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so
 `MoveBinder.MarkFillImageStorage` never forces such a receiver into image storage and the emitter renders the bound kind
@@ -386,7 +386,7 @@ leak (§1.5) and lets the CIL backend render the same structured Place different
 by the data-model sibling design; this doc requires only that Place carry structure, not text, so the binder
 produces no C# strings.)
 
-**Dispatch: source-generated exhaustive visitor.** Add to `BoundTree.cs`:
+**Dispatch: source-generated exhaustive visitor.** The generator adds, from the `[BoundNode]` roots:
 
 ```csharp
 public interface IBoundStatementVisitor<out T> { T VisitMove(BoundMove n); /* … one per node … */ }
@@ -443,19 +443,20 @@ public sealed class BindContext
 ```
 
 `StatementBinder`'s 23 partials become real classes over `BindContext`, matched to the existing seams:
-`ProcedureTableBuilder` (paragraphs/sections/declaratives/pc + `ResolveProcedure`), `ExpressionBinder`,
-`ConditionBinder` (incl. `AbbrevCarry`, `CheckedRelational`), and per-verb binders `MoveBinder`, `ArithmeticBinder`,
+`ProcedureTableBuilder` (paragraphs/sections/declaratives/pc + `ResolveProcedure`), `ArithmeticExpressionBinder`,
+`LiteralOperandBinder`, `OperandBinder`, `ReceivingOperandBinder`, `ConditionBinder` (incl. `AbbrevCarry`, `CheckedRelational`), and per-verb binders `MoveBinder`, `ArithmeticBinder`,
 `IfBinder`, `PerformBinder`, `KeyedIoBinder`, `SequentialIoBinder`, `SortBinder`, `StringBinder`, `InspectBinder`,
-`InitializeBinder`, `IntrinsicBinder`, `UdfBinder`, `ReportWriterBinder`, `CallBinder`, `SetBinder`, `OoBinder`.
+`InitializeBinder`, `IntrinsicBinder`, `UdfBinder`, `ReportWriterBinder`, `CallBinder`, `SetBinder`, `InvokeBinder` and the binders beside it (DESIGN-architecture-review §8.3).
 The core `StatementBinder` shrinks to the dispatch table + shared helpers. `DataBinder` likewise splits into
 `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`,
 `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` — each a pass or a pass-owned collaborator.
 
 **Inline SR/edition validation moves out.** The `data.Edition.Error(...)` calls smeared through the binder
 (MOVE figurative gates, composite-of-operands, boolean/class/pointer relation rules) route through a
-`StatementValidation` component beside `Validation/EditionValidator`, keeping the binder about *producing bound
-nodes* (`project_dual_backend_goal` spirit). The binder calls `validation.CheckMove(...)`; the validation component
-owns "what is legal at which edition" and reports to the `IDiagnosticSink`.
+rule types of `Binding/StatementRules/` (one per verb family or rule family: `OpenRules`, `InspectRules`,
+`RelationConditionRules`, `ArithmeticCompositeRule`, …), keeping the binder about *producing bound
+nodes* (`project_dual_backend_goal` spirit). The binder asks its rules type (`_openRules.CheckOpenModeForFile(...)`); the
+edition behaviour tables own "what is legal at which edition" and reports to the `IDiagnosticSink`.
 
 **Shared helpers deduplicated (one canonical mechanism per job):** `PhraseBlocks.BuildPair(blocks, notFirst)`
 (the ON/NOT-ON extractor, ~8 clones → 1), `RecordLayout` (offset/width/key-index, replacing Sort vs KeyedIo vs
@@ -466,11 +467,11 @@ service). These are cross-cutting with the emitter-renderer sibling design; the 
 ### 3.6 The §2023:8.8.1.1 operand funnel — every entry declares its rule
 
 ⛔ **An operand slot DECLARES that ISO §2023:8.8.1.1 governs it; it never acquires the rule BY DEFAULT by being
-handed to `ExpressionBinder.BindExpr`.** A default scatters the decision (an enum member, a call-site comment, a
+handed to `ArithmeticExpressionBinder.BindExpr`.** A default scatters the decision (an enum member, a call-site comment, a
 private category switch, or **nowhere at all** in a token renderer), and every scattered copy is a defect of its own.
 
 Every operand slot answers **four independent axes**, and all live in `OperandContextRules.Rules()`
-(`ExpressionBinder.cs`), a switch with no discard arm:
+(`OperandContextRules.cs`), a switch with no discard arm:
 
 | Axis | Question | Clause |
 |---|---|---|
@@ -517,7 +518,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 
 | Entry | Rule that governs | Where | r7 lane |
 |---|---|---|---|
-| ADD/SUBTRACT/MULTIPLY/DIVIDE senders · COMPUTE RHS · CONTINUE AFTER · RETRY · ALLOCATE · START WITH LENGTH · boolean-shift count (bound here, then narrowed to §2023:8.8.2 SR5's ONE integer operand: Table 4 shape by `ExpressionFormationPass`, integer-ness by `IntrinsicResultType.IsIntegerOperand`) · CALL BY CONTENT/REFERENCE arithmetic arg | §2023:8.8.1.1 — genuinely `arithmetic-expression-1` | `BindExpr` | arithmetic: warn+coerce |
+| ADD/SUBTRACT/MULTIPLY/DIVIDE senders · COMPUTE RHS · CONTINUE AFTER · RETRY · ALLOCATE · START WITH LENGTH · boolean-shift count (bound here, then narrowed to §2023:8.8.2 SR5's ONE integer operand: Table 4 shape by `ExpressionFormationPass`, integer-ness by `OperandClass.IsIntegerOperand`) · CALL BY CONTENT/REFERENCE arithmetic arg | §2023:8.8.1.1 — genuinely `arithmetic-expression-1` | `BindExpr` | arithmetic: warn+coerce |
 | SET TO / UP BY / CAPACITY / SIZE · pointer SET UP BY | §2023:8.8.1.1 + r7 window + SR10 | `BindIndexWindowExpr` | exempt (r7 lists them) |
 | **COMPOUND** relation / EVALUATE operand (an arithmetic expression: `N < (K + 2)`, `IX + 1 = 4`) | §2023:8.8.1.1 — the index-name or index data item is an operand of the EXPRESSION, while r7 and §2023:8.8.4.2.13 name the relation's own operand | `BindExpr` | arithmetic: warn+coerce |
 | PERFORM VARYING FROM/BY · D18 **subscript** segment | §2023:8.8.1.1 + r7 window; SR10 does NOT list them, so an index **data item** takes axis A | `BindIndexNameWindowOperandExpr` / `BindIndexNameWindowExpr` | exempt (r7 lists them) |
@@ -532,7 +533,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 | OCCURS DEPENDING ON data-name-1 | §2023:13.18.38.3 SR17 — **exempt** | `DataBinder.Odo` | n/a |
 | ref-mod SUBJECT identifier-1 | §2023:8.4.3.3.3 SR1 — **exempt** | `RefModBinder.RefModExclusion` | n/a |
 | STOP RUN / GOBACK … STATUS | §2023:14.9.42.3 SR2/SR3/SR4 · §2023:14.9.18.3 SR6/SR7/SR8 (SR6 over **identifier-2**) — **exempt**; the format is `{identifier-1 \| literal-1}`, so the screen is keyed on the BOUND SHAPE and reaches both parse arms — a constant-name substitutes literal-1 under §2023:13.10.4 GR1. The USAGE alternative asks `ItemCategory.UsageOf`, the ONE §2023:8.5.2.1 usage reader, so an alphanumeric group (*"treated as though it had a usage of display"*) is admitted and a strongly-typed / variable-length one is not | `TerminationStatusBinder.ScreenStatusOperand` + COBOL1704 | identifier slot: reject in BOTH lanes |
-| arithmetic RESULTANTS | each verb's resultant SR — **exempt**; NOT a fourth copy of the §2023:8.8.1.1 sending question — a resultant turns on an axis §2023:8.8.1.1 does not have (numeric-edited is admitted at GIVING/REMAINDER/COMPUTE and barred at the in-place receivers) | `ExpressionBinder.ScreenResultant` | n/a |
+| arithmetic RESULTANTS | each verb's resultant SR — **exempt**; NOT a fourth copy of the §2023:8.8.1.1 sending question — a resultant turns on an axis §2023:8.8.1.1 does not have (numeric-edited is admitted at GIVING/REMAINDER/COMPUTE and barred at the in-place receivers) | `ArithmeticReceiverBinder.ScreenResultant` | n/a |
 | GO TO … DEPENDING ON identifier-1 | §2023:14.9.17.3 SR1 — **exempt**; "a numeric elementary data item that is an integer" | `OperandPositions.GoToDependingSelector` → `OperandClassScreen` + COBOL2324 | identifier slot: reject in BOTH lanes |
 | SEARCH … VARYING identifier-2 | §2023:14.9.37.3 SR5 — **exempt**; "a data item whose usage is index or a data item that is an integer", and not subscripted by identifier-1's first index-name (`SubscriptBinder.SubscriptNamesIndex`, shared with SR10) | `OperandPositions.SearchVaryingIdentifier` → `OperandClassScreen` + COBOL2325 | identifier slot: reject in BOTH lanes |
 | SET Format-1 receiving identifier-1 | §2023:14.9.39.3 SR1 — **exempt**; "a data item of class index or an integer data item". SR2–SR4 are the sender relation, asked once per statement in `SetIndexBinder.ScreenIndexAssignmentReceiver` | `OperandPositions.SetIndexAssignmentReceiver` → `OperandClassScreen` + COBOL2326 | SR1/SR2: reject in BOTH lanes · SR3/SR4: `Removed` seam (strict rejects, `--permissive` warns and stores) |
@@ -547,7 +548,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 "identifier-n shall reference a data item of class …", the position is declared once — statement, operand, rule,
 the rule's own words, the admitted `OperandClasses` set and the diagnostic — and the binder makes one call.
 `OperandClassScreen.ClassesOf` answers the classes an operand is in from the ONE §2023:8.5.2.1 Table-2 classifier
-(`IntrinsicArgumentRules.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
+(`ItemClass.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
 reference-modified operand is none of them (§2023:8.4.3.3.4 GR6c), and an undecidable (recovery) class fails OPEN.
 GO TO DEPENDING, SEARCH VARYING and the SET receiver were the SAME absence found three times — a bare
 `FieldOperand` / `Refs.Resolve` and nothing asked — and the sibling sweep found the PERFORM VARYING induction
@@ -556,7 +557,7 @@ asked, by a private predicate at its binder, and the integer one was fixed twice
 the positions became rows. A rule that is not a row but is worded in the same classes (VALIDATE's elements,
 §2023:14.9.50.4 GR2; SEND's "integer data item" operands) asks `OperandClassScreen.IsIn`, the same classifier. A FUNCTION-IDENTIFIER in a row's position is an
 identifier (§2023:8.4.3.1.2 Format 1) that references a temporary elementary item (§2023:8.4.3.2.4 GR1), so the screen
-classes it by its RESULT — the ONE integer classifier (`IntrinsicResultType.IsIntegerOperand`) and the ONE operand
+classes it by its RESULT — the ONE integer classifier (`OperandClass.IsIntegerOperand`) and the ONE operand
 category reader — rather than refusing it as "not a data item": an integer function meets "an integer data item",
 a numeric one is refused under §2023:8.4.3.2.3 SR11 (the sending rows GO TO DEPENDING and WRITE
 ADVANCING parse `sendingIdentifier`, bound by `SendingIdentifierBinder`). Positions whose rule also admits a LITERAL or a function
@@ -569,13 +570,13 @@ operand is an arithmetic expression and the first is a §2023:15.2 sending item.
 express that, which is why the comparand positions short-circuit their sole operands (data reference, numeric
 literal, non-numeric literal, **function call**) instead of splitting the enum.
 
-**⛔ "Is this operand of class numeric?" has exactly ONE answer**, `IntrinsicArgumentRules.CandidateClasses`
+**⛔ "Is this operand of class numeric?" has exactly ONE answer**, `OperandClass.CandidateClasses`
 (the §2023:8.5.2.1 Table-2 classifier) via `IsArithmeticOperandClass`; the receiving-side `ScreenResultant` asks the same classifier. A private category
 switch misses the index arm and a `ResultCategory` test folds §2023:15.2 GR6 index functions into numeric; the one
 classifier closes the index-data-item, pointer and object holes without a new rule, and keeps the owner's
 numeric-edited decision by construction rather than by a hand-written arm.
 
-**⛔ A word that stands for a literal is resolved in ONE place, `ExpressionBinder.LiteralAliasOf`.**
+**⛔ A word that stands for a literal is resolved in ONE place, `LiteralOperandBinder.LiteralAliasOf`.**
 A constant-name ("as if literal-1 … were written where constant-name-1 is written", §2023:13.10.4 GR1) and a
 symbolic-character ("defines a figurative constant", §2023:12.3.7.4 GR11a) both arrive as a bare data reference. The
 resolution returns a `LiteralAlias` (the constant's definition or the symbolic character's value), `AliasOperand` binds
@@ -684,7 +685,7 @@ occurs-depending or OCCURS DYNAMIC table: §2023:13.18.38.4 GR7's bound test rid
 raised the receiver's EC-BOUND-ODO first). The PRE-OP half is the binder's. A receiver whose identification registers
 pre-ops (a subscript or reference modifier the resolver cannot read in place — a function-identifier, a division, an
 item read through a shared REDEFINES area — lowered to a §2023:15.4 temporary, or a user-function activation in one) is
-resolved by `ExpressionBinder.ResolveReceivingAtStore`, which takes those pre-ops off the statement's queue and keeps
+resolved by `ReceivingOperandBinder.ResolveReceivingAtStore`, which takes those pre-ops off the statement's queue and keeps
 them as the receiver's IDENTIFICATION BRACKET (`ReceiverBracket` keyed `WrittenReceiverKey`, on
 `ProcedureBindState.ReceiverIdentifications`, wrapped by `BindStatement` into the statement's `BoundReceiverBrackets`),
 which `ReceiverBracketEmitter.Receive` opens immediately before that receiver's store. Every statement
@@ -829,13 +830,12 @@ category are the RETURNING item's. The classifier reads the parse shape once and
 `SetSender`: a `Ref` (a data reference, still to be resolved by the format that takes it), a bound identifier (whose
 temporary data item — `TemporaryItem` — is what the carrier formats 5, 7, 8 and 9 read through
 `CarrierSenderPlace`/`OoBindSetObjectRef`, and whose CLASS — `IdentifierClass` — decides Format 1: class index is
-identifier-2, any other non-numeric class draws §2023:8.8.1.1's screen through `ExpressionBinder.ScreenIdentifierOperand`),
+identifier-2, any other non-numeric class draws §2023:8.8.1.1's screen through `ArithmeticOperandScreen.ScreenIdentifierOperand`),
 or neither (a literal or an expression, which each format's own rule refuses). The formats whose binder takes the
 amount as an expression of its own (14, 16) are decided from the receiving list BEFORE the sender is classified, for the
-same single-bind reason. The earlier classifier — `OoExtractBareReference`, "exactly one bare data reference" — answered
-null for all three shapes, so every format saw "no identifier" and refused `SET B TO FUNCTION FOBJ(1)` as a literal and
-`SET TX TO FUNCTION MAX(IA IB)` as an arithmetic expression: one sniff, one arm of the dispatch fixed, the other
-three shapes never reached.
+same single-bind reason. What the operand consists of is `SoleOperand.FormOf`'s answer, the closed `SoleOperandForm`
+that the CALL and INVOKE arguments, the relation operand, the EVALUATE operand and the sending identifier switch over too: a
+new identifier format is a case each of them answers before the build succeeds.
 
 **An alphabetic item stands as an alphanumeric one at COBOL-2002 alone, asked in ONE place.** §2002:8.5.2.1: "An alphabetic data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data item is not expressly permitted, the alphabetic data item is treated as though it were an alphanumeric data item." §2014:E.2 item 2 withdrew it and §2023 has no such sentence. The edition fact is `EditionInfo.AlphabeticIsAlphanumeric` (Year == 2002); the Place reader `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)`, the DataItem readers `ItemCategory.IsAlphanumeric(DataItem, EditionInfo)` and `IsAlphanumericOrNational(DataItem, EditionInfo)` (the file control clause operands, which the 2002 text words in the category and none of its rules expressly permits an alphabetic item: ASSIGN USING, RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS, PADDING CHARACTER, the report CODE operand and a READ / RETURN INTO record-name; the key rows reach it through `FileKeyOperand.Edition`) and the function-argument class screen `IntrinsicArgumentRules.Violation(rule, op, edition)` ask it, so SET ADDRESS OF PROGRAM / FUNCTION, CALL and CANCEL targets, STRING and UNSTRING operands, INVOKE identifier-2, READ / RETURN INTO identifier-1, every function argument position whose class set holds alphanumeric, and the RECEIVE / SEND screens (`CommunicationBinder`) share it. The file-control clause operands (record keys, FILE STATUS, ASSIGN USING, SORT keys) still take the `DataItem` overloads, which keep category alone.
 
@@ -850,16 +850,16 @@ identifier-2 and the report CODE clause. The emitter reads every such
 name through `PtrEmitter.NameImage`, the operand's character image, because a group's `Read` is its record struct.
 
 **A strongly-typed group's class is its type-name outside a function argument.**
-`IntrinsicArgumentRules.ClassOf` answers ALPHANUMERIC for a strongly-typed group, and that is §2023:15.3 AR2's reading of a
+`OperandClass.ClassOf` answers ALPHANUMERIC for a strongly-typed group, and that is §2023:15.3 AR2's reading of a
 function ARGUMENT; §2023:8.5.2.1 makes the class and the category of the group its type-name everywhere else, so a rule outside
 an argument position must not read the lattice's alphanumeric answer. Two shapes, two readers: a rule worded in a CATEGORY
 ("Identifier-1 shall be defined as an alphanumeric or national data item" — CALL §2023:14.9.4.3 SR1, CANCEL §2023:14.9.5.3 SR1, the
 report CODE clause §2023:13.18.12.3 SR2; §2023:8.5.2.1: a class or category named in the rules "refers to the category unless class
 is specifically indicated") asks `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` / `IsAlphanumeric(DataItem, EditionInfo)` and prints
 `ItemCategory.Face`; a PAIR rule worded in CLASS (EVALUATE's range-expression §2023:14.9.13.3 SR4, "the same class") asks
-`IntrinsicArgumentRules.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
+`OperandClass.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
 operand is a strongly-typed group of the same type. None of the three screens asks the lattice: asking it accepts the group in CALL and CANCEL and reads its character
-image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `CobolClass.Alphanumeric` /
+image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `Table2Class.Alphanumeric` /
 `National`. Moving the CALL / CANCEL / CODE screens from class to category also
 refuses an alphanumeric-edited, numeric-edited, national-edited and variable-length-group target, which the rule's category
 wording excludes (the same reading ASSIGN USING and the record keys take).
@@ -879,7 +879,7 @@ reverse select the same format, and no sender kind names two formats or names on
 ordinary word rather than a reserved token, so it arrives as a written data reference that no data description
 entry declares — and the general resolver therefore answered "'EXCEPTION-OBJECT' is not defined", false about a
 name the standard declares (§2023:8.4.3.6.3 SR2: "implicitly described as class object and category object
-reference"). `KindOf` asks `OoBinder.OoIsExceptionObject` first, which is the ONE place that spelling is
+reference"). `KindOf` asks `PredefinedObjectRules.OoIsExceptionObject` first, which is the ONE place that spelling is
 compared, so the receiving list selects Format 5 and §2023:8.4.3.6.3 SR1 — "EXCEPTION-OBJECT shall not be specified
 as a receiving operand" — is the rule the statement draws. Its three siblings need no arm: NULL, SELF and SUPER
 are grammar tokens (`objectReference`), so §2023:8.4.3.7.3 SR1 and §2023:8.4.3.8.3 SR2 are enforced by the syntax in a
@@ -982,7 +982,7 @@ exactly.)
 `arithmetic-expression-1` or `index-name-1 [{+|-} integer-1]`, and §2023:8.4.3.3.3 SR4 makes both reference-modifier
 positions arithmetic expressions. The node set is the set of shapes that RENDER DIRECTLY as an ordinal; every other
 arithmetic expression (a function-identifier, `/`, `**`, a decimal literal, a scaled operand inside a compound, a
-floating-point or group operand, the figurative ZERO) is bound by the ONE `ExpressionBinder.BindExpr` into the §2023:15.4
+floating-point or group operand, the figurative ZERO) is bound by the ONE `ArithmeticExpressionBinder.BindExpr` into the §2023:15.4
 position temporary (`BoundPositionValue`) and is then a `PositionItemRead` of that temporary. The
 integrality rule of §2023:8.4.2.3.4 GR1b is therefore asked once, of the result. An expression of numeric literals alone (`T (4 / 2)`,
 `T (1.5 + 0.5)`) is a `PositionLiteralExpression`, read from the parse tree by `LiteralExpressionReader`: its value is a constant when
@@ -1008,7 +1008,7 @@ one — what the evaluate-once identification asks before it hoists).
   → `PositionLocal(AsLong)`; a data item with a position overload → `PositionItemRead`, with the §2023:8.8.1.1 class screen
   queued to the commit point;
 - anything else, at any depth, routes the WHOLE position to the D18 temporary: the statement site's `IStatementSite.MaterializeSegment`
-  (`StatementBinder.BindPositionTemporary`) takes the position's own `arithmeticExpression` node and binds it through
+  (`StatementSite.BindPositionTemporary`) takes the position's own `arithmeticExpression` node and binds it through
   the expression binder. A `functionArgument` that is not an `arithmeticExpression` (a nonnumeric literal, a boolean
   expression, `OMITTED`, an address identifier, a phrase word) and the word ALL outside §2023:8.4.2.3.3 SR6's two contexts
   never reach the hook: the resolver refuses them by name — COBOL2363.
@@ -1169,8 +1169,8 @@ verbs' emitters the bound place (`IdentifiedAtStore`) and step (`IdentifyAgain`)
 
 **Where it stands.** Every statement that identifies identifies in the binder: STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a
 user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder` for a cd-name, `MessagingBinder` for a message-tag),
-ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`OoBinder.Identified` at the
-statement forms and the inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
+ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`PropertyAccessBinder.Identified` at the
+statement forms and the inline invocation, `PropertyAccessBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
 operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). CANCEL has sending operands only: `CallEmitter.EmitCancel` takes the name
 of every program into a local before it cancels the first. `PlaceIdentification` (Lowering) holds the rendering only
 (`Declarations`, `Declare`) and the sender-before-receiver order of a store (`SenderFirst`, which is ordering, not identification). A hoisted local's name is the backend's:
@@ -1183,17 +1183,17 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 | create | — | `Binding/Pipeline/IBindPass.cs`, `BindPipeline.cs`, `BindManifest.cs`, `Capability.cs`, `BindContext.cs` | Explicit, DAG-validated pass ordering; the structural cure for §1.1 |
 | split | `DataBinder.BindResolve` (`DataBinder.cs:210-258`) | ~15 `IBindPass` classes (`ExpandTypesPass`, `RedefinesClassifyPass`, …) | Each pass declares Requires/Produces; ordering asserted at startup |
 | move | binder half of the emitter's run-unit entry | `ProcedureBindPass` + `StorageFormPass` + `ExternalGlobalPass` in `BindPipeline` | Extract the hidden second pipeline out of CodeGen into the real Binder phase |
-| create | — | `Binding/Model/BoundCompilation.cs`, `BoundUnit.cs`, `DataModel.cs` | Immutable result the emitter consumes; ends the mutable-blackboard API |
+| create | — | `Binding/Bound/BoundCompilation.cs`, `BoundUnit.cs`, `DataModel.cs` | Immutable result the emitter consumes; ends the mutable-blackboard API |
 | create | — | `Binding/Model/SymbolTable.cs` + `SymbolTableBuilder.cs` | One scoped resolver; write only via builder inside passes |
 | merge/delete | `LookupData`, `LookupDataInScopeOf`, `TryGetVisibleIndexField`, `IndexFieldFor` | `DataNames.TryResolve*` (scope-aware) | Collapse the lookup quadruple; scoped lookup is the ONLY lookup |
 | refactor | `DataBinder` ~30 public mutable dictionaries (`DataBinder.cs:26-77`) | private builder state → sealed into `BoundCompilation`/`SymbolTable` | Close every open write channel; no cross-phase mutation |
 | split | `DataBinder` (7 partials, 3.9k LOC) | `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`, `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` | God-class → focused pass collaborators over the model |
-| split | `StatementBinder` (23 partials, 9.4k LOC) | `ProcedureTableBuilder`, `ExpressionBinder`, `ConditionBinder`, + per-verb `*Binder` classes | Real class boundaries over `BinderContext`; kill shared-private-state coupling |
-| create | — | `Binding/Validation/StatementValidation.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
-| create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in `BoundTree.cs` | Exhaustive dispatch; missing arm = compile error |
+| split | `StatementBinder` (23 partials, 9.4k LOC) | `ProcedureTableBuilder`, `ArithmeticExpressionBinder`, `ConditionBinder`, + per-verb `*Binder` classes | Real class boundaries over `BinderContext`; kill shared-private-state coupling |
+| create | — | `Binding/StatementRules/*Rules.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
+| create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in namespace `Binding.Bound` | Exhaustive dispatch; missing arm = compile error |
 | refactor | `BindStatementCore` switch (`StatementBinder.cs:170-231`) | thin `Accept`-dispatching binder table (parse→bound stays a switch; it is the ONE parse-tree seam) | Parse dispatch is inherently a switch; only the BOUND-tree consumers become visitors |
 | refactor | the emitter's `EmitStatement` switch, `BoundStores.StoreKindOf`, `NumericRenderer`, `ConditionRenderer`, `OperandText` | `IBoundStatementVisitor<T>` implementations | Delete the loud `_ =>` defaults; exhaustiveness by type system |
-| add | `BoundMove` (`BoundTree.cs:317`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
+| add | `BoundMove` (`BoundMove.cs`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
 | create | — | `Binding/Pipeline/StorageFormPass.cs` | Single owner of the storage-form decision, after procedure binding |
 | delete | the emitter's `MarkStoreAsImage`, `CompilerTemps.Clones` re-sync, FILE whole-group loop (`DataBinder.cs:238-257`) | folded into `StorageFormPass` | Remove the emitter→binder write-back; one StoreAsImage rule |
 | rename | `StatementBinder.Accept.cs` and the emitter's ACCEPT partial (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `Lowering/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |
@@ -1212,7 +1212,7 @@ The migration is a sequence of behavior-preserving refactors, ordered so each st
    `IBindPass` with correct `Requires`/`Produces`, keep the SAME call order, add `BindPipeline.ValidateDag()`.
    Zero behavior change; the manifest now documents the order and the DAG assert catches future reorders. (This alone retires §1.1's silent-reorder risk.)
 2. **Extract the binder half of the emitter's run-unit entry into passes.** Move `ProcedureBindPass`/`ExternalGlobalPass`
-   into the pipeline; `BinderDriver` runs `BindPipeline`, and the lowering only lowers. The driver's Phase 2 splits
+   into the pipeline; `CompilationGroupBinder` runs `BindPipeline`, and the lowering only lowers. The driver's Phase 2 splits
    into Bind + Emit (a pure move).
 3. **Wrap the mutable collections behind `SymbolTableBuilder`/read-only views WITHOUT changing lookup semantics.**
    Keep `LookupData` etc. as thin shims over `DataNames.TryResolve` initially; delete the shims once all callers
@@ -1290,7 +1290,7 @@ cross-check against the old across the corpus, delete the old). Never delete a m
 - **Emitter/renderer decomposition:** consumes `BoundCompilation` (read-only) and the exhaustive visitor;
   co-owns `RecordLayout`, `FigurativeConstants`, `CobolLiteral.Decode`, and the structured-Place render.
 - **Editions framework:** provides the immutable `EditionInfo` + the single `IDiagnosticSink` that `BindContext`
-  carries; `StatementValidation` reports through it.
+  carries; the statement rules report through it.
 - **Driver & pipeline shell:** the extracted Binder phase makes the driver's Phase 2 literally Bind then Emit;
   `CheckOnly`/`NoEmit` becomes "stop after `BindPipeline.Run`" (the efficiency critique's LOW item), enabled by
   this design's phase boundary.

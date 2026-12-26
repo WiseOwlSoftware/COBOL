@@ -4,6 +4,7 @@ using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -60,7 +61,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
                 File.WriteAllText(src, source);
                 var result = CompilerDriver.Compile(new CompilerDriver.Options(
                     src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), Backends.Create(_backend));
-                Assert.True(result.Success, $"{name} did not compile: {result.Status}: {string.Join("\n", result.Errors)}");
+                Assert.True(result.Success, $"{name} did not compile: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
                 _built[name] = dll;
                 return dll;
             }

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.5.2-2",
  "rule-digest": "1ecd83c6fc5d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.ProgramsInScopeOf; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ResolveVisible",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramNameVisibility.cs#ReachedFrom; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ResolveVisible",
  "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-2-2",
  "notes": "§2002:8.4.5.2 SR2. The cited case shows only a sibling calling the COMMON program, and would pass if COMMON made the program visible everywhere; this one adds the caller outside the container that must not see it. The recursive exception arm is not drafted."
 }

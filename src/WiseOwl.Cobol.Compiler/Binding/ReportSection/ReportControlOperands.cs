@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -32,8 +34,8 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
     internal ReportControlRef ControlOperandRef(
         Core.DataReferenceContext dref, DiagnosticDescriptor code, string where, EditionRule rule)
     {
-        var operand = DataBinder.KeyReference(dref);
-        var sfx = _d.ReadOperandSuffixes(dref);
+        var operand = DataNameOperands.KeyReference(dref);
+        var sfx = _d.DataNameOperands.ReadOperandSuffixes(dref);
         string subscript = "";
         if (sfx.Subscripts > 0)
         {
@@ -46,34 +48,24 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             if (SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition))
                 subscript = SubscriptIdentity(dref, sfx.Subscript);
             else
-                Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is subscripted. A control operand may not be subject "
-                    + Edition.Edition.Cite(
-                        "to an OCCURS clause: data-name-1 \"may be qualified\" and its general format prints no subscript (§1985:XIII.3.7.3 SR1), "
-                        + "so a subscripted control operand is never legal.",
-                        "to an OCCURS clause (ISO §2023:13.18.16.3 SR3), and a subscript may be written only for an item that "
-                        + "has one (§2023:8.4.2.3.3 SR2), so a subscripted control operand is never legal.",
-                        y2002: "to an OCCURS clause: data-name-1 \"may be qualified\" (§2002:13.16.15.2 SR3), which this edition reads as "
-                        + "admitting a subscript",
-                        y2014: "to an OCCURS clause (ISO §2014:13.18.16.2 SR3, \"Data-name-1 shall not be subscripted\"), and a subscript "
-                        + "may be written only for an item that has one (§2014:8.4.1.2.2 SR2), so a subscripted control operand is never legal."));
+                Edition.Error(DiagnosticArms.ReportControlOperandShape.SubscriptedControlOperandMayNotSubject.For(code), where,
+                    WrittenSource.Of(dref));
         }
         if (sfx.RefMods > 1)
-            Edition.Error(DiagnosticCatalog.RefModOfRefMod, $"{where} '{WrittenSource.Of(dref)}' carries {sfx.RefMods} reference "
-                + "modifications; a reference-modified item cannot itself be reference-modified (ISO §2023:8.4.3.3.3 "
-                + "SR3). Compose the positions into one modifier instead.");
+            Edition.Error(DiagnosticArms.RefModOfRefMod.CarriesReferenceModificationsReferenceModifiedItemCannot, where,
+                WrittenSource.Of(dref), sfx.RefMods);
         else if (sfx.NonLiteral)
-            Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is reference-modified with a leftmost-position or "
-                + $"length that is not an integer literal. The operand may be reference-modified, but if it is, "
-                + $"leftmost-position and length shall be integer literals ({EditionInfo.Designated(rule.In(Edition.Edition))}) — the prior control has the "
-                + "same data description as the slice (§2023:13.18.16.4 GR3), so its extent is fixed at compile time.");
+            Edition.Error(DiagnosticArms.ReportControlOperandShape.ReferenceModifiedLeftmostPositionLengthNot.For(code), where,
+                WrittenSource.Of(dref), EditionInfo.Designated(rule.In(Edition.Edition)));
         else if (sfx.BeyondHostLimit)
             // The literals ARE integer literals (the rule above holds), but one lies beyond the host
             // range, and the slice is laid out as the prior control's own description — the limit a written
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
-            Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where,
-                    $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
-        return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
+            Edition.Error(IntegerOperandRules.BeyondLimit(where,
+                    $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.Edition));
+        var reference = new ReportControlRef(operand, subscript, sfx.Start, sfx.Length);
+        _d.ClauseSyntax.ControlOperands.Add(reference, dref);
+        return reference;
     }
 
     /// <summary>The written subscripts as the identity <see cref="ReportControlRef.Subscript"/> keeps: integer literals by value, any

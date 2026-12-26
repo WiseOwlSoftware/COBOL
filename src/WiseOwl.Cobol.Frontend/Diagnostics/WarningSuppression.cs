@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -73,8 +72,7 @@ public sealed class WarningSuppression
                 known.Add(d.ResolvedSuppressKey);
             }
             foreach (var row in ConstructRegistry.Entries) known.Add(row.DiagnosticCode);
-            foreach (var field in typeof(DiagnosticDescriptors).GetFields(BindingFlags.Public | BindingFlags.Static))
-                if (field.GetValue(null) is DiagnosticDescriptor frontEnd) known.Add(frontEnd.Code);
+            foreach (var frontEnd in DiagnosticDescriptors.All) known.Add(frontEnd.Code);
             return known;
         }
     }

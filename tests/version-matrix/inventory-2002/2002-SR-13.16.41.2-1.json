@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.41.2-1",
  "rule-digest": "caffa1f48758",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-SR-13_16_41_2-1; conformance:cases/13.18.43-RECORD/pb345-fd-varying-no-maximum; conformance:cases/13.4.5-File-description/pb345-fd-no-record-clause",
  "notes": "§2002:13.16.41.2 SR1: \"If no record description entries are specified in a file description entry for a file that ...\" Observed: 3 legal form(s) accepted (recnonerc, recnonev, recnone3), 2 illegal form(s) refused (recnone, recnoneblk; COBOL1836).",
  "next": {

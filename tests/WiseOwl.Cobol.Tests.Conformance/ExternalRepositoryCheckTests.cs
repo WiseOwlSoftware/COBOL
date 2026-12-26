@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -121,7 +122,7 @@ public sealed class ExternalRepositoryCheckTests
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
             SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: repositories, ReferencePaths: references, RepositoryCheck: check));
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
         return r;
     }
 
@@ -135,14 +136,14 @@ public sealed class ExternalRepositoryCheckTests
     /// <summary>The one COBOL5969 of <paramref name="r"/>, which names the entry and the first difference.</summary>
     private static void AssertFlagged(CompilerDriver.Result r, string entry, string unit, string difference)
     {
-        string warning = Assert.Single(r.Warnings, w => w.Contains(Differs, StringComparison.Ordinal));
-        Assert.Contains(entry, warning, StringComparison.Ordinal);
-        Assert.Contains(unit, warning, StringComparison.Ordinal);
-        Assert.Contains("first in " + difference, warning, StringComparison.Ordinal);
+        var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.ToString().Contains(Differs, StringComparison.Ordinal));
+        Assert.Contains(entry, warning.ToString(), StringComparison.Ordinal);
+        Assert.Contains(unit, warning.ToString(), StringComparison.Ordinal);
+        Assert.Contains("first in " + difference, warning.Message, StringComparison.Ordinal);
     }
 
     private static void AssertSilent(CompilerDriver.Result r) =>
-        Assert.DoesNotContain(r.Warnings, w => w.Contains(Differs, StringComparison.Ordinal));
+        Assert.DoesNotContain(r.Diagnostics.Warnings(), w => w.ToString().Contains(Differs, StringComparison.Ordinal));
 
     /// <summary>Publish <paramref name="published"/>, then compile <paramref name="equal"/> and <paramref name="changed"/> to other outputs over
     /// that repository: named by <c>--repository</c>, named by <c>--reference</c>, and the output directory itself.</summary>

@@ -1,0 +1,84 @@
+{
+  "name": "SetLocaleCategories",
+  "code": "COBOL1666",
+  "id": "set-locale-categories",
+  "severity": "error",
+  "title": [
+    "The locale categories of a SET statement are malformed. The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11): a category is specified more than ",
+    "once (the category brace carries choice indicators — §2023:5.2.6.4: one or more of LC_ALL, LC_COLLATE, LC_CTYPE, ",
+    "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale ",
+    "category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain ",
+    "alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole ",
+    "locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does."
+  ],
+  "no1985Reason": "No1985Locale",
+  "comment": [
+    "⛔ `LocaleNameDuplicate` (COBOL1665, `locale-name-duplicate`) LIVED HERE AND IS GONE, and this",
+    "comment stands where it did so it is not re-added. It refused a second LOCALE clause of one locale-name; the",
+    "ALPHABET, CLASS and switch condition-name registries dropped the same shape silently, and the DYNAMIC LENGTH",
+    "STRUCTURE clause kept a private refusal. All of them are now ONE rule at the declaration funnel,",
+    "SpecialNameDeclaredTwice (COBOL4250). The id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "UserDefaultFirstOperandStandsAlone",
+      "template": [
+        "SET LOCALE USER-DEFAULT {0}: USER-DEFAULT as the first operand stands alone — the general format's outer brace is a ",
+        "plain alternation of the category list OR USER-DEFAULT ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 10",
+          "later": "§2023:14.9.39.2 Format 11",
+          "y2002": "§2002:14.8.35.1 Format 10",
+          "y2014": "§2014:14.9.35.1 Format 11"
+        }
+      ]
+    },
+    {
+      "name": "NotLocaleCategoryFirstOperandOne",
+      "template": [
+        "SET LOCALE {0}: '{1}' is not a locale category — the first operand is one or more of LC_ALL, LC_COLLATE, LC_CTYPE, ",
+        "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, or USER-DEFAULT ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 10",
+          "later": "§2023:14.9.39.2 Format 11",
+          "y2002": "§2002:14.8.35.1 Format 10",
+          "y2014": "§2014:14.9.35.1 Format 11"
+        }
+      ]
+    },
+    {
+      "name": "CategorySpecifiedMoreThanOnceEach",
+      "template": [
+        "SET LOCALE {0}: the category {1} is specified more than once — each alternative of the category brace shall be ",
+        "specified at most once ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 10 / §2002:5.1.5.3",
+          "later": "§2023:14.9.39.2 Format 11 / §2023:5.2.6.4",
+          "y2002": "§2002:14.8.35.1 Format 10 / §2002:5.1.5.3",
+          "y2014": "§2014:14.9.35.1 Format 11 / §2014:5.2.5.3"
+        }
+      ]
+    },
+    {
+      "name": "SaveLocaleFormatSavesWholeLocale",
+      "template": [
+        "SET {0} TO LOCALE {1}: the save-locale format saves a whole locale, so LOCALE is followed by LC_ALL or by ",
+        "USER-DEFAULT and by no other word ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.1 Format 11",
+          "later": "§2023:14.9.39.2 Format 12",
+          "y2002": "§2002:14.8.35.1 Format 11",
+          "y2014": "§2014:14.9.35.1 Format 12"
+        }
+      ]
+    }
+  ]
+}

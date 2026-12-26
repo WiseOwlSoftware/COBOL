@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -172,13 +173,13 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// object reference crossed into a formal of a different object-reference description — each one a diagnostic on
 /// the CALL side and a silent run on the function side. The rule lives here so the two activations cannot drift
 /// again; both lanes ask it. INVOKE's third lane is
-/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
+/// <c>InvocationArgumentVerdicts</c>', which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
 /// and it asks this type for everything its statement words like CALL's: the storage-section rule and the keyword-less
 /// mode test built on it (<see cref="ScreenSection"/>, <see cref="MeetsByReferenceRules"/> — §2023:14.9.23.3 SR9/SR11 and
 /// §2023:14.9.23.4 GR6a, CALL's §2023:14.9.4.3 SR3/SR7 and §2023:14.9.4.4 GR9a), the bit-alignment proof (SR12, CALL's SR6/SR8)
 /// and the literal-2 verdict (<see cref="ContentConformanceReason"/>).</para>
 /// </summary>
-internal sealed class ParameterConformance(BinderContext ctx, StatementBinder host)
+internal sealed class ParameterConformance(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ IS THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION ON? The one question every asker of a rule of
     /// §2023:14.8.2 (Parameters) or §2023:14.8.3 (Returning items) puts before it (<see cref="EditionContext.ConformanceChecking"/>):
@@ -236,41 +237,37 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null, ctx.Edition.Edition)
                is { } residue)
         {
-            ctx.Edition.Error(site.Conformance,
-                $"{site.Callee} argument {position}: formal parameter '{formal.DisplayName}' is a strongly-typed group with "
-                + $"an object-reference or pointer leaf; the argument conforms ({EditionInfo.Designated(Clauses.GroupItems)} — both of the same type), but {residue}");
+            ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.FormalParameterStronglyTypedGroupObject.For(site.Conformance),
+                site.Callee, position, formal.DisplayName, EditionInfo.Designated(Clauses.GroupItems), residue);
             return;
         }
         if (!ChecksConformance) return;
         if (arg.Address is { } address)
         {
             if (host.Ptr.AddressConformanceReason(formal, address, arg.Mode) is { } awhy)
-                ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} ('{address.Written}') does not conform to formal "
-                    + $"parameter '{formal.DisplayName}': {awhy}");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameter.For(site.Conformance),
+                    site.Callee, position, address.Written, formal.DisplayName, awhy);
             return;
         }
         if (arg.Mode is CobolPassMode.Reference && arg.Place is { } ap)
         {
             if (ByReferenceViolation(ap, formal) is { } why)
-                ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} ('{ap.Item.DisplayName}') does not conform to formal "
-                    + $"parameter '{formal.DisplayName}': {why} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameterVia.For(site.Conformance),
+                    site.Callee, position, ap.Item.DisplayName, formal.DisplayName, why,
+                    EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition)), site.ImportingRule);
             return;
         }
         // §2023:14.8.2.3.3 (BY CONTENT / BY VALUE) + §2023:14.8.2.2 SR2 — the OTHER ARM OF THE SAME DISPATCH.
         // With no screen here, CobolArgAdapt's converting views would silently ADAPT a non-conforming pair:
         // `CALL "S" AS NESTED USING BY CONTENT A` with `A PIC X(4) VALUE "ABCD"` and a `PIC 9(4)` formal would print
         // `LA=0000` — a wrong answer, on source the standard says is in error, with no diagnostic.
+        // §2023:14.8.2 as a whole, as the BY REFERENCE arm says it: the reason names its own subclause —
+        // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
         if (arg.Mode is CobolPassMode.Content or CobolPassMode.Value && ContentConformanceReason(formal, arg) is { } cwhy)
-            ctx.Edition.Error(site.Conformance,
-                $"{site.Callee} argument {position} "
-                + $"({(arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand")}) does not conform to "
-                + $"formal parameter '{formal.DisplayName}' "
-                + $"{(arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT")}: {cwhy} "
-                // §2023:14.8.2 as a whole, as the BY REFERENCE arm says it: the reason names its own subclause —
-                // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
-                + $"({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
+            ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameter2.For(site.Conformance),
+                site.Callee, position, arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand", formal.DisplayName,
+                arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT", cwhy,
+                EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition)), site.ImportingRule);
         else if (arg.Mode is CobolPassMode.Content)
             GateFigurativeEdition(formal, arg.Value, $"{site.Callee} argument {position}");
     }
@@ -283,7 +280,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// (<see cref="ContentConformanceReason"/>) is EDITION-BLIND and asks only the flat refusals (SPACE, ZERO, boolean
     /// characters, Table 16), so the rows are asked here, after it passed, through the ONE body every asker of the MOVE
     /// rules shares (<see cref="FigurativeAssociation.GateSr5"/>); CALL AS NESTED, a user-defined function (both through
-    /// <see cref="CheckArgument"/>) and INVOKE (<c>OoBinder.OoBindInvocationArg</c>) are one rule over four activated
+    /// <see cref="CheckArgument"/>) and INVOKE (<c>InvocationArgumentBinder.Bind</c>) are one rule over four activated
     /// elements (§2023:14.8.2.3.3 rule 2) and call this one method.
     /// <para>A NUMERIC formal is rule 2 a)'s COMPUTE, which takes no figurative but ZERO whatever the edition, so the
     /// relation has refused the pair and no row is asked; a group formal is §2023:14.8.2.2 SR2's conversion-free group move,
@@ -314,11 +311,11 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// an alphanumeric group formal of no more bytes, to an ANY LENGTH formal and to one of its length. Null when the pair conforms.</summary>
     private string? ByReferenceViolation(Place argument, DataItem formal)
     {
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(argument.Item, formal)) return null;
+        if (ItemDescriptions.EitherRefused(argument.Item, formal)) return null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
+            return ItemDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
+            return ItemDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true, Clauses);
     }
 
@@ -355,7 +352,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
     internal string? ReturningConformanceViolation(DataItem activated, Place receiving, ObjectRefDescriptor? invokedWith = null)
     {
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(activated, receiving.Item)) return null;
+        if (ItemDescriptions.EitherRefused(activated, receiving.Item)) return null;
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
@@ -371,9 +368,9 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // Everything else is the run-time CALL lane's relation over the two descriptions: §2023:14.8.3.2's
         // groups, §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH rules.
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses) is not { } sending)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
+            return ItemDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses) is not { } receivingItem)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
+            return ItemDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
         return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
@@ -433,7 +430,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <param name="invokedWith">INVOKE only: how the method is invoked (§2023:14.8.2.3.3's ACTIVE-CLASS alternatives).</param>
     internal string? ContentConformanceReason(DataItem formal, BoundCallArg arg, ObjectRefDescriptor? invokedWith = null)
     {
-        if (!ChecksConformance || WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.EitherRefused(formal, arg.Place?.Item)) return null;
+        if (!ChecksConformance || ItemDescriptions.EitherRefused(formal, arg.Place?.Item)) return null;
         if (formal.Pic is { Category: PicCategory.ObjectReference } formalPic
             && arg.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } argumentPic)
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,
@@ -441,32 +438,32 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 WiseOwl.Cobol.Compiler.Binding.Model.ConformanceChapter.Of(ctx.Edition.Edition));
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, prototypeRestriction: null, host.OoClasses)
             is not { } a)
-            return arg.Place is { } p ? WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(p.Item, "argument")
+            return arg.Place is { } p ? ItemDescriptions.NoDescriptionReason(p.Item, "argument")
                 : null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
+            return ItemDescriptions.NoDescriptionReason(formal, "formal parameter");
         return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true, Clauses);
     }
 
     /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an argument whose corresponding formal is BY VALUE — the question
     /// §2023:14.9.4.3 SR22 (CALL) and §2023:8.4.3.2.3 SR10 (function) both ask ("shall be of class numeric, object, or
     /// pointer"). Null when not statically decidable (the screens fail open).
-    /// <para>⛔ CLASSIFY THE UNDERLYING REFERENCE, NOT THE WRAPPER. <see cref="IntrinsicArgumentRules.ClassOf"/>
+    /// <para>⛔ CLASSIFY THE UNDERLYING REFERENCE, NOT THE WRAPPER. <see cref="OperandClass.ClassOf"/>
     /// maps any <see cref="BoundComputedOperand"/> to NUMERIC — correct for a genuine arithmetic expression — so a
     /// bare identifier or index-name that reached the binder inside an expression node must be unwrapped first:
     /// a <see cref="BoundNumRef"/> is the identifier's own item, and a <see cref="BoundIndexRef"/> is class index
     /// (§2023:8.5.2.1 Table 2's own row).</para></summary>
-    internal static CobolClass? ValueArgumentClass(BoundOperand op) => op switch
+    internal static Table2Class? ValueArgumentClass(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundNumRef { Place: { } place } } =>
-            IntrinsicArgumentRules.ClassOf(new BoundFieldOperand(place)),
-        BoundComputedOperand { Expr: BoundIndexRef } => CobolClass.Index,
+            OperandClass.ClassOf(new BoundFieldOperand(place)),
+        BoundComputedOperand { Expr: BoundIndexRef } => Table2Class.Index,
         // A figurative constant's class is chosen by its context (§2023:8.3.3.6.4 GR1/GR4), so the general classifier
         // answers "undecidable" for it. A BY VALUE position admits the one reading that can be numeric — ZERO —
         // and no figurative or ALL literal is ever of class object or pointer.
-        BoundFigurative { Kind: 'Z' } => CobolClass.Numeric,
-        BoundFigurative or BoundAllLiteral => CobolClass.Alphanumeric,
-        _ => IntrinsicArgumentRules.ClassOf(op),
+        BoundFigurative { Kind: 'Z' } => Table2Class.Numeric,
+        BoundFigurative or BoundAllLiteral => Table2Class.Alphanumeric,
+        _ => OperandClass.ClassOf(op),
     };
 
     /// <summary>⛔ THE STORAGE-SECTION MODE TEST, asked of a KEYWORD-LESS identifier argument before it
@@ -509,10 +506,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         using var atOperand = ctx.Edition.At(written);
         if (SectionDataItem.NonSectionKind(ctx.Edition.Edition, p) is not { } kind || ctx.Refs.ObjectProperties.IsObjectPropertyReference(written))
             return true;
-        ctx.Edition.Error(code,
-            $"{subject} '{WrittenSource.Of(written)}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "
-            + (addressAdmitted ? "an address-identifier or " : "")
-            + rule.Sections);
+        ctx.Edition.Error(DiagnosticArms.CallOperandSection.ReferencesRequires.For(code), subject, WrittenSource.Of(written), kind,
+            EditionInfo.Designated(rule.Clause), addressAdmitted ? "an address-identifier or " : "", rule.Sections);
         return false;
     }
 
@@ -539,20 +534,18 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         switch (start.Fault)
         {
             case BitStartFault.NonLiteralRefMod:
-                ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.DisplayName}': a bit item's reference-modification "
-                    + (rule.WholeRefMod ? "leftmost position and length" : "leftmost position")
-                    + $" {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
+                ctx.Edition.Error(DiagnosticArms.CallBitAlignment.BitItemReferenceModification.For(code), subject, p.Item.DisplayName,
+                    rule.WholeRefMod ? "leftmost position and length" : "leftmost position", rule.Positions,
+                    EditionInfo.Designated(rule.Clause));
                 return;
             case BitStartFault.NonLiteralSubscript:
-                ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.DisplayName}': a bit item's subscripts {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
+                ctx.Edition.Error(DiagnosticArms.CallBitAlignment.BitItemSubscripts.For(code), subject, p.Item.DisplayName, rule.Positions,
+                    EditionInfo.Designated(rule.Clause));
                 return;
         }
         if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
-            ctx.Edition.Error(code,
-                $"{subject} '{p.Item.DisplayName}' starts at bit {bits} of its record — {rule.Operand} "
-                + $"shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
+            ctx.Edition.Error(DiagnosticArms.CallBitAlignment.StartsAtBitRecordAlignedByte.For(code), subject, p.Item.DisplayName, bits,
+                rule.Operand, EditionInfo.Designated(rule.Clause), rule.AlignmentClause);
     }
 
     /// <summary>Why <see cref="BitStartOf"/> refuses the operand: a position the rule does not admit (<see cref="BitAlignmentRule.Admits"/>).</summary>

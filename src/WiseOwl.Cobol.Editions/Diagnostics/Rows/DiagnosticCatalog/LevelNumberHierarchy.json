@@ -1,0 +1,85 @@
+{
+  "name": "LevelNumberHierarchy",
+  "code": "COBOL2771",
+  "id": "level-number-hierarchy",
+  "severity": "error",
+  "title": [
+    "A level-number is out of position in the record or report group hierarchy. A record description entry \"consists of a set of ",
+    "data description entries, the first of which shall have level-number 1\" (§2023:13.11.1; §2023:13.18.33.4 GR1: \"The ",
+    "level-number 1 identifies the first entry in each record description, type declaration, or report group\"), ",
+    "and a level-77 item is neither a subdivision of another item nor itself subdivided (§2023:8.5.1.3.2), so a ",
+    "level 2 through 49 entry has to follow an entry it is subordinate to. \"All items that are immediately ",
+    "subordinate to a given group item shall be described using numerically equal level-numbers greater than ",
+    "the level-number used to describe that group item\" (§2023:8.5.1.3.2), in a record description and in a report ",
+    "group description alike, and in a screen record (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in ",
+    "the hierarchy of a data description entry, a report group description entry or a screen description entry)."
+  ],
+  "citation": "§2023:13.18.33.1",
+  "rule1985": "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1",
+  "doc": [
+    "COBOL2771 — a data description entry stands at a position in the record hierarchy its level-number",
+    "cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a",
+    "section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is",
+    "not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different",
+    "level-number (§2023:8.5.1.3.2: \"numerically equal level-numbers\"), which a report group description entry and a screen",
+    "description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is",
+    "COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting",
+    "walk can decide. One code for the family; the message names the rule."
+  ],
+  "arms": [
+    {
+      "name": "LevelNumberOpensNoRecordFirst",
+      "template": [
+        "'{0}': level-number {1} opens no record — the first entry of a record description shall have level-number 1 ",
+        "({rule0}), and a level-77 item is not itself subdivided ({2}); a level-number 2 through 49 entry shall follow an ",
+        "entry it can be subordinate to"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.7.4 GR1",
+          "later": "§2023:13.11.1, §2023:13.18.33.4 GR1",
+          "y2002": "§2002:13.10, §2002:13.16.31.3 GR1",
+          "y2014": "§2014:13.11, §2014:13.18.33.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "LevelNumber77IdentifiesItemNot",
+      "template": [
+        "'{0}': level-number 77 identifies an item that is not itself subdivided ({1}), but this entry describes no elementary ",
+        "item and the entry of '{2}' follows it at level-number {3}; a group item takes a level-number 1 through 49"
+      ],
+      "citations": []
+    },
+    {
+      "name": "LevelNumberNotLevelNumberOther",
+      "template": [
+        "{0}: level-number {1} is not the level-number {2} of the other items immediately subordinate to {3} — all items ",
+        "immediately subordinate to a given group item shall be described using numerically equal level-numbers ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.2.1",
+          "later": "§2023:8.5.1.3.2",
+          "y2002": "§2002:8.5.1.2.1",
+          "y2014": "§2014:8.5.1.2.1"
+        }
+      ]
+    },
+    {
+      "name": "LevelNumberOpensNoScreenRecord",
+      "template": [
+        "{0}: level-number {1} opens no screen record; level-numbers for records start at 1 ({rule0}), so a level-number 2 ",
+        "through 49 entry shall follow an entry it can be subordinate to"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.5.1.2.1",
+          "later": "§2023:8.5.1.3.2",
+          "y2002": "§2002:8.5.1.2.1",
+          "y2014": "§2014:8.5.1.2.1"
+        }
+      ]
+    }
+  ]
+}

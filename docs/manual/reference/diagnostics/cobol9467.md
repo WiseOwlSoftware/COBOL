@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inherited-copy-without-definition`
-- **Rule:** [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) / [§2023:11.3.2](../../../standard/2023/clause-11/#11-3-2)
+- **Rule:** ISO [§2023:9.3.9](../../../standard/2023/clause-9/#9-3-9) / [§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9) / [§2023:11.3.2](../../../standard/2023/clause-11/#11-3-2)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 A class that inherits from more than one class derives from one class of its lineage and carries every other class of its lineage as a copy made from that class's definition ([§2002:9.3.9](../../../standard/2002/clause-9/#9-3-9)). A class imported from the external repository is copied from the definition its module carries, which a module carries only when it is compiled with --repository-definitions on; this lineage needs a copy of an imported class whose module carries none. Recompile that module with --repository-definitions on.

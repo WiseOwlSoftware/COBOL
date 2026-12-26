@@ -2,7 +2,7 @@
  "rule-id": "SR-8.8.4.2.1-p7",
  "rule-digest": "5f3c5fee9654",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/SR-8_8_4_2_1-p7",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.8.4.2.1. A relation of two literals is refused (COBOL3146).",

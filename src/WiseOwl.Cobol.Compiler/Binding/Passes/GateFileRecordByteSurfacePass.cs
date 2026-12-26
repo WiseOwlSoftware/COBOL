@@ -25,7 +25,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Files;
 
-    /// <summary>The byte-surface gate for FILE records — the THIRD caller of <see cref="DataBinder.ByteWindowResidueOf"/>
+    /// <summary>The byte-surface gate for FILE records — the THIRD caller of <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>
     /// An FD/SD record area is written
     /// to and read from a physical file as a run of BYTES (ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record
     /// rules over "the number of bytes in the record"), and the generated <c>AsImage()</c>/<c>FromImage()</c> pair
@@ -49,10 +49,9 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     public void Run(DataBinder binder)
     {
         foreach (var f in binder.State.Files.Declared)
-            foreach (var rec in f.Records.Where(static r => !DataItem.HasRefusedDescription(r)))   // that entry was reported
-                foreach (var leaf in DataItem.LeavesOf(rec))
-                    if (DataBinder.ByteWindowResidueOf(leaf) is { } residue)
-                        binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
-                            + $"'{rec.DisplayName}' has {residue} — recognized but not yet implemented");
+            foreach (var rec in f.Records.Where(static r => !RecordTree.HasRefusedDescription(r)))   // that entry was reported
+                foreach (var leaf in RecordTree.LeavesOf(rec))
+                    if (RedefinesClassLayout.ByteWindowResidueOf(leaf) is { } residue)
+                        binder.Edition.Error(DiagnosticArms.NationalData.FileRecordCannotLaidOutRecord, rec.DisplayName, residue);
     }
 }

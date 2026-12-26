@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -36,7 +37,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// element is that element's own error (§1985:X.4.5.3 SR2, §2023:13.18.22.3 SR2: COBOL2159), reported where it is written, and
 /// comparing it here would answer one mistake under two rules (kb/Work PB7382). The first description of a name in each element
 /// is the one compared. Nor is a description compared whose record (or an entry in it) was refused at its declaration
-/// (<see cref="Model.DataItem.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
+/// (<see cref="RecordTree.HasRefusedDescription"/>): it defines no size the program declared (kb/Work PB7383).</para>
 /// <para>⛔ EVERY REPORT IS POSITIONED: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
@@ -54,7 +55,7 @@ internal static class ExternalRecordDescriptionRules
             foreach (var record in ExternalRecordDescription.DescribedBy(e.Data))
             {
                 if (edition.Edition.ExternalFileRecordsAreOneLength && record.Record.RecordOfFile is not null) continue;   // §1985:VII.3.8.4 GR2's, above
-                if (!describedHere.Add(record.Name) || Model.DataItem.HasRefusedDescription(record.Record)) continue;
+                if (!describedHere.Add(record.Name) || RecordTree.HasRefusedDescription(record.Record)) continue;
                 string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
                 first ??= new Dictionary<string, (string, ExternalRecordDescriptor)>(ExternalizedNames.Comparer);
                 if (!first.TryGetValue(record.Name, out var earlier))
@@ -65,18 +66,8 @@ internal static class ExternalRecordDescriptionRules
                 string? differs = Difference(earlier.Descriptor, record.Descriptor, edition);
                 if (differs is null) continue;
                 using var _ = edition.At(record.Record.DeclaredAt);
-                edition.Error(DiagnosticCatalog.ExternalRecordDescriptionDisagreement,
-                    $"{record.Spelling}: this description and the one in {earlier.Describer} describe the same "
-                    + $"external data record and differ in {differs} — "
-                    + edition.Edition.Cite(
-                        "the records must define the same number of standard data format characters",
-                        "the VALUE clause specification, if any, for each record name shall be identical and the records shall define "
-                        + "the same number of bytes",
-                        y2002: "the VALUE clause specification, if any, for each record name of the associated record description "
-                        + "entries shall be identical; and the records shall define the same number of bytes",
-                        y2014: "the VALUE clause specification, if any, for each record name of the associated record description "
-                        + "entries shall be identical; and the records shall define the same number of bytes")
-                    + $" ({edition.Edition.CiteRule("§1985:X.4.5.4 GR2", "§2023:13.18.22.4 GR6", y2002: "§2002:13.16.20.3 GR4", y2014: "§2014:13.18.22.3 GR4")})");
+                edition.Error(DiagnosticArms.ExternalRecordDescriptionDisagreement.DescriptionOneDescribeSameExternalData, record.Spelling,
+                    earlier.Describer, differs);
             }
         }
     }

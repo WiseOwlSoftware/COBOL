@@ -88,7 +88,7 @@ public sealed class DocumentedNonSupportWitnessTests
         Assert.Contains("RECORD DELIMITER IS BINARY-SEQUENTIAL", source, StringComparison.Ordinal);
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
         Assert.True(ok, $"--std {edition}: {string.Join("\n", errors)}");
-        Assert.DoesNotContain(warnings, w => w.Contains("on file 'F2'", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(warnings, w => w.Message.Contains("on file 'F2'", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The same STANDARD-1 arm written WITHOUT the optional word. §2023:12.4.5.11.2's printed diagram
@@ -120,11 +120,11 @@ public sealed class DocumentedNonSupportWitnessTests
         string source = Golden("pb292_record_delimiter_witness");
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
         Assert.True(ok, $"--std {edition}: {string.Join("\n", errors)}");
-        var raised = warnings.Where(w => w.Contains(RecordDelimiterNonSupport, StringComparison.Ordinal))
+        var raised = warnings.Where(w => w.ToString().Contains(RecordDelimiterNonSupport, StringComparison.Ordinal))
             .ToList();
         Assert.Equal(2, raised.Count);
-        Assert.DoesNotContain(raised, w => w.Contains("on file 'F4'", StringComparison.OrdinalIgnoreCase)
-                                           || w.Contains("on file 'F2'", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(raised, w => w.Message.Contains("on file 'F4'", StringComparison.OrdinalIgnoreCase)
+                                           || w.Message.Contains("on file 'F2'", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>BELOW 2023 THE FORMATS ARE AN INTRODUCTION, NOT THE FACILITY. RECEIVE and SEND are
@@ -141,7 +141,7 @@ public sealed class DocumentedNonSupportWitnessTests
         string source = Golden("pb374-async-messaging-below-2023");
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
         Assert.False(ok, $"the asynchronous messaging formats compiled at COBOL-{edition}");
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900", StringComparison.Ordinal)));
+        Assert.Equal(2, errors.Count(e => e.Code == "COBOL0900"));
         Assert.Empty(warnings);
     }
 
@@ -164,7 +164,7 @@ public sealed class DocumentedNonSupportWitnessTests
         Assert.NotEqual(source, claimed);
         var (ok, errors, warnings) = EditionHarness.CompileFull(claimed, edition, format: TestSourceFormat.OfSuiteCase(claimed));
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains(FloatDecimalClauseNonSupport, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.ToString().Contains(FloatDecimalClauseNonSupport, StringComparison.Ordinal));
     }
 
     /// <summary>Below its 2014 introduction the clause is the COBOL0900 gate's alone (the same mechanism as for every
@@ -221,10 +221,10 @@ public sealed class DocumentedNonSupportWitnessTests
         {
             var (ok, errors, _) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
             Assert.False(ok);
-            Assert.Equal(repeated.Length, errors.Count(e => e.Contains("COBOL2104", StringComparison.Ordinal)));
+            Assert.Equal(repeated.Length, errors.Count(e => e.Code == "COBOL2104"));
             foreach (string alternative in repeated)
-                Assert.Contains(errors, e => e.Contains("COBOL2104", StringComparison.Ordinal)
-                    && e.Contains($"{alternative} is specified 2 times", StringComparison.Ordinal));
+                Assert.Contains(errors, e => e.Code == "COBOL2104"
+                    && e.Message.Contains($"{alternative} is specified 2 times", StringComparison.Ordinal));
         }
         var (_, at2002, _) = EditionHarness.CompileFull(source, 2002, format: TestSourceFormat.OfSuiteCase(source));
         EditionHarness.AssertHasDiagnostic(at2002, "OPTIONS FLOAT-DECIMAL requires COBOL-2014");
@@ -240,11 +240,11 @@ public sealed class DocumentedNonSupportWitnessTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
         Assert.True(ok, $"--std {edition}: an ACCEPT-INERT declined facility must still COMPILE "
             + $"(docs/CONFORMANCE.md §1): {string.Join("\n", errors)}");
-        var armed = warnings.Where(w => w.Contains(RecordDelimiterNonSupport, StringComparison.Ordinal)
-                                        && w.Contains(armSpelling, StringComparison.OrdinalIgnoreCase)).ToList();
+        var armed = warnings.Where(w => w.ToString().Contains(RecordDelimiterNonSupport, StringComparison.Ordinal)
+                                        && w.ToString().Contains(armSpelling, StringComparison.OrdinalIgnoreCase)).ToList();
         Assert.True(armed.Count > 0, $"--std {edition}: expected a {RecordDelimiterNonSupport} warning naming "
             + $"'{armSpelling}' (ISO §2023:4.2.6 ¶3 — the warning mechanism is mandatory for a syntactically-"
             + $"detectable unsupported processor-dependent element); got:\n"
-            + string.Join("\n", warnings.DefaultIfEmpty("(none)")));
+            + string.Join("\n", warnings.Select(w => w.ToString()).DefaultIfEmpty("(none)")));
     }
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.74.2-1",
  "rule-digest": "264922500198",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-1",
  "notes": "§2014:15.74.2 AR1. A data item as argument-1 is refused COBOL1517 at line 9; the control takes a national literal."
 }

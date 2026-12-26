@@ -49,9 +49,8 @@ internal static class ExplicitReferenceRules
             {
                 using var _ = edition.At(dref);
                 var info = edition.Edition;
-                edition.Error(list == Listed.Index ? DiagnosticCatalog.IndexDataItemContext : DiagnosticCatalog.StatementOperandRule,
-                    $"'{WrittenSource.Of(dref)}' may not be referenced {where}: "
-                    + list switch
+                edition.Error(DiagnosticArms.IndexDataItemContext.MayNotReferenced.For(list == Listed.Index ? DiagnosticCatalog.IndexDataItemContext : DiagnosticCatalog.StatementOperandRule),
+                    WrittenSource.Of(dref), where, list switch
                     {
                         Listed.Index => info.IndexDataItemRule(),
                         Listed.DataPointer => info.DataPointerRule(),
@@ -71,7 +70,7 @@ internal static class ExplicitReferenceRules
         {
             PicCategory.Pointer => Listed.DataPointer,
             PicCategory.ProgramPointer => Listed.ProgramPointer,
-            _ => IntrinsicArgumentRules.ClassOfItem(item) == CobolClass.Index ? Listed.Index : null,
+            _ => ItemClass.ClassOfItem(item) == Table2Class.Index ? Listed.Index : null,
         };
 
     /// <summary>Where <paramref name="dref"/> is written, in words, when <paramref name="list"/> does not name that place;

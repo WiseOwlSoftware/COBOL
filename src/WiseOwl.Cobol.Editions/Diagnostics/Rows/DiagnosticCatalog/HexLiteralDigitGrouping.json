@@ -1,0 +1,23 @@
+{
+  "name": "HexLiteralDigitGrouping",
+  "code": "COBOL1635",
+  "id": "hex-literal-digit-grouping",
+  "severity": "error",
+  "title": [
+    "A hexadecimal literal's digits do not form whole characters. ISO §2023:8.3.3.2.3 SR6 (X\"…\") and ",
+    "§2023:8.3.3.5.3 SR5 (NX\"…\") each require every hexadecimal character sequence to consist of the number ",
+    "of digits that map to one character — two for an alphanumeric character, four for a national one. A ",
+    "hexadecimal-BOOLEAN literal (BX\"…\") has no such rule: §2023:8.3.3.4.4 GR5 maps each digit independently ",
+    "to four boolean characters, so any digit count is well formed there."
+  ],
+  "citation": "ISO §2023:8.3.3.2.3 SR6 / §2023:8.3.3.5.3 SR5",
+  "no1985Reason": "No1985Hex",
+  "comment": [
+    "A SYNTAX RULE violation that would otherwise produce a SILENT WRONG ANSWER rather than any diagnostic: the hex",
+    "decoders answer \"\" for a malformed digit count and every caller took that as the literal's value, so",
+    "`FUNCTION LENGTH(X\"414\")` said 1. Three formats state the grouping rule and they differ — §2023:8.3.3.2.3 SR6",
+    "(alphanumeric, pairs), §2023:8.3.3.5.3 SR5 (national, four for the D-N1 UTF-16 unit) — while §2023:8.3.3.4.3 SR3",
+    "states NO grouping rule for BX at all, because §2023:8.3.3.4.4 GR5 maps each digit on its own. The check is",
+    "therefore per-format, and BX is deliberately unscreened."
+  ]
+}

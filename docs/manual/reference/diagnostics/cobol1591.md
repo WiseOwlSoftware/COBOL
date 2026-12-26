@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `picture-editing-character-invalid`
-- **Rule:** ISO [§2023:13.18.40.3 SR8](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr8)
+- **Rule:** ISO [§2023:13.18.40.3 SR8](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr8) / [§2023:8.1.3.1 Table 1](../../../standard/2023/clause-8-1/#8-1-3-1)
 - **At `--std 85`:** The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 The character-1 of a PICTURE EDITING phrase is not a usable editing sign control symbol. [§2023:13.18.40.3 SR8](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr8): "Character-1 shall be any basic letter in the COBOL character set except those specified in a CURRENCY-SIGN clause or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents."

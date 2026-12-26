@@ -22,7 +22,7 @@ public sealed class DisplayDirectiveTests
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
-        ConditionalCompilationProcessor.ProcessWithCopy(directives + " PROCEDURE DIVISION.\n", copy,
+        TextManipulationDriver.ProcessWithCopy(directives + " PROCEDURE DIVISION.\n", copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (bag.CompileOutput.ToArray(), bag);
     }
@@ -222,7 +222,7 @@ public sealed class DisplayDirectiveTests
             File.WriteAllText(path, "       >>DISPLAY \"to-stdout\" 1\n       >>DISPLAY \"to-stderr\" UPON SYSERR\n"
                 + "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB1538D.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
             var result = WiseOwl.Cobol.Compiler.CompilerDriver.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(path, EditionInfo.Latest, CheckOnly: true), new RoslynBackend());
-            Assert.True(result.Success, string.Join("\n", result.Errors));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
             Assert.Equal(
                 [new CompileOutputLine(CompileOutputStream.Listing, "to-stdout 1"), new CompileOutputLine(CompileOutputStream.Error, "to-stderr")],
                 result.CompileOutput);

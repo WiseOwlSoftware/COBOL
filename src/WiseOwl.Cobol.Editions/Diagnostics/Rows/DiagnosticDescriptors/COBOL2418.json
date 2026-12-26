@@ -1,0 +1,10 @@
+{
+  "name": "COBOL2418",
+  "twinOf": "DiagnosticCatalog.FigurativeSpellingNotTheKeyword",
+  "template": "{0}",
+  "comment": [
+    "COBOL2418: the parse-layer twin of the figurative-spelling keyword refusal. Same single-sourcing as",
+    "2072/2073. (The token screens, COBOL2419's PICTURE separator-period rule among them, report their catalogue",
+    "descriptor itself: ScreenViolation.)"
+  ]
+}

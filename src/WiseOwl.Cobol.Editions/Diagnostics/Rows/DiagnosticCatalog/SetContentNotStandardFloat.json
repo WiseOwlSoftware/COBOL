@@ -1,0 +1,56 @@
+{
+  "name": "SetContentNotStandardFloat",
+  "code": "COBOL1940",
+  "id": "set-content-not-standard-float",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.39.3 syntax rule 32: \"If FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING ",
+    "is specified, identifier-14 shall reference a data item described with a standard floating-point ",
+    "usage.\" That term is defined narrowly and does NOT mean \"any floating-point item\": §2023:3.166 names the ",
+    "standard BINARY usages float-binary-32/-64/-128 and §2023:3.167 the standard DECIMAL usages ",
+    "float-decimal-16/-34, while §2023:8.5.1.6.2 separately calls FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED ",
+    "floating-point numeric data items WITHOUT making them standard ones. The three value words name ",
+    "ISO/IEC 60559:2020 Clause 3 canonical encodings of a BASIC INTERCHANGE FORMAT (GR33/GR34/GR35), which ",
+    "only a standard floating-point usage pins; COMP-1, COMP-2, FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED ",
+    "carry an implementor-defined representation (§2023:13.18.60.4 GR13) and so cannot. Declare the item ",
+    "FLOAT-BINARY-32 or FLOAT-BINARY-64."
+  ],
+  "no1985Reason": "No1985Float",
+  "arms": [
+    {
+      "name": "Identifier14ReferenceDataItemDescribed",
+      "template": [
+        "SET CONTENT OF '{0}' TO {1}: identifier-14 shall reference a data item described with a standard floating-point usage ",
+        "— FLOAT-BINARY-32/-64/-128 (ISO {cite0}) or FLOAT-DECIMAL-16/-34 ({cite1}). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, ",
+        "COMP-1 and COMP-2 are floating-point but not STANDARD floating-point, and carry no {cite2} basic interchange format ",
+        "for the canonical representation to be taken from (ISO {cite3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:4",
+          "later": "§2023:3.166",
+          "y2002": "§2014:4",
+          "y2014": "§2014:4"
+        },
+        {
+          "y1985": "§2014:4",
+          "later": "§2023:3.167",
+          "y2002": "§2014:4",
+          "y2014": "§2014:4"
+        },
+        {
+          "y1985": "ISO/IEC/IEEE 60559:2011",
+          "later": "ISO/IEC 60559:2020",
+          "y2002": "ISO/IEC/IEEE 60559:2011",
+          "y2014": "ISO/IEC/IEEE 60559:2011"
+        },
+        {
+          "y1985": "§2014:14.9.35.2 SR32",
+          "later": "§2023:14.9.39.3 SR32",
+          "y2002": "§2014:14.9.35.2 SR32",
+          "y2014": "§2014:14.9.35.2 SR32"
+        }
+      ]
+    }
+  ]
+}

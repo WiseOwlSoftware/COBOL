@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -90,7 +91,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
         { "OPTIONS INITIALIZE", OptionsInitialize, 2014, "COBOL0900" },
     };
 
-    private static IReadOnlyList<string> ErrorsAt(string source, int edition)
+    private static IReadOnlyList<Diagnostic> ErrorsAt(string source, int edition)
     {
         string dir = ScratchDirectory.Create("choicegate");
         try
@@ -98,7 +99,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
             string path = Path.Combine(dir, "CHOICE.cob");
             File.WriteAllText(path, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), CheckOnly: true,
-                SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
+                SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -109,9 +110,9 @@ public sealed class ChoiceIndicatorsEditionGateTests
     public void ARepeatedConstructTheEditionRefuses_DrawsTheGatesErrorAlone(string construct, string source, int edition, string gateCode)
     {
         var errors = ErrorsAt(source, edition);
-        Assert.True(errors.Any(e => e.Contains(gateCode, StringComparison.Ordinal)),
+        Assert.True(errors.Any(e => e.Code == gateCode),
             $"{construct} at {edition}: the edition gate's {gateCode} is missing:\n" + string.Join("\n", errors));
-        Assert.True(!errors.Any(e => e.Contains("COBOL2104", StringComparison.Ordinal)),
+        Assert.True(!errors.Any(e => e.Code == "COBOL2104"),
             $"{construct} at {edition}: COBOL2104 judges a construct the edition refuses:\n" + string.Join("\n", errors));
     }
 
@@ -122,7 +123,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
     public void ARepeatedConstructTheEditionRefuses_IsRefusedExactlyOnce(string construct, string source, int edition, string gateCode)
     {
         var errors = ErrorsAt(source, edition);
-        Assert.True(errors.Count(e => e.Contains(gateCode, StringComparison.Ordinal)) == 1,
+        Assert.True(errors.Count(e => e.Code == gateCode) == 1,
             $"{construct} at {edition}: {gateCode} must be reported once:\n" + string.Join("\n", errors));
     }
 
@@ -141,9 +142,9 @@ public sealed class ChoiceIndicatorsEditionGateTests
     [InlineData(ExitProgramRaising, "EXIT PROGRAM RAISING")]
     public void TheRaisingPhraseAt85_IsOneCobol0879NamingItsEdition(string source, string what)
     {
-        var errors = ErrorsAt(source, 85).Where(e => e.Contains("COBOL0879", StringComparison.Ordinal)).ToList();
+        var errors = ErrorsAt(source, 85).Where(e => e.Code == "COBOL0879").ToList();
         Assert.True(errors.Count == 1, $"{what}: one COBOL0879 expected, got {errors.Count}:\n" + string.Join("\n", errors));
-        Assert.Contains("the GOBACK / EXIT ... RAISING phrase requires COBOL-2002 (targeting COBOL-85)", errors[0], StringComparison.Ordinal);
+        Assert.Contains("the GOBACK / EXIT ... RAISING phrase requires COBOL-2002 (targeting COBOL-85)", errors[0].Message, StringComparison.Ordinal);
     }
 
     private const string GroupUsageTwice = """
@@ -204,7 +205,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
     public void TwoSubscriptsOfOneMoveAt85_AreTwoRefusals()
     {
         var all = ErrorsAt(MoveSubscripts, 85);
-        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("subscript", StringComparison.OrdinalIgnoreCase)).ToList();
+        var errors = all.Where(e => e.Code == "COBOL0900" && e.Message.Contains("subscript", StringComparison.OrdinalIgnoreCase)).ToList();
         Assert.True(errors.Count == 2, "two COBOL0900 expected, one per subscript:\n" + string.Join("\n", all));
         Assert.NotEqual(errors[0], errors[1]);   // two positions
     }
@@ -219,7 +220,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
     public void ADataDescriptionClauseAt85_IsOneCobol0900PerEntry(string source, string text, int expected)
     {
         var all = ErrorsAt(source, 85);
-        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains(text, StringComparison.Ordinal)).ToList();
+        var errors = all.Where(e => e.Code == "COBOL0900" && e.ToString().Contains(text, StringComparison.Ordinal)).ToList();
         Assert.True(errors.Count == expected, $"{expected} COBOL0900 naming the clause expected, got {errors.Count}:\n" + string.Join("\n", all));
     }
 
@@ -230,7 +231,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
     {
         _ = gateCode;
         var errors = ErrorsAt(source, 2023);
-        Assert.True(errors.Any(e => e.Contains("COBOL2104", StringComparison.Ordinal)),
+        Assert.True(errors.Any(e => e.Code == "COBOL2104"),
             $"{construct} at 2023 (control for {edition}): COBOL2104 is missing:\n" + string.Join("\n", errors));
     }
 }

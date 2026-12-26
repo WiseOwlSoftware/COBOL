@@ -1,0 +1,26 @@
+{
+  "name": "CommonProgramNotContained",
+  "code": "COBOL0887",
+  "id": "common-program-not-contained",
+  "severity": "error",
+  "title": [
+    "The COMMON clause is specified for a program that is not contained within another program. §2023:11.10.3 SR4: \"The ",
+    "COMMON clause may be specified only if the program is contained within another program.\""
+  ],
+  "rule1985": "§1985:X.3.1.3 SR3",
+  "doc": "COBOL0887 — common program not contained.",
+  "arms": [
+    {
+      "name": "CommonMaySpecifiedOnlyContainedProgram",
+      "template": "program '{0}': COMMON may be specified only in a CONTAINED program ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:11.10.3 SR4",
+          "y2002": "§2002:11.9.2 SR4",
+          "y2014": "§2014:11.10.2 SR4"
+        }
+      ]
+    }
+  ]
+}

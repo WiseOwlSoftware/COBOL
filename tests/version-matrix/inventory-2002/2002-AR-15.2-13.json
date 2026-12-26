@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.2-13",
  "rule-digest": "83766954924f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TypeDeclarationLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#TypeDeclarationLength",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-13",
  "notes": "§2002:15.2 AR13 'Type declaration. A type-name shall be specified. The size associated with the type declaration may be used in determining the value of the function.' LENGTH admits a type-name (15.39 argument rule). Case: 01 T-NAME TYPEDEF PIC X(5); FUNCTION LENGTH(T-NAME) = 5, MATCH at 2002; the value is the type declaration's size, which a compiler that ignored the type would not return (it would refuse or give another value)."
 }

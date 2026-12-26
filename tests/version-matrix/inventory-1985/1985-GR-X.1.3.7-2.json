@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.1.3.7-2",
  "rule-digest": "0d8f361d11d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileConnectorKeys.cs#QualifyPrograms; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit",
  "test-ref": "conformance:cases/9.1.5-Sharing-file-connectors/l1c11_global_file_common_connector",
  "notes": "§1985:X.1.3.7 GR2: \"If a program is contained within another program, both programs may refer to a common file connector by referring to an associated global ...\" Observed at --std 85: a contained program read the global file its container had opened, position kept. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-9.1.5-2).",
  "next": {

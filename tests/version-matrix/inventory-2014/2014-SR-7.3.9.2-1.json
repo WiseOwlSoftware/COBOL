@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.9.2-1",
  "rule-digest": "5699e9302a7a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine",
  "test-ref": "conformance:cases/7.3.11-DEFINE/pb5599_define_name_flag_85; conformance:cases/7.3.11-DEFINE/pb5703_define_name_2014_exception_name; conformance:cases/7.3-Compiler-directives/pb1366-define-name-is-directive-word-imp; conformance:cases/7.3-Compiler-directives/pb1366-define-name-is-directive-word-off; conformance:cases/7.3.11-DEFINE/pb1366-define-name-is-directive-word-listing; conformance:cases/7.3.11-DEFINE/pb1366-define-name-is-directive-word-exception-name; conformance:cases/7.3.11-DEFINE/pb5599_define_name_push",
  "notes": "§2014:7.3.9.2 SR1. Arms: a word of the 2014 list is refused (FLAG-85, absent from the 2023 list: pb5599; IMP, OFF, LISTING: pb1366); an exception-name of 2014 is refused (EC-FLOW-SEARCH, EC-SIZE); a word only 2023 reserves is accepted (pb5599_define_name_push: PUSH, EQUATE)."
 }

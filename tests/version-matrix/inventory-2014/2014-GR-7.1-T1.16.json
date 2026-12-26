@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.1-T1.16",
  "rule-digest": "73dc468c7b86",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_10-2",
  "notes": "§2014:7.1 table, SOURCE FORMAT at text manipulation. A directive in a false path still sets the format of the following lines (L3 FREE); if it waited for the compilation stage the line would be refused."
 }

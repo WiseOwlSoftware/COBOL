@@ -150,12 +150,12 @@ public sealed class AlphabetLiteralPhraseTests
         var (ok, errors, _) = EditionHarness.CompileFull(Prog("PB770MISF", "ALPHABET ALF IS 0 THRU 5."), 2023);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1906: ALPHABET ALF: the ordinal 0");
-        Assert.DoesNotContain(errors, e => e.Contains("SR17", System.StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("CLASS ", System.StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("SR17", System.StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("CLASS ", System.StringComparison.Ordinal));
 
         var (curOk, curErrors, _) = EditionHarness.CompileFull(Prog("PB770CUR", "CURRENCY SIGN IS 65."), 2023);
         Assert.False(curOk, "a numeric CURRENCY SIGN literal-7 violates ISO §2023:12.3.7.3 SR18");
         EditionHarness.AssertHasDiagnostic(curErrors, "literal-7 shall be an alphanumeric or national literal");
-        Assert.DoesNotContain(curErrors, e => e.Contains("SR17", System.StringComparison.Ordinal));
+        Assert.DoesNotContain(curErrors, e => e.Message.Contains("SR17", System.StringComparison.Ordinal));
     }
 }

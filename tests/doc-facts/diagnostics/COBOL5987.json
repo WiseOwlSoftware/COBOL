@@ -6,7 +6,7 @@
       "id": "special-names-literal-class",
       "severity": "error",
       "title": "An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal. §2023:12.3.7.3 SR10: \"Literal-4 and literal-9 shall be alphanumeric or national literals.\"",
-      "rule": "ISO §2023:12.3.7.3 SR10",
+      "rule": "ISO §2023:13.10.3 SR2 / §2023:12.3.7.3 SR10 / §2023:13.10.4 GR1 / §2023:8.8.3.3 GR1",
       "no1985Rule": "Literal-4 and literal-9 are the operands of the LOCALE and ORDER TABLE clauses (the only callers of TryClauseTextLiteral), both 2002 constructs (special-names-locale-2002, order-table-2002); the 1985 SPECIAL-NAMES general format (§1985:VI.4.5.2) has neither clause."
     }
   ]

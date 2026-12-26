@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-T12.5",
  "rule-digest": "44b874aa56a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_5-2",
- "notes": "§2002:13.16.38.5 p9 (Table 12). Refused at 2002 with COBOL1673 at line 9. The accepted cells ($Z9, .ZZ, +Z9, ZZ9) MATCH in the T12.1 program's ROWZ line. PictureAnalyzer.AnalyzeLocaleEdited refuses a Z after a 9."
+ "notes": "§2002:13.16.38.5 p9 (Table 12). Refused at 2002 with COBOL1673 at line 9. The accepted cells ($Z9, .ZZ, +Z9, ZZ9) MATCH in the T12.1 program's ROWZ line. LocaleEditedPicture.AnalyzeLocaleEdited refuses a Z after a 9."
 }

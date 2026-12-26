@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.20.1",
  "rule-digest": "3ef6641fed3e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.23-DATE-TO-YYYYMMDD-function/AR-15_23_3-3; conformance:cases/15.20@2014-DATE-TO-YYYYMMDD-function/2014-AR-15_20_2-6; conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-AR-15_18_2-1; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.20.1. FUNCTION DATE-TO-YYYYMMDD: the printed format, run at 2014: AR-15_23_3-3, 2014-AR-15_20_2-6, 2002-AR-15_18_2-1. The unit test's DATE-TO-YYYYMMDD row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

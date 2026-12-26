@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `picture-item-too-large`
-- **Rule:** ISO [§2023:13.18.40.3 SR4](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr4) / SR14; Annex A.1 (no maximum-item-size item)
+- **Rule:** ISO [§2023:13.18.40.3 SR4](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr4) / [§2023:13.18.40.3 SR14](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr14) / Annex A.1 (no maximum-item-size item)
 - **At `--std 85`:** [§1985:VI.5.9.3 SR4](../../../standard/1985/section-vi-5/#vi-5-9-3-sr4)
 
 IMPLEMENTOR-DEFINED LIMIT. The standard bounds a picture character-string two ways and neither bounds its EXPANSION: [§2023:13.18.40.3 SR4](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr4) bounds the 63 characters it is WRITTEN in, and SR14 bounds a numeric or fixed-point numeric-edited item to 1 through 31 DIGIT positions — an alphanumeric, alphabetic, national or boolean character-string has no such cap, and Annex A.1 carries no implementor-defined item for the maximum size of a data item. WiseOwl COBOL therefore fixes the maximum number of character positions in one elementary item at 134 217 728 (2^27), the largest power of two whose image of 2 bytes per character position, alphanumeric and national alike, fits one object of the .NET runtime.

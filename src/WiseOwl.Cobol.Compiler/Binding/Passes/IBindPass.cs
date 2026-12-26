@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// routing that reads them are separate phases).
 /// The phases up to <see cref="FileRecordImageLeavesMarked"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
 /// <c>BindPipeline.Build</c>); <see cref="ProcedureBound"/> and later are GROUP passes over the whole compilation,
-/// driven by <c>BinderDriver.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
+/// driven by <c>CompilationGroupBinder.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
 /// BOUND tree). ONE <c>ValidateFullChainOnce</c> covers both sections as a single declared chain.</para>
 /// </summary>
 public enum PassPhase
@@ -67,7 +67,7 @@ public enum PassPhase
     /// (<c>MarkFileRecordImageLeavesPass</c>): the per-unit resolve prefix is complete.</summary>
     FileRecordImageLeavesMarked,
     /// <summary>Every unit's PROCEDURE DIVISION is bound to a <c>BoundProgram</c> (the <c>ProcedureBinding</c> group
-    /// pass: the user-function signature table, then <c>StatementBinder.Bind</c> per unit).</summary>
+    /// pass: the user-function signature table, then <c>ProcedureDivisionBinder.Bind</c> per unit).</summary>
     ProcedureBound,
     /// <summary>Whole-group operand references collected from the bound tree (<c>UsageCollectionPass</c>; PHASE-05
     /// Step 5). A group pass.</summary>

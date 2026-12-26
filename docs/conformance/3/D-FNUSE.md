@@ -22,8 +22,8 @@
   carries a `TODO`, a function call falls to `default: break;`), and stores the raw four bytes of
   `cob_intr_integer`'s binary field (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the precedence stops at the
   standard. Implemented once: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
-  `IntrinsicArgumentRules.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
-  `StatementValidation.CheckInspectFunctionUsage`; witnessed by
+  `OperandUsage.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
+  `InspectRules.CheckInspectFunctionUsage`; witnessed by
   `conformance:cases/14.9.43-STRING/pb3665_string_function_usage_controls` and
   `conformance:cases/14.9.22-INSPECT/pb3665_inspect_function_usage_controls` (the admitted functions) and the
   `pb3665-*` refusals.
@@ -34,7 +34,7 @@
   §2023:15.2 4), 5) and 6) describe the item it returns without a usage. So `IF FUNCTION INTEGER(N) = "0007"`, `IF "0007" =
   FUNCTION ABS(N)`, `IF FUNCTION LENGTH(N) = "4"`, the same pairs as EVALUATE subject/object, SEARCH WHEN, PERFORM UNTIL
   and abbreviated combined relations, and the national forms, are refused with **COBOL2532** exactly as a COMP item is
-  (no new code), through the SAME reader STRING and INSPECT ask (`IntrinsicArgumentRules.FunctionIsNotDisplayOrNational`,
+  (no new code), through the SAME reader STRING and INSPECT ask (`OperandUsage.FunctionIsNotDisplayOrNational`,
   called by `RelationComparability.IsNumericIntegerOperand`); an index function (`FUNCTION MAX` over index items) opposite
   a character operand was already refused by §2023:8.8.4.2.13 (COBOL2533). The measured reason it mattered: §2023:8.8.4.2.5
   treats the integer operand "as though it were moved, according to the rules of the MOVE statement, to an elementary

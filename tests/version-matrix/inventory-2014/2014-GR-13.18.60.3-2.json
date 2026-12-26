@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-2",
  "rule-digest": "baf5a0706f3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-2; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-2",
  "notes": "Arm \"does not affect the use\": items of one value at DISPLAY, BINARY and PACKED-DECIMAL add and compare alike (SUM 126, EQUAL would change). The restriction and radix sentences are permissions whose obligations are carried by the statement rules and GR4 to GR10 of §2014:13.18.60.3."
 }

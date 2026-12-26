@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `rerun-records-no-file`
-- **Rule:** X3.23-1985 RERUN clause general format ([§1985:VII.2.12.2](../../../standard/1985/section-vii/#vii-2-12-2))
+- **Rule:** [§1985:VII.2.12.2](../../../standard/1985/section-vii/#vii-2-12-2)
 
 The X3.23-1985 RERUN clause's integer-1 RECORDS phrase names no file. The printed format, RERUN [ON {file-name-1 \| implementor-name-1}] EVERY {{[END OF] {REEL \| UNIT} \| integer-1 RECORDS} OF file-name-2 \| integer-2 CLOCK-UNITS \| condition-name-1}, closes one brace pair over the END OF REEL/UNIT and RECORDS phrases and follows it with OF file-name-2, which is not in brackets: the RECORDS phrase counts the records of file-name-2, so file-name-2 is required (OF is an optional word).
 <!-- /generated:summary -->

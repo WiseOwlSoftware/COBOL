@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -37,7 +38,7 @@ public sealed class CompilationDefaultsTests
             string dll = Path.Combine(dir, "DEFFMT.dll");
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 CompiledProgramCache.StageSource(Path.Combine(dir, "DEFFMT.cob"), source), EditionInfo.Of(edition), dll));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             var (exit, stdout, stderr) = CutRunner.RunExit(dll, dir);
             Assert.Equal("FIXED", stdout);
             Assert.Equal(0, exit);
@@ -63,7 +64,7 @@ public sealed class CompilationDefaultsTests
             string dll = Path.Combine(dir, "SF4A.dll");
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 CompiledProgramCache.StageSource(Path.Combine(dir, "SF4A.cob"), source), EditionInfo.Of(edition), dll));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             var (exit, stdout, stderr) = CutRunner.RunExit(dll, dir);
             Assert.Equal("DONE", stdout);
             Assert.Equal(0, exit);
@@ -104,8 +105,8 @@ public sealed class CompilationDefaultsTests
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 CompiledProgramCache.StageSource(Path.Combine(dir, "F85STAGE.cob"), source), EditionInfo.Of(edition),
                 Path.Combine(dir, "F85STAGE.dll"), SourceFormat: InitialReferenceFormat.Fixed));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            Assert.Equal(flagged, r.Warnings.Any(w => w.Contains("COBOL7390", StringComparison.Ordinal)));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            Assert.Equal(flagged, r.Diagnostics.Warnings().Any(w => w.Code == "COBOL7390"));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -124,8 +125,8 @@ public sealed class CompilationDefaultsTests
         {
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 CompiledProgramCache.StageSource(Path.Combine(dir, "NOUNITS.cob"), source), EditionInfo.Of(edition), Path.Combine(dir, "NOUNITS.dll")));
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            Assert.Empty(r.Warnings);
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            Assert.Empty(r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

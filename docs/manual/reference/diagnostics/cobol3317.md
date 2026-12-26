@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `condition-name-reference-modified`
-- **Rule:** ISO [§2023:8.4.4.2](../../../standard/2023/clause-8-4/#8-4-4-2); [§2023:8.8.4.5.2](../../../standard/2023/clause-8-8/#8-8-4-5-2); [§2023:8.4.3.3.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr5)
+- **Rule:** ISO [§2023:8.4.4.2](../../../standard/2023/clause-8-4/#8-4-4-2) / [§2023:8.8.4.5.2](../../../standard/2023/clause-8-8/#8-8-4-5-2) / [§2023:8.4.3.3.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr5)
 - **At `--std 85`:** [§1985:IV.4.3.8.6](../../../standard/1985/section-iv/#iv-4-3-8-6) / [§1985:IV.4.3.8.4.3 SR3](../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3)
 
 A condition-name is written with a reference modifier. A condition-name reference is condition-name-1, qualified and subscripted as its conditional variable requires (ISO [§2023:8.4.4.2](../../../standard/2023/clause-8-4/#8-4-4-2); [§2023:8.4.2.3.2 Format 2](../../../standard/2023/clause-8-4/#8-4-2-3-2)), and the condition-name condition prints condition-name-1 alone ([§2023:8.8.4.5.2](../../../standard/2023/clause-8-8/#8-8-4-5-2)): neither format has a reference modifier. [§2023:8.4.3.3.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr5) allows reference modification only "anywhere an identifier referencing a data item of class alphanumeric, boolean, or national is permitted", and a condition-name names a value of its conditional variable, not a data item. Remove the modifier, or reference-modify the conditional variable in a relation condition.

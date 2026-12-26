@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.8-2",
  "rule-digest": "c92600c042a3",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.8; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SelectWhen.cs#BindSelectWhen; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "code-location": "docs/CONFORMANCE.md#A.4.8; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindSelectWhen; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
  "test-ref": "conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_no_record_selected_status_45",
  "editions": "2014,2023",
  "notes": "Partial support, itemized in section 5, A.4.8, as §2023:4.2.7 asks. The entry selected on READ and the 45 when none is selected change if the clause is ignored.",

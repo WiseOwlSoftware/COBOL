@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `alphabet-name-not-declared`
-- **Rule:** ISO [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7)
+- **Rule:** ISO [§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7) / [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7)
 - **At `--std 85`:** [§1985:III.2](../../../standard/1985/section-iii/#iii-2) / [§1985:VI.4.5.4 GR4](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)
 
 An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause. [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7) and its Table 6 relate each alphabet-name to the coded character set or collating sequence it references.

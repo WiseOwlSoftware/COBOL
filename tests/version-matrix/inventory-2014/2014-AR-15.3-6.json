@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-6",
  "rule-digest": "805afc7feed6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindTrim",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TrimBinder.cs#BindTrim",
  "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/g2-arg-keyword-locale; conformance:cases/15.50.4-Returned-value-rules/pb4308_length_physical_2014; conformance:cases/15.3-Arguments/intrinsic-phrase-word-argument",
  "notes": "Arms: keywords of a function definition accepted (ANYCASE, LOCALE: KW lines; PHYSICAL: pb4308); a phrase word the function does not define is refused (COBOL1638). pb124-trim-keyword-after-arg2 uses a 2023 form and is no 2014 witness."
 }

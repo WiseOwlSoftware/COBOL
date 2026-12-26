@@ -1,0 +1,45 @@
+{
+  "name": "CapacityRegisterUnderTable",
+  "code": "COBOL2126",
+  "id": "capacity-register-under-table",
+  "severity": "error",
+  "title": [
+    "A CAPACITY register is referenced whose dynamic-capacity table is itself subordinate to another table. ",
+    "ISO §2023:13.18.38.3 SR30 treats data-name-3 \"as though implicitly defined at the same level as the entry ",
+    "containing the OCCURS clause\" — inside that outer table, and deliberately unlike an occurs-depending ",
+    "item, which SR20 forces outside the table it sizes — so ISO §2023:8.4.2.3.3 SR3 and SR5 require one ",
+    "subscript per enclosing OCCURS clause while ISO §2023:13.18.38.3 SR31 forbids subscripting data-name-3 at ",
+    "all. No reference form satisfies both: each outer occurrence holds its own dynamic-capacity table with ",
+    "its own capacity, and the bare name designates none of them. DEFINING such a table is legal ",
+    "(§2023:8.5.1.9.1: it \"may be nested in any combination to the same number of levels as a fixed-capacity ",
+    "table\") — only naming and then referencing its register is not. Drop the CAPACITY phrase from the ",
+    "nested table and read its current capacity with FUNCTION LENGTH over the subscripted inner table."
+  ],
+  "citation": "ISO §2023:13.18.38.3 SR30/SR31",
+  "no1985Reason": "No1985Dynamic",
+  "doc": [
+    "COBOL2126 — a CAPACITY register whose table is itself subordinate to a table: §2023:13.18.38.3 SR30",
+    "places the register inside that outer table, so §2023:8.4.2.3.3 SR3/SR5 require a subscript that §2023:13.18.38.3",
+    "SR31 forbids, and no reference form is writable. ⚠ A DETERMINATION — see ReferenceResolver.CapacityPlaceOf",
+    "for the reading chosen and the reading rejected."
+  ],
+  "arms": [
+    {
+      "name": "CapacityRegisterItselfSubordinateTablePlaces",
+      "template": [
+        "'{0}': '{1}' is the CAPACITY register of '{2}', which is itself subordinate to a table, so {3} places the register ",
+        "inside that outer table. {rule0} then require one subscript per enclosing OCCURS clause, and {4} forbids subscripting ",
+        "data-name-3 — no reference form is writable. Name the register only on a dynamic-capacity table that has no table ",
+        "ancestor, or read the capacity with FUNCTION LENGTH over the subscripted inner table instead."
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.1.2.2 SR3 and SR5",
+          "later": "§2023:8.4.2.3.3 SR3 and SR5",
+          "y2002": "§2002:8.4.1.2.2 SR3 and SR5",
+          "y2014": "§2014:8.4.1.2.2 SR3 and SR5"
+        }
+      ]
+    }
+  ]
+}

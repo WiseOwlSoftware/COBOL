@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.3.1.4-2",
  "rule-digest": "2ef6c6c884bd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#NestedCallablesOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Compiler/Binding/ProgramNameVisibility.cs#NestedCallablesOf",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/l1c21_common_program_visibility",
  "notes": "§1985:X.3.1.4 GR2: \"The COMMON clause specifies that the program is common. A common program is contained within another program but may be called from ...\" Observed at --std 85: COMMON program COM was called from a program two levels below its container. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-11.10.4-2).",
  "next": {

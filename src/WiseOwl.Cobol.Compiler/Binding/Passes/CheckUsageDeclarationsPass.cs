@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// THE §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen — the syntax rules of the USAGE clause
 /// that restrict WHERE a usage phrase may be written, as opposed to what a PICTURE may accompany it (SR3 / SR5 /
 /// SR12 / SR13 / SR20, enforced per entry in <c>PictureAnalyzer</c>) or what may REFERENCE the resulting item
-/// (SR10, enforced in <c>ExpressionBinder</c>), run as this declared pass (see <c>BindPipeline</c>).
+/// (SR10, enforced in <c>ArithmeticOperandScreen</c>), run as this declared pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why this exists as its own pass.</b> Three rules of one clause, all with the same subject — a
 /// WRITTEN data description entry — and not one of them was written down anywhere in the compiler. Measured on
@@ -98,7 +98,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// at level 1/77 or under a STRONG type declaration), SR15 (no USAGE OBJECT REFERENCE in the file section)
     /// and SR4 (none of six usages in or under a CONSTANT RECORD). ONE verdict per offending WRITTEN entry.
     ///
-    /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, NOT <see cref="DataBinder.CompositionForest"/>. These are
+    /// <para>⛔ Runs over <see cref="DataForests.ConformanceForest"/>, NOT <see cref="DataForests.CompositionForest"/>. These are
     /// properties of the WRITTEN clause list, and the forest choice is what makes the verdict once-per-source:
     /// it walks <see cref="ForestSlice.Roots"/> (which already holds the LINKAGE roots) + the TYPEDEF templates in <see cref="ForestSlice.TypeDeclarations"/>
     /// and PRUNES the TYPE-clone subtrees, so <c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> is rejected ONCE at
@@ -123,7 +123,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// (<see cref="ScreenConstantRecordUsage"/>) and §2023:13.18.5.3 SR2 (<see cref="ScreenBasedSubjectShape"/>).</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
             ScreenNoting(binder, item, ScreenWrittenEntry);
 
         // ── THE COMPOSED-ENTRY HALF OF §2023:13.18.22.3 SR4 AND §2023:13.18.5.3 SR1 ──────────────────
@@ -154,7 +154,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // §2023:13.18.60.3 SR14 arm B. §2023:13.18.60.3 SR15 is not here because its TYPE twin is a rule of its own
         // (§2023:13.18.57.3 SR8, COBOL2960), and SR14 arm A's subject is a group that WROTE its usage, which a TYPE entry
         // never does.
-        foreach (var item in binder.CompositionForest().Where(i => i.TypeName is not null))
+        foreach (var item in binder.Forests.CompositionForest().Where(i => i.TypeName is not null))
             ScreenNoting(binder, item, ScreenComposedEntry);
     }
 
@@ -180,10 +180,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // item, so `01 R USAGE OBJECT REFERENCE C.` under an FD passes SR14 and violates only SR15.
         if (item.Pic is { Category: PicCategory.ObjectReference } && item.IsInFileSectionRecord)
         {
-            binder.Edition.Error(DiagnosticCatalog.UsageObjectReferenceFileSection, $"data item '{name}' is "
-                + "described with USAGE OBJECT REFERENCE and belongs to a file section record — the USAGE "
-                + "OBJECT REFERENCE clause shall not be specified in the file section "
-                + "(ISO §2023:13.18.60.3 SR15)");
+            binder.Edition.Error(DiagnosticArms.UsageObjectReferenceFileSection.DataItemDescribedUsageObjectReference, name);
             return;
         }
 
@@ -228,13 +225,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // A usage the edition lacks is refused by its gate alone (DataDescriptionGates.UsageRefused; kb/Work PB7430).
         if (GroupPhrase(item) is { } phraseA && !item.FaultIsOfCopySource(d => GroupPhrase(d) is not null))
         {
-            binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
-                + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
-                + $"group ({binder.Edition.Edition.CiteRule("§2023:13.18.60.4 GR1", "§2023:13.18.60.4 GR1", y2002: "§2002:13.16.58.3 GR1", y2014: "§2014:13.18.60.3 GR1")}), and each of those is subordinate to this group rather than "
-                + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList(binder.Edition.Edition)} phrase may be "
-                + "specified only for an elementary data item at level 1 or an elementary data item "
-                + "subordinate to a type declaration that includes the STRONG phrase "
-                + $"({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
+            binder.Edition.Error(DiagnosticArms.UsageDeclarationPlacement.DataItemGroupItemDescribedUsage, name, phraseA,
+                Sr14PhraseList(binder.Edition.Edition));
             return;
         }
 
@@ -254,7 +246,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     {
         using var _ = binder.Edition.At(item);
         string name = item.DisplayName;
-        bool written = item.Parent is null || DataBinder.IsWrittenEntry(item.Parent);
+        bool written = item.Parent is null || DataForests.IsWrittenEntry(item.Parent);
         if (written && ScreenConstantRecordUsage(binder, item, name)) return;
         if (ScreenExternalClassItem(binder, item, name)) return;
         if (ScreenBasedClassObjectItem(binder, item, name)) return;
@@ -288,7 +280,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (!item.IsWithinConstantRecord) return false;
         var carrier = item.TypeName is null
             ? (Sr4ConstantRecordUsage(item) is null ? null : item)
-            : DataItem.SelfAndDescendantsOf(item).FirstOrDefault(d => Sr4ConstantRecordUsage(d) is not null);
+            : RecordTree.SelfAndDescendantsOf(item).FirstOrDefault(d => Sr4ConstantRecordUsage(d) is not null);
         if (carrier is null) return false;
 
         string phrase = Sr4ConstantRecordUsage(carrier)!;
@@ -296,12 +288,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             ? $"is described with USAGE {phrase}"
             : $"has a subordinate item '{carrier.DisplayName}' described with USAGE {phrase}";
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
-        binder.Edition.Error(DiagnosticCatalog.UsageConstantRecord, $"data item '{name}' {described}{acquired} and "
-            + $"is{(item.IsConstantRecord ? "" : " subordinate to")} a data item described with the CONSTANT RECORD "
-            // §2014:13.18.60.2 SR4 names five phrases (CONSTANT RECORD begins there); MESSAGE-TAG joins them in 2023.
-            + "clause — the INDEX, " + binder.Edition.Edition.CiteFrom2014("", "MESSAGE-TAG, ")
-            + "OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER "
-            + "phrases shall not be specified there (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.60.2 SR4", "§2023:13.18.60.3 SR4") + ")");
+        // §2014:13.18.60.2 SR4 names five phrases (CONSTANT RECORD begins there); MESSAGE-TAG joins them in 2023.
+        binder.Edition.Error(DiagnosticArms.UsageConstantRecord.DataItemDataItemDescribedConstant, name, described, acquired,
+            item.IsConstantRecord ? "" : " subordinate to");
         return true;
     }
 
@@ -313,9 +302,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     {
         if (!item.IsBased || VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, binder.Edition.Edition) is not { } shape)
             return false;
-        binder.Edition.Error(DiagnosticCatalog.BasedSubjectVariableLength, $"data item '{name}' is described with "
-            + $"the BASED clause and is {shape}; the subject of a BASED entry shall not be a "
-            + $"dynamic-length elementary item or a variable-length group ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.5.2 SR2", "§2023:13.18.5.3 SR2")})");
+        binder.Edition.Error(DiagnosticArms.BasedSubjectVariableLength.DataItemDescribedBasedClauseSubject, name, shape);
         // The BASED placement arms' discipline: the refusal clears the flag, so the entry binds as ordinary
         // storage under an already-failed compile and the cell classifier never adds its carriage verdict
         // ("not yet implemented") for a shape the standard forbids outright.
@@ -338,12 +325,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (item.OwnUsage is null && item.TypeName is null && item.SameAsSource is null && Sr14PhraseGroupAbove(item)) return;
 
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
-        binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
-            + $"USAGE {phrase}{acquired} at level {item.Level:00}, subordinate to "
-            + $"'{item.Parent?.DisplayName}', which is not a type declaration that includes the "
-            + $"STRONG phrase — a USAGE clause with the {Sr14PhraseList(binder.Edition.Edition)} phrase may be specified only for "
-            + "an elementary data item at level 1 or an elementary data item subordinate to a type "
-            + $"declaration that includes the STRONG phrase ({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
+        binder.Edition.Error(DiagnosticArms.UsageDeclarationPlacement.DataItemDescribedUsageAtLevel, name, phrase, acquired,
+            $"{item.Level:00}", item.Parent?.DisplayName, Sr14PhraseList(binder.Edition.Edition));
     }
 
     /// <summary>§2023:13.18.22.3 SR4 — "The EXTERNAL clause shall not be specified for a data item of class object or
@@ -355,11 +338,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     {
         if (!(item.Writes(DataClauseKind.External) && SlotWindow.CarriedBySlot(item) && item.Pic!.Category is not PicCategory.MessageTag))
             return false;
-        binder.Edition.Error(DiagnosticCatalog.ExternalPointerOrObjectItem, $"data item '{name}' is described "
-            + $"with USAGE {Sr14PhraseNameOf(item)} — of class "
-            + $"{(item.Pic!.Category is PicCategory.ObjectReference ? "object" : "pointer")} — and with "
-            + "the EXTERNAL clause; the EXTERNAL clause shall not be specified for a data item of class "
-            + "object or pointer (ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.20.2 SR4", "§2023:13.18.22.3 SR4", y2014: "§2014:13.18.22.2 SR4") + ")");
+        binder.Edition.Error(DiagnosticArms.ExternalPointerOrObjectItem.DataItemDescribedUsageClassExternal, name, Sr14PhraseNameOf(item),
+            item.Pic!.Category is PicCategory.ObjectReference ? "object" : "pointer");
         return true;
     }
 
@@ -368,14 +348,12 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     private static bool ScreenBasedClassObjectItem(DataBinder binder, DataItem item, string name)
     {
         if (!(item.IsBased && item.Pic is { Category: PicCategory.ObjectReference })) return false;
-        binder.Edition.Error(DiagnosticCatalog.BasedSubjectOfClassObject, $"data item '{name}' is described "
-            + "with USAGE OBJECT REFERENCE — of class object — and with the BASED clause; the subject "
-            + "of a BASED entry shall not be of class object (ISO §2023:13.18.5.3 SR1)");
+        binder.Edition.Error(DiagnosticArms.BasedSubjectOfClassObject.DataItemDescribedUsageObjectReference, name);
         return true;
     }
 
     /// <summary>⛔ A MEMBER A SAME AS COPY REPRODUCED IS JUDGED WHERE IT IS WRITTEN, ONCE (the TYPE twin is
-    /// the pruning of <see cref="DataBinder.ConformanceForest"/>). §2023:13.18.49.4 GR1 makes the copy "as though the data
+    /// the pruning of <see cref="DataForests.ConformanceForest"/>). §2023:13.18.49.4 GR1 makes the copy "as though the data
     /// description identified by data-name-1 had been coded in place", and §2023:13.18.49.3 SR7 limits data-name-1 to an
     /// elementary item or a level 1 group, so a copied member is subordinate to a level-1 group at the source and at the
     /// copy alike: its SR14 placement verdict is the SOURCE member's, and the source member is an entry of the same forest,

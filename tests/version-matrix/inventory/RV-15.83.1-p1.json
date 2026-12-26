@@ -2,7 +2,7 @@
  "rule-id": "RV-15.83.1-p1",
  "rule-digest": "85837e45e329",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FoldFrom",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#FoldFrom",
  "test-ref": "conformance:cases/15.83.4-Returned-value-rules/smallest_algebraic; conformance:cases/15.83.4-Returned-value-rules/intrinsics_smallest_algebraic; conformance:cases/15.83.4-Returned-value-rules/l1_smallest_algebraic_float_increment",
  "editions": "2023",
  "notes": "§2023:15.83.1. +1, +100, +.001 for S999, S9PP, 99V9(3); probes of VPP99, S9(3)PPP, BINARY-CHAR UNSIGNED, packed and a table element agree.",

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// and refuses a larger one. Every argument here comes from <see cref="ActivationDescription"/>s the compiler built
 /// in one place (<c>ActivationDescriptions</c>).
 /// <para>⛔ THE TYPED INVOKE LANE ASKS THE SAME RELATIONS AT COMPILE TIME: a typed receiver's
-/// descriptions are all static, so <c>OoBinder.ByReferenceArgumentVerdict</c> asks <see cref="MatchViolation"/> (the match's
+/// descriptions are all static, so <c>InvocationArgumentVerdicts.ByReferenceArgumentVerdict</c> asks <see cref="MatchViolation"/> (the match's
 /// description half) and <see cref="ArgumentConformance.ParameterViolation"/> without GR7 c)'s universal-only ANY LENGTH
 /// ban — one relation, read at two times, so the two lanes cannot answer one argument differently. What the typed lane REFUSES
 /// is decided by §2023:14.9.23.3 SR5c's conformance alone: a conforming argument that does not match is legal source, and the

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Intrinsics;
@@ -75,7 +75,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes?
     /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
     /// binary LENGTH temporary, which the value describes), or the literal the binder FOLDED a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The ONE predicate the LENGTH and
-    /// BYTE-LENGTH fold asks (<c>IntrinsicBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
+    /// BYTE-LENGTH fold asks (<c>LengthBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
     /// the runtime is the operand the renderer measures.</summary>
     public static bool IsNumericFunctionResult(BoundOperand op) => op is
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } }

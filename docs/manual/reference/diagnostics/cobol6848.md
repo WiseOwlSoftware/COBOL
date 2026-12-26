@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `padding-character-operand`
-- **Rule:** [§1985:VII.2.7.3 SR1](../../../standard/1985/section-vii/#vii-2-7-3-sr1), SR3; [§2002:12.3.4.10.2 SR1](../../../standard/2002/clause-12/#12-3-4-10-2-sr1), SR3
+- **Rule:** ISO [§2002:12.3.4.10.2 SR1](../../../standard/2002/clause-12/#12-3-4-10-2-sr1), SR3 / [§1985:VII.2.7.3 SR1](../../../standard/1985/section-vii/#vii-2-7-3-sr1), SR3
 
 The operand of the PADDING CHARACTER clause is not one character. [§1985:VII.2.7.3 SR1](../../../standard/1985/section-vii/#vii-2-7-3-sr1): "Literal-1 must be a one-character nonnumeric literal." SR3: "Data-name-1 must be defined in the Data Division as a one-character data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or the Report Section." COBOL-2002 words the same rules ([§2002:12.3.4.10.2 SR1](../../../standard/2002/clause-12/#12-3-4-10-2-sr1), SR3).
 <!-- /generated:summary -->

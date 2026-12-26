@@ -6,7 +6,7 @@
 // .39 PAGE, .41 PRESENT WHEN, .53 SOURCE, .54 SUM, .57 TYPE, .64 VARYING).
 // The COBOL-85 surface plus the 2002 additions (PRESENT WHEN, VARYING, the multiple/relative COLUMN and
 // multiple LINE operand forms) — superset parse; the 2002 forms are introduction-gated post-bind by the
-// VersionConformancePass ParseArm (0900 below 2002). Imported by CobolParserCore.g4 — no options block of
+// ConformanceWalk (0900 below 2002). Imported by CobolParserCore.g4 — no options block of
 // its own beyond tokenVocab.
 
 parser grammar CobolReportWriter;
@@ -66,7 +66,7 @@ reportCodeClause
 // CONTROLS are synonyms", and §2023:5.3.2 (§2002:5.2.1): synonymous words "may be written interchangeably and have the
 // same meaning", so either word may stand in either alternative of the brace: CONTROL ARE and CONTROLS IS are legal from
 // COBOL-2002. ANSI X3.23-1985 prints the same brace with no synonym rule, so there the brace is closed: the two crossed
-// spellings are introduction-gated post-bind by VersionConformancePass ParseArm.VisitReportControlClause.
+// spellings are introduction-gated post-bind by ReportWriterConstructGate.CheckReportControlClause.
 reportControlClause
     // §2023:13.18.16.2 prints `FINAL [ data-name-1 ] …`: FINAL once, first. The binder refuses a FINAL written again or
     // after a data-name (COBOL2421), and the grammar audit reports it as DECIDED (kb/Work PB2024):
@@ -137,7 +137,7 @@ reportPageSubclause
 // source. entryNameHere asks the grammar whether the entry's clauses read the rest of the entry, which is why the clause
 // list is its own rule (reportGroupBody, the probe's rule, followed by the period alone: ReadingParsesFollowDriftTests).
 reportGroupEntry
-    : levelNumber ({entryNameHere(RULE_reportGroupBody)}? defDataName1=dataName)? reportGroupBody DOT
+    : levelNumber ({Readings.entryNameHere(RULE_reportGroupBody)}? defDataName1=dataName)? reportGroupBody DOT
     ;
 
 reportGroupBody
@@ -199,7 +199,7 @@ reportControlName
 // `LINES IS 3` and `LINES NUMBERS ARE 3` are legal, `LINE NUMBER ARE 3` and `LINE NUMBERS IS 3` are not. The spelling is
 // factored so that `LINE` alone, which every alternative admits, has ONE parse. The multi-operand form (a "multiple LINE
 // clause", §2023:13.18.35.3 SR10) and the LINES/NUMBERS/ARE spellings are COBOL-2002 — introduction-gated post-bind by
-// VersionConformancePass ParseArm.VisitReportLineClause.
+// ReportWriterConstructGate.CheckReportLineClause.
 reportLineClause
     : (LINE | LINES) (NUMBERS ARE? | ARE | NUMBER? IS?) reportLineOperand+
     ;
@@ -246,7 +246,7 @@ reportNextGroupClause
 // operand brace); SR9's "all the operands shall be absolute" is bound, not parsed (ReportSectionBinder, kb/Work
 // PB1220). The multi-operand form (a "multiple COLUMN clause", §2023:13.18.14.3 SR10), the relative PLUS operand, the
 // COL/COLS/COLUMNS/NUMBERS/ARE spellings and the alignment phrase are COBOL-2002 — introduction-gated post-bind by
-// VersionConformancePass ParseArm.VisitReportColumnClause.
+// ReportWriterConstructGate.CheckReportColumnClause.
 reportColumnClause
     : ( ((COLUMN | COL) NUMBERS | (COLUMNS | COLS) (NUMBER | NUMBERS)?) reportColumnAlignment? ARE?
       | (COLUMN | COL) NUMBER? reportColumnAlignment? IS?
@@ -276,7 +276,7 @@ reportColumnOperand
 // §2023:13.18.53.3 SR6 confines the multi-operand form to a repeating entry — the VALUE clause's §2023:13.18.63.3 SR35
 // written a second time for SOURCE, with §2023:13.18.53.4 GR4 the twin of §2023:13.18.63.4 GR23. SOURCES/ARE are the
 // 2002 spellings (§2023:13.18.53.3 SR1 — SOURCE and SOURCES are synonyms); the multi-operand form and the plural
-// spellings are introduction-gated post-bind by VersionConformancePass ParseArm.VisitReportSourceClause.
+// spellings are introduction-gated post-bind by ReportWriterConstructGate.CheckReportSourceClause.
 // What stops the greedy operand list is the §2023:8.9 reservation gate on cobolWord (the PB792 argument): every
 // clause that can follow opens with a reserved word.
 // The operand is `reportValueOperand` — identifier-1 AND arithmetic-expression-1, one production (kb/Work
@@ -345,14 +345,14 @@ reportGroupIndicateClause
 
 // PRESENT WHEN condition-1  (§2023:13.18.41 Format 1, COBOL-2002) — the entry (and its subordinates) is processed
 // only when the condition is true at group-presentation time. Introduction-gated post-bind by
-// VersionConformancePass ParseArm.VisitReportPresentWhenClause.
+// ReportWriterConstructGate.CheckReportPresentWhenClause.
 reportPresentWhenClause
     : PRESENT WHEN condition
     ;
 
 // VARYING {data-name-1 [FROM arith-1] [BY arith-2]}...  (§2023:13.18.64, COBOL-2002) — per-repetition counters for a
 // repeating report entry (a multiple LINE/COLUMN clause or a report-group OCCURS, §2023:13.18.64.3 SR1).
-// Introduction-gated post-bind by VersionConformancePass ParseArm.VisitReportVaryingClause.
+// Introduction-gated post-bind by ReportWriterConstructGate.CheckReportVaryingClause.
 reportVaryingClause
     : VARYING defReportVaryingSpec1=reportVaryingSpec+
     ;

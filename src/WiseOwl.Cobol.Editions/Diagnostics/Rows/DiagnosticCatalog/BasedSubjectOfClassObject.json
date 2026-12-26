@@ -1,0 +1,30 @@
+{
+  "name": "BasedSubjectOfClassObject",
+  "code": "COBOL1797",
+  "id": "based-subject-of-class-object",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.5.3 syntax rule 1: \"The subject of the entry shall not be of class object.\" (Only class ",
+    "OBJECT — a BASED data-pointer or program-pointer entry is class POINTER and is legal, which is the ",
+    "asymmetry with the EXTERNAL clause's §2023:13.18.22.3 SR4, whose list carries both classes. SR2's shapes, ",
+    "a dynamic-length elementary item and a variable-length group, have their own screens.)"
+  ],
+  "no1985Reason": "No1985Oo",
+  "arms": [
+    {
+      "name": "DataItemDescribedUsageObjectReference",
+      "template": [
+        "data item '{0}' is described with USAGE OBJECT REFERENCE — of class object — and with the BASED clause; the subject ",
+        "of a BASED entry shall not be of class object ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.5.3 SR1",
+          "later": "§2023:13.18.5.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

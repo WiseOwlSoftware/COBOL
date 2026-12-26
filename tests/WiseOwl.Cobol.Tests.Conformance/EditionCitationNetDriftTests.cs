@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -35,12 +36,12 @@ public sealed class EditionCitationNetDriftTests
     public void AnArmClosedByPb6712_CitesNoLaterEditionAt85(string id, string code)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], "85");
-        var lines = result.Errors.Concat(result.Warnings).Where(l => l.Contains(code, StringComparison.Ordinal)).ToList();
+        var lines = result.Diagnostics.Errors().Concat(result.Diagnostics.Warnings()).Where(l => l.Code == code).ToList();
         Assert.NotEmpty(lines);
         Assert.All(lines, l =>
         {
-            Assert.DoesNotContain("§2023", l, StringComparison.Ordinal);
-            Assert.Contains("§1985:", l, StringComparison.Ordinal);
+            Assert.DoesNotContain("§2023", l.Message, StringComparison.Ordinal);
+            Assert.Contains("§1985:", l.Message, StringComparison.Ordinal);
         });
     }
 
@@ -55,9 +56,9 @@ public sealed class EditionCitationNetDriftTests
     public void AnAlphabetNameAsACondition_ClaimsAClassConditionOnlyWhereTheEditionHasOne(string edition, bool claims)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals["pb6761-alphabet-name-as-condition"], edition);
-        string line = Assert.Single(result.Errors, l => l.Contains("COBOL2318", StringComparison.Ordinal));
-        Assert.Equal(claims, line.Contains("forms a class condition", StringComparison.Ordinal));
-        if (!claims) Assert.Contains("is no class-name", line, StringComparison.Ordinal);
+        var line = Assert.Single(result.Diagnostics.Errors(), l => l.Code == "COBOL2318");
+        Assert.Equal(claims, line.Message.Contains("forms a class condition", StringComparison.Ordinal));
+        if (!claims) Assert.Contains("is no class-name", line.Message, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ USE BEFORE REPORTING naming no report group cites the rule of the edition in force: §1985:XIII.4.9.3 SR2,
@@ -70,8 +71,8 @@ public sealed class EditionCitationNetDriftTests
     public void AUseBeforeReportingNamingNoReportGroup_CitesTheRuleOfTheEdition(string edition, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals["pb6746-use-before-reporting-not-a-report-group"], edition);
-        string line = Assert.Single(result.Errors, l => l.Contains("COBOL0897", StringComparison.Ordinal));
-        Assert.EndsWith(cite, line.TrimEnd(), StringComparison.Ordinal);
+        var line = Assert.Single(result.Diagnostics.Errors(), l => l.Code == "COBOL0897");
+        Assert.EndsWith(cite, line.ToString().TrimEnd(), StringComparison.Ordinal);
     }
 
     /// <summary>⛔ TWO METHODS OF ONE NAME ARE WHAT EACH EDITION'S TEXT MAKES OF THEM (kb/Work PB7671). COBOL-2002 distinguishes methods by
@@ -88,11 +89,11 @@ public sealed class EditionCitationNetDriftTests
     public void TwoMethodsOfOneName_CiteTheScopeRuleOfTheEdition(string id, string edition, string[] cites)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
-        string line = Assert.Single(result.Errors, l => l.Contains("COBOL0822", StringComparison.Ordinal));
-        foreach (var cite in cites) Assert.Contains(cite, line, StringComparison.Ordinal);
-        if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
+        var line = Assert.Single(result.Diagnostics.Errors(), l => l.Code == "COBOL0822");
+        foreach (var cite in cites) Assert.Contains(cite, line.ToString(), StringComparison.Ordinal);
+        if (edition != "2023") Assert.DoesNotContain("§2023", line.Message, StringComparison.Ordinal);
         // COBOL-2002 has no optional parametric polymorphism to decline: its message names no annex.
-        if (edition == "2002") Assert.DoesNotContain("Annex", line, StringComparison.Ordinal);
+        if (edition == "2002") Assert.DoesNotContain("Annex", line.Message, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ A RULE THE EDITION PRINTS UNDER ITS OWN NUMBER IS CITED THERE (kb/Work PB7672). Each quotation checked with
@@ -173,10 +174,10 @@ public sealed class EditionCitationNetDriftTests
     public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
-        string line = Assert.Single(result.Errors, l => l.Contains(code, StringComparison.Ordinal));
-        Assert.Contains(cite, line, StringComparison.Ordinal);
-        if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
-        if (edition != "2002") Assert.DoesNotContain("§2002", line, StringComparison.Ordinal);
+        var line = Assert.Single(result.Diagnostics.Errors(), l => l.Code == code);
+        Assert.Contains(cite, line.ToString(), StringComparison.Ordinal);
+        if (edition != "2023") Assert.DoesNotContain("§2023", line.Message, StringComparison.Ordinal);
+        if (edition != "2002") Assert.DoesNotContain("§2002", line.Message, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ AT 2002 AND 2014 A MESSAGE CITES NO LATER EDITION AT ALL (kb/Work PB7540; P2.3a's "never half in one edition's
@@ -227,8 +228,8 @@ public sealed class EditionCitationNetDriftTests
         var recorded = EditionCitationNet.NoRule[code];
         Assert.NotEmpty(recorded.Reason);
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[recorded.Witness], recorded.Edition);
-        Assert.Contains(result.Errors.Concat(result.Warnings),
-            l => EditionCitationNet.CodeOf(l) == code && !EditionCitationNet.CitesARuleOf(l, recorded.Edition));
+        Assert.Contains(result.Diagnostics.Errors().Concat(result.Diagnostics.Warnings()),
+            l => EditionCitationNet.CodeOf(l.ToString()) == code && !EditionCitationNet.CitesARuleOf(l.ToString(), recorded.Edition));
     }
 
     public static TheoryData<string, string> RecordedReasons()
@@ -249,9 +250,9 @@ public sealed class EditionCitationNetDriftTests
         Assert.NotEmpty(recorded.Reason);
         Assert.False(EditionCitationNet.OpenSweep.TryGetValue(edition, out var open) && open.Contains(code));
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[recorded.Witness], edition);
-        Assert.Contains(result.Errors.Concat(result.Warnings),
-            l => EditionCitationNet.CodeOf(l) == code
-                && (!EditionCitationNet.CitesARuleOf(l, edition) || EditionCitationNet.CitesALaterEditionAt(l, edition)));
+        Assert.Contains(result.Diagnostics.Errors().Concat(result.Diagnostics.Warnings()),
+            l => EditionCitationNet.CodeOf(l.ToString()) == code
+                && (!EditionCitationNet.CitesARuleOf(l.ToString(), edition) || EditionCitationNet.CitesALaterEditionAt(l.ToString(), edition)));
     }
 
     /// <summary>The net's vocabulary arm: a message at 85 that offers a national literal is an offence, the same message at 2002 is not; what the

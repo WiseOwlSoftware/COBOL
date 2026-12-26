@@ -32,7 +32,7 @@ public static class LocaleCollationResolver
 
     /// <summary>Resolve (once per locale; cached) what a locale tag means to the engine: the CLDR collation of the tag
     /// (<see cref="CldrLocaleLoader.ResolveCollation"/> → <see cref="CldrTailoringBuilder"/>) over the root table,
-    /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringRules.ForLocale"/>) on top,
+    /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringSearch.ForLocale"/>) on top,
     /// the settings the CLDR collation and the tag's <c>-u-</c> keys declare, and whether the locale is available
     /// (<see cref="IsKnownLocale"/>). Any spelling of one tag is one locale: the cache is keyed by
     /// <see cref="LocaleTag.Canonical"/>, so "es_es", "es-ES" and " ES-es " share one resolution, and a caller that already
@@ -56,7 +56,7 @@ public static class LocaleCollationResolver
             var built = CldrTailoringBuilder.Build(selection, tag.Length == 0 ? "root" : tag);
             var table = built.Table;
             string baseTag = selection.Tag.BaseTag;
-            var rules = tag.Length == 0 ? null : TailoringRules.ForLocale(baseTag);
+            var rules = tag.Length == 0 ? null : TailoringSearch.ForLocale(baseTag);
             if (rules is not null) table = table.WithTailoring(rules);
             return new ResolvedLocaleCollation(tag, table, built.Options, selection, rules, built.Unsupported, built.Notes)
             {

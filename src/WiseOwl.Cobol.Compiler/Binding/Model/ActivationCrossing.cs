@@ -39,7 +39,7 @@ internal enum CallCrossing
 internal enum CrossingStorage
 {
     /// <summary>The item's own storage in its program: a native numeric is its native cell, a variable-length group whose
-    /// current extent composes is its §2023:8.5.1.12 carrier (<see cref="DataItem.CurrentExtentImageCapable"/>).</summary>
+    /// current extent composes is its §2023:8.5.1.12 carrier (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>).</summary>
     Own,
 
     /// <summary>A host entry's DETACHED storage (DESIGN-external-repository §4.3): an image-stored copy of the description,
@@ -94,9 +94,9 @@ public static class ActivationCrossing
     /// are two types) — a field-wise copy through a neutral vector is the one carrier that works between any two of
     /// them. An object reference is copied as a reference.
     /// <para>⛔ A VARIABLE-LENGTH STRONG GROUP IS IN WHEN IT HAS NO OTHER FORM. One whose current extent
-    /// composes crosses on its §2023:8.5.1.12 carrier (<see cref="DataItem.BoundaryImageCapable"/> excludes it here); one that
+    /// composes crosses on its §2023:8.5.1.12 carrier (<see cref="ImageCapability.extension(DataItem).BoundaryImageCapable"/> excludes it here); one that
     /// holds a reference leaf has no such carrier — a pointer or object reference is no member of
-    /// <c>DataItem.CurrentExtentComposes</c>'s law — and nothing in §2023:8.5.1.12.1 bars a strong group from being
+    /// <c>ImageCapability.CurrentExtentComposes</c>'s law — and nothing in §2023:8.5.1.12.1 bars a strong group from being
     /// variable-length, so §2023:14.8.2.2 SR2's "both shall be of the same type" makes this vector its crossing too: a
     /// dynamic-length member rides it as its current content and a dynamic-capacity table as its current occurrences, each
     /// in its element's form, recreated in the receiver's description (§2023:14.6.9.2). Excluding the shape refused legal
@@ -132,7 +132,7 @@ public static class ActivationCrossing
     /// SR14 bar a redefinition of a pointer or object item and §2023:8.4.3.3.3 SR1 admits reference modification only for
     /// character-class and display/national numeric operands, so a nonconforming shape keeps the character arm's loud.
     /// <para>The variable-length arm is deliberately NARROWER than "is a variable-length group": it demands
-    /// <see cref="DataItem.CurrentExtentImageCapable"/>, so a shape outside that gate (an OCCURS DEPENDING member, an
+    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, so a shape outside that gate (an OCCURS DEPENDING member, an
     /// in-element runtime length) takes the ordinary arms and still stages the documented Tier-C loud.</para></summary>
     internal static CallCrossing Of(Place p) => p switch
     {

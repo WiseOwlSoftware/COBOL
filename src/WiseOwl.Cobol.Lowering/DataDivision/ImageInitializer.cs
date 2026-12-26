@@ -238,7 +238,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// one byte per bit member. Everything else recurses through <see cref="ImageInitOf"/>, so the national
     /// coding and the pointer-slot reservation ride <see cref="ImageInitOfOne"/> as they do for every caller.</para>
     /// <para>⚠ The walk is over <c>item.Children</c> rather than <c>PhysicalModel.PhysicalChildrenOf</c>, and the
-    /// reason is measured: <c>DataBinder.AssignClassOffsets</c> marks every DESCENDANT of a redefines class
+    /// reason is measured: <c>RedefinesClassLayout.AssignClassOffsets</c> marks every DESCENDANT of a redefines class
     /// <c>IsCanonical = false</c>, so the physical walk answers EMPTY for the children of a Tier-B canonical —
     /// the exact group this seed exists for. What the two composers must share is the RUN LAW, and they now do
     /// (<see cref="BitLayout.RunsOf"/>).</para></summary>
@@ -311,7 +311,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // alias — the record-struct lane, which already walks PhysicalChildrenOf — gave [0100][0001][B].
             // Two composers for one image; both now ask the ONE run law, so a run cannot be resolved two ways.
             // ⚠ What they share is the LAW and not the field list: `PhysicalModel.PhysicalChildrenOf` answers
-            // EMPTY for the children of a Tier-B canonical — `DataBinder.AssignClassOffsets` marks every
+            // EMPTY for the children of a Tier-B canonical — `RedefinesClassLayout.AssignClassOffsets` marks every
             // DESCENDANT of a redefines class `IsCanonical = false` — and a Tier-B group is the one this seed
             // exists for. So the walk stays over `item.Children`, and a REDEFINING child contributes nothing
             // because its target already composed that storage (the filter below, as before).

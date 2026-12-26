@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `multiple-file-names-no-file`
-- **Rule:** [§1985:VII.2.11.2](../../../standard/1985/section-vii/#vii-2-11-2) (X3.23-1985 MULTIPLE FILE TAPE clause)
+- **Rule:** [§1985:VII.2.11.2](../../../standard/1985/section-vii/#vii-2-11-2)
 
 The X3.23-1985 MULTIPLE FILE clause of the I-O-CONTROL paragraph names no file. Its format is MULTIPLE FILE [TAPE] [CONTAINS] {file-name [POSITION integer]} ..., with the file list in braces and followed by an ellipsis, so at least one file-name is required: the clause states which files share one reel. The format is quoted from the 1985 text: [§1985:VII.2.11.2](../../../standard/1985/section-vii/#vii-2-11-2) prints MULTIPLE FILE TAPE CONTAINS { file-name-1 [ POSITION integer-1 ] } ..., TAPE and CONTAINS being optional words.
 <!-- /generated:summary -->

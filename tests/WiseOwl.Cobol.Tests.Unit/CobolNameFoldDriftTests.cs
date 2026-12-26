@@ -240,7 +240,7 @@ public sealed class CobolNameFoldDriftTests
     }
 
     /// <summary>The token twin of <see cref="TheWordsMap_MatchesAKeywordOnTheBasicLettersAlone"/>
-    /// (<c>CobolParserCoreBase.Word</c> asks it for every text predicate of the parser).</summary>
+    /// (<c>WordPredicates.Word</c> asks it for every text predicate of the parser).</summary>
     [Fact]
     public void TheTokenTwin_MatchesAKeywordOnTheBasicLettersAlone()
     {

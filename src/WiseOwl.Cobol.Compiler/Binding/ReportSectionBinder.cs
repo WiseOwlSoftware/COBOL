@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -69,7 +70,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Name = name,
                 WrittenName = CobolWordRule.WrittenSpelling(rd.reportName(), name),
                 At = Edition.Cursor,   // positioned at the RD by the `using var _ = Edition.At(rd)` above
-                WrittenEntries = rd.ReportGroupEntries(),
+                WrittenEntries = WrittenEntriesOf(rd),
                 CsIndex = _scope.Declared.Count,
                 Uid = _d.TakeUid(),
                 // §2023:13.18.39.4 GR5 — "If integer-2 is omitted, a value of 999 is assumed for the page width" (the PAGE clause
@@ -92,6 +93,38 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             BindReportGroups(rd, model);
             _d.Symbols.Reports.Declare(model);
         }
+    }
+
+    /// <summary>The report group description entries of <paramref name="rd"/> in source order, each with the names of the levels above it (a
+    /// level-number stack) and its format.</summary>
+    private ReportEntry[] WrittenEntriesOf(Core.ReportDescriptionEntryContext rd)
+    {
+        var written = rd.ReportGroupEntries();
+        var entries = new ReportEntry[written.Length];
+        var above = new List<(int Level, string? Name)>();
+        for (int i = 0; i < written.Length; i++)
+        {
+            var ge = written[i];
+            int level = LevelOf(ge);
+            while (above.Count > 0 && above[^1].Level >= level) above.RemoveAt(above.Count - 1);
+            string? name = ge.dataName().NameOrNull();
+            entries[i] = new ReportEntry
+            {
+                Name = name,
+                Level = level,
+                At = ExpansionToken.CursorOf(ge.Start),
+                Qualification = [.. Enumerable.Reverse(above).Select(a => a.Name)],
+                IsSumCounter = ge.reportGroupBody().reportGroupClause().Any(c => c.reportSumClause() is not null),
+                Format = level == 1 ? ReportEntryFormat.ReportGroup
+                    : i + 1 < written.Length && LevelOf(written[i + 1]) > level ? ReportEntryFormat.Group
+                    : ReportEntryFormat.Elementary,
+            };
+            _d.ClauseSyntax.Record(entries[i], ge);
+            above.Add((level, name));
+        }
+        return entries;
+
+        static int LevelOf(Core.ReportGroupEntryContext ge) => ge.levelNumber().Value() ?? 0;
     }
 
     /// <summary>Build one RD's report groups from its (flat, level-numbered) group entries. The line-building

@@ -5,6 +5,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -1024,7 +1025,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
             if (!r.Success)
             {
                 return SpellingRun.Failed($"ISO §{f.Clause}: the optional words [{s.Words}] must compile at --std "
-                    + $"{f.Edition} (§2023:5.2.3 — they are printed WITHOUT an underline): {string.Join("\n", r.Errors)}");
+                    + $"{f.Edition} (§2023:5.2.3 — they are printed WITHOUT an underline): {string.Join("\n", r.Diagnostics.Errors())}");
             }
 
             var (ran, stdout, detail) = CutRunner.Run(Path.Combine(dir, s.Unit + ".dll"), dir);

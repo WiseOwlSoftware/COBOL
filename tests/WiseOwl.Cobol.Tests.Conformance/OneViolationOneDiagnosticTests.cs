@@ -21,7 +21,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, $"the program breaks a rule at --std {edition} and must be refused");
-        return [.. errors.Select(e => ErrorCode().Match(e)).Where(m => m.Success).Select(m => m.Groups[1].Value)];
+        return [.. errors.Select(e => ErrorCode().Match(e.ToString())).Where(m => m.Success).Select(m => m.Groups[1].Value)];
     }
 
     private static void AssertOnly(string source, int edition, string code) =>
@@ -254,8 +254,8 @@ public sealed partial class OneViolationOneDiagnosticTests
             """, 2023);
         Assert.False(ok);
         var error = Assert.Single(errors);
-        Assert.Contains("COBOL0892", error, StringComparison.Ordinal);
-        Assert.Contains("this is a figurative constant", error, StringComparison.Ordinal);
+        Assert.Equal("COBOL0892", error.Code);
+        Assert.Contains("this is a figurative constant", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>§1985:VII.2.11.2 prints `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: at least
@@ -367,15 +367,6 @@ public sealed partial class OneViolationOneDiagnosticTests
     // The declaration breaks one rule and draws its error; each later reference to the name is that error's consequence
     // and reports nothing (no per-reference cascade, no COBOL2362 internal net). Every program references the refused
     // name more than once, in a sending and a receiving position, so a per-reference report cannot hide.
-
-    /// <summary>Every error of compiling <paramref name="source"/> is <paramref name="code"/> (a declined facility reports
-    /// one per construct kind it holds, all under one code).</summary>
-    private static void AssertAll(string source, int edition, string code)
-    {
-        var codes = ErrorCodes(source, edition);
-        Assert.NotEmpty(codes);
-        Assert.All(codes, c => Assert.Equal(code, c));
-    }
 
     /// <summary>§2023:13.18.44.3 SR14: "Data-name-2 shall not be of class object, message-tag, or pointer". Two REDEFINES
     /// entries of a pointer break it once each (COBOL1697 twice); the references to the views and to a view's subordinates

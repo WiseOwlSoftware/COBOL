@@ -1,20 +1,23 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using FrontendDescriptor = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptor;
+using FrontendDescriptors = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The P2.10 diagnostic-registry drift check (mirrors <c>ConstructRegistryDriftTests</c> /
-/// <c>ReservedWordsDriftTests</c>): the first-class <see cref="DiagnosticCatalog"/> is THE source, so
-/// (a) every descriptor's stable <see cref="DiagnosticDescriptor.Id"/> is unique and its code is unique outside the
-/// deliberate split families, (b) every code the exception-checking PERFORM emits is a catalog descriptor, and (c) <c>docs/DIAGNOSTICS.md</c> is a RENDERED VIEW of the catalogue
-/// (kb/Work PB3026, <c>scripts/rendered_views.py</c>): gitignored and never committed, because two pull requests that each
-/// add a diagnostic would both rewrite it. This test is that view's render check: the catalogue must render one row per
-/// descriptor. Render it: <c>pwsh scripts/gen-diagnostics-doc.ps1</c> (which runs this test with
-/// <c>WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC=&lt;raw file&gt;</c> and places that file as the stamped view).
+/// The diagnostic descriptors the compiler holds are their rows (<c>src/WiseOwl.Cobol.Editions/Diagnostics/Rows/</c>, one JSON file for
+/// each; <c>python scripts/gen_diagnostics.py --write</c> generates the C#). The generator's own <c>--check</c>, an audit of
+/// <c>scripts/doc_audits.py</c>, holds the generated text to the rows; this test asks the compiled classes: each field has its row's
+/// columns, every descriptor's stable <see cref="DiagnosticDescriptor.Id"/> is unique, its code is unique outside the families that share
+/// one, and every code the exception-checking PERFORM emits is a catalog descriptor.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class DiagnosticRegistryDriftTests
@@ -35,7 +38,7 @@ public sealed class DiagnosticRegistryDriftTests
     }
 
     /// <summary>No two descriptors may share a COBOL#### Code — one user-visible code, one meaning — except the
-    /// deliberate split-code families (<see cref="SplitCodes"/>: many staged-loud descriptors share 0899/1533 by
+    /// deliberate split-code families (<see cref="SharedCodes"/>: many staged-loud descriptors share 0899/1533 by
     /// design). Id-uniqueness alone cannot catch a code collision (two kebab names, one code) — the shipped
     /// COBOL1573 collision class.</summary>
     [Fact]
@@ -68,48 +71,86 @@ public sealed class DiagnosticRegistryDriftTests
         Assert.All(emitted, code => Assert.True(known.Contains(code), $"{code} has no error-severity descriptor"));
     }
 
+    /// <summary>Every descriptor of the catalog, and every one of the front end, is what its row says; no row lacks its field and no
+    /// field its row. A descriptor's citation names each clause its arms cite and each clause its row writes, and no other.</summary>
     [Fact]
-    public void DiagnosticsDoc_RendersTheWholeCatalogue()
+    public void EveryDescriptor_IsItsRow()
     {
-        string rendered = RenderMarkdown();
-
-        // The raw render, to the file the render script names: the script places it as the view, stamped, through the one
-        // writer of a view (`rendered_views.py --write diagnostics`), so this test never writes docs/DIAGNOSTICS.md itself.
-        if (Environment.GetEnvironmentVariable("WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC") is { Length: > 0 } rawRender)
+        var tables = Json(Path.Combine(RowsDirectory, "tables.json"));
+        var catalog = RowsOf("DiagnosticCatalog");
+        var codes = RowsOf("EditionCodes").ToDictionary(r => r.Key, r => Text(r.Value, "code")!, StringComparer.Ordinal);
+        var fields = FieldsOf<DiagnosticDescriptor>(typeof(DiagnosticCatalog));
+        Assert.Equal(catalog.Keys.Order(StringComparer.Ordinal), fields.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(fields.Values.OrderBy(d => d.Code, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal), DiagnosticCatalog.All);
+        foreach (var (name, row) in catalog)
         {
-            File.WriteAllText(rawRender, rendered);
-            return;
+            var annex = Text(row, "annex") is { } a ? Enum.Parse<DeclinedAnnex>(a) : DeclinedAnnex.None;
+            var expected = new DiagnosticDescriptor(
+                CodeOf(row), Text(row, "id")!, Enum.Parse<DiagnosticSeverity>(Text(row, "severity")!, ignoreCase: true),
+                Text(row, "title")!, fields[name].IsoSection, Shared("suppressKeys", Text(row, "suppressKey"), "key"), annex,
+                Text(row, "no1985Rule") ?? Shared("no1985Reasons", Text(row, "no1985Reason"), "reason"),
+                Text(row, "title1985"), Text(row, "rule1985"), Text(row, "title2002"), Text(row, "title2014"));
+            Assert.Equal(expected, fields[name]);
+            string written = Text(row, "citation") ?? "";
+            string[] stated = row.TryGetProperty("arms", out var arms) ? [.. arms.EnumerateArray().SelectMany(CitationsOf).SelectMany(ClausesOf)] : [];
+            Assert.True(ClausesOf(written).Concat(stated).ToHashSet(StringComparer.Ordinal).SetEquals(ClausesOf(expected.IsoSection))
+                && expected.IsoSection.EndsWith(stated is [] || written is "" ? written : written.Replace("ISO §", "§", StringComparison.Ordinal), StringComparison.Ordinal),
+                $"{name}: IsoSection '{expected.IsoSection}' is not what its arms cite [{string.Join(", ", stated)}] and then its row's '{written}'");
         }
 
-        // The view is not compared with a copy on disk (a copy is not promised to be current, and is gitignored):
-        // what can go wrong is the renderer, so each descriptor must come out as exactly one table row.
-        string[] rows = rendered.Split('\n').Where(l => l.StartsWith("| ", StringComparison.Ordinal)).Skip(2).ToArray();
-        Assert.Equal(DiagnosticCatalog.All.Count, rows.Length);
-        Assert.All(DiagnosticCatalog.All, d =>
-            Assert.Contains(rows, r => r.Contains($"| {Cell(d.Id)} |", StringComparison.Ordinal)));
+        var front = RowsOf("DiagnosticDescriptors");
+        var frontFields = FieldsOf<FrontendDescriptor>(typeof(FrontendDescriptors));
+        Assert.Equal(front.Keys.Order(StringComparer.Ordinal), frontFields.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(frontFields.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => f.Value), FrontendDescriptors.All);
+        foreach (var (name, row) in front)
+            Assert.Equal(new FrontendDescriptor(CodeOf(row), Text(row, "template")!), frontFields[name]);
+
+        // What each citation of an arm prints at COBOL-2023, or at the last edition where it prints.
+        static IEnumerable<string> CitationsOf(JsonElement arm) => arm.GetProperty("citations").EnumerateArray()
+            .Select(c => new[] { "later", "y2014", "y2002", "y1985" }.Select(slot => c.GetProperty(slot).GetString()).First(text => text is not (null or ""))!);
+
+        static IEnumerable<string> ClausesOf(string text) => Regex.Matches(text, @"§\d{4}:[A-Z0-9]+(\.[A-Z0-9]+)*(?![a-z])").Select(m => m.Value);
+
+        string CodeOf(JsonElement row) => Text(row, "code") ?? Shared("families", Text(row, "family"), "code")
+            ?? Text(row, "twinOf")!.Split('.') switch
+            {
+                ["EditionCodes", var name] => codes[name],
+                ["DiagnosticCatalog", var name] => CodeOf(catalog[name]),
+                var other => throw new InvalidDataException(string.Join('.', other)),
+            };
+
+        string? Shared(string table, string? name, string column) =>
+            name is null ? null : Text(tables.GetProperty(table).EnumerateArray().Single(e => e.GetProperty("name").GetString() == name), column);
+
+        // A text is a string, or strings joined with nothing between them; "${Name}" is a quotation of tables.json, or a constant of the assembly.
+        string? Text(JsonElement row, string column) =>
+            !row.TryGetProperty(column, out var value) ? null
+            : value.ValueKind == JsonValueKind.String ? Piece(value.GetString()!)
+            : string.Concat(value.EnumerateArray().Select(p => Piece(p.GetString()!)));
+
+        string Piece(string piece)
+        {
+            if (!piece.StartsWith("${", StringComparison.Ordinal)) return piece;
+            string name = piece[2..^1];
+            return name.Split('.') is [var type, var constant]
+                ? (string)typeof(EditionCodes).Assembly.GetType("WiseOwl.Cobol.Editions." + type, throwOnError: true)!.GetField(constant)!.GetRawConstantValue()!
+                : Shared("quotations", name, "text")!;
+        }
     }
 
-    /// <summary>Render the catalogue as the canonical <c>docs/DIAGNOSTICS.md</c> content.</summary>
-    internal static string RenderMarkdown()
+    private static string RowsDirectory => TestRepo.Src("WiseOwl.Cobol.Editions", "Diagnostics", "Rows");
+
+    private static JsonElement Json(string file)
     {
-        var sb = new StringBuilder();
-        sb.Append("# WiseOwl COBOL diagnostics\n\n");
-        sb.Append("> **Rendered view** of `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs` — gitignored, never committed or edited.\n");
-        sb.Append("> Render: `pwsh scripts/gen-diagnostics-doc.ps1` (or `python scripts/rendered_views.py diagnostics`).\n\n");
-        sb.Append("This catalogue is the first-class registry that replaced bare `COBOLnnnn` string literals\n");
-        sb.Append("(rearch PHASE 02, P2.10). A **Code** may repeat across rows — the emitted number is byte-stable, the\n");
-        sb.Append("stable **Id** is the identity. The `recognized-not-implemented` suppress key groups every\n");
-        sb.Append("legal-but-deferred feature so it can be muted as a group: `cobol --suppress <code|id|key>` mutes every WARNING\n");
-        sb.Append("a name names (an error is never muted; kb/Work PB2652). Scope: the edition band + the `COBOL0899`\n");
-        sb.Append("split + the reused `COBOL1533`; the broader every-code→descriptor migration is the P7 follow-on.\n\n");
-        sb.Append("| Code | Id | Severity | ISO § | Suppress key | Title |\n");
-        sb.Append("| --- | --- | --- | --- | --- | --- |\n");
-        foreach (var d in DiagnosticCatalog.All)
-            sb.Append($"| {Cell(d.Code)} | {Cell(d.Id)} | {d.Severity} | {Cell(d.IsoSection)} "
-                + $"| {Cell(d.ResolvedSuppressKey)} | {Cell(d.Title)} |\n");
-        return sb.ToString();
+        using var document = JsonDocument.Parse(File.ReadAllText(file));
+        return document.RootElement.Clone();
     }
 
-    /// <summary>Escape a markdown table cell (pipes + collapse any stray newlines).</summary>
-    private static string Cell(string s) => s.Replace("|", "\\|").Replace("\r", "").Replace("\n", " ");
+    private static Dictionary<string, JsonElement> RowsOf(string @class) =>
+        Directory.GetFiles(Path.Combine(RowsDirectory, @class), "*.json")
+            .ToDictionary(f => Path.GetFileNameWithoutExtension(f), Json, StringComparer.Ordinal);
+
+    private static Dictionary<string, T> FieldsOf<T>(Type @class) where T : class =>
+        @class.GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.FieldType == typeof(T))
+            .ToDictionary(f => f.Name, f => (T)f.GetValue(null)!, StringComparer.Ordinal);
 }

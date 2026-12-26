@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The compiler-directive roster is derived, not hand-kept — these tests are what keeps
 /// "derived" true.
 ///
-/// <para>The defect they close: <c>ConditionalCompilationProcessor</c> carried a flat
+/// <para>The defect they close: <c>TextManipulationRun</c> carried a flat
 /// <c>KnownIgnoredDirectives</c> HashSet of directive NAMES with no edition column, so eleven ISO §2023:7.3
 /// directives — <c>&gt;&gt;PUSH</c>, <c>&gt;&gt;POP</c> and <c>&gt;&gt;DISPLAY</c> among them — compiled clean at
 /// <c>--std 85</c>, an edition that has no compiler directives at all, while their siblings from the same
@@ -152,7 +152,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         foreach (string word in CompilerDirectiveCatalog.Words)
         {
             var bag = new DiagnosticBag();
-            ConditionalCompilationProcessor.Process(
+            TextManipulationDriver.Process(
                 $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives,
                 bag, "t.cob", dialectLevel: 85);
             if (!bag.Diagnostics.Any(d => d.Code == "COBOL0900")) silent.Add(word);
@@ -177,7 +177,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL0900");
 
         var gated = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(text, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, gated, "t.cob", dialectLevel: 85);
+        TextManipulationDriver.Process(text, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, gated, "t.cob", dialectLevel: 85);
         Assert.Contains(gated.Diagnostics, d => d.Code == "COBOL0900");
 
         var ok = new DiagnosticBag();
@@ -212,7 +212,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
                 case DirectiveOperandForm.Words when s.Choice.Count == 0 && !s.DirectiveName:
                     bad.Add($"{row.Id}: a words operand admits nothing"); break;
                 case DirectiveOperandForm.Stage when
-                    typeof(ConditionalCompilationProcessor).Assembly.GetTypes()
+                    typeof(TextManipulationDriver).Assembly.GetTypes()
                         .All(t => t.Name != s.Owner):
                     bad.Add($"{row.Id}: operand owner '{s.Owner}' is not a type in WiseOwl.Cobol.Frontend"); break;
             }
@@ -483,7 +483,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
             LogicalLineConverter.NormalizeToFreeForm(
                 line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(edition, false, bag), "t.cob");
         else
-            ConditionalCompilationProcessor.Process(
+            TextManipulationDriver.Process(
                 line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
                 dialectLevel: edition);
         return bag.Diagnostics;
@@ -500,7 +500,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     public void UnknownDirective_IsRefusedByName(string line, string message)
     {
         var bag = new DiagnosticBag();
-        string outp = ConditionalCompilationProcessor.Process(
+        string outp = TextManipulationDriver.Process(
             line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023);
         Assert.DoesNotContain(">>", outp);
@@ -523,7 +523,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
 
         // COBOL-85 has no compiler directives: the line is program text (§1985:III.2 GRL4.3), left as written.
         var at85 = new DiagnosticBag();
-        Assert.Contains(line, ConditionalCompilationProcessor.Process(
+        Assert.Contains(line, TextManipulationDriver.Process(
             line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, at85, "t.cob", dialectLevel: 85));
         Assert.Empty(at85.Diagnostics);
         // …and in a branch the >>IF line leaves out it stays unexamined: the refusal of that line is the only one.
@@ -662,7 +662,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static IReadOnlyList<Diagnostic> DiagnoseIn(string condition, string line, int edition, bool permissive, string before = "")
     {
         var bag = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(
+        TextManipulationDriver.Process(
             $"{before}>>IF {condition}\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: edition, permissive: permissive);
         return bag.Diagnostics;
@@ -671,7 +671,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static IReadOnlyList<Diagnostic> DiagnoseOmitted(string line, int edition)
     {
         var bag = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(
+        TextManipulationDriver.Process(
             $">>IF 1 = 2\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: edition);
         return bag.Diagnostics;

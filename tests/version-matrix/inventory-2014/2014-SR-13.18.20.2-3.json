@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.20.2-3",
  "rule-digest": "b83b36b6555d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportGroupEntry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ReportWriterConstructGate.cs#CheckReportGroupEntry",
  "test-ref": "conformance:cases/13.16.18@2002-ENTRY-NAME-CLAUSE/2002-SR-13_16_18_2-2; conformance:cases/13.15-Report-group-description/pb1226_report_filler_entry_name",
- "notes": "§2014:13.18.20.2 SR3. Arms: data-name-1 or FILLER in a data description entry (2002-SR-13_16_18_2-2) and in a report group entry (pb1226: D1 and FILLER); the screen sentence concerns the unclaimed screen module (refused)."
+ "notes": "§2014:13.18.20.2 SR3. Arms: data-name-1 or FILLER in a data description entry (2002-SR-13_16_18_2-2) and in a report group entry (pb1226: D1 and FILLER); the screen sentence concerns the unclaimed screen module (refused). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportGroupEntry (the member moved, DESIGN-architecture-review section 8.3)"
 }

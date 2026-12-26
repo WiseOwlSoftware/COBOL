@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -23,7 +24,7 @@ public sealed record CorpusProgram(string Name, string Path, int Edition, bool N
 }
 
 /// <summary>The result of probing one program through the public <see cref="CompilerDriver"/> API.</summary>
-public sealed record ProbeResult(bool Ok, IReadOnlyList<string> Diagnostics, string? EmittedCSharp);
+public sealed record ProbeResult(bool Ok, IReadOnlyList<Diagnostic> Diagnostics, string? EmittedCSharp);
 
 /// <summary>Corpus discovery + path resolution for the characterization harness.</summary>
 public static class CharacterizationCorpus
@@ -80,8 +81,8 @@ public static class CompilerProbe
             string dll = Path.Combine(dir, "p.dll");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 sourcePath, EditionInfo.Of(edition), dll, CheckOnly: !emit, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());   // the corpus is fixed form
-            var diags = r.Errors.Concat(r.Warnings).ToList();   // errors then warnings; the snapshot sorts for stability
-            string? cs = emit && r.GeneratedCsPath is { } p && File.Exists(p) ? File.ReadAllText(p) : null;
+            var diags = r.Diagnostics;   // the snapshot sorts for stability
+            string? cs = emit && r.GeneratedSourcePath is { } p && File.Exists(p) ? File.ReadAllText(p) : null;
             return new ProbeResult(r.Success, diags, cs);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -102,7 +103,7 @@ public static class Snapshot
     /// Order is not a behavior (the SET of diagnostics is) — a refactor that reorders two diagnostics must NOT diff,
     /// but one that adds/removes/changes a diagnostic must. Paths are made portable (forward-slash + repo-relative)
     /// so the committed snapshot compares identically on Windows and on CI.</summary>
-    public static string FormatDiagnostics(bool ok, IReadOnlyList<string> diagnostics)
+    public static string FormatDiagnostics(bool ok, IReadOnlyList<Diagnostic> diagnostics)
     {
         var sb = new StringBuilder();
         sb.Append("ok=").Append(ok ? "true" : "false").Append('\n');
@@ -112,8 +113,8 @@ public static class Snapshot
     }
 
     /// <summary>Forward-slash all separators and strip the absolute repo root, leaving a repo-relative source path.</summary>
-    private static string NormalizePaths(string diagnostic) =>
-        diagnostic.Replace('\\', '/').Replace(RepoRootFwd, "").ReplaceLineEndings("\n");
+    private static string NormalizePaths(Diagnostic diagnostic) =>
+        diagnostic.ToString().Replace('\\', '/').Replace(RepoRootFwd, "").ReplaceLineEndings("\n");
 
     public static void Assert(string snapshotFile, string actual)
     {

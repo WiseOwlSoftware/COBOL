@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.10-6",
  "rule-digest": "e43eed0d4921",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#OfFunctionReturnedValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolValueClass.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#Node; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#ComputedNumericClass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#OfFunctionReturnedValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolValueClass.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#Node; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#ComputedNumericClass",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-6",
  "notes": "§2014:8.5.2.10 item 6 'A numeric function.' One arm: COMPUTE N = FUNCTION MAX(1.5 2.5) * 2 gives 5 and NUMVAL moves as [12.5]; a non-numeric result would be refused as an operand."
 }

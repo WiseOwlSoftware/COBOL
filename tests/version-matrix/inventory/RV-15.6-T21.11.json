@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.11",
  "rule-digest": "3c2e5b977bec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetime",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/8.4.3.2-Function-identifier/pb1420-combined-datetime-numeric-function-date; conformance:cases/15.6-Summary-of-functions/table21_combined_datetime_type_refused; conformance:cases/15.6-Summary-of-functions/table21_combined_datetime_type_control; conformance:cases/15.6-Summary-of-functions/table21_combined_datetime_argument_refused; conformance:cases/15.6-Summary-of-functions/table21_combined_datetime_argument_control",
  "editions": "2014,2023",
  "notes": "§2023:15.6 Table 21. Refused: FUNCTION COMBINED-DATETIME, of type numeric, where FACTORIAL requires an integer (table21_combined_datetime_type_refused). Refused: an alphanumeric argument of COMBINED-DATETIME (table21_combined_datetime_argument_refused)."

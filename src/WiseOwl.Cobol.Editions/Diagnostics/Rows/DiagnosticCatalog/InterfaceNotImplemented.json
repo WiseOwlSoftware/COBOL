@@ -1,0 +1,40 @@
+{
+  "name": "InterfaceNotImplemented",
+  "code": "COBOL0841",
+  "id": "interface-not-implemented",
+  "severity": "error",
+  "title": [
+    "A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall ",
+    "implement all the method specifications of the interface, including inherited ones, each with a method ",
+    "whose procedure division header conforms to the prototype."
+  ],
+  "citation": "§2023:11.7.3 SR9 / §2023:9.3.8.2.3 / §2023:8.5.1.12",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0841 — a class does not implement an interface its FACTORY or OBJECT paragraph IMPLEMENTS",
+    "(§2023:9.3.11): a prototype has no method, defined or inherited, or its method does not conform (§2023:11.7.3 SR9 /",
+    "§2023:9.3.8.2.3, through <c>OoConformance.MethodConformanceMismatches</c>)."
+  ],
+  "arms": [
+    {
+      "name": "InterfaceRequiresMethodNoneDefinedInherited",
+      "template": [
+        "class '{0}': the {1}interface '{2}' requires a method '{3}' and none is defined or inherited ({rule0} — a class shall ",
+        "implement ALL the method prototypes of its interfaces, including inherited ones)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.11",
+          "later": "§2023:9.3.11",
+          "y2002": "§2002:9.3.11",
+          "y2014": "§2014:9.3.11"
+        }
+      ]
+    },
+    {
+      "name": "ClassMethod",
+      "template": "class '{0}', method '{1}': {2}",
+      "citations": []
+    }
+  ]
+}

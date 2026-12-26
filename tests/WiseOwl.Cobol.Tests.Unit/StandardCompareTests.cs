@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
@@ -257,7 +258,7 @@ public sealed class StandardCompareTests
 
     // ── The BIND side: the ORDER TABLE clause and the reference ──────────────────────────────────────────────
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(
         string specialNames, string body, int edition = 2002)
     {
         string dir = ScratchDirectory.Create("cn_sc_");
@@ -280,7 +281,7 @@ public sealed class StandardCompareTests
                 + "           STOP RUN.\n");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors, r.Warnings);
+            return (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -319,11 +320,11 @@ public sealed class StandardCompareTests
             "           ORDER TABLE OT1 IS \"NO SUCH TABLE\".\n",
             "           MOVE FUNCTION STANDARD-COMPARE(\"a\" \"b\" OT1) TO R.\n");
         Assert.True(ok, string.Join("; ", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL1662") && w.Contains("EC-ORDER-NOT-SUPPORTED"));
+        Assert.Contains(warnings, w => w.Code == "COBOL1662" && w.Message.Contains("EC-ORDER-NOT-SUPPORTED"));
         // …and a resolvable one is silent.
         var (ok2, _, warnings2) = Compile(Ot1, Move);
         Assert.True(ok2);
-        Assert.DoesNotContain(warnings2, w => w.Contains("COBOL1662"));
+        Assert.DoesNotContain(warnings2, w => w.Code == "COBOL1662");
     }
 
     /// <summary>§2023:12.3.7.3 SR10 — "Literal-4 and literal-9 shall be alphanumeric or national literals" — and
@@ -338,7 +339,7 @@ public sealed class StandardCompareTests
         var (ok, errors, _) = Compile($"           ORDER TABLE OT1 IS {literal}.\n", Move);
         Assert.Equal(expectOk, ok);
         if (!expectOk)
-            Assert.Contains(errors, e => e.Contains(code) && e.Contains(rule));
+            Assert.Contains(errors, e => e.Code == code && e.ToString().Contains(rule));
     }
 
     /// <summary>The §2023:12.3.7.2 general format brackets the ORDER TABLE clause WITHOUT the ellipsis its repeatable
@@ -351,7 +352,7 @@ public sealed class StandardCompareTests
         var (ok, errors, _) = Compile(
             "           ORDER TABLE OT1 IS \"ISO 14651_2020_TABLE1\"\n           ORDER TABLE OT2 IS \"es-ES\".\n", Move);
         Assert.False(ok);
-        Assert.Contains("COBOL2423", Assert.Single(errors), StringComparison.Ordinal);
+        Assert.Equal("COBOL2423", Assert.Single(errors).Code);
     }
 
     /// <summary>§2023:15.85.3 AR5 / §2023:15.3 argument type 12: with four arguments written the third position IS
@@ -365,7 +366,7 @@ public sealed class StandardCompareTests
     {
         var (ok, errors, _) = Compile(Ot1, $"           MOVE {call} TO R.\n");
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1663") && e.Contains(fragment));
+        Assert.Contains(errors, e => e.Code == "COBOL1663" && e.ToString().Contains(fragment));
     }
 
     /// <summary>§2023:15.85.3 AR4 — "Neither argument-1 nor argument-2 shall be a zero-length literal" — reached
@@ -385,7 +386,7 @@ public sealed class StandardCompareTests
     {
         var (ok, errors, _) = Compile(Ot1, $"           MOVE {call} TO R.\n", edition: edition);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains(code));
+        Assert.Contains(errors, e => e.Code == code);
     }
 
     /// <summary>The D8 edition window is ENFORCED because the row's Bind is Runtime, not
@@ -397,7 +398,7 @@ public sealed class StandardCompareTests
     {
         var (ok, errors, _) = Compile("", Move, edition: 85);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1502") && e.Contains("STANDARD-COMPARE"));
+        Assert.Contains(errors, e => e.Code == "COBOL1502" && e.Message.Contains("STANDARD-COMPARE"));
         // At 85 ORDER is not reserved, so `ORDER TABLE OT1 IS "…"` is an implementor-switch entry there and the
         // clause's own gate cannot fire — which is exactly why the grammar predicate is edition-gated. The
         // construct row's four-edition matrix case (order-table-2002) owns that half.

@@ -58,7 +58,7 @@ public sealed class MessagingSyntaxRuleTests
         var diagnostics = EditionHarness.GetDiagnostics(Prog("PB4743T1", items, SendArea), 2023);
         EditionHarness.AssertHasDiagnostic(diagnostics, MessageArea);
         EditionHarness.AssertHasDiagnostic(diagnostics, "ISO §2023:14.9.38.3 SR3");
-        Assert.True(diagnostics.Count(d => d.Contains(MessageArea, StringComparison.Ordinal)) == 1, $"{arm}: the statement is refused once");
+        Assert.True(diagnostics.Count(d => d.ToString().Contains(MessageArea, StringComparison.Ordinal)) == 1, $"{arm}: the statement is refused once");
     }
 
     [Theory]
@@ -68,7 +68,7 @@ public sealed class MessagingSyntaxRuleTests
         var diagnostics = EditionHarness.GetDiagnostics(Prog("PB4743T2", items, ReceiveArea), 2023);
         EditionHarness.AssertHasDiagnostic(diagnostics, MessageArea);
         EditionHarness.AssertHasDiagnostic(diagnostics, "ISO §2023:14.9.31.3 SR2");
-        Assert.True(diagnostics.Count(d => d.Contains(MessageArea, StringComparison.Ordinal)) == 1, $"{arm}: the statement is refused once");
+        Assert.True(diagnostics.Count(d => d.ToString().Contains(MessageArea, StringComparison.Ordinal)) == 1, $"{arm}: the statement is refused once");
     }
 
     /// <summary>The two arms that need a declaration beside the item: a FUNCTION-POINTER names a function-prototype, and an ANY LENGTH item is a formal of
@@ -222,7 +222,7 @@ public sealed class MessagingSyntaxRuleTests
         EditionHarness.AssertHasDiagnostic(receive, MessageArea);
     }
 
-    /// <summary>The word after CONTINUE AFTER MESSAGE is RECEIVED (§2023:14.9.31.2): any other word is a parse error, and the data item named MESSAGE still
+    /// <summary>The word after CONTINUE AFTER MESSAGE is RECEIVED (§2023:14.9.31.2): any other word is refused, and the data item named MESSAGE still
     /// reads as arithmetic-expression-1.</summary>
     [Theory]
     [InlineData("CONTINUE AFTER MESSAGE RECEIVED", false)]
@@ -232,8 +232,8 @@ public sealed class MessagingSyntaxRuleTests
     public void ContinueAfterMessage_NeedsTheWordReceived(string phrase, bool refused)
     {
         var diagnostics = EditionHarness.GetDiagnostics(Prog("PB4743T9", "", $"RECEIVE MT GIVING WS-MSG WS-LEN {phrase} END-RECEIVE."), 2023);
-        if (refused) EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0001");
-        else EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
+        if (refused) EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL5506");
+        else Assert.DoesNotContain(diagnostics, d => d.ToString()!.Contains("error COBOL", StringComparison.Ordinal));
     }
 
     /// <summary>§2023:14.9.31.2 prints GIVING underlined and without brackets, so a RECEIVE that omits it is refused for that word, with the optional FROM and without
@@ -244,10 +244,10 @@ public sealed class MessagingSyntaxRuleTests
     public void ReceiveWithoutGiving_IsRefusedForThatWord(string statement)
     {
         var diagnostics = EditionHarness.GetDiagnostics(Prog("PB8014RG", "", statement), 2023);
-        var refusal = Assert.Single(diagnostics, d => d.Contains("error", StringComparison.Ordinal));
-        Assert.Contains("COBOL1850", refusal);
-        Assert.Contains("the GIVING phrase is required on every RECEIVE statement", refusal);
-        Assert.Contains("§2023:14.9.31.2", refusal);
+        var refusal = Assert.Single(diagnostics, d => d.ToString().Contains("error", StringComparison.Ordinal));
+        Assert.Equal("COBOL1850", refusal.Code);
+        Assert.Contains("the GIVING phrase is required on every RECEIVE statement", refusal.Message);
+        Assert.Contains("§2023:14.9.31.2", refusal.Message);
     }
 
     /// <summary>Below the edition that introduced the facility the edition pass's COBOL0900 is the whole answer: the operands are not

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
@@ -44,7 +45,7 @@ public sealed class ScreenProgramTests
             CompilerDriver.Result result = CompilerDriver.Compile(
                 new CompilerDriver.Options(path, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline),
                 CilWitness.Create(CilWitness.All.Single(b => BackendNames.Of(b) == backend)));
-            Assert.True(result.Success, $"{backend}: {result.Status}: {string.Join(" | ", result.Errors)}");
+            Assert.True(result.Success, $"{backend}: {result.Status}: {string.Join(" | ", result.Diagnostics.Errors())}");
             Action call = ScratchDirectory.LoadAssembly(dll).GetTypes()
                 .Single(t => t.IsPublic && t.Name == id && t.GetMethod("Call", Type.EmptyTypes) is not null).GetMethod("Call", Type.EmptyTypes)!.CreateDelegate<Action>();
             var terminal = new ScriptedTerminal(lines, columns, keys);

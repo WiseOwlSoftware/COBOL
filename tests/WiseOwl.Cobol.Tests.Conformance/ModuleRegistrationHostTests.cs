@@ -142,7 +142,7 @@ public sealed class ModuleRegistrationHostTests
     }
 
     /// <summary>Modules <c>P2839-R</c> and <c>P2839_R</c> are two assemblies and two namespaces, because the
-    /// identifier derived from a name is injective (<c>DataItem.IdentifierCharacters</c>). A mapping that wrote both
+    /// identifier derived from a name is injective (<c>CsNames.IdentifierCharacters</c>). A mapping that wrote both
     /// as <c>Cobol.P2839_R</c> would make the second module's registrar the first's, <c>RegisterModule</c> would return at once for
     /// it, and <c>CALL "P2839_R"</c> would answer EC-PROGRAM-NOT-FOUND ("does not carry the program").</summary>
     [Fact]

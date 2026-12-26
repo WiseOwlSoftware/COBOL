@@ -1,0 +1,54 @@
+{
+  "name": "CapacityRegisterReceiving",
+  "code": "COBOL6001",
+  "id": "capacity-register-receiving",
+  "severity": "error",
+  "title": [
+    "The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a receiving operand other than of a ",
+    "variable-table SET statement. §2023:13.18.38.3 SR32: \"Data-name-3 shall not be referenced as a receiving item, ",
+    "except as the operand of a variable-table format SET statement.\""
+  ],
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL6001 — the CAPACITY register as a receiving operand; split from COBOL1523.",
+  "arms": [
+    {
+      "name": "CapacityRegisterNotReceivingOperandExcept",
+      "template": [
+        "SET '{0}': the CAPACITY register shall not be a receiving operand except in a SET statement Format 14 ({rule0}), and ",
+        "{1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR32",
+          "later": "§2023:13.18.38.3 SR32",
+          "y2002": "§2014:13.18.38.2 SR32",
+          "y2014": "§2014:13.18.38.2 SR32"
+        }
+      ]
+    },
+    {
+      "name": "CapacityRegisterNotReceivingOperandExceptSet",
+      "template": "{0}: the CAPACITY register '{1}' shall not be a receiving operand except in a SET statement ({rule0}), and {2}",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR32",
+          "later": "§2023:13.18.38.3 SR32",
+          "y2002": "§2014:13.18.38.2 SR32",
+          "y2014": "§2014:13.18.38.2 SR32"
+        }
+      ]
+    },
+    {
+      "name": "CapacityRegisterNotReceivingOperandExceptSetStatement",
+      "template": "the CAPACITY register '{0}' shall not be a receiving operand except in a SET statement Format 14 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR32",
+          "later": "§2023:13.18.38.3 SR32",
+          "y2002": "§2014:13.18.38.2 SR32",
+          "y2014": "§2014:13.18.38.2 SR32"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.22.2-2",
  "rule-digest": "5050d18ef7f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoMethodNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralCharacters.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralCharacters.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeOperandRules.cs#OoMethodNameOf",
  "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2-invoke-cd-receiving-operands; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2-invoke-literal1-numeric; conformance:cases/14.8.22@2002-INVOKE-statement/2002-SR-14_8_22_2-2; conformance:cases/14.9.23-INVOKE/pb7982_invoke_figurative_method_name",
- "notes": "§2002:14.8.22.2 SR2: alphanumeric \"SETIT\" and national N\"GETIT\" literal-1 name the method (A1, A5=[RRRR]); numeric 123 is refused COBOL0823. Both matched at --std 2002 (pinned dc1f2dcce8)."
+ "notes": "§2002:14.8.22.2 SR2: alphanumeric \"SETIT\" and national N\"GETIT\" literal-1 name the method (A1, A5=[RRRR]); numeric 123 is refused COBOL0823. Both matched at --std 2002 (pinned dc1f2dcce8). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoMethodNameOf (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

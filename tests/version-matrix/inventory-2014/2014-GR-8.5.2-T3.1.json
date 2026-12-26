@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2-T3.1",
  "rule-digest": "af80a2c9a140",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#ReplacingPhraseBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#ReplacingPhraseBinder",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_1; conformance:cases/14.9.1-ACCEPT/pb139-accept-alphabetic-temporal",
  "notes": "§2014:8.5.2 Table 3. Arms: category (a PIC A item not of category alphabetic would be left as ABC by INITIALIZE REPLACING ALPHABETIC); class (ACCEPT FROM DATE into a class alphabetic item is refused COBOL0818)."
 }

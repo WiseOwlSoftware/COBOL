@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `empty-parentheses-on-data-reference`
-- **Rule:** ISO [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2); [§2023:8.4.3.3.2](../../../standard/2023/clause-8-4/#8-4-3-3-2); [§2023:8.4.3.2.2](../../../standard/2023/clause-8-4/#8-4-3-2-2)
+- **Rule:** ISO [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2) / [§2023:8.4.3.3.2](../../../standard/2023/clause-8-4/#8-4-3-3-2) / [§2023:8.4.3.2.2](../../../standard/2023/clause-8-4/#8-4-3-2-2)
 - **At `--std 85`:** [§1985:IV.4.3.8.2.2](../../../standard/1985/section-iv/#iv-4-3-8-2-2) / [§1985:IV.4.3.8.4.2](../../../standard/1985/section-iv/#iv-4-3-8-4-2) / [§1985:IV.4.3.8.3.2](../../../standard/1985/section-iv/#iv-4-3-8-3-2)
 
 A data reference is followed by parentheses with nothing inside them — WS-X or WS-X. ISO [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2) writes a subscript list as ( subscript … ), at least one subscript, and [§2023:8.4.3.3.2](../../../standard/2023/clause-8-4/#8-4-3-3-2) a reference modifier as ( leftmost-position : [ length ] ). Empty parentheses are the zero-argument form of a function-identifier ([§2023:8.4.3.2.2](../../../standard/2023/clause-8-4/#8-4-3-2-2) brackets argument-1 inside them), which a data-name is not.

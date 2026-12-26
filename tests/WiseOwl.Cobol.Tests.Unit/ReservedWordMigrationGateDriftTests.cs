@@ -32,7 +32,7 @@ public sealed class ReservedWordMigrationGateDriftTests
 
     /// <summary>⛔ THE RULE, over every row of the §2023:8.9 table and every edition and both severity axes.
     /// <see cref="ReservedWordSet.AdmitsAsUserWord"/> is the ONE decision the parser's <c>cobolWord</c> gate
-    /// (<c>CobolParserCoreBase.userWordHere</c>) makes, and it must equal: the word is not reserved here, OR the
+    /// (<c>EditionWordPredicates.userWordHere</c>) makes, and it must equal: the word is not reserved here, OR the
     /// row may not reject at all (the conservative confidence policy — the funnel would report nothing, so the
     /// gate must not silently reject either), OR this is a permissive compile AND some older edition left the
     /// spelling free. A blanket permissive bypass fails on every always-reserved row; a gate that forgot the

@@ -1,7 +1,7 @@
 {
  "id": "repository-program-2002",
  "status": "active",
- "description": "The REPOSITORY PROGRAM entry — §2023:12.3.8.2's program-specifier `PROGRAM program-prototype-name-1 [AS literal-3]`, the ONE surface that declares a program-prototype-name, which a Format-2 CALL (§2023:14.9.4.3 SR16) and a CANCEL (§2023:14.9.5.3 SR3) then reference — introduced 2002. Introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry, beside its CLASS/INTERFACE/PROPERTY siblings; below 2002 the gate names the edition (COBOL0900).",
+ "description": "The REPOSITORY PROGRAM entry — §2023:12.3.8.2's program-specifier `PROGRAM program-prototype-name-1 [AS literal-3]`, the ONE surface that declares a program-prototype-name, which a Format-2 CALL (§2023:14.9.4.3 SR16) and a CANCEL (§2023:14.9.5.3 SR3) then reference — introduced 2002. Introduction-gated post-bind by EnvironmentConstructGate.CheckRepositoryEntry, beside its CLASS/INTERFACE/PROPERTY siblings; below 2002 the gate names the edition (COBOL0900).",
  "display": "the REPOSITORY PROGRAM entry",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:12.3.8.2 (program-specifier); §2023:14.9.4.3 SR16; §2023:14.9.5.3 SR3",

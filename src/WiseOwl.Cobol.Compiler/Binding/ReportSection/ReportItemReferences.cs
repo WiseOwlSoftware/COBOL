@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -21,7 +22,7 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
-    /// this — <c>DataBinder.ResolveClauseOperand</c> and the file-control key arms.</summary>
+    /// this — <c>DataNameOperands.ResolveClauseOperand</c> and the file-control key arms.</summary>
     /// <returns>True when the reference was refused (reported); otherwise <paramref name="counter"/> is the COBOL-85 sum counter
     /// or null, and the caller's own verdict stands.</returns>
     internal bool ReportItemOperandRefused(NameCandidates<DataItem> survivors, string subject, WrittenDataName operand,
@@ -38,7 +39,7 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
 
     /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND: the register of the one counter
     /// the table answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null. The counters are the candidate
-    /// set of the ONE §2023:8.4.2.2.3 SR1 verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
+    /// set of the ONE §2023:8.4.2.2.3 SR1 verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
     /// edition this asks): when the operand names several its qualifiers do not tell apart, the verdict reports the ambiguity and
     /// <paramref name="ambiguityReported"/> is set, and the caller returns without asking the section rule, which would name the same
     /// operand a second time under a 2023 clause; under <c>--permissive</c> it warns and takes the first-declared counter. Asked by
@@ -47,7 +48,7 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
     {
         var families = _d.Symbols.Reports.SumCounterOperand85(operand);
         var counters = new NameCandidates<ReportSumFamily>(families);
-        var family = _d.UniqueOrReportAmbiguous(counters, $"{subject}:", operand.Written, out ambiguityReported,
+        var family = _d.Uniqueness.UniqueOrReportAmbiguous(counters, $"{subject}:", operand.Written, out ambiguityReported,
             wording: counters.Count > 1 ? AmbiguityWording.SumCounters(_d.Edition.Edition, families) : null);
         // A COBOL-85 report entry has no OCCURS clause, so a counter is never a table there; the guard keeps the 2002 shapes out.
         return family is { Register.SubscriptArity: 0 } ? family.Register : null;
@@ -104,13 +105,11 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
         string section2002 = SectionRule("§2002:13.13.2 SR7", "§2002:13.16.51.2 SR4", "§2002:13.7.5.1.3");
         string section2014 = SectionRule("§2014:13.15.2 SR7", "§2014:13.18.53.2 SR4", "§2014:13.8.5.1.3");
         string sectionRule = Edition.Edition.Choose(section2023, section2023, section2002, section2014);
-        Edition.Error(DiagnosticCatalog.ReportItemReference,
-            $"{subject} names the report group description entry '{entry.Spelling}' of report '{entry.Report}', which a reference "
-            + "here may not name. "
-            + (isSumCounter
+        Edition.Error(DiagnosticArms.ReportItemReference.NamesReportGroupDescriptionEntryReport, subject, entry.Spelling, entry.Report,
+            isSumCounter
                 ? sectionRule
                 // COBOL-85 has no section rule (SumCounterOperand85); its rule is the entry's, one per format, and this entry defines no sum counter.
-                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), section2023, y2002: section2002, y2014: section2014)));
+                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), section2023, y2002: section2002, y2014: section2014));
         return true;
     }
 

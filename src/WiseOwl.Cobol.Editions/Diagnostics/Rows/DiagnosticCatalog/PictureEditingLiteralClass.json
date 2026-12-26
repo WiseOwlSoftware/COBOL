@@ -1,0 +1,51 @@
+{
+  "name": "PictureEditingLiteralClass",
+  "code": "COBOL1955",
+  "id": "picture-editing-literal-class",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.40.3 SR9, first sentence: \"If USAGE IS NATIONAL is specified for the subject of the entry ",
+    "or if character-string-1 contains the symbol 'N', literal-1, literal-2, and literal-3 shall be ",
+    "national literals. Otherwise, literal1, literal-2, and literal-3 shall be alphanumeric literals.\" ",
+    "The two conditions that make the subject national are the same two that make it a category-national ",
+    "or category-national-edited item (§2023:13.18.40.4 GR9/GR10 with §2023:13.18.60.3 SR13a), so the insertion ",
+    "characters a PICTURE EDITING phrase supplies are of the same class as the positions they occupy ",
+    "(GR2: \"When the usage of the item being edited is national, the value is the national character ",
+    "representation\"). Both halves are refused: a national literal in `PIC XXTXX EDITING T IS N\":\"` ",
+    "and an alphanumeric literal in `PIC NNTNN EDITING T IS \":\"`. SR9's second sentence — 50 ",
+    "characters — is COBOL1594."
+  ],
+  "no1985Reason": "No1985PictureEditing",
+  "doc": [
+    "COBOL1955 — a PICTURE EDITING phrase's literal is written in the wrong LITERAL CLASS for the",
+    "subject of the entry. ISO §2023:13.18.40.3 SR9 binds in BOTH directions, and neither half was asked while",
+    "category national-edited could not be defined at all — the decoded literal reached the",
+    "analyzer as a bare string with its class discarded."
+  ],
+  "arms": [
+    {
+      "name": "PictureEditingNotAlphanumericNationalLiteral",
+      "template": "{0}: the PICTURE EDITING {1} '{2}' is not an alphanumeric or a national literal — {3} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR9",
+          "later": "§2023:13.18.40.3 SR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "PictureEditingSubjectEntry",
+      "template": "{0}: the PICTURE EDITING {1} is {2} but the subject of the entry is {3} — {4} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR9",
+          "later": "§2023:13.18.40.3 SR9",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

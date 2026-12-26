@@ -1,0 +1,32 @@
+{
+  "name": "EcUserNotSpecifiedInRaising",
+  "code": "COBOL0717",
+  "id": "ec-user-not-specified-in-raising",
+  "severity": "error",
+  "title": [
+    "A level-3 EC-USER exception-name used by a GOBACK, RAISE, EXIT or STOP statement is not specified in the RAISING ",
+    "phrase of the procedure division header. §2023:14.9.18.3 SR2: \"If exception-name-1 is a level-3 exception-name for ",
+    "EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header of the ",
+    "source element in which this GOBACK statement is contained.\""
+  ],
+  "citation": "ISO §2023:14.9.18.3 SR2 / §2023:14.9.14.3 SR3",
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0717 — ec user not specified in raising.",
+  "arms": [
+    {
+      "name": "EcUserExceptionNameSpecifiedRaising",
+      "template": [
+        "{0} {1}: an EC-USER exception-name shall be specified in the RAISING phrase of the procedure division header ({2} — ",
+        "otherwise EC-RAISING-NOT-SPECIFIED, {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.5.12.1.5 Table 14",
+          "later": "§2023:14.6.13.1.6 Table 13",
+          "y2002": "§2002:14.5.12.1.5 Table 14",
+          "y2014": "§2014:14.6.12.1.5 Table 14"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -35,7 +36,7 @@ internal sealed class InterruptionRun
         _dll = Path.Combine(_directory, "imx.dll");
         string source = CompiledProgramCache.StageSource(Path.Combine(_directory, "imx.cob"), InterruptionProgram.Write(Cells, Ending));
         var result = CompiledProgramCache.Compile(new CompilerDriver.Options(source, EditionInfo.Of(edition), _dll, SourceFormat: TestSourceFormat.Inline), backend);
-        Assert.True(result.Success, $"the matrix program does not compile at {edition} with {backend}: {string.Join("\n", result.Errors.Take(20))}");
+        Assert.True(result.Success, $"the matrix program does not compile at {edition} with {backend}: {string.Join("\n", result.Diagnostics.Errors().Take(20))}");
         foreach (var (no, observation) in Execute(0)) _observed[Cells[no - 1]] = observation;
     }
 

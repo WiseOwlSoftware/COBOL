@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `global-data-name-not-unique`
-- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1); [§1985:X.4.6.3 SR2](../../../standard/1985/section-x/#x-4-6-3-sr2)
+- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) / [§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1) / [§1985:X.4.6.3 SR2](../../../standard/1985/section-x/#x-4-6-3-sr2)
 
 A data-name that an entry's GLOBAL clause makes a global name is also the name of another data item described in the same source element. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item." [§1985:X.4.6.3 SR2](../../../standard/1985/section-x/#x-4-6-3-sr2) states it for two items that both include the GLOBAL clause. The rule is about the declarations, so an item no statement references is refused too.
 <!-- /generated:summary -->

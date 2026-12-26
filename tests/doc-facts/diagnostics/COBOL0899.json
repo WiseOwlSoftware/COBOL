@@ -41,7 +41,8 @@
       "id": "reference-shape-not-implemented",
       "severity": "error",
       "title": "An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. The statement is rejected.",
-      "rule": "WiseOwl COBOL implementation limit (no ISO rule)",
+      "rule": "ISO §2023:5.2.4 / WiseOwl COBOL implementation limit (no ISO rule)",
+      "no1985Rule": "The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.",
       "suppressKey": "recognized-not-implemented"
     },
     {

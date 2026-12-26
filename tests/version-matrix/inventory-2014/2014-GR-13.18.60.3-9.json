@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-9",
  "rule-digest": "9067f9ac28f8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IndexItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#Sr1Refusal; docs/CONFORMANCE.md#DOC-A.1-211",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IndexItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/ClassConditionModel.cs#Sr1Refusal; docs/CONFORMANCE.md#DOC-A.1-211",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb164_index_group_image; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-9; conformance:cases/8.8.4.4-Simple-class-condition/pb571-class-condition-index-operand; conformance:cases/8.8.4.4-Simple-class-condition/pb148-display-index-item",
  "notes": "Arms: value corresponds to an occurrence number (SET round trip prints 4 and D; pb164 RT=1); class and category index (COBOL2200 and COBOL1694 refusals); implementor representation (pb164 B= image)."
 }

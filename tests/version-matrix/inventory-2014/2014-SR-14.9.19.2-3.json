@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.19.2-3",
  "rule-digest": "ca6f68f13756",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#Table16Receiver; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#ShapeRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#CheckReplacingMoveValidity; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PointerStoreScreen.cs#ScreenImplicitSet",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#Table16Receiver; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#ShapeRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#CheckReplacingMoveValidity; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PointerStoreScreen.cs#ScreenImplicitSet",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416-initialize-replacing-numeric-to-alphabetic; conformance:cases/14.9.20-INITIALIZE/pb3817-initialize-replacing-restricted-data-pointer; conformance:cases/14.9.20-INITIALIZE/pb3817-initialize-replacing-restricted-function-pointer; conformance:cases/14.9.20-INITIALIZE/pb3817-initialize-replacing-restricted-program-pointer; conformance:cases/14.9.20-INITIALIZE/pb3817-initialize-replacing-object-reference-class; conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/2002-SR-14_8_19_2-3-legal",
  "notes": "§2014:14.9.19.2 SR3. Skipping either validity test would accept a refused program. Arms: MOVE half refused (pb416) and accepted (2002 legal); SET half for each pointer and object category (pb3817)."
 }

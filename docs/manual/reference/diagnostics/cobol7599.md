@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `record-delimiter-on-fixed-length-records`
-- **Rule:** [§2023:12.4.5.11.3 SR1](../../../standard/2023/clause-12/#12-4-5-11-3-sr1) / [§1985:VII.2.8.3 SR1](../../../standard/1985/section-vii/#vii-2-8-3-sr1)
+- **Rule:** ISO [§2023:12.4.5.11.3 SR1](../../../standard/2023/clause-12/#12-4-5-11-3-sr1) / [§1985:VII.2.8.3 SR1](../../../standard/1985/section-vii/#vii-2-8-3-sr1)
 
 A RECORD DELIMITER clause is specified for a file whose records are fixed-length. [§2023:12.4.5.11.3 SR1](../../../standard/2023/clause-12/#12-4-5-11-3-sr1) and [§1985:VII.2.8.3 SR1](../../../standard/1985/section-vii/#vii-2-8-3-sr1): the clause "may be specified only for variable-length records". A file's records are variable-length when its RECORD clause is RECORD IS VARYING or RECORD CONTAINS integer TO integer (Annex A.1 item 148), when it writes no RECORD clause and a record description is itself variable-length (Annex A.1 item 147), or when the file is LINE SEQUENTIAL ([§2023:9.1.7.2](../../../standard/2023/clause-9/#9-1-7-2)); a RECORD CONTAINS integer clause specifies fixed-length records ([§2023:13.18.43.4 GR6](../../../standard/2023/clause-13-18-43/#13-18-43-4-gr6), [§1985:VII.3.8.4 GR3](../../../standard/1985/section-vii/#vii-3-8-4-gr3)).
 <!-- /generated:summary -->

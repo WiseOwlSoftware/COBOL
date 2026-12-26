@@ -1,0 +1,44 @@
+{
+  "name": "CallRestrictedProgramPointerSignature",
+  "code": "COBOL2936",
+  "id": "call-restricted-program-pointer-signature",
+  "severity": "error",
+  "title": [
+    "A CALL whose identifier-1 references a restricted program-pointer names, in its AS phrase, a ",
+    "program-prototype whose signature differs from the signature of the program-prototype the pointer was ",
+    "declared with. ISO §2023:14.9.4.3 syntax rule 14: \"If identifier-1 references a restricted program-pointer, ",
+    "the signature of the program-prototype specified in the definition of that pointer shall be the same as ",
+    "the signature of program-prototype-name-1.\" A restricted program-pointer \"shall contain only the ",
+    "predefined address NULL or the address of a program with the same signature as that identified by the ",
+    "specified program-prototype-name\" (§2023:13.18.60.4 GR25), so the program the CALL activates through it has ",
+    "the pointer's signature, and the AS phrase shall describe that one."
+  ],
+  "no1985Reason": "No1985Function",
+  "comment": [
+    "The CALL side of the restricted program-pointer (§2023:13.18.60.4 GR25). The pointer's own",
+    "restriction is declared and screened at its TYPEDEF (COBOL0881); this is the rule that CONSUMES it."
+  ],
+  "arms": [
+    {
+      "name": "RestrictedProgramPointerDeclaredProgramPrototype",
+      "template": [
+        "CALL {0} AS {1}: '{0}' is a restricted program-pointer declared with program-prototype '{2}', and the signature of ",
+        "'{2}' is not the same as the signature of program-prototype-name-1 '{1}' ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.4.2 SR14",
+          "later": "§2023:14.9.4.3 SR14",
+          "y2002": "§2014:14.9.4.2 SR14",
+          "y2014": "§2014:14.9.4.2 SR14"
+        },
+        {
+          "y1985": "§2014:13.18.60.3 GR24",
+          "later": "§2023:13.18.60.4 GR25",
+          "y2002": "§2002:13.16.58.3 GR17",
+          "y2014": "§2014:13.18.60.3 GR24"
+        }
+      ]
+    }
+  ]
+}

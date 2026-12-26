@@ -1,0 +1,12 @@
+{
+  "name": "DefineNoOverrideRedefinition",
+  "code": "COBOL1618",
+  "id": "define-no-override-redefinition",
+  "severity": "error",
+  "title": [
+    "A >>DEFINE directive redefines a compilation variable to a different value without the OVERRIDE phrase ",
+    "(the previous definition was neither OFF nor the same value)."
+  ],
+  "citation": "ISO §2023:7.3.11.3 SR2",
+  "no1985Reason": "No1985Directive"
+}

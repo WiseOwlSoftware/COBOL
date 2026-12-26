@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -29,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// path is unreachable" is potentially wrong in the permissive lane, which only this test probes. Without it:
 /// ten functions emit calls to <c>…Real</c> bodies that do not exist (Roslyn CS0117 on a program the front end had
 /// accepted). <c>FloatIntegerArgumentPermissiveTests</c> covers the functions that crash names; this covers the
-/// POPULATION, derived from <see cref="IntrinsicArgumentRules.Verified"/> — the spec-verified schemas the strict
+/// POPULATION, derived from <see cref="IntrinsicSig.Schema"/> — the spec-verified schemas the strict
 /// screen itself reads.</para>
 ///
 /// <para><b>The probe is the RUN.</b> One program, every fixture three times: over a <c>FLOAT-LONG</c> holding the
@@ -86,7 +87,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
     private static List<string> IntegerPositions()
     {
         var keys = new List<string>();
-        foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
+        foreach (var (key, schema) in ScreenedSchemas.ByFunction)
         {
             var sig = IntrinsicCatalog.Of(key);
             int positions = Math.Min(sig.MaxArgs, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);
@@ -129,9 +130,9 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         // ⛔ A BACKEND error is the crash signature: Roslyn refusing generated C# for source the front end accepted.
         Assert.True(compiled.Success,
             $"--permissive must accept a float at every §2023:15.3 type-6 position and generate C# that compiles "
-            + $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");
-        var unwarned = keys.Where(k => !compiled.Warnings.Any(w => w.Contains("COBOL1627", StringComparison.Ordinal)
-            && w.Contains(k[..k.IndexOf('#')], StringComparison.OrdinalIgnoreCase))).ToList();
+            + $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Diagnostics.Errors())}");
+        var unwarned = keys.Where(k => !compiled.Diagnostics.Warnings().Any(w => w.Code == "COBOL1627"
+            && w.ToString().Contains(k[..k.IndexOf('#')], StringComparison.OrdinalIgnoreCase))).ToList();
         Assert.True(unwarned.Count == 0,
             "--permissive bound a float at a §2023:15.3 type-6 position WITHOUT the COBOL1627 warning that names the "
             + "extension:\n  " + string.Join("\n  ", unwarned));

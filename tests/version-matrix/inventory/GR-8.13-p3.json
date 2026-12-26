@@ -2,7 +2,7 @@
  "rule-id": "GR-8.13-p3",
  "rule-digest": "240becc69e7d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs#CompilationGroupBinder",
  "test-ref": "conformance-test:ExternalRepositoryResolutionTests.AnEntryBuiltWithoutSignatures_IsRepo8",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.13. With --repository-update off nothing is stored and the caller is refused COBOL5968; with it on the caller binds."

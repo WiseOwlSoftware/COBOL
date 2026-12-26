@@ -1,0 +1,23 @@
+{
+  "name": "CallVariableLengthGroup",
+  "code": "COBOL1680",
+  "id": "call-variable-length-group",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.4.3 syntax rule 12 (Format 1): \"Identifier-2 shall not reference a variable-length ",
+    "group.\" A group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to ",
+    "it (§2023:8.5.1.12.1) has no prototype-less byte image to pass."
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR12 / §2023:8.5.1.12.1",
+  "no1985Reason": "No1985Dynamic",
+  "arms": [
+    {
+      "name": "CallUsingArgumentReferencesVariableLength",
+      "template": [
+        "CALL USING argument '{0}' references a variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is ",
+        "subordinate to it) — {1}"
+      ],
+      "citations": []
+    }
+  ]
+}

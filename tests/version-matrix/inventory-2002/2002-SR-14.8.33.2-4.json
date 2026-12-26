@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.33.2-4",
  "rule-digest": "bb8e9d349065",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb1193-rewrite-global-record-local-fd",
  "notes": "§2002:14.8.33.2 SR4 \"If record-name-1 is defined in a containing program and is referenced in a contained program, the ...\" Observed at 2002: REWRITE of a container's GLOBAL record whose FD has no GLOBAL is refused COBOL1757, and compiles with it. Link right: SR-14.9.35.3-3 has the same words and effect.",
  "next": {

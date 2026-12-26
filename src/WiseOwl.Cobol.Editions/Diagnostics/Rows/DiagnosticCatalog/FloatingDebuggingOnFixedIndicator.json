@@ -1,0 +1,19 @@
+{
+  "name": "FloatingDebuggingOnFixedIndicator",
+  "code": "COBOL5770",
+  "id": "floating-debugging-on-fixed-indicator",
+  "severity": "error",
+  "title": [
+    "A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in ",
+    "column 7) also begins its program text with the floating debugging indicator >>D. ",
+    "ISO §2002:6.1.2.1 SR8: \"A floating debugging indicator shall not be specified on a line that contains a fixed ",
+    "debugging indicator or a fixed continuation indicator.\" Use one indicator on the line."
+  ],
+  "citation": "ISO §2002:6.1.2.1 SR8",
+  "no1985Reason": "No1985Floating",
+  "doc": [
+    "COBOL5770 — the 2002 floating debugging indicator <c>&gt;&gt;D</c> on a line that holds a fixed debugging",
+    "indicator or a fixed continuation indicator. ISO/IEC 1989:2002 clause 6.1.2.1 SR8; the 2002 text is",
+    "not in the repository."
+  ]
+}

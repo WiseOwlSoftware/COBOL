@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `floating-point-literal`
-- **Rule:** ISO [§2023:8.3.3.3.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-3-3-sr2)/SR3/SR4/r3
+- **Rule:** ISO [§2023:8.3.3.3.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-3-3-sr2), SR3, SR4 / [§2023:8.8.1.5.2](../../../standard/2023/clause-8-8/#8-8-1-5-2) / [§2023:13.18.63.3 SR2](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr2)
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 A floating-point numeric literal shall have a significand of 1 to 36 digits with a decimal point, an exponent of at most four digits, and — when the significand is zero — a zero exponent and no negative sign (ISO [§2023:8.3.3.3.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-3-3-sr2)/SR3/SR4); its value shall lie within the implementor-defined exponent range (r3): the IEEE binary64 range (about 4.9E-324 to 1.8E+308) for a literal that evaluates in an arithmetic expression or seeds a FLOAT-LONG / FLOAT-BINARY-64 item, the binary32 range for FLOAT-SHORT / FLOAT-BINARY-32; a floating-point numeric-edited VALUE keeps the exact value.

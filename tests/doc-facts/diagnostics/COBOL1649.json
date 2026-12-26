@@ -6,7 +6,7 @@
       "id": "repository-intrinsic-name-as-user-word",
       "severity": "error",
       "title": "A user-defined word (a data-name, condition-name, index-name, file-name, paragraph or section name) spells an intrinsic-function-name that the REPOSITORY paragraph identifies in a function-specifier — FUNCTION name INTRINSIC, or FUNCTION ALL INTRINSIC. ISO §2023:8.3.2.1 SR5: intrinsic-function-names may be used as user-defined words except for LENGTH, RANDOM, SIGN, SUM and \"intrinsic function names identified in a function-specifier in the REPOSITORY paragraph\" — that identification is what lets a reference omit the word FUNCTION (§2023:8.4.3.2.3 SR2), so the same word cannot also name a data item. Rename the item, or take the function out of the REPOSITORY and write FUNCTION name(…) at each reference.",
-      "rule": "ISO §2023:8.3.2.1 SR5",
+      "rule": "ISO §2023:8.3.2.1 SR5 / §2023:12.3.8.3",
       "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

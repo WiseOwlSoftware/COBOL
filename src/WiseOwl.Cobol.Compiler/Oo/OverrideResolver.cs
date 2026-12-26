@@ -11,13 +11,13 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// The override resolution of a compilation group's BUILT class table (DESIGN-architecture-review
 /// §8.3 (13)): the OVERRIDE / FINAL marking of each class half over the superclass's matching roster (§2023:11.7.3), the
 /// §2023:13.18.42.3 SR4 property-name screen, and the naming of each C# method slot. One job, run once by
-/// <c>BinderDriver.Bind</c> after every class's data has bound and before any body binds; it holds no state, and
+/// <c>CompilationGroupBinder.Bind</c> after every class's data has bound and before any body binds; it holds no state, and
 /// <see cref="OoClassTable"/> keeps the lists it reads.
 /// </summary>
 internal static class OverrideResolver
 {
     /// <summary>
-    /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>BinderDriver</c>
+    /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>CompilationGroupBinder</c>
     /// once every class's data has bound (and so once every PROPERTY clause has defined its accessors), before any
     /// signature is compared. A PROPERTY clause "causes a method to be defined for the containing object" (ISO
     /// §2023:13.18.42.4 GR1/GR2), and §2023:8.4.3.9.1 calls it "a method implicitly generated for a data item described with the
@@ -66,11 +66,8 @@ internal static class OverrideResolver
                 if ((factory ? b.FactoryMethods : b.Methods).Any(bm => CobolNames.Same(bm.PropertyName, accessor.PropertyName)))
                 {
                     using var _ = edition.At(subject);
-                    edition.Error(DiagnosticCatalog.PropertyClauseRule,
-                        $"class '{sym.DisplayName}'{(factory ? " (FACTORY)" : "")}: property subject '{accessor.PropertyName}': "
-                        + $"superclass '{b.DisplayName}' already defines a property of that name; the data-name for the subject "
-                        + "of the entry shall not be the same as a property-name defined in a superclass "
-                        + $"({edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR4", "§2023:13.18.42.3 SR4", y2014: "§2014:13.18.42.2 SR4")})");
+                    edition.Error(DiagnosticArms.PropertyClauseRule.PropertySubjectSuperclassAlreadyDefinesProperty, sym.DisplayName,
+                        factory ? " (FACTORY)" : "", accessor.PropertyName, b.DisplayName);
                     break;
                 }
         }
@@ -92,11 +89,8 @@ internal static class OverrideResolver
             if (baseM is null)
             {
                 if (m.HasOverride && !sym.LineageUndecided)   // the method may be the refused superclass's
-                    edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
-                        $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' specifies OVERRIDE but no "
-                        + "superclass defines a method with that name"
-                        + (sym.Base is null ? " (the class has no INHERITS clause)" : "")
-                        + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
+                    edition.Error(DiagnosticArms.OverrideWithoutInheritedMethod.MethodSpecifiesOverrideNoSuperclassDefines,
+                        sym.DisplayName, kind, m.SourceName, sym.Base is null ? " (the class has no INHERITS clause)" : "");
                 continue;
             }
             // Where the signature decides, whether this is a redefinition, and of a FINAL method, is asked once every formal is described (CheckSignatures).
@@ -111,13 +105,8 @@ internal static class OverrideResolver
 
     /// <summary>COBOL0839: <paramref name="m"/> of <paramref name="sym"/> overrides <paramref name="inherited"/>, which is FINAL (§2023:11.7.3 SR3, §2023:11.7.4 GR3).</summary>
     private static void ReportFinalOverridden(OoClassSymbol sym, OoMethodSymbol m, OoMethodSymbol inherited, EditionContext edition) =>
-        edition.Error(DiagnosticCatalog.FinalMethodOverridden,
-            $"class '{sym.DisplayName}': {(m.IsFactory ? "factory " : "")}method '{m.SourceName}' overrides '{inherited.Owner.DisplayName}'."
-            + $"'{inherited.SourceName}', which is declared FINAL — a FINAL method shall not be "
-            + "overridden ("
-            + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
-                y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
-            + ")");
+        edition.Error(DiagnosticArms.FinalMethodOverridden.MethodOverridesDeclaredFinalFinalMethod, sym.DisplayName,
+        m.IsFactory ? "factory " : "", m.SourceName, inherited.Owner.DisplayName, inherited.SourceName);
 
     /// <summary>COBOL0837: <paramref name="m"/> redefines the inherited method <paramref name="inherited"/> without OVERRIDE.</summary>
     private static void ReportRedefinition(OoClassSymbol sym, OoMethodSymbol m, OoMethodSymbol inherited, EditionContext edition) =>
@@ -134,7 +123,7 @@ internal static class OverrideResolver
         DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
 
     /// <summary>Write the resolution signature of every method of the table's classes and every prototype of its interfaces (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
-    /// <c>BinderDriver</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
+    /// <c>CompilationGroupBinder</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
     /// before any signature is compared or any body binds. COBOL-2002 has none (§2002:9.3.5 asks the name alone).</summary>
     public static void DescribeSignatures(OoClassTable table, EditionContext edition) =>
         DescribeSignatures(table.ClassDefinitions.Concat(table.CopySources).Append(table.StandardBase).SelectMany(MethodsOf)
@@ -150,8 +139,8 @@ internal static class OverrideResolver
         if (!ResolvesBySignature(edition)) return;
         foreach (var m in methods)
             if (m.Binding is { } binding)
-                m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))
-                    + (binding.Returning is { } returning ? " returning " + ActivationDescriptions.SignatureOf(returning, edition.Edition) : "");
+                m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ItemDescriptions.SignatureOf(f.Item, edition.Edition)))
+                    + (binding.Returning is { } returning ? " returning " + ItemDescriptions.SignatureOf(returning, edition.Edition) : "");
     }
 
     /// <summary>⛔ OVERRIDE BY SIGNATURE, WHERE THE EDITION HAS ONE. §2023:11.7.3 SR3 (§2014:11.7.2 SR3): "If the OVERRIDE phrase is specified,
@@ -181,12 +170,8 @@ internal static class OverrideResolver
                 if (same is { IsFinal: true }) ReportFinalOverridden(sym, m, same, edition);
                 if (!m.HasOverride || same is not null) continue;
                 if (OoConformance.MethodConformanceMismatches(table, edition.Edition, m, inherited, "", sym.Name, inherited.Owner.Name).Any()) continue;
-                edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
-                    $"class '{sym.DisplayName}': {(m.IsFactory ? "factory " : "")}method '{m.SourceName}' specifies OVERRIDE but no superclass "
-                    + $"defines a method with the same method resolution signature: a parameter or the returning item of '{inherited.Owner.DisplayName}'."
-                    + $"'{inherited.SourceName}' is described by other clauses ("
-                    + edition.Edition.CiteRuleFrom2014("§2014:11.7.2 SR3; §2014:9.3.5.2 6)", "§2023:11.7.3 SR3; §2023:9.3.5.3 6)")
-                    + "). A method of another signature is declared without OVERRIDE, and method resolution then binds the one an invocation matches");
+                edition.Error(DiagnosticArms.OverrideWithoutInheritedMethod.MethodSpecifiesOverrideNoSuperclassDefinesMethod,
+                    sym.DisplayName, m.IsFactory ? "factory " : "", m.SourceName, inherited.Owner.DisplayName, inherited.SourceName);
             }
         }
     }
@@ -209,11 +194,9 @@ internal static class OverrideResolver
                     using var atPrototype = edition.At(sources.Of(own));
                     if (!own.HasOverride && own.ResolutionSignature == proto.ResolutionSignature)   // "If the OVERRIDE phrase is not specified"; SR2 refuses the phrase itself
                     {
-                        edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
-                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same "
-                            // What the rule compares: the name in COBOL-2002, the method resolution signature from 2014.
-                            + $"{edition.Edition.Choose("name", "method resolution signature", y2002: "name", y2014: "method resolution signature")} as one inherited from interface '{inherited.DisplayName}' ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4b", "§2023:11.7.3 SR4b", y2014: "§2014:11.7.2 SR4b")}; "
-                            + "OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)");
+                        // What the rule compares: the name in COBOL-2002, the method resolution signature from 2014.
+                        edition.Error(DiagnosticArms.InterfacePrototypeRedeclaresInherited.MethodPrototypeSameMethodResolutionSignature,
+                            isym.DisplayName, own.DisplayName, inherited.DisplayName);
                         break;
                     }
                     if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption, as for a class's method (OoConformance.ValidateOverrideSignatures)
@@ -221,9 +204,8 @@ internal static class OverrideResolver
                     foreach (var err in OoConformance.InheritedPrototypeMismatches(table, edition.Edition, isym, (isym, own), (inherited, proto)))
                     {
                         conforms = false;
-                        edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
-                            $"interface '{isym.DisplayName}', method '{own.DisplayName}', a name inherited from interface '{inherited.DisplayName}': {err}; "
-                            + edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9"));
+                        edition.Error(DiagnosticArms.OverrideSignatureMismatch.InterfaceMethodNameInheritedFromInterface, isym.DisplayName,
+                            own.DisplayName, inherited.DisplayName, err);
                     }
                     if (!conforms) break;
                 }
@@ -234,7 +216,7 @@ internal static class OverrideResolver
         m.Binding is { } binding && (binding.HeaderItemRefused || binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
 
     private static bool Refused(DataItem item) =>
-        DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
+        RecordTree.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
 
     /// <summary>The method of <paramref name="roster"/>'s class whose CLR member the prototype <paramref name="proto"/> is implemented by, or null when the class has none of the name: of the
     /// several members a class can have of one name (<see cref="OoMethodSymbol.Slot"/>), the one described as the prototype is, since methods that conform have one description.</summary>
@@ -268,7 +250,7 @@ internal static class OverrideResolver
     /// <para>A slot is of one externalized name (§2023:11.7.4 GR1b), and its members can have method-names of their own: two prototypes <c>M AS "X"</c> and <c>M AS "Y"</c>
     /// are two slots that one class implements, so a name that literal-1 gives is stated with the description.</para>
     /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>) and every restricted pointer has its prototype, before any procedure binds an INVOKE
-    /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
+    /// (<c>MethodActivationBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
     public static void NameMethodSlots(OoClassTable table)
     {
         var parent = new Dictionary<OoMethodSymbol, OoMethodSymbol>(ReferenceEqualityComparer.Instance);

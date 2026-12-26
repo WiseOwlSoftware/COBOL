@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -119,10 +121,10 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             if (result.Status == CompilerDriver.Outcome.BackendError)
             {
                 offenders.Add($"{name}: {Fixtures[name]} reached the BACKEND and failed there — "
-                    + string.Join(" | ", result.Errors));
+                    + string.Join(" | ", result.Diagnostics.Errors()));
                 continue;
             }
-            if (result.GeneratedCsPath is not { } csPath || !File.Exists(csPath)) continue;
+            if (result.GeneratedSourcePath is not { } csPath || !File.Exists(csPath)) continue;
             string generated = File.ReadAllText(csPath);
             // The function has no binary64 body, so any binary64 body named but its argument's own is the lane's.
             string? realName = Binary64Bodies.FirstOrDefault(body => body != nameof(Runtime.CobolIntrinsics.Sqrt) && generated.Contains("." + body + "(", StringComparison.Ordinal));
@@ -161,8 +163,8 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     /// <summary>Is every position the function's argument schema describes numeric (§2023:15.3 types 6 and 10)? MAX and its siblings state
     /// the classes they do not admit, and compare numbers wherever an argument is one.</summary>
     private static bool EveryPositionIsNumeric(IntrinsicFunction function) =>
-        Enumerable.Range(0, PastEveryDeclaredPosition).All(i => IntrinsicArgumentRules.SchemaOf(function)?.At(i) is not { } rule
-            || IntrinsicArgumentRules.Admissible(rule.Class) is null or [CobolClass.Numeric]);
+        Enumerable.Range(0, PastEveryDeclaredPosition).All(i => IntrinsicCatalog.Of(function).Schema?.At(i) is not { } rule
+            || IntrinsicArgumentRules.Admissible(rule.Class) is null or [Table2Class.Numeric]);
 
     /// <summary>Compile one <c>--permissive</c> program that references <paramref name="reference"/> in the
     /// numeric channel with a <c>FLOAT-LONG</c> operand. <c>--permissive</c> is deliberate: the §2023:15.3 type-6

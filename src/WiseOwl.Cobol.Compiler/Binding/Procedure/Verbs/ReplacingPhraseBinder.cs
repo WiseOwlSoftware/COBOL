@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -14,8 +16,10 @@ using Core = CobolParserCore;
 /// decodes the VALUE phrase's category-name, the same grammar rule (<c>initializeCategory</c>) under §2023:5.2.6.4's
 /// "only once" alone. <see cref="InitializeBinder"/> binds the statement and walks the receivers; the categories an
 /// item belongs to are <see cref="InitializeCategories"/>' rows.</summary>
-internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly InitializeRules _rules = new(ctx.Edition);
+
     /// <summary>Bind the REPLACING phrase: one <see cref="InitializeReplacingItem"/> per item whose category-name names a
     /// category not already named (an item whose every word repeats is reported and dropped).</summary>
     public IReadOnlyList<InitializeReplacingItem> Bind(Core.InitializeReplacingPhraseContext replacing)
@@ -37,7 +41,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // (§2023:8.4.3.1.2 Format 8) carried on that slot.
             var send = item.sendingOperand();
             var lit = send?.literal();
-            BoundOperand value = order.Operand(() => lit is not null ? host.Expr.NullAdmittingOperand(lit)
+            BoundOperand value = order.Operand(() => lit is not null ? host.Literal.NullAdmittingOperand(lit)
                 : host.SendingId.Bind(send, "INITIALIZE REPLACING"));
             // ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE,
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
@@ -48,7 +52,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
-                ctx.Validation.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
+                _rules.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
             else
                 CheckSetFormCategoryAgreement(cats, value, senderText);
             // ISO §2023:14.9.20.3 SR4's SECOND paragraph — the MOVE half, for every category-name that is not one
@@ -88,7 +92,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
                 _ => null,
             };
             if (senderCat != cat)
-                ctx.Validation.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
+                _rules.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
         }
     }
 
@@ -133,13 +137,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             if (cats.Contains(cat) && !InitializeCategories.IsSetForm(cat)) { anyMoveFormCategory = true; break; }
         if (anyMoveFormCategory && MoveTable16.SenderClassRefusal(value, ctx.Edition.Edition) is { } classRefusal)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InitializeReplacingMoveInvalid,
-                $"INITIALIZE REPLACING BY {senderText}: " + ctx.Edition.Edition.Cite(
-                    // COBOL-85 has one such class, index, and bars its data item from the statement itself.
-                    "§1985:VI.6.17.3 SR5: \"An index data item may not appear as an operand of an INITIALIZE statement\"",
-                    $"ISO §2023:14.9.20.3 SR4 requires the implicit MOVE to be valid, and {classRefusal}",
-                    y2002: $"ISO §2002:14.8.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}",
-                    y2014: $"ISO §2014:14.9.19.2 SR3 requires the implicit MOVE to be valid, and {classRefusal}"));
+            // COBOL-85 has one such class, index, and bars its data item from the statement itself.
+            ctx.Edition.Error(DiagnosticArms.InitializeReplacingMoveInvalid.InitializeReplacing, senderText, classRefusal);
             return;
         }
         foreach (var cat in InitializeCategories.All)
@@ -151,10 +150,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // category" — an ELEMENTARY item with a Table-16 position and no data item, which SR9's reader
             // reads (null receiver) as "not a group", i.e. a violation when the sender is a variable-length group.
             if (MoveTable16.Validity(value, recvPos, receiverItem: null, ctx.Edition.Edition)?.Reason is not { } refusal) continue;
-            ctx.Edition.Error(DiagnosticCatalog.InitializeReplacingMoveInvalid,
-                $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {senderText}: {ctx.Edition.Edition.CiteRule("§1985:VI.6.17.3 SR2", "§2023:14.9.20.3 SR4", y2002: "§2002:14.8.19.2 SR3", y2014: "§2014:14.9.19.2 SR3")} "
-                + $"requires that `MOVE {senderText} TO <an item of category "
-                + $"{InitializeCategories.Spelling(cat)}>` be valid, and {refusal}");
+            ctx.Edition.Error(DiagnosticArms.InitializeReplacingMoveInvalid.RequiresMoveItemCategoryValid,
+                InitializeCategories.Spelling(cat), senderText, InitializeCategories.Spelling(cat), refusal);
             return;   // one message per REPLACING item, naming the first offending category
         }
     }
@@ -170,7 +167,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var name in cat.initializeCategoryName())
         {
             var one = InitializeCategoryOf(name);
-            if (!ctx.Validation.CheckInitializeCategoryUnique(namedSoFar, one)) continue;
+            if (!_rules.CheckInitializeCategoryUnique(namedSoFar, one)) continue;
             set = set.With(one);
             namedSoFar = namedSoFar.With(one);
         }

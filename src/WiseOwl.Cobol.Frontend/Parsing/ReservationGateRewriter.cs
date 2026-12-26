@@ -23,14 +23,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// offers, and <c>procedureName</c> with it, the procedure-name REFERENCES included (a reference matches
 /// it only where no keyword reading of the word parses). A parse that matches it there at an edition where §2023:8.9 leaves
 /// the word FREE has found a USER-DEFINED WORD
-/// (<see cref="CobolParserCoreBase.FreeGatedDeclarations"/>); this rewriter then retypes EVERY occurrence of that
+/// (<see cref="EditionWordPredicates.FreeGatedDeclarations"/>); this rewriter then retypes EVERY occurrence of that
 /// word to <c>IDENTIFIER</c> and the source is parsed again, so the authoritative parse — every prediction in it —
 /// sees a plain user-defined word. The SECOND witness is a syntax error whose offending token is such a free word
-/// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>): its keyword reading failed to parse, and the only other
+/// (<see cref="EditionWordPredicates.NoteGatedOffender"/>): its keyword reading failed to parse, and the only other
 /// reading §2023:8.9 leaves it is a user-defined word — which is how a name introduced in a slot that does not offer
 /// <c>reservedGatedWord</c> (an index-name, a SPECIAL-NAMES class-name) is reached. Where §2023:8.9 RESERVES the word
 /// nothing is retyped: no other name slot can take the keyword token, a data or file reference fails with the
-/// targeted COBOL0901 (<see cref="CobolParserCoreBase.ReservedUserWordViolation"/>, reported by
+/// targeted COBOL0901 (<see cref="EditionWordPredicates.ReservedUserWordViolation"/>, reported by
 /// <c>CobolErrorStrategy.ReservedWordUse</c> only where a user-defined word could stand, so a stray END-DISPLAY is the
 /// misplaced terminator it is), and a declaration or a procedure-name draws it from the funnel.</para>
 /// <para><b>Its keyword occurrences are retyped too.</b> The retype is by word, so where a format still spells the
@@ -93,7 +93,7 @@ public static class ReservationGateRewriter
     /// five decisions from the one entry.</para>
     /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
-    /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
+    /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
     /// round's own bag to its AUTHORITATIVE pass only (never a speculative SLL pass, which can fail where full LL succeeds).
     /// The answer carries the last round's tree and the offending tokens of its syntax errors, in report order.</para>
     /// <para>⛔ A THIRD ROUND PUTS A KEYWORD BACK: before a word's retype, the pass's tree says
@@ -137,7 +137,7 @@ public static class ReservationGateRewriter
             }
             // Before a word is freed: under --permissive a reserved word that names no procedure of the program is still the keyword.
             if (inlinePerforms.Revise(parser)) continue;
-            if (parser.FreeGatedDeclarations.Where(freed.Add).ToList() is { Count: > 0 } newlyFreed)
+            if (parser.EditionWords.FreeGatedDeclarations.Where(freed.Add).ToList() is { Count: > 0 } newlyFreed)
             {
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
                 retypes = retypes with { FreedReservedWords = new HashSet<string>(freed, StringComparer.Ordinal) };
@@ -159,7 +159,7 @@ public static class ReservationGateRewriter
                 parser.CountUnreportedParseError();   // the source did not parse as written
                 var unbalanced = new DiagnosticBag();
                 if (listener(unbalanced) is CobolErrorListener reports)
-                    foreach (var violation in parentheses.Violations(parser.EditionInForce)) reports.Report(violation);
+                    foreach (var violation in parentheses.Violations(parser.Edition)) reports.Report(violation);
                 diagnostics.AddBeforeEffects(unbalanced.Diagnostics, parseStart);
             }
             tree.TokenRetypes = retypes;
@@ -172,7 +172,7 @@ public static class ReservationGateRewriter
     public readonly record struct GatedParse(CobolParserCore.CompilationUnitContext Tree, IReadOnlyList<IToken> Offenders);
 
     /// <summary>Feeds each syntax error's offending token to the gate's second witness
-    /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>, the parser holds that set) and keeps the tokens for the
+    /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>, the parser holds that set) and keeps the tokens for the
     /// ZERO sign round (<see cref="ZeroSignReading"/>). One per pass.</summary>
     private sealed class OffenderWitness : BaseErrorListener
     {
@@ -181,7 +181,7 @@ public static class ReservationGateRewriter
         public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line,
             int charPositionInLine, string msg, RecognitionException e)
         {
-            (recognizer as CobolParserCoreBase)?.NoteGatedOffender(offendingSymbol);
+            (recognizer as CobolParserCoreBase)?.EditionWords.NoteGatedOffender(offendingSymbol);
             if (offendingSymbol is not null) Offenders.Add(offendingSymbol);
         }
     }

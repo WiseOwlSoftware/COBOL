@@ -34,6 +34,21 @@ public sealed class TokenSpanDriftTests
         Assert.Null(TokenSpan.PreviousDefault(stream, 0));
     }
 
+    /// <summary>A virtual separator period (an empty extent) is a token of the parse and no text of the source: the neighbour of the
+    /// default channel, and not the token the source wrote before.</summary>
+    [Fact]
+    public void PreviousWritten_LooksPastATokenOfNoExtent()
+    {
+        // MOVE (hidden space) <virtual period> GO
+        var stream = Stream((CobolLexer.MOVE, 0), (CobolLexer.WS, Lexer.Hidden), (CobolLexer.DOT, 0), (CobolLexer.GO, 0));
+        (int Start, int Stop)[] extents = [(0, 3), (4, 4), (5, 4), (5, 6)];
+        for (int i = 0; i < extents.Length; i++)
+            (((CommonToken)stream.Get(i)).StartIndex, ((CommonToken)stream.Get(i)).StopIndex) = extents[i];
+        Assert.Equal(2, TokenSpan.PreviousDefault(stream, 3)?.TokenIndex);
+        Assert.Equal(0, TokenSpan.PreviousWritten(stream, 3)?.TokenIndex);
+        Assert.Null(TokenSpan.PreviousWritten(stream, 0));
+    }
+
     private static CommonTokenStream Stream(params (int Type, int Channel)[] tokens)
     {
         var list = tokens.Select(t => (IToken)new CommonToken(t.Type, "w") { Channel = t.Channel }).ToList();

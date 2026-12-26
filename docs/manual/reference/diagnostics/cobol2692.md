@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `user-word-type-conflict`
-- **Rule:** ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)
+- **Rule:** ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) / [§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1)
 - **At `--std 85`:** [§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1)
 
 A user-defined word is used as two different types of user-defined word in one source element — for example an alphabet-name that is also a data-name, a paragraph-name that is also a file-name, or a section-name that is also a condition-name. ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2): "Within a source element, a given user-defined word may be used as only one type of user-defined word"; the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the one group of constant-name, data-name, property-name, record-key-name and record-name. Rename one of the declarations.

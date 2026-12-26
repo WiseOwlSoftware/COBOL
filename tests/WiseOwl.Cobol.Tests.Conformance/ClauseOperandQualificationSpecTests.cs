@@ -34,7 +34,7 @@ public sealed class ClauseOperandQualificationSpecTests
         {
             var (ok, diags) = EditionHarness.Compile(source, ed);
             Assert.False(ok, $"--std {ed}: accepted source the standard forbids; diagnostics: {string.Join(" | ", diags)}");
-            Assert.Contains(diags, d => d.Contains(code, StringComparison.Ordinal));
+            Assert.Contains(diags, d => d.Code == code);
         }
     }
 
@@ -100,7 +100,7 @@ public sealed class ClauseOperandQualificationSpecTests
         AssertRejects(ReceivingProgram(), "COBOL2026");
         foreach (int ed in AllEditions)
             Assert.DoesNotContain(EditionHarness.GetDiagnostics(ReceivingProgram(), ed),
-                d => d.Contains("COBOL0899", StringComparison.Ordinal));
+                d => d.Code == "COBOL0899");
     }
 
     // ── The siblings: the SAME capture and the SAME resolver, on the other clauses that reduce a written

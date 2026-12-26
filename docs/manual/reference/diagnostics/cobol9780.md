@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-value-literal`
-- **Rule:** ISO [§2023:13.18.63.3 SR15](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15)
+- **Rule:** ISO [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2) / [§2023:13.18.63.3 SR15](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 The VALUE clause of a screen description entry has a literal the screen section does not admit. ISO [§2023:13.18.63.3 SR15](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15): "In the screen section, literal-1 shall be an alphanumeric literal if usage display is specified or a national literal if usage national is specified. Literal-1 shall not be a figurative constant."

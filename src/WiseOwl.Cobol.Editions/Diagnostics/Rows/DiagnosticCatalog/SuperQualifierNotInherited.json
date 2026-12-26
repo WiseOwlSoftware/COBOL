@@ -1,0 +1,36 @@
+{
+  "name": "SuperQualifierNotInherited",
+  "code": "COBOL2777",
+  "id": "super-qualifier-not-inherited",
+  "severity": "error",
+  "title": [
+    "The qualified predefined object reference `object-class-name-1 OF SUPER` names a class that the INHERITS ",
+    "clause of the containing class definition does not specify. Object-class-name-1 shall be the name of a ",
+    "class specified in that INHERITS clause (SR4), because the method search is restricted to the methods ",
+    "defined for object-class-name-1 (GR4)."
+  ],
+  "citation": "§2023:8.4.3.8.4 GR4",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL2777 — `object-class-name-1 OF SUPER` names a class that is not the one the containing class",
+    "definition's INHERITS clause specifies (§2023:8.4.3.8.3 SR4). Bound in",
+    "<c>InvokeBinder.OoBindByReceiver</c>, the one receiver dispatch of the INVOKE statement and the inline invocation."
+  ],
+  "arms": [
+    {
+      "name": "NameClassSpecifiedInheritsClauseContaining",
+      "template": [
+        "{0} {1}: '{2}' is {3} ({rule0} — {4} shall be the name of a class specified in the INHERITS clause of the containing ",
+        "class definition)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.8.2 SR4",
+          "later": "§2023:8.4.3.8.3 SR4",
+          "y2002": "§2002:8.4.2.8.2 SR4",
+          "y2014": "§2014:8.4.2.8.2 SR4"
+        }
+      ]
+    }
+  ]
+}

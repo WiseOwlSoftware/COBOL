@@ -2,7 +2,7 @@
  "rule-id": "AR-15.74.3-1",
  "rule-digest": "09a3a3d545a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.3-Arguments/pb1-numeric-arg-family; conformance:cases/15.74-PRESENT-VALUE-function/AR-15_74_3-1",
  "editions": "85,2002,2014,2023",
  "notes": "PB1; the family fixture now covers PRESENT-VALUE's own 15.74.3 r1 rejection rather than relying on a sibling function's.",

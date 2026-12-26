@@ -3,6 +3,7 @@
 using System.Globalization;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using Xunit;
 
@@ -27,7 +28,7 @@ internal sealed class ListingHookCases(string dir, int edition)
         foreach (var (book, text) in copybooks ?? new Dictionary<string, string>()) File.WriteAllText(Path.Combine(dir, book), text);
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(source, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"), CopyPaths: [dir], CheckOnly: checkOnly,
             Listing: new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json, PageLength: 0)));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         ListingJsonContract.AssertHolds(listing);
         return (result, listing, File.ReadAllText(Path.Combine(dir, name + ".lst")));
@@ -129,7 +130,7 @@ internal sealed class ListingHookCases(string dir, int edition)
         string source = Path.Combine(dir, "nolstpage.cob");
         File.WriteAllText(source, string.Join("\n", (string[])[.. Prologue, "       >>PAGE NO LISTING", "       01 A PIC X.", .. Epilogue]));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(source, EditionInfo.Of(edition), Path.Combine(dir, "nolstpage.dll"), CheckOnly: true));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         Assert.Null(result.Listing);
         Assert.Empty(result.CompileOutput);
         Assert.Empty(result.Diagnostics);

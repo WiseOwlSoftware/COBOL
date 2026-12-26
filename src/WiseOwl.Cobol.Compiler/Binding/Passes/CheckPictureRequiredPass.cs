@@ -51,9 +51,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// still no Pic after every synthesis and inheritance pass has run", which is exactly the population SR8 governs
 /// and needs no second copy of the exemption list — and no carve-out of any kind — to maintain.</para>
 ///
-/// <para><b>Two forests, deliberately.</b> The DIAGNOSTIC is reported over <see cref="DataBinder.ConformanceForest"/> so a
+/// <para><b>Two forests, deliberately.</b> The DIAGNOSTIC is reported over <see cref="DataForests.ConformanceForest"/> so a
 /// TYPEDEF template is named once rather than once per <c>TYPE</c> reference site — the entry the programmer
-/// must change. The RECOVERY shape is then applied over <see cref="DataBinder.CompositionForest"/>, because
+/// must change. The RECOVERY shape is then applied over <see cref="DataForests.CompositionForest"/>, because
 /// <c>ExpandTypes</c> has already cloned the broken template and a clone would otherwise carry the null into
 /// codegen with its own diagnostic suppressed. Same rule, one message, no escape.</para>
 /// </remarks>
@@ -80,17 +80,17 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// subdivided, are called elementary items", so the test is <see cref="DataItem.HasSubordinates"/>, never
     /// <see cref="DataItem.IsElementary"/> (which is DEFINED as <c>Pic is not null</c> and would make the PICTURE
     /// row circular).
-    /// <para>Reported over every entry the programmer wrote: <see cref="DataBinder.ConformanceForest"/>'s (a defective TYPEDEF
+    /// <para>Reported over every entry the programmer wrote: <see cref="DataForests.ConformanceForest"/>'s (a defective TYPEDEF
     /// template is named once, at the entry the programmer must change) and the subject of a TYPE clause, which a group type makes
     /// a group (§2023:13.18.57.4 GR2 a), for the clauses the subject's own entry writes (<c>01 G TYPE T PROPERTY.</c>); a clause its type
     /// declaration also carries was reported there, and so was one the group a SAME AS clause copies carries
-    /// (<see cref="DataItem.CopySource"/>). RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
+    /// (<see cref="DataItem.CopySource"/>). RECOVERED over <see cref="DataForests.CompositionForest"/> (every clone
     /// <c>ExpandTypes</c> made is repaired too). The recovery clears the clause, never the subordinates: for
     /// PICTURE that makes the entry the group its hierarchy declares (the model cannot hold an
     /// entry that is both), and for JUSTIFIED / BLANK WHEN ZERO it drops a flag no group consumer may read.</para></summary>
     private static void CheckElementaryOnlyClauses(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (!item.HasSubordinates) continue;
             var written = ElementaryOnlyClausesOn(item);
@@ -102,21 +102,14 @@ internal sealed class CheckPictureRequiredPass : IBindPass
                 if (present == DataClauseKind.None) continue;
                 int n = item.Children.Count;
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(rule.Code, $"data item '{item.DisplayName}': the {DataClauseKinds.Name(present)} "
-                    + $"clause may be specified only at the elementary level ({EditionInfo.Designated(rule.RuleIn(binder.Edition.Edition))}) — this entry has {n} "
-                    + $"subordinate {(n == 1 ? "entry" : "entries")}, so it is not an elementary item ("
-                    + binder.Edition.Edition.Cite("§1985:III.2: an elementary item is a data item \"described as not being further logically subdivided\"",
-                        "§2023:8.5.1.3.1: the elementary items are the subdivisions \"not further subdivided\"",
-                        y2002: "§2002:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\"",
-                        y2014: "§2014:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\"")
-                    + "). Remove "
-                    + (present == DataClauseKind.Picture && item.PictureText is { } pt
-                        ? $"PICTURE {pt}" : $"the {DataClauseKinds.Name(present)} clause")
-                    + " from this entry, or remove the subordinate entries");
+                binder.Edition.Error(DiagnosticArms.DataClausePlacement.ClauseMaySpecifiedOnlyAtElementary.For(rule.Code),
+                    item.DisplayName, DataClauseKinds.Name(present), EditionInfo.Designated(rule.RuleIn(binder.Edition.Edition)), n,
+                    n == 1 ? "entry" : "entries", present == DataClauseKind.Picture && item.PictureText is { } pt
+                        ? $"PICTURE {pt}" : $"the {DataClauseKinds.Name(present)} clause");
             }
         }
 
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (!item.HasSubordinates) continue;
             item.DescriptionRefused |= item.Pic is not null;   // an elementary item by its PICTURE, a group by its subordinates
@@ -145,7 +138,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     public void Run(DataBinder binder)
     {
         CheckElementaryOnlyClauses(binder);   // §2023:13.18.40.3 SR1 + §2023:13.16.3 SR11 — the table's ElementaryOnly rows
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
         {
             // The refused level-number is that entry's one diagnostic. A copied entry with no PICTURE was refused by this rule too, or by
             // the usage it inherits, which requires one and leaves the recovery profile (DescriptionInheritance.UsageInheritanceElementary).
@@ -162,32 +155,15 @@ internal sealed class CheckPictureRequiredPass : IBindPass
             // zero-length literal (SR9 excludes it by name), a Format-2 table VALUE (SR9 grants only the
             // data-item format), and an entry with no VALUE clause at all.
             using var _ = binder.Edition.At(item);
-            binder.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility,
-                $"data item '{item.DisplayName}': a PICTURE clause shall be specified for an elementary "
-                + "item (" + binder.Edition.Edition.CiteRule("§1985:VI.5.3.3 SR3", "§2023:13.16.3 SR8",
-                    y2002: "§2002:13.14.2 SR8",
-                    y2014: "§2014:13.16.2 SR8")
-                + ") — it may be omitted only for "
-                + binder.Edition.Edition.Cite("an index data item or the subject of the RENAMES clause",
-                    "an item whose usage is "
-                    + "binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, message-tag, object reference, pointer, function-pointer or "
-                    + "program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national "
-                    + "literal (SR9)",
-                    // §2002:13.14.2 SR8 has no message-tag or function-pointer usage; §2014:13.16.2 SR8 adds function-pointer.
-                    y2002: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an "
-                    + "alphanumeric, boolean or national literal (SR9)",
-                    y2014: "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, "
-                    + "float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE "
-                    + "clause supplies an alphanumeric, boolean or national literal (SR9)"));
+            // §2002:13.14.2 SR8 has no message-tag or function-pointer usage; §2014:13.16.2 SR8 adds function-pointer.
+            binder.Edition.Error(DiagnosticArms.UsageClauseCompatibility.PictureClauseSpecifiedElementaryItemMay, item.DisplayName);
         }
 
         // The recovery shape, over the COMPOSED forest so a TYPE/SAME AS clone of a defective template cannot
         // carry a null Pic into the emitter behind an already-reported diagnostic. Errors have been raised, so
         // the compile HALTS before codegen either way — this is the belt to that braces, and it is what makes
         // "no elementary item reaches the emitter without a Pic" an INVARIANT rather than a hope.
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
             if (item.IsPictureLessLeaf)
                 item.Pic = PicInfo.Recovery();
     }

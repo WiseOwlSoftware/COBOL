@@ -128,7 +128,7 @@ internal enum SetDirections
 /// <c>SET N4 TO U</c> reached the ARITHMETIC screen and was reported as "'U' is not a numeric operand"
 /// (COBOL0844) — true of §2023:8.8.1.1 and silent about §2023:14.9.39.3 SR8, which is the rule the program broke.
 /// <see cref="SelectForTo"/> is that arm; <see cref="Select"/> stays the receiving-list-only answer.</para></summary>
-internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host)
+internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The receiving data references of a SET format, in source order — every one a data reference once
     /// <c>SetBinder.RefuseNonReceivable</c> has passed the statement.</summary>
@@ -308,7 +308,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // §2023:8.4.3.15.4 GR1), so they are classified by what they are, never by the probe below.
         if (dref.Register() != SpecialRegister.None) return SetOperandKind.IntegerItem;               // SR1
         if (ctx.Refs.CapacityRegisterFor(dref, report: false) is not null) return SetOperandKind.CapacityRegister;   // SR29
-        if (host.Expr.IndexFieldOf(dref) is not null) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
+        if (host.Operand.IndexFieldOf(dref) is not null) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
         if (ctx.Refs.Probe(dref) is not { } sniff) return SetOperandKind.Unclassified;
         return KindOfItem(sniff.Item, sniff.OperandCategory);
     }
@@ -349,7 +349,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         if (sender.Predefined is not null) return SetOperandKind.ObjectReference;
         if (sender.TemporaryItem is { } temp)
             return KindOfItem(temp.Item, Table16Operand.Of(temp).Category);
-        return sender.IdentifierClass is CobolClass.Index ? SetOperandKind.IndexDataItem : SetOperandKind.Unclassified;
+        return sender.IdentifierClass is Table2Class.Index ? SetOperandKind.IndexDataItem : SetOperandKind.Unclassified;
     }
 
     /// <summary>Classify every receiving operand of one SET statement, in source order.</summary>
@@ -446,9 +446,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // Only the formats the compiled edition prints are named: a row introduced later is absent.
         string braces = string.Join("; ", Formats
             .Where(f => (f.Dir & dir) != 0 && InEdition(f)).Select(BraceOf));
-        ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-            $"SET {written} {(dir == SetDirections.UpDown ? "UP/DOWN BY" : "TO")} {amount}: no SET general format "
-            + $"admits this receiving operand list — {what}, and {braces} ({FormatsClause})");
+        ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.NoSetGeneralFormatAdmitsReceiving, written,
+            dir == SetDirections.UpDown ? "UP/DOWN BY" : "TO", amount, what, braces, FormatsClause);
     }
 
     /// <summary>COBOL2112 over the operands a SELECTED format does not admit — the arm for the formats whose
@@ -464,9 +463,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         {
             if (kinds[i] == SetOperandKind.Unclassified || row.Admits.Contains(kinds[i])) continue;
             using var atReceiver = ctx.Edition.At(receivers[i]);
-            ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-                $"SET '{WrittenSource.Of(receivers[i])}': {BraceOf(row)}, and '{WrittenSource.Of(receivers[i])}' is "
-                + $"{Describe(kinds[i])} ({RuleOf(row)})");
+            ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.Set, WrittenSource.Of(receivers[i]), BraceOf(row),
+                WrittenSource.Of(receivers[i]), Describe(kinds[i]), RuleOf(row));
             return true;
         }
         return false;
@@ -490,17 +488,15 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             + $"specified ({FormatsClause})";
         if (format != SetFormat.F14)
         {
-            ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver, $"SET {Written(receivers)}: {sole}");
+            ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.Set2, Written(receivers), sole);
             return;
         }
         for (int i = 0; i < receivers.Count; i++)
         {
             if (kinds[i] != SetOperandKind.CapacityRegister) continue;
             using var at = ctx.Edition.At(receivers[i]);
-            ctx.Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving,
-                $"SET '{WrittenSource.Of(receivers[i])}': the CAPACITY register shall not be a receiving operand "
-                + "except in a SET statement Format 14 ("
-                + ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {sole}");
+            ctx.Edition.Error(DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExcept,
+                WrittenSource.Of(receivers[i]), sole);
         }
     }
 

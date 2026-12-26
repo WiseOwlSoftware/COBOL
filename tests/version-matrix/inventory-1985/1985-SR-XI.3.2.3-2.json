@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.3.2.3-2",
  "rule-digest": "2ae774534402",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_bf07_11",
  "notes": "§1985:XI.3.2.3 SR2: \"The clauses which follow file-name-1 are optional, and their order of appearance is immaterial.\" Observed at --std 85: no clause, and DATA RECORD before RECORD CONTAINS, accepted. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.4.6.2).",
  "next": {

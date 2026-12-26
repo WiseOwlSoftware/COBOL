@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -70,8 +71,8 @@ public sealed class ImplementorNameRegistryDriftTests
             string paragraph = row.Name.Length % 2 == 0 ? "SOURCE-COMPUTER" : "OBJECT-COMPUTER";
             var (ok85, errors85) = Compile(paragraph, row.Name, 85);
             Assert.False(ok85, $"{paragraph}. {row.Name}. compiled at 85");
-            Assert.Contains(errors85, e => e.Contains("COBOL7624", StringComparison.Ordinal)
-                && e.Contains($"computer-name {CobolNames.UpperFold(row.Name)} is one of this implementation's implementor-names ({row.Description})",
+            Assert.Contains(errors85, e => e.Code == "COBOL7624"
+                && e.ToString().Contains($"computer-name {CobolNames.UpperFold(row.Name)} is one of this implementation's implementor-names ({row.Description})",
                     StringComparison.Ordinal));
             var (ok2002, errors2002) = Compile(paragraph, row.Name, 2002);
             Assert.True(ok2002, $"{paragraph}. {row.Name}. at 2002: " + string.Join(" | ", errors2002));
@@ -105,13 +106,13 @@ public sealed class ImplementorNameRegistryDriftTests
                            P1.
                                STOP RUN.
                     """, edition);
-                Assert.True(errors.Any(e => e.Contains("COBOL9770", StringComparison.Ordinal)) == (otherType && edition >= 2002),
+                Assert.True(errors.Any(e => e.Code == "COBOL9770") == (otherType && edition >= 2002),
                     $"ASSIGN TO {row.Name} at {edition}: " + string.Join(" | ", errors));
             }
         }
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string paragraph, string word, int edition) => CompileSource($"""
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors) Compile(string paragraph, string word, int edition) => CompileSource($"""
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. IREG.
                    ENVIRONMENT DIVISION.
@@ -123,7 +124,7 @@ public sealed class ImplementorNameRegistryDriftTests
                        STOP RUN.
             """, edition);
 
-    private static (bool Ok, IReadOnlyList<string> Errors) CompileSource(string source, int edition)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors) CompileSource(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ireg_");
         try
@@ -132,7 +133,7 @@ public sealed class ImplementorNameRegistryDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            return (r.Success, r.Success ? [] : [.. r.Errors]);
+            return (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors()]);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -32,7 +33,7 @@ public sealed class IndexNameUniquenessTests
     /// <summary>The edition a case that writes a qualified index-name compiles at: the first that admits one.</summary>
     private const int Qualified = 2002;
 
-    private static (bool Ok, IReadOnlyList<string> Diags) Compile(string id, string body, int edition = 85) =>
+    private static (bool Ok, IReadOnlyList<Diagnostic> Diags) Compile(string id, string body, int edition = 85) =>
         EditionHarness.Compile(string.Format(Head, id) + body + "\n    STOP RUN.\n", edition);
 
     [Theory]

@@ -2,10 +2,10 @@
  "rule-id": "SR-8.4.6.5-p1",
  "rule-digest": "d8a12b20f366",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.InvokedMethodOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokedMethodProbe.cs#InvokedMethodProbe.InvokedMethodOf",
  "test-ref": "conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_5-p1; conformance:wiseowl/cases/8.4.6-Scope-of-names/SR-8_4_6_5-p1-data",
  "editions": "2002,2014,2023",
- "notes": "§2023:8.4.6.5. INVOKE and inline invocation reference a method-name; CALL does not and a data reference is refused.",
+ "notes": "§2023:8.4.6.5. INVOKE and inline invocation reference a method-name; CALL does not and a data reference is refused. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.InvokedMethodOf (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)",
  "restricts": "yes",
  "restricts-by": "may be referenced only",
  "identified-as": "syntax-rule"

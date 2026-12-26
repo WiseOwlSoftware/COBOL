@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
@@ -109,7 +110,7 @@ public sealed class NestedTableComparisonTests : WiseOwlCobolTestBase
         File.WriteAllText(source, Source(levels));
         CompilerDriver.Result result = CompilerDriver.Compile(
             new CompilerDriver.Options(source, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline), backend);
-        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         var (ok, stdout, detail) = RunAssembly(dll);
         Assert.True(ok, detail);
         Assert.Equal(Expected, string.Join('\n', stdout.ReplaceLineEndings("\n").Split('\n').Select(l => l.TrimEnd())));

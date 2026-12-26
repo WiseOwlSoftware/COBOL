@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Numerics;
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
@@ -38,7 +38,7 @@ internal static class LiteralTruncation
             SignificantDigits: LiteralCapacity.Unlimited, Least: null, Greatest: null);
         if (formal is not { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, Digits: > 0 } or { Category: PicCategory.NumericEdited } }) return characters;
         var pic = formal.Pic!;
-        var (digits, scale) = ValueLiteralScreen.StoredShapeOf(pic);
+        var (digits, scale) = pic.StoredShape;
         var capacity = characters with
         {
             Digits = digits, Scale = scale,
@@ -64,7 +64,7 @@ internal static class LiteralTruncation
     private static int? PositionsOf(DataItem formal) =>
         formal.IsAnyLength ? null
         : formal.IsDynamicLength ? formal.DynMaxSize
-        : formal.IsGroup ? ActivationDescriptions.Of(formal, classes: null) is { Shape: ActivationShape.AlphanumericGroup or ActivationShape.Elementary, Positions: > 0 and var positions } ? positions : null
+        : formal.IsGroup ? ItemDescriptions.Of(formal) is { Shape: ActivationShape.AlphanumericGroup or ActivationShape.Elementary, Positions: > 0 and var positions } ? positions : null
         : formal.Pic switch
         {
             { EditMask: { Length: > 0 } mask } => mask.Count(c => c is 'X' or 'A' or '9' or 'N'),

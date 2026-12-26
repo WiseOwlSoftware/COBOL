@@ -1,0 +1,28 @@
+{
+  "name": "SortMergeFileInIoStatement",
+  "code": "COBOL1692",
+  "id": "sd-file-io-statement",
+  "severity": "error",
+  "title": [
+    "An input-output statement names a sort-merge (SD) file. ISO §2023:13.4.6.3 SR3: \"File-name-1 shall not be ",
+    "specified in an input-output statement.\" — CLOSE, DELETE, DELETE FILE, OPEN, READ, REWRITE, START, ",
+    "UNLOCK and WRITE all reject it at compile time (UNLOCK's own clause restates the rule, ISO §2023:14.9.47.3 ",
+    "SR1: \"File-name-1 shall not refer to a sort file or a merge file.\")."
+  ],
+  "citation": "§2023:14.9.47.3 SR1",
+  "rule1985": "§1985:XI.3.2.3 SR3",
+  "arms": [
+    {
+      "name": "MayNotNameSortMergeFile",
+      "template": "{0} may not name the sort-merge file '{1}' — an SD file-name may appear only in SORT/MERGE/RELEASE/RETURN ({rule0}{2}",
+      "citations": [
+        {
+          "y1985": "§1985:XI.3.2.3 SR3",
+          "later": "§2023:13.4.6.3 SR3/SR4",
+          "y2002": "§2002:13.3.5.2 SR3/SR4",
+          "y2014": "§2014:13.4.5.2 SR3/SR4"
+        }
+      ]
+    }
+  ]
+}

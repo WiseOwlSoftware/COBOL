@@ -1,0 +1,36 @@
+{
+  "name": "ValueLiteralClassNumericEdited",
+  "code": "COBOL5984",
+  "id": "value-literal-class-numeric-edited",
+  "severity": "error",
+  "title": [
+    "The VALUE literal of a numeric-edited item is of the wrong class. §2023:13.18.63.3 SR7: \"If the item is of category ",
+    "numeric-edited and the literal is of class alphanumeric or national, the class of the literal shall conform to ",
+    "that of the data item\"."
+  ],
+  "no1985Rule": "The refusal needs a national literal or a USAGE NATIONAL numeric-edited item (construct gates national-literal-2002, national-data-2002); the 1985 VALUE clause requires only that the literal of a numeric edited item be nonnumeric and states no class-conformance rule (§1985:VI.5.15.4 GR1b).",
+  "doc": "COBOL5984 — value literal class numeric edited.",
+  "arms": [
+    {
+      "name": "ValueLiteralClassNumericEditedItem",
+      "template": [
+        "{0}: the VALUE literal {1} is of class {2}, but the numeric-edited item is of usage {3} — the class of the literal ",
+        "shall conform to that of the data item ({rule0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.2 {4}",
+          "later": "§2023:13.18.63.3 SR7",
+          "y2002": "§2002:13.16.61.2 {5}",
+          "y2014": "§2014:13.18.63.2 {6}"
+        },
+        {
+          "y1985": "§2002:8.5.2 Table 3",
+          "later": "§2023:8.5.2.1 Table 2",
+          "y2002": "§2002:8.5.2 Table 3",
+          "y2014": "§2014:8.5.2 Table 3"
+        }
+      ]
+    }
+  ]
+}

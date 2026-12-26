@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-12",
  "rule-digest": "c5d360178824",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#SameAsCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenReferenceComposition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#SameAsCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenReferenceComposition",
  "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-12; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-12; conformance:cases/13.16-Data-description/pb4638-typedef-same-as-group-one-refusal; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-same-as-co-clauses-ws",
  "notes": "§2014:13.16.2 SR12. With SAME AS only CONSTANT RECORD (the placed program), GLOBAL, EXTERNAL and OCCURS (g2-dde-same-as-co-clauses-ws) besides entry-name and level; another clause is refused (2002-SR-13_14_2-12, VALUE; pb4638, TYPEDEF)."
 }

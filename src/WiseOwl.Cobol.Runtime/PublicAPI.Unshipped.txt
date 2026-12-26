@@ -537,6 +537,7 @@
 *REMOVED*abstract WiseOwl.Cobol.Runtime.IO.FileConnector.DeclaredOrganization.get -> string!
 *REMOVED*abstract WiseOwl.Cobol.Runtime.IO.FileConnector.OpenCore(WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.FilePresence presence) -> string!
 *REMOVED*const WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.DefaultOrderingTableName = "ISO 14651_2020_TABLE1" -> string!
+*REMOVED*const WiseOwl.Cobol.Runtime.Collation.TailoringRules.EnvDirectory = "WISEOWL_COBOL_COLLATION_DIR" -> string!
 *REMOVED*const WiseOwl.Cobol.Runtime.DebugItem.ContentsWidth = 30 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.DebugItem.GroupWidth = 86 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.NoMatch = -2147483648 -> int
@@ -700,6 +701,11 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolSizeError.FloatTruncation(bool single) -> WiseOwl.Cobol.Runtime.CobolSizeError!
 *REMOVED*static WiseOwl.Cobol.Runtime.Collation.CollationEngine.Standard.get -> WiseOwl.Cobol.Runtime.Collation.Collator!
 *REMOVED*static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.IsDefaultOrderingTableName(string! name) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.TailoringRules.DescribeSearch(string! localeTag) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.TailoringRules.EmbeddedNames() -> System.Collections.Generic.IEnumerable<string!>!
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.TailoringRules.ForLocale(string? localeTag) -> WiseOwl.Cobol.Runtime.Collation.TailoringRules?
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.TailoringRules.SearchDirectories() -> System.Collections.Generic.IEnumerable<string!>!
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.TailoringRules.TailoringsIn(string! directory) -> System.Collections.Generic.IEnumerable<string!>!
 *REMOVED*static WiseOwl.Cobol.Runtime.EcFunctions.Statement() -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
@@ -1088,6 +1094,7 @@ WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.get -> Wi
 WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.init -> void
 WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.IsAvailable.get -> bool
 WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.IsAvailable.init -> void
+WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.DataSource.get -> string!
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Line.get -> int?
@@ -2601,6 +2608,7 @@ const WiseOwl.Cobol.Runtime.CobolIntrinsics.ScaledBooleanPositions = 127 -> int
 const WiseOwl.Cobol.Runtime.CobolIntrinsics.ScaledFactorialArgument = 33 -> int
 const WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientGuardDigits = 14 -> int
 const WiseOwl.Cobol.Runtime.CobolTiming.FractionDigits = 3 -> int
+const WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.EnvDirectory = "WISEOWL_COBOL_COLLATION_DIR" -> string!
 const WiseOwl.Cobol.Runtime.DebugItem.MaxSubscriptLevels = 3 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.MinContentsWidth = 30 -> int
 const WiseOwl.Cobol.Runtime.ElementReturn.Returned = -2147483648 -> int
@@ -3056,6 +3064,11 @@ static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CurrentLocale.get ->
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.GetLocale(string? localeName) -> WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation!
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.TailoredLocales.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.TryGetLocale(string? localeName, out WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation? info) -> bool
+static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.DescribeSearch(string! localeTag) -> string!
+static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.EmbeddedNames() -> System.Collections.Generic.IEnumerable<string!>!
+static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.ForLocale(string? localeTag) -> WiseOwl.Cobol.Runtime.Collation.TailoringRules?
+static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.SearchDirectories() -> System.Collections.Generic.IEnumerable<string!>!
+static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.TailoringsIn(string! directory) -> System.Collections.Generic.IEnumerable<string!>!
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator !=(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator ==(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.AcceptMessageCount(string! area) -> string!

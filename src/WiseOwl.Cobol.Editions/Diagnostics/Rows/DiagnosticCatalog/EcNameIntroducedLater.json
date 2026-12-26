@@ -1,0 +1,22 @@
+{
+  "name": "EcNameIntroducedLater",
+  "code": "COBOL0878",
+  "id": "ec-name-introduced-later",
+  "severity": "error",
+  "title": [
+    "An exception-name that a later edition introduced is written at an edition that does not list it: a name the ",
+    "COBOL 2014 list adds to COBOL 2002's (EC-FUNCTION and its names, EC-BOUND-OVERFLOW, EC-DATA-OVERFLOW and others) ",
+    "at --std 2002, or a name the COBOL 2023 list adds (EC-CONTINUE, EC-EXTERNAL, EC-MCS and their names, ",
+    "EC-I-O-WARNING and others) at --std 2002 or 2014. At --std 85, where no exception-name exists, the construct ",
+    "that writes the name is refused by its own edition gate instead."
+  ],
+  "citation": "ISO §2023:14.6.13.1",
+  "no1985Reason": "No1985Exception",
+  "arms": [
+    {
+      "name": "IntroducedBy",
+      "template": "{0}: exception-name {1} was introduced by ISO/IEC 1989:{2} — it requires --std {2} or later (targeting COBOL-{3})",
+      "citations": []
+    }
+  ]
+}

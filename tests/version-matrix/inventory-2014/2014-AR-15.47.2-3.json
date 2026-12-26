@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.47.2-3",
  "rule-digest": "b87ecd480eb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare; conformance:cases/15.51-LOCALE-COMPARE-function/AR-15_51_3-3",
  "notes": "§2014:15.47.2 AR3. One arm: the g2lc01 NAT-ALN, ALN-NAT and NAT-ALPHA pairs would be refused if a same-class rule were applied."
 }

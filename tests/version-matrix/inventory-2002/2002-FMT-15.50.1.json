@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.50.1",
  "rule-digest": "f72fde5fea8a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_50-p2; conformance:cases/15.50@2002-MIDRANGE-FUNCTION/g2-midrange-class-numeric-operands",
  "notes": "§2002:15.50.1 FUNCTION MIDRANGE ( { argument-1 } ... ): one or more arguments. 2002-RV-15_50-p2 passes at 2002 with MIDRANGE (1 2) = 1.5 (the reference form is translated and evaluated; the case could not compile otherwise); g2-midrange case passes too. Catalog row MIDRANGE is Variadic min 1; FUNCTION MIDRANGE() is refused at 2002 with COBOL1504 (drafts/w4s05/2002-FMT-15.50.1-refuse.cob, run on the pin)."
 }

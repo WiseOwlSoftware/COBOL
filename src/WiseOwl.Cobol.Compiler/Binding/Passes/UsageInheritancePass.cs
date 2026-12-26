@@ -76,6 +76,6 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     public void Run(DataBinder binder)
     {
         foreach (var root in binder.State.Forest.Roots) binder.Inheritance.UsageInheritanceWalk(root, default);
-        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.Inheritance.UsageInheritanceWalk(declaration, default);
+        foreach (var declaration in binder.Forests.AllTypeDecls().ToList()) binder.Inheritance.UsageInheritanceWalk(declaration, default);
     }
 }

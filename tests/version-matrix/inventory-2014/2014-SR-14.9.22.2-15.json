@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-15",
  "rule-digest": "5f57bd75306d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051-by-value-argument-alphanumeric; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051-inline-by-value-formal-alphanumeric; conformance:cases/14.9.23-INVOKE/invoke-by-value-boolean-item; conformance:cases/14.9.23-INVOKE/invoke-by-value-index-item",
- "notes": "§2014:14.9.22.2 SR15. Arms: numeric, pointer and object accepted (pb1051_method_by_value; a refusal would stop it compiling); identifier-5 written BY VALUE of another class, and a formal BY VALUE given a bare alphanumeric argument, refused by the two refusals (COBOL2741, citing §2014 SR15 at 2014)."
+ "notes": "§2014:14.9.22.2 SR15. Arms: numeric, pointer and object accepted (pb1051_method_by_value; a refusal would stop it compiling); identifier-5 written BY VALUE of another class, and a formal BY VALUE given a bare alphanumeric argument, refused by the two refusals (COBOL2741, citing §2014 SR15 at 2014). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

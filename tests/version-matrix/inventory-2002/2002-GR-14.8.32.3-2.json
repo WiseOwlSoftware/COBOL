@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.32.3-2",
  "rule-digest": "b7af7f649870",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#LinkRecordAreas; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
  "test-ref": "conformance:cases/14.8.32@2002-RETURN-STATEMENT/2002-GR-14_8_32_3-2",
  "notes": "§2002:14.8.32.3 GR2 'these records automatically share the same storage area; this is equivalent to an implicit redefinition of the area'. The case RELEASEs through SR-A and DISPLAYs each RETURNed record through the second record SR-B (SR-B1/SR-B2). At --std 2002 it prints AA/AAFIRST1 and BB/BBSECOND (MATCH). If the two 01s did not overlay, SR-B would show spaces. LinkRecordAreas links every record of an FD/SD as an implicit redefinition of one area. The undefined tail beyond the current record has no observable obligation."
 }

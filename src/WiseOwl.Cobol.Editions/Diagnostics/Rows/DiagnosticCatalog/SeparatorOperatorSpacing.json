@@ -1,0 +1,24 @@
+{
+  "name": "SeparatorOperatorSpacing",
+  "code": "COBOL2993",
+  "id": "separator-operator-spacing",
+  "severity": "error",
+  "title": [
+    "An arithmetic operator (+ - * / **), a concatenation operator (&) or an invocation operator (::) is not ",
+    "immediately preceded and followed by a separator space (a unary arithmetic operator may instead touch a ",
+    "left parenthesis)."
+  ],
+  "citation": "ISO §2023:8.7.1 · §2023:8.7.3 · §2023:8.7.4",
+  "rule1985": "§1985:VI.6.2.2",
+  "doc": [
+    "COBOL2993 — an operator not immediately preceded and followed by a separator space.",
+    "§2023:8.7.3: \"The concatenation operator is the COBOL character '&amp;', which shall be immediately preceded",
+    "and followed by a separator space\"; §2023:8.7.4 says the same of the invocation operator '::'; §2023:8.7.1 says it of the",
+    "arithmetic operators (\"preceded by a space and followed by a space\") with one exception — no space is required",
+    "between a left parenthesis and a UNARY operator, on either side. The lexer skips the separator space, so the",
+    "parser sees <c>O::\"M\"</c> and <c>O :: \"M\"</c>, <c>1*2</c> and <c>1 * 2</c> as one token run; decided by",
+    "<c>SeparatorRule</c> from the characters beside the operator (§2023:8.7.1 over the parse tree, which alone says",
+    "binary, unary or no operator), which also owns the boundary when the touching neighbour is a literal (one",
+    "report, not a COBOL2633 beside it)."
+  ]
+}

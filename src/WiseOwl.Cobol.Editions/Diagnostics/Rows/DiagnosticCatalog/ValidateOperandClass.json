@@ -1,0 +1,13 @@
+{
+  "name": "ValidateOperandClass",
+  "code": "COBOL4778",
+  "id": "validate-operand-class",
+  "severity": "error",
+  "title": [
+    "A VALIDATE operand references a data item of class index, message-tag, object or pointer. §2023:14.9.50.3 SR2: ",
+    "\"Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer.\""
+  ],
+  "citation": "ISO §2023:14.9.50.3 SR2",
+  "no1985Reason": "No1985Validate",
+  "doc": "COBOL4778 — §2023:14.9.50.3 SR2: a VALIDATE operand of class index, message-tag, object or pointer."
+}

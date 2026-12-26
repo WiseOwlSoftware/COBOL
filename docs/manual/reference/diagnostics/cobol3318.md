@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `class-condition-subject-not-identifier`
-- **Rule:** ISO [§2023:8.8.4.4.2](../../../standard/2023/clause-8-8/#8-8-4-4-2); [§2023:8.8.1.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-2-gr1)
+- **Rule:** ISO [§2023:8.8.4.4.2](../../../standard/2023/clause-8-8/#8-8-4-4-2) / [§2023:8.8.1.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-2-gr1)
 - **At `--std 85`:** [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2)
 
 The subject of a class condition is an expression or a literal. The class condition's format prints identifier-1 alone (ISO [§2023:8.8.4.4.2](../../../standard/2023/clause-8-8/#8-8-4-4-2)), and the condition tests the characters of the data item identifier-1 references; a parenthesized operand, an arithmetic or boolean expression or a literal is a value, not a data item ([§2023:8.8.1.2 GR1](../../../standard/2023/clause-8-8/#8-8-1-2-gr1)). Write the identifier without parentheses.

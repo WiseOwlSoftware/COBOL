@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.7.2-3",
  "rule-digest": "614442396e73",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenFileStatusItem",
  "test-ref": "conformance:wiseowl/cases/12.4.4.7@2014-FILE-STATUS-clause/2014-SR-12_4_4_7_2-3-vgroup; conformance:cases/12.4.5.8-FILE-STATUS/pb1080-file-status-dynamic-length",
  "notes": "§2014:12.4.4.7.2 SR3 \"Data-name-1 shall not reference a dynamic-length elementary item or\". A dynamic-length elementary item (pb1080-file-status-dynamic-length) and a variable-length group (the case) are each refused citing SR3."
 }

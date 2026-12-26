@@ -3,9 +3,9 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -65,7 +65,7 @@ public sealed class RuntimeConfigTests
         var byName = RuntimeConfig.All.ToDictionary(e => e.Name, StringComparer.Ordinal);
         Assert.Equal(LocaleState.UserDefaultVariable, byName["WISEOWL_COBOL_USER_LOCALE"].Name);
         Assert.Equal(LocaleState.SystemDefaultVariable, byName["WISEOWL_COBOL_SYSTEM_LOCALE"].Name);
-        Assert.Equal(TailoringRules.EnvDirectory, byName["WISEOWL_COBOL_COLLATION_DIR"].Name);
+        Assert.Equal(TailoringSearch.EnvDirectory, byName["WISEOWL_COBOL_COLLATION_DIR"].Name);
         Assert.Equal(CldrLocaleLoader.EnvDirectory, byName["WISEOWL_COBOL_CLDR_DIR"].Name);
         Assert.Equal(CacheConfig.SizeVariable, byName["WISEOWL_COBOL_COLLATION_CACHE"].Name);
         Assert.Equal(CacheConfig.EvictionVariable, byName["WISEOWL_COBOL_COLLATION_CACHE_EVICTION"].Name);

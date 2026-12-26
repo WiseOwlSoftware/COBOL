@@ -180,12 +180,12 @@ of different machines do not (§5.1).
 | §2023:13.18.60.3 SR4, SR14, SR21 | not in a CONSTANT RECORD; "may be specified only for an elementary data item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG phrase"; "If MESSAGE-TAG is specified, no other usage clauses shall be specified in the data description entry" | SR4 and SR14 are screened today through `ItemCategory.Sr4PhraseOf` and `Sr14PhraseOf`, whose MESSAGE-TAG arms exist; SR21 is COBOL2158 (`MessageTagUsageExclusive`, `DataBinder`) and stays |
 | §2023:8.4.3.10.1; §2023:8.4.3.10.3 SR1b; §2023:8.4.3.10.4 GR4 | "NULL is a predefined address of class pointer or a predefined content of class message-tag"; "it may be used only as a sending operand in an INITIALIZE or a SET statement or in a message-tag relation condition"; "The null content is an implementor-defined value that is guaranteed not to represent a message server or message requestor" | `MessageTag.Null` (§4.2) |
 | §2023:8.8.4.2.1 GR9, §2023:8.8.4.2.3 SR5 | "Two operands of class message-tag"; "Identifier-3 and identifier-4 shall reference data items of class message-tag, object, or pointer, and shall be of the same category" | relation Format 3 gains the message-tag arm |
-| §2023:8.8.4.2.3 SR4; §2023:8.8.4.2.12 | "Strongly-typed group items that contain elementary items of class boolean, message-tag, object, or pointer, may be compared only for equality or inequality"; "each elementary item of the first operand is compared with the corresponding elementary item of the second operand" | `StatementValidation.ContainsNonOrderableLeaf` sees `CobolClass.MessageTag` (COBOL1535); `StrongGroupComparison` lowers a message-tag leaf pair to the Format 3 relation, so two groups whose tags name different parties compare unequal |
+| §2023:8.8.4.2.3 SR4; §2023:8.8.4.2.12 | "Strongly-typed group items that contain elementary items of class boolean, message-tag, object, or pointer, may be compared only for equality or inequality"; "each elementary item of the first operand is compared with the corresponding elementary item of the second operand" | `RelationConditionRules.ContainsNonOrderableLeaf` sees `Table2Class.MessageTag` (COBOL1535); `StrongGroupComparison` lowers a message-tag leaf pair to the Format 3 relation, so two groups whose tags name different parties compare unequal |
 | §2023:8.8.4.2.14 | "The operands are equal if they reference the same message requestor or message server of the same name or one is NULL and the other is NULL" | `MessageTag.SameParty`: two server tags of one server name, two requestor tags of one requestor run unit, two NULLs. A tag's message number does not take part. |
 | §2023:14.9.39 Format 17 | SR35 "Data-name-4 and data-name-5 shall be message-tag data items"; GR40, GR41 | Q1 |
 | FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `PointerStoreScreen.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceTree`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
 | §2023:13.18.63.4 GR4 | "data items of class message-tag, class object, and class pointer are initialized to null" | the field's default is `MessageTag.Null` |
-| §2023:14.2.2 SR2; §2023:14.9.23.3 SR15; §2023:14.9.4.3 SR22 | "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer"; INVOKE: "identifier-5 shall be of class message-tag, numeric, object or pointer"; CALL: "identifier-4 shall be of class numeric, object, or pointer" | a BY VALUE formal and an INVOKE BY VALUE argument copy the struct; a CALL BY VALUE message-tag argument is refused by `CallBinder`'s SR22 screen once `CobolClass.MessageTag` exists (§4.2); BY REFERENCE passes the slot |
+| §2023:14.2.2 SR2; §2023:14.9.23.3 SR15; §2023:14.9.4.3 SR22 | "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer"; INVOKE: "identifier-5 shall be of class message-tag, numeric, object or pointer"; CALL: "identifier-4 shall be of class numeric, object, or pointer" | a BY VALUE formal and an INVOKE BY VALUE argument copy the struct; a CALL BY VALUE message-tag argument is refused by `CallBinder`'s SR22 screen once `Table2Class.MessageTag` exists (§4.2); BY REFERENCE passes the slot |
 | §2023:14.8.2.3.2 | "If neither the formal parameter nor the argument is of class message-tag, object, or pointer, the conformance rules are the following"; the pointer rule "shall be of class pointer and the corresponding items shall be of the same category" | message-tag is named only to exclude it from the length rules, so the pointer rule is applied to it: a message-tag argument for a formal of another class, or the reverse, is refused where a prototype makes it checkable and is EC-PROGRAM-ARG-MISMATCH at run time otherwise. An implementor choice, D-MCS-ARG (§3) |
 | §2023:14.9.25.4 | group moves are byte moves "except as may be required by an implementation for subordinate items of class message-tag, object, or pointer" | a message tag rides the managed slot of its strongly-typed group (`Place.SlotWindow`), as a function-pointer does |
 
@@ -196,7 +196,7 @@ a data item of class alphabetic, boolean, index, message-tag, object, or pointer
 §2023:14.9.24.3, §2023:14.9.25.3 SR1, §2023:14.9.40.3, §2023:15.19.3 AR7, §2023:15.59.3, §2023:15.63.3, §2023:15.71.3 and §2023:15.72.3 AR1, the alignment
 rules §2023:8.5.1.6.1 and §2023:8.5.1.6.5, and §2023:13.18.42.4's implicit property methods. They are written today through
 `ItemCategory.IsIndexMessageTagObjectOrPointer`, `IsBooleanMessageTagObjectOrPointer` and `IsMessageTag`, or through the
-class lattice (`IntrinsicArgumentRules.ClassOfItem`), which answers for the new category (§4.2), so each fires as soon as
+class lattice (`ItemClass.ClassOfItem`), which answers for the new category (§4.2), so each fires as soon as
 the usage binds; slice S1 witnesses each one (§9). The VALIDATE facility's rules that name the class (§2023:13.18.17.3 SR1,
 §2023:13.18.24.3 SR3, §2023:13.18.31.3 SR1, §2023:13.18.62.3 SR6, §2023:14.9.50.3 SR2) stay DOCUMENTED-NON-SUPPORT with that facility: their
 clauses are refused by name, so no message tag reaches them.
@@ -286,15 +286,15 @@ no parse alternative reads.
 ### 4.2 The type: a message tag is a native field
 
 - **`PicCategory.MessageTag`** (`Binding/Model/PicInfo.cs`): a PICTURE-less elementary category beside `ProgramPointer` and
-  `FunctionPointer`, whose value rides a managed slot of its 8 character positions (DOC-A.1-212). `PictureAnalyzer.ParseUsage` keeps returning
-  `Usage.MessageTag` and loses its COBOL1943 refusal; `DataBinder.BindEntry`'s usage chain, which binds
+  `FunctionPointer`, whose value rides a managed slot of its 8 character positions (DOC-A.1-212). `UsageKeywords.ParseUsage` keeps returning
+  `Usage.MessageTag` and loses its COBOL1943 refusal; `DataEntryBinder.BindEntry`'s usage chain, which binds
   `PicInfo.MessageTagRecovery()` today, binds a new `PicInfo.MessageTagItem()` factory beside
   `PicInfo.FunctionPointerItem`. `PicInfo.MessageTagRecovery` and its recovery comments are deleted (in `DataBinder`,
-  `ItemCategory`, `IntrinsicArgumentRules` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
+  `ItemCategory`, `OperandClass` and `VersionConformancePass`), and so is the `Usage.MessageTag` arm of
   `ItemCategory.IsMessageTag` that read the written usage for want of a category (the category answers).
-- **`CobolClass.MessageTag`** (`Binding/IntrinsicArgumentRules.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
+- **`Table2Class.MessageTag`** (`Binding/Model/Table2Class.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
   answers for the category, so every screen over the class lattice decides a message tag instead of failing open:
-  `StatementValidation.ContainsNonOrderableLeaf` (§2023:8.8.4.2.3 SR4), `CallBinder`'s §2023:14.9.4.3 SR22 screen, and the
+  `RelationConditionRules.ContainsNonOrderableLeaf` (§2023:8.8.4.2.3 SR4), `CallBinder`'s §2023:14.9.4.3 SR22 screen, and the
   intrinsic argument screens. Every usage member has a Table 2 class disposition, and the message tag's is recorded with the others.
 - **The representation (DOC-A.1-212)** follows the slot rule that DOC-A.1-210, -214 and -217 already state for every
   slot-carried class (D-SLOT; DOC-A.1-210: "shared with POINTER / PROGRAM-POINTER / OBJECT REFERENCE / INDEX so the four
@@ -357,11 +357,11 @@ name are Format 2's; both is COBOL5488; a bare name that is no message-tag item 
 then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's message-server-name-1 never does (it is
 "the name of a message server run unit", no data item). The screens, in order:
 
-1. The name shape of every data-name operand (`DataBinder.ScreenDataNameShape`, COBOL2024), as today.
+1. The name shape of every data-name operand (`DataNameOperands.ScreenDataNameShape`, COBOL2024), as today.
 2. SEND SR1: literal-1 is alphanumeric or national.
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.
-5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`DataItem.SelfAndDescendantsOf`) asks for each
+5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SelfAndDescendantsOf`) asks for each
    forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
    walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already
@@ -473,7 +473,7 @@ that file's DOC-A.1-100 entry (Q4), and the "accepted inert" wording of D-MCS-NR
 | Retires | Where |
 |---|---|
 | COBOL1578 `McsFacilityUnsupported` | `DiagnosticCatalog`, `StatementBinder` arms, `EcNameResolution` |
-| COBOL1943 `MessageTagUsageUnsupported` | `PictureAnalyzer.ParseUsage` |
+| COBOL1943 `MessageTagUsageUnsupported` | `UsageKeywords.ParseUsage` |
 | COBOL2205 `McsMessageTagSetUnsupported` | `SetPointerBinder.BindMessageTagSet` |
 | `PicInfo.MessageTagRecovery`, the written-usage arm of `ItemCategory.IsMessageTag` | Binding/Model |
 | `DeclinedFacilityBinder`'s SEND and RECEIVE members | Binding/Procedure/Verbs |
@@ -858,7 +858,7 @@ only), SR3; SET Format 17 with a non-tag operand; the relation with a tag and a 
 strongly-typed group holding a tag (COBOL1535); a message tag as CALL BY VALUE argument (§2023:14.9.4.3 SR22) and as ACCEPT
 identifier-2 (§2023:14.9.1.3 SR3); INITIALIZE REPLACING MESSAGE-TAG without identifier-2 and with a non-tag one (COBOL1982,
 COBOL1983); NULL in a MOVE; the `CONTINUE AFTER MESSAGE` word that is not RECEIVED. Each refusal also runs at 2014, where
-COBOL0900 is the expected diagnosis and no second one may appear (a statement of ANY verb whose own operands name a message-tag item whose entry the compilation walks, or ACTIVATE a function or method whose signature has one, its RETURNING item or a formal parameter, binds to a no-op below 2023, in every SET format as in MOVE, DISPLAY and INVOKE: `StatementBinder.NamesGatedMessageTag` asks it once, at the funnel every statement passes through, over the statement's own operands and not those of a statement nested in it, and selects the activated method through every receiver an invocation can name, a typed item, a class-name, an interface-typed reference, SELF, SUPER, an object view and a previous segment, by the binder's own diagnostic-free probe, `OoBinder.InvokedMethodsOf` and `InvokedMethodOf`; and an item read from an imported assembly, `DataItem.IsImported`, which has no entry here and so no gate, is bound and checked at every edition); an EC-MCS name at 2014 stays COBOL0878
+COBOL0900 is the expected diagnosis and no second one may appear (a statement of ANY verb whose own operands name a message-tag item whose entry the compilation walks, or ACTIVATE a function or method whose signature has one, its RETURNING item or a formal parameter, binds to a no-op below 2023, in every SET format as in MOVE, DISPLAY and INVOKE: `GatedMessageTagScreen.NamesGatedMessageTag` asks it once, at the funnel every statement passes through, over the statement's own operands and not those of a statement nested in it, and selects the activated method through every receiver an invocation can name, a typed item, a class-name, an interface-typed reference, SELF, SUPER, an object view and a previous segment, by the binder's own diagnostic-free probe, `InvokedMethodProbe.InvokedMethodsOf` and `InvokedMethodOf`; and an item read from an imported assembly, `DataItem.IsImported`, which has no entry here and so no gate, is bound and checked at every edition); an EC-MCS name at 2014 stays COBOL0878
 (`pb374-ec-mcs-name-below-2023`).
 
 ### 7.2 Two run units
@@ -986,7 +986,7 @@ communication facility's slice 2 builds.
 | Slice | Content | Closes |
 |---|---|---|
 | S0 | `unit:PlatformAssumptionTests` (§7.2) green on Windows and Linux CI. **If the kill or backlog witness fails on Windows, stop:** no runtime slice starts, and the owner re-decides the 2023 transport with §8's liveness-byte design as the candidate. A failed rename witness only switches that OS to `McsPublishByte` publishing (§5.4.1) | |
-| S1 | the type: `PicCategory.MessageTag`, `CobolClass.MessageTag`, `StorageForm.MessageTagRef`, the slot, `MessageTag`, NULL, VALUE, SET Format 17, relation Format 3 and strongly-typed groups, INITIALIZE, argument passing; COBOL1943, COBOL2205 and `MessageTagRecovery` retire; §7.1's cases for these; one witness per class rule of §2.3 and row of §4.6; DOC-A.1-212, -125, -46, D-SET17, D-MCS-ARG, CONFORMANCE §4 item 1's MESSAGE-TAG and SET paragraphs; the user guide's tag section; the §2023:8.8.4.2.14 gap note | GR-13.18.60.4-9, SR-13.18.60.3-21, SR-14.9.39.3-35, GR-14.9.39.4-40, -41, GR-8.4.3.10.4-4, GR-8.8.4.2.1-9, DOC-A.1-212; witnesses for §4.6's CONFORMS rows |
+| S1 | the type: `PicCategory.MessageTag`, `Table2Class.MessageTag`, `StorageForm.MessageTagRef`, the slot, `MessageTag`, NULL, VALUE, SET Format 17, relation Format 3 and strongly-typed groups, INITIALIZE, argument passing; COBOL1943, COBOL2205 and `MessageTagRecovery` retire; §7.1's cases for these; one witness per class rule of §2.3 and row of §4.6; DOC-A.1-212, -125, -46, D-SET17, D-MCS-ARG, CONFORMANCE §4 item 1's MESSAGE-TAG and SET paragraphs; the user guide's tag section; the §2023:8.8.4.2.14 gap note | GR-13.18.60.4-9, SR-13.18.60.3-21, SR-14.9.39.3-35, GR-14.9.39.4-40, -41, GR-8.4.3.10.4-4, GR-8.8.4.2.1-9, DOC-A.1-212; witnesses for §4.6's CONFORMS rows |
 | S2a | `MessagingProtocol`, `IPeerTransport`, their unit tests with `InMemoryTransport`; no socket, no `RunUnit` change | |
 | S2b | `SocketTransport`, `PeerLink`, `MessagingPeer`, `MessagingSettings`, server start-up and pending bells, `End` in `Terminate`, `McsStartByte`, the `RuntimeConfig` rows; behavior-neutral for existing tests; D-MCS-TRANSPORT | |
 | S3 | binding: `MessagingBinder`, the screens, the three nodes, the grammar renames and RECEIVED, with refusal goldens; `StatementBinder` still answers COBOL1578 and the EC-MCS decline stands | FMT-14.9.31.2, FMT-14.9.38.2, SR-14.9.31.3-1 to -3, SR-14.9.38.3-1 to -4 |

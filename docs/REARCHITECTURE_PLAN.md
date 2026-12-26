@@ -154,7 +154,7 @@ aspirational — it is a scheduled deliverable and a *cross-cutting architectura
   Step 12 without it, and `DESIGN-backend-abstraction.md` formalizes it as PHASE-16 M0.) **Phase 16** then
   delivers the full `CilBackend`, gated by a **backend-equivalence harness** (the golden corpus byte-identical across
   `--backend csharp` and `--backend srm`).
-- ⚠ **Neutrality is broader than `Place`.** The backfill review found the leak reaches into `BoundTree.cs` itself
+- ⚠ **Neutrality is broader than `Place`.** The backfill review found the leak reaches into the bound nodes themselves
   (bound *statement* nodes carrying C# path/identifier strings — `BoundSearch.IndexField/DependCount/DynTable`,
   `BoundSetCapacity.TablePath`, `CapacityRegisterPlace.TablePath`, `BoundIndexRef.IndexField`)
   and into the whole **program skeleton** (PC dispatcher, `ICobolProgram` ABI, USE/`__IoCheck`, GLOBAL bridges, entry
@@ -218,7 +218,7 @@ Every later phase leverages them instead of hand-rolling; this ordering changes 
 | Exec | Work |
 |------|------|
 | **A** | **Source-generated exhaustive bound-tree visitor.** `WiseOwl.Cobol.Compiler.SourceGen` is a Roslyn incremental generator (`BoundVisitorGenerator` + `[BoundNode]` + generated `Accept<T>`/`IBound*Visitor<T>` + `BoundStatementTree.StatementChildren`); the walkers, the emitter dispatch and the renderers use it. |
-| **B** | **`BinderDriver` → immutable `BoundCompilation`:** the declared `GroupTail` manifest with the `VersionConformancePass` as the NAMED terminal pass; one DAG + DEBUG watermark gate; sealed `IReadOnly` binder collections; the ONE scope-aware `SymbolTable` (`TryResolve`/`TryResolveIndex`/`IndexCellOf` over explicit `Scope`, per binder). |
+| **B** | **`CompilationGroupBinder` → immutable `BoundCompilation`:** the declared `GroupTail` manifest with the `VersionConformancePass` as the NAMED terminal pass; one DAG + DEBUG watermark gate; sealed `IReadOnly` binder collections; the ONE scope-aware `SymbolTable` (`TryResolve`/`TryResolveIndex`/`IndexCellOf` over explicit `Scope`, per binder). |
 | **C** | **Unified data model:** collected facts feed `StorageFormPass`; readers use `Storage`/`RecordLayout` (SR8 enforced, COBOL1539); `Binding/Model/` + `PlaceDecorator` + `StrongTypeModel` + `PictureAnalyzer`. |
 | **D** | **Both god classes dissolved;** structural `Place`; FUNCTION-arg grammar; no IntrinsicRenderer static channel. |
 | **E** | **The inline edition gates are folded into the two-arm `VersionConformancePass`** (each row in the version matrix); the canonical §1.1 gating-exception ledger is in `DESIGN-version-conformance-pipeline.md`. |
@@ -273,7 +273,7 @@ are corrections/extensions, not missing pillars. Each refinement applies to the 
 file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
 
 - **R1 — Backend-neutrality is broader than `Place`** *(→ PHASE-05/06/07, PHASE-16).* The C#-leak reaches into
-  `BoundTree.cs` itself (bound *statement* nodes carry C# path/identifier strings: `BoundSearch.IndexField/DependCount/
+  the bound nodes themselves (bound *statement* nodes carry C# path/identifier strings: `BoundSearch.IndexField/DependCount/
   DynTable`, `BoundSetCapacity.TablePath`, `CapacityRegisterPlace.TablePath`, `BoundIndexRef.IndexField`)
   and into the whole **program skeleton** (PC dispatcher, `ICobolProgram` ABI, USE/`__IoCheck`,
   GLOBAL bridges, entry wrapper, file registration) — none covered by the original P07. Fold in the exact PHASE-05/06/07
@@ -298,7 +298,7 @@ file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
   register, RENAMES alias) from real stored ones. *(SURVEY-xcut-data-model-coherence.md)*
 - **R5 — Encapsulation: pillars adequate, 4 refinements** *(→ PHASE-06/07/09).* The plan's `BinderContext` +
   `SymbolTable` + immutable `BoundCompilation` (deleting `MarkStoreAsImage`) fix all three worst offenders (emitter
-  mutating `DataItem`; the bind pipeline living inside the emitter, now `BindPipeline` run by `BinderDriver`; the public-dictionary
+  mutating `DataItem`; the bind pipeline living inside the emitter, now `BindPipeline` run by `CompilationGroupBinder`; the public-dictionary
   blackboard). Refinements: (a) the P6 `OoBindCallbacks` seam temporarily re-introduces an emitter→binder callback —
   P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
@@ -373,7 +373,7 @@ already-derivable coverage; none change the pipeline.
   `wiseowl/cases/`), each with a metadata header (`rules`, `accept`, `source-format`); refused programs are
   `wiseowl/diagnostics/<id>.json` files (`refuse-at`, `expect`); `ConformanceSuiteTests` is the runner
   (conformance-suite/README.md). Matrix rows: `tests/version-matrix/constructs/` (+ `reserved-words.json`); regen `.g.cs` via
-  `scripts/gen-constructs.ps1` / docs via `gen-vcr.ps1`, `gen-diagnostics-doc.ps1`.
+  `scripts/gen-constructs.ps1` / docs via `gen-vcr.ps1`, `gen_diagnostics.py`.
 - Work register: `python scripts/spec/work.py check` (frontmatter well-formed, and the register against the inventory).
 
 ## §10 Document map (post-consolidation)
@@ -825,7 +825,7 @@ open:
 
 1. **The seam is untested by a real consumer.** `CodeGenBackend` with one implementation is a contract, not a
    proven abstraction — nothing forces the tree to be genuinely neutral. A single C# string can creep back into a
-   node (as `BoundSetCapacity.TablePath` `BoundTree.cs:516` and `BoundSearch` `BoundTree.cs:531` show today) and
+   node (as `BoundSetCapacity.TablePath` and `BoundSearch` show today) and
    nothing fails until someone tries to write the second backend, years later.
 2. **The owner-emphasized goal has no delivery vehicle.** `project_dual_backend_goal` is a durable directive ("a
    direct CIL/IL backend must be droppable in later WITHOUT touching the frontend, binder, or bound tree"). The plan
@@ -1055,11 +1055,11 @@ lowering **privately**, and the tree it prints is the SAME emit tree the C# prin
 | Concern | AS-IS location |
 |---|---|
 | The `CodeGenBackend` seam (CIL adds a sibling impl) | `Compiler/Backend/CodeGenBackend.cs`; `Backend.CSharp/RoslynBackend.cs:16` (`RoslynBackend : CodeGenBackend`; refs cached `:95-98`) |
-| Bind/emit split (P6-extracted) | `Binding/BinderDriver.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
+| Bind/emit split (P6-extracted) | `CompilationGroupBinder.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
 | `Place.Read()/Write()` C# strings (P7 Step 11 removes) | `Binding/Model/Place.cs:22-25` + every subtype |
-| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `Binding/Bound/BoundTree.cs:238` (`BoundIndexRef.IndexField`), `:1749` (`SetIndexTarget.IndexField`), `:1843` (`BoundSearch.IndexField`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
+| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `BoundIndexRef.IndexField` (`BoundExpr.cs`), `SetIndexTarget.IndexField` (`BoundSetTarget.cs`), `BoundSearch.IndexField` (`BoundSearch.cs`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
 | Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |
 | The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `Backend.CSharp/DispatchEmitter.cs:76-104` |
-| Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/BoundTree.cs` `[BoundNode]`) |
+| Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/`, `[BoundNode]`) |
 | The runtime catalogue (`RuntimeRefs` for the lowering, `RuntimeMembers` for the IL emitter) | `DESIGN-backend-abstraction.md §2.3`; `Compiler.SourceGen/RuntimeMembersGenerator.cs`; `Backend.Cil/Catalog/` |
 | CLI options (add `--backend`) | `Cli/Program.cs`, `Cli/Backends.cs` (the back end is an argument of `CompilerDriver.Compile`, never an `Options` property) |

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `alphabet-clause`
-- **Rule:** ISO [§2023:12.3.7.3 SR14](../../../standard/2023/clause-12/#12-3-7-3-sr14)
+- **Rule:** ISO [§2023:12.3.7.3 SR11](../../../standard/2023/clause-12/#12-3-7-3-sr11), SR14 / [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7), GR7k.5, GR7k.6, GR10, GR12 / [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:8.3.3.6.4 GR1](../../../standard/2023/clause-8-3/#8-3-3-6-4-gr1)
 - **At `--std 85`:** [§1985:VI.4.5.3 SR3](../../../standard/1985/section-vi-4/#vi-4-5-3-sr3) / [§1985:VI.4.5.3 SR4a](../../../standard/1985/section-vi-4/#vi-4-5-3-sr4) / [§1985:VI.4.5.3 SR4b](../../../standard/1985/section-vi-4/#vi-4-5-3-sr4) / [§1985:VI.4.5.3 SR5](../../../standard/1985/section-vi-4/#vi-4-5-3-sr5)
 
 An ALPHABET clause specified with a literal phrase violates one of ISO [§2023:12.3.7.3 SR14](../../../standard/2023/clause-12/#12-3-7-3-sr14)'s sub-rules (the message names which): a) a given character shall not be specified more than once in that ALPHABET clause; b1/c1) each numeric literal shall be an unsigned integer with a value from one through the maximum number of characters in the native alphanumeric / national character set; b2/c2) each noninteger literal shall be an alphanumeric / a national literal; b3/c3) each such literal, when a THROUGH or ALSO phrase is specified, shall be one character in length. (b4/c4 — the character count shall not exceed the native set's — follows from a): distinct characters of a set cannot outnumber the set. An unsupported code-name is COBOL1907, SR15; a form violation of the clause itself is the COBOL0898 band.)

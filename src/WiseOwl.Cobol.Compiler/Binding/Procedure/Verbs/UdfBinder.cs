@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -51,7 +52,7 @@ using Core = CobolParserCore;
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
 /// and BindFlatSequence chokepoints ask. The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
 /// gate exception (fires on RECOGNITION, pre-hoist), moved VERBATIM.</summary>
-internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
+internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The statement-scoped pre-op list this binder registers each activation on: the shared
     /// <see cref="ProcedureBindState.PendingPreOps"/>, which <see cref="OperandEvaluationWindow"/> marks and drains.</summary>
@@ -81,14 +82,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
-            ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
-                $"FUNCTION {name.ToUpperInvariant()} is declared in the REPOSITORY paragraph but the compilation "
-                + "group contains neither a FUNCTION-ID definition specified BEFORE this source element nor a "
-                + $"FUNCTION-ID … IS PROTOTYPE for it ({FunctionDetailsRule}: a definition that follows this "
-                + "element is not \"specified previously\") — declare a function prototype "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:11.4 / §2002:12.2.7.2 SR10", "§2023:11.5 / §2023:12.3.8.3 SR10",
-                    y2014: "§2014:11.5 / §2014:12.3.7.2 SR10")}) so its signature is available for a separately-compiled or later target, or place the "
-                + "definition ahead of this element");
+            ctx.Edition.Error(DiagnosticArms.UserFunctionPrototypeUnresolved.DefinitionFollowsElementNotSpecifiedPreviously,
+                name.ToUpperInvariant(), FunctionDetailsRule);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, pointer: null);
@@ -122,12 +117,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
-            ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
-                $"FUNCTION {name.ToUpperInvariant()}: function-pointer '{name}' is restricted to function-prototype "
-                + $"'{proto.ToUpperInvariant()}', but the compilation group contains neither a FUNCTION-ID "
-                + $"definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({FunctionDetailsRule}) "
-                + "— the prototype supplies the characteristics of the activated function "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4")}) and the result's description");
+            ctx.Edition.Error(DiagnosticArms.UserFunctionPrototypeUnresolved.FunctionPointerRestrictedFunctionPrototypeCompilation,
+                name.ToUpperInvariant(), name, proto.ToUpperInvariant(), FunctionDetailsRule);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, new BoundFieldOperand(pointer));
@@ -148,10 +139,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // and the activation is that refusal's cascade (kb/Work PB7364). A signature from elsewhere that lacks it is
             // refused here, under the same rule.
             if (!ctx.Edition.NoteCauseReportedAtEntry(fn.Definition))
-                ctx.Edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
-                    $"FUNCTION {name.ToUpperInvariant()}: the function \"{fn.Externalized}\" specifies no RETURNING phrase, so it delivers "
-                    + "no result to activate; the RETURNING phrase shall be specified in a function definition and in a function "
-                    + "prototype definition (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR3", "§2023:14.2.2 SR3", "§2014:14.2.2 SR3") + ")");
+                ctx.Edition.Error(DiagnosticArms.FunctionIdReturningRequired.FunctionSpecifiesNoReturningPhraseDelivers,
+                    name.ToUpperInvariant(), fn.Externalized);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} RETURNING");
         }
 
@@ -182,7 +171,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         using var crossing = ctx.Data.Procedure.ShowsValues.Push(false);   // an argument is evaluated for its formal parameter (§2023:14.2.3 GR9), whatever shows the function's result
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
-            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, function: null));
+            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.Arguments.BindArgOperand(a, function: null));
 
         // Positional correspondence (§2023:14.8.2.1): one argument per USING formal, "with the exception of trailing
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the
@@ -190,12 +179,13 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // missing trailing slot as the omitted carrier (§2023:8.4.3.2.4 GR7), exactly as they do for CALL.
         if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
-            ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule, pointer is null && fn.Formals.Count == 0
-                ? $"FUNCTION {name.ToUpperInvariant()}: {host.Intrinsic.ParenthesisNotOfTheFunction}"
-                : $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
-                + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
-                + "formals, and only trailing OPTIONAL formals may be omitted ("
-                + EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount) + ")");
+            if (pointer is null && fn.Formals.Count == 0)
+                ctx.Edition.Error(DiagnosticArms.UserFunctionArgumentRule.Function, name.ToUpperInvariant(),
+                    host.Intrinsic.Tail.ParenthesisNotOfTheFunction);
+            else
+                ctx.Edition.Error(DiagnosticArms.UserFunctionArgumentRule.FunctionTakesArgumentGivenArgumentsCorrespond,
+                    name.ToUpperInvariant(), fn.Formals.Count, operands.Count,
+                    EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arity");
         }
 
@@ -219,10 +209,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 // shape, which CallEmitter renders for every Omitted BoundCallArg) and GR7 holds in the function.
                 if (!fn.Formals[i].Optional)
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.FunctionOmittedNeedsOptional,
-                        $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}: OMITTED corresponds to formal "
-                        + $"parameter '{fn.Formals[i].Item.DisplayName}', which the function's procedure division "
-                        + "header does not describe with the OPTIONAL phrase (ISO §2023:8.4.3.2.3 SR9)");
+                    ctx.Edition.Error(DiagnosticArms.FunctionOmittedNeedsOptional.OmittedCorrespondsFormalParameterFunctionProcedure,
+                        name.ToUpperInvariant(), i + 1, fn.Formals[i].Item.DisplayName);
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} OMITTED");
                 }
                 callArgs.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true) { Formal = fn.Formals[i].Item });
@@ -242,13 +230,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // model, class index by §2023:13.18.60.4 GR10) would pass it. Fail-open on an undecidable
             // class, exactly as the CALL screen does.
             if (formal.ByValue && ParameterConformance.ValueArgumentClass(operand)
-                    is { } cls and not (CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer))
+                    is { } cls and not (Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer))
             {
-                ctx.Edition.Error(DiagnosticCatalog.ByValueArgumentClass,
-                    $"FUNCTION {name.ToUpperInvariant()} argument {i + 1} is of class "
-                    + $"{IntrinsicArgumentRules.ClassNameOf(operand, cls)}; an argument passed to a BY VALUE formal parameter "
-                    + "shall be of class numeric, object, or pointer ("
-                    + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR8", "§2023:8.4.3.2.3 SR10", y2014: "§2014:8.4.2.2.2 SR10") + ")");
+                ctx.Edition.Error(DiagnosticArms.ByValueArgumentClass.FunctionArgumentClassArgumentPassedValue, name.ToUpperInvariant(),
+                    i + 1, OperandClass.ClassNameOf(operand, cls));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");
             }
             // Every argument FORM §2023:8.4.3.2.3 SR8 names has an arm in UdfArg, so an operand it has no arm for is a bound
@@ -359,7 +344,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 Format 9) is "any identifier that is not permitted as
             // a receiving operand" (GR5 b) — a unique pointer item created at the reference — so it crosses BY
             // CONTENT (BY VALUE to a BY VALUE formal, SR10's class pointer) on the carrier CALL's address argument
-            // uses (CallBinder.AddressArg), never by reference to storage it does not have.
+            // uses (CallArgumentBinder.AddressArg), never by reference to storage it does not have.
             BoundAddressOperand ao => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, null)
             { Address = ao },
             _ => null,
@@ -373,11 +358,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// resolves to a data item — a function-identifier, keyword-omitted or not, is "not specified as a receiving
     /// operand" by §2023:8.4.3.2.3 SR1); an object property and an object data item are named exceptions; and the
     /// receiving-operand prohibitions are the ONE table the receiving chokepoint reports
-    /// (<see cref="ExpressionBinder.PermitsReceiving"/>).</summary>
+    /// (<see cref="ReceivingOperandBinder.PermitsReceiving"/>).</summary>
     private bool IsReferenceIdentifier(Core.FunctionArgumentContext a, Place place) =>
         WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression()) is { } dref
         && ctx.Refs.NamedItem(dref) is not null
         && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref)
         && !ctx.Data.Oo.IsObjectData(place.Item)
-        && host.Expr.PermitsReceiving(dref, place);
+        && host.Receiving.PermitsReceiving(dref, place);
 }

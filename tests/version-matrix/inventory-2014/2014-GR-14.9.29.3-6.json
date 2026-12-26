@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.29.3-6",
  "rule-digest": "bf57de434ded",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AreaRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AreaRecord; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/14.9.51-WRITE/pb5579_write_file_exceptions",
  "notes": "§2014:14.9.29.3 GR6. A record-less FD read INTO takes the RECORD clause's sizes: fixed: pb345_record_less_fd_area_2023; VARYING range FROM 0 TO 10: pb5579_write_file_exceptions (a compiler taking the minimum would change the INTO line)."
 }

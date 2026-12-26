@@ -1,0 +1,49 @@
+{
+  "name": "EmptyParenthesesOnDataReference",
+  "code": "COBOL2309",
+  "id": "empty-parentheses-on-data-reference",
+  "severity": "error",
+  "title": [
+    "A data reference is followed by parentheses with nothing inside them — WS-X() or WS-X( ). ISO §2023:8.4.2.3.2 ",
+    "writes a subscript list as ( subscript … ), at least one subscript, and §2023:8.4.3.3.2 a reference modifier as ",
+    "( leftmost-position : [ length ] ). Empty parentheses are the zero-argument form of a function-identifier ",
+    "(§2023:8.4.3.2.2 brackets argument-1 inside them), which a data-name is not."
+  ],
+  "rule1985": "§1985:IV.4.3.8.2.2 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.3.2",
+  "doc": [
+    "A data reference followed by EMPTY parentheses. The grammar's subscript capture admits",
+    "the empty group because the keyword-omitted function-identifier's zero-argument list rides it."
+  ],
+  "arms": [
+    {
+      "name": "ParenthesesNothingInsideThemFollowData",
+      "template": [
+        "{0}: {1} '{2}': parentheses with nothing inside them follow a data reference. A {cite0} Remove the parentheses, or ",
+        "write the subscript."
+      ],
+      "citations": [
+        {
+          "y1985": "subscript list writes at least one subscript (§1985:IV.4.3.8.2.2) and a reference modifier a leftmost character position (§1985:IV.4.3.8.4.2); a function-identifier writes its parentheses only around at least one argument (§1985:IV.4.3.8.3.2).",
+          "later": "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier with no arguments (ISO §2023:8.4.3.2.2).",
+          "y2002": "subscript list writes at least one subscript (ISO §2002:8.4.1.2.1 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2002:8.4.2.3.1); empty parentheses belong only to a function-identifier with no arguments (ISO §2002:8.4.2.2.1).",
+          "y2014": "subscript list writes at least one subscript (ISO §2014:8.4.1.2.1 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2014:8.4.2.3.1); empty parentheses belong only to a function-identifier with no arguments (ISO §2014:8.4.2.2.1)."
+        }
+      ]
+    },
+    {
+      "name": "ParenthesesNothingInsideThemFollowDataReference",
+      "template": [
+        "'{0}': parentheses with nothing inside them follow a data reference. A {cite0} Remove the parentheses, or write the ",
+        "subscript."
+      ],
+      "citations": [
+        {
+          "y1985": "subscript list writes at least one subscript (§1985:IV.4.3.8.2.2) and a reference modifier a leftmost character position (§1985:IV.4.3.8.4.2); a function-identifier writes its parentheses only around at least one argument (§1985:IV.4.3.8.3.2).",
+          "later": "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier with no arguments (ISO §2023:8.4.3.2.2).",
+          "y2002": "subscript list writes at least one subscript (ISO §2002:8.4.1.2.1 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2002:8.4.2.3.1); empty parentheses belong only to a function-identifier with no arguments (ISO §2002:8.4.2.2.1).",
+          "y2014": "subscript list writes at least one subscript (ISO §2014:8.4.1.2.1 — \"( subscript … )\") and a reference modifier a leftmost position (ISO §2014:8.4.2.3.1); empty parentheses belong only to a function-identifier with no arguments (ISO §2014:8.4.2.2.1)."
+        }
+      ]
+    }
+  ]
+}

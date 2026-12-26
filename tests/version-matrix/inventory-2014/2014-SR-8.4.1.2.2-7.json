@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.1.2.2-7",
  "rule-digest": "3d2aa1d68615",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.SubscriptSegments.cs#BindPositionTemporary",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementSite.cs#BindPositionTemporary",
  "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-condition-name; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7",
  "notes": "§2014:8.4.1.2.2 SR7, one arm: IF E-ONE (ALL) refused COBOL2363 (g2-subscript-all-condition-name; accepted if the bar broke), control IS-FIVE OF TBL (I) (2002-SR-8_4_1_2_2-7). §2014:8.4.1.2.2 SR6 also bars ALL there, and every place SR6 admits ALL takes a data item, so no program separates the two."
 }

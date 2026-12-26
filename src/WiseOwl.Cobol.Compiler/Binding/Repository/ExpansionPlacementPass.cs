@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -93,7 +94,7 @@ internal static class ExpansionPlacementPass
         ResolutionRecord Resolution(Core.RepositoryEntryContext specifier) => CarriedDefinitions.Resolution(table, elements, specifier);
 
         var skeletons = table.Skeletons.Select(source => new PublishedSkeleton(source.Name, source.Identity, source.IsInterface,
-            DataItem.WordIdentifier(source.Name), source.ToRecord(Resolution))).ToList();
+            CsNames.WordIdentifier(source.Name), source.ToRecord(Resolution))).ToList();
 
         var placements = new Dictionary<object, ExpansionPlacement>(ReferenceEqualityComparer.Instance);
         var order = new List<ExpansionToWrite>();
@@ -217,15 +218,12 @@ internal static class ExpansionPlacementPass
             switch (state)
             {
                 case ExpansionFileInspector.TargetFile.Skewed:
-                    edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,
-                        $"the expansion assembly '{path}' for \"{externalized}\" is replaced: {why} (ISO §2023:8.13)");
+                    edition.Warning(DiagnosticArms.RepositoryPreviousBuildSkew.ExpansionAssemblyReplaced, path, externalized, why);
                     break;
                 case ExpansionFileInspector.TargetFile.Foreign:
                     using (edition.At(origin.Entry))
-                        edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                            $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: the expansion's own "
-                            + $"assembly would be '{path}', which {why}; two classes with the same externalized name that are not expansions of one definition "
-                            + "with the same actuals shall not share a run unit (ISO §2023:9.3.12, §2023:9.3.13)");
+                        edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ExpansionOwnAssemblyWouldTwoClasses, RepositoryWord(symbol),
+                            externalized, origin.Skeleton.Name, path, why);
                     break;
             }
             var own = identity with { OwnAssembly = true };
@@ -239,12 +237,10 @@ internal static class ExpansionPlacementPass
             string changed = sameKey ? "members" : ExpansionKey.FirstDifference(mine.Parts, stale.Identity.Parts);
             var referencers = expansionFiles.ReferencersOf(stale.From.AssemblyName);
             using var at = edition.At(origin.Entry);
-            edition.Warning(DiagnosticCatalog.RepositorySignatureDiffers,
-                $"the expansion \"{externalized}\" of {stale.Identity.DefinitionIdentity} USING {string.Join(" ", stale.Identity.ActualIdentities)} in '{stale.From.AssemblyFile}' is stale: "
-                + $"its {changed} changed since it was made, so it is not imported and this compilation makes the expansion. "
-                + (referencers.Count == 0 ? "No assembly of the search space references it."
-                    : $"These were compiled against the earlier class and are its stale callers, to be recompiled: {string.Join(", ", referencers.Select(r => $"'{r}'"))}.")
-                + " (ISO §2023:9.3.12, §2023:8.13)");
+            edition.Warning(DiagnosticArms.RepositorySignatureDiffers.ChangedSinceMadeNotImportedCompilation, externalized,
+                stale.Identity.DefinitionIdentity, string.Join(" ", stale.Identity.ActualIdentities), stale.From.AssemblyFile, changed,
+                referencers.Count == 0 ? "No assembly of the search space references it."
+                    : $"These were compiled against the earlier class and are its stale callers, to be recompiled: {string.Join(", ", referencers.Select(r => $"'{r}'"))}.");
         }
 
         // REPO-2 (a warning) for a same-name, different-triple expansion that is merely elsewhere in the search space; COBOL2240 where it
@@ -253,24 +249,20 @@ internal static class ExpansionPlacementPass
             bool shallNot)
         {
             using var at = edition.At(origin.Entry);
-            string what = $"the expansion \"{externalized}\" in '{other.From.AssemblyFile}' expands {other.Identity.DefinitionIdentity} USING "
-                + $"{string.Join(" ", other.Identity.ActualIdentities)}, which is not what this compilation's expansion of that name is: two classes "
-                + $"with different actual parameters are not the same class instance and shall not have the same externalized {edition.Edition.ObjectClassName} "
-                + "within a run unit (ISO §2023:9.3.12, §2023:9.3.13)";
-            if (!shallNot) edition.Warning(DiagnosticCatalog.RepositoryEntryShadowedDiffers, what);
+            var what = DiagnosticArms.RepositoryEntryShadowedDiffers.TwoClassesDifferentActualParametersNot.With(externalized,
+                other.From.AssemblyFile, other.Identity.DefinitionIdentity, string.Join(" ", other.Identity.ActualIdentities),
+                edition.Edition.ObjectClassName);
+            if (!shallNot) edition.Warning(what);
             else
-                edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                    $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: {what}; the two necessarily share a run unit, because that "
-                    + "assembly is one this compilation references or the file this expansion would be written to");
+                edition.Error(DiagnosticArms.ExpandsPhraseInvalid.TwoNecessarilyShareRunUnitBecause, RepositoryWord(symbol), externalized,
+                    origin.Skeleton.Name, what.In(edition.Edition));
         }
 
         void ReportForeignState(object symbol, ExpansionOrigin origin, string externalized, string whyNotApart)
         {
             using var at = edition.At(origin.Entry);
-            edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: the skeleton was compiled under another compile state than this "
-                + $"compilation's, so its expansion must be compiled apart under that state, in an assembly of its own; but {whyNotApart} "
-                + $"({edition.Edition.CiteRuleFrom2002("§2002:9.3.12, §2002:12.2.7.3 GR5", "§2023:9.3.12, §2023:12.3.8.4 GR5", y2014: "§2014:9.3.12, §2014:12.3.7.3 GR5")})");
+            edition.Error(DiagnosticArms.ExpandsPhraseInvalid.SkeletonCompiledUnderAnotherCompileState, RepositoryWord(symbol),
+                externalized, origin.Skeleton.Name, whyNotApart);
         }
 
         // The simple name of the assembly the class or interface a specifier names lives in, or null for a class the standard supplies: the

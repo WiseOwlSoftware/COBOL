@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VII.3.7.3-3",
  "rule-digest": "0d5f13cc6fd6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb524_linage_operand_shapes",
  "notes": "§1985:VII.3.7.3 SR3: \"Integer-2 must not be greater than integer-1.\" Observed at --std 85: FOOTING 6 for 5 lines is refused, FOOTING 5 accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.18.34.3-3).",
  "next": {

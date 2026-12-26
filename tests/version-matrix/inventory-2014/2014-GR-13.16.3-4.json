@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.16.3-4",
  "rule-digest": "10a84cb6d6f7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#BindCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-4; conformance:wiseowl/cases/13.18.63-VALUE/pb563-validate-value-format5-no-connective; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage",
  "notes": "§2014:13.16.3 GR4. Arms: a named format 4 entry used as a condition-name and in SET TO TRUE (2002-GR-13_14_3-4, pb563); unnamed entry, VALIDATE of the subject, VALID, INVALID and ranges (2002-SR-13_16_61_2-20: A3 K, A7 E, B3 K, B8 E); VALIDATE of a superordinate (pb5577-validate-content-stage)."
 }

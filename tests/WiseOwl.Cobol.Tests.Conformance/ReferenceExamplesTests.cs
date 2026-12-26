@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -65,7 +66,7 @@ public abstract class ReferenceExamplesTestsBase<TSlot>
             static (dir, r) =>
             {
                 if (!r.Success)
-                    return (false, Findings(r), $"{r.Status}: {string.Join("\n", r.Errors)}", false, "", "");
+                    return (false, Findings(r), $"{r.Status}: {string.Join("\n", r.Diagnostics.Errors())}", false, "", "");
                 var (ok, output, detail) = CutRunner.Run(Path.Combine(dir, "prog.dll"), dir);
                 return (true, Findings(r), "", ok, output, detail);
             });

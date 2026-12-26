@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -46,7 +48,7 @@ public sealed class RedefinesClassificationTests
     /// <c>BindPipeline.GroupTail</c>). <c>Storage</c> was therefore always <see langword="null"/>,
     /// <c>null is StorageForm.DynamicString</c> always false, and the distinctive assertion passed
     /// UNCONDITIONALLY: an inert assertion in a regression test, in the one test written to police a silent
-    /// mis-model. <see cref="BindFull"/> drives <c>BinderDriver.Bind</c>, whose group tail runs the pass even
+    /// mis-model. <see cref="BindFull"/> drives <c>CompilationGroupBinder.Bind</c>, whose group tail runs the pass even
     /// when bind diagnostics exist (the driver fails the COMPILE afterwards), so the field is populated and the
     /// assertion has something to be false about.</para>
     /// <para>⛔ AND WHAT THE REAL RUN MEASURED CORRECTED THE CLAIM THE TEST WAS WRITTEN TO HOLD. The shipping
@@ -141,7 +143,7 @@ public sealed class RedefinesClassificationTests
     private static DataItem Item(DataBinder d, string name) => d.State.Forest.ItemNamed(name);
     private static DataItem Item(DataBindResult d, string name) => d.Forest.ItemNamed(name);
 
-    /// <summary>Bind a WORKING-STORAGE fragment through the WHOLE pipeline — <c>BinderDriver.Bind</c>, whose
+    /// <summary>Bind a WORKING-STORAGE fragment through the WHOLE pipeline — <c>CompilationGroupBinder.Bind</c>, whose
     /// <c>BindPipeline.GroupTail</c> runs <c>StorageFormPass</c>, the only writer of
     /// <see cref="DataItem.Storage"/>. Use this (never <see cref="Bind"/>) for any assertion on a fact the group
     /// tail computes; the resolve-only helper leaves those fields null and makes such an assertion inert.
@@ -170,7 +172,7 @@ public sealed class RedefinesClassificationTests
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var ed = new EditionContext(dialect);
-            var bound = new BinderDriver().Bind(tree!, ed);
+            var bound = new CompilationGroupBinder().Bind(tree!, ed);
             return (bound.Units[0].Data, ed);
         }
         finally { FileHarness.TryDelete(path); }
@@ -206,7 +208,7 @@ public sealed class RedefinesClassificationTests
     /// where §2023:14.9.3.4 GR9's null-seeding writes. What a REDEFINES class lacks is the CARRIER — the slots live
     /// on a StorageCell, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a stored string
     /// backing does not. That is a property of the carrier, not of the leaf, so it is a SECOND question asked
-    /// in ComputeTier rather than a residue in the shared gate DataBinder.ByteWindowResidueOf, which
+    /// in ComputeTier rather than a residue in the shared gate RedefinesClassLayout.ByteWindowResidueOf, which
     /// refuses nothing.</para></summary>
     [Fact]
     public void TierD_NestedPointerLeaf_StagedLoud()
@@ -376,7 +378,7 @@ public sealed class RedefinesClassificationTests
     {
         var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
         Assert.Empty(ed.Diagnostics);
-        var item = d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).Last(i => i.CobolName == "A");
+        var item = d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Last(i => i.CobolName == "A");
         Assert.Equal(inAnArea, item.Class is { Tier: RedefinesTier.StringCanonical, Members.Count: 1, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, item));
     }
 
@@ -402,7 +404,7 @@ public sealed class RedefinesClassificationTests
     {
         var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
         Assert.Empty(ed.Diagnostics);
-        Assert.Equal(holder, d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).First(static i => i.CobolName == "A").Class?.Canonical.CobolName);
+        Assert.Equal(holder, d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).First(static i => i.CobolName == "A").Class?.Canonical.CobolName);
     }
 
     [Fact]

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.37.1",
  "rule-digest": "2a7166dc4bbd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.37@2014-FORMATTED-TIME-function/2014-FMT-15_37_1; conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_2-p4; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.41-FORMATTED-TIME-function/AR-15_41_3-4; conformance:cases/15.41.4-Returned-value-rules/formatted_time_seconds_channel; conformance:cases/15.37@2014-FORMATTED-TIME-function/2014-FMT-15_37_1-2",
  "notes": "§2014:15.37.1 general format. Arms by suite case: 2014-GR-15_3_1_2_1_2-p4 [any]. Further cases kept: l1_formatted_time_offset_normalization, AR-15_41_3-4, formatted_time_seconds_channel. Arms by placed program: 15.37.1-one-argument-refused (refused, COBOL1504) [the first argument alone]; 15.37.1-four-arguments-refused (refused, COBOL1504) [a fourth argument]."
 }

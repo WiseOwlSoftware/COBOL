@@ -109,16 +109,10 @@ internal static class OptionsBinder
         string name = ec.entryConventionName().GetText();
         using var _ = edition.At(ec);
         if (EntryConventionForbiddenIn(ec) is { } element)
-            edition.Error(DiagnosticCatalog.EntryConventionViolation, $"the ENTRY-CONVENTION clause is specified in "
-                + $"{element} — it may be specified only in a class, function, function-prototype, interface or "
-                + "program-prototype definition, or a program definition that is not contained within another "
-                + $"program ({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.2 SR1", "§2023:11.9.7.3 SR1", y2014: "§2014:11.9.6.2 SR1")})");
+            edition.Error(DiagnosticArms.EntryConventionViolation.EntryConventionClauseSpecifiedMaySpecified, element);
+        // The item of the implementor-defined list, under each edition's own number.
         if (!CobolNames.Same(name, "COBOL"))
-            edition.Error(DiagnosticCatalog.EntryConventionViolation, $"ENTRY-CONVENTION IS {name}: this "
-                + "implementation defines no entry-convention-name — the meaning of one is implementor-defined "
-                + $"({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.3 GR2", "§2023:11.9.7.4 GR3", y2014: "§2014:11.9.6.3 GR3")}) and the only convention provided is COBOL "
-                // The item of the implementor-defined list, under each edition's own number.
-                + $"({edition.Edition.Choose("Annex B.1 item 44", "Annex A.1 item 64", y2002: "Annex B.1 item 44", y2014: "Annex A.1 item 56")})");
+            edition.Error(DiagnosticArms.EntryConventionViolation.ImplementationDefinesNoEntryConventionName, name);
     }
 
     /// <summary>The source element §2023:11.9.7.3 SR1 leaves out that <paramref name="ec"/> is written in, or null when
@@ -171,20 +165,9 @@ internal static class OptionsBinder
             // STANDARD-BINARY came with COBOL-2014, which lists it as processor-dependent (§2014:A.3 item 2) and not as obsolete;
             // COBOL-2023 adds the obsolescence. Below 2014 the construct gate (COBOL0900) speaks too, so the sentence names the
             // edition it targets.
-            edition?.NotProvided(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY "
-                + edition.Edition.Cite(
-                    "is a processor-dependent element of COBOL-2014 (targeting COBOL-85) (ISO Annex A.3 item 2, §2014:3.2.5) for which "
-                    + "support is not claimed",
-                    "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
-                    + "(§2023:4.2.6); it is also obsolete (§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3)",
-                    y2002: "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002) (ISO Annex A.3 item 2, §2014:3.2.5) "
-                    + "for which support is not claimed",
-                    y2014: "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
-                    + "(§2014:3.2.5)")
-                // the methods the edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD; STANDARD-DECIMAL begins in 2014);
-                // COBOL-85 has no OPTIONS paragraph (COBOL0804)
-                + edition.Edition.Choose("", ". Use NATIVE or STANDARD-DECIMAL",
-                    y2002: ". Use NATIVE or STANDARD", y2014: ". Use NATIVE or STANDARD-DECIMAL"));
+            // the methods the edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD; STANDARD-DECIMAL begins in 2014);
+            // COBOL-85 has no OPTIONS paragraph (COBOL0804)
+            edition?.NotProvided(DiagnosticArms.ArithmeticStandardBinaryUnsupported.ArithmeticStandardBinaryProcessorDependentLanguage);
             return ArithmeticMode.StandardBinary;
         }
         return m.STANDARD_DECIMAL() is not null ? ArithmeticMode.StandardDecimal
@@ -195,7 +178,7 @@ internal static class OptionsBinder
     /// <summary>The FLOAT-DECIMAL clause (ISO §2023:11.9.9) — DECLINED, accepted inert with the §2023:4.2.6 ¶3 warning
     /// (COBOL2424, kb/Work R43). Annex A.3 item 13 makes the clause dependent "both on the capabilities of the
     /// processor and on support for the standard decimal floating-point usages", and FLOAT-DECIMAL-16/-34 are not
-    /// provided (A.3 item 19, refused COBOL1564 in <c>PictureAnalyzer.ParseUsage</c>). Every rule the clause
+    /// provided (A.3 item 19, refused COBOL1564 in <c>UsageKeywords.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
     /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
     /// filled would be read by nobody, which is what an inert clause's model looks like when it
@@ -250,10 +233,7 @@ internal static class OptionsBinder
             if (constants.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k)
                 return LiteralFill(sections, k.WrittenLiteral, $"constant-name {name}, standing for {k.StandsFor} "
                     + "(ISO §2023:13.10.4 GR1),", figurative: false, edition);
-            edition?.Error(DiagnosticCatalog.OptionsInitializeFillLiteral, $"the INITIALIZE clause's fill {name} is "
-                + "neither a literal nor a constant-name in scope — literal-1 shall be a one-byte "
-                + "hexadecimal-alphanumeric literal, written X\"nn\" (or X'nn') or as a constant-name that stands for "
-                + "one (ISO §2023:11.9.10.3 SR1; §2023:13.10.3 SR2)");
+            edition?.Error(DiagnosticArms.OptionsInitializeFillLiteral.InitializeClauseFillNeitherLiteralNor, name);
             return new OptionsInitialize(sections, OptionsFill.Literal, name, null);
         }
         // §2023:8.8.3.3 GR3: a concatenation-expression fill literal folds to its equivalent literal's raw text
@@ -285,14 +265,9 @@ internal static class OptionsBinder
     {
         char? c = OneByteHexAlphanumeric(raw);
         if (c is null)
-            edition?.Error(DiagnosticCatalog.OptionsInitializeFillLiteral, $"the INITIALIZE clause's fill "
-                + $"{described} is not a one-byte hexadecimal-alphanumeric literal — literal-1 shall be "
-                + "written in the format-2 alphanumeric form X\"nn\" (or X'nn'), exactly two hexadecimal "
-                + "digits (ISO §2023:11.9.10.3 SR1; §2023:8.3.3.2.2 format 2; §2023:8.3.3.2.3 SR5)"
-                + (figurative
-                    ? "; the clause's figurative fills are the keywords BINARY ZEROES, HIGH-VALUES, LOW-VALUES "
-                      + "and SPACES, each in that one spelling (ISO §2023:11.9.10.2)"
-                    : ""));
+            edition?.Error(figurative
+                ? DiagnosticArms.OptionsInitializeFillLiteral.InitializeClauseFillNotOneByte
+                : DiagnosticArms.OptionsInitializeFillLiteral.InitializeClauseFillNotOneByteHexadecimal, described);
         // Recovery leaves the byte UNRESOLVED (null), never a guessed one off the rejected literal:
         // InitialStateBackground then falls back to the §2023:11.9.10.4 GR6 no-clause background, so a rejected
         // clause behaves as though it were absent instead of laying down a character the program did not

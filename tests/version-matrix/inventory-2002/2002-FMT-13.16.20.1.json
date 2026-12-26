@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.20.1",
  "rule-digest": "09ce531bf932",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#externalClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ExternalizedSubjects",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#externalClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ExternalizedSubjects",
  "test-ref": "conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-FMT-13_16_20_1; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name",
  "notes": "§2002:13.16.20.1 'IS EXTERNAL [ AS literal-1 ]'. 2002-FMT-13_16_20_1 (01 ... IS EXTERNAL AS \"EXTITEM\") MATCHes at --std 2002. A wrong format would refuse the entry, not print HELLO. pb511_external_as_name (accept 2002) MATCHes and exercises the AS name across separately described programs. The grammar is IS? EXTERNAL externalizedNamePhrase?; BindEntry captures the clause; ExternalizedSubjects carries the name."
 }

@@ -1,0 +1,39 @@
+{
+  "name": "StrongCompareOrdering",
+  "code": "COBOL1535",
+  "id": "strong-compare-ordering",
+  "severity": "error",
+  "title": [
+    "A strongly-typed group whose elementary items include class boolean, message-tag, object, or pointer ",
+    "may be compared only for equality or inequality — an ordering relation on such a group is a syntax ",
+    "error."
+  ],
+  "no1985Reason": "No1985Type",
+  "comment": [
+    "COBOL1535 — the strong-group ordering rule (§2023:8.8.4.2.3 SR4). It once also named the staged",
+    "RENAMES-in-TYPEDEF refusal; that stage is implemented and its descriptor deleted."
+  ],
+  "arms": [
+    {
+      "name": "StronglyTypedGroupContainingBooleanMessage",
+      "template": [
+        "a strongly-typed group containing a {cite0} element may be compared only for equality or inequality (ISO {cite1} — no ",
+        "ordering relation is defined for such a group)"
+      ],
+      "citations": [
+        {
+          "y1985": "boolean, pointer, or object-reference",
+          "later": "boolean, message-tag, object, or pointer",
+          "y2002": "boolean, pointer, or object-reference",
+          "y2014": "boolean, pointer, or object-reference"
+        },
+        {
+          "y1985": "§2002:8.8.4.1.1.2 SR4",
+          "later": "§2023:8.8.4.2.3 SR4",
+          "y2002": "§2002:8.8.4.1.1.2 SR4",
+          "y2014": "§2014:8.8.4.1.1.2 SR4"
+        }
+      ]
+    }
+  ]
+}

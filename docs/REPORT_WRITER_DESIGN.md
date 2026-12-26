@@ -138,7 +138,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
 | GROUP INDICATE | §2023:13.18.28.4 GR1 — "the same effect as a PRESENT WHEN clause" whose condition is true only on the first GENERATE issued for the current DETAIL group after an INITIATE (a), a page advance (b) or a control break (c). The condition is PER DETAIL GROUP (`ReportGroup.GroupIndicatePending`): `ArmGroupIndicate` sets it on every detail at each of the three events, and `GenerateCore` clears it on the GENERATEd detail AFTER its presentation (so the group's own page-fit advance re-arms what its lines read; a SUPPRESSed or all-absent presentation still consumes it (from 2002; at `--std 85` only a group that presented does, §1985:XIII.3.13.4 GR1, VCR row 7.59) — the GENERATE was issued). The entry the clause is written on (`IReportPresence.IndicatedBy`) has a presence slot like a PRESENT WHEN entry, marked by `ReportGroup.SetGroupIndicated`, and `ReportGroup.IsPresent` adds the condition to a marked slot — so an entry that is not indicated is ABSENT (§2023:13.18.41.4 GR2b): its item places nothing and moves no horizontal counter, and from 2002 its LINE takes no line and counts in no page fit test, and it is no addend (§2023:13.18.54.4 GR11). At `--std 85` the clause ignores "the SOURCE or VALUE clause" and supplies spaces (§1985:XIII.3.13.4 GR1), so only the item's slot is marked and the line stays (VCR row 7.104). A page advance the group itself takes makes the condition true between the page fit test and the lines: `PresentBody` asks for the first present line again after it, and the additions, which come before it, ask `IndicatedWhenPrinted`. GENERATE report-name uses the occasion up from 2002 (docs/conformance/3/D-RW-GROUP-INDICATE.md) |
 | USE BEFORE REPORTING | §2023:14.9.49 Format 2 GR8/SR9 — the declarative section binds to the named group (`BoundDeclarative.ReportGroup`). Each statement bound in it is asked two rules in `StatementBinder.BindStatement`: §2023:14.9.49.3 SR11 (it alters no control data item, `ReportWriterBinder.CheckControlDataStores`; the standard does not say whether a performed statement counts, so a store its PERFORMs reach is compiled with the warning COBOL9760 and claimed neither legal nor refused (docs/CONFORMANCE.md D-RW-PERFORMED-CONTROL-STORE), `ReportWriterBinder.WarnOfPerformedControlDataStores` over `ProcedureReach.PerformedBeforeReporting`, kb/Work PB9230) and, at COBOL-85, §1985:XIII.3.20.3 SR5's USE half (in a CF, PH, PF or RF procedure it references no control data the SOURCE half also bars, `ReportWriterBinder.CheckControlDataReferences` over `ReportGroupRules.ControlDataReferenceOf`, COBOL6825). The section runs (a `__RunUse` bounded dispatch) just before the group is produced, and AFTER the group's own sum additions — crossfoot and roll-forward (§1985:XIII.3.20.4 GR10 a)–c), §2023:14.9.49.4 GR9b; `BeginGroup`: `ApplyRolled` (with its own pre-hook presence snapshot) → hook → the printing snapshot, which keeps the declarative ahead of the printing presence). ⛔ **Which declarative runs is chosen per STATEMENT, not per group**: §2023:14.9.49.4 GR4 is headed FORMATS 1 AND 2 — a) the qualifying declarative of the source element containing the GENERATE / TERMINATE, else b) a GLOBAL one of the next containing element, repeated outward. So there is NO per-group hook: every unit that can see a report and has a qualifying declarative in its GR4 chain emits `__BeforeReporting_{uid}(int gi, bool globalOnly)` (a non-GLOBAL case runs only when `!globalOnly`; the tail is `__outer.__BeforeReporting_{uid}(gi, true)` while a container up to the declaring program has a GLOBAL one), and GENERATE / TERMINATE hand the engine that selector (`Generate(name, sel)` / `Terminate(sel)`; cached per instance in `__brSel_{uid}`). The engine keys it by `ReportGroup.Index`, assigned by `AddGroup` in report-description order. `ReportWriterEmitter.EmitBeforeReportingSelectors` / `ChainSelects` |
 | GLOBAL RD | §2023:13.18.27.3 SR1e / §2023:13.18.27.4 GR1–GR2 — `ReportModel.IsGlobal`; `InheritStep.Seed` offers each container's GLOBAL reports to a contained program (`InheritedGlobals.Reports`), which inherits them at the end of its declaration half (`ReportSectionBinder.InheritContainerReports` → `ReportNames.InheritReport` — nearest container first; a nearer report-name hides only the farther report's NAME, never its groups or sum counters), with its groups and its sum counters (GR1: data-names subordinate to a global name are global). ⛔ Two lists: `ReportSectionBinder` is what a unit DECLARES (constructs, validates, binds the description of); `ReportScope.Visible` is what its procedure division can NAME — every report-name / group / counter / USE resolution reads it, pinned by `GlobalReportScopeTests.ProcedureBinding_ResolvesReportsOnlyThroughVisibleReports`. The report is ONE engine in the declaring program, reached through the `__outer` chain (`ReportScope.Depth` → `PlaceTree.ReportEngine(reportIndex, depth)`; the counter places carry the depth). A contained GENERATE / INITIATE / TERMINATE also requires the report's FD to be GLOBAL (§2023:14.9.16.3 SR3/SR4, §2023:14.9.21.3 SR2, §2023:14.9.46.3 SR2 → COBOL2392). SR4 (no GLOBAL in a class) → COBOL1520 |
-| the REPORT-GROUP REFERENCE | ⛔ **ONE funnel, `Binding/ReportGroupResolution.cs`** — THREE sites name a report group by name (`GENERATE data-name-1` §2023:14.9.16.3 SR1, `USE BEFORE REPORTING identifier-1` §2023:14.9.49.3 SR9, and the SUM clause's `UPON data-name-2` §2023:13.18.54.3 SR7 — the DATA-division one, resolved in `ResolveReports`). The two statement sites share the parse rule `reportGroupReference` (`cobolWord ((IN|OF) reportName)?` — §2023:8.4.2.2.2 Format 1's file-report-qualifier, the only qualifier a level-01 group has; §2023:8.4.2.2.3 SR3 makes IN ≡ OF) and the one resolver. It collects EVERY candidate (the groups, and the data items an unqualified name shares its spelling with) and hands the set to the ONE §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous`, which reports **COBOL1920** when more than one survives and owns the `--permissive` disposition (a warning and the first report's group) and the edition's citation, as it does for a sum counter (**COBOL2145**, `CounterResolver.SumCounterFamilyFor`, `ReportItemReferences.SumCounterOperand85`) and a SUM clause's data-name-1 (**COBOL2730**, `ReportSumResolver.ScreenRolledAddend`); each supplies only its words (`AmbiguityWording`), and `QualifiedNameClasses` registers the four as verdict sites; returning on the FIRST match would silently bind the same 01-level name in two RDs to whichever report was written first. |
+| the REPORT-GROUP REFERENCE | ⛔ **ONE funnel, `Binding/ReportGroupResolution.cs`** — THREE sites name a report group by name (`GENERATE data-name-1` §2023:14.9.16.3 SR1, `USE BEFORE REPORTING identifier-1` §2023:14.9.49.3 SR9, and the SUM clause's `UPON data-name-2` §2023:13.18.54.3 SR7 — the DATA-division one, resolved in `ResolveReports`). The two statement sites share the parse rule `reportGroupReference` (`cobolWord ((IN|OF) reportName)?` — §2023:8.4.2.2.2 Format 1's file-report-qualifier, the only qualifier a level-01 group has; §2023:8.4.2.2.3 SR3 makes IN ≡ OF) and the one resolver. It collects EVERY candidate (the groups, and the data items an unqualified name shares its spelling with) and hands the set to the ONE §2023:8.4.2.2.3 SR1 verdict, `ReferenceUniqueness.UniqueOrReportAmbiguous`, which reports **COBOL1920** when more than one survives and owns the `--permissive` disposition (a warning and the first report's group) and the edition's citation, as it does for a sum counter (**COBOL2145**, `CounterResolver.SumCounterFamilyFor`, `ReportItemReferences.SumCounterOperand85`) and a SUM clause's data-name-1 (**COBOL2730**, `ReportSumResolver.ScreenRolledAddend`); each supplies only its words (`AmbiguityWording`), and `QualifiedNameClasses` registers the four as verdict sites; returning on the FIRST match would silently bind the same 01-level name in two RDs to whichever report was written first. |
 | the BEFORE REPORTING RANGE | §2023:14.9.49.4 GR10 — a GENERATE, INITIATE or TERMINATE executed **within the range of** a USE BEFORE REPORTING declarative sets EC-FLOW-REPORT, is **unsuccessful**, and leaves **the state of the report unchanged**. `RunBeforeReporting` — the ONE funnel every presentation path uses — brackets the statement's GR4 selector with `RunUnit.ReportFlow.Enter()/Exit()` (a `finally`, so a fatal EC out of the declarative cannot latch the range), and the three verbs consult `InBeforeReporting` first. ⛔ **The range is the RUN UNIT's, not one report's and not one program's**: GR10 attaches no element qualifier where §2023:14.9.18.4 GR6 attaches one explicitly for EC-FLOW-GLOBAL-GOBACK ("… in the same program as the GOBACK statement"), and the standard's other flow rules read the same way (§2023:14.9.32.4 GR1's "within the range of an input procedure"). A per-`CobolReport` flag would pass `conformance:cases/14.9.49-USE/pb326_flow_report_cross_report` while being wrong. A DEPTH, not a bool — two different groups' declaratives nest. ⛔ **At COBOL-85 the same question is asked at COMPILE time** (§1985:XIII.4.9.3 SR3, second sentence: "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range."; COBOL7234): `VersionConformancePass.GateBeforeReportingPerformRange` reads the static range of each out-of-line PERFORM written in a USE BEFORE REPORTING section through `ProcedureReach.Closure` (§1985:VI.6.21.4 GR11) and reports a GENERATE, INITIATE or TERMINATE there, at the PERFORM, so the run-time rule above is unreachable at 85 |
 | a RESUME in the declarative | §2002:14.8.45.3 GR9 makes the declarative "implicitly performed" by the GENERATE or TERMINATE, so a RESUME it executes ends that statement: AT NEXT STATEMENT continues after it (§2002:14.8.31.3 GR2), AT procedure-name is a GO TO (GR3), and a TERMINATE of several reports goes on with the next implicit TERMINATE (§2002:14.8.42.3 GR4). The selector answers a `DispatchResult` (`Func<int, int>`: `NoHandler` when no declarative qualified, else what `__RunUse` returned; `Normal` in a compilation with no EC model, where no RESUME exists), and `RunBeforeReporting` throws a RESUME action as `RaiseResumeSignal`, the one landing a runtime raise site's RESUME has. The statement's catch is its `BoundActivationSite`, which `ReportWriterBinder.Presenting` gives each presenting statement (each implicit TERMINATE, not the series) whose report has a USE BEFORE REPORTING declarative in the element, and `EcRaiseSites.EmitActivationSite` emits when the unit has a RESUME statement (`PresentsResumableDeclarative`). Nothing after the declarative is performed; the control items a break or TERMINATE swapped for their priors are restored in a `finally` (`GenerateCore`, `TerminateCore`), and the priors are not adopted. Determination D-RESUME-BEFORE-REPORTING (one behaviour at 2002, 2014 and 2023; the 2014/2023 reading and the abandonment policy) |
 | SUPPRESS | §2023:14.9.45 — `SUPPRESS PRINTING` names its GROUP (`BoundSuppress.Group`, `__RPT_n.SuppressPrinting(groupIndex)`), and the engine honours it only while THAT group's own BEFORE REPORTING hook runs (`RunBeforeReporting` scopes `_hookGroup`/`_hookSuppressed`: cleared on entry, restored on exit) — GR1 "only for the report group named in the USE procedure", GR2 current instance only; reached by a PERFORM from elsewhere (§2023:14.9.49.3 SR4) it has no effect. The target group is the lexically-enclosing USE BEFORE REPORTING group, resolved at bind from `BindCursor` ∈ the declarative's pc range (GR1); a SUPPRESS outside such a procedure is COBOL1581 (SR1). GR3 a–d inhibit printing / page advance / NEXT GROUP / LINE-COUNTER, but NOT sum accumulation (GR7, already done in Generate) nor the end-of-group sum reset (GR2) — so a suppressed control footing's totals stay correct (only PRESENT WHEN / ODO absence skips the reset, GR10). Body groups run `EndOfGroupSumReset` on the suppressed path; heading/footing groups (no reset) return after the hook |
@@ -180,11 +180,11 @@ off-by-one through every later counter check.
   `ReportSectionBinder` (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) binds the RD entries;
   `ReportResolver` (`DataBinder.ReportResolution`) resolves them once the data division is built; `ReportItemReferences`
   (`DataBinder.ReportReferences`) answers the report-item refusal other sections ask (`ReportEntryReferenceRefused`,
-  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/ReportScope.cs`,
+  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/Bound/Reports/ReportScope.cs`,
   `DataBindState.Reports`): the reports a unit `Declared`, the `Visible` ones (its own, then its containers' GLOBAL ones),
   each report's `Depth`, the sum counters, the refused PRESENT WHEN conditions, and the name lookups over them
   (`EntriesNamed`, `NearestInScope`; the report entry arm of the one name-set resolver, `NameSet.NearestInNameSet`, reads `EntriesNamed`). The report model types (`ReportModel` and what it holds) are
-  `Binding/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
+  `Binding/Bound/Reports/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
 - `BindReportSection` runs in `DataBinder.Bind` right after `BindFileSection`; `ResolveReports` runs
   post-build after `ResolveFiles` (the FILE STATUS capture-then-resolve pattern — ONE resolution point).
 - **Geometry defaults** per §2023:13.18.39.4 GR3 (HEADING→1; FIRST DETAIL→HEADING; LAST CH→LD else FOOTING else
@@ -301,8 +301,8 @@ off-by-one through every later counter check.
     defines the name runs in `ResolveReports`, over `ReportModel.VaryingNames`, once the whole source element is
     described. A name is read through the scope: `ReportWriterBinder.VaryingExpr` (the operand and expression
     binders, right after the report counters) and the subscript renderer's `ResolveSubscriptName` both ask the symbol
-    table (`SymbolTable.Identify`, `NameClass.ReportVarying`) with `ReferenceResolver.VaryingScope`, the counters in scope for
-    the span of one entry's clause binding, as the reference's site (`ReportSite`): a counter is no data item, so it is in
+    table (`SymbolTable.Identify`, `NameClass.ReportVarying`) with `ReferenceResolver.ReportSite` as the reference's site: the
+    resolver of one entry's clause binding is constructed over the counters in scope there (`BinderContext.InVaryingScope`): a counter is no data item, so it is in
     no data-name table, and the SR2 walk over an RD's entries is the table's too (`ReportNames.VaryingCountersOf`).
     **Emission.** Each placement runs in its own `{ }` block (`EmitVaryingCounters`) that declares every counter in
     scope as the one compose-local `__kv{Uid}` (the counter's `ReportVaryingCounter` `StatementLocal`, spelled by
@@ -343,7 +343,7 @@ off-by-one through every later counter check.
   SR4, SR5, SR6, SR7 and the subscript that SR3 + §2023:8.4.2.3.3 SR2 leave no legal spelling for — at COBOL-2002 alone the
   operand MAY be subscripted (§2002:5.1.3; §2002:13.16.15.2 SR3 says only "may be qualified", and §2014:13.18.16.2 SR3 added the ban),
   so `ReportControlRef` carries the written subscripts as the control's identity (`ReportControlRef.Subscript`,
-  `SubscriptedClauseOperand.Control`), `ReportResolver` resolves them to the occurrence they name (`DataBinder.ResolveClauseOccurrence`,
+  `SubscriptedClauseOperand.Control`), `ReportResolver` resolves them to the occurrence they name (`DataNameOccurrences.ResolveClauseOccurrence`,
   any subscript form, docs/conformance/3/D-CLAUSE-SUBSCRIPT.md) and `PlaceTablePass` builds the prior control's place of that occurrence
   (`PlaceTable.OccurrenceOf`). A subscript read at run time is HELD (`ReportControlModel.Held`): the place reads a field the engine's
   identification assigns (`CobolReport.SetControlIdentification`) as the first act of each GENERATE and TERMINATE, so the save, the
@@ -356,7 +356,7 @@ off-by-one through every later counter check.
   makes an identifier a *qualified-data-name-with-subscripts*, so the SUBSCRIPT is part of the operand — and a
   subscript may be an integer literal, an index-name or an arithmetic expression (§2023:8.4.2.3), none of which has
   a value in the data division. The addend is therefore bound in `ReportWriterBinder.BindReportGroupClauses`
-  through the ONE `ExpressionBinder.BindExpr` (the `PRESENT WHEN` / `VARYING` precedent) and rendered by the ONE
+  through the ONE `ArithmeticExpressionBinder.BindExpr` (the `PRESENT WHEN` / `VARYING` precedent) and rendered by the ONE
   `NumericRenderer`; `ReferenceResolver` does the subscript arithmetic exactly as it does for a procedure-division
   reference. The arm choice is made once, in `ResolveSumAddend`: SR4's *data-name-1* (a report-section item —
   a rolled total, GR6 — and SR4 g)'s cross-report spelling of it) is resolved by `ResolveRolledAddend` (the
@@ -381,10 +381,10 @@ off-by-one through every later counter check.
   the words of a reference's subscript lists, and a report section item that is not a
   counter is the SUM expression's / SOURCE's own section rule (`ReportSectionNameIn`). `SUM OF` — the format's optional word, §2023:8.3.2.4.3 — parses.
   ⛔ The SOURCE clause's identifier-1 (§2023:13.18.53) is the SAME mechanism's other arm and IS converted: it is kept as its written reference (`FieldReferenceSource`) and bound in the procedure phase by the ONE
-  operand binder a MOVE's sending operand takes (`ExpressionBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
+  operand binder a MOVE's sending operand takes (`OperandBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
   "sending operand of an implicit MOVE statement" said as code. That binder already knows every shape an
   identifier can take, so a subscript, a reference modification, a LINE-/PAGE-COUNTER of this or another report, a
-  sum counter of the current report (`ReferenceResolver.EnclosingReport` narrows its candidates to the current report,
+  sum counter of the current report (`ReferenceResolver.ReportSite` narrows its candidates to the current report,
   §2023:13.18.53.3 SR4), a VARYING counter in scope and a constant-name need no arm of their own.
   SOURCE has no `KeyReference` caller; the RD CODE clause's
   identifier-1 (§2023:13.18.12.2) keeps the whole written reference the same way and asks the key helper only for the
@@ -401,7 +401,7 @@ off-by-one through every later counter check.
   SOURCE operand and an alphanumeric one is §2023:8.8.1.1's / SR3's refusal;
   anything else, and any operand under the clause's ROUNDED phrase (§2023:13.18.53.3 SR5 — "it is considered to be an
   arithmetic-expression"), is `FieldComputeSource` / an expression `ReportSumAddend`, bound in the PROCEDURE
-  phase through the ONE `ExpressionBinder.BindExpr` and rendered into GR2's implicit COMPUTE. The screens are
+  phase through the ONE `ArithmeticExpressionBinder.BindExpr` and rendered into GR2's implicit COMPUTE. The screens are
   each clause's own: **COBOL2141** (§2023:13.18.53.3 SR3 — the entry shall be numeric or numeric-edited),
   **COBOL2142** (SR7 — a multi-operand clause containing an expression parenthesizes EVERY operand; enforced,
   never inferred from the greedy parse), **COBOL2143** (§2023:13.18.54.3 SR3 — SUM's ROUNDED needs a COLUMN
@@ -470,7 +470,7 @@ off-by-one through every later counter check.
   second registration would destroy the first — `0022  0022` printed where the standard owes `0011  0022`.) GR5 also puts that name in the source element's name space, because
   GR12 permits procedure division statements to "alter the content of sum counters" and altering presupposes
   referencing: the symbol table's sum counters (name → EVERY counter carrying it, a list because the collision is legal
-  to DECLARE; `SymbolTable.Identify` with `NameClass.SumCounter`, behind the `FilesResolved` watermark, docs/rearchitecture/
+  to DECLARE; `SymbolTable.IdentifySumCounter`, behind the `FilesResolved` watermark, docs/rearchitecture/
   DESIGN-listing.md section 6.7.1) feed `CounterResolver.SumCounterFor`, which builds a `ReportSumCounterPlace` — the CAPACITY /
   DEBUG register pattern, a VIEW over engine state whose read and write `PlaceTree` maps to
   `CobolReport.SumImage` / `SetSumImage` (the counter's character image under its GR1 profile: the register is
@@ -501,7 +501,7 @@ off-by-one through every later counter check.
   report-name last — and `ReportItemReferences.ReportEntryReferenceRefused`
   reports **COBOL5092**. Three arms ask it before they say "not defined" (or "nothing described"):
   `NameResolution.ReportUnidentified` (every procedure division identifier), the data-division OCCURS … DEPENDING ON lookup,
-  and `DataBinder.ResolveClauseOperand`, the one resolver of every file clause's data-name operand (FILE STATUS, RELATIVE KEY,
+  and `DataNameOperands.ResolveClauseOperand`, the one resolver of every file clause's data-name operand (FILE STATUS, RELATIVE KEY,
   LINAGE, APPLY COMMIT, VALUE OF, PADDING CHARACTER, RECORD … DEPENDING ON, ASSIGN … USING and RECORD KEY / ALTERNATE RECORD KEY with their SOURCE operands, which would otherwise draw SR7's COBOL1810 or SR2's
   COBOL0863 "references nothing described"); `ReportItemReferenceTests.EveryUndefinedNameArm_AsksTheOneRefusal` names each arm
   by member. A report
@@ -509,17 +509,17 @@ off-by-one through every later counter check.
   way"), not §2023:13.8.6.2.3: an RD's OCCURS … DEPENDING ON (`ResolveClauseOperand`'s `inReportSection` arm) and the RD CODE
   clause (`ResolveReportCode`) ask the same refusal with `inReportSection`, which words the position by SR7 alone; a SOURCE operand keeps its own rule (`ReportSectionNameIn`, §2023:13.18.53.3 SR4, COBOL2144), a CONTROL operand
   §2023:13.18.16.3 SR2's and a PRESENT WHEN condition §2023:13.15.3 SR16's (COBOL1559). A clause refused in the data phase is not
-  bound again in the procedure phase (`ReportScope.PresentWhenRefused`; a CODE operand binds only once its base item
+  bound again in the procedure phase (`ReportPresentWhen.Refused`; a CODE operand binds only once its base item
   resolved), so each reference draws one verdict.
   **COBOL-85 has no section rule**: §2023:13.8.6.2.3 is ISO/IEC 1989:2002's (§2002:13.7.5.1.3), and
   §1985:XIII.3.9.3 SR10d ("Data-name-1 may be referenced only if the entry defines a sum counter") limits only which
   entry a reference names: an elementary (format 3) entry's; a level 1 (format 1) entry's data-name serves only the uses
   SR5 lists and a group (format 2) entry's only qualifies a sum counter (SR7), so the refusal cites the rule of the entry's
-  format (`ReportNamedEntry.Format`, `ReportEntryFormat`). So below 2002 the data-division OCCURS … DEPENDING ON lookup and `ResolveClauseOperand` (outside
+  format (`ReportEntry.Format`, `ReportEntryFormat`). So below 2002 the data-division OCCURS … DEPENDING ON lookup and `ResolveClauseOperand` (outside
   the report section) ask `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) before the refusal: a reference that names one
   non-repeating sum counter resolves to the counter's register (`ReportSumFamily.Register`), whose place the ONE place
   builder answers as the counter's `ReportSumCounterPlace` (`IPlaceFacts.SumCounterPlaceOf`; the place table holds the
-  registers, `DataBinder.SumCounterRegisters`), and the clause's own rules judge it — an ODO object is an integer, a LINAGE
+  registers, `DataForests.SumCounterRegisters`), and the clause's own rules judge it — an ODO object is an integer, a LINAGE
   or RECORD DEPENDING operand must be unsigned and the register is signed (`PicInfo.SumCounterItem`). The refusal of a
   non-counter entry cites SR10d at 85. The name is found by the ONE sum-counter lookup a procedure-division reference uses,
   the symbol table's `SumCountersNamed` (the qualifier walk, then the nearest declaring program, §1985:X.1.3.8.2 GR3a), so a nested
@@ -565,7 +565,7 @@ off-by-one through every later counter check.
   `CounterResolver.SumCounterFor` reads the written subscripts through the ONE `ReadSubscripts` (§2023:8.4.2.3.3 SR3
   count, SR5 "Each table element reference shall be subscripted" — an unsubscripted `CF-U` of a multiple COLUMN
   entry is now COBOL2270, SR4 index-name association) and the table(ALL) intrinsic argument reads the levels and
-  their counts off the family (`IntrinsicBinder.TryBindAllArgument` asks `SumCounterFamilyFor` first, in
+  their counts off the family (`IntrinsicArgumentBinder.TryBindAllArgument` asks `SumCounterFamilyFor` first, in
   `Resolve`'s order; `CounterResolver.SumCounterOccurrenceCount` ranges a DEPENDING level over §2023:13.18.38.4 GR13's
   count — §2023:15.3: "the range of values is determined by the object of the OCCURS DEPENDING ON clause" — as
   `AllCount.ReportDepending`, the ONE GR13 count the per-repetition presence test also renders, evaluated by
@@ -645,7 +645,7 @@ off-by-one through every later counter check.
   exactly so — §2023:8.4.2.2.3 SR9/SR10's third sentence — in the report section and the procedure division alike); in the
   PROCEDURE division an unqualified counter resolves only against a sole report; in the REPORT SECTION an unqualified
   counter "is qualified implicitly by the name of the report in whose report description entry the reference is made"
-  (`ReferenceResolver.EnclosingReport`, set for the span of one RD's clause binding). A qualification violation is
+  (`ReferenceResolver.ReportSite`, fixed in the resolver one RD's clauses bind through). A qualification violation is
   **COBOL2729** (`report-counter-qualification`). `ReferenceResolver.Resolve` early-returns
   for the counter tokens — LOAD-BEARING for the qualified form, where `cobolWord()` is the qualifier and
   would otherwise mis-resolve as a base data-name.
@@ -673,7 +673,7 @@ off-by-one through every later counter check.
   register, `ResolveReports` through `SymbolTable.DefinedElsewhere`; a word of any other type, COBOL2692 at the declaration
   funnel, which the counter and every report group entry's data-name are announced through, §2023:8.3.2.2); SR3 —
   the counter shall not appear in its own FROM. A counter named in SOURCE, a subscript, FROM or BY resolves through
-  the symbol table with `ReferenceResolver.VaryingScope` as its site (§2023:13.18.64.4 GR4 NOTE; see the VARYING bullet above).
+  the symbol table with `ReferenceResolver.ReportSite` as its site (§2023:13.18.64.4 GR4 NOTE; see the VARYING bullet above).
 - **The §2023:13.15.3 CLAUSE-PRESENCE family = COBOL2247** (`report-entry-clause-presence`, one bundled code),
   screened by `ScreenReportEntryClausePresence` ONCE per written entry over the flat RD entry
   array, before the walk — the `ScreenReportLineNesting` shape, so a §2023:13.18.38 format 3 replay cannot
@@ -707,7 +707,7 @@ off-by-one through every later counter check.
   in the FD loop after the clauses (`DataBinder`, **COBOL2578**). §2023:13.4.5.3 SR9 (= §2023:13.18.46.3 SR3) — the
   file-name "may be referenced in the procedure division only by the USE statement, the WHEN phrase of a PERFORM
   statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase" — is ONE screen,
-  `StatementValidation.ScreenReportFileReference` (**COBOL2577**), asked by `ResolveFile` for every statement
+  `FileOperandResolution.ScreenReportFileReference` (**COBOL2577**), asked by `ResolveFile` for every statement
   except OPEN and CLOSE (`admitsReportFile`), so a new file statement is refused a report file by construction;
   SORT / MERGE USING-GIVING resolve through `ResolveFile` with their own restatement (§2023:14.9.40.3 SR8, §2023:14.9.24.3
   SR9), WRITE / REWRITE ask it of their record's file (§2023:14.9.51.3 SR12, §2023:14.9.35.3 SR11), and FUNCTION
@@ -923,7 +923,7 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   lines in increasing order), b) (equal absolute lines overlap; a relative line of integer-2 zero is excepted by
   §2023:13.18.35.4 GR3), c) (every absolute line within `GroupLimits`, the §2023:13.18.57.4 GR7/GR8 limits) and e) (an absolute
   line described after a relative one), each excused only by different PRESENT WHEN clauses on the lines'
-  chains (`ReportLineModel.Entry`, `PresentWhenCtxs`); d) (an unconditional absolute line, then relative lines carrying
+  chains (`ReportLineModel.Entry`, `PresentWhenClauses`); d) (an unconditional absolute line, then relative lines carrying
   the last line past the lower limit — judged whole unless `EachDifferentPresentWhen`, then by the largest alone)
   through `MinimumLastLine`, the one placement walk the NEXT GROUP screen already read, asked for a chosen set of
   present lines. `GroupLimits` takes the WIDEST region each conditional limit allows (docs/CONFORMANCE.md, the

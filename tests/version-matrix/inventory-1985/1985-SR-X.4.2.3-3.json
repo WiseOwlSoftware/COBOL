@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-X.4.2.3-3",
  "rule-digest": "1fe9a12ef5a0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1171_report_file_legal_references; conformance:cases/13.4.5-File-description/pb1238_fd_formats_admitted",
  "notes": "§1985:X.4.2.3 SR3: \"Format 3 is the file description entry for a report file. The availability of the file description entry for a report file is dependent on ...\" Observed at --std 85: REPORTS ARE accepted for the sequential report file, refused for a relative file. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.4.5.3-8, FMT-13.4.5.2).",
  "next": {

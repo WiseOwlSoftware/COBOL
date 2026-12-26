@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The OO bind driver (P9 R1 — the OO orchestration is a real BINDER collaborator, owned and sequenced by
-/// <c>BinderDriver.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is DELETED): binds each
+/// <c>CompilationGroupBinder.Bind</c>; the former emitter-hosted <c>IOoBindHost</c> seam is DELETED): binds each
 /// INTERFACE's prototype formals, each class's OBJECT + FACTORY data halves and method signatures (pass-1
 /// discipline — every signature before any body, deep-dive D1), and each class's method bodies into the
 /// class's one pc-dispatch space. Consumes ONLY binder state (<see cref="BindSession"/> + the binder types);
@@ -37,7 +37,7 @@ internal sealed class OoDriver(BindSession session)
     /// uid band it draws is its own and comes after every emitted class's, so emission is unchanged. The bound forests
     /// are KEPT (<see cref="SkeletonClasses"/>, <see cref="SkeletonInterfaceData"/>); no pass that produces code sees
     /// them. Its method BODIES bind through <see cref="BindClassBody"/> too, after every emitted class's
-    /// (<c>BinderDriver.Bind</c>): a statement that selects a method through a formal is each expansion's
+    /// (<c>CompilationGroupBinder.Bind</c>): a statement that selects a method through a formal is each expansion's
     /// (<c>BoundDeferredToExpansion</c>), every other statement rule is asked here, and the edition pass walks the
     /// result (D12 determination 6).</summary>
     public void BindParameterized(OoClassSymbol skeleton)
@@ -53,7 +53,7 @@ internal sealed class OoDriver(BindSession session)
 
     /// <summary>The unexpanded parameterized CLASS definitions, their data and method headers bound as themselves
     /// (<see cref="BindParameterized(OoClassSymbol)"/>), and their method bodies (<see cref="BindClassBody"/>, which
-    /// <c>BinderDriver.Bind</c> runs over them after every emitted class).</summary>
+    /// <c>CompilationGroupBinder.Bind</c> runs over them after every emitted class).</summary>
     public IReadOnlyList<OoClassUnit> SkeletonClasses => _skeletonClasses;
     private readonly List<OoClassUnit> _skeletonClasses = [];
 
@@ -172,7 +172,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>Phase B — the method BODIES bind into the class's one pc space (per-method paragraph AND data
-    /// scopes — §2023:11.7; <c>StatementBinder.BindMethodRoster</c>). Runs after every program unit's DATA division and
+    /// scopes — §2023:11.7; <c>ProcedureDivisionBinder.BindMethodRoster</c>). Runs after every program unit's DATA division and
     /// the group's REPOSITORY tables (<see cref="BindSession.Repository"/>): the class definition's REPOSITORY
     /// paragraph applies to its factory, its object and every method (ISO §2023:12.3.4 GR1: "The entries explicitly or
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to
@@ -188,25 +188,25 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry.
-        Func<ExternalizedProgramName, BoundUnit?> programReached = name => BinderDriver.ProgramVisibleFrom(caller: null, name, group);
-        var binder = new StatementBinder(data)
+        Func<ExternalizedProgramName, BoundUnit?> programReached = name => ProgramNameVisibility.ReachedFrom(caller: null, name, group);
+        var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
-        binder.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
+        binder.Ec.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
         // The method formals' EC-OO-ARG-OMITTED guards (§2023:14.9.23.4 GR10), before any body binds.
         Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.Methods, session.Checking, session.Edition.DialectLevel);
         Binding.Procedure.Verbs.OmittedArgumentBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Checking, session.Edition.DialectLevel);
-        cls.Bound = binder.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
+        cls.Bound = binder.ProcedureDivision.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
 
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
         // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW" — OoInFactory).
         var fdata = session.Binders.FactoryOf(cls).Data;
         RepositoryPrototypeBinder.ResolveFunctions(fdata, unit: null, repository, position, session.Binders);
-        var fbinder = new StatementBinder(fdata)
+        var fbinder = new StatementBindContext(fdata)
         {
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,
@@ -214,8 +214,8 @@ internal sealed class OoDriver(BindSession session)
             ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
-        fbinder.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);
-        cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
+        fbinder.Ec.ConfigureEc(session.Checking, session.DirectiveSites, cls.Name);
+        cls.FactoryBound = fbinder.ProcedureDivision.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
         RecordMethodElements(data, cls.Symbol.Methods, cls.Bound);
         RecordMethodElements(fdata, cls.Symbol.FactoryMethods, cls.FactoryBound);
     }
@@ -223,7 +223,7 @@ internal sealed class OoDriver(BindSession session)
     /// <summary>Record each source method of one class half as a source element: its statements reach the
     /// half's files and configuration, its own OPTIONS paragraph governs its body (§2023:11.9.4 GR1) and its own USE
     /// declaratives are its body's. <paramref name="bound"/>'s methods bind <paramref name="roster"/>'s in order
-    /// (<see cref="StatementBinder.BindMethodRoster"/>).</summary>
+    /// (<see cref="ProcedureDivisionBinder.BindMethodRoster"/>).</summary>
     private void RecordMethodElements(DataBinder data, IReadOnlyList<OoMethodSymbol> roster, BoundProgram bound)
     {
         var declaratives = new Dictionary<OoMethodSymbol, IReadOnlyList<BoundDeclarative>>(ReferenceEqualityComparer.Instance);

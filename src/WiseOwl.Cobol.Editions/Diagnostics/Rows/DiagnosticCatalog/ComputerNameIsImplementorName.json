@@ -1,0 +1,22 @@
+{
+  "name": "ComputerNameIsImplementorName",
+  "code": "COBOL7624",
+  "id": "computer-name-is-implementor-name",
+  "severity": "error",
+  "title": [
+    "A computer-name is spelled as one of this implementation's implementor-names. \"Computer-name is a system-name.\" ",
+    "(§1985:VI.4.4.3 SR1) \"Within a given implementation these three types of system-names form disjoint sets; a given ",
+    "system-name may belong to one and only one of them.\" (§1985:IV.4.2.2.1.2)"
+  ],
+  "citation": "§1985:IV.4.2.2.1.2; §1985:VI.4.3.3 SR1; §1985:VI.4.4.3 SR1",
+  "doc": [
+    "COBOL7624 — at COBOL-85 the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph is one of this",
+    "implementation's implementor-names: a row of the one registry of them, <c>ImplementorNameRegistry</c>",
+    "(a SPECIAL-NAMES device-, feature- or switch-name, an ALPHABET code-name, an ASSIGN device class or a RECORD DELIMITER",
+    "name). \"Computer-name is a system-name.\"",
+    "(§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), and §1985:IV.4.2.2.1.2: \"Within a given implementation these three types of",
+    "system-names form disjoint sets; a given system-name may belong to one and only one of them.\" The rule is 1985's alone:",
+    "§2002:8.3.1.1.2 and §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name only. Asked by",
+    "<c>EnvironmentConstructGate.CheckComputerName</c>."
+  ]
+}

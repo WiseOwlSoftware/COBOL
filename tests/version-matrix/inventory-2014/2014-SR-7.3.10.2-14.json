@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.10.2-14",
  "rule-digest": "3b262e5ed6df",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode.InRange",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveEvaluator.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode.InRange",
  "test-ref": "conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/pb7782-evaluate-above-range-refused; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/pb7782_directives_in_range; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/g2ev20n1_arith_exponent_refused; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/g2ev20n2_arith_divide_zero_refused; conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-arithmetic-formation; conformance:cases/7.3.13-EVALUATE/SR-7_3_13_3-14",
  "notes": "§2014:7.3.10.2 SR14 \"Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be formed in accordance\". Arms of the reference to §2014:7.3.5: a value outside the standard intermediate range is refused in a >>WHEN operand (pb7782-evaluate-above-range-refused, COBOL1619; in range accepted, pb7782_directives_in_range); exponentiation refused (g2ev20n1); division by zero in the subject refused (g2ev20n2); a malformed expression after a match refused (pb1364-when-after-match-arithmetic-formation); arithmetic operands formed and evaluated (SR-7_3_13_3-14)."
 }

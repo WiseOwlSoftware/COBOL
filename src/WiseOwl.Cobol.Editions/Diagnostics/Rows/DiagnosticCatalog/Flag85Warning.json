@@ -1,0 +1,17 @@
+{
+  "name": "Flag85Warning",
+  "code": "COBOL7390",
+  "id": "flag-85-incompatibility",
+  "severity": "warning",
+  "title": [
+    "A construct is flagged by an active >>FLAG-85 option — a 1985-to-2002 incompatibility potentially ",
+    "affecting existing programs (the specific option + change is named in the message)."
+  ],
+  "citation": "ISO §2002:7.2.11",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL7390 — a construct is flagged by an active <c>&gt;&gt;FLAG-85</c> option (§2002:7.2.11.3 GR1: \"The",
+    "implementor shall provide a warning mechanism that flags the incompatibilities potentially affecting existing",
+    "programs for the selected option\"); a Warning, never a failure."
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.10.3-6",
  "rule-digest": "1de780a75c29",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-50; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#TransferImageCapable; src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructMembers.cs#AsImage",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-50; src/WiseOwl.Cobol.Compiler/Binding/Model/ImageCapability.cs#TransferImageCapable; src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructMembers.cs#AsImage",
  "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_transfer_size; conformance:cases/14.9.11-DISPLAY/pb148_display_forms; conformance:cases/14.9.11-DISPLAY/pb244_pointer_group_transfer; conformance:cases/14.9.11-DISPLAY/pb164_vlg_display",
  "notes": "§2014:14.9.10.3 GR6. Arms: values in order with no positioning between (l1_display_transfer_size [ABCDE][ABCDE] on one line); sum of sizes, including pointer-leaf and variable-length groups (pb244_pointer_group_transfer, pb164_vlg_display widths)."
 }

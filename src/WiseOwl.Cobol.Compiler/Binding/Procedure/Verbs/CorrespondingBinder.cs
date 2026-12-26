@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Validation;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -17,28 +18,30 @@ using Core = CobolParserCore;
 /// <see cref="BinderContext"/>): the ONE <c>_corrCounter</c> owner — hoist-local numbering spans all three
 /// verbs' statements of the unit, so exactly ONE instance exists per unit (the byte-exact-snapshot hazard
 /// the census flagged). The four bound types stayed in <c>Binding/Bound/BoundCorresponding.cs</c>.</summary>
-internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly CorrespondingRules _rules = new(ctx.Edition);
+
     private int _corrCounter;   // the statement ordinal of its two anchor locals (StatementLocalRole.Corresponding*Anchor)
 
     /// <summary>Bind <c>ADD {CORRESPONDING|CORR} id-4 TO id-5 [ROUNDED] [ON SIZE ERROR …] [END-ADD]</c>
     /// (ISO §2023:14.9.2.2 Format 3; SR5 — CORR and CORRESPONDING are equivalent, BOTH tokens tested). The one
     /// rounded-phrase follows the receiving group and applies to every implied statement; <c>ROUNDED MODE IS</c>
-    /// is edition-gated inside <c>RoundingOf</c> (2014+, §2023:14.7.4). Reached from <c>StatementBinder.BindAdd</c> when
+    /// is edition-gated inside <c>RoundingOf</c> (2014+, §2023:14.7.4). Reached from <see cref="ArithmeticBinder.BindAdd"/> when
     /// the operand-list alternative is absent — i.e. exactly the Format-3 parse.</summary>
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
-            ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
-                add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
+            ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Resultant.RoundingOf(add.roundedPhrase()),
+                add.roundedPhrase() is not null, host.Statements.BindSizeError(add.conditionalPhrases()))
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.StatementMatchesNoAddFormat);
 
     /// <summary>Bind <c>SUBTRACT {CORRESPONDING|CORR} id-4 FROM id-5 [ROUNDED] [ON SIZE ERROR …] [END-SUBTRACT]</c>
     /// (ISO §2023:14.9.44.2 Format 3; SR5 — CORR ≡ CORRESPONDING).</summary>
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
-            ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
-                sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
+            ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Resultant.RoundingOf(sub.roundedPhrase()),
+                sub.roundedPhrase() is not null, host.Statements.BindSizeError(sub.conditionalPhrases()))
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.StatementMatchesNoSubtractFormat);
 
     /// <summary>
     /// Bind a CORRESPONDING statement (ISO §2023:14.7.6): resolve both group operands ONCE, hoist their anchors (item
@@ -53,7 +56,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// <see cref="StrongTypeModel"/> and <see cref="VariableLengthCompatibility"/> for the other two kinds, and
     /// <see cref="PicCategory"/>'s Pointer / ProgramPointer / FunctionPointer / ObjectReference members plus
     /// <c>Usage.MessageTag</c> for rule 4's classes. Rule 4's class leg is now in <see cref="CorrEligible"/>; the
-    /// SR6/SR12 operand-kind screen is <c>StatementValidation.CheckCorrespondingGroupOperand</c>.</para>
+    /// SR6/SR12 operand-kind screen is <c>CorrespondingRules.CheckCorrespondingGroupOperand</c>.</para>
     /// </summary>
     public BoundStatement Bind(
         CorrVerb verb, Core.SendingIdentifierContext? sending, Core.ReceivingIdentifierContext? receiving,
@@ -73,8 +76,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         };
         string verbName = rule.Verb;
         if (sending is null || receiving is null)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"{verbName} CORRESPONDING: its general format prints exactly two group "
-                + "operands, the sending group and the receiving group");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.GeneralFormatPrintsExactlyTwoGroup, verbName);
         // ⛔ WHEN THE GROUP OPERANDS ARE IDENTIFIED IS AN EDITION RULE, AND A VERB RULE BELOW 2002.
         // §1985:VI.6.19.4 GR1 makes MOVE CORRESPONDING "the same as if the user had referred to each pair of
         // corresponding identifiers in separate MOVE statements", and GR2 evaluates "Any length evaluation or subscripting
@@ -99,19 +101,19 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             if (computed is not BoundFieldOperand { Place: var temporary })
             {
                 if (computed is not BoundOperandError)
-                    ctx.Validation.ReportElementaryCorrespondingOperand(WrittenSource.Of(sending), rule);
+                    _rules.ReportElementaryCorrespondingOperand(WrittenSource.Of(sending), rule);
                 return BoundRejected.Reported(ctx.Edition);
             }
             src = temporary;
         }
         else
         {
-            if (host.Expr.ResolveSending(sending.dataReference()) is var srcR && (src = srcR.Place) is null)
+            if (host.Operand.ResolveSending(sending.dataReference()) is var srcR && (src = srcR.Place) is null)
                 refusal = srcR.Refusal(ctx.Edition);
         }
         if (src is not null) order.Identified(identificationMark, src);
         using var atReceiving = ctx.Edition.At(receiving);
-        var dst = order.Receiving(() => host.Expr.ResolveReceiving(receiving));
+        var dst = order.Receiving(() => host.Receiving.ResolveReceiving(receiving));
         if (dst is null) refusal ??= BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
         // (row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
@@ -122,10 +124,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // mechanism: a BoundUnsupported would let `ADD CORR ELEM TO GRP` compile clean and throw
         // NotImplementedCobolFeatureException only if the statement was reached.
         // ⛔ A LEVEL-66 ENTRY IS NOT A GROUP HERE. A RENAMES entry does not "already fail the resolves above":
-        // DataBinder.BindRenames builds it with Pic null and
+        // RenamesEntryBinder.BindRenames builds it with Pic null and
         // no Children into `_lastRoot.Renames66`, so DataItem.IsGroup is false for it and it lands in the
         // elementary-operand arm — which would reject it for a reason the rule does not give. SR6 excludes it BY NAME, and
-        // StatementValidation says so. MOVE's SR12 names no level number, and a THROUGH alias IS an
+        // CorrespondingRules says so. MOVE's SR12 names no level number, and a THROUGH alias IS an
         // alphanumeric group item (§2023:13.18.45.4 GR2), so it is admitted there and its members are
         // the elementary items GR2 says it includes (CorrMembers).
         // ⛔ SR12's SECOND HALF IS CHECKED, NOT ASSUMED. Its "not reference-modified" half does not hold
@@ -139,8 +141,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // PLACE, decorations intact, which is the only level at which a reference modifier is visible.
         // Both operands are screened before the verdict — a statement with two bad operands reports two
         // diagnostics, not the first one only (a short-circuit here would hide the second).
-        bool srcOk = src is not null && ctx.Validation.CheckCorrespondingGroupOperand(src, WrittenSource.Of(sending), rule);
-        bool dstOk = dst is not null && ctx.Validation.CheckCorrespondingGroupOperand(dst, WrittenSource.Of(receiving), rule);
+        bool srcOk = src is not null && _rules.CheckCorrespondingGroupOperand(src, WrittenSource.Of(sending), rule);
+        bool dstOk = dst is not null && _rules.CheckCorrespondingGroupOperand(dst, WrittenSource.Of(receiving), rule);
         if (refusal is not null) return refusal;
         if (src is null || dst is null || !srcOk || !dstOk) return BoundRejected.Reported(ctx.Edition);
 
@@ -251,7 +253,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 ? NativeArithmeticOperations.PairUsesNativeArithmetic(s, d) : null;
             using var arithmetic = native is { } ofThePair ? ctx.InOperationArithmetic(ofThePair) : (Scoped<bool>.RestoreScope?)null;
             if (verb is not CorrVerb.Move)
-                ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
+                ctx.Composite.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
             // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair — §2023:14.9.25.4 GR11
             // makes it "the same as if the user had referred to each pair … in separate MOVE statements".
             pairs.Add(new CorrespondingPair(sp, dp)

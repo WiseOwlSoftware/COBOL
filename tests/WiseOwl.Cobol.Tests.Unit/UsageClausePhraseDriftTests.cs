@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -18,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>Why this test exists.</b> The grammar parses the clause's four optional phrases — <c>SIGNED</c> /
 /// <c>UNSIGNED</c>, <c>WITH NO SIGN</c>, the endianness-phrase and the encoding-phrase — after EVERY usage word
 /// (<c>usageClause : (USAGE IS?)? usageKeyword binarySign? noSignPhrase? floatFormatPhrase*</c>), and the binder
-/// narrows. The narrowing was once three hand-written arms in <c>DataBinder.BindEntry</c>, and the fourth was
+/// narrows. The narrowing was once three hand-written arms in <c>DataEntryBinder.BindEntry</c>, and the fourth was
 /// never written: <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL
 /// UNSIGNED</c> would compile clean, the word ignored. Five of
 /// the figure's optional tails could be dropped from the grammar silently. Each failure is a phrase
@@ -29,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// which phrases its printed line carries; (2) every phrase rule read out of the <c>usageClause</c> rule maps onto a
 /// <see cref="UsagePhrase"/> and every member has a <see cref="UsagePhraseRules"/> row; (3) the production table
 /// agrees with this test's transcription of the figure for every grammar usage word, through the compiler's own
-/// <see cref="PictureAnalyzer.ParseUsage"/>; (4) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
+/// <see cref="UsageKeywords.ParseUsage"/>; (4) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
 /// probed, so a host whose reader never asks the table (the REPORT SECTION's)
 /// fails. A new phrase, usage word or host fails here until its row is decided.</para>
 /// </summary>
@@ -142,8 +143,8 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         return found;
     }
 
-    /// <summary>The COBOL spelling of a <c>usageKeyword</c> alternative, as <c>DataBinder.UsageKeyword</c> hands it
-    /// to <see cref="PictureAnalyzer.ParseUsage"/>.</summary>
+    /// <summary>The COBOL spelling of a <c>usageKeyword</c> alternative, as <c>UsageClauseRules.UsageKeyword</c> hands it
+    /// to <see cref="UsageKeywords.ParseUsage"/>.</summary>
     private static string Spelling(string keyword) => keyword switch
     {
         "dataPointerUsage" => "POINTER",
@@ -191,7 +192,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         var disagreements = new List<string>();
         foreach (string keyword in GrammarUsageKeywords())
         {
-            Usage usage = PictureAnalyzer.ParseUsage(Spelling(keyword), new EditionContext(2023), "data item 'T'");
+            Usage usage = UsageKeywords.ParseUsage(Spelling(keyword), new EditionContext(2023), "data item 'T'");
             foreach (UsagePhrase phrase in Enum.GetValues<UsagePhrase>())
             {
                 bool printed = PrintedPhrases[keyword].Contains(phrase);
@@ -269,7 +270,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
             "the grammar's hosts of usageClause and this test's probes have diverged.\n"
             + $"  grammar : {string.Join(", ", hosts)}\n"
             + $"  probed  : {string.Join(", ", UsageClauseHosts.Keys)}\n"
-            + "A new host must pass its USAGE clause to DataBinder.ScreenUsagePhrases and get a probe here.");
+            + "A new host must pass its USAGE clause to UsageClauseRules.ScreenUsagePhrases and get a probe here.");
         Assert.True(Enum.GetValues<UsagePhrase>().ToHashSet().SetEquals(PhraseSample.Keys),
             "every UsagePhrase member needs a sample in PhraseSample");
 
@@ -280,7 +281,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
             if (build is null)
             {
                 var screen = CompileText($"host-{host}", 2023, id => ScreenProgram(id));
-                Assert.Contains(screen, e => e.Contains("COBOL9779", StringComparison.Ordinal));
+                Assert.Contains(screen, e => e.Code == "COBOL9779");
                 continue;
             }
             var errors = CompileText($"host-{host}", 2023, id => build(id, written));
@@ -288,11 +289,11 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
             {
                 string code = UsagePhraseRules.Of(phrases[i]).Refusal.Code;
                 string entry = $"'R-{i + 1}'";
-                Assert.True(errors.Count(e => e.Contains(code, StringComparison.Ordinal)) == 1,
+                Assert.True(errors.Count(e => e.Code == code) == 1,
                     $"{host}: USAGE DISPLAY {PhraseSample[phrases[i]]} should draw exactly one {code}; drew:\n"
                     + string.Join("\n", errors));
-                Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal)
-                    && e.Contains(entry, StringComparison.Ordinal) && e.Contains("not USAGE DISPLAY ", StringComparison.Ordinal));
+                Assert.Contains(errors, e => e.Code == code
+                    && e.ToString().Contains(entry, StringComparison.Ordinal) && e.Message.Contains("not USAGE DISPLAY ", StringComparison.Ordinal));
             }
             Assert.True(errors.Count == phrases.Length, $"{host}: expected only the {phrases.Length} phrase "
                 + $"refusals, drew:\n{string.Join("\n", errors)}");
@@ -310,10 +311,10 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
                    01 WS-X PIC X(2) USAGE DISPLAY SIGNED VALUE "AB".
                    01 WS-P PIC S9(3) PACKED-DECIMAL UNSIGNED VALUE -5.
             """, 2014);
-        Assert.Equal(3, errors.Count(e => e.Contains("COBOL4733", StringComparison.Ordinal)));
+        Assert.Equal(3, errors.Count(e => e.Code == "COBOL4733"));
         Assert.Equal(3, errors.Count);
         foreach (string entry in new[] { "'WS-U'", "'WS-X'", "'WS-P'" })
-            Assert.Contains(errors, e => e.Contains(entry, StringComparison.Ordinal) && e.Contains("COBOL4733"));
+            Assert.Contains(errors, e => e.ToString().Contains(entry, StringComparison.Ordinal) && e.Code == "COBOL4733");
     }
 
     /// <summary>The negative direction, one usage per phrase that does not print it, each drawing the phrase's own
@@ -345,10 +346,10 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
             $"{usageWords} is classified as printing {phrase}");
         string code = UsagePhraseRules.Of(phrase).Refusal.Code;
         var errors = CompileAt($"neg-{phrase}-{usageWords}", $"01 W {entry}.", 2023);
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal)
-            && e.Contains($"not {usageWords} ", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == code
+            && e.Message.Contains($"not {usageWords} ", StringComparison.Ordinal));
         foreach (UsagePhrase other in Enum.GetValues<UsagePhrase>().Where(p => p != phrase))
-            Assert.DoesNotContain(errors, e => e.Contains(UsagePhraseRules.Of(other).Refusal.Code, StringComparison.Ordinal));
+            Assert.DoesNotContain(errors, e => e.ToString().Contains(UsagePhraseRules.Of(other).Refusal.Code, StringComparison.Ordinal));
     }
 
     /// <summary>The positive direction: a usage whose printed line carries a phrase ACCEPTS it, clean. The
@@ -380,7 +381,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
     public void RepeatedFloatPhrase_Rejects_ButOrderIsFree_PinnedToSpec()
     {
         var repeated = CompileAt("rep", "01 W USAGE FLOAT-BINARY-32 HIGH-ORDER-LEFT HIGH-ORDER-RIGHT.", 2023);
-        Assert.Contains(repeated, e => e.Contains("COBOL1718", StringComparison.Ordinal));
+        Assert.Contains(repeated, e => e.Code == "COBOL1718");
 
         // FLOAT-DECIMAL-16 is the only line that prints BOTH float phrases, so it is the only place the any-order
         // rule is observable. The usage is documented non-support (COBOL1564) — assert that the ONLY complaint is
@@ -388,10 +389,10 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         foreach (string order in new[] { "BINARY-ENCODING HIGH-ORDER-RIGHT", "HIGH-ORDER-RIGHT BINARY-ENCODING" })
         {
             var errors = CompileAt("ord-" + order.Replace(' ', '-'), $"01 W USAGE FLOAT-DECIMAL-16 {order}.", 2023);
-            Assert.Contains(errors, e => e.Contains("COBOL1564", StringComparison.Ordinal));
-            Assert.DoesNotContain(errors, e => e.Contains("COBOL1716", StringComparison.Ordinal));
-            Assert.DoesNotContain(errors, e => e.Contains("COBOL1717", StringComparison.Ordinal));
-            Assert.DoesNotContain(errors, e => e.Contains("COBOL1718", StringComparison.Ordinal));
+            Assert.Contains(errors, e => e.Code == "COBOL1564");
+            Assert.DoesNotContain(errors, e => e.Code == "COBOL1716");
+            Assert.DoesNotContain(errors, e => e.Code == "COBOL1717");
+            Assert.DoesNotContain(errors, e => e.Code == "COBOL1718");
         }
     }
 
@@ -402,9 +403,9 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
     public void EndiannessPhrase_IsGatedAt2014_PinnedToSpec()
     {
         const string source = "01 W USAGE FLOAT-BINARY-32 HIGH-ORDER-RIGHT.";
-        Assert.Contains(CompileAt("gate2002", source, 2002), e => e.Contains("COBOL0900", StringComparison.Ordinal));
-        Assert.DoesNotContain(CompileAt("gate2014", source, 2014), e => e.Contains("COBOL0900", StringComparison.Ordinal));
-        Assert.DoesNotContain(CompileAt("gate2023", source, 2023), e => e.Contains("COBOL0900", StringComparison.Ordinal));
+        Assert.Contains(CompileAt("gate2002", source, 2002), e => e.Code == "COBOL0900");
+        Assert.DoesNotContain(CompileAt("gate2014", source, 2014), e => e.Code == "COBOL0900");
+        Assert.DoesNotContain(CompileAt("gate2023", source, 2023), e => e.Code == "COBOL0900");
     }
 
     /// <summary>The SIGNED / UNSIGNED phrase exists only on the COBOL-2002 fixed-width binary usages, so it needs no
@@ -416,10 +417,10 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
     {
         foreach (int dialect in new[] { 85, 2002, 2014, 2023 })
             Assert.Contains(CompileAt($"ed{dialect}", "01 W PIC 9(4) USAGE COMP UNSIGNED.", dialect),
-                e => e.Contains("COBOL4733", StringComparison.Ordinal));
+                e => e.Code == "COBOL4733");
         Assert.Empty(CompileAt("ed2002pos", "01 W USAGE BINARY-SHORT UNSIGNED.", 2002));
         Assert.Contains(CompileAt("ed85pos", "01 W USAGE BINARY-SHORT UNSIGNED.", 85),
-            e => e.Contains("COBOL0900", StringComparison.Ordinal));
+            e => e.Code == "COBOL0900");
     }
 
     /// <summary>A PROGRAM-ID unique per fixture — .NET serves a STALE same-named assembly otherwise, so a shared name
@@ -485,18 +486,18 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
                        STOP RUN.
             """;
 
-    private List<string> CompileAt(string tag, string entries, int dialect)
+    private List<Diagnostic> CompileAt(string tag, string entries, int dialect)
     {
         string indented = string.Join("\n", entries.Split('\n').Select(l => l.Trim().Length == 0 ? "" : "       " + l.Trim()));
         return CompileText(tag, dialect, id => Program(id, indented));
     }
 
-    private List<string> CompileText(string tag, int dialect, Func<string, string> source)
+    private List<Diagnostic> CompileText(string tag, int dialect, Func<string, string> source)
     {
         string id = ProgramId(tag, dialect);
         string src = Path.Combine(TempDir, $"{id}.cob");
         File.WriteAllText(src, source(id));
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        return [.. r.Errors, .. r.Warnings];
+        return [.. r.Diagnostics];
     }
 }

@@ -295,7 +295,7 @@ public static partial class CobolIntrinsics
     /// appropriate to the base indicated by argument-2, where the basic-letters A to F are used in sequence to indicate the
     /// corresponding decimal equivalents of the numbers 10 to 15". Null when <paramref name="value"/> obeys it for
     /// <paramref name="fromBase"/>; otherwise what breaks it, phrased to follow "argument-1". The binder asks it of a literal
-    /// argument-1 under a literal base (<c>IntrinsicBinder.CheckBaseConvertArgs</c>, COBOL1642) and
+    /// argument-1 under a literal base (<c>RepertoireArgumentScreen.CheckBaseConvertArgs</c>, COBOL1642) and
     /// <see cref="BaseConvert"/> of the value at run time.</summary>
     /// <remarks><para>⛔ EVERY CHARACTER OF THE ARGUMENT IS ONE "USED IN ARGUMENT-1", the space fill of a fixed-width item
     /// included: a PIC X(4) item holding "FF" holds "FF  ", whose spaces are no digits, and the rule makes no exception for
@@ -484,7 +484,7 @@ public static partial class CobolIntrinsics
     /// <summary>⛔ THE ONE COPY OF §2023:15.19.3 AR4's VALUE HALF: "When the source-format is HEX, argument-1 shall be a valid
     /// string of hexadecimal digits of display or national usage representing complete bytes." Null when
     /// <paramref name="source"/> obeys it; otherwise what breaks it, phrased to follow "the HEX source". The binder asks it of a
-    /// literal argument-1 (<c>IntrinsicBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
+    /// literal argument-1 (<c>ConvertBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
     /// time.</summary>
     /// <remarks><para>⛔ EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
     /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them

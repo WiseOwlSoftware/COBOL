@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1-12",
  "rule-digest": "f18f1ad84d9f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#VarGroupComparison.Compare; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#VarGroupComparison.Compare; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1467-variable-length-group-incompatible-relation",
  "notes": "§2014:8.8.4.1.1 item 12: compatible variable-length groups compare (the D and T lines would change or abort) and an incompatible pair is refused COBOL2492."
 }

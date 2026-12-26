@@ -6,7 +6,7 @@
       "id": "inherited-copy-unbound",
       "severity": "error",
       "title": "A class imported from the external repository is copied into a subclass of several superclasses from the definition its module carries (§2002:9.3.9), which binds in this compilation under the state it was compiled under and with each class and interface its REPOSITORY paragraph named. This definition does not: compile the subclass under the same edition, options and directives as the imported class's module, with no class of the same name standing for a different one.",
-      "rule": "§2002:9.3.9 / §2023:11.3.2",
+      "rule": "ISO §2023:9.3.9 / §2002:9.3.9 / §2023:11.3.2",
       "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
     }
   ]

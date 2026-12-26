@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.5.4-1",
  "rule-digest": "dc316850fcb1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#EntryName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#EntryName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryRunWalk.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02",
  "notes": "§1985:VI.5.5.4 GR1: \"If this clause is omitted, the data item being described is treated as though FILLER had been specified.\" Observed at --std 85: entries with neither name nor FILLER accepted, also as a level 01, as a group and with REDEFINES. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.20.3-2, SR-13.16.3-4).",
  "next": {

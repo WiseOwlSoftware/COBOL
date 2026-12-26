@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `predefined-object-reference-placement`
-- **Rule:** ISO [§2023:8.4.3.8.1](../../../standard/2023/clause-8-4/#8-4-3-8-1); [§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1)
+- **Rule:** ISO [§2023:8.4.3.8](../../../standard/2023/clause-8-4/#8-4-3-8) / [§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1) / [§2023:8.4.3.8.1](../../../standard/2023/clause-8-4/#8-4-3-8-1)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 SELF or SUPER stands where it has no object to reference: outside a method definition, or SUPER in a class that inherits from no class. "SELF and SUPER are predefined object references that reference the object on which the current method is executing." ([§2023:8.4.3.8.1](../../../standard/2023/clause-8-4/#8-4-3-8-1)); "This identifier format may be specified only in a method definition." ([§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1))

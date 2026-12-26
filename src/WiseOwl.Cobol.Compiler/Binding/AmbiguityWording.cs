@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What a name class other than a data item, an index-name or a record key says when a reference to it is not unique: the
-/// part of the ONE ISO §2023:8.4.2.2.3 SR1 verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) that differs by name class.
+/// part of the ONE ISO §2023:8.4.2.2.3 SR1 verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>) that differs by name class.
 /// The verdict keeps the count, the rule it cites in the edition in force and the <c>--permissive</c>
 /// disposition; the class supplies only these words.</summary>
 /// <param name="Code">The descriptor the verdict reports under: the class's own (COBOL1920 for a report group, COBOL2145 for a sum

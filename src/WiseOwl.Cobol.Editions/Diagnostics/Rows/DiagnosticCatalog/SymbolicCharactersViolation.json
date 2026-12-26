@@ -1,0 +1,111 @@
+{
+  "name": "SymbolicCharactersViolation",
+  "code": "COBOL1670",
+  "id": "symbolic-characters-clause",
+  "severity": "error",
+  "title": [
+    "A SYMBOLIC CHARACTERS clause violates one of ISO §2023:12.3.7.3 SR16's sub-rules (the message names which): a) a ",
+    "given symbolic-character-1 may be specified only once within the paragraph's SYMBOLIC CHARACTERS clauses; ",
+    "b/c) the names pair with the integers by position, one-to-one; e/f) the ordinal position shall exist in the ",
+    "native character set of the clause's class or, under IN, in the character set referenced by alphabet-name-3, ",
+    "which shall define a set of that class. (A LOCALE alphabet under IN is COBOL1669 — SR16 g.)"
+  ],
+  "rule1985": "§1985:VI.4.5.3 SR10 / §1985:VI.4.5.3 SR7 / §1985:VI.4.5.3 SR8 / §1985:VI.4.5.3 SR9",
+  "arms": [
+    {
+      "name": "WordNamesNoConstantNameNo",
+      "template": [
+        "ALL {0}: the word names no constant-name ({cite0}) and no symbolic-character — symbolic-character-1 shall be ",
+        "specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        },
+        {
+          "y1985": "§2023:8.3.3.6.3 SR4",
+          "later": "§2023:8.3.3.6.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "AlphabetName3ReferenceAlphabetDefines",
+      "template": [
+        "SYMBOLIC CHARACTERS{0} IN {1}: alphabet-name-3 shall reference an alphabet that defines {2} character set — this ",
+        "alphabet is {3} ({rule0} {4})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.7.3 SR16",
+          "later": "§2023:12.3.7.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ClauseRepeatsGroupSymbolicCharacter1",
+      "template": [
+        "SYMBOLIC CHARACTERS: the clause repeats the group {{symbolic-character-1}}... [IS|ARE] {{integer-1}}..., so each ",
+        "repetition names at least one symbolic-character-1 and then at least one integer-1: the clause must open with a ",
+        "symbolic-character-1 and close with an integer-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR9",
+          "later": "§2023:12.3.7.2 general format",
+          "y2002": "§2002:12.2.6.1 general format",
+          "y2014": "§2014:12.3.6.1 general format"
+        }
+      ]
+    },
+    {
+      "name": "SymbolicCharacterNameAgainstIntegerThere",
+      "template": [
+        "SYMBOLIC CHARACTERS: {0} symbolic-character name(s) against {1} integer(s) — there shall be a one-to-one ",
+        "correspondence between the occurrences of symbolic-character-1 and of integer-1 in the clause, paired by position ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR8/SR9",
+          "later": "§2023:12.3.7.3 SR16 b/c",
+          "y2002": "§2002:12.2.6.2 SR16 b/c",
+          "y2014": "§2014:12.3.6.2 SR16 b/c"
+        }
+      ]
+    },
+    {
+      "name": "OrdinalPositionDoesNotExist",
+      "template": "SYMBOLIC CHARACTERS {0} IS {1}: the ordinal position does not exist in the {2} — {rule0}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR10",
+          "later": "§2023:12.3.7.3 SR16 {3}",
+          "y2002": "§2002:12.2.6.2 SR16 {3}",
+          "y2014": "§2014:12.3.6.2 SR16 {3}"
+        }
+      ]
+    },
+    {
+      "name": "AlreadyDefinedGivenSymbolicCharacter1",
+      "template": [
+        "SYMBOLIC CHARACTERS: '{0}' is already defined — a given symbolic-character-1 may be specified only once within the ",
+        "SYMBOLIC CHARACTER clauses of this SPECIAL-NAMES paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR7",
+          "later": "§2023:12.3.7.3 SR16 a",
+          "y2002": "§2002:12.2.6.2 SR16 a",
+          "y2014": "§2014:12.3.6.2 SR16 a"
+        }
+      ]
+    }
+  ]
+}

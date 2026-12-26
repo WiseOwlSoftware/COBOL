@@ -108,8 +108,8 @@ public sealed class IntrinsicArgumentCount2014Tests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(Move(function, list, receiver)), 2014);
         Assert.False(ok, $"§2014:{clause} does not print FUNCTION {function}{list}");
-        string only = Assert.Single(errors, e => !string.IsNullOrWhiteSpace(e));
-        Assert.Contains("COBOL1504", only, StringComparison.Ordinal);
+        var only = Assert.Single(errors, e => !string.IsNullOrWhiteSpace(e.ToString()));
+        Assert.Equal("COBOL1504", only.Code);
     }
 
     private static string Move(string function, string list, string receiver) =>

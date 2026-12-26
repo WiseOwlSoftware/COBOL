@@ -1,0 +1,68 @@
+{
+  "name": "ApplyCommitClauseRule",
+  "code": "COBOL4709",
+  "id": "apply-commit-clause-rule",
+  "severity": "error",
+  "title": [
+    "An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO §2023:12.4.6.3.3): a file-name-1 not ",
+    "specified in this source element's FILE-CONTROL paragraph, so also a file of a containing source element ",
+    "(SR1), a sort-merge file or a report file (SR2), ",
+    "an identifier-1 that is not an unreferenced-modified 01 or 77 item of the LINKAGE, WORKING-STORAGE or ",
+    "LOCAL-STORAGE SECTION or that repeats or overlaps another (SR3), no operand at all (SR4), the clause in a ",
+    "recursive source element (SR5; a function is always one, §2023:8.6.6) or in a class, factory or interface ",
+    "definition (SR6), a data item containing an object reference (SR7), only one of two 01/77 ",
+    "items one of which depends on the other (SR8), a FILE STATUS, LINAGE or RECORD DEPENDING item outside ",
+    "those sections (SR9), any of them subject to a BASED clause (SR10), or a file or record area declared with the GLOBAL ",
+    "clause named in the clause of a source element other than the one that declares it (SR11)."
+  ],
+  "citation": "ISO §2023:12.4.6.3.3 SR1-SR11 / §2023:9.1.18.6",
+  "no1985Reason": "No1985Commit",
+  "comment": [
+    "The APPLY COMMIT clause's OWN syntax rules — ApplyCommitBinder.BindApplyCommitClause is the one report",
+    "(OoEnvironmentRules reports SR6 for the factory and instance definitions, whose I-O-CONTROL no program binder reads)."
+  ],
+  "arms": [
+    {
+      "name": "SecondApplyCommitClauseWrittenI",
+      "template": [
+        "APPLY COMMIT: a second APPLY COMMIT clause is written in the I-O-CONTROL paragraph, whose general format has one: ",
+        "name every file and data item in it — {rule0}: \"[ [ apply-commit-clause] . ]\", with no ellipsis"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.6.2",
+          "later": "§2023:12.4.6.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ApplyCommit",
+      "template": "APPLY COMMIT: {0} — {rule0} {1}: \"{2}\"",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.6.3.3",
+          "later": "§2023:12.4.6.3.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "WritesClauseClauseNotSpecifiedClass",
+      "template": [
+        "APPLY COMMIT: {0} writes the clause — {rule0}: \"This clause shall not be specified in a class, factory, or interface ",
+        "definition.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.4.6.3.3 SR6",
+          "later": "§2023:12.4.6.3.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

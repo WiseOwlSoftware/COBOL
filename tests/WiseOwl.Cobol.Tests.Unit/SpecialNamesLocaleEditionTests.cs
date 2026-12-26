@@ -82,7 +82,7 @@ public sealed class SpecialNamesLocaleEditionTests
 
     /// <summary>The FULL pipeline's diagnostics — the parse-only harness above cannot see the §2023:8.9 funnel, which
     /// runs in the VersionConformancePass after bind.</summary>
-    private static IReadOnlyList<string> CompileErrors(string specialNames)
+    private static IReadOnlyList<Diagnostic> CompileErrors(string specialNames)
     {
         string dir = ScratchDirectory.Create("cn_snloc_");
         try
@@ -96,7 +96,7 @@ public sealed class SpecialNamesLocaleEditionTests
                 + "       01 X PIC X(3) VALUE \"AbC\".\n"
                 + "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY X\n           STOP RUN.\n");
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "snloc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
+                src, EditionInfo.Of(2023), Path.Combine(dir, "snloc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -130,7 +130,7 @@ public sealed class SpecialNamesLocaleEditionTests
     public void ButLocaleNameItself_IsStillFunneled()
     {
         var errors = CompileErrors("           LOCALE LOCALE IS \"fr_FR\".\n");
-        Assert.Contains(errors, e => e.Contains("COBOL0901") && e.Contains("LOCALE"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));   // the clause itself is implemented
+        Assert.Contains(errors, e => e.Code == "COBOL0901" && e.Message.Contains("LOCALE"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");   // the clause itself is implemented
     }
 }

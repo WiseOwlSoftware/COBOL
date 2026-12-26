@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.13.3-4",
  "rule-digest": "21f9b28bb72c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#Characters; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Usage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#Characters; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Usage",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "notes": "BIT=12 2: a 12-bit item is 2 bytes; truncation would print 1."
 }

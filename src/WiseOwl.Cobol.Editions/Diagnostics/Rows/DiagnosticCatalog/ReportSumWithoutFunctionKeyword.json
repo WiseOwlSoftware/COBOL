@@ -1,0 +1,38 @@
+{
+  "name": "ReportSumWithoutFunctionKeyword",
+  "code": "COBOL7933",
+  "id": "report-sum-without-function-keyword",
+  "severity": "error",
+  "title": [
+    "A SUM not preceded by the word FUNCTION is written in a report description entry as a function call. §2023:13.18.54.3 SR9: ",
+    "\"Within a report description entry, if the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM ",
+    "intrinsic function. Otherwise, SUM refers to the report writer SUM clause, even when SUM is implicitly or explicitly included as ",
+    "an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph.\" Write FUNCTION SUM."
+  ],
+  "citation": "ISO/IEC 1989:2014 §13.18.54.2 SR9",
+  "no1985Reason": "No1985Repository",
+  "doc": [
+    "COBOL7933 — from COBOL 2014, a SUM written without FUNCTION where a report description entry owes an operand:",
+    "§2023:13.18.54.3 SR9 makes every SUM there not preceded by FUNCTION the SUM clause, even when the REPOSITORY",
+    "declares the intrinsic, so `SOURCE WA + SUM(WB WC)` writes the clause where no clause can stand. COBOL 2002 has no such rule",
+    "(§2002:12.2.7.3 GR13), so there the same source is the keyword-omitted function and compiles."
+  ],
+  "arms": [
+    {
+      "name": "WrittenFunctionCallWithoutWordFunction",
+      "template": [
+        "'{0}' is written as a function call without the word FUNCTION, and within a report description entry a SUM not ",
+        "preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the intrinsic ({rule0}) — write 'FUNCTION ",
+        "{0}'."
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.54.2 SR9",
+          "later": "§2023:13.18.54.3 SR9",
+          "y2002": "§2014:13.18.54.2 SR9",
+          "y2014": "§2014:13.18.54.2 SR9"
+        }
+      ]
+    }
+  ]
+}

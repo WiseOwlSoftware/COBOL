@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -32,14 +34,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <item><see cref="Diagnostics"/> is ERRORS-ONLY — <see cref="CompilerDriver"/> fails the compile on ANY entry,
 /// so nothing below error severity may ever be appended there.</item>
 /// <item><see cref="Warnings"/> is the non-failing channel (obsolete/archaic 0903 flags; removed constructs under
-/// permissive); <see cref="Warning"/> is its only writer. The driver surfaces it on every
+/// permissive); <see cref="Warning(DiagnosticMessage)"/> is its only writer. The driver surfaces it on every
 /// <see cref="CompilerDriver.Result"/>, success or not.</item>
 /// <item><see cref="Removed"/> is the ONE severity decision for removed-construct gating: error when strict,
 /// warning when permissive — one policy, several emit sites (feedback_one_mechanism_per_job). The layer-neutral twin
 /// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
-public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink
+public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value — the SINGLE source of the dialect year + the permissive axis (P5).
     /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
@@ -70,7 +72,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// reported: each the front end's <see cref="Diagnostic"/> (code, severity, message and the physical location the cursor
     /// names, which keeps the resultant line it was located from). <see cref="Diagnostics"/> and <see cref="Warnings"/> are
     /// views of them rendered by the one <see cref="Diagnostic.Render"/>, and the source listing places each by its location.
-    /// <see cref="Error(string, string)"/> and <see cref="Warning(string, string)"/> are the only writers.</summary>
+    /// <see cref="Error(DiagnosticMessage)"/> and <see cref="Warning(DiagnosticMessage)"/> are the only writers.</summary>
     public IReadOnlyList<Diagnostic> Records => _records;
 
     private readonly List<Diagnostic> _records = [];
@@ -82,7 +84,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Non-failing edition diagnostics (obsolete/archaic flags; removed constructs under
     /// <see cref="Permissive"/>), rendered (a view of <see cref="Records"/>). Printed to stderr by the CLI, carried on
-    /// <see cref="CompilerDriver.Result"/>; never fails a compile. <see cref="Warning"/> is the only writer.</summary>
+    /// <see cref="CompilerDriver.Result"/>; never fails a compile. <see cref="Warning(DiagnosticMessage)"/> is the only writer.</summary>
     public IReadOnlyList<string> Warnings => Rendered(DiagnosticSeverity.Warning);
 
     private string[] Rendered(DiagnosticSeverity severity) =>
@@ -163,7 +165,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
     /// <summary>The compilation's listing reads the finished symbol table (docs/rearchitecture/DESIGN-listing.md sections 6.6 and
-    /// 9): the bind finishes it (<c>BinderDriver.Symbols</c>) only then, so a compilation without a listing of the symbol table's
+    /// 9): the bind finishes it (<c>CompilationGroupBinder.Symbols</c>) only then, so a compilation without a listing of the symbol table's
     /// sections does no symbol-table work. An OUTPUT selection: it decides what the build writes, never what a source means.</summary>
     public bool RecordsSymbols { get; init; }
 
@@ -210,7 +212,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>⛔ ASK WHETHER AN INVOCATION MATCHES A METHOD, WITHOUT SAYING ANYTHING: while the scope is open nothing is recorded
     /// (<see cref="Muted"/>) and the conformance rules are not asked (<see cref="ConformanceChecking"/>), because method
     /// resolution asks the match alone (§2023:9.3.6) and the conformance is asked of the method it binds. Opened by the method search
-    /// (<c>OoBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
+    /// (<c>MethodSearchBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
     internal ProbeScope Probing()
     {
         _probing++;
@@ -274,11 +276,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public SourceLocation LocationOf(int resultantLine, int column) =>
         LineMap?.Locate(resultantLine, column, SourceFile) ?? new SourceOrigin(SourceFile, resultantLine).ToLocation(column);
 
-    /// <summary>Record an edition-gating error (fails the compile).</summary>
-    public void Error(string code, string message) => Error(code, message, null);
-
-    /// <summary><see cref="Error(string, string)"/> for an error that is an edition flag (<see cref="Report"/>).</summary>
-    private void Error(string code, string message, EditionFlag? flag) =>
+    /// <summary>Record an error by its code (fails the compile): an edition verdict's, whose code and flag are the verdict's.</summary>
+    private void AddError(string code, string message, EditionFlag? flag = null) =>
         AddError(Record(DiagnosticSeverity.Error, code, message, flag));
 
     /// <summary>Count the error <paramref name="record"/> (<see cref="ErrorsRecorded"/>) and keep it: into the open <see cref="Gather"/>, or
@@ -359,7 +358,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // funnel every statement passes — reads the ledger: a refusal with no error during the statement fails the
     // compile (COBOL2362), an unbuilt operand in a statement that drew no error is announced (COBOL1756).
 
-    /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
+    /// <summary>Every <see cref="Error(DiagnosticMessage)"/> call, and every <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> answer that found
     /// its report in the ledger, a de-duplicated repeat INCLUDED — so a
     /// parameterized expansion that re-binds a line and re-finds its error (where the text is
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
@@ -394,14 +393,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
     /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
-    /// <item>a SCREEN SECTION the gate of its edition refused; a <see cref="ScreenSection.ScreenModel"/> record one of whose entries is
+    /// <item>a SCREEN SECTION the gate of its edition refused; a <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenModel"/> record one of whose entries is
     /// refused, whose layout is not the program's; a property method symbol.</item>
     /// </list>
     /// A data item whose DESCRIPTION is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
     /// the record, through every copy of the description (<see cref="IsEntryRefusalReported"/>).</summary>
     private readonly HashSet<object> _entryRefusalsReported = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(string, string)"/>
+    /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(DiagnosticMessage)"/>
     /// call the caller made while deciding it, at the entry. Called at the site that decides the refusal, never by a
     /// reference.</summary>
     internal void NoteEntryRefusalReported(object entry) => _entryRefusalsReported.Add(entry);
@@ -427,7 +426,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked WITHOUT
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
-    /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
+    /// the end of the group bind holds to a report (<c>CompilationGroupBinder.Bind</c>), a class or interface name of its USAGE clause that names
     /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
@@ -443,12 +442,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// The per-statement check is the funnel's; this one is the backstop for a node built outside any statement:
     /// with no error recorded at all, the compile is failed under <paramref name="unreported"/> (an internal-error
     /// descriptor) rather than let the node reach the generated program.</summary>
-    internal void NoteRefusal(DiagnosticDescriptor unreported, string feature)
+    public void NoteRefusal(DiagnosticDescriptor unreported, string feature)
     {
         _refusalsBound++;
         // A refusal node a verb binder built over an operand an expansion owns (an open deferral, below) is the
         // deferral's shadow, and the funnel defers its statement; it reported nothing because nothing is wrong yet.
-        if (ErrorsRecorded == 0 && _expansionDeferred.Count == 0) Error(unreported, UnreportedRefusalMessage(feature));
+        if (ErrorsRecorded == 0 && _expansionDeferred.Count == 0) 
+            Error(DiagnosticArms.UnreportedRefusal.RefusedWithoutDiagnosticNamingRuleBreaks.For(unreported), feature);
     }
 
     /// <summary>Whether a statement was bound as a refusal that rests on a clause refused elsewhere (<c>BoundRejected.OnRefusedClause</c>).</summary>
@@ -456,17 +456,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Record that a statement was refused because a clause it depends on was. The clause's report can come after the statement is bound
     /// (an edition gate reports the clause's construct), so the question whether anything was reported waits for the end of the group bind
-    /// (<c>BinderDriver.Bind</c>).</summary>
-    internal void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
-
-    /// <summary>The ONE wording of the internal-error net, shared by <see cref="NoteRefusal"/> and the funnel.</summary>
-    internal static string UnreportedRefusalMessage(string feature) =>
-        $"{feature} was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — "
-        + "please report it with the source that produced it";
+    /// (<c>CompilationGroupBinder.Bind</c>).</summary>
+    public void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
 
     /// <summary>Record an operand shape WiseOwl COBOL has not BUILT (not a source error) — announced once per
     /// statement by the funnel as COBOL1756, exactly as a statement-level <c>BoundUnsupported</c> is.</summary>
-    internal void NoteUnbuilt(string feature) => _unbuilt.Add(feature);
+    public void NoteUnbuilt(string feature) => _unbuilt.Add(feature);
 
     private readonly List<string> _expansionDeferred = [];
 
@@ -513,7 +508,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// same position with the same words. A diagnostic that DOES depend on the actual parameters differs in its
     /// text and is kept for each expansion — which is exactly the per-expansion report a user needs. The position is
     /// the one <see cref="KeyOf"/> names, which for the text of a skeleton read from the repository is the place in
-    /// that text, not the EXPANDS entry every such diagnostic is printed at. <see cref="Error(string, string)"/>
+    /// that text, not the EXPANDS entry every such diagnostic is printed at. <see cref="Error(DiagnosticMessage)"/>
     /// and <see cref="AddWarningOnce"/> apply it, each to its record's rendered line.</summary>
     private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
@@ -633,36 +628,35 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
-    /// <summary>Record a diagnostic keyed by a catalogue <see cref="DiagnosticDescriptor"/> (P2.10 — the
-    /// first-class registry replacing bare <c>COBOLnnnn</c> string literals). Emits the descriptor's
-    /// <see cref="DiagnosticDescriptor.Code"/> with the site-composed <paramref name="message"/> — byte-identical
-    /// to the former bare-code call — while binding the site to a stable, documented, suppressible identity
-    /// (<see cref="DiagnosticDescriptor.Id"/>). All P2-catalogued descriptors reachable here are error-severity;
-    /// warning-severity descriptors route through <see cref="Warning"/> at their own sites.</summary>
-    public void Error(DiagnosticDescriptor descriptor, string message) =>
-        AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor });
+    /// <summary>Report the message <paramref name="arm"/> states, of the diagnostic it belongs to, with the names and values only the site
+    /// has (<see cref="DiagnosticArm.Render"/>).</summary>
+    public void Error(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Error(arm.With(values));
 
-    /// <summary><see cref="Error(DiagnosticDescriptor, string)"/> for a facility WiseOwl COBOL does not provide (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
-    public void NotProvided(DiagnosticDescriptor descriptor, string message) =>
+    /// <summary>Report what a rule answered is wrong. An arm, alone or with its values, is all a site can report a descriptor by: the text and
+    /// its citations are the catalog's.</summary>
+    public void Error(DiagnosticMessage message) =>
+        AddError(Record(DiagnosticSeverity.Error, message.Descriptor.Code, message.In(Edition)) with { Descriptor = message.Descriptor });
+
+    /// <summary><see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> for a facility WiseOwl COBOL does not provide
+    /// (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
+    public void NotProvided(DiagnosticArm arm, params ReadOnlySpan<object?> values) => AddNotProvided(arm.Descriptor, arm.Render(Edition, values));
+
+    private void AddNotProvided(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor, StatesNotProvided = true });
 
-    /// <summary>Record a non-failing edition diagnostic (the 0903 obsolete/archaic flags; removed constructs
+    /// <summary>Record a non-failing edition diagnostic by its code (the 0903 obsolete/archaic flags; removed constructs
     /// under <see cref="Permissive"/> via <see cref="Removed"/>).</summary>
-    public void Warning(string code, string message) => AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message));
-
-    /// <summary><see cref="Warning(string, string)"/> for a warning that is an edition flag (<see cref="Report"/>,
-    /// <see cref="Extension(NonstandardExtension, string)"/>).</summary>
-    private void Warning(string code, string message, EditionFlag flag) =>
+    private void AddWarning(string code, string message, EditionFlag? flag = null) =>
         AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message, flag));
 
-    /// <summary>The <see cref="Warning"/> twin of the descriptor-keyed <see cref="Error(DiagnosticDescriptor,string)"/>.
-    /// ⛔ ITS ABSENCE WAS A DEFECT, not a gap: a descriptor-carrying site that wanted a warning had no descriptor
-    /// overload to reach for, so <c>--permissive</c> sites passed <c>descriptor.Id</c> to the string overload
-    /// instead and emitted the kebab SLUG in the code position. That shipped in COBOL1627 (PB1) and
-    /// COBOL1628 (PB6) — both documented under codes they never printed. Warning and Error must offer the
-    /// SAME shape, or the asymmetry writes the bug for the next caller.
-    /// <see cref="DiagnosticEmitFormDriftTests"/> keeps it from returning.</summary>
-    public void Warning(DiagnosticDescriptor descriptor, string message) =>
+    /// <summary>The <see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> twin for a warning: Warning and Error offer the same shape, so a site
+    /// that wants a warning never passes a descriptor's id where a code stands (<see cref="DiagnosticEmitFormDriftTests"/>).</summary>
+    public void Warning(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Warning(arm.With(values));
+
+    /// <summary>The <see cref="Error(DiagnosticMessage)"/> twin for a warning.</summary>
+    public void Warning(DiagnosticMessage message) => AddWarning(message.Descriptor, message.In(Edition));
+
+    private void AddWarning(DiagnosticDescriptor descriptor, string message) =>
         AddWarningOnce(Record(DiagnosticSeverity.Warning, descriptor.Code, message) with { Descriptor = descriptor });
 
     /// <summary>⛔ THE ONE SEAM FOR A NONSTANDARD EXTENSION IN USE (ISO §2023:4.2.10) — every binder
@@ -687,7 +681,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
                 + "no binder site may flag it (ISO §2023:4.2.10: the warning mechanism flags only those)");
         // A construct the targeted edition's text defines is no extension there (NonstandardExtension.StandardFrom).
         if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
-        Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
+        AddWarning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: "ISO/IEC 1989", y2014: "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.StandardAt(Edition)} "
             + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
@@ -703,8 +697,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // parallel Lenient() method or a local Permissive test (feedback_one_mechanism_per_job).
     public void Removed(string code, string message)
     {
-        if (Permissive) Warning(code, message);
-        else Error(code, message);
+        if (Permissive) AddWarning(code, message);
+        else AddError(code, message);
     }
 
     /// <summary>⛔ THE ONE SEAM for a DECLINED OPTIONAL/PROCESSOR-DEPENDENT ELEMENT — every Annex A.3/A.4
@@ -754,8 +748,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
         // (which names that edition's annex) never keeps a 2023 citation of the phrase from reading as the edition's (PB7540).
         string message = seen is null ? title : $"{Edition.CitingInForce(seen)}: {title}";
-        if (Refuses(descriptor)) NotProvided(descriptor, message);
-        else Warning(descriptor, message);
+        if (Refuses(descriptor)) AddNotProvided(descriptor, message);
+        else AddWarning(descriptor, message);
     }
 
     /// <summary>⛔ THE ONE REFUSE RULE for a declined element: an <see cref="DiagnosticSeverity.Error"/> descriptor refuses, and a
@@ -766,8 +760,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>The <see cref="IDiagnosticSink"/> bridge: render a structured <see cref="EditionDiagnostic"/>
     /// back onto the legacy string channels with byte-identical text — an <see cref="DiagnosticSeverity.Error"/>
-    /// goes to <see cref="Error"/> (fails the compile), a <see cref="DiagnosticSeverity.Warning"/> to
-    /// <see cref="Warning"/>. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/>
+    /// goes to <see cref="Error(DiagnosticMessage)"/> (fails the compile), a <see cref="DiagnosticSeverity.Warning"/> to
+    /// <see cref="Warning(DiagnosticMessage)"/>. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/>
     /// produces exactly the diagnostics the old direct <c>edition.Error/Removed/Warning</c> calls did, each carrying the edition
     /// flag the verdict made (<see cref="EditionDiagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
     public void Report(in EditionDiagnostic d)
@@ -800,24 +794,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     {
         if (digits < 1)
         {
-            Error(DiagnosticCatalog.DigitCapacityUnder1, $"{what} has {digits} digit positions; the number of digit "
-                + "positions of a numeric or fixed-point numeric-edited item shall range from 1 through "
-                + Edition.Cite("18 (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "31 (ISO §2023:13.18.40.3 SR14)",
-                    y2002: "31 (ISO §2002:13.16.38.2 SR6)",
-                    y2014: "31 (ISO §2014:13.18.40.2 SR11)"));
+            Error(DiagnosticArms.DigitCapacityUnder1.DigitPositionsNumberDigitPositionsNumeric, what, digits);
             return true;
         }
         if (Edition.DigitCapacityExcess(digits) is not { } excess) return false;
         if (excess == DiagnosticCatalog.DigitCapacityOver31)
-            Error(excess, $"{what} has {digits} digit positions; " + Edition.Cite(
-                "ANSI X3.23-1985 limits a numeric item to 18 digit positions (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)",
-                "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2023:13.18.40.3 SR14)",
-                y2002: "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2002:13.16.38.2 SR6)",
-                y2014: "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2014:13.18.40.2 SR11)"));
+            Error(DiagnosticArms.DigitCapacityOver31.DigitPositions.For(excess), what, digits);
         else
-            Error(excess, $"{what} has {digits} digit positions; COBOL-85 limits fixed-point items and "
-                + $"literals to 18 digits — 19–31 digits require --std 2002 or later (targeting COBOL-{DialectLevel})"
-                + Edition.Cite("; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "", y2002: "", y2014: ""));
+            Error(DiagnosticArms.DigitCapacityOver31.DigitPositionsCobol85LimitsFixed.For(excess), what, digits, DialectLevel);
         return true;
     }
 }

@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using System.Collections.Frozen;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -12,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>An identifier FORM that ISO §2023:8.4.3 forbids as a receiving operand, each by a syntax rule written into the
 /// format itself rather than into any statement. The receiving chokepoint
-/// (<see cref="ExpressionBinder.ResolveReceiving(Core.DataReferenceContext)"/> and its <c>receivingIdentifier</c>
+/// (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/> and its <c>receivingIdentifier</c>
 /// overloads) classifies a receiver into one of these BEFORE it is resolved, and <see cref="ReceivingOperandForms"/>
 /// holds the one row per form that names its rule — so a form cannot be added without deciding its receiving rule
 /// (<c>ReceivingOperandFormDriftTests</c>).
@@ -50,56 +49,28 @@ internal enum NonReceivableForm
 /// LINE-COUNTER; SET Format 5 and INVOKE RETURNING named the object-view (each with its own message); and NULL, SELF,
 /// SUPER and the address-identifiers reached no rule at all — a receiving slot that took only a data reference refused
 /// them as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
-/// word"), a rule the program had not broken. Every row is asked by <see cref="ExpressionBinder"/>'s receiving
+/// word"), a rule the program had not broken. Every row is asked by <see cref="ReceivingOperandBinder"/>'s receiving
 /// chokepoint and by nothing else.</summary>
 internal static class ReceivingOperandForms
 {
-    /// <summary>One form's prohibition: the descriptor it reports under and the message it reports, given the operand as
-    /// written.</summary>
-    internal readonly record struct Rule(DiagnosticDescriptor Descriptor, Func<string, EditionInfo, string> Message);
-
-    /// <summary>Every <see cref="NonReceivableForm"/>, with the rule that forbids it. Each message quotes or names its own
-    /// clause (cite.py --check: §2023:8.4.3.5.3 SR2, §2023:8.4.3.6.3 SR1, §2023:8.4.3.7.3 SR1, §2023:8.4.3.8.3 SR2, §2023:8.4.3.11.3 SR5,
+    /// <summary>Every <see cref="NonReceivableForm"/>, with the message of the rule that forbids it as a receiving operand, given the
+    /// operand as written. Each message quotes or names its own clause (cite.py --check: §2023:8.4.3.5.3 SR2, §2023:8.4.3.6.3 SR1, §2023:8.4.3.7.3 SR1, §2023:8.4.3.8.3 SR2, §2023:8.4.3.11.3 SR5,
     /// §2023:8.4.3.12.3 SR3, §2023:8.4.3.13.3 SR4, §2023:8.4.3.14.3 SR2, §2023:8.4.3.15.3 SR3 — all OK), at the edition in force: an
     /// address-identifier's rule is §2002:8.4.2.11.2 SR5 and §2002:8.4.2.12.2 SR4 at COBOL-2002, §2014:8.4.2.11.2 SR6, §2014:8.4.2.12.2
     /// SR3 and §2014:8.4.2.13.2 SR4 at COBOL-2014 (kb/Work PB7672).</summary>
-    internal static readonly FrozenDictionary<NonReceivableForm, Rule> Rules = new Dictionary<NonReceivableForm, Rule>
+    internal static readonly FrozenDictionary<NonReceivableForm, Func<string, DiagnosticMessage>> Rules =
+        new Dictionary<NonReceivableForm, Func<string, DiagnosticMessage>>
     {
-        [NonReceivableForm.ObjectView] = new(DiagnosticCatalog.ObjectViewReceiving, (w, _) =>
-            $"'{w}' is written as a receiving operand: an object-view shall not be specified as a receiving operand "
-            + "(ISO §2023:8.4.3.5.3 SR2)"),
-        [NonReceivableForm.ExceptionObject] = new(DiagnosticCatalog.ExceptionObjectReceiving, (_, _) =>
-            "EXCEPTION-OBJECT shall not be specified as a receiving operand (ISO §2023:8.4.3.6.3 SR1) — it is the "
-            + "predefined object reference for the CURRENT exception object (§2023:8.4.3.6.4 GR1), set by the run unit when "
-            + "an exception is raised"),
-        [NonReceivableForm.Null] = new(DiagnosticCatalog.NullReceiving, (w, _) =>
-            $"'{w}' is written as a receiving operand: NULL shall not be specified as a receiving operand (ISO "
-            + "§2023:8.4.3.7.3 SR1); write the item that is to receive NULL as the receiver (SET item TO NULL)"),
-        [NonReceivableForm.Self] = new(DiagnosticCatalog.SelfSuperReceiving, (w, ed) =>
-            $"'{w}' is written as a receiving operand: SELF is an identifier format that shall not be specified as a "
-            + $"receiving operand ({ed.CiteRule("§2023:8.4.3.8.3 SR2", "§2023:8.4.3.8.3 SR2", y2002: "§2002:8.4.2.8.2 SR2", y2014: "§2014:8.4.2.8.2 SR2")})"),
-        [NonReceivableForm.Super] = new(DiagnosticCatalog.SelfSuperReceiving, (w, ed) =>
-            $"'{w}' is written as a receiving operand: SUPER is an identifier format that shall not be specified as a "
-            + $"receiving operand ({ed.CiteRule("§2023:8.4.3.8.3 SR2", "§2023:8.4.3.8.3 SR2", y2002: "§2002:8.4.2.8.2 SR2", y2014: "§2014:8.4.2.8.2 SR2")})"),
-        [NonReceivableForm.DataAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
-            $"'{w}' is written as a receiving operand: a data-address-identifier shall not be specified as a receiving operand ("
-            + ed.CiteRuleFrom2002("§2002:8.4.2.11.2 SR5", "§2023:8.4.3.11.3 SR5", y2014: "§2014:8.4.2.11.2 SR6")
-            + "); only the SET statement's data-pointer-assignment receiver ADDRESS OF data-name-1 stores an address ("
-            + ed.CiteFrom2002("§2002:14.8.35.1", "§2023:14.9.39.2", y2014: "§2014:14.9.35.1") + ")"),
-        [NonReceivableForm.FunctionAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
-            $"'{w}' is written as a receiving operand: a function-address-identifier shall not be specified as a "
-            + $"receiving operand ({ed.CiteRuleFrom2014("§2014:8.4.2.12.2 SR3", "§2023:8.4.3.12.3 SR3")})"),
-        [NonReceivableForm.ProgramAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
-            $"'{w}' is written as a receiving operand: a program-address-identifier shall not be specified as a "
-            + $"receiving operand ({ed.CiteRuleFrom2002("§2002:8.4.2.12.2 SR4", "§2023:8.4.3.13.3 SR4", y2014: "§2014:8.4.2.13.2 SR4")})"),
-        [NonReceivableForm.LinageCounter] = new(DiagnosticCatalog.LinageCounterReceiving, (_, edition) =>
-            "LINAGE-COUNTER shall not be referenced as a receiving operand ("
-            + edition.CiteRule("§1985:VII.1.3.7", "§2023:8.4.3.14.3 SR2", y2002: "§2002:8.4.2.13.2 SR2", y2014: "§2014:8.4.2.14.2 SR2") + "); only the "
-            + "input-output control system may change its value ("
-            + edition.CiteRule("§1985:VII.1.3.7", "§2023:13.18.34.4 GR7b", y2002: "§2002:13.16.32.3 GR7b", y2014: "§2014:13.18.34.3 GR7b") + ")"),
-        [NonReceivableForm.LineCounter] = new(DiagnosticCatalog.ReportLineCounterReceiving, (_, edition) =>
-            "LINE-COUNTER shall not be referenced as a receiving operand ("
-            + edition.CiteRuleByChain("§2023:8.4.3.15.3 SR3", y2002: "§2002:8.4.2.14.2 SR3", y2014: "§2014:8.4.2.15.2 SR3") + ")"),
+        [NonReceivableForm.ObjectView] = w => DiagnosticArms.ObjectViewReceiving.ObjectViewNotSpecifiedReceivingOperand.With(w),
+        [NonReceivableForm.ExceptionObject] = _ => DiagnosticArms.ExceptionObjectReceiving.ExceptionObjectNotSpecifiedReceivingOperand.With(),
+        [NonReceivableForm.Null] = w => DiagnosticArms.NullReceiving.NullNotSpecifiedReceivingOperandWrite.With(w),
+        [NonReceivableForm.Self] = w => DiagnosticArms.SelfSuperReceiving.SelfIdentifierFormatNotSpecifiedReceiving.With(w),
+        [NonReceivableForm.Super] = w => DiagnosticArms.SelfSuperReceiving.SuperIdentifierFormatNotSpecifiedReceiving.With(w),
+        [NonReceivableForm.DataAddress] = w => DiagnosticArms.AddressIdentifierReceiving.DataAddressIdentifierNotSpecifiedReceiving.With(w),
+        [NonReceivableForm.FunctionAddress] = w => DiagnosticArms.AddressIdentifierReceiving.FunctionAddressIdentifierNotSpecifiedReceiving.With(w),
+        [NonReceivableForm.ProgramAddress] = w => DiagnosticArms.AddressIdentifierReceiving.ProgramAddressIdentifierNotSpecifiedReceiving.With(w),
+        [NonReceivableForm.LinageCounter] = _ => DiagnosticArms.LinageCounterReceiving.LinageCounterNotReferencedReceivingOperand.With(),
+        [NonReceivableForm.LineCounter] = _ => DiagnosticArms.ReportLineCounterReceiving.LineCounterNotReferencedReceivingOperand.With(),
     }.ToFrozenDictionary();
 
     /// <summary>The form of a <c>nonReceivableIdentifier</c> — the grammar's superset of the formats above that a

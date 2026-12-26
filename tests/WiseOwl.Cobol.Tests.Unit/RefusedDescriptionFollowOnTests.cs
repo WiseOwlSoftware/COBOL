@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -147,7 +148,7 @@ public sealed class RefusedDescriptionFollowOnTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = year }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, $"{kind} at {year}: {string.Join("\n", diags.Diagnostics)}");
             var edition = new EditionContext(year);
-            new BinderDriver().Bind(tree!, edition);
+            new CompilationGroupBinder().Bind(tree!, edition);
             return [.. edition.Diagnostics.Concat(edition.Warnings).Select(d => Regex.Match(d, @"\((\d+),\d+\).*?(COBOL\d{4})", RegexOptions.Singleline) is { Success: true } m
                 ? $"{m.Groups[2].Value}@{m.Groups[1].Value}" : d)];
         }

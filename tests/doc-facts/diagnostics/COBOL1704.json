@@ -6,7 +6,7 @@
       "id": "termination-status-operand",
       "severity": "error",
       "title": "ISO §2023:14.9.42.3 syntax rule 2: \"Identifier-1 shall reference an integer data item or a data item with usage display or usage national.\"; syntax rule 3: \"If literal-1 is numeric, it shall be an integer.\"; syntax rule 4: \"Literal-1 shall not be a zero-length literal.\" (GOBACK's §2023:14.9.18.3 SR6/SR7/SR8 are the same three rules for the same shared phrase, over identifier-2 — GOBACK's identifier-1 is the RAISING object.) NULL written in the phrase is COBOL2576, the one §2023:8.4.3.10.3 SR1 context screen.",
-      "rule": "ISO §2023:14.9.42.3 SR2/SR3/SR4",
+      "rule": "ISO §2023:14.9.18.3 / §2023:14.9.42.3 SR2/SR3/SR4",
       "no1985Rule": "The STATUS phrase of STOP RUN and GOBACK is not in COBOL-85, whose STOP statement is STOP RUN or the obsolete STOP literal-1 (§1985:VI.6.24) with no status operand (construct rows stop-run-status-2002, goback-status-2023, goback-bare-2002); the integer rule of STOP literal-1 itself, \"If literal-1 is numeric, then it must be an unsigned integer\" (§1985:VI.6.24.3 SR3), is COBOL6817's."
     }
   ]

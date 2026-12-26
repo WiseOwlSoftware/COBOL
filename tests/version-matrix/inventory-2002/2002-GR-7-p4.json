@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7-p4",
  "rule-digest": "51d3aeac8b4d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Run; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Run; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-p4",
  "notes": "§2002:7 p4: the compilation stage completes compilation utilizing the structured compilation group. The case's COPY REPLACING and REPLACE supply the names the program displays, so compiling anything but the structured group fails to resolve WS-VAL or XMSG instead of printing COPIED/AFTER. The text stages produce the resultant text and that is what the parser reads."
 }

@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -70,9 +71,9 @@ public sealed class LongTextTests
             CodeGenBackend back = backEnd switch { "srm" => new SrmBackend(), "cecil" => new CecilBackend(), _ => new RoslynBackend() };
             var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), dll, SourceFormat: InitialReferenceFormat.Free), back);
             Assert.Equal(CompilerDriver.Outcome.BindError, result.Status);
-            string error = Assert.Single(result.Errors);
-            Assert.Contains("COBOL9740", error, StringComparison.Ordinal);
-            Assert.Contains(rule, error, StringComparison.Ordinal);
+            var error = Assert.Single(result.Diagnostics.Errors());
+            Assert.Equal("COBOL9740", error.Code);
+            Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
             Assert.False(File.Exists(dll));
         }
         finally { ScratchDirectory.Remove(directory); }

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `call-restricted-program-pointer-signature`
-- **Rule:** ISO [§2023:14.9.4.3 SR14](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr14)
+- **Rule:** ISO [§2023:14.9.4.3 SR14](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr14) / [§2023:13.18.60.4 GR25](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr25)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
 A CALL whose identifier-1 references a restricted program-pointer names, in its AS phrase, a program-prototype whose signature differs from the signature of the program-prototype the pointer was declared with. ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rule 14: "If identifier-1 references a restricted program-pointer, the signature of the program-prototype specified in the definition of that pointer shall be the same as the signature of program-prototype-name-1." A restricted program-pointer "shall contain only the predefined address NULL or the address of a program with the same signature as that identified by the specified program-prototype-name" ([§2023:13.18.60.4 GR25](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr25)), so the program the CALL activates through it has the pointer's signature, and the AS phrase shall describe that one.

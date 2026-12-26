@@ -1,0 +1,23 @@
+{
+  "name": "ModuleNameNestedOutsideNestedProgram",
+  "code": "COBOL1515",
+  "id": "module-name-nested-outside-nested-program",
+  "severity": "error",
+  "title": [
+    "FUNCTION MODULE-NAME specifies NESTED outside a nested program. §2023:15.65.3 rule 1: \"The NESTED keyword shall be ",
+    "specified only if the function is specified within a nested program.\""
+  ],
+  "citation": "ISO §2023:15.65.3 rule 1",
+  "no1985Reason": "No1985LaterIntrinsic",
+  "doc": "COBOL1515 — module name nested outside nested program.",
+  "arms": [
+    {
+      "name": "FunctionModuleNameNestedSpecifiedOnly",
+      "template": [
+        "FUNCTION MODULE-NAME NESTED shall be specified only within a nested program ({0}) — this compilation unit is not ",
+        "contained"
+      ],
+      "citations": []
+    }
+  ]
+}

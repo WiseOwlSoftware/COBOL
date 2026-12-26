@@ -1,0 +1,108 @@
+{
+  "name": "ReportLineClauseRule",
+  "code": "COBOL2199",
+  "id": "report-line-clause-rule",
+  "severity": "error",
+  "title": [
+    "A LINE clause in a report group description violates one of its syntax rules. ISO §2023:13.18.35.3 SR10 ",
+    "governs the MULTIPLE LINE clause — more than one integer-1 or integer-2 operand: a) \"The NEXT PAGE ",
+    "phrase, if specified, shall appear only with the first operand\"; b) \"All absolute operands, if ",
+    "present, shall precede all relative operands, if present\"; c) \"The occurrences of integer-1, if ",
+    "present, shall be in ascending numerical order\"; d) \"An OCCURS clause shall not also be present in ",
+    "the same entry\". SR4 forbids a LINE clause in an entry subordinate to one that also contains a LINE ",
+    "clause. SR3: \"Neither integer-1 nor integer-2 shall exceed the page limit, or 9999 if the report is not ",
+    "divided into pages.\" SR5: \"If the report is not divided into pages, all its LINE clauses shall be ",
+    "relative.\" SR7: \"Within a given report group description, a NEXT PAGE phrase, if present, shall be ",
+    "specified only in the first LINE clause.\" SR8: \"The NEXT PAGE phrase may appear only in the description ",
+    "of a body group or a report footing.\" SR6 governs the set of lines of one report group: a) absolute ",
+    "lines not in increasing numerical order, b) lines that overlap, and e) an absolute line described after a ",
+    "relative one each need a different PRESENT WHEN clause; c) \"no line appears above the upper limit or below ",
+    "the lower limit allowed for the report group\", the limits being those of the TYPE clause's general rules; ",
+    "d) relative lines after unconditional absolute ones shall not carry the group past its lower limit. At ",
+    "COBOL-85 the code also carries the page's presentation limits: a group that cannot be presented on one page ",
+    "(§1985:XIII.3.8.3 SR9), a report heading or page heading that reaches FIRST DETAIL (§1985:XIII.3.8.4 GR1c), and ",
+    "a line presented outside the vertical subdivision of the page (§1985:XIII.3.15.3 SR1)."
+  ],
+  "citation": "§2023:13.18.35.3 SR3, SR5, SR6, SR7, SR8, SR10 / §2023:13.18.35.4 GR5 / §2023:13.18.39.4 GR1/GR2 / §2023:13.18.57.4 GR7/GR8",
+  "rule1985": "§1985:XIII.3.10.10 GR2 / §1985:XIII.3.10.6 GR2b / §1985:XIII.3.10.9 GR2 / §1985:XIII.3.15.3 SR1 / §1985:XIII.3.15.3 SR2 / §1985:XIII.3.15.3 SR3 / §1985:XIII.3.15.3 SR4 / §1985:XIII.3.15.3 SR5 / §1985:XIII.3.15.3 SR6 / §1985:XIII.3.15.3 SR7 / §1985:XIII.3.15.3 SR9 / §1985:XIII.3.15.4 GR4 / §1985:XIII.3.8.3 SR8 / §1985:XIII.3.8.3 SR9 / §1985:XIII.3.8.4 GR1c",
+  "comment": [
+    "COBOL2199 — the LINE clause (§2023:13.18.35 Format 1) syntax-rule family, one code for the family (the",
+    "COBOL2021 bundling precedent)."
+  ],
+  "arms": [
+    {
+      "name": "MultipleLineClauseOccursClauseMay",
+      "template": [
+        "RD '{0}': a multiple LINE clause and an OCCURS clause may not both be present in the same report group description ",
+        "entry ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.35.3 SR10d",
+          "later": "§2023:13.18.35.3 SR10d",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MultipleLineClauseNextPagePhrase",
+      "template": "RD '{0}': in a multiple LINE clause the NEXT PAGE phrase shall appear only with the first operand ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.15.3 SR6",
+          "later": "§2023:13.18.35.3 SR10a",
+          "y2002": "§2002:13.16.33.2 SR10a",
+          "y2014": "§2014:13.18.35.2 SR10a"
+        }
+      ]
+    },
+    {
+      "name": "MultipleLineClauseAllAbsoluteOperands",
+      "template": "RD '{0}': in a multiple LINE clause all absolute operands shall precede all relative operands ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.35.3 SR10b",
+          "later": "§2023:13.18.35.3 SR10b",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MultipleLineClauseOccurrencesInteger1",
+      "template": [
+        "RD '{0}': in a multiple LINE clause the occurrences of integer-1 shall be in ascending numerical order — {1} follows ",
+        "{2} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.35.3 SR10c",
+          "later": "§2023:13.18.35.3 SR10c",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Rd",
+      "template": "RD '{0}': {1}",
+      "citations": []
+    },
+    {
+      "name": "EntryContainsLineClauseNotSubordinate",
+      "template": [
+        "RD '{0}': an entry that contains a LINE clause shall not have a subordinate entry that also contains a LINE clause ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.35.3 SR4",
+          "y2002": "§2002:13.16.33.2 SR4",
+          "y2014": "§2014:13.18.35.2 SR4"
+        }
+      ]
+    }
+  ]
+}

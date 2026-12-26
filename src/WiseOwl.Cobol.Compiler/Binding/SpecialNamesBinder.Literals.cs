@@ -39,17 +39,15 @@ public sealed partial class SpecialNamesBinder
             // (LiteralPhraseOperand), as does a figurative written ALL symbolic-character (SpecialNamesFigurative).
             if (IsSymbolicCharacterName(word.GetText()))
             {
-                ReportEmpty($"{what}: {operand} shall specify neither a symbolic-character figurative constant nor a "
-                    + $"zero-length literal ({EditionInfo.Designated(SymbolicBarRule())}); '{word.GetText()}' is a "
-                    + "symbolic-character");
+                Edition.Error(DiagnosticArms.SpecialNamesLiteralEmpty.SpecifyNeitherSymbolicCharacterFigurativeConstant, what, operand,
+                    word.GetText());
                 return false;
             }
-            if (_host.SpecialNamesConstant(word, ReportClass, what, operand) is not { } constant) return false;
+            if (_host.SpecialNamesConstant(word, DiagnosticCatalog.SpecialNamesLiteralClass, what, operand) is not { } constant) return false;
             if (constant.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
-                ReportClass($"{what}: {operand} shall be an alphanumeric or national literal (ISO "
-                    + $"§2023:12.3.7.3 SR10); the constant-name '{word.GetText()}' stands for {constant.StandsFor}, of "
-                    + $"category {ItemCategory.CategoryName(constant.Category)} (§2023:13.10.4 GR1/GR2)");
+                Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConstantNameStands, what, operand,
+                    word.GetText(), constant.StandsFor, ItemCategory.CategoryName(constant.Category));
                 return false;
             }
             text = constant.Text;
@@ -91,9 +89,12 @@ public sealed partial class SpecialNamesBinder
         var literalClass = OperandLiteralClass(lit);
         if (literalClass is not (LiteralClass.Alphanumeric or LiteralClass.National))
         {
-            ReportClass($"{what}: {operand} shall be an alphanumeric or national literal ({EditionInfo.Designated(TextLiteralClassRule())})"
-                + (nn?.concatenationExpression() is not null
-                    ? $"; this concatenation expression is class {literalClass} (§2023:8.8.3.3 GR1/GR3)" : ""));
+            string? found = literalClass.ToString();
+            if (nn?.concatenationExpression() is not null)
+                Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConcatenationExpressionClass, what, operand,
+                    found);
+            else
+                Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteral, what, operand);
             return false;
         }
         text = LiteralCharsOf(lit, sr11: true);
@@ -103,14 +104,9 @@ public sealed partial class SpecialNamesBinder
         bool Sr11ZeroLength(bool zeroLength)
         {
             if (!zeroLength) return true;
-            ReportEmpty($"{what}: {operand} shall specify neither a "
-                + $"symbolic-character figurative constant nor a zero-length literal ({EditionInfo.Designated(TextLiteralBarRule())})");
+            Edition.Error(DiagnosticArms.SpecialNamesLiteralEmpty.SpecifyNeitherSymbolicCharacterFigurativeConstantNor, what, operand);
             return false;
         }
-
-        // The clause's two reports, one per rule: SR10 (the operand's class) and SR11 (not symbolic-character, not empty).
-        void ReportClass(string message) => Edition.Error(DiagnosticCatalog.SpecialNamesLiteralClass, message);
-        void ReportEmpty(string message) => Edition.Error(DiagnosticCatalog.SpecialNamesLiteralEmpty, message);
     }
 
     /// <summary>One decoded operand of a literal phrase: the characters it stands for AND the parse node it was
@@ -220,8 +216,8 @@ public sealed partial class SpecialNamesBinder
                 // concatenation of zero-length literals IS one (§2023:8.8.3.3 GR2) though its tokens are not.
                 if (IsZeroLengthOperand(lit))
                 {
-                    Edition.Error(r.Code, $"{r.What}: {ConcatFolder.Spelling(lit)} — an operand shall not be a zero-length "
-                        + $"literal ({EditionInfo.Designated(ZeroLengthBarRule(r.National))})");
+                    Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandNotZeroLengthLiteral.For(r.Code), r.What,
+                        ConcatFolder.Spelling(lit), EditionInfo.Designated(ZeroLengthBarRule(r.National)));
                     return null;
                 }
                 // ⛔ WHICH RULE is decided by the literal's FORM — an integer literal is held to the ordinal rule
@@ -246,14 +242,14 @@ public sealed partial class SpecialNamesBinder
                 // is written" (§2023:13.10.4 GR1), so its literal-1 meets every rule above — the ordinal rule for an integer
                 // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Its literal-1 is
                 // never a figurative constant (§2023:13.10.3 SR6).
-                if (_host.SpecialNamesConstant(w, m => Edition.Error(r.Code, m), r.What, "a literal-phrase operand") is not { } k) return null;
+                if (_host.SpecialNamesConstant(w, r.Code, r.What, "a literal-phrase operand") is not { } k) return null;
                 string spec = $"{w.GetText()} (the constant-name for {k.StandsFor})";
                 if (k.Category is PicCategory.Numeric && k.IntegerText is { } integer)
                     return Ordinal(integer.TrimStart('-'), k.IsSigned, spec);
                 if (IsZeroLengthConstant(k))
                 {
-                    Edition.Error(r.Code, $"{r.What}: {spec} — an operand shall not be a zero-length literal "
-                        + $"({EditionInfo.Designated(ZeroLengthBarRule(r.National))})");
+                    Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandNotZeroLengthLiteral.For(r.Code), r.What, spec,
+                        EditionInfo.Designated(ZeroLengthBarRule(r.National)));
                     return null;
                 }
                 LiteralClass? constantClass = k.Category switch
@@ -277,15 +273,12 @@ public sealed partial class SpecialNamesBinder
                 // THAT rule it breaks, not the class rule below.
                 if (IsSymbolicCharacterName(w.GetText()))
                 {
-                    Edition.Error(r.Code, $"{r.What}: {w.GetText()} — an operand shall not be a symbolic-character "
-                        + $"figurative constant ({EditionInfo.Designated(SymbolicBarRule())})");
+                    Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandNotSymbolicCharacterFigurativeConstant.For(r.Code), r.What,
+                        w.GetText());
                     return null;
                 }
-                Edition.Error(r.Code, $"{r.What}: {w.GetText()} is not a literal — each operand shall be a numeric "
-                    + $"literal, {(r.National ? "a NATIONAL" : "an alphanumeric")} literal, a figurative constant or a "
-                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; "
-                    + $"{Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR10", "§2023:12.3.7.4 GR10", y2014: "§2014:12.3.6.3 GR10")}; "
-                    + $"{Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.NotLiteralEachOperandNumericLiteral.For(r.Code), r.What, w.GetText(),
+                    r.National ? "a NATIONAL" : "an alphanumeric", r.DesignatedCitation(Edition.Edition, r.ClassItem));
                 return null;
         }
         return null;
@@ -296,34 +289,30 @@ public sealed partial class SpecialNamesBinder
         {
             if (signed)
             {
-                Edition.Error(r.Code, $"{r.What}: {spelling} — each numeric literal shall be an UNSIGNED integer "
-                    + $"({r.DesignatedCitation(Edition.Edition, r.OrdinalItem)})");
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.EachNumericLiteralUnsignedInteger.For(r.Code), r.What, spelling,
+                    r.DesignatedCitation(Edition.Edition, r.OrdinalItem));
                 return null;
             }
-            int ordinal = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits);
+            int ordinal = IntegerOperandRules.HostValue(digits);
             if (r.InSet is { } inSet)
             {
                 // GR12 a — the ordinal names every character at that position of the IN set (an ALSO group's
                 // members, GR7 k6); the SYMBOLIC CHARACTERS clause alone takes literal-1 (SwitchBindSymbolic).
                 if (inSet.CharactersAt(ordinal) is { } named) return Of(string.Concat(named), named.Count, ordinal: true);
-                Edition.Error(r.Code, $"{r.What}: the ordinal {spelling} does not exist in the character set "
-                    + $"referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters) — "
-                    + r.DesignatedCitation(Edition.Edition, r.OrdinalItem));
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.OrdinalDoesNotExistCharacterSet.For(r.Code), r.What, spelling,
+                    inSet.Phrase, inSet.OrdinalCount, r.DesignatedCitation(Edition.Edition, r.OrdinalItem));
                 return null;
             }
             if (ordinal is >= 1 and <= CollatingTable.Repertoire) return Of(((char)(ordinal - 1)).ToString(), ordinal: true);
-            Edition.Error(r.Code, $"{r.What}: the ordinal {spelling} does not exist in the native "
-                + $"{(r.National ? "national" : "alphanumeric")} character set ({CollatingTable.Repertoire} "
-                + "characters) — each numeric literal shall be an unsigned integer with a value from one "
-                + $"through the maximum number of characters in that set ({r.DesignatedCitation(Edition.Edition, r.OrdinalItem)})");
+            Edition.Error(DiagnosticArms.AlphabetClauseViolation.OrdinalDoesNotExistNativeCharacter.For(r.Code), r.What, spelling,
+                r.National ? "national" : "alphanumeric", CollatingTable.Repertoire, r.DesignatedCitation(Edition.Edition, r.OrdinalItem));
             return null;
         }
 
         // The class rule, for a noninteger literal of the wrong class.
         void ClassRule(string spelling) =>
-            Edition.Error(r.Code, $"{r.What}: {spelling} — each noninteger literal shall be "
-                + $"{(r.National ? "a NATIONAL literal (N\"…\")" : "an alphanumeric literal")} "
-                + $"({r.DesignatedCitation(Edition.Edition, r.ClassItem)})");
+            Edition.Error(DiagnosticArms.AlphabetClauseViolation.EachNonintegerLiteral.For(r.Code), r.What, spelling,
+            r.National ? "a NATIONAL literal (N\"…\")" : "an alphanumeric literal", r.DesignatedCitation(Edition.Edition, r.ClassItem));
     }
 
     /// <summary>The digits and sign of a numeric literal that is an INTEGER — a fixed-point integer core with an
@@ -414,7 +403,8 @@ public sealed partial class SpecialNamesBinder
         if (fig.ALL() is null) return AlphabetFigurative(fig.GetText()) ?? FigurativeNotACharacter(fig, slot);
         if (fig.cobolWord() is { } word && IsSymbolicCharacterName(word.GetText()))
         {
-            Edition.Error(slot.SymbolicCode, $"{slot.What}: {ConcatFolder.Spelling(fig)} — {slot.SymbolicClause} ({EditionInfo.Designated(slot.SymbolicCitation)})");
+            Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.SymbolicCode), slot.What, ConcatFolder.Spelling(fig),
+                slot.SymbolicClause, EditionInfo.Designated(slot.SymbolicCitation));
             return null;
         }
         return ConcatFolder.FoldAllLiteral(fig, LiteralEnvironment.SpecialNames(_host, refusesSymbolicCharacters: true),
@@ -429,9 +419,8 @@ public sealed partial class SpecialNamesBinder
     /// §2023:8.4.3.10.3 SR1, <see cref="PredefinedNullRule"/>.)</summary>
     private string? FigurativeNotACharacter(Core.FigurativeConstantContext fig, FigurativeSlot slot)
     {
-        Edition.Error(slot.ClassCode, $"{slot.What}: {ConcatFolder.Spelling(fig)} — the figurative constant is not a character of the native "
-            + "character set, so it cannot be an operand of this clause (ISO §2023:12.3.7.4 GR10 names HIGH-VALUE and "
-            + "LOW-VALUE; §2023:8.3.3.6.4 GR1 SPACE, QUOTE and ZERO)");
+        Edition.Error(DiagnosticArms.AlphabetClauseViolation.FigurativeConstantNotCharacterNativeCharacter.For(slot.ClassCode), slot.What,
+            ConcatFolder.Spelling(fig));
         return null;
     }
 
@@ -444,7 +433,8 @@ public sealed partial class SpecialNamesBinder
         FigurativeSlot slot)
     {
         if (slot.Admits(literal1.Category)) return literal1.Value;
-        Edition.Error(slot.ClassCode, $"{slot.What}: {ConcatFolder.Spelling(fig)} — {slot.ClassClause} ({EditionInfo.Designated(slot.ClassCitation)})");
+        Edition.Error(DiagnosticArms.AlphabetClauseViolation.Message2.For(slot.ClassCode), slot.What, ConcatFolder.Spelling(fig),
+            slot.ClassClause, EditionInfo.Designated(slot.ClassCitation));
         return null;
     }
 
@@ -551,38 +541,26 @@ public sealed partial class SpecialNamesBinder
                     // alphabet-name, which 1985 does not have, so at 85 the edition gate class-clause-in-alphabet-2002 has already
                     // refused the program and this line follows it (refusal pb1095-class-in-also-group-through). Its 1985 arm names
                     // the 1985 ALPHABET rule that gives ALSO characters one ordinal position, §1985:VI.4.5.4 GR4d.6 (kb/Work PB4950).
-                    Edition.Error(r.Code, $"{r.What}: the ordinal {op.Spelling} names {op.Members} characters of the "
-                        + "character set referenced by the IN alphabet (an ALSO group shares one ordinal position, "
-                        + $"{Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4d.6", "§2023:12.3.7.4 GR7 k6",
-                            y2002: "§2002:12.2.6.3 GR7 k6",
-                            y2014: "§2014:12.3.6.3 GR7 k6")}), "
-                        + "so it is no single character to begin or end the run of native "
-                        + $"characters a THROUGH phrase expands ({Edition.Edition.CiteRuleByChain("§2023:12.3.7.4 GR12",
-                            y2002: "§2002:12.2.6.3 GR12",
-                            y2014: "§2014:12.3.6.3 GR12")})");
+                    Edition.Error(DiagnosticArms.AlphabetClauseViolation.OrdinalNamesCharactersCharacterSetReferenced.For(r.Code), r.What,
+                        op.Spelling, op.Members);
                     ok = false;
                     continue;
                 }
-                Edition.Error(r.Code, $"{r.What}: the ordinal {op.Spelling} names a character outside the native "
-                    + $"{(r.National ? "national" : "alphanumeric")} character set (it needs {op.Characters.Length} of its "
-                    + "16-bit code units), so it has no position in "
-                    + (through
-                        ? "the run of native characters a THROUGH phrase expands "
-                          + "(" + (r.RuleNumber == "SR17"
-                              ? Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR12", "§2023:12.3.7.4 GR12", y2014: "§2014:12.3.6.3 GR12")
-                              : Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.5", "§2023:12.3.7.4 GR7k.5", y2014: "§2014:12.3.6.3 GR7k.5"))
-                        : "the native character set whose characters an ALSO phrase gives one shared ordinal position "
-                          + "(" + Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.6", "§2023:12.3.7.4 GR7k.6", y2014: "§2014:12.3.6.3 GR7k.6"))
-                    + "; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)");
+                Edition.Error((through
+                    ? r.RuleNumber == "SR17"
+                        ? DiagnosticArms.AlphabetClauseViolation.OrdinalNamesCharacterOutsideNativeCharacter
+                        : DiagnosticArms.AlphabetClauseViolation.OrdinalNamesCharacterOutsideNativeCharacterSet
+                    : DiagnosticArms.AlphabetClauseViolation.OrdinalNamesCharacterOutsideNativeCharacterSetNeeds).For(r.Code), r.What,
+                    op.Spelling, r.National ? "national" : "alphanumeric", op.Characters.Length);
                 ok = false;
                 continue;
             }
             string chars = op.Characters;
             if (chars.Length != 1)
             {
-                Edition.Error(r.Code, $"{r.What}: the operand '{chars}' is {chars.Length} characters — each "
-                    + $"{(r.National ? "national" : "alphanumeric")} literal, when {r.LengthPhrases} is specified, shall "
-                    + $"be one character in length ({r.DesignatedCitation(Edition.Edition, r.LengthItem)})");
+                Edition.Error(DiagnosticArms.AlphabetClauseViolation.OperandCharactersEachLiteralWhenSpecified.For(r.Code), r.What, chars,
+                    chars.Length, r.National ? "national" : "alphanumeric", r.LengthPhrases,
+                    r.DesignatedCitation(Edition.Edition, r.LengthItem));
                 ok = false;
             }
         }

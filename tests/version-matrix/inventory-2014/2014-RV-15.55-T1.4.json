@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.55-T1.4",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_4",
  "notes": "§2014:15.55 table: all-integer arguments give an integer function. 47-T1_4 passes MAX(3 7 5) to MOD (3), an integer operand position that refuses a numeric function. The \"all\" side is in T1.6 (47-T1_6-2)."
 }

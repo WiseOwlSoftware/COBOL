@@ -1,0 +1,57 @@
+{
+  "name": "DirectiveInExceptionCheckingPerform",
+  "code": "COBOL2187",
+  "id": "directive-in-exception-checking-perform",
+  "severity": "warning",
+  "title": "A TURN, PUSH or POP directive is written inside an exception-checking PERFORM statement.",
+  "citation": "ISO §2023:7.3.25.3 / §2023:7.3.22.3 / §2023:7.3.20.3",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "A <c>&gt;&gt;TURN</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> directive is written lexically",
+    "within an exception-checking (Format-3) PERFORM statement — §2023:7.3.25.3 SR5, §2023:7.3.22.3 SR4 and §2023:7.3.20.3",
+    "SR4, three syntax rules of one shape.",
+    "<para>A SUPPRESSIBLE WARNING and not an error, by owner decision D20, which also fixes the",
+    "ban as FLAT — the whole statement, imperative-statement-1 included: §2023:4.2.2 requires for a violation of the",
+    "syntax rules only \"a warning mechanism that optionally may be invoked by the user at compile time\", and",
+    "§2023:14.9.28.4 GR14's semantics are implemented for the accepted case, so the program compiles and runs. The",
+    "warning is worth its weight because GR14 brackets the statement in an implicit PUSH ALL + TURN OFF ALL …",
+    "POP ALL: a user's <c>&gt;&gt;TURN … ON</c> inside that bracket is unwound at END-PERFORM while",
+    "§2023:7.3.25.4 GR6 leads a reader to expect it to persist, and the surprise is otherwise delivered at run time,",
+    "in exception-checking state.</para>"
+  ],
+  "arms": [
+    {
+      "name": "AssumesImplicitPushAllFollowedTurn",
+      "template": [
+        "the >>{0} directive on line {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} ",
+        "{4}). The program still compiles ({rule0} requires a compile-time warning mechanism for a violation of the syntax ",
+        "rules, not rejection). The checking state inside this statement is not the state the surrounding text reads as: ",
+        "{cite1} assumes \"an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1\" and ",
+        "\"immediately preceding the END PERFORM phrase … an implicit POP ALL\", so a directive written in a WHEN or FINALLY ",
+        "phrase is discarded by that POP ALL instead of enabling checking \"for the procedure division statements … that follow ",
+        "in the compilation group\" ({cite2}), and one written in imperative-statement-1 competes with the implicit TURN ",
+        "directives GR14 assumes around it. Write it before the PERFORM, or after END-PERFORM."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.28.4 GR14",
+          "later": "§2023:14.9.28.4 GR14",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:7.3.25.4 GR6",
+          "later": "§2023:7.3.25.4 GR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

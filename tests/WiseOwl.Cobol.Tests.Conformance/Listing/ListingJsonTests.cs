@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Json;
 using WiseOwl.Cobol.Tests.Shared;
@@ -65,7 +66,7 @@ public sealed class ListingJsonTests : IDisposable
     public void TextAndJson_AreBothWritten_AndTheJsonIsTheDocumentTheCompilerBuilt()
     {
         var (result, source, copybook) = Compile(new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         string lst = Path.GetFullPath(Path.Combine(_dir, "json85.lst")), json = Path.GetFullPath(Path.Combine(_dir, "json85.lst.json"));
         Assert.Contains(lst, result.OutputFiles);
         Assert.Contains(json, result.OutputFiles);
@@ -117,16 +118,16 @@ public sealed class ListingJsonTests : IDisposable
         Assert.Contains(read.Diagnostics, d => d.Message.Contains("NO-SUCH-NAME", StringComparison.Ordinal) && d.Line is not null);
     }
 
-    /// <summary>A listing file the host refuses is one error for that file (DESIGN-listing.md section 4.6), changes no outcome,
-    /// and the other format is still written.</summary>
+    /// <summary>A listing file the host refuses is one error for that file (DESIGN-listing.md section 4.6), the compilation is
+    /// OutputNotWritable, and the other format is still written.</summary>
     [Fact]
     public void ARefusedJsonFile_IsOneError_AndTheTextIsStillWritten()
     {
         Directory.CreateDirectory(Path.Combine(_dir, "json85.lst.json"));   // a directory where the file would go
         var (result, _, _) = Compile(new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json));
-        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
-        string error = Assert.Single(result.Errors);
-        Assert.StartsWith($"cannot write the listing '{Path.Combine(_dir, "json85")}.lst.json': ", error, StringComparison.Ordinal);
+        Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+        var error = Assert.Single(result.Diagnostics.Errors());
+        Assert.StartsWith($"cannot write the listing '{Path.Combine(_dir, "json85")}.lst.json': ", error.ToString(), StringComparison.Ordinal);
         Assert.Contains(Path.GetFullPath(Path.Combine(_dir, "json85.lst")), result.OutputFiles);
         Assert.DoesNotContain(result.OutputFiles, f => f.EndsWith(".lst.json", StringComparison.Ordinal));
     }

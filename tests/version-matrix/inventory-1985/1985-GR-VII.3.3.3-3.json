@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.3.3-3",
  "rule-digest": "5bdf0530e6cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindBlockContainsClause",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.3.3.3-3",
  "notes": "§1985:VII.3.3.3 GR3: nothing the program can observe depends on the unit the CHARACTERS integers count (DRV-1985-GR-VII.3.3.3-3); the code location is where the integers are screened. retired-witness: conformance:cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01 (it shows that the clause is accepted and the records are read back; the unit of the CHARACTERS integers is not observable)",
  "next": {

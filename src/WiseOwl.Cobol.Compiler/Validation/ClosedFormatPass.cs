@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME — a post-bind parse-tree rule set run from
-/// <c>BinderDriver</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
+/// <c>CompilationGroupBinder</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
 ///
 /// <para>WHAT IT CLOSES. A catch-all word run that matches ANY run of words is,
 /// wherever it sits in an alternative list, a TOTAL SINK for everything the named alternatives miss. It is
@@ -39,7 +39,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
-/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataBinder.BindEntry</c>,
+/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataEntryBinder.BindEntry</c>,
 /// which is NOT reached for every written entry: the level-66 and level-88 paths return before it, so an
 /// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence, only COBOL1747 firing, by a refusal placed there.
 /// Four of the
@@ -119,18 +119,18 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             var period = sentences[i].Period!;   // every sentence but the last is closed by the period that ends it
             if (period == licensed) continue;
             using var at = _edition.At(period.Symbol);
-            _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
-                $"{row.Format.Subject}: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
-                + $"and the paragraph goes on with '{WrittenOpening(sentences[i + 1].Entries[0])}' — the "
-                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
+            _edition.Error(DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodFollowsParagraphGoesGeneral, row.Format.Subject,
+                WrittenOpening(sentences[i].Entries[^1]), WrittenOpening(sentences[i + 1].Entries[0]),
+                row.Format.CitationIn(_edition.Edition), row.PrintedIn(_edition.Edition),
+                ParagraphPeriod.PunctuationRule(_edition.Edition));
         }
         if (sentences[^1].Period is null)
         {
             var last = sentences[^1].Entries[^1];
             using var at = _edition.At(last.Stop);
-            _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
-                $"{row.Format.Subject}: it ends after '{WrittenOpening(last)}' without a separator period — the "
-                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
+            _edition.Error(DiagnosticArms.ParagraphPeriodMissing.EndsAfterWithoutSeparatorPeriodGeneral, row.Format.Subject,
+                WrittenOpening(last), row.Format.CitationIn(_edition.Edition), row.PrintedIn(_edition.Edition),
+                ParagraphPeriod.PunctuationRule(_edition.Edition));
         }
     }
 
@@ -146,10 +146,9 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         foreach (var period in lone.Skip(Math.Max(admitted, 0)))
         {
             using var at = _edition.At(period.Symbol);
-            _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
-                $"{row.Format.Subject}: this separator period closes no clause, and the paragraph has every period its format prints "
-                + $"without it — the {row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} "
-                + $"({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
+            _edition.Error(DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodClosesNoClauseParagraph, row.Format.Subject,
+                row.Format.CitationIn(_edition.Edition), row.PrintedIn(_edition.Edition),
+                ParagraphPeriod.PunctuationRule(_edition.Edition));
         }
     }
 
@@ -163,10 +162,9 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
                 var (before, after) = (sentence.Entries[i - 1], sentence.Entries[i]);
                 if (ParagraphPeriods.IsOwnClause(row, before) == ParagraphPeriods.IsOwnClause(row, after)) continue;
                 using var at = _edition.At(before.Stop);
-                _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
-                    $"{row.Format.Subject}: no separator period stands between '{WrittenOpening(before)}' and '{WrittenOpening(after)}' — the "
-                    + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} "
-                    + $"({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
+                _edition.Error(DiagnosticArms.ParagraphPeriodMissing.NoSeparatorPeriodStandsBetweenGeneral, row.Format.Subject,
+                    WrittenOpening(before), WrittenOpening(after), row.Format.CitationIn(_edition.Edition),
+                    row.PrintedIn(_edition.Edition), ParagraphPeriod.PunctuationRule(_edition.Edition));
             }
     }
 
@@ -233,11 +231,9 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         ParserRuleContext printedLater)
     {
         using var at = _edition.At(clause);
-        _edition.Error(DiagnosticCatalog.FormatElementOutOfOrder,
-            $"{format.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
-            + $"'{WrittenOpening(printedLater)}', but {format.CitationIn(_edition.Edition)}'s general format prints it before — no rule "
-            + "of that format frees the order, so the elements shall be written in the sequence the format gives "
-            + $"({_edition.Edition.FormatSequenceRule})");
+        _edition.Error(DiagnosticArms.FormatElementOutOfOrder.WrittenAfterGeneralFormatPrintsBefore, format.Subject,
+            OwnerSuffix(container), WrittenOpening(clause), WrittenOpening(printedLater), format.CitationIn(_edition.Edition),
+            _edition.Edition.FormatSequenceRule);
     }
 
     private static string OwnerSuffix(ParserRuleContext container)
@@ -267,7 +263,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         // (ClosedFormats.IsEntryOfForeignParagraph): `SOURCE-COMPUTERS. WISEOWL.` is one fault, not two.
         if (ClosedFormats.IsEntryOfForeignParagraph(ctx)) return false;
         var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
-        _edition.Error(diagnostic, message);
+        _edition.Error(DiagnosticArms.ClosedFormatUnrecognizedClause.ErrorProduction.With(message).For(diagnostic));
         return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 
@@ -290,8 +286,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             ? "before the first symbolic-character-1" : "between the name and IS";
         var phrase = ctx.specialNamesForPhrase();
         string words = string.Join(" ", Enumerable.Range(0, phrase.ChildCount).Select(i => phrase.GetChild(i).GetText()));
-        _edition.Error(DiagnosticCatalog.SpecialNamesForPhraseMisplaced, $"{clause}: the phrase '{words}' "
-            + $"follows the clause's definition — the FOR phrase belongs {where} (ISO §2023:12.3.7.2 general format)");
+        _edition.Error(DiagnosticArms.SpecialNamesForPhraseMisplaced.PhraseFollowsClauseDefinitionPhraseBelongs, clause, words, where);
         return false;
     }
 }

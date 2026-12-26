@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.43.2-1",
  "rule-digest": "caffa1f48758",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.MaterializeImpliedRecord",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.MaterializeImpliedRecord",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345-fd-no-record-clause; conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023; conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed",
- "notes": "§2014:13.18.43.2 SR1. Arms: record-less non-report FD without RECORD refused COBOL1836; with RECORD accepted (record_less_fd_area output); the report-file exemption (l1c03 FD PRT REPORT IS R-H has neither records nor RECORD and prints its report)."
+ "notes": "§2014:13.18.43.2 SR1. Arms: record-less non-report FD without RECORD refused COBOL1836; with RECORD accepted (record_less_fd_area output); the report-file exemption (l1c03 FD PRT REPORT IS R-H has neither records nor RECORD and prints its report). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.MaterializeImpliedRecord (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

@@ -39,7 +39,7 @@ screenSection
 // PB845, PB4889): the clause list is its own rule, screenDescriptionBody, followed by the period alone
 // (ReadingParsesFollowDriftTests), so the predicate's probe reads exactly the entry's clauses.
 screenDescriptionEntry
-    : levelNumber ({entryNameHere(RULE_screenDescriptionBody)}? defDataName1=dataName)? screenDescriptionBody DOT
+    : levelNumber ({Readings.entryNameHere(RULE_screenDescriptionBody)}? defDataName1=dataName)? screenDescriptionBody DOT
     ;
 
 screenDescriptionBody
@@ -84,13 +84,13 @@ screenClause
 // by its text alone (wordAhead). Any other word at that place is identifier-1: in `LINE WS-LINE AUTO` the word WS-LINE is the
 // operand and AUTO the next clause.
 screenLineClause
-    : LINE NUMBER? IS? ({wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
+    : LINE NUMBER? IS? ({Words.wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
     ;
 
 // {COLUMN | COL} NUMBER IS [PLUS | + | MINUS | -] {identifier-2 | integer-2}   (ISO §2023:13.17.2, §2023:13.18.14.2 format 2).
 // "COLUMN, COL, COLUMNS, and COLS are synonyms" (§2023:13.18.14.3 SR1, a rule of all formats).
 screenColumnClause
-    : (COLUMN | COL | COLUMNS | COLS) NUMBER? IS? ({wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
+    : (COLUMN | COL | COLUMNS | COLS) NUMBER? IS? ({Words.wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
     ;
 
 // BLANK {LINE | SCREEN}   (§2023:13.18.7.2). Format 2 of the entry (elementary) prints both and format 1 (group) BLANK SCREEN
@@ -207,7 +207,7 @@ screenPositionLeg
 // edition (Format 1 requires TO, Format 2 requires UP/DOWN BY), so recognizing it everywhere is what lets the
 // named refusal replace a raw parse error at COBOL-85 too.
 setScreenAttributeStatement
-    : {setAttributeAhead()}? SET refDataReference1=dataReference nnCobolWord1=cobolWord screenAttributeSetting+
+    : {Lookahead.setAttributeAhead()}? SET refDataReference1=dataReference nnCobolWord1=cobolWord screenAttributeSetting+
     ;
 
 screenAttributeSetting

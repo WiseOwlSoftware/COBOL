@@ -1,0 +1,38 @@
+{
+  "name": "TableValueSubscriptCount",
+  "code": "COBOL1945",
+  "id": "table-value-subscript-count",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.63.3 syntax rule 20: \"In one FROM phrase, there shall be one subscript-1 specified for each ",
+    "OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order ",
+    "as a subscripted reference to the subject of the entry would be specified.\"; syntax rule 21, sentence ",
+    "1, states the same requirement for subscript-2 in a TO phrase."
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR20/SR21",
+  "no1985Rule": [
+    "The VALUE clause that seeds table elements by subscript (Format 2 VALUE ... FROM, with its TO phrase) is not in ",
+    "ANSI X3.23-1985, whose VALUE clause has one literal for an entry and the condition-name values of Format 2 ",
+    "(§1985:VI.5.15.2), so no 1985 rule counts its subscripts (the clause begins in COBOL-2002)."
+  ],
+  "arms": [
+    {
+      "name": "FromPhraseSpecifiesSubscriptSubjectEntry",
+      "template": [
+        "{0}: the FROM phrase specifies {1} subscript(s) but the subject of the entry has {2} dimension(s) ({3}) — there shall ",
+        "be one subscript-1 for each OCCURS clause for the subject of the entry or superordinate to that entry, in ",
+        "subscripted-reference order ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "PhraseSpecifiesSubscriptSubjectEntryDimension",
+      "template": [
+        "{0}: the TO phrase specifies {1} subscript(s) but the subject of the entry has {2} dimension(s) ({3}) — there shall ",
+        "be one subscript-2 for each OCCURS clause for the subject of the entry or superordinate to that entry, in ",
+        "subscripted-reference order ({4})"
+      ],
+      "citations": []
+    }
+  ]
+}

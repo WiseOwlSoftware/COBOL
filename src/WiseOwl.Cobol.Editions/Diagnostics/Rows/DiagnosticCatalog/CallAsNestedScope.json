@@ -1,0 +1,33 @@
+{
+  "name": "CallAsNestedScope",
+  "code": "COBOL1676",
+  "id": "call-as-nested-scope",
+  "severity": "error",
+  "title": [
+    "A CALL … AS NESTED statement does not name, by literal-1, a common program or a program directly contained in ",
+    "the calling program. ISO §2023:14.9.4.3 syntax rule 15: \"If the NESTED phrase ",
+    "is specified, literal-1 shall be specified. Literal-1 shall be the same as the program-name specified ",
+    "in a PROGRAM-ID paragraph of a common program as specified in 8.4.6.3, Scope of program-names, or of ",
+    "a program that is directly contained in the calling program.\""
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR15",
+  "no1985Rule": "The NESTED phrase is a 2002 construct (construct row call-as-phrase-2002 gates callAsPhrase at --std 85); the 1985 CALL statement prints only CALL {identifier-1 | literal-1} [USING ...] [ON OVERFLOW | ON EXCEPTION ...] (§1985:X.5.2.2), with no AS phrase and so no rule about the program it names.",
+  "arms": [
+    {
+      "name": "Literal1SpecifiedNestedPhraseNames",
+      "template": [
+        "CALL AS NESTED: literal-1 shall be specified — the NESTED phrase names a contained or COMMON program by its ",
+        "PROGRAM-ID literal, not through an identifier ({0})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NameProgramContainedDirectlyWithinCalling",
+      "template": [
+        "CALL AS NESTED \"{0}\": the name shall be a program contained directly within the calling program, or a visible common ",
+        "program ({1})"
+      ],
+      "citations": []
+    }
+  ]
+}

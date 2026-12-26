@@ -1,0 +1,47 @@
+{
+  "name": "TableValueToSubscriptInvalid",
+  "code": "COBOL1587",
+  "id": "table-value-to-subscript-invalid",
+  "severity": "error",
+  "title": [
+    "A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurrences of its OCCURS clause, or ",
+    "names a table element before the one subscript-1 names. §2023:13.18.63.3 SR21: \"The specification of subscript-2 in ",
+    "one TO phrase shall be such that the table element associated with subscript-2 is the same occurrence or a ",
+    "successive occurrence of the table element associated with the corresponding subscript-1.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR21",
+  "no1985Reason": "No1985TableValue",
+  "doc": "COBOL1587 — table value to subscript invalid.",
+  "arms": [
+    {
+      "name": "Format2ValueSubscriptOutRange",
+      "template": "{0}: a Format 2 VALUE TO subscript ({1}) is out of range 1..{2} for {3} ({4}{5})",
+      "citations": []
+    },
+    {
+      "name": "SubscriptsIdentifyTableElementPrecedingOne",
+      "template": [
+        "{0}: the TO subscripts ({1}) identify a table element PRECEDING the one the FROM subscripts ({2}) identify — ",
+        "subscript-2 shall be the same occurrence or a successive occurrence of the table element associated with the ",
+        "corresponding subscript-1 ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FromSubscriptsIdentifyTableElementAbove",
+      "template": [
+        "{0}: the FROM subscripts identify a table element above the expected capacity, and without the TO phrase it is as if ",
+        "TO ({1}) were specified ({rule0}), a table element PRECEDING it — subscript-2 shall be the same occurrence or a ",
+        "successive occurrence of the table element associated with the corresponding subscript-1 ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.63.3 GR14",
+          "later": "§2023:13.18.63.4 GR14",
+          "y2002": "§2014:13.18.63.3 GR14",
+          "y2014": "§2014:13.18.63.3 GR14"
+        }
+      ]
+    }
+  ]
+}

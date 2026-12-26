@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Html;
 using WiseOwl.Cobol.Tests.Shared;
@@ -72,7 +73,7 @@ public sealed class ListingSyntaxSpanTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "SYNREC.cpy"), Rec);
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(source, EditionInfo.Of(edition), Path.Combine(_dir, name + ".dll"), CopyPaths: [_dir], SourceFormat: format,
             Listing: new ListingRequest(Formats: ListingFormats.Html | ListingFormats.Json)));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         ListingJsonContract.AssertHolds(result.Listing!);
         return result.Listing!;
     }

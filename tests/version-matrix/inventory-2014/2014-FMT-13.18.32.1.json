@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.32.1",
  "rule-digest": "307f074e41e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings; conformance:cases/13.16.30@2002-JUSTIFIED-CLAUSE/2002-FMT-13_16_30_1",
  "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: JUSTIFIED and JUST, RIGHT written and omitted: l1c16_justified_spellings; LEFT refused: 2002-FMT-13_16_30_1 (record pins 2002 only, same at 2014)."
 }

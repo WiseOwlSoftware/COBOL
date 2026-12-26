@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `mnemonic-name-not-device`
-- **Rule:** ISO [§2023:14.9.1.3 SR2](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr2); [§2023:14.9.11.3 SR2](../../../standard/2023/clause-14-9-11/#14-9-11-3-sr2); [§2023:12.3.7.3 SR5](../../../standard/2023/clause-12/#12-3-7-3-sr5), SR6; [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)
+- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) / [§2023:14.9.1.3 SR2](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr2) / [§2023:14.9.11.3 SR2](../../../standard/2023/clause-14-9-11/#14-9-11-3-sr2) / [§2023:12.3.7.3 SR5](../../../standard/2023/clause-12/#12-3-7-3-sr5), SR6
 - **At `--std 85`:** [§1985:VI.4.5.3 SR1](../../../standard/1985/section-vi-4/#vi-4-5-3-sr1) / [§1985:VI.6.10.3 SR1](../../../standard/1985/section-vi-6/#vi-6-10-3-sr1) / [§1985:VI.6.5.3 SR1](../../../standard/1985/section-vi-6/#vi-6-5-3-sr1)
 
 The mnemonic-name of an ACCEPT or DISPLAY statement is not declared in SPECIAL-NAMES, names something other than a device-name, or names a device that cannot do what the statement asks. [§2023:14.9.1.3 SR2](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr2): "Mnemonic-name-1 shall be specified in the SPECIAL-NAMES paragraph of the environment division and shall be associated with an implementor-defined device-name"; DISPLAY's syntax rules say the same.

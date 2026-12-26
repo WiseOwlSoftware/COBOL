@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -564,7 +564,7 @@ internal sealed partial class ReportSectionEmitter(
             if (uses.Any(u => u.Counter.Recurrent || StepsOf(u.Counter.By) is not null))
             {
                 foreach (var counter in uses.Select(u => u.Counter))
-                    Establish(counter, counter.NamedBy(counter.FromCtx), Evaluate(counter, steps =>
+                    Establish(counter, counter.NamedBy(counter.FromWords), Evaluate(counter, steps =>
                     {
                         steps.AddRange(Steps(StepsOf(counter.From)));
                         return VaryValue(r, counter, counter.From, "FROM");
@@ -579,7 +579,7 @@ internal sealed partial class ReportSectionEmitter(
                     }))).ToList();
                     // A BY may name a counter of its own entry on either side of it in the clause, so the counters that can be without a value are all known before a step is written.
                     if (valued is not null)
-                        while (advances.FirstOrDefault(a => valued.Of([a.Counter]).IsEmpty && !valued.Of(a.Counter.NamedBy(a.Counter.ByCtx)).IsEmpty) is { Counter: { } dependent })
+                        while (advances.FirstOrDefault(a => valued.Of([a.Counter]).IsEmpty && !valued.Of(a.Counter.NamedBy(a.Counter.ByWords)).IsEmpty) is { Counter: { } dependent })
                             valued.Answer(b, ctx.Names, dependent);
                     var step = new List<EmitStmt>();
                     foreach (var (counter, by) in advances)
@@ -587,7 +587,7 @@ internal sealed partial class ReportSectionEmitter(
                         if (!Tree.Places.TryLocal(counter.Local, out var local)) throw new InvalidOperationException($"VARYING counter {counter.Name} is advanced before it is declared");
                         List<EmitStmt> advance = [.. by.Steps, b.Do(b.Store(b.LocalAt(local), k.Add(Read(local), by.Value)))];
                         step.AddRange(valued?.Of([counter]) is [var answer]
-                            ? WhereValued(valued.Of(counter.NamedBy(counter.ByCtx).Append(counter)), WithoutValue(by.Before, advance, CounterWithoutValue, Without(answer)), Without(answer))
+                            ? WhereValued(valued.Of(counter.NamedBy(counter.ByWords).Append(counter)), WithoutValue(by.Before, advance, CounterWithoutValue, Without(answer)), Without(answer))
                             : advance);
                     }
                     statements.Add(b.Commented(b.For([b.LocalDecl(vi, I(0))], b.Binary(BinaryOp.Less, Read(vi), I(n)), b.PostIncrement(vi), b.Block([.. step])),
@@ -596,7 +596,7 @@ internal sealed partial class ReportSectionEmitter(
                 continue;
             }
             foreach (var counter in uses.Select(u => u.Counter))
-                Establish(counter, n == 0 ? counter.NamedBy(counter.FromCtx) : counter.NamedBy(counter.FromCtx).Concat(counter.NamedBy(counter.ByCtx)), Evaluate(counter, steps =>
+                Establish(counter, n == 0 ? counter.NamedBy(counter.FromWords) : counter.NamedBy(counter.FromWords).Concat(counter.NamedBy(counter.ByWords)), Evaluate(counter, steps =>
                 {
                     steps.AddRange(Steps(StepsOf(counter.From)));
                     var from = VaryValue(r, counter, counter.From, "FROM");
@@ -865,7 +865,7 @@ internal sealed partial class ReportSectionEmitter(
                 // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
                 // every other operand takes — with the clause's rounding mode.
                 return (converter.Convert(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding, raiseOnSizeError: raiseOnSizeError,
-                    unroundedCompute: cs.Rounded is null), cs.Rounding, true);
+                    unroundedCompute: !cs.HasRoundedPhrase), cs.Rounding, true);
             case FieldComputeSource bad:
                 return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             default:

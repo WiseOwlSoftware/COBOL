@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.26-p2",
  "rule-digest": "8addd57813fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_26-p1",
  "notes": "§2002:15.26 p2 (checked): type national. The cited case 2002-RV-15_26-p2 never references EXCEPTION-LOCATION-N (audit WEAK is right: it is a NATIONAL-OF/DISPLAY-OF round trip). The type is witnessed instead by 2002-RV-15_26-p1, sidecar refuse-at 2002: MOVE of the function to PIC X is refused COBOL0819 only because the function is national (Table 17 national to alphanumeric = No, §2002:14.8.24.2). Catalog row IntrinsicType.National. The suite's 15_26-p2 should not be cited for this rule."
 }

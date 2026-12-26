@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -15,7 +16,7 @@ using Core = CobolParserCore;
 /// §1.3 L6; DESIGN-architecture-review §8.1). The bound compilation is the backend's whole input and carries no parse
 /// context, and neither does a symbol of the class table, so the definition a <see cref="BoundUnit"/>, a class, an interface
 /// or a method was built from lives here, on the bind session, read only by the binders and the bind-time validation passes:
-/// a unit's is added by <c>BinderDriver.CollectUnits</c> as each unit is made, and a CLASS-ID's, INTERFACE-ID's and METHOD-ID's
+/// a unit's is added by <c>SourceUnitForest.Collect</c> as each unit is made, and a CLASS-ID's, INTERFACE-ID's and METHOD-ID's
 /// by <c>OoClassTableBuilder.Build</c> as each symbol is made, with what made a class or an interface an expansion (ISO §2023:12.3.8.4 GR5,
 /// GR8). A symbol is its own key: its <see cref="OoSymbolOrigin"/> says whether it has a definition (only
 /// <see cref="OoSymbolOrigin.Source"/> does), and asking for the definition of one that has none is a loud internal error, never
@@ -30,13 +31,13 @@ internal sealed class SourceMap
     private readonly Dictionary<object, ExpansionOrigin> _expansions = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Record that <paramref name="unit"/> was made from <paramref name="definition"/> (a contained unit's is the
-    /// synthetic program unit <c>BinderDriver.Reparent</c> builds).</summary>
+    /// synthetic program unit <c>SourceUnitForest.Reparent</c> builds).</summary>
     public void Add(BoundUnit unit, Core.ProgramUnitContext definition) => _units.Add(unit, definition);
 
     /// <summary>The program unit <paramref name="unit"/> was bound from.</summary>
     public Core.ProgramUnitContext Of(BoundUnit unit) => _units.TryGetValue(unit, out var definition)
         ? definition
-        : throw new InvalidOperationException($"the unit '{unit.Name}' is not in the bind session's source map (BinderDriver.CollectUnits adds every unit it makes)");
+        : throw new InvalidOperationException($"the unit '{unit.Name}' is not in the bind session's source map (SourceUnitForest.Collect adds every unit it makes)");
 
     /// <summary>The unit's own program-name token, for the diagnostic position. A CONTAINED unit's context is the
     /// SYNTHETIC programUnit context Reparent builds (<c>new ProgramUnitContext(null!, -1)</c>), whose Start is null — so

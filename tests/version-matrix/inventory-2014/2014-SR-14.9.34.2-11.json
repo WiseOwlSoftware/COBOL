@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.34.2-11",
  "rule-digest": "59ee7350446b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#IsZeroLengthLiteral; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#IsZeroLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#IsZeroLengthLiteral; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#IsZeroLength",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-zero-length-literal; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
  "notes": "§2014:14.9.34.2 SR11. The \"\" sending literal is COBOL1966 citing SR11 at 2014; a break would compile it."
 }

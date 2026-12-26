@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.39.4-1",
  "rule-digest": "a4fd76fd1b1a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sin; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#FromDouble; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.TwoPi.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.FloatExact.cs#OfExact",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sin; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#FromDouble; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.TwoPi.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.FloatExact.cs#OfExact",
  "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
  "notes": "§1989:A.2.39.4 RV1 \"The returned value is the approximation of the sine of argument-1 and is greater ...\" -3.25 to 1000000 and -999999999999 within 1E-8 of the sine, not above 1 at pi/2. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

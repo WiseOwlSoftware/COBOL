@@ -252,7 +252,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
-        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } table
+        item.IsGroup && RecordTree.OdoTableBeneath(item) is { OccursSpec: { } spec } table
             && ResolveDepending(spec) is { } depPlace   // data-name-1's place, or the count a statement holds for a copy of the table
             ? OdoModel.WrapGroup(place, depPlace, item, table) is { DependingInside: true } holder && facts.OdoReferenceChecking && !item.Root.IsCompilerTemp
                 ? holder with { TestedWhenReceived = true } : OdoModel.WrapGroup(place, depPlace, item, table)
@@ -336,17 +336,6 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// data-name-1 instead of the area precisely because the area was not a thing a verb could simply ask
     /// for.</para></summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
-
-    /// <summary>The control data items GENERATE and TERMINATE store into for <paramref name="report"/>, which the statement never names:
-    /// "If any control footing is defined for the report, the current contents of control data items are saved and the corresponding
-    /// prior controls are stored in the control data items before any control footing is printed" (§2023:13.18.16.4 GR4a; GR5 for
-    /// TERMINATE). None for a report with no control footing (GR4b stores the prior controls alone).</summary>
-    public IEnumerable<Place> ControlStores(ReportModel report)
-    {
-        if (!report.Groups.Any(g => g.Kind == ReportGroupKindModel.ControlFooting)) yield break;
-        foreach (var control in report.Controls)
-            if (control.Item is { } item && ResolveOccurrence(item, control.Occurrence) is { } place) yield return place;
-    }
 
     /// <summary>⛔ THE PLACES AN INPUT-OUTPUT STATEMENT STORES INTO THROUGH ITS FILE CONNECTOR, which the statement names
     /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by

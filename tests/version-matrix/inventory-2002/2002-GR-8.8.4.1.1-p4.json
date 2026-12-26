@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.4.1.1-p4",
  "rule-digest": "6c049c1e40f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p4",
  "notes": "§2002:8.8.4.1.1 p4, its third sentence (new in 2002), which the citing case does not reach. The bit leg discriminates (a bit group taken as alphanumeric against a boolean literal would be a class mix); the national leg only weakly. MATCH at --std 2002."
 }

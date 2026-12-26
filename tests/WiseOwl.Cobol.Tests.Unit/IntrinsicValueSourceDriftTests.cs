@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// The type 6 classifier reads two references of a function as one term only when the function's arguments fix its value
-/// (<c>IntrinsicArgumentRules.SameTerm</c>, docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1): <c>FUNCTION SQRT (N) - FUNCTION
+/// (<c>TypeSixClassifier.SameTerm</c>, docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1): <c>FUNCTION SQRT (N) - FUNCTION
 /// SQRT (N) + 5</c> is the constant 5, while <c>FUNCTION RANDOM - FUNCTION RANDOM + 1</c> is not shown to be one. A function whose
 /// value the run unit's state fixes and that the catalog called <see cref="IntrinsicValueSource.Arguments"/> would cancel against
 /// itself silently. So the catalog's column is held to the source reviewed here for EVERY function, and a function added later fails

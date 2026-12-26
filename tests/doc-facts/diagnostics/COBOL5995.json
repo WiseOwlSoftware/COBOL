@@ -6,7 +6,7 @@
       "id": "boolean-relation-form",
       "severity": "error",
       "title": "A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with another boolean operand or the figurative constant ZERO, and only for equality. §2023:8.8.4.2.3 SR2: \"All identifiers shall be of class alphabetic, alphanumeric, index, national, or numeric or shall be strongly-typed group items.\"",
-      "rule": "ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 SR2",
+      "rule": "ISO §2023:8.8.4.2.2 Format 2 / §2023:8.8.4.2.3 SR2, SR3",
       "no1985Rule": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -44,8 +45,6 @@ public sealed class WrittenKindRefusalTests
     // words, literals, and separators beginning with a COBOL verb" (§1985:IV.6.4.1.2).
     private const string AStatementIsNoLiteral85 = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a literal is not (§1985:IV.6.4.1.2).";
-    private const string AStatementIsNoWord85 = "a statement may begin at this position, and a statement begins with the first "
-        + "word of its statement name, which a user-defined word is not (§1985:IV.6.4.1.2).";
     private const string Files = "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
         + "           SELECT F ASSIGN TO \"pb3428u.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n"
         + "       01 R PIC X(4).\n";
@@ -207,14 +206,14 @@ public sealed class WrittenKindRefusalTests
         string text = Head + source;
         var errors = Compile(text, edition);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+        Assert.Contains(expected, errors[0].ToString(), StringComparison.Ordinal);
         // ⛔ A NAMED ELEMENT IS ONE THE PARSE TAKES THERE: where the refusal names the figurative constant
         // ZERO, the same statement with ZERO written for the refused literal parses.
         if (expected.Contains("the figurative constant ZERO", StringComparison.Ordinal))
         {
             var rewritten = CompileErrors(text.Replace("\"A\"", "ZERO", StringComparison.Ordinal), edition);
-            Assert.True(!rewritten.Any(e => e.Contains("COBOL0001", StringComparison.Ordinal)
-                                            || e.Contains("COBOL5506", StringComparison.Ordinal)),
+            Assert.True(!rewritten.Any(e => e.Code == "COBOL0001"
+                                            || e.Code == "COBOL5506"),
                 $"[{name}] the refusal names ZERO, and ZERO written there does not parse:\n{string.Join("\n", rewritten)}");
         }
     }
@@ -233,11 +232,11 @@ public sealed class WrittenKindRefusalTests
         var errors = CompileErrors(Head + Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N\n"
             + "             WHEN 1 CONTINUE\n             WHEN OTHER CONTINUE\n             WHEN OTHER CONTINUE\n"
             + "           END-EVALUATE.\n           STOP RUN.\n", edition);
-        var whenOther = errors.Where(e => e.Contains("A WHEN OTHER phrase may be specified at most once", StringComparison.Ordinal)).ToList();
+        var whenOther = errors.Where(e => e.Message.Contains("A WHEN OTHER phrase may be specified at most once", StringComparison.Ordinal)).ToList();
         Assert.True(whenOther.Count == 1, $"[{edition}] expected the WHEN OTHER refusal once, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(citation, whenOther[0], StringComparison.Ordinal);
+        Assert.Contains(citation, whenOther[0].ToString(), StringComparison.Ordinal);
         if (edition != 2023)
-            Assert.DoesNotContain("§2023:", whenOther[0], StringComparison.Ordinal);
+            Assert.DoesNotContain("§2023:", whenOther[0].Message, StringComparison.Ordinal);
     }
 
     private const string Options = "       OPTIONS.\n           ARITHMETIC IS FOO.\n       DATA DIVISION.\n" + Proc;
@@ -279,12 +278,12 @@ public sealed class WrittenKindRefusalTests
         "expected AWAY-FROM-ZERO, NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, NEAREST-TOWARD-ZERO, PROHIBITED, TOWARD-GREATER, TOWARD-LESSER or TRUNCATION (ISO §2014:5.2)", null)]
     public void TheWordsNamedAreTheOnesTheEditionHas(string name, int edition, string source, string expected, string? absent)
     {
-        var errors = Compile(source, edition).Where(e => e.Contains("COBOL5506", StringComparison.Ordinal)).ToList();
+        var errors = Compile(source, edition).Where(e => e.Code == "COBOL5506").ToList();
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one COBOL5506, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+        Assert.Contains(expected, errors[0].ToString(), StringComparison.Ordinal);
         if (absent is not null)
         {
-            string sentence = errors[0][errors[0].IndexOf("expected ", StringComparison.Ordinal)..];
+            string sentence = errors[0].Message[errors[0].Message.IndexOf("expected ", StringComparison.Ordinal)..];
             Assert.DoesNotContain(absent, sentence, StringComparison.Ordinal);
         }
     }
@@ -357,8 +356,8 @@ public sealed class WrittenKindRefusalTests
     public void APositionTheArmDoesNotName_KeepsItsDiagnosis(string name, int edition, string body, string code)
     {
         var errors = Compile(Head + body, edition);
-        Assert.Contains(errors, e => e.Contains($"error {code}: ", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL5506", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.ToString().Contains($"error {code}: ", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL5506");
         Assert.True(errors.Count >= 1, name);
     }
 
@@ -376,7 +375,7 @@ public sealed class WrittenKindRefusalTests
             File.WriteAllText(src, Head + Config + $"       OBJECT-COMPUTER. XYZ MEMORY SIZE 12 {unit}.\n" + Proc);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(85), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            Assert.True(r.Success, $"MEMORY SIZE 12 {unit} is the '85 clause; got:\n{string.Join("\n", r.Errors)}");
+            Assert.True(r.Success, $"MEMORY SIZE 12 {unit} is the '85 clause; got:\n{string.Join("\n", r.Diagnostics.Errors())}");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -405,7 +404,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData(2023, "TRIM(W-X LEADING TRAILING)", "FUNCTION TRIM takes argument-1 [LEADING|TRAILING] [argument-2]…, in that order (ISO §2023:15.96.2)")]
     public void AFunctionsForm_IsTheEditionsOwn(int edition, string call, string expected) =>
         Assert.Contains(Compile(Head + Table + $"       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY FUNCTION {call}.\n           STOP RUN.\n", edition),
-            e => e.Contains(expected, StringComparison.Ordinal));
+            e => e.ToString().Contains(expected, StringComparison.Ordinal));
 
     /// <summary>⛔ AN EXPECTED LIST OFFERS WHAT THE POSITION TAKES AT THE EDITION (kb/Work PB9231). Where a user-defined word is due, the
     /// parser's token set holds every word of a later edition that is no reserved word there, so that a program of the older edition may
@@ -422,19 +421,19 @@ public sealed class WrittenKindRefusalTests
         + "PAGE-COUNTER or an integer literal (§1985:IV.2.1).")]
     public void AnExpectedList_OffersOnlyWhatThePositionTakesAtTheEdition(string name, int edition, string source, string expected)
     {
-        var errors = Compile(source, edition).Where(e => e.Contains("COBOL5506", StringComparison.Ordinal)).ToList();
+        var errors = Compile(source, edition).Where(e => e.Code == "COBOL5506").ToList();
         Assert.True(errors.Count == 1, $"[{name}] expected one COBOL5506, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+        Assert.Contains(expected, errors[0].ToString(), StringComparison.Ordinal);
     }
 
-    private static IReadOnlyList<string> Compile(string source, int edition)
+    private static IReadOnlyList<Diagnostic> Compile(string source, int edition)
     {
         var errors = CompileErrors(source, edition);
         Assert.False(errors.Count == 0, "the source is non-conforming and must be rejected");
         return errors;
     }
 
-    private static IReadOnlyList<string> CompileErrors(string source, int edition)
+    private static IReadOnlyList<Diagnostic> CompileErrors(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB3428_");
         try
@@ -443,7 +442,7 @@ public sealed class WrittenKindRefusalTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            return r.Success ? [] : r.Errors;
+            return r.Success ? [] : r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -15,9 +15,9 @@ internal sealed partial class GroupImageCodec
 {
     private static readonly PrimitiveType Str = SeedNodes.StringType;
 
-    /// <summary>The image facility of a record struct: <c>AsImage()</c> for every <see cref="DataItem.ElementTransferImageCapable"/> group; <c>FromImage</c> (and the bit and national faces) only
-    /// for the two-way <see cref="DataItem.ElementRecordImageCapable"/> ones - a group with a class-object leaf has a one-way image and no inverse (see
-    /// <see cref="DataItem.TransferImageCapable"/>), while a pointer or message-tag leaf decodes its token.</summary>
+    /// <summary>The image facility of a record struct: <c>AsImage()</c> for every <see cref="ImageCapability.extension(DataItem).ElementTransferImageCapable"/> group; <c>FromImage</c> (and the bit and national faces) only
+    /// for the two-way <see cref="ImageCapability.extension(DataItem).ElementRecordImageCapable"/> ones - a group with a class-object leaf has a one-way image and no inverse (see
+    /// <see cref="ImageCapability.extension(DataItem).TransferImageCapable"/>), while a pointer or message-tag leaf decodes its token.</summary>
     public IEnumerable<EmitMember> ImageMembers(StructScope s, DataItem group)
     {
         var members = phys.PhysicalChildrenOf(group);

@@ -1,0 +1,62 @@
+{
+  "name": "ValueNationalLiteralRule",
+  "code": "COBOL0898",
+  "id": "value-national-literal-rule",
+  "severity": "error",
+  "title": [
+    "The VALUE of a national or national-edited item is not a national literal, the literal exceeds the item's ",
+    "size, or a national literal seeds an item of another category. §2023:13.18.63.3 SR5: \"If the item is of category ",
+    "national or national-edited, literals in the VALUE clause ",
+    "shall be national literals. National literals in the VALUE clause of an elementary item shall not exceed the ",
+    "size indicated by an explicit PICTURE clause.\""
+  ],
+  "no1985Rule": [
+    "The national category and the national literal (N\"...\") are not in ANSI X3.23-1985, whose literals are ",
+    "numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones ",
+    "(§1985:VI.5.9.4 GR1), so no 1985 rule says what a national literal may seed."
+  ],
+  "doc": "COBOL0898 — value national literal rule.",
+  "arms": [
+    {
+      "name": "ValueNationalDataItemNationalLiteral",
+      "template": "{0}: the VALUE of a national data item shall be a national literal (N\"…\") or a figurative constant ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR5",
+          "later": "§2023:13.18.63.3 SR5",
+          "y2002": "§2002:13.16.61.2 SR5",
+          "y2014": "§2014:13.18.63.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ValueNationalLiteralExceedsItemNational",
+      "template": "{0}: the VALUE national literal exceeds the item's {1} national positions ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR5",
+          "later": "§2023:13.18.63.3 SR5",
+          "y2002": "§2002:13.16.61.2 SR5",
+          "y2014": "§2014:13.18.63.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ValueNationalLiteralExceedsNumericEdited",
+      "template": "{0}: the VALUE national literal exceeds the numeric-edited item's {1} national positions ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR5",
+          "later": "§2023:13.18.63.3 SR5",
+          "y2002": "§2002:13.16.61.2 SR5",
+          "y2014": "§2014:13.18.63.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "LiteralMaySeedOnlyDataItem",
+      "template": "{0}: a {1} literal may seed only a data item of its own category ({2})",
+      "citations": []
+    }
+  ]
+}

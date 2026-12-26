@@ -1,0 +1,58 @@
+{
+  "name": "SameAsEntryRule",
+  "code": "COBOL1555",
+  "id": "same-as-entry-rule",
+  "severity": "error",
+  "title": [
+    "A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, ",
+    "EXTERNAL, GLOBAL, level-number, and OCCURS may share the entry (§2023:13.16.3 SR12); the entry shall not ",
+    "be immediately followed by a subordinate or level-88 entry (§2023:13.18.49.3 SR2); a level-77 subject ",
+    "requires an elementary data-name-1 (SR8); no group containing the subject may carry a GROUP-USAGE, ",
+    "SIGN, or USAGE clause (SR9)."
+  ],
+  "no1985Reason": "No1985Type",
+  "comment": [
+    "COBOL1555/1556/1557 — the SAME AS clause, one code per rule family (§2023:13.18.49 / §2023:13.16.3;",
+    "P10 Step 16). 1555 = the SUBJECT-entry rules (what the SAME AS entry itself may look like);",
+    "1556 = the REFERENCED-entry rules (what data-name-1 may be); 1557 = the cycle rules.",
+    "1550/1551/1552 are unallocated holes (the PHASE-12 earmark expired unused); 1553/1554 taken; 1558 = EXTERNAL type declarations."
+  ],
+  "arms": [
+    {
+      "name": "SameClauseNotSpecifiedSameData",
+      "template": [
+        "{0}: the SAME AS clause shall not be specified in the same data description entry with any clauses except ",
+        "{cite0}entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS (ISO {cite1}); this entry also specifies {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "CONSTANT RECORD, ",
+          "y2002": "",
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:13.14.2 SR12",
+          "later": "§2023:13.16.3 SR12",
+          "y2002": "§2002:13.14.2 SR12",
+          "y2014": "§2014:13.16.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "DataDescriptionEntrySpecifiesSameClause",
+      "template": [
+        "'{0}': a data description entry that specifies the SAME AS clause shall not be immediately followed by a subordinate ",
+        "data description entry or level 88 entry ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR2",
+          "later": "§2023:13.18.49.3 SR2",
+          "y2002": "§2002:13.16.47.2 SR2",
+          "y2014": "§2014:13.18.49.2 SR2"
+        }
+      ]
+    }
+  ]
+}

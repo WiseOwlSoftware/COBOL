@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -371,7 +372,7 @@ public sealed class StopGobackExitCodeTests
     /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER ACCEPTS.
     /// <para>§2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not
     /// <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 never governs the position — binding both arms
-    /// through <c>ExpressionBinder.BindExpr</c> would reject <c>STATUS "ABEND"</c> AND
+    /// through <c>ArithmeticExpressionBinder.BindExpr</c> would reject <c>STATUS "ABEND"</c> AND
     /// <c>STATUS WS-DISPLAY</c> (PIC X(3)) with COBOL0844 citing §2023:8.8.1.1, while §2023:14.9.42.3 SR2
     /// explicitly admits "a data item with usage display or usage national" and SR3's conditional ("If literal-1
     /// IS numeric …") presupposes the non-numeric literal. The rejection would quote a rule the programmer had not
@@ -626,7 +627,7 @@ public sealed class StopGobackExitCodeTests
         EditionHarness.AssertHasDiagnostic(errors, code);
         // ⛔ AND IT MUST NAME THE RULE THE PROGRAMMER BROKE. Citing §2023:8.8.1.1 here is the defect, not a detail:
         // a diagnostic quoting a rule that does not govern the position sends the reader to the wrong clause.
-        Assert.DoesNotContain(errors, e => e.Contains("§2023:8.8.1.1", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("§2023:8.8.1.1", StringComparison.Ordinal));
     }
 
     /// <summary>The refusal cites the rule of the edition in force: the STOP statement's in each edition that has the STATUS phrase, and the GOBACK statement's where that
@@ -649,7 +650,7 @@ public sealed class StopGobackExitCodeTests
                 STOP RUN WITH ERROR STATUS {literal}.
             """, edition);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1704", StringComparison.Ordinal) && e.Replace("ISO ", "", StringComparison.Ordinal).Contains(citation, StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1704" && e.ToString().Replace("ISO ", "", StringComparison.Ordinal).Contains(citation, StringComparison.Ordinal));
     }
 
     /// <summary>A GOBACK status phrase in a CALLED subprogram is INERT (ISO §2023:14.9.18.4 GR2 returns to the
@@ -715,7 +716,7 @@ public sealed class StopGobackExitCodeTests
         string src = Path.Combine(dir, name + ".cob");
         src = CompiledProgramCache.StageSource(src, source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, name + ".dll"), SourceFormat: TestSourceFormat.Inline));
-        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
+        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Diagnostics.Errors())}");
     }
 
     /// <summary>V47 (§24 review ledger — CONFIRMED): STOP RUN terminates the WHOLE run unit from anywhere (ISO

@@ -352,7 +352,7 @@ public static class StrongTypeModel
     /// <summary><see cref="SameEssentialCharacteristics"/> as a key: the entry clauses, then the analyzed profile
     /// (<see cref="AnalyzedProfileKey"/>, the <see cref="AnalyzedProfile"/> members the relation compares, with the members
     /// <see cref="SameAnalyzedProfile"/> handles apart rendered apart — a restricted prototype-pointer by its USAGE
-    /// clause's TO phrase, the prototype it names (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), never
+    /// clause's TO phrase, the prototype it names (<see cref="PointerRestrictions.NamedRestriction(DataItem)"/>), never
     /// the prototype's signature class, which only a compilation that holds the signature can compute;
     /// a restricted data-pointer by its type-name under the fold <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> compares with, and the
     /// declaration it resolves to).
@@ -380,7 +380,7 @@ public static class StrongTypeModel
                  : open.FindIndex(o => IsOpenDeclaration(o, decl)) is var at and >= 0
                      ? string.Create(CultureInfo.InvariantCulture, $"@{open.Count - at}")
                      : $"[{TypeIdentityKey(decl, open, everyFact, locales)}]");
-        return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
+        return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PointerRestrictions.NamedRestriction(x)}|{restricted}";
     }
 
     /// <summary>How <see cref="SameAnalyzedProfile"/> compares one <see cref="AnalyzedProfile"/> member.</summary>
@@ -621,8 +621,8 @@ public static class StrongTypeModel
     /// <para>⛔ THE RESTRICTED-POINTER MEMBERS ARE ELIDED TOO, AND ASKED WHAT THEY NAME. A
     /// restricted program- or function-pointer's USAGE clause names a prototype, and §2023:8.5.3.1's "the same … USAGE
     /// clauses" compares the TO phrase by the prototype it names — its folded EXTERNALIZED name
-    /// (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>; docs/CONFORMANCE.md D-RP1), as an elementary
-    /// pointer's description reads it (<c>ActivationDescriptions.ElementaryClauses</c>) — so
+    /// (<see cref="PointerRestrictions.NamedRestriction(DataItem)"/>; docs/CONFORMANCE.md D-RP1), as an elementary
+    /// pointer's description reads it (<c>ItemDescriptions.ElementaryClauses</c>) — so
     /// <see cref="PicInfo.RestrictedPrototypeName"/>, the word as written, leaves the member compare. Two pointers
     /// restricted to differently named prototypes of one signature are two USAGE clauses; what each may CONTAIN, the
     /// signature class (§2023:13.18.60.4 GR25 / GR26), is the SET relation's and never this one's — a class only a compilation
@@ -647,7 +647,7 @@ public static class StrongTypeModel
         if ((x.RestrictedTypeName is not null || y.RestrictedTypeName is not null)
             && !SameRestriction(x, y, within)) return false;
         if ((x.RestrictedPrototypeName is not null || y.RestrictedPrototypeName is not null)
-            && !string.Equals(PrototypeSignatures.NamedRestriction(a), PrototypeSignatures.NamedRestriction(b), StringComparison.Ordinal))
+            && !string.Equals(PointerRestrictions.NamedRestriction(a), PointerRestrictions.NamedRestriction(b), StringComparison.Ordinal))
             return false;
         return x.EditingRules is null ? y.EditingRules is null
             : y.EditingRules is { } yr && x.EditingRules.SequenceEqual(yr);
@@ -657,7 +657,7 @@ public static class StrongTypeModel
     /// carries down to the pointer members it meets. A restricted data-pointer member is typed by its type declaration
     /// (§2023:13.18.60.4 GR23), which may itself hold a pointer restricted back to it, so the declaration pairs being compared
     /// are assumed equivalent (<see cref="Assume"/>) and the walk terminates. (A restricted program- or function-pointer
-    /// member is compared by the prototype it names, <see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>, which
+    /// member is compared by the prototype it names, <see cref="PointerRestrictions.NamedRestriction(DataItem)"/>, which
     /// never recurses.) Created at
     /// each public entry, so no state outlives one question.</summary>
     private sealed class Comparison(EditionInfo edition)
@@ -705,7 +705,7 @@ public static class StrongTypeModel
         public bool IsRestricted => Name is not null;
 
         /// <summary>The identity two same-type restrictions share, as one string — the form a universal dispatch's
-        /// activation description spells a pointer's restriction in (<c>ActivationDescriptions.Restriction</c>), where
+        /// activation description spells a pointer's restriction in (<c>ItemDescriptions.Restriction</c>), where
         /// the two restrictions come from two independently compiled source elements. "Of the same type" is §2023:8.5.3.1's
         /// relation, which <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> asks of the two declarations, so the key is the declaration's
         /// <see cref="TypeIdentityKey"/> (equal keys ⇔ <see cref="SameType"/>): two non-equivalent declarations of one

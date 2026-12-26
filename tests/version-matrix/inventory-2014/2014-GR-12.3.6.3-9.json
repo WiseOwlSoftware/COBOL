@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.6.3-9",
  "rule-digest": "eb1c566f75ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/Model/AlphabetDef.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/da1_alphabet_hex_thru; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9",
  "notes": "§2014:12.3.6.3 GR9: LOW=Z changes if LOW-VALUE were not the first position of the program sequence."
 }

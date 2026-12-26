@@ -1,0 +1,24 @@
+{
+  "name": "SetScreenAttributeBothIntensities",
+  "code": "COBOL9819",
+  "id": "set-screen-attribute-highlight-and-lowlight",
+  "severity": "error",
+  "title": [
+    "A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. ISO §2023:14.9.39.3 SR16: \"HIGHLIGHT and LOWLIGHT ",
+    "shall not both be specified in the same SET statement.\" Each is refused with the other whether it is turned on or off. Write ",
+    "one SET statement for each of the two attributes."
+  ],
+  "citation": "ISO §2023:14.9.39.3 SR16",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9819: HIGHLIGHT and LOWLIGHT in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR16).",
+  "arms": [
+    {
+      "name": "SecondIntensitySetAttributeHighlightLowlight",
+      "template": [
+        "'{0}' is the second intensity in SET '{1}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall not both be specified in the same ",
+        "SET statement ({2})"
+      ],
+      "citations": []
+    }
+  ]
+}

@@ -172,7 +172,7 @@ internal sealed class OffendingPosition
     /// production at LOCALE and dies at the reserved word DE. Null for every other run.</summary>
     public ParserRuleContext? LocaleClauseRun
         => ResidueRun is { Parent: CobolParserCore.SpecialNameEntryContext } run && _recognizer is CobolParserCoreBase parser
-           && parser.WritesALocaleClause(run.Start)
+           && parser.Locale.WritesALocaleClause(run.Start)
             ? run
             : null;
 
@@ -182,7 +182,7 @@ internal sealed class OffendingPosition
     public bool EndsARunBeforeTheNextSentence
         => ResidueRun is not null && APeriodLetsTheSentenceFollow()
            // The comma decimal `1,5` heads a longer literal and is no level-number.
-           && CobolParserCoreBase.NumericLiteralWidth((ITokenStream)_recognizer.InputStream, Lookahead) <= 1;
+           && TokenSpan.NumericLiteralWidth((ITokenStream)_recognizer.InputStream, Lookahead) <= 1;
 
     /// <summary>The run's opening item (the <c>residueOpening</c> or <c>residueInteger</c> node), the word
     /// <c>ClosedFormatPass</c> refuses by name at bind, so the parse layer names the same one; null without a run.</summary>
@@ -238,7 +238,7 @@ internal sealed class OffendingPosition
     /// at the word, up to the first token it cannot take: <c>MOVE W-X TO ADD 1 TO.</c> stops at the 1 (reach 1), <c>MOVE
     /// W-X TO DISPLAY W-Y UPON.</c> at the period after UPON; <see cref="int.MaxValue"/> where it takes every token up
     /// to the separator period, and the period (<c>MOVE W-X TO MOVE W-Y.</c>, <c>DISPLAY RECEIVE W-X.</c>). The extent the
-    /// statement reading of the word (<see cref="CobolParserCoreBase.ReadStatementAt"/>) is weighed against: the reading
+    /// statement reading of the word (<see cref="SpeculativeReadings.ReadStatementAt"/>) is weighed against: the reading
     /// that stops earlier is the one that has the fault, and the one that goes further is the one the report names. 0
     /// where the walk cannot reach the token.</summary>
     public int NameReach()
@@ -410,7 +410,7 @@ internal sealed class OffendingPosition
     private bool? _followsALevelNumber;
 
     /// <summary>⛔ DO THE TOKEN AND ITS NEIGHBOUR WRITE A SECTION OR DIVISION HEADER: the token is SECTION
-    /// or DIVISION (<see cref="CobolParserCoreBase.ClosesAHeader"/>), or the word before one? Such a run is a STRUCTURE fault
+    /// or DIVISION (<see cref="ParserGrammarFacts.ClosesAHeader"/>), or the word before one? Such a run is a STRUCTURE fault
     /// wherever it stands, a header out of order or after a missing period, never a clause or an entry-name.</summary>
     public bool WritesAHeader => HeaderOpening is not null;
 
@@ -423,8 +423,8 @@ internal sealed class OffendingPosition
         get
         {
             var stream = (ITokenStream)_recognizer.InputStream;
-            if (CobolParserCoreBase.ClosesAHeader(Token.Type)) return TokenSpan.PreviousDefault(stream, Token.TokenIndex) ?? Token;
-            return TokenSpan.NextDefault(stream, Token.TokenIndex) is { } next && CobolParserCoreBase.ClosesAHeader(next.Type) ? Token : null;
+            if (ParserGrammarFacts.ClosesAHeader(Token.Type)) return TokenSpan.PreviousDefault(stream, Token.TokenIndex) ?? Token;
+            return TokenSpan.NextDefault(stream, Token.TokenIndex) is { } next && ParserGrammarFacts.ClosesAHeader(next.Type) ? Token : null;
         }
     }
 
@@ -457,17 +457,30 @@ internal sealed class OffendingPosition
     /// <summary>What the parse admits at the token, every predicate on the way to it evaluated, or null when that walk
     /// cannot reach it (<see cref="ResimulationWalk.AdmittedAt"/>): from where the parser stands, or, carried forward,
     /// from the start of the construct closed early. Unlike <see cref="Expected"/>, it is walked even where the parser
-    /// stands at the token, because the parser's own expected set is predicate-blind too. Computed once.</summary>
+    /// stands at the token, because the parser's own expected set is predicate-blind too. Computed once.
+    /// <para>⛔ A RESERVED WORD A PREDICATE KEEPS OUT OF A NAME POSITION. LOCALE has no lexer token and is an IDENTIFIER, and FREE is a
+    /// word some edition leaves free, so a predicate and not the token's type refuses them where a user-defined word is due (the first item of
+    /// <c>SYMBOLIC CHARACTERS FOR ALPHANUMERIC</c> before <c>LOCALE FR IS "fr-FR"</c>, the section-name after <c>DECLARATIVES.</c>):
+    /// every path refuses the word and the walk admits nothing. A word ISO §2023:8.9 reserves is no user-defined word (§2023:8.3.2.1 SR1),
+    /// so what the position takes is what it takes of any other word, which the walk reads with no predicate asked at the token.</para></summary>
     public Admitted? Admitted()
     {
         if (_admittedAsked) return _admitted;
         _admittedAsked = true;
         if (Token.Type == TokenConstants.EOF) return null;
+        _admitted = WalkToAdmitted(whateverTheWordIs: false);
+        if (_admitted is { Tokens.Count: 0, Words.Count: 0 } && (_recognizer as CobolParserCoreBase)?.EditionWords.IsReserved(Token) == true)
+            _admitted = WalkToAdmitted(whateverTheWordIs: true);
+        return _admitted;
+    }
+
+    private Admitted? WalkToAdmitted(bool whateverTheWordIs)
+    {
         var atn = _recognizer.Atn;
-        return _admitted = _closed is { } closed
-            ? ResimulationWalk.AdmittedAt(_recognizer, atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token)
+        return _closed is { } closed
+            ? ResimulationWalk.AdmittedAt(_recognizer, atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token, whateverTheWordIs)
             : ResimulationWalk.AdmittedAt(_recognizer, atn.states[_recognizer.State], _recognizer.Context,
-                ((ITokenStream)_recognizer.InputStream).LT(1), Token);
+                ((ITokenStream)_recognizer.InputStream).LT(1), Token, whateverTheWordIs);
     }
 
     private Admitted? _admitted;
@@ -530,13 +543,13 @@ internal sealed class OffendingPosition
 
     /// <summary>The token types of the sentence that starts at <paramref name="first"/>: from it through the
     /// separator period that ends it, or <see cref="ResimulationWalk.MaxResimulatedTokens"/> tokens, or the end of the input. ⛔ A section
-    /// or division header ends at the word that closes it (<see cref="CobolParserCoreBase.ClosesAHeader"/>):
+    /// or division header ends at the word that closes it (<see cref="ParserGrammarFacts.ClosesAHeader"/>):
     /// <c>LINKAGE SECTION FOO.</c> holds a fault of its own after the header, and that fault does not unwrite the
     /// header or the period before it, which the report names first (the fault after it is the next report).</summary>
     private static int[] SentenceTypesFrom(ITokenStream stream, IToken first)
     {
         var types = new List<int> { first.Type };
-        for (var next = first; types[^1] != CobolLexer.DOT && !CobolParserCoreBase.ClosesAHeader(types[^1])
+        for (var next = first; types[^1] != CobolLexer.DOT && !ParserGrammarFacts.ClosesAHeader(types[^1])
                && types.Count < ResimulationWalk.MaxResimulatedTokens
                && TokenSpan.NextDefault(stream, next.TokenIndex) is { Type: not TokenConstants.EOF } following; next = following)
             types.Add(following.Type);

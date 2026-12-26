@@ -265,7 +265,7 @@ strict is the default, every named `--std` is strict); `List<string> Warnings` +
 `HasErrors`; and the ONE severity seam `Removed(code,msg)` = Error when strict / Warning when permissive.
 **`Diagnostics` stays ERRORS-ONLY** — `CompilerDriver.Compile` returns on any error diagnostic, so a warning
 appended there would fail the compile; `Warning()` is the only writer to `Warnings`. Carriers:
-`CompilerDriver.Options` + `bool Permissive = false`; `Result` + `IReadOnlyList<string> Warnings = []` (set on
+`CompilerDriver.Options` + `bool Permissive = false`; `Result.Diagnostics` (the warnings among them, set on
 every return); CLI `--permissive` flag (orthogonal to `--std`/`--nist`; the `--nist`-without-`--std` ⇒ 85 logic
 untouched); `Program.cs` prints warnings to stderr always.
 
@@ -277,7 +277,7 @@ untouched); `Program.cs` prints warnings to stderr always.
 - **Walk (parse-tree arm):** NO listener is generated (ANTLR runs `-no-listener -visitor`) — the arm derives from the
   generated `CobolParserCoreBaseVisitor<object?>` (namespace `WiseOwl.Cobol.Frontend.Parsing`); overrides return
   `base.VisitChildren(ctx)` to keep descending. Root = the compilation unit produced by `Frontend.Parse`.
-- **Hook:** the pass is the NAMED TERMINAL pass of the binder manifest (run by `BinderDriver.Bind`), so the returned
+- **Hook:** the pass is the NAMED TERMINAL pass of the binder manifest (run by `CompilationGroupBinder.Bind`), so the returned
   `BoundCompilation` already carries EVERY edition diagnostic on the sink — for both a full compile and a CheckOnly
   verdict. `CompilerDriver.Compile` fails fast on `edition.Diagnostics` BEFORE the backend runs (a removed/unintroduced
   construct may have no emit path). Edition errors ride the SAME `EditionContext` → the existing BindError path; no new
@@ -473,11 +473,11 @@ the edition in force has no such rule, the message cites the edition where the r
   receiver-category screen of the arithmetic statements, `IndexNameRule` for every index-name-is-no-identifier message,
   `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `GeneralFormat.Clauses1985` (one record per closed format, which `ClauseList`, `ClosedFormat` and `ParagraphPeriod` reference)
   for the general-format tables. The next row of such a table is cited by writing its 1985 field.
-- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
+- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.Edition` (a diagnosis-only read), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
   as an internal error rather than default to a later edition's text: the strategy's one `CiteAt`, `AdmittedKinds`, `GoToFormats`, the empty-block message, the
   extension-reserved-word sentence (§1985:I.1.5.2.5.2) and a closed format's `Refusal(word, owner, edition)` all take it. No other parser member answers an edition question for a message.
 - **A rule that differs by I-O module is chosen by the file** (kb/Work PB4950 slice 6): COBOL-85 states a READ, REWRITE, DELETE,
-  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementValidation.IoRule`
+  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementPhraseRules.IoRule`
   picks the module's text by the file's organization and every later edition's single text by `Cite`. The parse-stage messages
   (statement shape, phrase association, mnemonic-name suffix, SEARCH shape) and `MnemonicNameSlot.SuffixMessage` receive the
   strategy's `CiteAt` as a delegate.
@@ -602,7 +602,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > legacy DISPLAYs a space-filled numeric as empty). A multi-character ALL literal
 > is NOT on these rows: §2023:8.3.3.6.3 SR3 bars its association with a numeric/numeric-edited item, removed 2002
 > (`all-literal-multichar-numeric-removed-2002`, VCR Table 7 row 7.13 — an edge quoted from §1985:IV.4.2.2.2.3 SRL3.2 and §2002:F.1 item 1).
-> **(b) The loud-guard sweep** — `PictureAnalyzer.ParseUsage`/`Analyze` take `(EditionContext, where)`: the silent
+> **(b) The loud-guard sweep** — `UsageKeywords.ParseUsage`/`Analyze` take `(EditionContext, where)`: the silent
 > Display catch-all is dead; the 2002+ recognized-but-unimplemented inventory (NATIONAL, BIT, POINTER, OBJECT
 > REFERENCE, BINARY-CHAR family, FLOAT-SHORT/LONG/EXTENDED, PIC N/1/E) routes its registry row (0900 below
 > 2002) + a COBOL0899 not-implemented error at ≥2002 naming the owning phase; an unknown usage keyword or
@@ -620,7 +620,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > non-IDENTIFIER/non-EC-band `cobolWord` occurrences reject 0901 when (and only when) they occupy a slot no
 > cobolWord-admitted keyword can legally occupy — the data entry-name (`dataName` under
 > `dataDescriptionEntry`/`constantEntry`), paragraph/section DEFINITIONS, the SELECT file-name, and
-> the three `programName` sites (`VersionConformancePass.IsProvableUserWordPosition`, grammar-proved per slot). The
+> the three `programName` sites (`CobolWordGate.IsProvableUserWordPosition`, grammar-proved per slot). The
 > mis-parse-prone optional entry-name slots (`dataName` under `reportGroupEntry` — the RW104A COLUMN hazard — and `screenName`)
 > and all reference positions stay unchecked (conservative false-negative, never false-positive). Of the 34
 > excluded band tokens only 7 have §2023:8.9 table rows (2 continuous-since-85

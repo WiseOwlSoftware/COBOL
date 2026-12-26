@@ -49,7 +49,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>⛔ TWO LEXINGS, ONE BODY. A compiler-directive operand (<c>&gt;&gt;DEFINE X AS …</c>,
 /// <c>&gt;&gt;IF</c>, <c>&gt;&gt;EVALUATE</c>, <c>&gt;&gt;WHEN</c>, <c>&gt;&gt;DISPLAY</c>) is lexed APART from the unit
 /// (<see cref="DirectiveExpressionFragment"/>), so the unit-tree walk never reaches its literals. The screen therefore
-/// lives HERE, in the frontend, below both lanes — the compiler's <c>BinderDriver</c> calls <see cref="Run"/> on the
+/// lives HERE, in the frontend, below both lanes — the compiler's <c>CompilationGroupBinder</c> calls <see cref="Run"/> on the
 /// unit's tree, the conditional-compilation stage on each directive fragment's tree — the same arrangement as
 /// <see cref="WiseOwl.Cobol.Frontend.Expressions.BooleanOperatorGate"/>, and for the same reason. The
 /// directive lane reported these literals as the evaluator's COBOL1619 only along the path it evaluated, so an
@@ -64,7 +64,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the checks they replace ran at every <c>--std</c>. The one edition question asked here is which literal FORMATS the
 /// targeted edition HAS (<see cref="GateFormat"/>, and <see cref="GateFloatingPoint"/> for the numeric one) — the same property of the token as written, so the same walk. The
 /// compiler runs it as a sibling of <c>ExpressionFormationPass</c> on the same "orthogonal axis ⇒ separate pass"
-/// footing (<c>BinderDriver</c>), and — unlike a visitor that follows the diagnostic cursor — it is a plain walk, so
+/// footing (<c>CompilationGroupBinder</c>), and — unlike a visitor that follows the diagnostic cursor — it is a plain walk, so
 /// no visitor override that declines to descend can hide a literal from it.</para>
 /// </remarks>
 public static class LiteralScreen

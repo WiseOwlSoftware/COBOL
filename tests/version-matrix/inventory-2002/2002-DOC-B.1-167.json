@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-167",
  "rule-digest": "97e0f9b63d90",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-167; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ThroughRangeClass; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-167; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ThroughRangeClass; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb728_level88_group_usage_collating; conformance:wiseowl/cases/13.18.63-VALUE/pb398_range_without_alphabet",
  "notes": "§2002:14.6.7: with no IN phrase the range's collating sequence is the implementor's. Both run at 2002 and match: ranges with no phrase follow the program collating sequence (alphanumeric and national, native when none), so another sequence changes the output. retired-witness: conformance:cases/13.18.63-VALUE/pb398_range_in_alphabet (every range of the test names an alphabet (§2002:14.6.7 GR2); the ranges without the phrase are in pb398_range_without_alphabet)"
 }

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// §2023:15.3 date/time consumer reads (AR-15.79.3-4): with ON in effect a formatted-time argument's seconds
 /// subfield may be 60 (§2023:15.3.3.3 — "less than 61 when the LEAP-SECOND directive with the ON phrase is in effect") and
 /// a standard numeric time form value is bounded at 86,401 (§2023:7.3.17.4 GR4) instead of 86,400 (GR5). The directive used
-/// to be CONSUMED and DISCARDED (<c>ConditionalCompilationProcessor</c>'s known-ignored set), so
+/// to be CONSUMED and DISCARDED (<c>TextManipulationRun</c>), so
 /// <c>SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960")</c> under <c>&gt;&gt;LEAP-SECOND ON</c> answered 0 (and killed the
 /// run unit under EC-ARGUMENT-FUNCTION checking) where §2023:15.79.4 requires 86,400.
 /// <para>The reported side of the directive — whether a value greater than 59 is REPORTED in the seconds position

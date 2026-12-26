@@ -252,7 +252,7 @@ def self_test() -> int:
            ("DEVLOG/2600-x.md", "adjudication/a/b.json", "docs/rearchitecture/evidence/x.json", "kb/Work/PB3575.md")],
            [True] * 4)
     expect("a current doc, a note and the source are rewritten", [excluded(p) for p in
-           ("docs/CONFORMANCE.md", "kb/Work/PB3576.md", "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs",
+           ("docs/CONFORMANCE.md", "kb/Work/PB3576.md", "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticDescriptor.cs",
             "docs/rearchitecture/evidence-index.md")], [False] * 4)
 
     from scratch_repo import ScratchRepo, scratch_dir  # noqa: PLC0415

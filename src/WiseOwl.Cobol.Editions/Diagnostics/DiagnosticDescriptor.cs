@@ -52,10 +52,10 @@ public enum DeclinedAnnex
 /// <param name="Severity">The ONE <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries;
 /// every catalogued diagnostic is <see cref="DiagnosticSeverity.Error"/> or <see cref="DiagnosticSeverity.Warning"/>.</param>
 /// <param name="Title">A short human summary of what the diagnostic reports — the <c>docs/DIAGNOSTICS.md</c> row
-/// text and the eventual <c>--explain</c> text. NOT the runtime message: the emitted message is composed at the
-/// call site (many of these diagnostics interpolate item names / ISO §s that only the site has). Converting the
-/// composed messages to descriptor-owned format strings is the broader P7 migration.</param>
-/// <param name="IsoSection">The ISO/IEC 1989:2023 § (or roadmap) citation this diagnostic enforces.</param>
+/// text and the eventual <c>--explain</c> text. NOT the runtime message: that is an arm of the diagnostic (<see cref="DiagnosticArm"/>),
+/// except for a decline, whose title is its message (<c>EditionContext.Declined</c>).</param>
+/// <param name="IsoSection">The rules this diagnostic enforces, by the ISO/IEC 1989:2023 citation: those its arms cite, and after them what its
+/// row cites beside the arms. The generator derives it (<c>scripts/gen_diagnostics.py</c>, <c>iso_section</c>).</param>
 /// <param name="SuppressKey">The <c>--suppress</c> family key. <see langword="null"/> ⇒ falls back to
 /// <see cref="Code"/> (so an edition-band code, unique per descriptor, is suppressed by its code; the shared
 /// <c>COBOL0899</c> family sets this explicitly — e.g. <c>recognized-not-implemented</c> — so a developer can

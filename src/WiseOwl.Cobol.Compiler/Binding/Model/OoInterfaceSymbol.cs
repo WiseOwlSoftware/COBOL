@@ -9,6 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// restriction, SSOT §18.18), and the emitted C# interface name.</summary>
 public sealed class OoInterfaceSymbol
 {
+    /// <summary>The interface twin of <see cref="OoClassSymbol.ImportedKey"/>: <c>interface "&lt;identity&gt;"</c>.</summary>
+    public static string ImportedKey(string identity) => $"interface \"{identity}\"";
+
     /// <summary>An interface of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (an INTERFACE-ID of this group,
     /// whose definition the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (the two interfaces of the
     /// standard class BASE, ISO §2023:16.2; <see cref="OoStandardClasses"/>) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
@@ -54,7 +57,7 @@ public sealed class OoInterfaceSymbol
 
     /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
     /// null for one of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
-    internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == new ClrTypeName(DataItem.WordIdentifier(Name)) ? null : ClrName;
+    internal ClrTypeName? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == new ClrTypeName(CsNames.WordIdentifier(Name)) ? null : ClrName;
 
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 

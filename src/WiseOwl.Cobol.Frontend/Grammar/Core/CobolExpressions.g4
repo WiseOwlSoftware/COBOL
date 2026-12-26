@@ -95,7 +95,7 @@ unrecognizedDataClause
 residueOpening
     : IDENTIFIER
     | residueLiteral
-    | {tokensAreContiguous(2)}? COMMA INTEGERLIT
+    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT
     | (PLUS | MINUS) numericLiteralCore
     ;
 
@@ -110,7 +110,7 @@ residueItem
 // The literal shapes that begin with an unsigned integer: the integer itself and the integer-led comma decimal
 // (numericLiteralCore's two INTEGERLIT-led alternatives). Only `unrecognizedClause` holds them.
 residueInteger
-    : {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT
+    : {Lookahead.tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT
     | INTEGERLIT
     ;
 
@@ -220,7 +220,7 @@ logicalOrExpression
 // COBOL-2023 logical exclusive-or (ISO §2023:8.8.4.9; precedence NOT > AND > XOR > OR). XOR and EXCLUSIVE-OR are
 // equivalent (§2023:8.8.4.11.1 NOTE). The OPERATOR is a 2023 addition (Annex E.2 item 25 reserves both words; VCR rows
 // 32/41): it parses at every edition (superset — a user-word XOR is never valid in a connective slot) and is
-// gated on RECOGNITION of the one `xorOperator` rule (VersionConformancePass.VisitXorOperator, and the
+// gated on RECOGNITION of the one `xorOperator` rule (ExpressionConstructGate.CheckXorOperator, and the
 // conditional-compilation stage for a >>IF — the ONE LogicalOperatorGate body); below 2023 both words are
 // USER-DEFINED words (cobolWord admits the tokens; the §2023:8.9 funnel enforces the 2023 reservation as 0901).
 logicalXorExpression
@@ -245,7 +245,7 @@ succeedingAndExpression
 // comparisonExpression with no operator, which the binder reads against the carried subject and operator.
 succeedingCondition
     : abbreviatedRelation
-    | {logicalNotBeforeRelationalOperator()}? negatedAbbreviatedRelation
+    | {Lookahead.logicalNotBeforeRelationalOperator()}? negatedAbbreviatedRelation
     | unaryLogicalExpression
     ;
 
@@ -261,7 +261,7 @@ succeedingCondition
 // (§2002:8.8.4.2.4.3 GR2b; AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
 // abbreviated-not-is-simple-operator-removed-2014), and every other shape, which 2002 prohibits (§2002:F.1 item 22:
 // "The word NOT is prohibited before the relational operators meaning"; §2002:8.8.4.2.4.2 SR3) (construct
-// abbreviated-not-logical-removed-2002, COBOL0902). VersionConformancePass.VisitNegatedAbbreviatedRelation asks the
+// abbreviated-not-logical-removed-2002, COBOL0902). ExpressionConstructGate.CheckNegatedAbbreviatedRelation asks the
 // reader and gates each.
 negatedAbbreviatedRelation
     : NOT abbreviatedRelation
@@ -347,7 +347,7 @@ primaryCondition
     // A normal comparison returns false and falls to comparisonExpression UNCHANGED (the shared rule is
     // untouched — the DEVLOG-621 regression lesson). booleanExpression's leaf is valueOperand, so the binder
     // unwraps the relation's operator-free operand back to a normal operand (BindPrimaryBoolean).
-    : {boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
+    : {Lookahead.boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
     | comparisonExpression
     | booleanLiteral
     | LPAREN condition RPAREN
@@ -364,7 +364,7 @@ primaryCondition
 // only valueOperand here `IF P = ADDRESS OF X` was a bare COBOL0001 on conforming source. It is the ONE
 // `addressIdentifier` rule PB239 gave the CALL argument (below, among the identifiers), so the §2023:8.4.3.11 storage forcing
 // (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and the 2002 introduction gate
-// (VersionConformancePass.VisitAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
+// (ExpressionConstructGate.CheckAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
 // reserved word that heads no valueOperand, so the new arm is unambiguous and every relation that parsed before
 // parses identically — the shared comparison DFA (the DEVLOG-621 lesson) is not re-predicted on any old input.
 // The abbreviated relation (§2023:8.8.4.12) reaches it through the same rule.
@@ -562,7 +562,7 @@ unaryExpression
 // object may be compared with another operand of class object", and an argument or a SET sender may be one. They
 // were reachable only through `objectReference` (INVOKE / SET / RAISE), so `IF O = SELF` and `USING D AS C` were
 // parse errors. Their position rules are the BINDER's, asked of the bound identifier: §2023:8.4.3.8.3 SR1 (a method
-// only), SR3 (SUPER only as an invocation's or a property's object) and §2023:8.4.3.5.3 SR1 (OoBinder.OoBindOoIdentifier).
+// only), SR3 (SUPER only as an invocation's or a property's object) and §2023:8.4.3.5.3 SR1 (OoIdentifierBinder.OoBindOoIdentifier).
 // ⛔ `dataReference` PRECEDES THE VIEW (kb/Work PB1425, Format 7): `P OF U AS C` reads both as a view of `P OF U` and
 // as the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference (whose
 // `propertyObject` suffix carries the view) wins the tie; a qualified DATA name `A OF G AS C` is re-read as the view of
@@ -575,7 +575,7 @@ unaryExpression
 // ZEROES)" as an operand, and §2023:8.3.3.6.2 Format 1 prints that figurative constant as `[ ALL ] ZERO`, so `1 + ALL ZERO`
 // is an arithmetic expression whose operand is written with the word ALL. ZeroTokenRewriter reads the context that
 // decides past the ALL (the ZERO's neighbour on the left is the ALL, not the operator), and the arm carries the ALL
-// so the binder asks §2023:8.3.3.6.3 SR1a)'s edition gate of it (ExpressionBinder.ZeroOperand, the one numeric reading of
+// so the binder asks §2023:8.3.3.6.3 SR1a)'s edition gate of it (ArithmeticOperandScreen.ZeroOperand, the one numeric reading of
 // the figurative ZERO, shared with `ADD ALL ZERO TO X`): accepted at 85, COBOL0902 from 2002. Before, the arm was the
 // bare token, and `1 + ALL ZERO`, `ALL ZERO + 1`, `- ALL ZERO` and `(ALL ZERO)` were a bare COBOL0001.
 primaryExpression
@@ -719,7 +719,7 @@ functionArgument
     : fnArgPhraseWord
     | OMITTED
     | addressIdentifier
-    | {boolExprAhead()}? booleanExpression
+    | {Lookahead.boolExprAhead()}? booleanExpression
     | nonNumericLiteral
     | arithmeticExpression
     ;
@@ -753,7 +753,7 @@ fnArgPhraseWord
 // guess (booleanExpression's leaf would otherwise match every arithmetic/non-numeric operand).
 compileTimeOperandFragment : compileTimeOperand EOF ;
 compileTimeOperand
-    : {boolExprAhead()}? booleanExpression      // a genuine boolean expression (a B-operator, or a parenthesized boolean literal)
+    : {Lookahead.boolExprAhead()}? booleanExpression      // a genuine boolean expression (a B-operator, or a parenthesized boolean literal)
     | arithmeticExpression                       // numeric operand (a single numeric literal too — GR5 in eval)
     | nonNumericLiteral                          // string / national / boolean / hex literal operand
     ;
@@ -785,7 +785,7 @@ definedCondition : nnCobolWord1=cobolWord IS? NOT? DEFINED ;
 // prefix this rule used to write was a second, unscreened way to say NOT, which let `>>IF X NOT >= 3` through the
 // narrowed operator rule and `X NOT NOT = 3` through at all.
 cceRelationOrBoolean
-    : {boolExprAhead()}? booleanExpression                            // §2023:8.8.4.3 simple boolean condition (length-1)
+    : {Lookahead.boolExprAhead()}? booleanExpression                            // §2023:8.8.4.3 simple boolean condition (length-1)
     | compileTimeOperand ( comparisonOperator compileTimeOperand )? ;   // §2023:7.3.8.2 relation (or a bare operand)
 
 // ── The DISPLAY DIRECTIVE's operand list (ISO §2023:7.3.12.2, kb/Work PB807): a REPEATED choice of arithmetic-expression-1 /
@@ -801,7 +801,7 @@ cceRelationOrBoolean
 // juxtaposition), `1 "A"` two operands. Reached ONLY from the directive-expression re-parse, like every fragment here.
 displayDirectiveFragment : nnDisplayDirectiveOperand1=displayDirectiveOperand+ displayUponPhrase? EOF ;
 displayDirectiveOperand
-    : {parameterPhraseAhead()}? nnCobolWord1=cobolWord nnCobolWord2=cobolWord        // PARAMETER compilation-variable-name-1
+    : {Lookahead.parameterPhraseAhead()}? nnCobolWord1=cobolWord nnCobolWord2=cobolWord        // PARAMETER compilation-variable-name-1
     | compileTimeOperand
     ;
 displayUponPhrase : UPON nnCobolWord1=cobolWord+ ;
@@ -880,11 +880,11 @@ argument
 // ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
 // CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
 // ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
-// Every boolean operator written here meets its introduction gate in VersionConformancePass.VisitExpressionArgument.
+// Every boolean operator written here meets its introduction gate in ExpressionConstructGate.CheckExpressionArgument.
 expressionArgument
     : addressIdentifier
-    | {boolExprAhead()}? booleanExpression
-    | {!numericExpressionAhead()}? literal
+    | {Lookahead.boolExprAhead()}? booleanExpression
+    | {!Lookahead.numericExpressionAhead()}? literal
     | arithmeticExpression
     ;
 
@@ -995,8 +995,8 @@ numericLiteralCore
     | DECIMALLIT                           // 123.45 or .45 (dot decimal from lexer)
     | SIGNED_DECIMALLIT                    // -15.6, -1,5 (sign-adjacent literal — list regions only, P7 Step 12)
     | SIGNED_INTEGERLIT                    // -4 (sign-adjacent literal — FUNCTION-argument regions only)
-    | {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
-    | {tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
+    | {Lookahead.tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
+    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
     | INTEGERLIT  // 123 (integer)
     ;
 
@@ -1024,7 +1024,7 @@ numericLiteralCore
 // its digits, which §2023:8.3.3.3.2 forbids because a literal is one character-string — also parses, and
 // DataBinder reports it BY NAME (COBOL2155) instead of leaving it to the ANTLR error reporter.
 integerLiteral
-    : ({signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
+    : ({Lookahead.signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
     ;
 
 // ⛔ THE ONE SPELLING OF AN `integer-n` POSITION THAT MAY BE WRITTEN AS AN INTEGER CONSTANT-NAME (kb/Work PB1947).
@@ -1199,7 +1199,7 @@ subscriptList
 // `ALL constant-name` and `ALL symbolic-character` (Formats 6 and 7) are read by the binder, which knows the reference is a
 // function's (WrittenListReader.ArgumentItems).
 subscriptItem
-    : {!allFigurativeAhead()}? ALL
+    : {!Lookahead.allFigurativeAhead()}? ALL
     | functionArgument
     ;
 
@@ -1314,7 +1314,7 @@ sendingIdentifier
 // format shall not be specified as a receiving operand". A receiving slot that took only `dataReference` refused them
 // as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
 // word") — the right verdict for a rule the program did not break, and one that would turn into SILENT ACCEPTANCE the
-// moment the identifier tier is widened (PB1782). The P3 superset parse lets ExpressionBinder.ResolveReceiving — the
+// moment the identifier tier is widened (PB1782). The P3 superset parse lets ReceivingOperandBinder.ResolveReceiving — the
 // ONE receiving chokepoint — name the rule from ONE table keyed by the identifier's form (ReceivingOperandForms).
 // The two computed formats (§2023:8.4.3.2.3 SR1 function-identifier, §2023:8.4.3.4.3 SR1 inline invocation) stay out: their
 // exclusion is structural (InlineMethodInvocationOperandDriftTests), and the mixed arithmetic rules name them.
@@ -1354,7 +1354,7 @@ nonReceivableIdentifier
 // `K OF SUPER` is ALSO §2023:8.4.3.1.2 Format 7 — the property K of SUPER (§2023:8.4.3.8.3 SR3) — and only the declared names
 // tell the two apart, so the grammar has ONE spelling for both: `dataReference` with the `propertyObject` suffix, and
 // the resolver decides by symbol (ReferenceResolver.QualifiedSuperClass: a class-name is the qualified SUPER, anything
-// else the property). Its one legal home is the invocation receiver (OoBinder.OoBindByReceiver); everywhere else
+// else the property). Its one legal home is the invocation receiver (InvokeBinder.OoBindByReceiver); everywhere else
 // §2023:8.4.3.8.3 SR3 refuses it (COBOL2900), exactly as it refuses a bare SUPER.
 //
 // ⛔ AN OBJECT-REFERENCE POSITION TAKES EVERY IDENTIFIER FORMAT THAT CAN YIELD AN OBJECT REFERENCE (kb/Work PB1425,
@@ -1380,7 +1380,7 @@ objectReference
 // invokes M on the view — which is exactly where the atom sits: it is what an inline invocation's segments apply to.
 // The view's own identifier-1 is a TERM (the four formats GR1 a) applies first), and the phrase REPEATS because a view
 // is itself an identifier (§2023:8.4.3.1.3 SR1), the inline segment's precedent. NULL and SUPER are terms although §2023:8.4.3.5.3
-// SR1 forbids them as identifier-1: the P3 superset parse, so OoBinder.OoBindObjectView refuses them by that rule.
+// SR1 forbids them as identifier-1: the P3 superset parse, so ObjectViewBinder.OoBindObjectView refuses them by that rule.
 // The TERM is the first alternative (kb/Work PB1425, Format 7): `P OF U AS C` reads both as a view of `P OF U` and as
 // the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference — which
 // reads it as the property of the view — wins the tie; when the chain is a qualified DATA name instead (`A OF G AS
@@ -1409,7 +1409,7 @@ objectView
 // refuses FACTORY / ONLY on an interface-name once the name resolves.
 objectViewPhrase
     : AS UNIVERSAL
-    | AS (FACTORY OF?)? refClassName1=className ({objectViewOnlyHere()}? ONLY)?
+    | AS (FACTORY OF?)? refClassName1=className ({Declared.objectViewOnlyHere()}? ONLY)?
     ;
 
 selfAndSuper

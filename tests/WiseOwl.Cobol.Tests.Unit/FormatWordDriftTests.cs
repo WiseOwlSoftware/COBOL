@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Compiler.Validation;
+using WiseOwl.Cobol.Compiler.Validation.EditionGates;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>ISO §2023:5.2.2 / §2023:5.2.3: a keyword or optional word standing where its general format prints it is a USE of
 /// the word, outside §2023:8.3.2.1 SR1 ("Reserved words shall not be used as user-defined words or system-names").
 /// A §2023:8.9-reserved word with NO lexer token arrives as IDENTIFIER, and the §2023:8.9 funnel
-/// (<c>VersionConformancePass.VisitCobolWord</c>) screens every IDENTIFIER <c>cobolWord</c> position-blind — so a
+/// (<c>CobolWordGate.CheckCobolWord</c>) screens every IDENTIFIER <c>cobolWord</c> position-blind — so a
 /// grammar rule that matches such a keyword through <c>cobolWord</c> draws a FALSE COBOL0901 at every edition
 /// that reserves it (<c>SORT … WITH DUPLICATES IN ORDER</c>). The funnel does not paper over that with a
 /// LADDER of per-slot exemptions, one of which is always missing. The keyword slots parse as
@@ -63,7 +63,7 @@ public sealed class FormatWordDriftTests
     /// exemption must be a named decision in two places (the whole point of retiring the ladder).</summary>
     private static bool IsNonPositionalUse(CobolParserCore.CobolWordContext w, string word)
     {
-        if (VersionConformancePass.IsBareFunctionArgumentWord(w)) return true;          // §15 phrase word
+        if (CobolWordGate.IsBareFunctionArgumentWord(w)) return true;          // §15 phrase word
         if (word == "EXCEPTION-OBJECT")                                                  // §2023:8.4.3.6 register
             for (Antlr4.Runtime.RuleContext? a = w.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.StatementContext) return true;

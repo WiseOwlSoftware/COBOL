@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.60.2-8",
  "rule-digest": "0159892d0dae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#SenderClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#ReceiverClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#ReceiverClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs",
  "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-8; conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-8; conformance:cases/13.18.60-USAGE/pb542-move-program-pointer-sender; conformance:cases/13.18.60-USAGE/l1-display-program-pointer-operand; conformance:cases/13.18.60-USAGE/l1-allocate-returning-program-pointer",
- "notes": "§2014:13.18.60.2 SR8. CALL, INITIALIZE, INVOKE, SET, relation, procedure division header and function argument positions and refusals elsewhere: program_pointer, SR-13_18_60_3-8 and the refusal cases. An inline method invocation argument list: the placed program (CHK, M)."
+ "notes": "§2014:13.18.60.2 SR8. CALL, INITIALIZE, INVOKE, SET, relation, procedure division header and function argument positions and refusals elsewhere: program_pointer, SR-13_18_60_3-8 and the refusal cases. An inline method invocation argument list: the placed program (CHK, M). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

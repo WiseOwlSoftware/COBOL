@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -18,23 +20,11 @@ using Core = CobolParserCore;
 /// <para>It binds the statement and expands each identifier-1 into its stores (§2023:14.9.20.4 GR3-GR10). The REPLACING
 /// phrase is <see cref="ReplacingPhraseBinder"/>'s and an item's INITIALIZE category is <see cref="InitializeCategories"/>'
 /// rows (docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
-internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly InitializeRules _rules = new(ctx.Edition);
+
     private readonly ReplacingPhraseBinder _replacing = new(ctx, host);
-
-    /// <summary>COBOL2030's text from COBOL-2002 on: §2023:14.9.20.3 SR1's class list (kb/Work PB4950; at COBOL-85 the rule is
-    /// §1985:VI.6.17.3 SR5).</summary>
-    private const string Initialize2023 = "of class index, the one class ISO §2023:14.9.20.3 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, message-tag, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2023:13.18.60.3 SR10 may reference an index data item";
-
-    private const string Initialize2014 = "of class index, the one class ISO §2014:14.9.19.2 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2014:13.18.60.2 SR10 may reference an index data item";
-
-    private const string Initialize2002 = "of class index, the one class ISO §2002:14.8.19.2 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2002:13.16.58.2 SR9 may reference an index data item";
 
     private int _initializeLoopVar;   // program-unique loop-counter ordinal (NextLoopVar)
 
@@ -134,7 +124,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         if (toValue is not null)
         {
             if (toValue.initializeCategory() is { } vc) valueCats = _replacing.CategorySetOf(vc);
-            else if (toValue.ALL() is null) ctx.Validation.CheckInitializeValueChoicePresent();
+            else if (toValue.ALL() is null) _rules.CheckInitializeValueChoicePresent();
         }
 
         var spec = new InitializeSpec(withFiller, toValue is not null, valueCats, replacements,
@@ -155,9 +145,9 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         var members = new List<BoundStatement>();
         // The written REPLACING phrase rides every implicit statement GR3 creates — §2023:14.9.20.3 SR4's edition half
         // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
-        foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
+        foreach (var dref in host.Receiving.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
-            members.Add(host.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
+            members.Add(host.Statements.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
             {
                 var actions = new List<InitializeAction>();
                 BindInitializeTarget(dref, spec, actions, out var written);
@@ -228,24 +218,19 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // receiver shape as COBOL0899), so no run-time InitializeErrorAction staging exists —
         // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
         using var atReceiver = ctx.Edition.At(dref);
-        if (host.Expr.ResolveReceiving(dref) is not { } place) return;
+        if (host.Receiving.ResolveReceiving(dref) is not { } place) return;
         written = place;
         // ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1 shall not
         // contain a RENAMES clause." ⛔ ON THE RESOLVED PATH, WHICH IS THE ONLY ARM THAT CAN REACH IT: the check
         // belongs here, not in the resolve-FAILURE arm above, because a level-66 entry RESOLVES — so there the rule would
         // never fire and the violation would ship as an unhandled NotImplementedCobolFeatureException naming a missing
         // compiler feature instead of the reader's illegal program.
-        if (!ctx.Validation.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
+        if (!_rules.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
         // ISO §2023:14.9.20.3 SR1 — the class screen, asked of the ONE §2023:8.5.2.1 Table-2 classifier. See
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
-        if (IntrinsicArgumentRules.ClassOfPlace(place) is CobolClass.Index)
+        if (OperandClass.ClassOfPlace(place) is Table2Class.Index)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InitializeTargetClass,
-                $"INITIALIZE '{WrittenSource.Of(dref)}' — identifier-1 is " + ctx.Edition.Edition.Cite(
-                    "an index data item, and \"An index data item may not appear as an operand of an INITIALIZE statement\" "
-                    + "(§1985:VI.6.17.3 SR5); only a SEARCH or SET statement, a relation condition and the USING phrase of a "
-                    + "Procedure Division header or CALL statement may reference one (§1985:VI.5.14.3 SR5)",
-                    Initialize2023, Initialize2002, Initialize2014));
+            ctx.Edition.Error(DiagnosticArms.InitializeTargetClass.InitializeIdentifier1ClassIndexOne, WrittenSource.Of(dref));
             return;
         }
         if (place is RefModPlace)
@@ -849,7 +834,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // literal-1. Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
         var form = FigurativeConstants.Classify(raw);
-        if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
+        if (form.Kind is { } kind) return host.Literal.FigurativeOperand(kind);
         if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         string t = raw.Trim();
         // N"…"/B"…" (and the apostrophe forms) VALUE clauses re-produce their category-tagged literal (declaration-time

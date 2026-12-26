@@ -29,8 +29,8 @@ public sealed class ComputerNameSystemNameTests
         string source = Program(paragraph, word);
         var (ok85, errors85, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok85);
-        Assert.Contains(errors85, e => e.Contains("error COBOL7624", StringComparison.Ordinal)
-            && e.Contains($"the {paragraph} computer-name {word} is one of this implementation's implementor-names ({kind})", StringComparison.Ordinal));
+        Assert.Contains(errors85, e => e.ToString().Contains("error COBOL7624", StringComparison.Ordinal)
+            && e.ToString().Contains($"the {paragraph} computer-name {word} is one of this implementation's implementor-names ({kind})", StringComparison.Ordinal));
         var (ok2002, errors2002, _) = EditionHarness.CompileFull(source, 2002);
         Assert.True(ok2002, string.Join(" | ", errors2002));
     }

@@ -1,0 +1,37 @@
+{
+  "name": "ReportColumnLeftOfLine",
+  "code": "COBOL2712",
+  "id": "report-column-left-of-line",
+  "severity": "error",
+  "title": [
+    "A RIGHT or CENTER aligned COLUMN operand places the printable item's leftmost column before column 1. ISO ",
+    "§2023:13.18.14.4 GR6 c)/d) derive the leftmost column from integer-1 and the printable-size, and the line ",
+    "starts at column 1. Raise the column number or shorten the item."
+  ],
+  "no1985Rule": "Only a RIGHT or CENTER aligned operand can place an item left of column 1, and COBOL-85's COLUMN clause has no alignment word (§1985:XIII.3.11.2: `COLUMN NUMBER IS integer-1`, integer-1 being the leftmost position), so the edition gate report-multi-column-2002 refuses the form first.",
+  "doc": [
+    "COBOL2712 — a RIGHT or CENTER aligned absolute operand whose leftmost column falls before column",
+    "1. ISO §2023:13.18.14.4 GR6 c)/d) derive the leftmost column from integer-1 and the printable-size, and a report",
+    "line has no column before 1 (GR6 a: \"Integer-1 specifies an absolute column number\"; a column number is a",
+    "positive integer, GR2's correspondence between a column and a character). The standard states no outcome",
+    "for it, so it is a compile-time error rather than a clamp that would make GR9's horizontal counter lie",
+    "(docs/CONFORMANCE.md §3 \"COLUMN alignment\")."
+  ],
+  "arms": [
+    {
+      "name": "ColumnPrintableSizePutsItemLeftmost",
+      "template": [
+        "RD '{0}' entry '{1}': COLUMN {2} {3} with a printable-size of {4} puts the item's leftmost column at {5}, before ",
+        "column 1 ({rule0} c)/d))"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.14.4 GR6",
+          "later": "§2023:13.18.14.4 GR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

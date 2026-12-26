@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.48.1",
  "rule-digest": "68f24a19b72f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_48-p2",
  "notes": "§2002:15.48.1 FUNCTION MEAN ( { argument-1 } ... ): one or more arguments. The case passes at 2002 and uses MEAN(1 2 6) and MEAN(4 8), so it would not translate if the format were not accepted. Zero arguments are refused (reader's probe, COBOL1504); the catalog row is variadic with minimum 1."
 }

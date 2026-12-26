@@ -1,0 +1,31 @@
+{
+  "name": "PictureWithFixedWidthBinaryUsage",
+  "code": "COBOL0870",
+  "id": "picture-with-fixed-width-binary-usage",
+  "severity": "error",
+  "title": [
+    "A PICTURE clause is written for an item of USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, which ",
+    "is picture-less. §2023:13.16.3 SR8: \"",
+    "${PicturelessUsageQuotation}",
+    "\""
+  ],
+  "no1985Reason": "No1985Binary",
+  "doc": "COBOL0870 — PICTURE beside a fixed-width binary usage.",
+  "arms": [
+    {
+      "name": "PictureMayNotSpecifiedFixedWidth",
+      "template": [
+        "{0}: PICTURE may not be specified with a fixed-width binary usage (BINARY-CHAR/-SHORT/-LONG/-DOUBLE) — the item is ",
+        "picture-less ({rule0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    }
+  ]
+}

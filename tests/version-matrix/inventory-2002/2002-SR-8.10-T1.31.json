@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.10-T1.31",
  "rule-digest": "7538b6d2df6f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs#LocalePredicates.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_31",
  "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 31 'LC_TIME | SET statement' (checked). Case declares 01 LC_TIME and runs SET LOCALE LC_TIME TO USER-DEFAULT and TO SYSTEM-DEFAULT, then DISPLAYs ABC: both halves, passes."
 }

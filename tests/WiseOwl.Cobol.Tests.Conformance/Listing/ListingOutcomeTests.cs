@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -86,7 +87,7 @@ public sealed class ListingOutcomeTests : IDisposable
         Directory.CreateDirectory(Path.ChangeExtension(dll, ".pdb"));
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), dll, Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
-        Assert.Contains(result.Errors, e => e.StartsWith("cannot write the output of ", StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics.Errors(), e => e.ToString().StartsWith("cannot write the output of ", StringComparison.Ordinal));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.OutputNotWritable, listing.Header.Outcome);
         AssertEverySectionProduced(listing);
@@ -107,18 +108,23 @@ public sealed class ListingOutcomeTests : IDisposable
         Assert.Empty(result.OutputFiles);
     }
 
-    /// <summary>A listing the host refuses to write is one error; the compilation's outcome is unchanged, and the document is
-    /// still returned (DESIGN-listing.md section 4.6).</summary>
+    /// <summary>A listing the host refuses to write is one error and the compilation is OutputNotWritable, like one whose
+    /// assembly the host refuses; the command prints the error and exits 73 (the manual's command-line page). The assembly is there,
+    /// the document is still returned, and it names the outcome of the compilation it lists (DESIGN-listing.md section 4.6).</summary>
     [Fact]
-    public void ARefusedListingWrite_IsOneError_AndChangesNoOutcome()
+    public void ARefusedListingWrite_IsOneError_AndTheOutputIsNotWritable()
     {
         string source = Source();
         string missing = Path.Combine(_dir, "no-such-directory", "outcome");
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), Path.Combine(_dir, "outcome.dll"),
             Listing: new ListingRequest(OutputBase: missing)));
-        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
-        string error = Assert.Single(result.Errors);
-        Assert.StartsWith($"cannot write the listing '{missing}{ListingOutput.Extension(ListingFormats.Text)}': ", error, StringComparison.Ordinal);
+        Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
+        Assert.Equal(73, WiseOwl.Cobol.Cli.Program.Report(result, output, errors));
+        Assert.Contains($"cannot write the listing '{missing}", errors.ToString(), StringComparison.Ordinal);
+        var error = Assert.Single(result.Diagnostics.Errors());
+        Assert.StartsWith($"cannot write the listing '{missing}{ListingOutput.Extension(ListingFormats.Text)}': ", error.ToString(), StringComparison.Ordinal);
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.Success, listing.Header.Outcome);
         AssertEverySectionProduced(listing);
@@ -137,7 +143,7 @@ public sealed class ListingOutcomeTests : IDisposable
         string dll = Path.Combine(_dir, "new-directory", "outcome.dll");
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), dll, Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.BindError, result.Status);
-        Assert.DoesNotContain(result.Errors, e => e.StartsWith("cannot write the listing", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Diagnostics.Errors(), e => e.ToString().StartsWith("cannot write the listing", StringComparison.Ordinal));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.BindError, listing.Header.Outcome);
         string lst = Path.GetFullPath(Path.Combine(_dir, "new-directory", "outcome" + ListingOutput.Extension(ListingFormats.Text)));
@@ -174,7 +180,7 @@ public sealed class ListingOutcomeTests : IDisposable
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(_dir, "outcome.dll"), Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.FrontendError, result.Status);
         // The reported diagnostics name the program's own error.
-        Assert.Contains(result.Errors, e => e.Contains("'FOO'", StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics.Errors(), e => e.Message.Contains("'FOO'", StringComparison.Ordinal));
 
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.FrontendError, listing.Header.Outcome);
@@ -184,7 +190,7 @@ public sealed class ListingOutcomeTests : IDisposable
         foreach (var line in listing.Lines)
             Assert.Equal(line.FileLine > directive && line.FileLine < endPerform ? ListingLineForm.Free : ListingLineForm.Fixed, line.Form);
         int foo = Array.FindIndex(lines, l => l.Contains("FOO", StringComparison.Ordinal)) + 1;
-        Assert.Contains(result.Errors, e => e.Contains($"outcome.cob({foo},", StringComparison.Ordinal) && e.Contains("'FOO'", StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics.Errors(), e => e.ToString().Contains($"outcome.cob({foo},", StringComparison.Ordinal) && e.Message.Contains("'FOO'", StringComparison.Ordinal));
         var fooLine = listing.Lines.Single(l => l.FileLine == foo);
         Assert.Contains("FOO", fooLine.Text, StringComparison.Ordinal);
         // Step 3's anchoring (section 4.4): each reported syntax error is placed on the line, and at the column, its record names in

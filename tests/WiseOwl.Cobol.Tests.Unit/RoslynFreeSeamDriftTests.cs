@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RoslynFreeSeamDriftTests
 {
     /// <summary>The model's identifier character classes are Roslyn's, for every UTF-16 code unit: a name
-    /// <see cref="DataItem.Sanitize"/> builds is the one it built when it asked <c>SyntaxFacts</c>.</summary>
+    /// <see cref="CsNames.Sanitize"/> builds is the one it built when it asked <c>SyntaxFacts</c>.</summary>
     [Fact]
     public void TheIdentifierCharacterClasses_AreRoslyns_ForEveryCodeUnit()
     {

@@ -90,7 +90,7 @@ All counts are of `src/` at the head this branch was cut from, comment lines lef
 | What | Size |
 |---|---|
 | `Binding/DataBinder.cs` and its 14 partials | 6,605 lines (`DataBinder.cs` 4,662) |
-| `Binding/Model/DataItem.cs` | 1,745 lines, 82 stored properties |
+| `Binding/Model/DataItem.cs` | 1,131 lines, 82 stored properties |
 | `Binding/Model/PicInfo.cs`, `Binding/PictureAnalyzer.cs` | 1,388 and 1,642 lines |
 | `Binding/TypeExpansion.cs`, `DescriptionInheritance.cs`, `DescriptionDemand.cs`, `CompilerTemps.cs` | 868, 531, 488, 250 lines |
 | `Binding/Passes/` | 47 files, 7,847 lines; 37 passes per unit and 5 for the group |
@@ -125,7 +125,7 @@ changes.
 
 Eight readers ask both fields because neither is the usage of an item: `d.Pic?.Usage ?? d.OwnUsage` and its variants
 in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `ResolveRedefinesPass`,
-`ItemCategory` (twice), `FileKeyMatching`, `SymbolTableFinish` and `FileControlBinder.ObsoleteFdClauses`.
+`ItemCategory` (twice), `FileKeyMatching`, `SymbolTableFinish` and `ObsoleteFdClauseBinder`.
 
 ### 3.3 Who writes and who reads each inherited attribute
 
@@ -371,7 +371,7 @@ that references itself, a SAME AS chain back to its subject, a constant whose va
 its own detector.
 
 Readers inside the binder ask `Describer.Of(item)`. After bind, `item.Effective` is set for every item of the bound
-compilation; `BinderDriver` asserts it before lowering starts, and a read of an unset `Effective` throws. It never
+compilation; `CompilationGroupBinder` asserts it before lowering starts, and a read of an unset `Effective` throws. It never
 returns a default.
 
 ### 4.4 Ownership and dependency direction

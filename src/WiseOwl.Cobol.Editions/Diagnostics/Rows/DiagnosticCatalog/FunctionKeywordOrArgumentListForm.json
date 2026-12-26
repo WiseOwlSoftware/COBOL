@@ -1,0 +1,93 @@
+{
+  "name": "FunctionKeywordOrArgumentListForm",
+  "code": "COBOL1543",
+  "id": "function-keyword-or-argument-list-form",
+  "severity": "error",
+  "title": [
+    "A function reference breaks a rule of §2023:8.4.3.2.3: SR2 the word FUNCTION may be omitted only for an intrinsic or ",
+    "prototype the REPOSITORY paragraph names; SR6 \"If a function's definition permits arguments and a left ",
+    "parenthesis immediately follows function-prototype-name-1 or intrinsic-function-name-1, the left parenthesis is ",
+    "always treated as the left parenthesis of that function's arguments.\"; SR8 \"Argument-1 shall be an identifier, a ",
+    "literal, a boolean expression, or an arithmetic expression.\""
+  ],
+  "rule1985": "§1985:IV.4.3.8.2.3 SR1 / §1985:IV.4.3.8.3.2 / §1985:IV.4.3.8.3.3 SR1",
+  "doc": "COBOL1543 — function keyword or argument list form.",
+  "arms": [
+    {
+      "name": "WrittenWithoutWordFunctionRepositoryParagraph",
+      "template": "'{0}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare it. {rule0} — {1}",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it",
+          "later": "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY",
+          "y2002": "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY",
+          "y2014": "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY"
+        }
+      ]
+    },
+    {
+      "name": "ArgumentsStartLength",
+      "template": [
+        "'{0} (…)' — the '(' after the name of a function that takes arguments is ALWAYS its argument list ({rule0}), so this ",
+        "is an argument list and 'start:length' is not a valid argument ({cite1}). Reference-modify the RESULT by writing the ",
+        "argument list first: {0}(<arguments>) (start:length)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.3.2, whose general format writes the argument list before the reference-modifier",
+          "later": "§2023:8.4.3.2.3 SR6",
+          "y2002": "§2002:8.4.2.2.2 SR4",
+          "y2014": "§2014:8.4.2.2.2 SR6"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.3.3 SR1",
+          "later": "SR8",
+          "y2002": "SR6",
+          "y2014": "SR8"
+        }
+      ]
+    },
+    {
+      "name": "MalformedFunctionArgumentListArgumentIdentifier",
+      "template": [
+        "malformed function-argument list '{0}' — an argument is an identifier, a literal, a boolean expression, or an ",
+        "arithmetic expression, and ALL is none of them ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.2.3 SR8",
+          "y2002": "§2002:8.4.2.2.2 SR6",
+          "y2014": "§2014:8.4.2.2.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "FollowsNoSubscriptMayWrittenBegins",
+      "template": [
+        "'{0}' follows '{1}', on which no subscript may be written ({rule0}), so it begins the next argument — and an argument ",
+        "written in parentheses is an arithmetic {cite1}, which this is not ({rule2})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:8.4.2.3.3 SR2",
+          "y2002": "§2002:8.4.1.2.2 SR2",
+          "y2014": "§2014:8.4.1.2.2 SR2"
+        },
+        {
+          "y1985": "expression",
+          "later": "or a boolean expression",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.2.3 SR8",
+          "y2002": "§2002:8.4.2.2.2 SR6",
+          "y2014": "§2014:8.4.2.2.2 SR8"
+        }
+      ]
+    }
+  ]
+}

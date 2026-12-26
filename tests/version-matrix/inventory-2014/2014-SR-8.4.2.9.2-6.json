@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.9.2-6",
  "rule-digest": "55dbbe19c2ea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoWrapPropertyOps",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PropertyAccessBinder.cs#PropertyAccessBinder.OoWrapPropertyOps",
  "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/2002-SR-8_4_2_9_2-6-2; conformance:cases/8.4.3.9-Object-property/pb1275_property_set_formats",
- "notes": "§2014:8.4.2.9.2 SR6. Description of the using parameter: 2002-SR-8_4_2_9_2-6-2 (PIC 9(3)V9: MOVE truncates, ROUNDED rounds, GIVING, SIZE ERROR lines). Valid where such an item receives: pb1275 (object and pointer receivers, STRING INTO)."
+ "notes": "§2014:8.4.2.9.2 SR6. Description of the using parameter: 2002-SR-8_4_2_9_2-6-2 (PIC 9(3)V9: MOVE truncates, ROUNDED rounds, GIVING, SIZE ERROR lines). Valid where such an item receives: pb1275 (object and pointer receivers, STRING INTO). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoWrapPropertyOps (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -1,0 +1,34 @@
+{
+  "name": "ClassConditionNumericAlphabeticOrSignedGroup1985",
+  "code": "COBOL6917",
+  "id": "class-condition-numeric-alphabetic-or-signed-group-1985",
+  "severity": "error",
+  "title": [
+    "At COBOL-85, a NUMERIC class condition is written over an item described as alphabetic, or over a group item that ",
+    "holds an elementary item described with an operational sign. §1985:VI.6.3.1.2: \"The NUMERIC test cannot be used ",
+    "with an item whose data description describes the item as alphabetic or as a group item composed of elementary ",
+    "items whose data description indicates the presence of operational sign(s).\""
+  ],
+  "doc": [
+    "COBOL6917 — at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed",
+    "items; ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>."
+  ],
+  "arms": [
+    {
+      "name": "NumericTestCannotUsedItemWhose",
+      "template": [
+        "{0}: \"The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a ",
+        "group item composed of elementary items whose data description indicates the presence of operational sign(s)\" ",
+        "({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.1.2",
+          "later": "§1985:VI.6.3.1.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

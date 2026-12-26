@@ -1,0 +1,46 @@
+{
+  "name": "AddressOfBitAlignment",
+  "code": "COBOL2786",
+  "id": "address-of-bit-alignment",
+  "severity": "error",
+  "title": [
+    "If identifier-1 of ADDRESS OF is a bit data item, its subscripting and reference modification shall consist ",
+    "of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point ",
+    "numeric literals and the exponentiation operator is not specified, and it shall be aligned on a byte ",
+    "boundary (ISO §2023:8.4.3.11.3 syntax rule 4) — the address a pointer holds is a byte's."
+  ],
+  "citation": "ISO §2023:8.4.3.11.3 SR4",
+  "no1985Reason": "No1985Pointer",
+  "doc": [
+    "COBOL2786 — ADDRESS OF a bit data item whose subscripts or reference-modification leftmost position",
+    "are not fixed-point numeric literals (or all-literal expressions without exponentiation), or which is not",
+    "aligned on a byte boundary (§2023:8.4.3.11.3 SR4). The ADDRESS OF twin of the CALL, INVOKE and",
+    "function bit-alignment codes: the address of a bit must be statically a byte's."
+  ],
+  "arms": [
+    {
+      "name": "OperandBitItemWhoseReferenceModification",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item whose reference-modification leftmost position or length is not a ",
+        "fixed-point numeric literal or an arithmetic expression of such literals without exponentiation ({1} a))"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandBitItemWhoseSubscriptsNot",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item whose subscripts are not fixed-point numeric literals or arithmetic ",
+        "expressions of such literals without exponentiation ({1} a))"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandBitItemStartsAtBit",
+      "template": [
+        "ADDRESS OF '{0}': the operand is a bit item that starts at bit {1} of its record, so it is not aligned on a byte ",
+        "boundary ({2} b) and {3})"
+      ],
+      "citations": []
+    }
+  ]
+}

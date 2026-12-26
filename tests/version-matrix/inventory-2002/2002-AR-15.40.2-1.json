@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.40.2-1",
  "rule-digest": "2bb10003f1b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation",
  "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/2002-AR-15_40_2-1-2",
  "notes": "§2002:15.40.2 AR1: argument-1 of LOCALE-COMPARE shall be of class alphabetic, alphanumeric or national. A PIC 9(4) argument-1 is refused COBOL1627 at --std 2002; the control (PIC X) compiles and runs. The cited case 2002-AR-15_40_2-1 passes only legal classes and would pass if the rule were ignored. Code: IntrinsicArgumentRules.Violation reads the catalog's argument-class schema."
 }

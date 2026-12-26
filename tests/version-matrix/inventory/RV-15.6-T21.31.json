@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.31",
  "rule-digest": "d3f955c65c2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.37.3-Argument-rules/find_string_argument1_classes; conformance:cases/15.37-FIND-STRING/find_string_format_lattice",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric and national pairs, LAST, START AFTER and ANYCASE; integer position."

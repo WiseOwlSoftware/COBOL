@@ -1,0 +1,34 @@
+{
+  "name": "TableValueDynamicSpanLevels",
+  "code": "COBOL1946",
+  "id": "table-value-dynamic-span-levels",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.63.3 syntax rule 23: \"If the TO phrase is specified and an OCCURS clause with a DYNAMIC ",
+    "phrase but no TO phrase is specified in the same entry or in any superordinate entry, the values of ",
+    "subscript-1 and subscript-2 corresponding to all levels higher than that of the OCCURS clause, if ",
+    "applicable, shall be equal\""
+  ],
+  "no1985Rule": [
+    "The OCCURS DYNAMIC clause and the Format 2 (table) VALUE clause are not in ANSI X3.23-1985, so there is no ",
+    "1985 rule to cite (OCCURS DYNAMIC begins in COBOL-2014, the table VALUE clause in COBOL-2002)."
+  ],
+  "arms": [
+    {
+      "name": "Subscript1Subscript2DifferMore",
+      "template": [
+        "{0}: subscript-1 ({1}) and subscript-2 ({2}) differ for {3}, which is more inclusive than {4} — an OCCURS DYNAMIC ",
+        "clause with no TO phrase; the subscripts corresponding to all levels higher than that OCCURS clause shall be equal ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.63.2 SR20",
+          "later": "§2023:13.18.63.3 SR23",
+          "y2002": "§2014:13.18.63.2 SR20",
+          "y2014": "§2014:13.18.63.2 SR20"
+        }
+      ]
+    }
+  ]
+}

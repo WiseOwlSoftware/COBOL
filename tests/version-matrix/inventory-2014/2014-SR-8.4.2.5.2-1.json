@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.5.2-1",
  "rule-digest": "c2cc00a7c895",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBindObjectView",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ObjectViewBinder.cs#OoBindObjectView",
  "test-ref": "conformance:cases/8.4.2.5@2014-Object-view/2014-SR-8_4_2_5_2-1; conformance:cases/8.4.3.5-Object-view/pb4652-object-view-super-subject-position; conformance:cases/8.4.3.5-Object-view/pb1425-object-view-subject; conformance:cases/8.4.2.5@2014-Object-view/2014-SR-8_4_2_5_2-1-2; conformance:cases/8.4.3.5-Object-view/pb9184-set-to-view-of-qualified-super",
- "notes": "§2014:8.4.2.5.2 SR1. SUPER refused: pb4652-object-view-super-subject-position. NULL and a non-object identifier-1: the two placed refusals (COBOL2870); pb1425-object-view-subject holds both under one code. retired-witness: conformance:cases/14.9.39-SET/pb9184-set-to-view-of-qualified-super (the case moved to the folder of its rule, 8.4.3.5)"
+ "notes": "§2014:8.4.2.5.2 SR1. SUPER refused: pb4652-object-view-super-subject-position. NULL and a non-object identifier-1: the two placed refusals (COBOL2870); pb1425-object-view-subject holds both under one code. retired-witness: conformance:cases/14.9.39-SET/pb9184-set-to-view-of-qualified-super (the case moved to the folder of its rule, 8.4.3.5) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBindObjectView (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

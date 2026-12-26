@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `class-condition-alphabetic-numeric-1985`
-- **Rule:** [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2)
+- **Rule:** [§1985:IV.4.3.3](../../../standard/1985/section-iv/#iv-4-3-3) / [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2)
 
 At COBOL-85, a class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over an item described as numeric. [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2): "The ALPHABETIC test cannot be used with an item whose data description describes the item as numeric" (ALPHABETIC-LOWER and ALPHABETIC-UPPER the same), and "The class-name-1 test must not be used with an item whose data description describes the item as numeric." A numeric edited item is of the alphanumeric class ([§1985:IV.4.3.3](../../../standard/1985/section-iv/#iv-4-3-3)) and may be tested.
 <!-- /generated:summary -->

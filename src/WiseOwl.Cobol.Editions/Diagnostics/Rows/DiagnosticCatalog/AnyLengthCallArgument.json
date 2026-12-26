@@ -1,0 +1,28 @@
+{
+  "name": "AnyLengthCallArgument",
+  "code": "COBOL5981",
+  "id": "any-length-call-argument",
+  "severity": "error",
+  "title": [
+    "A CALL statement's argument or returning item is described with the ANY LENGTH clause. §2023:14.9.4.3 SR11: ",
+    "\"Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause.\"; SR18: \"Identifier-4 shall ",
+    "not be described with the ANY LENGTH clause.\""
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR11, SR18",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL5981 — any length call argument.",
+  "arms": [
+    {
+      "name": "CallDescribedAnyLengthClause",
+      "template": "CALL {0} '{1}' is described with the ANY LENGTH clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.4.2 SR10",
+          "later": "§2023:14.9.4.3 SR{2}",
+          "y2002": "§2002:14.8.4.2 SR10",
+          "y2014": "§2014:14.9.4.2 SR{3}"
+        }
+      ]
+    }
+  ]
+}

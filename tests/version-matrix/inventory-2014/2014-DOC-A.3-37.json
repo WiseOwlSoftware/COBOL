@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-37",
  "rule-digest": "f301e3663cfd",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-37; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-37; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder.BindRecordClause",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb721_zero_length_record_2002",
- "notes": "§2014:A.3 item 37. A zero-length record on sequential and relative files: pb721 changes if it were not written and read."
+ "notes": "§2014:A.3 item 37. A zero-length record on sequential and relative files: pb721 changes if it were not written and read. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindRecordClause (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

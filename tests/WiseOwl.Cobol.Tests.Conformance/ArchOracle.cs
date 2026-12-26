@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -303,15 +304,15 @@ public static class ArchOracle
         diagnostics.Append("outcome=").Append(r.Status).Append('\n');
         foreach (var line in r.CompileOutput)
             diagnostics.Append("output[").Append(line.Stream).Append("]: ").Append(line.Text).Append('\n');
-        foreach (string e in r.Errors)
+        foreach (var e in r.Diagnostics.Errors())
             diagnostics.Append("error: ").Append(e).Append('\n');
-        foreach (string w in r.Warnings)
+        foreach (var w in r.Diagnostics.Warnings())
             diagnostics.Append("warning: ").Append(w).Append('\n');
         if (r.Inputs.ReadsCompilationTime)
             diagnostics.Append("reads-compilation-time\n");
 
         // A driver that names a .g.cs it did not write is a capture failure, never "no C#": the read throws.
-        string? csharp = r.GeneratedCsPath is { } path ? File.ReadAllText(path) : null;
+        string? csharp = r.GeneratedSourcePath is { } path ? File.ReadAllText(path) : null;
         // ISO §2023:15.99.3 RV2: WHEN-COMPILED's "returned value is the date and time of compilation" — the one output a
         // correct compiler changes run to run. Masked only in a compilation that recorded reading the clock ('s input record).
         if (csharp is not null && r.Inputs.ReadsCompilationTime)

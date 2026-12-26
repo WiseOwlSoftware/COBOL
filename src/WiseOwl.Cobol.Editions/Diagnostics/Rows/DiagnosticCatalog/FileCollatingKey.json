@@ -1,0 +1,82 @@
+{
+  "name": "FileCollatingKey",
+  "code": "COBOL1582",
+  "id": "file-collating-key",
+  "severity": "error",
+  "title": [
+    "A file-control COLLATING SEQUENCE clause is malformed: at most one file-level clause is allowed ",
+    "(§2023:12.4.5.7.3 SR3), and every key-level name shall be a declared RECORD/ALTERNATE RECORD KEY of the ",
+    "entry (SR4/SR5), named in at most one clause (SR8). It also refuses the clause on a NON-INDEXED file: ",
+    "§2023:12.4.5.1 prints the collating-sequence-clause in Format 1 (indexed) and in no other format, so ",
+    "writing it specifies Format 1, and §2023:12.4.5.2 SR8 — \"Format 1 shall be specified only for an indexed ",
+    "file\" — is the sentence that forbids it elsewhere."
+  ],
+  "no1985Rule": [
+    "The file-control COLLATING SEQUENCE clause (file-level and key-level) is not in ANSI X3.23-1985: the file control ",
+    "entry has no such clause, and \"for an indexed file, the collating sequence associated with the native character set ",
+    "is assumed\" (§1985:IX.2.3.4 GR3); the 1985 collating sequences are the PROGRAM COLLATING SEQUENCE of ",
+    "OBJECT-COMPUTER and the COLLATING SEQUENCE phrase of SORT and MERGE, so there is no 1985 rule to cite; the ",
+    "message names the edition where the clause begins (COBOL-2002)."
+  ],
+  "comment": [
+    "§2023:12.4.5.7 file-control COLLATING SEQUENCE (INDEXED record-key collating).",
+    "⛔ THE NON-INDEXED ARM IS §2023:12.4.5.2 SR8, NOT §2023:12.4.5.7.1. §2023:12.4.5.1 prints the collating-sequence-clause",
+    "in Format 1 (indexed) and in no other format, so writing it SPECIFIES Format 1 and SR8 — \"Format 1 shall",
+    "be specified only for an indexed file\" — is the sentence that forbids it elsewhere.",
+    "The clause's descriptive General paragraph, §2023:12.4.5.7.1, states no obligation, so it is not the citation;",
+    "SR8's key-clause operands are rows of FileControlKeyRules."
+  ],
+  "arms": [
+    {
+      "name": "AtMostOneFileLevelCollating",
+      "template": "file '{0}': at most one file-level COLLATING SEQUENCE clause may be specified in one file control entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.7.3 SR3",
+          "later": "§2023:12.4.5.7.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileControlCollatingSequenceClauseFormat",
+      "template": [
+        "file '{0}': a file-control COLLATING SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed ",
+        "file — this file is {1} (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.2 SR9",
+          "later": "§2023:12.4.5.2 SR8",
+          "y2002": "§2002:12.3.4.2 SR9",
+          "y2014": "§2014:12.4.4.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "KeyNamedMoreThanOneCollating",
+      "template": "file '{0}': key '{1}' is named in more than one COLLATING SEQUENCE clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.7.3 SR8",
+          "later": "§2023:12.4.5.7.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CollatingSequenceNotRecordKeyAlternate",
+      "template": "file '{0}': COLLATING SEQUENCE OF '{1}' — '{1}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR4/SR5",
+          "later": "§2023:12.4.5.7.3 SR4/SR5",
+          "y2002": "§2002:12.3.4.6.2 SR4/SR5",
+          "y2014": "§2014:12.4.4.6.2 SR4/SR5"
+        }
+      ]
+    }
+  ]
+}

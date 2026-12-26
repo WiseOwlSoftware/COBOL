@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.10.3-9",
  "rule-digest": "3db83c9988e4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-9",
  "notes": "§2014:7.3.10.3 GR9 (format 2): no TRUE WHEN includes WHEN OTHER (B-OTHER) and omits the WHEN text; without OTHER nothing is added (C-AFTER-NO-OTHER)."
 }

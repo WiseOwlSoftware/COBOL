@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
@@ -25,7 +27,7 @@ internal sealed class Declarations
     /// site that refuses a reference for identifying no data item (ISO §2023:8.4.2.1: "a statement shall contain a reference
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand
-    /// (<see cref="DataBinder.ResolveClauseOperand"/>) and an OCCURS DEPENDING ON object. A screen of its own subset at each site would call a
+    /// (<see cref="DataNameOperands.ResolveClauseOperand"/>) and an OCCURS DEPENDING ON object. A screen of its own subset at each site would call a
     /// type-name "not defined" at all three and an alphabet-, constant-, index- or condition-name at the two clause
     /// sites. Null when the name is declared as nothing but data — or as nothing at all — so the caller's own
     /// uniqueness verdict stands. A data-name of the same spelling the ranked lookup leaves standing (a condition-name
@@ -38,7 +40,7 @@ internal sealed class Declarations
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
     /// container's GLOBAL file, constant-name or index-name RELF; none is asked first whatever the nesting. Each answer carries its
     /// <see cref="DeclarationFact.Depth"/> so a caller that weighs it against a declaration this query does not
-    /// rank (APPLY COMMIT's GLOBAL file, <see cref="FileControlBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
+    /// rank (APPLY COMMIT's GLOBAL file, <see cref="ApplyCommitBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
     public DeclarationFact? OtherThanData(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (_table.DataNames.DeclaresScreenName(name)) return new(DeclarationKind.ScreenEntry);
@@ -64,9 +66,9 @@ internal sealed class Declarations
         // the type declaration of that type" — a data-name or a condition-name such an entry declares.
         foreach (var declaration in _table.Types.VisibleTypeDeclarations(scope))
         {
-            if (DataItem.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
+            if (RecordTree.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
                 return new(DeclarationKind.TypeDeclarationMember, declaration.CobolName);
-            if (DataItem.DescendantsOf(declaration).Prepend(declaration)
+            if (RecordTree.DescendantsOf(declaration).Prepend(declaration)
                     .Any(i => i.Own88s.Exists(c => CobolNames.Same(c.Name, name))))
                 return new(DeclarationKind.TypeDeclarationCondition, declaration.CobolName);
         }
@@ -90,7 +92,7 @@ internal sealed class Declarations
     public bool IsSelected(string name) => _table.Files.IsSelected(NameKeys.Key(name));
 
     /// <summary>A container's GLOBAL file of the spelling, with its containment depth; hidden or not, since the question
-    /// is how near the GLOBAL declaration is (<c>FileControlBinder.ScreenEnclosingFileOperand</c>).</summary>
+    /// is how near the GLOBAL declaration is (<c>ApplyCommitBinder.ScreenEnclosingFileOperand</c>).</summary>
     public DeclarationFact? InheritedFile(string name) =>
         _table.Files.InheritedFileNamed(NameKeys.Key(name)) is { } file
             ? new DeclarationFact(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Spelling: file.CobolName)

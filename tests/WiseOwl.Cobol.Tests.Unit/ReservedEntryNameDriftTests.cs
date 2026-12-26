@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -44,10 +45,10 @@ public sealed class ReservedEntryNameDriftTests
         foreach (string word in words)
         {
             var result = RecoverySources.Check(RecoverySources.Program("", workingStorage: $"01 {word} PIC X."), edition);
-            bool named = result.Errors.Any(e => e.Contains("COBOL0901"));
+            bool named = result.Diagnostics.Errors().Any(e => e.Code == "COBOL0901");
             if (result.Success || result.Status == CompilerDriver.Outcome.BindError && !named) { clauses++; continue; }
-            if (result.Errors.Count != 1 || !named || !result.Errors[0].Contains($"'{word}'"))
-                wrong.Add($"{word}: {string.Join(" | ", result.Errors)}");
+            if (result.Diagnostics.Errors().Count != 1 || !named || !result.Diagnostics.Errors()[0].Message.Contains($"'{word}'"))
+                wrong.Add($"{word}: {string.Join(" | ", result.Diagnostics.Errors())}");
         }
         Assert.True(wrong.Count == 0, $"{wrong.Count} reserved word(s) at {edition} are not named as a reserved entry-name:\n"
             + string.Join("\n", wrong));

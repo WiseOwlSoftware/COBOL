@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
@@ -38,7 +39,7 @@ internal static class RepresentationCheck
         foreach (var (at, text) in findings)
         {
             using var _ = edition.At(at);
-            edition.Error(DiagnosticCatalog.RepositoryEntryRepresentation, $"{text} (ISO §2023:13.18.52.4 GR4)");
+            edition.Error(DiagnosticArms.RepositoryEntryRepresentation.Message2, text);
         }
     }
 
@@ -53,5 +54,5 @@ internal static class RepresentationCheck
     private static bool Holds(OoClassUnit cls) => Holds(cls.Data) || Holds(cls.FactoryData);
 
     private static bool Holds(DataBindResult data) =>
-        data.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).Any(static i => i.Pic is { HasOverpunchedSign: true });
+        data.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Any(static i => i.Pic is { HasOverpunchedSign: true });
 }

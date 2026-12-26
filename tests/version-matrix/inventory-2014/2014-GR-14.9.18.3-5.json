@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.18.3-5",
  "rule-digest": "eeb1c3b2b577",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundControlFlow.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs",
  "test-ref": "conformance:cases/14.9.19-IF/l1_if_format2_arms; conformance:cases/14.8.18@2002-IF-STATEMENT/2002-GR-14_8_18_3-5",
  "notes": "False condition with statement-2: THEN ignored, statement-2 runs in full (GR5-E1, GR5-E2)."
 }

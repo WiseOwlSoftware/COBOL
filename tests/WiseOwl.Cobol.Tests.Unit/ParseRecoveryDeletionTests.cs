@@ -35,7 +35,7 @@ public sealed class ParseRecoveryDeletionTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statement));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"'{word}'", errors[0]);
+        Assert.Contains($"'{word}'", errors[0].Message);
     }
 
     /// <summary>The repair leaves the statement as written, so the next fault is a fault of its own and is reported.</summary>
@@ -44,8 +44,8 @@ public sealed class ParseRecoveryDeletionTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program("IF DISPLAY \"X\" END-IF. MOVE 1 W-N."));
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'DISPLAY'", errors[0]);
-        Assert.Contains("'W-N'", errors[1]);
+        Assert.Contains("'DISPLAY'", errors[0].Message);
+        Assert.Contains("'W-N'", errors[1].Message);
     }
 
     /// <summary>⛔ THE VERB OF A COMPLETE NEXT STATEMENT, WHERE THE OPEN STATEMENT STILL REQUIRES MORE THAN ONE ELEMENT.
@@ -66,7 +66,7 @@ public sealed class ParseRecoveryDeletionTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statements));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'DISPLAY'", errors[0]);
+        Assert.Contains("'DISPLAY'", errors[0].Message);
     }
 
     /// <summary>The statement after the incomplete one is read as written, not consumed by the recovery: its own fault is
@@ -76,8 +76,8 @@ public sealed class ParseRecoveryDeletionTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program("RECEIVE FROM W-A GIVING DISPLAY W-B MOVE 1 W-N."));
         Assert.True(errors.Count == 2, $"expected the RECEIVE and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'DISPLAY'", errors[0]);
-        Assert.Contains("'W-N'", errors[1]);
+        Assert.Contains("'DISPLAY'", errors[0].Message);
+        Assert.Contains("'W-N'", errors[1].Message);
     }
 
     /// <summary>A token that no element may be followed by is still deleted: a repeated TO or USING is the one fault,
@@ -91,7 +91,7 @@ public sealed class ParseRecoveryDeletionTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(statement + " MOVE 1 W-N."));
         Assert.True(errors.Count == 2, $"expected the repeated word and the MOVE, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains($"'{word}'", errors[0]);
-        Assert.Contains("'W-N'", errors[1]);
+        Assert.Contains($"'{word}'", errors[0].Message);
+        Assert.Contains("'W-N'", errors[1].Message);
     }
 }

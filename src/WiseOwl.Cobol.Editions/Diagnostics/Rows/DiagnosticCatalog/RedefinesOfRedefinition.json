@@ -1,0 +1,19 @@
+{
+  "name": "RedefinesOfRedefinition",
+  "code": "COBOL1656",
+  "id": "redefines-of-redefinition",
+  "severity": "error",
+  "title": [
+    "A REDEFINES clause names an entry that is itself a redefinition. ISO §2023:13.18.44.3 SR7 requires each of multiple ",
+    "redefinitions of one storage area to name the entry that ORIGINALLY defined the area. Name the original ",
+    "entry; under --permissive the chain is accepted with this warning (the anchor is the original entry)."
+  ],
+  "citation": "ISO §2023:13.18.44.3 SR7",
+  "rule1985": "§1985:VI.5.10.3 SR8",
+  "comment": [
+    "SR7 — \"Multiple redefinitions of the same storage area shall each specify as data-name-2",
+    "the data-name of the entry that originally defined the area\" — a REDEFINES naming a REDEFINER is illegal ISO",
+    "source that GnuCOBOL/IBM accept as a chain (the anchor is chased); error strict, warning + the chain semantics",
+    "under --permissive (the documented-dialect-leniency seam, EditionContext.Removed)."
+  ]
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-7.2.10.2-6",
  "rule-digest": "4ca719a910e5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-other-trailing-text-after-match; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-6",
  "notes": "§2002:7.2.10.2 SR6: \"Text-2 shall begin on a new line\". Observed at --std 2002: the illegal form is refused. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-6).",
  "next": {

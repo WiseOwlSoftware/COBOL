@@ -83,9 +83,9 @@ public sealed class ListingDiagnosticsTests : IDisposable
         Assert.Equal(lines[entry - 1].IndexOf("01 BIG", StringComparison.Ordinal) + 1, d.Column);
         Assert.Equal([d.Id], line.Diagnostics);
         Assert.Equal([new ListingCitation(2023, "13.18.40.3", "SR14")], d.Citations);
-        // The record the listing placed is the line the compiler printed.
+        // The record the listing placed is the error the compiler reported.
         var record = Assert.Single(result.Diagnostics, r => r.Code == d.Code);
-        Assert.Contains(record.ToString(), result.Errors);
+        Assert.True(record.IsError);
         Assert.Equal(record.Message, d.Message);
 
         // The text listing: under the entry's row a caret at its column, then the arrow row; the summary on a page of its own.
@@ -186,10 +186,9 @@ public sealed class ListingDiagnosticsTests : IDisposable
 
     /// <summary>
     /// ⛔ ONE RECORD PER PRINTED DIAGNOSTIC (DESIGN-listing.md section 6.3): on a front-end error, a bind error and a success with
-    /// warnings, every record of <see cref="CompilerDriver.Result.Diagnostics"/> renders a line of the compiler's report (errors in
-    /// <see cref="CompilerDriver.Result.Errors"/>, warnings in <see cref="CompilerDriver.Result.Warnings"/>), every line of the report
-    /// that has the shape of a diagnostic is one record's rendering, and the listing holds exactly the records, each by its own
-    /// severity. A line no record renders names no source (an output refused), which these compilations have none of.
+    /// warnings, every record of <see cref="CompilerDriver.Result.Diagnostics"/> renders a line in the shape of a diagnostic, and the listing
+    /// holds exactly the records, each by its own severity. A fault of the host (an output refused) names no source and is not the
+    /// listing's; these compilations have none.
     /// </summary>
     [Theory]
     [InlineData("frontend")]
@@ -212,11 +211,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
         Assert.NotEmpty(result.Diagnostics);
         if (shape == "warnings") Assert.Contains(result.Diagnostics, d => d.Code == DiagnosticCatalog.NonstandardExtensionUsed.Code);
 
-        Assert.Equal(result.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).Order(StringComparer.Ordinal),
-            result.Errors.Where(IsDiagnosticLine).Order(StringComparer.Ordinal));
-        Assert.Equal(result.Diagnostics.Where(d => !d.IsError).Select(d => d.ToString()).Order(StringComparer.Ordinal),
-            result.Warnings.Where(IsDiagnosticLine).Order(StringComparer.Ordinal));
-        Assert.All(result.Errors.Concat(result.Warnings), line => Assert.True(IsDiagnosticLine(line), line));
+        Assert.All(result.Diagnostics, line => Assert.True(IsDiagnosticLine(line.ToString()), line.ToString()));
 
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(result.Diagnostics.Select(d => (d.Code, d.Message, d.IsError)).Order(),

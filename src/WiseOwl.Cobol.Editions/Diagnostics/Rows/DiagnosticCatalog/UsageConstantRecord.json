@@ -1,0 +1,36 @@
+{
+  "name": "UsageConstantRecord",
+  "code": "COBOL1726",
+  "id": "usage-constant-record",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.60.3 syntax rule 4: \"The INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, ",
+    "and PROGRAM-POINTER phrases shall not be specified in a data item described with the CONSTANT ",
+    "RECORD clause, or in any item subordinate to a data item described with the CONSTANT RECORD ",
+    "clause.\" (SIX phrases — INDEX is in THIS rule's list and NOT in SR14's.)"
+  ],
+  "no1985Reason": "No1985Constant",
+  "arms": [
+    {
+      "name": "DataItemDataItemDescribedConstant",
+      "template": [
+        "data item '{0}' {1}{2} and is{3} a data item described with the CONSTANT RECORD clause — the INDEX, {cite0}OBJECT ",
+        "REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases shall not be specified there (ISO {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "MESSAGE-TAG, ",
+          "y2002": "",
+          "y2014": ""
+        },
+        {
+          "y1985": "§2014:13.18.60.2 SR4",
+          "later": "§2023:13.18.60.3 SR4",
+          "y2002": "§2014:13.18.60.2 SR4",
+          "y2014": "§2014:13.18.60.2 SR4"
+        }
+      ]
+    }
+  ]
+}

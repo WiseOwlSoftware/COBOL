@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-p1",
  "rule-digest": "f2f6afda6763",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-p1; conformance:cases/15.13@2014-BYTE-LENGTH-function/2014-FMT-15_13_1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_11-2",
  "notes": "§2014:15.3 p1. Arms: order gives interpretation (MOD(11 3) against MOD(3 11) lines); variable count (MAX of five); zero arguments (2002-RV-15_5-T22_11-2); a wrong count refused (2014-FMT-15_13_1, COBOL1504)."
 }

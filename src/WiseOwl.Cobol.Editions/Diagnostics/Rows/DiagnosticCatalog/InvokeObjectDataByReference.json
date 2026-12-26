@@ -1,0 +1,35 @@
+{
+  "name": "InvokeObjectDataByReference",
+  "code": "COBOL4269",
+  "id": "invoke-object-data-by-reference",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.23.3 syntax rule 10: \"Identifier-3 shall not reference a data item defined in the file or ",
+    "working-storage section of a factory or instance object.\" Written without a BY phrase, such an argument ",
+    "is passed BY CONTENT (§2023:14.9.23.4 GR6a.2); through a universal object reference every argument is BY ",
+    "REFERENCE (SR6), so there it cannot cross at all."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL4269 — factory or instance object data passed BY REFERENCE in an INVOKE. It was",
+    "COBOL0828 on the typed lane and COBOL0866 on the universal one; one code now names the rule on every",
+    "receiver."
+  ],
+  "arms": [
+    {
+      "name": "ReferenceArgumentObjectFactoryInstanceData",
+      "template": [
+        "{0}: the BY REFERENCE argument '{1}' is OBJECT (factory/instance) data, which may not cross an INVOKE by reference ",
+        "({rule0}); {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.2 SR10",
+          "later": "§2023:14.9.23.3 SR10",
+          "y2002": "§2002:14.8.22.2 SR10",
+          "y2014": "§2014:14.9.22.2 SR10"
+        }
+      ]
+    }
+  ]
+}

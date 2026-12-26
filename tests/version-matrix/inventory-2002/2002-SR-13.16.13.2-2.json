@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.13.2-2",
  "rule-digest": "96ba9ae6d00d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindCodeSetClause",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb110-code-set-locale-alphabet; conformance:cases/13.16.13@2002-CODE-SET-CLAUSE/2002-SR-13_16_13_2-2",
  "notes": "§2002:13.16.13.2 SR2: \"Alphabet-name-2 shall reference an alphabet that defines a national coded character set.\" Observed: 3 legal form(s) accepted (cal1, cal3, cal5), 5 illegal form(s) refused (cal2, cal4, cal6, cal7, cal8; COBOL1672, COBOL5985). UCS-4 as a national code set is refused by name as a device-dependent set (B.3 item 11), not under this rule.",
  "next": {

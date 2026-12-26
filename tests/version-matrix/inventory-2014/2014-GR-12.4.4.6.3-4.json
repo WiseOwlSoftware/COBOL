@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.6.3-4",
  "rule-digest": "120b71fd501c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveKeyCollating",
  "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/l1c03_file_collating_native_default",
- "notes": "§2014:12.4.4.6.3 GR4. Arms: no clause (NF PRIME A/M M/Z Z/A would reverse under the program sequence); alternate key beside a key-level one (KF ALT Z/A A/M M/Z); key-level key excluded (KF PRIME reversed)."
+ "notes": "§2014:12.4.4.6.3 GR4. Arms: no clause (NF PRIME A/M M/Z Z/A would reverse under the program sequence); alternate key beside a key-level one (KF ALT Z/A A/M M/Z); key-level key excluded (KF PRIME reversed). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

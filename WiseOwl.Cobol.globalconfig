@@ -12,7 +12,7 @@ is_global = true
 # and then reports a later test of that local as always true or always false. Every hit the R2 review triaged was that
 # false positive (78 hits in 21 shards at the pin 9e65164eb3a9): CallBinder.BindCall's AS-phrase prototype guard and
 # RETURNING conformance check, CallBinder.BindGoback's GOBACK RETURNING move, PtrBinder.BindSetAddress's sender tests and
-# BindAllocate's RETURNING test, ConditionalCompilationProcessor.MatchWhen's SR12 object-3 category test. The rule's code
+# BindAllocate's RETURNING test, LineSelection.MatchWhen's SR12 object-3 category test. The rule's code
 # fix deletes each of those live branches, so it is not a rule this code can take mechanically.
 dotnet_diagnostic.CA1508.severity = none
 
@@ -20,3 +20,10 @@ dotnet_diagnostic.CA1508.severity = none
 # name needs is noise and hides which namespaces a file really depends on (owner 2026-12-16). Directory.Build.props turns
 # on the two build properties the rule needs (EnforceCodeStyleInBuild, GenerateDocumentationFile).
 dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0051 (an unused private member) and IDE0052 (a private member assigned and never read) are warnings, and so errors
+# under TreatWarningsAsErrors: dead private code is reported by the build that introduces it (kb/Work PB2781). A member whose
+# one caller the analyzer cannot see (a record's PrintMembers, called by the generated ToString) says so with a
+# [SuppressMessage] naming that caller.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning

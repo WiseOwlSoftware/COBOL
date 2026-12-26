@@ -1,0 +1,47 @@
+{
+  "name": "PictureEditingPhraseOrder",
+  "code": "COBOL1984",
+  "id": "picture-editing-phrase-order",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.40.3 syntax rule 25, second sentence: \"When extended editing sign control symbols are used ",
+    "and two are specified, the first occurrence of the EDITING phrase shall be for the leftmost symbol in ",
+    "character-string-1 and the second occurrence shall be for the rightmost symbol in character-string-1.\" ",
+    "The first FOR phrase here is not for the character-string's first symbol, or the second is not for its ",
+    "last. The order is not cosmetic: each extended symbol renders its own literal at its own position, so ",
+    "`PIC F999.99L` with the phrases reversed renders -1.5 as \")001.50(\" where the conforming spelling ",
+    "renders \"(001.50)\". The sentence is read as written: \"the leftmost symbol\" is the leftmost symbol of ",
+    "character-string-1. §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' is applied to every symbol ",
+    "but another currency-like one, so Annex D.24's `PIC IS L9999.99F` is accepted."
+  ],
+  "no1985Reason": "No1985PictureEditing",
+  "doc": [
+    "COBOL1984 — the two EDITING phrases of a two-extended-symbol PICTURE are not for the string's",
+    "leftmost and rightmost symbols, in that order (ISO §2023:13.18.40.3 SR25, second sentence)."
+  ],
+  "comment": [
+    "COBOL1984–1985 — the EXTENDED editing sign control symbols as a SET (ISO §2023:13.18.40.3 SR24 and SR25,",
+    "each SECOND sentence). Both rules are stated over the WHOLE list of EDITING phrases, so",
+    "neither is askable while validating one phrase, and neither was asked: `PIC 9L9F9G` with three FOR",
+    "phrases bound clean, and the phrase order the standard fixes was never compared to the symbol order.",
+    "Sentence 1 of each rule needs no code — Table 10 carries it (COBOL1935)."
+  ],
+  "arms": [
+    {
+      "name": "TwoExtendedEditingSignControlSymbols",
+      "template": [
+        "{0}: with two extended editing sign control symbols the FIRST EDITING phrase shall be for the LEFTMOST symbol of ",
+        "character-string-1 and the SECOND for the RIGHTMOST, but the first phrase is for '{1}' and the second for '{2}', ",
+        "while the string begins with '{3}' and ends with '{4}' ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR25",
+          "later": "§2023:13.18.40.3 SR25",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

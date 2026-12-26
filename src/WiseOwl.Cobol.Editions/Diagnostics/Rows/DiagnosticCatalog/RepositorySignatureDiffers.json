@@ -1,0 +1,86 @@
+{
+  "name": "RepositorySignatureDiffers",
+  "code": "COBOL5969",
+  "id": "repository-signature-differs",
+  "severity": "warning",
+  "title": [
+    "A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in ",
+    "signature from the information the external repository holds for it: the previous build of this output, or an entry of ",
+    "the same name in a repository directory or a referenced assembly. An entry of the same name that is another type of source unit ",
+    "(a program where this group has a function, a class or an interface) differs too. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to ",
+    "flag differences in prototypes and definitions in the compilation group from the information in the external ",
+    "repository\" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry ",
+    "are checked at run time by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments ",
+    "positionally otherwise; recompile them, and every source unit compiled against a changed class or interface. The same code reports a STALE EXPANSION of a parameterized class or ",
+    "interface (ISO §2023:9.3.12, §2023:9.3.13): the search space holds an expansion of the same name, definition and actuals ",
+    "under another expansion key, because the skeleton's source or compile state, or the published surface of a class it ",
+    "names, changed since it was made; it is not imported, the expansion is made again, and the message names the first ",
+    "component of the key that changed and every assembly that references the stale one (compiled against the earlier ",
+    "class, to be recompiled)."
+  ],
+  "no1985Reason": "No1985Repository",
+  "doc": [
+    "COBOL5969 — REPO-9: <c>--repository-check</c> found a unit of this group whose signature differs from the",
+    "previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2)."
+  ],
+  "arms": [
+    {
+      "name": "ChangedSinceMadeNotImportedCompilation",
+      "template": [
+        "the expansion \"{0}\" of {1} USING {2} in '{3}' is stale: its {4} changed since it was made, so it is not imported and ",
+        "this compilation makes the expansion. {5} ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.12",
+          "later": "§2023:9.3.12",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CallersCompiledAgainstEntryCheckedAt",
+      "template": [
+        "{0} AS \"{1}\" differs from {2} {3} records, first in {4}: callers compiled against that entry are checked at run time ",
+        "by {rule0} when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them ({rule1}; ",
+        "--repository-check off does not compare)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.4.3 GR3d",
+          "later": "§2023:14.9.4.4 GR3d",
+          "y2002": "§2002:14.8.4.3 GR3d",
+          "y2014": "§2014:14.9.4.3 GR3d"
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecompileSourceUnitsCompiledAgainstEntry",
+      "template": [
+        "{0} AS \"{1}\" differs from {2} {3} records, first in {4}: recompile the source units compiled against that entry ",
+        "({rule0}; --repository-check off does not compare)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

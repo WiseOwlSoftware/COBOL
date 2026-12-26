@@ -1,0 +1,35 @@
+{
+  "name": "MoveOperandClassNotAllowed",
+  "code": "COBOL0809",
+  "id": "move-operand-class-not-allowed",
+  "severity": "error",
+  "title": [
+    "A MOVE operand is of class index, message-tag, object or pointer. §2023:14.9.25.3 SR1: \"The class of identifier-1 or ",
+    "identifier-2 shall not be index, message-tag, object, or pointer.\""
+  ],
+  "citation": "ISO §2023:14.9.25.3 SR1",
+  "rule1985": "§1985:VI.6.19.3 SR4 / §1985:VI.5.14.3 SR5",
+  "doc": "COBOL0809 — move operand class not allowed.",
+  "arms": [
+    {
+      "name": "Identifier1ValidSendingOperandMove",
+      "template": "{0} — {1}: identifier-1 shall be valid as a sending operand in a MOVE statement",
+      "citations": []
+    },
+    {
+      "name": "SendingItem",
+      "template": "{0} — MOVE {1}{2}",
+      "citations": []
+    },
+    {
+      "name": "Sending",
+      "template": "{0}{1}",
+      "citations": []
+    },
+    {
+      "name": "Receiving",
+      "template": "{0} — {1}",
+      "citations": []
+    }
+  ]
+}

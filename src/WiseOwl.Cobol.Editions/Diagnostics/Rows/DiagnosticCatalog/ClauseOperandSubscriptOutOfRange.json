@@ -1,0 +1,36 @@
+{
+  "name": "ClauseOperandSubscriptOutOfRange",
+  "code": "COBOL7355",
+  "id": "clause-operand-subscript-out-of-range",
+  "severity": "error",
+  "title": [
+    "An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table. §2002:8.4.1.2.3 GR2: ",
+    "the lowest occurrence number is 1 and the highest is the maximum number of occurrences specified in the associated ",
+    "OCCURS clause. A dynamic-capacity table has no fixed maximum, so the location of one of its occurrences is not known ",
+    "when the program is compiled."
+  ],
+  "citation": "ISO §2002:8.4.1.2.3 GR2",
+  "no1985Rule": "COBOL-85 admits no subscript on a clause's data-name-n (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so no occurrence number written on one can be out of range; the screen runs only at COBOL-2002.",
+  "doc": [
+    "COBOL7355 — an integer-literal subscript on a data-name-n clause operand selects no occurrence:",
+    "below one, above the OCCURS clause's maximum, or on a dynamic-capacity table, whose occurrences have no compile-time",
+    "location. §2002:8.4.1.2.3 GR2: \"The lowest possible occurrence number represented by a subscript is 1 … The highest",
+    "permissible occurrence number for any given dimension of the table is the maximum number of occurrences of the item as",
+    "specified in the associated OCCURS clause.\" A subscript in an executed statement raises EC-BOUND-SUBSCRIPT at run time;",
+    "a clause operand names its item at compile time, so the violation is a compile-time error."
+  ],
+  "arms": [
+    {
+      "name": "SubscriptSelectsNoOccurrence",
+      "template": "{0} '{1}': subscript {2} selects no occurrence of '{3}', {4} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.2.4 GR1",
+          "later": "§2023:8.4.2.3.4 GR2",
+          "y2002": "§2002:8.4.1.2.3 GR2",
+          "y2014": "§2014:8.4.1.2.3 GR2"
+        }
+      ]
+    }
+  ]
+}

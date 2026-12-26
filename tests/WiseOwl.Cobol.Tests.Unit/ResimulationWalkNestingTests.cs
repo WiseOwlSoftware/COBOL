@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A SYNTAX ERROR INSIDE NESTED FUNCTION CALLS IS REPORTED, NOT RE-SIMULATED FOREVER. The overnight
 /// differential fuzz run found the compiler hanging on <c>MOVE FUNCTION DATE-OF-INTEGER(FUNCTION INTEGER-PART(FUNCTION
 /// NUMVAL(FUNCTION SUBSTRING(A FROM 1 FOR 4)))) TO N</c>: the parse failed at FROM in under a second, and then the error
-/// strategy's closed-format walk (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>), which re-simulates the tokens the
+/// strategy's closed-format walk (<c>ClosedFormatResidues.ClosedFormatResidue</c>), which re-simulates the tokens the
 /// failed prediction read, kept one call stack per path. Every argument reaches a function-identifier along many call
 /// paths, so the distinct stacks multiplied with each nested argument list: one or two levels answered at once, three
 /// did not answer in 90 seconds. The walk now runs on ANTLR's own full-context simulator (<c>ResimulationWalk</c>), whose
@@ -58,7 +59,7 @@ public sealed class ResimulationWalkNestingTests
     [InlineData(3)]
     [InlineData(5)]
     public void NestedFunctionCallSyntaxError_IsReportedAtTheOffendingWord(int depth)
-        => Assert.Contains(Check(depth).Errors, e => e.Contains("COBOL0001") && e.Contains("near 'FROM'"));
+        => Assert.Contains(Check(depth).Diagnostics.Errors(), e => e.Code == "COBOL0001" && e.Message.Contains("near 'FROM'"));
 
     /// <summary>The bytes the compiling thread allocates to check the program at <paramref name="depth"/>, warm: the least
     /// of three compiles after a discarded one, so the parser's shared DFA cache holds everything this program's parse

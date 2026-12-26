@@ -63,7 +63,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions — ONE verdict per offending
     /// entry (the entry the programmer must change), anchored at that entry.
     ///
-    /// <para>⛔ Runs over <see cref="DataBinder.CompositionForest"/>, NOT <see cref="DataBinder.ConformanceForest"/>. These rules are
+    /// <para>⛔ Runs over <see cref="DataForests.CompositionForest"/>, NOT <see cref="DataForests.ConformanceForest"/>. These rules are
     /// properties of the COMPOSED entry, not of the written clause list: `01 R TYPE T VALUE "ABCD".` composes an
     /// SR14 violation out of a VALUE the reference site wrote and a usage the TEMPLATE wrote, and neither entry
     /// carries it alone. The first landing of this screen took the written-entry forest, whose final filter drops
@@ -99,12 +99,12 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <c>CheckValueLiteralClassesPass</c> for an alphanumeric one.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (binder.Edition.Edition.ContentEntryTakesGroupValueRule
                 && IsGroupValueSubject(item, GroupValueFormat.ContentValidation)
                 && !AncestorIsGroupValueSubject(item, GroupValueFormat.ContentValidation))
-                foreach (var sub in DataItem.DescendantsOf(item))
+                foreach (var sub in RecordTree.DescendantsOf(item))
                     ScreenSubordinateValue(binder, item, sub, GroupValueFormat.ContentValidation);
 
             // The SUBJECT: a GROUP entry that WROTE a VALUE clause — format 1 (RawValue) or, per SR16,
@@ -130,9 +130,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             if (Sr1SubjectShape(binder.Edition.Edition, item) is { } shape)
             {
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"data item '{subject}' specifies a "
-                    + $"group-level VALUE clause but is {shape} — the subject of the entry shall not be a "
-                    + $"strongly-typed group item or a variable-length group ({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")})");
+                binder.Edition.Error(DiagnosticArms.GroupValueSubjectShape.DataItemSpecifiesGroupLevelValue, subject, shape);
                 continue;
             }
 
@@ -213,7 +211,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // from it.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
-            foreach (var sub in DataItem.DescendantsOf(item))
+            foreach (var sub in RecordTree.DescendantsOf(item))
             {
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
@@ -227,13 +225,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 // conjunct this one is NOT scoped to alphanumeric groups: the sentence's first clause says
                 // "subordinate items within that group", full stop.)
                 if (sub.Justified || sub.Synchronized is not null)
-                    binder.Edition.Error(DiagnosticCatalog.GroupValueSubordinate, $"data item '{name}' is subordinate to "
-                        + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
-                        + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
-                        + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14",
-                            y2002: "§2002:13.16.61.2 SR12",
-                            y2014: "§2014:13.18.63.2 SR13")})");
+                    binder.Edition.Error(DiagnosticArms.GroupValueSubordinate.DataItemSubordinateSpecifiesGroupLevel, name, subject,
+                        sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED");
 
                 ScreenSubordinateValue(binder, item, sub, GroupValueFormat.InitialValue);
 
@@ -246,13 +239,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 // NOT when it carries GROUP-USAGE NATIONAL or BIT.
                 if (!alphanumericGroup) continue;
                 if (SubordinateUsageOf(sub) is not { } usage || usage is Usage.Display) continue;
-                binder.Edition.Error(DiagnosticCatalog.GroupValueSubordinate, $"data item '{name}' is subordinate to "
-                    + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
-                    + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
-                    + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14",
-                        y2002: "§2002:13.16.61.2 SR12",
-                        y2014: "§2014:13.18.63.2 SR13")})");
+                binder.Edition.Error(DiagnosticArms.GroupValueSubordinate.DataItemSubordinateAlphanumericGroupItem, name, subject,
+                    UsageFamilies.UsageWord(usage));
             }
         }
     }
@@ -292,11 +280,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
         }
 
         void Refuse(string subordinate, string groupClause, string via) =>
-            sink.Error(DiagnosticCatalog.GroupValueSubordinate, $"{subordinate} subordinate to '{group.DisplayName}', which specifies "
-                + $"{groupClause} — the VALUE clause shall not be specified at subordinate levels within this group ("
-                + sink.Edition.CiteRule("§1985:VI.5.15.6 GR3",
-                    $"§2023:13.18.63.3 SR13{(format is GroupValueFormat.ContentValidation ? ", applied to format 5 by SR36" : "")}",
-                    y2002: "§2002:13.16.61.2 SR11", y2014: "§2014:13.18.63.2 SR12") + $"){via}");
+            sink.Error(DiagnosticArms.GroupValueSubordinate.SubordinateSpecifiesValueClauseNotSpecified, subordinate, group.DisplayName,
+            groupClause, format is GroupValueFormat.ContentValidation ? ", applied to format 5 by SR36" : "", via);
     }
 
     /// <summary>The §2023:13.18.63.3 VALUE-clause SUBJECT picture of a GROUP item: its §2023:8.5.2.1 class-and-category and
@@ -311,7 +296,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// national arms are §2023:13.18.29.4 GR1b/GR2b's as-if PICTURE, already derived once on the model
     /// (<see cref="DataItem.AsIfPic"/>) — boolean positions for a bit group, national positions for a national
     /// one; the alphanumeric arm is GR3's residue, its character positions being
-    /// <see cref="DataItem.ImageWidth"/> and its usage display (§2023:8.5.2 — "An alphanumeric group item is treated as
+    /// <see cref="DataItemLayout.extension(DataItem).ImageWidth"/> and its usage display (§2023:8.5.2 — "An alphanumeric group item is treated as
     /// though it had a usage of display").</para></summary>
     internal static PicInfo GroupSubjectPic(DataItem group) =>
         group.AsIfPic
@@ -359,11 +344,8 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
         if (Sr1SubjectShape(binder.Edition.Edition, item) is not { } shape || Sr1SubjectShape(binder.Edition.Edition, source) is not null) return;
         var anchor = StrongTypeModel.StrongRoot(item) ?? StrongTypeModel.TypeAnchor(item) ?? item;
         using var _ = binder.Edition.At(anchor);
-        binder.Edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"data item '{subject}' carries a group-level "
-            + $"VALUE clause assumed from the description of '{source.DisplayName}' and is {shape}, "
-            + $"composed by the TYPE clause of '{anchor.DisplayName}' "
-            + "— the subject of the entry shall not be a strongly-typed group item or a variable-length group "
-            + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; {binder.Edition.Edition.CiteFrom2002("§2002:13.16.56.3 GR3", "§2023:13.18.58.4 GR3", y2014: "§2014:13.18.58.3 GR3")})");
+        binder.Edition.Error(DiagnosticArms.GroupValueSubjectShape.DataItemCarriesGroupLevelValue, subject, source.DisplayName, shape,
+            anchor.DisplayName);
     }
 
     /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject of <paramref name="format"/> — the
@@ -381,7 +363,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// subordinate item" — NOT an occurs-depending group, whose size is its maximum.</summary>
     internal static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
-        : DataItem.HasVariableLengthSubordinate(item)
+        : RecordTree.HasVariableLengthSubordinate(item)
             ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a dynamic-length elementary item or a "
               + "dynamic-capacity table is subordinate to it)"
         : null;

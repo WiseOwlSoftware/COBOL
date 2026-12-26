@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `renames-operand-unresolved`
-- **Rule:** ISO [§2023:13.18.45.3](../../../standard/2023/clause-13-18-45/#13-18-45-3) / [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)
+- **Rule:** ISO [§2023:13.18.45.3 SR4](../../../standard/2023/clause-13-18-45/#13-18-45-3-sr4) / [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)
 - **At `--std 85`:** [§1985:VI.5.11.3 SR4](../../../standard/1985/section-vi-5/#vi-5-11-3-sr4)
 
 A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in the same record (ISO [§2023:13.18.45.3 SR4](../../../standard/2023/clause-13-18-45/#13-18-45-3-sr4); [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) requires every reference to identify a resource). Name an item of the record the level-66 entry follows.

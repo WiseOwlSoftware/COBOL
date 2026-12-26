@@ -1,0 +1,38 @@
+{
+  "name": "ReportSourceControlData",
+  "code": "COBOL6825",
+  "id": "report-source-control-data",
+  "severity": "error",
+  "title": [
+    "§1985:XIII.3.20.3 SR5: in control footing, page heading, page footing and report footing report groups a SOURCE clause ",
+    "or an associated USE statement must not reference a group item containing a control data item, an item subordinate ",
+    "to one, or a redefinition or renaming of any part of one; in page heading and page footing report groups neither may ",
+    "reference a control data-name at all. (COBOL-2002 and later have no such restriction.)"
+  ],
+  "citation": "§1985:XIII.3.20.3 SR5",
+  "doc": [
+    "COBOL6825 — a SOURCE clause of a control footing, page heading, page footing or report footing report group, or",
+    "a statement of the USE BEFORE REPORTING procedure for one, references a control data item or storage that shares it, at a",
+    "dialect that forbids it. §1985:XIII.3.20.3",
+    "SR5: \"In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE",
+    "statements must not reference any of the following: a. Group data items containing a control data item. b. Data items",
+    "subordinate to a control data item. c. A redefinition or renaming of any part of a control data item. In page heading",
+    "and page footing report groups, SOURCE clauses and USE statements must not reference control data-names.\" The 2002",
+    "and later texts carry no such restriction."
+  ],
+  "arms": [
+    {
+      "name": "StatementUseBeforeReportingDeclarativeSection",
+      "template": [
+        "this statement of USE BEFORE REPORTING declarative section '{0}', which names the {1} report group '{2}' of RD '{3}', ",
+        "references '{4}', which {5} '{6}'; {7}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SourceOperandReportGroup",
+      "template": "RD '{0}': the SOURCE operand '{1}' of a {2} report group {3} '{4}'; {5}",
+      "citations": []
+    }
+  ]
+}

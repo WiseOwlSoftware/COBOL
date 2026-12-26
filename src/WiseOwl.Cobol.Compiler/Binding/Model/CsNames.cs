@@ -103,9 +103,11 @@ public static class CsNames
     ], StringComparer.Ordinal);
 
     /// <summary>Whether <paramref name="c"/> may BEGIN a CLR name the module emits: a letter (Unicode categories Lu, Ll,
-    /// Lt, Lm, Lo), a letter number (Nl) or the underscore. These are the identifier characters of the CLS (ECMA-335
-    /// Partition I, CLS Rule 4, after Unicode Technical Report 15 Annex 7) and of a C# identifier, so a name built from
-    /// them is the same text in either backend's output and the Roslyn backend writes it unescaped. Stated here, never
+    /// Lt, Lm, Lo), a letter number (Nl) or the underscore. This is the C# rule, so a name built from these characters is
+    /// the same text in either backend's output and the Roslyn backend writes it unescaped. The CLS (ECMA-335 Partition I,
+    /// CLS Rule 4, after Unicode Technical Report 15 Annex 7) admits the same start characters without the underscore, which it
+    /// lets only continue a name: a name that begins with one is not CLS-compliant, and the emitted assemblies make no claim of
+    /// CLS compliance (they carry no <c>CLSCompliantAttribute</c>). Stated here, never
     /// asked of Roslyn, because the model references no code-generation backend;
     /// <c>RoslynFreeSeamDriftTests</c> pins it to <c>SyntaxFacts.IsIdentifierStartCharacter</c> for every UTF-16 code
     /// unit.</summary>
@@ -114,7 +116,7 @@ public static class CsNames
 
     /// <summary>Whether <paramref name="c"/> may CONTINUE a CLR name the module emits: a character that may begin one
     /// (<see cref="IsIdentifierStartCharacter"/>), a decimal digit (Nd), a connector punctuation (Pc), a combining mark
-    /// (Mn, Mc) or a formatting character (Cf); the same CLS and C# rule, pinned to
+    /// (Mn, Mc) or a formatting character (Cf); the C# rule, and the CLS's for a character after the first, pinned to
     /// <c>SyntaxFacts.IsIdentifierPartCharacter</c> by <c>RoslynFreeSeamDriftTests</c>.</summary>
     public static bool IsIdentifierPartCharacter(char c) =>
         c < 0x80
@@ -140,6 +142,65 @@ public static class CsNames
         return names.ToFrozenSet(StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for
+    /// every backend: <see cref="IdentifierCharacters"/>, then a leading character an identifier cannot start with (a
+    /// digit) gets an underscore prefix. The result may spell a C# keyword (<c>int</c>): a name a module declares is
+    /// <see cref="Allocate"/>d from it in a scope that refuses one, and the base is a valid
+    /// identifier part, so a prefix or suffix joined to it (<c>_redef_</c>, <c>_Record</c>) never breaks it — no
+    /// <c>@</c> escape is appended, which would make <c>_redef_@int</c>.
+    /// </summary>
+    public static string Sanitize(string cobolName)
+    {
+        string s = IdentifierCharacters(cobolName);
+        return s.Length == 0 || !IsIdentifierStartCharacter(s[0]) ? "_" + s : s;
+    }
+
+    /// <summary>The C# identifier of a COBOL word whose IDENTITY is the word — a class, interface, method, property,
+    /// program or formal, where two spellings of one word name one thing (§2023:8.1.3.2 GR3 and GR4 b), the Annex C fold):
+    /// <see cref="Sanitize"/> of the word's one upper-case spelling, <see cref="CobolNames.UpperFold"/>. The host's <c>ToUpperInvariant</c> would give an extended letter's lowercase spelling a second
+    /// identifier, and at COBOL 2023 would give two different words (dotless i, final sigma) one.</summary>
+    public static string WordIdentifier(string cobolWord) => Sanitize(CobolNames.UpperFold(cobolWord));
+
+    /// <summary>The characters of a COBOL word as C# identifier characters, by an INJECTIVE mapping: two
+    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words
+    /// since the underscore joined the word characters; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
+    /// <c>PAY_ROLL</c> two namespaces. The mapping, character by character:
+    /// <list type="bullet">
+    ///   <item>a hyphen is an underscore, the common case, so the generated program reads like its source — except a
+    ///     hyphen that is the FIRST character or is followed by a lowercase <c>u</c>, which is escaped like the next
+    ///     item (a COBOL word never begins with a hyphen, §2023:8.3.2.1, and an upper-folded word has no lowercase <c>u</c>;
+    ///     a name kept as written, such as a lowercase data or paragraph name, does: <c>ws-user</c> is
+    ///     <c>ws_u002D_user</c>, and so are the non-word strings <see cref="Sanitize"/> also maps, such as an assembly
+    ///     name);</item>
+    ///   <item>an underscore, and any character a C# identifier cannot hold, is written <c>_uXXXX_</c> by its code point
+    ///     (upper-case hex): an extended letter of Annex B that C# does not accept (KATAKANA MIDDLE DOT U+30FB, a
+    ///     supplementary-plane letter, whose surrogates Roslyn refuses in an identifier);</item>
+    ///   <item>every other character is kept as written.</item>
+    /// </list>
+    /// So an underscore in the output is either a hyphen (never followed by <c>u</c>) or opens an escape (always followed
+    /// by <c>u</c>, whose upper-case hex ends at the next underscore), and the input can be read back: the mapping is
+    /// injective, which <c>IdentifierInjectivityTests</c> pins.</summary>
+    public static string IdentifierCharacters(string cobolName)
+    {
+        System.Text.StringBuilder? sb = null;
+        for (int i = 0; i < cobolName.Length; i++)
+        {
+            char c = cobolName[i];
+            bool plainHyphen = c == '-' && i > 0 && (i + 1 == cobolName.Length || cobolName[i + 1] != 'u');
+            if (plainHyphen || c == '_' || c == '-' || !IsIdentifierPartCharacter(c))
+            {
+                sb ??= new System.Text.StringBuilder(cobolName.Length + 8).Append(cobolName, 0, i);
+                if (plainHyphen) { sb.Append('_'); continue; }
+                bool pair = char.IsHighSurrogate(c) && i + 1 < cobolName.Length && char.IsLowSurrogate(cobolName[i + 1]);
+                int cp = pair ? char.ConvertToUtf32(c, cobolName[++i]) : c;
+                sb.Append("_u").Append(cp.ToString("X4")).Append('_');
+            }
+            else sb?.Append(c);
+        }
+        return sb?.ToString() ?? cobolName;
+    }
+
     /// <summary>A type's name as C# source writes it: without a generic type's arity (<c>Func`1</c> is written <c>Func</c>).</summary>
     private static string SimpleName(Type t)
     {
@@ -149,7 +210,7 @@ public static class CsNames
 
     /// <summary>The namespace every type a module emits lives in (docs/rearchitecture/DESIGN-external-repository.md
     /// §2023:4.5): <c>Cobol.&lt;S&gt;</c>, where <c>&lt;S&gt;</c> is the assembly simple name made ONE CLR
-    /// identifier by <see cref="DataItem.Sanitize"/> (each character an identifier cannot hold, <c>.</c> included,
+    /// identifier by <see cref="Sanitize"/> (each character an identifier cannot hold, <c>.</c> included,
     /// written <c>_uXXXX_</c>; a leading digit prefixed), so <c>PAY.V2.dll</c> is <c>Cobol.PAY_u002E_V2</c> and never
     /// meets a type <c>V2</c> in <c>Cobol.PAY</c>, and no emitted type lives directly in <c>Cobol</c>. Two COBOL
     /// assemblies one host references therefore never collide on a program or class name or on <c>__CobolModule</c>.
@@ -157,9 +218,9 @@ public static class CsNames
     /// <c>Cobol.class</c>); the C# spelling of its declaration (<c>Cobol.@class</c>) is the C# back end's
     /// (<c>CSharpTypeText.Namespace</c>).</summary>
     public static ModuleNamespace ModuleNamespaceOf(string assemblySimpleName) =>
-        new($"Cobol.{DataItem.Sanitize(assemblySimpleName)}");
+        new($"Cobol.{Sanitize(assemblySimpleName)}");
 
-    /// <summary>Allocate <paramref name="baseName"/> (a <see cref="DataItem.Sanitize"/>d word, or a synthesized base
+    /// <summary>Allocate <paramref name="baseName"/> (a <see cref="Sanitize"/>d word, or a synthesized base
     /// such as <c>_impliedRecordF</c>) in <paramref name="scope"/>: itself when it is free, else the smallest free
     /// <c>baseName_n</c>, n ≥ 2. The result is claimed, so a later allocation in the scope never returns it.</summary>
     public static string Allocate(string baseName, CsNameScope scope)

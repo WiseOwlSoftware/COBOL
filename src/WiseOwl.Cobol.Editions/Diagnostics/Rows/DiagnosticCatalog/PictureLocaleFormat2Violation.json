@@ -1,0 +1,37 @@
+{
+  "name": "PictureLocaleFormat2Violation",
+  "code": "COBOL1673",
+  "id": "picture-locale-format2",
+  "severity": "error",
+  "title": [
+    "A format 2 (LOCALE) PICTURE clause violates one of ISO §2023:13.18.40.3's syntax rules — the message names ",
+    "which: SR32 — not in (or subordinate to) a CONSTANT RECORD item; SR33 — character-string-1 shall ",
+    "contain at least one 'Z' or '9'; SR34 — each of '+', '.', the currency symbol at most once; SR35 — 1 ",
+    "through 31 digit positions; SR36 — the currency symbol and '+' only left of the decimal point ",
+    "position; the §2023:13.18.40.6 Table 11 precedence (the symbols are ONLY '+', the currency symbol, 'Z', ",
+    "'9', '.' — '+' first, the currency symbol before every digit, no '9' before any 'Z', so the legal ",
+    "shape is [+] [cs] Z… 9… [. Z…|9…]); or an EDITING phrase beside the LOCALE phrase (format 2 has no ",
+    "EDITING phrase — it is format 1's)."
+  ],
+  "citation": "ISO §2023:13.18.40.3 SR32-SR37 / §2023:13.18.40.6 Table 11",
+  "no1985Reason": "No1985Locale",
+  "arms": [
+    {
+      "name": "Format2PictureClauseNotSpecified",
+      "template": "'{0}': a format 2 PICTURE clause shall not be specified in {1} described with the CONSTANT RECORD clause (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.40.2 SR29",
+          "later": "§2023:13.18.40.3 SR32",
+          "y2002": "§2014:13.18.40.2 SR29",
+          "y2014": "§2014:13.18.40.2 SR29"
+        }
+      ]
+    },
+    {
+      "name": "InvalidFormat2LocalePicture",
+      "template": "invalid format 2 (LOCALE) PICTURE {0} — {1}: {2}",
+      "citations": []
+    }
+  ]
+}

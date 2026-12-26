@@ -8,7 +8,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Validation;
 using WiseOwl.Cobol.Runtime;
 
 
@@ -18,7 +17,7 @@ using Core = CobolParserCore;
 
 /// <summary>The enclosing occurrence a SEARCH's WHEN phrase names: the subscripts of the tables enclosing the
 /// searched table, outermost first, and the pre-ops that must run before those positions can be read (see
-/// <see cref="CaptureEnclosingSubscripts"/>), and the object-property references among them whose GETs those
+/// <see cref="EnclosingOccurrenceReading"/>), and the object-property references among them whose GETs those
 /// positions read.</summary>
 internal sealed record EnclosingOccurrence(IReadOnlyList<Position> Subscripts, IReadOnlyList<Bound.BoundStatement> PreOps,
     IReadOnlyList<OoPendingPropertyOp> PropertyOps);
@@ -49,7 +48,7 @@ internal readonly record struct IndexUse(IToken Token, IndexDeclaration Decl);
 /// </summary>
 internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 {
-    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST OF <paramref name="dref"/> AGAINST <paramref name="item"/>, read ONCE for
+    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST OF <paramref name="reference"/> AGAINST <paramref name="item"/>, read ONCE for
     /// both commit entries (<see cref="Resolve"/> and <see cref="ResolveForItem"/> share it, one copy of the screens):
     /// §2023:8.4.2.3.2's empty-parentheses screen, the segment renderer, §2023:8.4.2.3.3 SR4's index-name
     /// association and the SR2/SR3/SR5 arity screen. Null when the list is acceptable (<paramref name="indexExprs"/>
@@ -60,43 +59,43 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// of the ENCLOSING tables only — <see cref="ScreenTableSubjectArity"/> — and §2023:8.4.2.3.3 SR6's rightmost ALL,
     /// "equivalent to omitting the rightmost or only subscript in this context", is admitted and dropped. SEARCH's
     /// identifier-1 is the same shape (§2023:14.9.37.3 SR2: not subscripted at the searched level) but its statement
-    /// owns the arity screen (<c>StatementValidation.ResolveSearchTable</c>, where SR3's reading lets the
+    /// owns the arity screen (<c>SearchRules.ResolveSearchTable</c>, where SR3's reading lets the
     /// superordinate subscripts be left to the WHEN phrases) and SR6's ALL is SORT's alone.</param>
-    internal RefResolution? ReadSubscripts(Core.DataReferenceContext dref, DataItem item,
-        Core.SubscriptPartContext? subCtx, out List<Position> indexExprs, TableSubject subject = TableSubject.None)
+    internal RefResolution? ReadSubscripts(WrittenReference reference, DataItem item,
+        out List<Position> indexExprs, TableSubject subject = TableSubject.None)
     {
         indexExprs = [];
-        if (subCtx is null)
-            return (subject is TableSubject.Sort ? ScreenTableSubjectArity(dref, item, 0)   // §2023:8.4.2.3.3 SR5 — none written
-                    : subject is TableSubject.None && ScreenSubscriptArity(dref, item, 0))
-                ? RefResolution.Refused(WrittenSource.Of(dref)) : null;
-        if (ScreenEmptyParentheses(dref, subCtx))   // §2023:8.4.2.3.2 / §2023:8.4.3.3.2
-            return RefResolution.Refused(WrittenSource.Of(dref));
-        if (!refs.Probing && ScreenAllOfConditionName(dref, item, subCtx))   // §2023:8.4.2.3.3 SR7
-            return RefResolution.Refused(WrittenSource.Of(dref));
+        if (reference.SubscriptGroup is not { } subCtx)
+            return (subject is TableSubject.Sort ? ScreenTableSubjectArity(reference, item, 0)   // §2023:8.4.2.3.3 SR5 — none written
+                    : subject is TableSubject.None && ScreenSubscriptArity(reference, item, 0))
+                ? RefResolution.Refused(reference.Text) : null;
+        if (ScreenEmptyParentheses(reference, subCtx))   // §2023:8.4.2.3.2 / §2023:8.4.3.3.2
+            return RefResolution.Refused(reference.Text);
+        if (!refs.Probing && ScreenAllOfConditionName(reference, item, subCtx))   // §2023:8.4.2.3.3 SR7
+            return RefResolution.Refused(reference.Text);
         List<IndexUse> ixNames = [];
         int preOpMark = data.Procedure.PendingPreOps.Mark();   // the subscripts' own pre-ops (D18 temp stores, activations) start here
         int propertyMark = data.Procedure.PropertyOps.Mark();   // ... and their object-property references (the other pending list)
-        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort, out bool rightmostAllWritten);
-        if (e is null) return refs.SegmentFailure(WrittenSource.Of(dref));   // a segment the materializer refused or deferred
+        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort, out bool rightmostAllWritten, out bool deferred);
+        if (e is null) return refs.SegmentFailure(reference.Text, deferred);   // a segment the materializer refused or deferred
         ScreenIndexNameAssociation(item, ixNames);   // §2023:8.4.2.3.3 SR4
         if (!refs.Probing) ScreenCobol85SubscriptDataNames(subCtx);   // §1985:IV.4.3.8.2.3 SR5
         if (subject switch
             {
-                TableSubject.Sort => ScreenTableSubjectArity(dref, item, e.Count),
+                TableSubject.Sort => ScreenTableSubjectArity(reference, item, e.Count),
                 TableSubject.Search => false,
-                _ => ScreenSubscriptArity(dref, item, e.Count),   // §2023:8.4.2.3.3 SR2/SR3
+                _ => ScreenSubscriptArity(reference, item, e.Count),   // §2023:8.4.2.3.3 SR2/SR3
             })
-            return RefResolution.Refused(WrittenSource.Of(dref));
-        if (subject is TableSubject.Sort && !rightmostAllWritten && ScreenTableSubjectRightmostAll(dref, item))
-            return RefResolution.Refused(WrittenSource.Of(dref));
+            return RefResolution.Refused(reference.Text);
+        if (subject is TableSubject.Sort && !rightmostAllWritten && ScreenTableSubjectRightmostAll(reference, item))
+            return RefResolution.Refused(reference.Text);
         indexExprs = e;
-        if (!refs.Probing) _enclosingCapture?.Offer(item, e, data.Procedure.PendingPreOps.Since(preOpMark), data.Procedure.PropertyOps.Since(propertyMark));
+        if (!refs.Probing) refs.SearchedTable?.Offer(item, e, data.Procedure.PendingPreOps.Since(preOpMark), data.Procedure.PropertyOps.Since(propertyMark));
         return null;
     }
 
     /// <summary>⛔ §1985:IV.4.3.8.2.3 SR5's DESCRIPTION HALF: "Data-name-2 may be qualified and must be a
-    /// numeric elementary item representing an integer." The parse arm (<c>VersionConformancePass.ParseArm.VisitSubscriptPart</c>)
+    /// numeric elementary item representing an integer." The parse arm (<c>ExpressionConstructGate.CheckSubscriptPart</c>)
     /// asks the SHAPE of a 1985 subscript; whether the data-name of <c>data-name-2 [{+|-} integer-2]</c> is an integer is a
     /// question of its description, so it is asked here, where the item is known. A numeric item with a digit position
     /// right of the decimal point (<c>PIC 9V9</c>) is no 1985 integer (§1985:III.2, Integer (2)), and the subscript it
@@ -118,59 +117,6 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         }
     }
 
-    /// <summary>⛔ THE ENCLOSING OCCURRENCE A SEARCH'S WHEN PHRASES NAME (ISO §2023:14.9.37.4 GR1: "The
-    /// subscript that is used to determine the occurrence of each superordinate table to search is specified by the user
-    /// in the WHEN phrases"). Runs <paramref name="bindWhile"/> — the binding of one WHEN condition — and returns the
-    /// subscripts of the enclosing tables that its FIRST committed reference to <paramref name="table"/> (or to an item
-    /// within it) wrote, outermost first, or null when it references none. The positions are taken from the one
-    /// committing subscript reading (<see cref="ReadSubscripts"/>), never read a second time: a subscript that
-    /// activates a function would activate twice, and a probe (<c>Probing</c>) offers nothing for the same reason.
-    /// <para>A dynamic-capacity table's scan bound is one occurrence's current capacity (§2023:8.5.1.9.1), where a fixed or
-    /// occurs-depending table has one bound for every occurrence of the enclosing tables; and the whole table SEARCH references
-    /// is that occurrence's for every nested table. When a condition references the table at two occurrences,
-    /// the first reference in source order names it.
-    /// Save/restored like <c>Probing</c>: a nested resolution can re-enter.</para>
-    /// <para>⛔ A SUBSCRIPT THAT BEARS A FUNCTION CARRIES ITS PRE-OPS WITH IT. Such a subscript is lowered to a D18
-    /// temp whose store (and the activation feeding it) the WHEN condition's per-evaluation wrapper runs INSIDE the
-    /// condition, but the scan bound is read BEFORE the first condition evaluation — so the positions alone name a
-    /// temp nobody has stored yet (a NullReferenceException on the first probe; on a repeated statement the previous
-    /// execution's value, silently the wrong occurrence). The occurrence's pre-ops are therefore captured too
-    /// (<see cref="EnclosingOccurrence.PreOps"/>) and the SEARCH runs them once ahead of the scan to determine the
-    /// occurrence it bounds (§2023:14.9.37.4 GR1); the WHEN condition still evaluates its own copy each time it is tried.
-    /// An OBJECT-PROPERTY subscript is the same shape on the OTHER pending list (<c>ProcedureBindState.PropertyOps</c>,
-    /// which the per-evaluation wrapper drains alongside the pre-ops), so its pending GET is captured as well
-    /// (<see cref="EnclosingOccurrence.PropertyOps"/>).</para></summary>
-    internal EnclosingOccurrence? CaptureEnclosingSubscripts(DataItem table, Action bindWhile)
-    {
-        var saved = _enclosingCapture;
-        var mine = _enclosingCapture = new EnclosingSubscriptCapture(table);
-        try { bindWhile(); }
-        finally { _enclosingCapture = saved; }
-        return mine.Enclosing;
-    }
-
-    private EnclosingSubscriptCapture? _enclosingCapture;
-
-    private sealed class EnclosingSubscriptCapture(DataItem table)
-    {
-        public EnclosingOccurrence? Enclosing { get; private set; }
-
-        /// <summary>A committed subscript reading of <paramref name="item"/>: the first one that is <c>table</c> or lies
-        /// within it, fully subscripted (a reference the arity screen refused never reaches here), keeps the leading
-        /// positions that belong to the tables ENCLOSING <c>table</c>.</summary>
-        public void Offer(DataItem item, IReadOnlyList<Position> indexExprs, ReadOnlySpan<Bound.BoundStatement> preOps,
-            ReadOnlySpan<OoPendingPropertyOp> propertyOps)
-        {
-            if (Enclosing is not null) return;
-            for (DataItem? n = item; n is not null; n = n.Parent)
-            {
-                if (!ReferenceEquals(n, table)) continue;
-                Enclosing = new([.. indexExprs.Take(table.SubscriptArity - 1)], [.. preOps], [.. propertyOps]);
-                return;
-            }
-        }
-    }
-
     /// <summary>⛔ §2023:8.4.2.3.3 SR3 / SR5 e) / SR6 FOR THE SUBJECT OF A FORMAT-2 TABLE SORT — the
     /// written subscripts against the table's ENCLOSING levels. SR5 e) lets "the subject of a SORT statement that
     /// references a table" omit its subscripting, and SR6 spells the omission "ALL … as the rightmost or only
@@ -181,20 +127,15 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// reference is rejected. Before this screen the subscripts of the subject were never read at all, so
     /// <c>SORT E(2)</c> over a table inside <c>ROW OCCURS 2</c> bound to a deferral and an unsubscripted
     /// <c>SORT E</c> drew the same one: the legal and the illegal spelling were indistinguishable.</summary>
-    private bool ScreenTableSubjectArity(Core.DataReferenceContext dref, DataItem table, int written)
+    private bool ScreenTableSubjectArity(WrittenReference reference, DataItem table, int written)
     {
         int enclosing = table.SubscriptArity - 1;
         if (written == enclosing) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
-        if (!refs.ReportOnce(dref) || CountIsUndecided(table)) return true;
+        if (!refs.ReportOnce(reference) || CountIsUndecided(table)) return true;
         string subject = table.DisplayName;
-        data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
-            $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
-            + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
-            + $"{(enclosing == 1 ? "" : "s")}, outermost first, and none for '{subject}' itself — the level the "
-            + $"statement sorts; ALL may stand as the rightmost one; {written} written "
-            + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.1.2.2 SR3, SR5 d), SR6", "§2023:8.4.2.3.3 SR3, SR5 e), SR6", y2014: "§2014:8.4.1.2.2 SR3, SR5 e), SR6")}; "
-            + $"{data.Edition.Edition.CiteFrom2002("§2002:14.8.36.2 SR13", "§2023:14.9.40.3 SR13", y2014: "§2014:14.9.36.2 SR13")}).");
+        data.Edition.Error(DiagnosticArms.SubscriptCountMismatch.TableSitsInsideEnclosingOccursClause, reference.Text, subject, enclosing,
+            enclosing == 1 ? "" : "s", enclosing == 1 ? "" : "s", written);
         return true;
     }
 
@@ -203,15 +144,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// table SORT subject of a nested table writes ALL as its rightmost subscript, where the later editions let the
     /// subject omit its own level's subscript (§2023:8.4.2.3.3 SR5e). Returns <see langword="true"/> when the
     /// reference is rejected.</summary>
-    private bool ScreenTableSubjectRightmostAll(Core.DataReferenceContext dref, DataItem table)
+    private bool ScreenTableSubjectRightmostAll(WrittenReference reference, DataItem table)
     {
         if (!data.Edition.Edition.TableSortSubjectWritesRightmostAll || table.SubscriptArity < 2) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
-        if (!refs.ReportOnce(dref)) return true;
-        data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,
-            $"'{WrittenSource.Of(dref)}': the table '{table.DisplayName}' is subject to {table.SubscriptArity} "
-            + "levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a subscript for every level with the word ALL "
-            + "as the rightmost (ISO §2002:14.8.36.2 SR13); write ALL where the sorted level's subscript goes.");
+        if (!refs.ReportOnce(reference)) return true;
+        data.Edition.Error(DiagnosticArms.TableSortSubjectRightmostAll.TableSubjectLevelsOccursClausesAt, reference.Text,
+            table.DisplayName, table.SubscriptArity);
         return true;
     }
 
@@ -220,9 +159,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// first (empty for a table that lies in no other table) — or the refusal. ISO §2023:14.9.40.3 SR13: "Subscripting
     /// shall be specified in accordance with 8.4.2.3"; the rule that shape takes for a SORT subject is
     /// <see cref="ScreenTableSubjectArity"/>; a SEARCH's count is screened by its own statement rule.</summary>
-    internal RefResolution? ReadTableSubjectSubscripts(Core.DataReferenceContext dref, DataItem table,
+    internal RefResolution? ReadTableSubjectSubscripts(WrittenReference reference, DataItem table,
         TableSubject subject, out List<Position> outerIndexExprs) =>
-        ReadSubscripts(dref, table, SubscriptGroupOf(dref), out outerIndexExprs, subject);
+        ReadSubscripts(reference, table, out outerIndexExprs, subject);
 
     /// <summary>THE test for an empty written parenthesis group — no subscript list inside it. One
     /// definition for every reader that must refuse <c>X()</c> on a data reference.</summary>
@@ -256,14 +195,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// a name that reached THIS resolver resolved to a data item. Unscreened, <c>DISPLAY WS-X( )</c> compiled CLEAN
     /// and aborted at RUN time on NotImplementedCobolFeatureException while the receiving side drew COBOL0899's
     /// "not yet implemented". It is asked of the written GROUP, before the subscript interpreter.</para></summary>
-    private bool ScreenEmptyParentheses(Core.DataReferenceContext dref, Core.SubscriptPartContext group)
+    private bool ScreenEmptyParentheses(WrittenReference reference, Core.SubscriptPartContext group)
     {
         if (!IsEmptyGroup(group)) return false;
         // R30 purity: a probe never diagnoses; one report per written reference (ReportOnce).
         if (refs.Probing) return true;
-        if (!refs.ReportOnce(dref)) return true;
-        data.Edition.Error(DiagnosticCatalog.EmptyParenthesesOnDataReference,
-            $"'{WrittenSource.Of(dref)}': " + EmptyParenthesesMessage(data.Edition.Edition));
+        if (!refs.ReportOnce(reference)) return true;
+        data.Edition.Error(DiagnosticArms.EmptyParenthesesOnDataReference.ParenthesesNothingInsideThemFollowDataReference, reference.Text);
         return true;
     }
 
@@ -297,7 +235,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// data-name-2</c> — ConstantLengthOperand.BindConstantLength — which is not an SR5 context either.)
     /// The omitted case is not left to <see cref="PlaceForItem"/>, whose null NOBODY reports:
     /// <c>MOVE E TO B</c> over a table element would compile clean and abort the run unit at the MOVE.</para></summary>
-    internal bool ScreenSubscriptArity(Core.DataReferenceContext dref, DataItem item, int written)
+    internal bool ScreenSubscriptArity(WrittenReference reference, DataItem item, int written)
     {
         // ⛔ THE SR5 BOUNDARY IS A PROPERTY OF THE ENTRY POINTS, and it is written down where they are: the seven
         // contexts that may omit a table element's subscripts resolve through their own entries (see the summary),
@@ -306,62 +244,28 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (written == arity) return false;
         // R30 purity: a probe never diagnoses; one report per written reference (ReportOnce).
         if (refs.Probing) return true;
-        if (!refs.ReportOnce(dref) || CountIsUndecided(item)) return true;
-        string text = WrittenSource.Of(dref);
+        if (!refs.ReportOnce(reference) || CountIsUndecided(item)) return true;
+        string text = reference.Text;
         string subject = item.DisplayName;
         if (written == 0)
-            data.Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
-                $"'{text}': '{subject}' is a table element — its description contains, or is subordinate to, "
-                + $"{arity} OCCURS clause{(arity == 1 ? "" : "s")} — and "
-                + data.Edition.Edition.CiteRule(
-                    "§1985:IV.4.3.8.2.3 SR4 requires that \"Each table element reference must be subscripted\" outside four contexts "
-                    + "(a USE FOR DEBUGGING statement, a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase)",
-                    "§2023:8.4.2.3.3 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)",
-                    y2002: "§2002:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)",
-                    y2014: "§2014:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
-                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
-                    + "FROM/TO/USING phrase, a SUM addend)")
-                + $", none of which this is. Write {arity} subscript{(arity == 1 ? "" : "s")}, "
-                + "outermost first.");
+            data.Edition.Error(DiagnosticArms.TableElementNotSubscripted.TableElementDescriptionContainsSubordinateOccurs, text, subject,
+                arity, arity == 1 ? "" : "s", arity == 1 ? "" : "s");
         else if (arity == 0)
-            data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
-                + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2",
-                    y2002: "§2002:8.4.1.2.2 SR2",
-                    y2014: "§2014:8.4.1.2.2 SR2")}). For a character span write the reference-modification colon form "
-                + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3",
-                    y2002: "§2002:8.4.2.3",
-                    y2014: "§2014:8.4.2.3")}).");
+            data.Edition.Error(DiagnosticArms.SubscriptOnNonTableItem.SubscriptWrittenWhoseDataDescriptionEntry, text, subject);
         else
-            data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
-                $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
-                + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
-                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3", y2002: "§2002:8.4.1.2.2 SR3", y2014: "§2014:8.4.1.2.2 SR3")
-                + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
-                + "dimensions of the table.");
+            data.Edition.Error(DiagnosticArms.SubscriptCountMismatch.SubscriptWrittenDescriptionContainsOccursClause, text, written,
+                written == 1 ? "" : "s", subject, arity, arity == 1 ? "" : "s");
         return true;
     }
 
-    /// <summary>The FIRST subscript group of <paramref name="dref"/> — the <c>subscriptPart</c> that carries the
-    /// reference's subscript list, taken from the base word's own suffix or from a qualification's suffix tail (<c>K OF E (IX)</c> hangs it off the qualification). Shared by
-    /// <see cref="ResolveForItem"/>, which renders it into index expressions, and by
-    /// <see cref="SubscriptSegments"/>, which keeps it as written.</summary>
-    internal static Core.SubscriptPartContext? SubscriptGroupOf(Core.DataReferenceContext dref) =>
-        ReferenceResolver.ReadWritten(dref).SubscriptGroup;
-
-    /// <summary>⛔ THE WRITTEN SUBSCRIPTS AS AN IDENTITY: the words of <paramref name="dref"/>'s subscript group, upper-cased (§2002:8.1.2)
+    /// <summary>⛔ THE WRITTEN SUBSCRIPTS AS AN IDENTITY: the words of <paramref name="reference"/>'s subscript group, upper-cased (§2002:8.1.2)
     /// and separated by one space, a comma dropped as the separator it is (§2002:8.1.3.4); empty when none is written. Where a rule
     /// asks whether two references name the same element and a subscript is evaluated at run time, two references written with the same
     /// subscripts in the same words name the same element (the CONTROL footing's operand, §2002:13.16.55.2 SR10; the START key,
     /// §2002:14.8.37.2 SR5).</summary>
-    internal static string WrittenIdentity(Core.DataReferenceContext dref)
+    internal static string WrittenIdentity(WrittenReference reference)
     {
-        if (SubscriptGroupOf(dref) is not { } group) return "";
+        if (reference.SubscriptGroup is not { } group) return "";
         var words = ParseTreeWalk.Descendants(group).OfType<Antlr4.Runtime.Tree.ITerminalNode>()
             .Select(t => t.GetText()).Where(t => t != ",").ToList();
         if (words is ["(", .., ")"]) words = words[1..^1];
@@ -377,10 +281,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// with identifier-1 … The index-name subscript shall not be followed by a '+' or a '–'" — and the C# index
     /// expression <see cref="InterpretSubscripts"/> produces has already erased both facts: an index-name and an
     /// integer data item of the same value render identically, and <c>IX + 1</c> folds into the arithmetic.</para></summary>
-    internal List<PositionSegment>? SubscriptSegments(Core.DataReferenceContext dref) =>
-        SubscriptSegmentsOf(ReferenceResolver.ReadWritten(dref).SubscriptGroup);
+    internal List<PositionSegment>? SubscriptSegments(WrittenReference reference) =>
+        SubscriptSegmentsOf(reference.SubscriptGroup);
 
-    /// <summary>True when any subscript of <paramref name="dref"/>, AS WRITTEN, names the index-name
+    /// <summary>True when any subscript of <paramref name="reference"/>, AS WRITTEN, names the index-name
     /// <paramref name="index"/> — the ONE reader for the two SEARCH rules that prohibit it: §2023:14.9.37.3 SR5's second
     /// sentence over the Format-1 VARYING identifier-2 ("shall not be subscripted by the first or only index-name
     /// specified in the INDEXED phrase … for identifier-1") and SR10's over a Format-2 WHEN operand.
@@ -390,9 +294,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ BY DECLARATION, NOT SPELLING: with two tables each <c>INDEXED BY IX</c>, a
     /// subscript <c>IX OF OTHER</c> names the other table's index and is legal here, so each written occurrence of
     /// the spelling is resolved — with the OF/IN qualifiers that follow it — and compared by identity.</para>
-    internal bool SubscriptNamesIndex(Core.DataReferenceContext dref, IndexDeclaration index)
+    internal bool SubscriptNamesIndex(WrittenReference reference, IndexDeclaration index)
     {
-        if (SubscriptSegments(dref) is not { } segs) return false;
+        if (SubscriptSegments(reference) is not { } segs) return false;
         foreach (var seg in segs.Select(s => s.Tokens))
             for (int i = 0; i < seg.Count; i++)
             {
@@ -449,17 +353,17 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// intrinsic argument, passed none, so `FUNCTION SUM(E2(IXA, ALL))` with IXA declared on another table compiled
     /// clean while `E2(IXA, 1)` was refused — the second arm of one subscript reading.</para></summary>
     internal Position? BindIndexSegment(PositionSegment segment, List<IndexUse> indexNames) =>
-        BindSubscript(segment, indexNames);
+        BindSubscript(segment, indexNames, out _);
 
     /// <summary>⛔ ONE SUBSCRIPT, SCREENED THEN BOUND. The subscript's SHAPE is screened once, before either route of the
     /// position binder: the direct walk and the D18 route both admit an index-name as any operand of the
     /// expression, so the one question "is the index-name the whole subscript, or the left operand of one + or - and an
     /// integer" is asked here, of the written position; then the position is bound by <see cref="PositionBinder.BindPosition"/>.
     /// A position that is no arithmetic expression has no such shape and goes straight to the position binder.</summary>
-    private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames)
+    private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames, out bool deferred)
     {
         if (segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
-        return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, indexNames);
+        return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, out deferred, indexNames);
     }
 
     /// <summary>True when one subscript segment is the bare word <c>ALL</c> (§2023:8.4.2.3.3 SR6) — the ONE test, asked by
@@ -470,17 +374,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// condition-name is refused wherever the reference stands, so this rule is its report and not the list of the places SR6 admits
     /// ALL in (<see cref="PositionBinder"/>), which would send the reader to a function argument. <paramref name="item"/> is the conditional
     /// variable whose subscripts the condition-name takes (SR2). True: reported.</summary>
-    private bool ScreenAllOfConditionName(Core.DataReferenceContext dref, DataItem item, Core.SubscriptPartContext group)
+    private bool ScreenAllOfConditionName(WrittenReference reference, DataItem item, Core.SubscriptPartContext group)
     {
-        if (WrittenQualifiedName.Of(dref) is not { } written || CobolNames.Same(written.Name, item.CobolName ?? "")
+        if (WrittenQualifiedName.Of(reference) is not { } written || CobolNames.Same(written.Name, item.CobolName ?? "")
             || !item.Level88Entries.Any(c => CobolNames.Same(c.Name, written.Name)) || !SubscriptSegmentsOf(group).Any(IsAllSegment)) return false;
-        data.Edition.Error(DiagnosticCatalog.NotASubscript, $"'{WrittenSource.Of(dref)}': the subscript ALL is written for the condition-name "
-            + $"{written.Name}: " + data.Edition.Edition.CiteRule(
-                "§1985:IV.4.3.8.2.3 SR7 — the subscript ALL \"may not be used when condition-name-1 is specified\"",
-                "§2023:8.4.2.3.3 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
-                y2002: "§2002:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
-                y2014: "§2014:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"")
-            + ". Write the occurrence you mean.");
+        data.Edition.Error(DiagnosticArms.NotASubscript.SubscriptAllWrittenConditionNameWrite, reference.Text, written.Name);
         return true;
     }
 
@@ -492,8 +390,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>Bind each subscript of the written list to its typed <see cref="Position"/>, outermost first; a
     /// segment that cannot be bound yields null (→ the caller fails loud).</summary>
     private List<Position>? InterpretSubscripts(
-        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten)
+        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten,
+        out bool deferred)
     {
+        deferred = false;
         rightmostAllWritten = false;
         var positions = new List<Position>();
         // Declaration-informed '(' splitting, through the ONE predicate: a predicate answering only
@@ -508,7 +408,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         }
         foreach (var seg in segments)
         {
-            if (BindSubscript(seg, indexNames) is not { } p) return null;
+            if (BindSubscript(seg, indexNames, out deferred) is not { } p) return null;
             positions.Add(p);
         }
         return positions;
@@ -549,7 +449,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT, Text: var literal }])
             return (terms[0], (literal, $"the integer operand {literal}"));
         // A counter register names no word, so it is no constant-name: N + PAGE-COUNTER is arithmetic-expression-1 (§2023:8.4.3.15.4 GR1).
-        return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } dref && dref.dataReferenceSuffix().Length == 0
+        return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { ChildCount: 1 } dref
                 && dref.cobolWord() is { } word && data.Symbols.Identify(word, NameClasses.Constant, report: false)?.Symbol
                     is { Category: PicCategory.Numeric, IntegerText: { } value } constant
             ? (terms[0], (constant.IsSigned ? constant.Text : value, $"the constant-name '{constant.Name}', which stands for {constant.Text},"))
@@ -566,9 +466,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         using var _ = data.Edition.At(expr);
         string where = $"the subscript '{WrittenSource.Of(expr)}'";
         if (signed)
-            data.Edition.Error(DiagnosticCatalog.IntegerOperandSigned, IntegerOperandRules.SignMessage(where, integer.Subject, data.Edition.DialectLevel));
+            data.Edition.Error(DiagnosticArms.IntegerOperandSigned.UnsignedNoRuleFormatPermitsSign, where, integer.Subject);
         else
-            data.Edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(where, integer.Subject, data.Edition.DialectLevel));
+            data.Edition.Error(DiagnosticArms.IntegerOperandZero.NonzeroNoRuleFormatPermitsZero, where, integer.Subject);
     }
 
     /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without
@@ -581,9 +481,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         {
             case Core.DataReferenceContext dref:
                 if (!WrittenListReader.IsNameToken(dref.Start)) return null;
-                var written = ReferenceResolver.ReadWritten(dref);
-                return written.SubscriptGroup is null && !written.IsReferenceModified && written.PropertyObject is null
-                    && data.Symbols.IdentifyIndexName(WrittenQualifiedName.OfRead(dref, written.Qualifiers), report: false) is not null
+                WrittenReference reference = dref;
+                return reference.SubscriptGroup is null && !reference.IsReferenceModified && reference.PropertyObject is null
+                    && data.Symbols.IdentifyIndexName(reference.Name, report: false) is not null
                     ? dref : null;
             case Core.FunctionCallContext or ITerminalNode:
                 return null;
@@ -615,11 +515,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         foreach (var (t, decl) in indexNames)
         {
             if (DeclaredInHierarchy(item, decl)) continue;
-            data.Edition.Error(DiagnosticCatalog.IndexNameNotInTable,
-                $"'{item.DisplayName}' subscripted by the index-name '{t.Text}', which is not in the INDEXED BY "
-                + $"phrase of any OCCURS clause in this item's hierarchy ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR3", "§2023:8.4.2.3.3 SR4",
-                    y2002: "§2002:8.4.1.2.2 SR4",
-                    y2014: "§2014:8.4.1.2.2 SR4")})");
+            data.Edition.Error(DiagnosticArms.IndexNameNotInTable.SubscriptedIndexNameNotIndexedPhrase, item.DisplayName, t.Text);
         }
     }
 
@@ -637,7 +533,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
 
     /// <summary>§2023:8.4.2.3.2 / §2023:8.8.1.1 AT AN INDEX-NAME INSIDE A COMPOUND SUBSCRIPT — the R29
-    /// disposition <c>ExpressionBinder.IndexNameExpr</c> gives the same operand in a COMPUTE: strict refuses with
+    /// disposition <c>ArithmeticOperandScreen.IndexNameExpr</c> gives the same operand in a COMPUTE: strict refuses with
     /// COBOL1637; <c>--permissive</c> warns and computes the occurrence number (the GnuCOBOL coercion).</summary>
     private void IndexNameInArithmeticSubscriptError(string name, string subscript)
     {
@@ -649,10 +545,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             + $"and an index-name is no operand of an arithmetic expression ({EditionInfo.Designated(ed.NotArithmetic())}; "
             + $"{ed.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition)";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.IndexNameContext, $"{what}; accepted under --permissive, computing the occurrence number");
+            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
-            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. Write the index-name alone, or {name} + or - an integer, or SET a data item to the index first (SET data-item TO {name})");
+            data.Edition.Error(DiagnosticArms.IndexNameContext.WriteIndexNameAloneIntegerSet, what, name);
     }
 
 }

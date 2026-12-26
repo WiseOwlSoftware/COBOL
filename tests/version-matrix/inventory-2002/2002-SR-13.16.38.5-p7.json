@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-p7",
  "rule-digest": "1c7f223374b3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FloatEditedPicture.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p7",
  "notes": "§2002:13.16.38.5 p7: a floating-point edited string 'is considered as two separate strings' split at E, and 'The presence of symbols preceding the symbol 'E' has no effect on the validity of symbols following the symbol 'E''. AnalyzeFloatEdited splits the expanded string at E (sig/exp) and checks each part separately. Case p7 (PIC +9.99E+99) MATCHES at --std 2002 (+1.25E+01). Over the whole string, the leading '+' preceding the exponent '+' would be refused (the exponent '+' row admits only E)."
 }

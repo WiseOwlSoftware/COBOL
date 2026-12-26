@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -15,12 +17,14 @@ using Core = CobolParserCore;
 /// <summary>The INSPECT verb binder (P7 Step 10c — the FIRST real binder collaborator over
 /// <see cref="BinderContext"/>, extracted from the <c>StatementBinder.Inspect</c> partial; the census's
 /// cleanest file proves the Step-9-style pattern: ctx + transitional host edges for the shared operand
-/// spine). The edition-invariant SR error-halves live in <c>StatementValidation</c> (pure checks — the
+/// spine). The edition-invariant SR error-halves live in <see cref="InspectRules"/> (pure checks — the
 /// SR6/SR9 figurative-expansion operand REWRITE is bind logic and stays here); the 0845 BACKWARD gate moved
 /// VERBATIM (the pass-folding is Exec Step E's scope). The <c>BoundInspect*</c> records/enums stayed in
 /// <c>Binding/Bound/BoundInspect.cs</c> — the Tally/Replace enum ordinals are runtime ABI.</summary>
-internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly InspectRules _rules = new(ctx.Edition, ctx.Data.Procedure);
+
     /// <summary>Bind INSPECT (ISO §2023:14.9.22): resolve identifier-1 (SR1 — an alphanumeric or national group or an elementary
     /// usage display or national item), flatten the TALLYING/REPLACING operands across all counters in SOURCE order (the GR8a
     /// shared-cycle order), and bind CONVERTING to its from/to maps (GR20). BACKWARD is 2023-only
@@ -50,22 +54,14 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         {
             if (modifies)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionIdentifierReceiving,
-                    $"INSPECT identifier-1 is the {(inlineInvocation ? "inline method invocation" : "function-identifier")} '{spelling}', but this INSPECT "
-                    + (ins.inspectConvertingPhrase() is not null
-                        ? "CONVERTS it (" + ctx.Edition.Edition.Cite("§1985:VI.6.18.4 GR18",
-                              "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
-                              y2002: "ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2 over the same identifier-1",
-                              y2014: "ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2 over the same identifier-1") + ")"
-                        : "REPLACES characters in it (" + ctx.Edition.Edition.CiteRule("§1985:VI.6.18.4 GR6",
-                              "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
-                              y2002: "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
-                              y2014: "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7") + ")")
-                    + (inlineInvocation
-                        ? $" — a receiving operand, which {ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4.2 SR1", "§2023:8.4.3.4.3 SR1", y2014: "§2014:8.4.2.4.2 SR1")} bars an inline method invocation from. An "
-                          + "inline method invocation IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)"
-                        : $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", y2002: "§2002:8.4.2.2.2 SR1", y2014: "§2014:8.4.2.2.2 SR1")} bars a function-identifier from. A "
-                          + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)"));
+                return BoundRejected.Report(ctx.Edition, ins.inspectConvertingPhrase() is not null
+                    ? inlineInvocation
+                        ? DiagnosticArms.FunctionIdentifierReceiving.InspectIdentifier1InspectConvertsReceiving
+                        : DiagnosticArms.FunctionIdentifierReceiving.InspectIdentifier1InspectConvertsReceivingOperand
+                    : inlineInvocation
+                        ? DiagnosticArms.FunctionIdentifierReceiving.InspectIdentifier1InspectReplacesCharacters
+                        : DiagnosticArms.FunctionIdentifierReceiving.InspectIdentifier1InspectReplacesCharactersReceiving,
+                    inlineInvocation ? "inline method invocation" : "function-identifier", spelling);
             }
             if (fnOperand is BoundFieldOperand { Place: var item } && RefuseIdentifier1(item, spelling) is { } refused) return refused;
             // Format 1: identifier-1 is only READ. It binds as an ordinary sending operand and flows to the
@@ -73,7 +69,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // satisfied by construction: a function is described by its §2023:15.2 type, and a numeric,
             // integer, index or boolean one (FUNCTION LENGTH folded to a literal included) is not usage display or
             // national, so identifier-1 asks the same ONE function reader identifier-3 ... identifier-n do (SR2).
-            if (!ctx.Validation.CheckInspectIdentifier1FunctionUsage(fnOperand, spelling))
+            if (!_rules.CheckInspectIdentifier1FunctionUsage(fnOperand, spelling))
                 return BoundRejected.Reported(ctx.Edition);
             return BindPhrases(fnOperand, ins);
         }
@@ -83,7 +79,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         var dref1 = identifier1.dataReference();
         if (modifies && ReceivingOperandForms.FormOf(identifier1) is { } form)
         {
-            _ = host.Expr.RefuseNonReceivable(form, identifier1);
+            _ = host.Receiving.RefuseNonReceivable(form, identifier1);
             return BoundRejected.Reported(ctx.Edition);
         }
         if (identifier1.dataReference()?.Register() is null or SpecialRegister.None && host.SendingId.Temporary(identifier1, "INSPECT") is { } temporary)
@@ -92,13 +88,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // contexts — a compile diagnostic, not the unresolvable-item runtime stage below.
         // ⛔ Both lanes, deliberately: identifier-1 is an IDENTIFIER SLOT, so there is no occurrence-number
         // coercion to offer under --permissive (the r7 lane split is written down at
-        // ExpressionBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError).
-        if (host.Expr.IndexFieldOf(dref1) is not null)
+        // OperandBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError).
+        if (host.Operand.IndexFieldOf(dref1) is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext,
-                $"INSPECT identifier-1 is the index-name '{WrittenSource.Of(dref1)}', which is not an "
-                + $"identifier ({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}); {ctx.Edition.Edition.AdmitsIndexNameOnly()} as a subscript, in "
-                + "PERFORM/SEARCH VARYING, in SET, or in a relation condition");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.InspectIdentifier1IndexNameNot,
+                WrittenSource.Of(dref1), ctx.Edition.Edition.AdmitsIndexNameOnly());
         }
         // ⛔ IDENTIFIER-1 IS A RECEIVING OPERAND EXACTLY WHEN THE STATEMENT MODIFIES IT. §2023:14.9.22.3
         // SR8 makes it "a sending operand" in Format 1 (TALLYING only); REPLACING and CONVERTING store into it, so
@@ -109,17 +103,17 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         Place? target;
         if (modifies)
         {
-            if ((target = host.Expr.ResolveReceiving(dref1)) is null)   // the receiving chokepoint reported it — not a deferral
+            if ((target = host.Receiving.ResolveReceiving(dref1)) is null)   // the receiving chokepoint reported it — not a deferral
                 return BindPhrases(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}'"), ins);
         }
         else if (CounterRegisterOperand(dref1) is { } register)
         {
             // Format 1 only READS identifier-1: the register's digits, as identifier-3's are, when SR1 admits its usage.
-            if (Validation.StatementValidation.CounterOutsideDisplay(register, ctx.Edition.Edition) is not { } counterUsage) return BindPhrases(register, ins);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}' {counterUsage}; SR1 admits " + Identifier1Admits());
+            if (InspectRules.CounterOutsideDisplay(register, ctx.Edition.Edition) is not { } counterUsage) return BindPhrases(register, ins);
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandUsage.InspectIdentifier1Sr1AdmitsAlphanumeric,
+                WrittenSource.Of(dref1), counterUsage);
         }
-        else if (host.Expr.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
+        else if (host.Operand.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
             return BindPhrases(sent.OperandError(ctx.Edition), ins);   // the resolver's answer
         // SR1: identifier-1 is an alphanumeric/national group or an elementary usage DISPLAY/NATIONAL item — a
         // binary/packed/float/index elementary item has no character image to inspect. USAGE NATIONAL joined
@@ -139,13 +133,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         if (RefuseIdentifier1(target, target.Item.DisplayName) is { } refusedTarget) return refusedTarget;
         BoundStatement? RefuseIdentifier1(Place item, string written)
         {
-            if (Validation.StatementValidation.IsInspectIdentifier1(item)) return null;
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                $"INSPECT identifier-1 '{written}' is "
-                + (ItemCategory.IsGroupItem(item.Item)
+            if (InspectRules.IsInspectIdentifier1(item)) return null;
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandUsage.InspectIdentifier1Sr1AdmitsAlphanumericNational,
+                written, ItemCategory.IsGroupItem(item.Item)
                     ? $"one of the {ItemCategory.Spell(ItemCategory.GroupKindsOf(item.Item))}"
-                    : $"an elementary item of USAGE {(ItemCategory.UsageOf(item.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}")
-                + "; SR1 admits " + Identifier1Admits());
+                    : $"an elementary item of USAGE {(ItemCategory.UsageOf(item.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}");
         }
 
         // ⛔ A FORMAT 3 WHOSE IDENTIFIER-1 READS AN OCCURS DEPENDING ON OBJECT: WHEN IS IT READ (DialectBehavior
@@ -163,7 +155,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             && OdoDependence.ReadsDependingObject(target))
         {
             if (DialectBehaviors.IsActive(DialectBehavior.InspectFormat3LengthIdentifiedOnce, ctx.Edition.Edition.Year))
-                target = host.FreezeOdoExtentForStatement(target, ins.Start.Line);
+                target = host.Site.FreezeOdoExtentForStatement(target, ins.Start.Line);
             else
                 lengthAnew = true;
         }
@@ -186,7 +178,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // TALLYING counter (identifier-2) is not named. The rule shape STRING SR1 and UNSTRING SR3 share, asked of
         // the ONE predicate (AllOrNothingClass).
         _sr4Operands = [Sr4Entry(targetOperand)];
-        _identifier1IsBoolean = IntrinsicArgumentRules.ClassOf(targetOperand) == CobolClass.Boolean;
+        _identifier1IsBoolean = OperandClass.ClassOf(targetOperand) == Table2Class.Boolean;
         try
         {
             var bound = BindPhraseOperands(targetOperand, ins);
@@ -194,12 +186,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             {
                 var all = _sr4Operands.Select(e => e.Class).ToArray();
                 var triggers = _sr4Operands.Where(e => e.Triggers).Select(e => e.Class).ToArray();
-                foreach (var governing in (ReadOnlySpan<CobolClass>)[CobolClass.Boolean, CobolClass.National])
+                foreach (var governing in (ReadOnlySpan<Table2Class>)[Table2Class.Boolean, Table2Class.National])
                     if (AllOrNothingClass.Violated(ctx.Edition.Edition, governing, all, triggers))
                     {
                         string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.21.2 SR4", "§2023:14.9.22.3 SR4", y2014: "§2014:14.9.21.2 SR4");
-                        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"INSPECT '{WrittenSource.Of(ins.sendingIdentifier(), "identifier-1")}' "
-                            + AllOrNothingClass.Offence(governing, rule) + $" ({rule})");
+                        return BoundRejected.Report(ctx.Edition, DiagnosticArms.CharacterOperandClassMix.Inspect,
+                            WrittenSource.Of(ins.sendingIdentifier(), "identifier-1"), AllOrNothingClass.Offence(governing, rule), rule);
                     }
             }
             return bound;
@@ -224,13 +216,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 // ⛔ THE TALLYING COUNTER IS A RECEIVING OPERAND, SO IT RESOLVES AT THE RECEIVING CHOKEPOINT.
                 // §2023:14.9.22.4 GR12a: "the content of the data item referenced by identifier-2
                 // is incremented by one for each occurrence of literal-1 matched" — which makes identifier-2 a
-                // receiver, and ExpressionBinder.ResolveReceiving is where every receiver-side
+                // receiver, and ReceivingOperandBinder.ResolveReceiving is where every receiver-side
                 // rule is written down ONCE: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER here ("any context where an
                 // integer data item may appear") and SR3 refuses LINE-COUNTER, a constant-name is refused by
                 // §2023:13.10.4 GR1, EXCEPTION-OBJECT by §2023:8.4.3.6.3 SR1. The sending resolver used here before knew
                 // none of them, so a legal PAGE-COUNTER counter fell out as an unresolved name and became a
                 // COBOL1756 run-time abort — the chokepoint's other arm, unfixed.
-                if (order.Receiving(() => host.Expr.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
+                if (order.Receiving(() => host.Receiving.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
                 {
                     refusal ??= new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it — not a deferral
                     foreach (var phrase in item.inspectCountPhrase())   // the phrase's other operands report their own faults
@@ -245,7 +237,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     continue;
                 }
                 using var atCounter = ctx.Edition.At(item.receivingIdentifier());
-                ctx.Validation.CheckInspectTallyCounter(counter);   // SR5 — pure check; binding continues
+                _rules.CheckInspectTallyCounter(counter);   // SR5 — pure check; binding continues
                 // The grammar spells the printed phrase: ONE FOR per counter, each CHARACTERS / ALL / LEADING
                 // phrase carrying its adjective once and then its operands — GR10, ALL and LEADING are transitive
                 // across the operands that follow them, so each operand below inherits the phrase's adjective.
@@ -259,11 +251,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     }
                     using var atPhrase = ctx.Edition.At(cp);
                     if (cp.FIRST() is not null || cp.TRAILING() is not null)
-                        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "INSPECT TALLYING FOR "
-                            + (cp.FIRST() is not null ? "FIRST" : "TRAILING")
-                            + ": the tallying-phrase of "
-                            + ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2 Format 1", "§2023:14.9.22.2", y2002: "§2002:14.8.21.1", y2014: "§2014:14.9.21.1")
-                            + " prints only CHARACTERS, ALL and LEADING");
+                        return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.TallyingPhrasePrintsOnlyCharactersAll,
+                            cp.FIRST() is not null ? "FIRST" : "TRAILING");
                     InspectTallyKind kind = cp.ALL() is not null ? InspectTallyKind.All : InspectTallyKind.Leading;
                     foreach (var operand in cp.inspectCountOperand())
                     {
@@ -286,14 +275,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 {
                     var (rep, repFigurative) = InspectCharOperand(order, item.sendingOperand());
                     var (cBefore, cAfter) = InspectDelimiters(order, item.inspectDelimiters());
-                    ctx.Validation.CheckInspectCharactersReplacement(rep);   // SR7 — pure check
+                    _rules.CheckInspectCharactersReplacement(rep);   // SR7 — pure check
                     replacing.Add(new BoundInspectReplace(InspectReplaceKind.Characters, null, rep, cBefore, cAfter, repFigurative));
                     continue;
                 }
                 if (item.TRAILING() is not null)
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "INSPECT REPLACING TRAILING: the replacing-phrase of "
-                        + ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2 Format 2", "§2023:14.9.22.2", y2002: "§2002:14.8.21.1", y2014: "§2014:14.9.21.1")
-                        + " prints only CHARACTERS, ALL, LEADING and FIRST");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.ReplacingPhrasePrintsOnlyCharactersAll);
                 InspectReplaceKind kind = item.ALL() is not null ? InspectReplaceKind.All
                     : item.FIRST() is not null ? InspectReplaceKind.First
                     : InspectReplaceKind.Leading;
@@ -310,7 +297,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     // one-character replacement the size check then skips). Only two LITERALS are checked here, and
                     // BOTH figurative flags go with them: a figurative literal-1 is SR3's one-character item, which
                     // SR6 measures like any literal.
-                    ctx.Validation.CheckInspectLiteralSizes(pattern, replacement, converting: false);   // SR6 — pure check
+                    _rules.CheckInspectLiteralSizes(pattern, replacement, converting: false);   // SR6 — pure check
                     replacing.Add(new BoundInspectReplace(kind, pattern.Op, replacement.Op, before, after, replacement.Figurative));
                 }
             }
@@ -332,19 +319,15 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 if (ch.sendingIdentifier()?.dataReference()?.cobolWord()?.GetText() is { } w
                     && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
                     && ctx.Data.SpecialNames.IsAlphabetName(w))
-                    ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                        $"INSPECT CONVERTING references the ALPHABET-name '{w}' — Format 4's operands are "
-                        + $"an identifier or a literal ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.3 SR3", "§2023:14.9.22.2", y2002: "§2002:14.8.21.1", y2014: "§2014:14.9.21.1")}), and an alphabet-name is neither "
-                        + "(the CONVERTING-alphabet form is a GnuCOBOL extension). Write the character "
-                        + "strings, or a data item holding them");
+                    ctx.Edition.Error(DiagnosticArms.UndefinedReference.InspectConvertingReferencesAlphabetNameFormat, w);
             }
             var from = InspectCharOperand(order, conv.sendingOperand(0));
             // Literal-5 is the ONE INSPECT literal SR3 does not bar from beginning with the word ALL.
             var to = InspectCharOperand(order, conv.sendingOperand(1), literal5: true);
             // SR9 / GR22: a figurative literal-5 takes literal-4's / identifier-6's size — at RUN time, the same
             // reason as SR6 above; a figurative literal-4 is SR3's one character.
-            ctx.Validation.CheckInspectLiteralSizes(from, to, converting: true);   // SR9 — pure check
-            ctx.Validation.CheckInspectConvertingRepeatedCharacter(from.Op);   // §1985 SR10 — pure check, --std 85 only
+            _rules.CheckInspectLiteralSizes(from, to, converting: true);   // SR9 — pure check
+            _rules.CheckInspectConvertingRepeatedCharacter(from.Op);   // §1985 SR10 — pure check, --std 85 only
             // The after-before-phrase is the ONE inspectDelimiters rule the other two formats use.
             var (before, after) = InspectDelimiters(order, conv.inspectDelimiters());
             converting = new BoundInspectConvert(from.Op, to.Op, before, after, to.Figurative);
@@ -410,19 +393,6 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         return (null, null);
     }
 
-    /// <summary>What SR1 admits as identifier-1, in the words and with the citation of the edition compiled for.</summary>
-    private string Identifier1Admits() => ctx.Edition.Edition.Cite(
-        "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
-        InspectIdentifier1Rule("ISO §2023:14.9.22.3 SR1"),
-        y2002: InspectIdentifier1Rule("ISO §2002:14.8.21.2 SR1"),
-        y2014: InspectIdentifier1Rule("ISO §2014:14.9.21.2 SR1"));
-
-    /// <summary>INSPECT's identifier-1 rule as the 2002 text and later word it, closed by the edition's own
-    /// <paramref name="designator"/>.</summary>
-    private static string InspectIdentifier1Rule(string designator) =>
-        "an alphanumeric or national GROUP item or an ELEMENTARY item described implicitly "
-        + $"or explicitly as usage display or national ({designator})";
-
     /// <summary>Bind an INSPECT operand (identifier-3..7 / literal-1..5 / figurative): a figurative constant is an
     /// implicit ONE-character item (ISO §2023:14.9.22.3 SR3 — and a figurative beginning with ALL is forbidden there);
     /// an identifier reads its FULL raw image at run time (GR5/GR6 — no trimming; GR4d de-signs a signed numeric
@@ -438,10 +408,10 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // figurative constant ZERO may be specified" — every other figurative, a symbolic-character
         // and the ALL-literal literal-5 included, is a syntax error, not a character the runtime then guesses at.
         if (_identifier1IsBoolean && bound.Figurative && bound.Op is not BoundFigurative { Kind: 'Z' })
-            return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                $"INSPECT operand '{WrittenSource.Of(c)}' is a figurative constant other than ZERO, but identifier-1 is of "
-                + "class boolean, and only the figurative constant ZERO may be specified there (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ")",
-                $"INSPECT operand '{WrittenSource.Of(c)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")"), false);
+            return (BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                DiagnosticArms.StatementOperandRule.InspectOperandFigurativeConstantOtherThan,
+                $"INSPECT operand '{WrittenSource.Of(c)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")",
+                WrittenSource.Of(c)), false);
         // SR4's operand record. A FIGURATIVE operand (and a bare symbolic character, which IS one)
         // takes identifier-1's class by SR3 — "When identifier-1 is of class national, the class of the figurative
         // constant is national; when identifier-1 is of class boolean, the figurative constant is of class
@@ -457,7 +427,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The operand classes of the INSPECT statement being bound, for ISO §2023:14.9.22.3 SR4 — set for the
     /// duration of <see cref="BindPhrases"/> and read once at its end. Every sending-operand position funnels
     /// through <see cref="InspectCharOperand"/>, so recording there reaches all of them without a per-phrase copy.</summary>
-    private List<(CobolClass? Class, bool Triggers)>? _sr4Operands;
+    private List<(Table2Class? Class, bool Triggers)>? _sr4Operands;
 
     /// <summary>True while binding an INSPECT whose identifier-1 is of class boolean — SR3's "only the figurative
     /// constant ZERO may be specified" is asked of every operand against it. Set and cleared with
@@ -469,8 +439,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// "all shall reference a data item or literal" of that class, so an alphanumeric group conforms by its class but never
     /// triggers. A bit group and a national group are treated as elementary items (§2023:13.18.29.4 GR1b / GR2b), so they
     /// trigger it (a national-group identifier-1 with an alphanumeric literal violates it).</summary>
-    private static (CobolClass? Class, bool Triggers) Sr4Entry(BoundOperand op) =>
-        (IntrinsicArgumentRules.ClassOf(op), op is not BoundFieldOperand { Place: var place } || ItemCategory.IsElementaryOrBitNationalGroupReference(place));
+    private static (Table2Class? Class, bool Triggers) Sr4Entry(BoundOperand op) =>
+        (OperandClass.ClassOf(op), op is not BoundFieldOperand { Place: var place } || ItemCategory.IsElementaryOrBitNationalGroupReference(place));
 
     /// <summary>⛔ SR3's last sentence, asked of every literal position: "Literal-1, literal-2,
     /// literal-3, literal-4, or literal-5 shall not be a zero-length literal" — a zero-length literal has no
@@ -479,14 +449,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// of zero length (§2002:8.3.1.2.1.2 SR1), and at 1985 a nonnumeric one is not (§1985:IV.4.2.2.2.1).</summary>
     private BoundOperand ScreenZeroLength(BoundOperand literal, Core.SendingOperandContext c) =>
         literal is BoundStringLiteral { IsZeroLength: true }
-            ? BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                $"INSPECT operand '{WrittenSource.Of(c)}' is a zero-length literal, which "
-                + ctx.Edition.Edition.Cite(
-                    "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
-                    "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)",
-                    y2002: "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)",
-                    y2014: "literal-1 through literal-5 shall not be (ISO §2014:14.9.21.2 SR3)"),
-                $"INSPECT operand '{WrittenSource.Of(c)}' ({EditionInfo.Designated(InspectLiteralRule)})")
+            ? BoundFailure.Report<BoundOperandError>(ctx.Edition,
+        DiagnosticArms.StatementOperandRule.InspectOperandZeroLengthLiteralLiteral,
+        $"INSPECT operand '{WrittenSource.Of(c)}' ({EditionInfo.Designated(InspectLiteralRule)})", WrittenSource.Of(c))
             : literal;
 
     /// <summary>The syntax rule that bars a numeric literal and a figurative constant beginning with ALL from an INSPECT literal position, in
@@ -495,21 +460,21 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>A counter register written as an INSPECT identifier — LINAGE-COUNTER (§2023:8.4.3.14.4 GR1; §1985:VII.1.3.7), LINE-COUNTER or
     /// PAGE-COUNTER (§2023:8.4.3.15.4 GR1) — bound through the ONE bare-reference classifier
-    /// (<see cref="ExpressionBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
+    /// (<see cref="OperandBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
     /// whose usage SR1 and SR2 read: LINAGE-COUNTER is usage display (its size is the page size's digits) and the emitter reads its digits, zero-filled
     /// to the description's size; PAGE-COUNTER and LINE-COUNTER are binary (determination D-COUNTER-REGISTERS, docs/conformance/3) and are refused, as
-    /// STRING and an alphanumeric relation refuse them (<see cref="StatementValidation.CounterOutsideDisplay"/>). Only a SENDING position asks this: a
+    /// STRING and an alphanumeric relation refuse them (<see cref="InspectRules.CounterOutsideDisplay"/>). Only a SENDING position asks this: a
     /// REPLACING or CONVERTING identifier-1 is a receiving operand (§2023:8.4.3.14.3 SR2 refuses LINAGE-COUNTER there).</summary>
     private BoundOperand? CounterRegisterOperand(Core.DataReferenceContext dref) =>
-        dref.Register() == SpecialRegister.None ? null : host.Expr.FieldOperand(dref);
+        dref.Register() == SpecialRegister.None ? null : host.Operand.FieldOperand(dref);
 
     /// <summary>An operand whose identifier references a temporary item, with SR2's usage rule asked of what describes the item: a
     /// function's §2023:15.2 type, or the description of a user-defined function's or a method's returning item, of an object
     /// reference or of a pointer.</summary>
     private (BoundOperand Op, bool Figurative) TemporaryOperand(BoundOperand operand, Core.SendingOperandContext written)
     {
-        if (operand is BoundFieldOperand { Place: var place }) ctx.Validation.CheckInspectOperandUsage(place, WrittenSource.Of(written));
-        else ctx.Validation.CheckInspectFunctionUsage(operand, WrittenSource.Of(written));
+        if (operand is BoundFieldOperand { Place: var place }) _rules.CheckInspectOperandUsage(place, WrittenSource.Of(written));
+        else _rules.CheckInspectFunctionUsage(operand, WrittenSource.Of(written));
         return (operand, false);
     }
 
@@ -526,25 +491,21 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             if (fig.ALL() is not null)
             {
                 if (!literal5)
-                    return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                        $"INSPECT operand '{ConcatFolder.Spelling(fig)}' is a figurative constant that begins with the "
-                        + ctx.Edition.Edition.Cite("word ALL, which each literal must not be",
-                            "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
-                            y2002: "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be",
-                            y2014: "word ALL, which literal-1, literal-2, literal-3 and literal-4 shall not be")
-                        + $" ({EditionInfo.Designated(InspectLiteralRule)})",
-                        $"INSPECT operand ALL figurative ({EditionInfo.Designated(InspectLiteralRule)})"), false);
+                    return (BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                        DiagnosticArms.StatementOperandRule.InspectOperandFigurativeConstantBeginsWord,
+                        $"INSPECT operand ALL figurative ({EditionInfo.Designated(InspectLiteralRule)})", ConcatFolder.Spelling(fig),
+                        EditionInfo.Designated(InspectLiteralRule)), false);
                 // Literal-5's ALL literal-1 / ALL symbolic-character-1, through THE ONE figurative binder (it folds a
                 // concatenated or constant-name literal-1 and reports §2023:8.3.3.6.3 SR2/SR4): a BoundAllLiteral whose
                 // value the runtime repeats to identifier-6's / literal-4's size (GR22), exactly as §2023:8.3.3.6.4 GR2
                 // repeats any ALL literal to its associated size. ALL ZERO / SPACE / … binds as the bare word's
                 // BoundFigurative and takes the one-character arm below — the same figurative, filled to size.
-                var allFig = host.Expr.FigurativeOperand(fig);
+                var allFig = host.Literal.FigurativeOperand(fig);
                 if (allFig is BoundAllLiteral or BoundOperandError) return (allFig, allFig is BoundAllLiteral);
             }
             // A one-character figurative stays a BoundFigurative, so the emitter reads HIGH-/LOW-VALUE from the
             // collating sequence of identifier-1's category (§2023:8.3.3.6.4 GR6/GR7) — not the native pin.
-            return (host.Expr.FigurativeOperand(fig), true);
+            return (host.Literal.FigurativeOperand(fig), true);
         }
         // ⛔ A FUNCTION-IDENTIFIER OPERAND (ISO §2023:8.4.3.1.2 Format 1). §2023:14.9.22.2 writes these as
         // `identifier-n | literal-n` and every one is a SENDING operand, so `INSPECT S TALLYING N FOR ALL
@@ -565,7 +526,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // operand (§2023:8.4.3.10.3 SR1) — would draw the same wrong reason. The mapping folds a concatenation (§2023:8.8.3.3
         // GR3), decodes each literal class char-correct (the SR4 class mix is recorded by InspectCharOperand and
         // enforced in BindPhrases), and refuses NULL by the ONE SR1 screen (COBOL2576).
-        if (host.Expr.NonNumericLiteralOperand(c.literal()?.nonNumericLiteral()) is { } litOp)
+        if (host.Literal.NonNumericLiteralOperand(c.literal()?.nonNumericLiteral()) is { } litOp)
             return (ScreenZeroLength(litOp, c), false);
         if (written?.dataReference() is { } dref)
         {
@@ -576,35 +537,33 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // screens and SR4/SR6/SR7/SR9 all see it as one. A bare symbolic-character IS a figurative constant
             // (§2023:12.3.7.4 GR11a) — the bare figurative operand, one character, with the SR6 / GR14 figurative expansion
             // the literal figuratives get, and identifier-1's class (SR3), so SR4 does not record it.
-            if (host.Expr.LiteralAliasOf(dref) is { } alias)
+            if (host.Literal.LiteralAliasOf(dref) is { } alias)
                 return alias.IsNumeric
-                    ? (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                        $"INSPECT operand '{WrittenSource.Of(dref)}' is a numeric constant-name; each INSPECT literal shall be an "
-                        + "alphanumeric, boolean, or national literal (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ", " + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")",
-                        $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")"), false)
+                    ? (BoundFailure.Report<BoundOperandError>(ctx.Edition,
+                    DiagnosticArms.StatementOperandRule.InspectOperandNumericConstantNameEach,
+                    $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")",
+                    WrittenSource.Of(dref)), false)
                     : alias.Constant is not null
-                        ? (ScreenZeroLength(host.Expr.AliasOperand(alias), c), false)
-                        : (host.Expr.AliasOperand(alias), true);
+                        ? (ScreenZeroLength(host.Literal.AliasOperand(alias), c), false)
+                        : (host.Literal.AliasOperand(alias), true);
             // ⛔ A KEYWORD-OMITTED FUNCTION-IDENTIFIER IS A FUNCTION HERE TOO (§2023:8.4.3.2.3 SR2), as it is at identifier-1 above: SR2 makes `UPPER-CASE("b")` and `FUNCTION UPPER-CASE("b")` ONE
             // reference, and resolving it as a data name would refuse legal source as undefined (COBOL1639).
             // The keyword-omitted reading yields to a declared data item, so a genuine subscripted reference still binds as data.
             if (CounterRegisterOperand(dref) is { } register)
             {
-                ctx.Validation.CheckInspectCounterUsage(register, WrittenSource.Of(dref));   // SR2
+                _rules.CheckInspectCounterUsage(register, WrittenSource.Of(dref));   // SR2
                 return (register, false);
             }
             if (host.SendingId.Temporary(written, "INSPECT") is { } omitted) return TemporaryOperand(omitted, c);
-            if (host.Expr.ResolveSending(dref) is var pr && pr.Place is not { } p)
+            if (host.Operand.ResolveSending(dref) is var pr && pr.Place is not { } p)
                 return (pr.OperandError(ctx.Edition), false);   // the resolver's answer
-            ctx.Validation.CheckInspectOperandUsage(p, WrittenSource.Of(dref));   // SR2 — pure check
+            _rules.CheckInspectOperandUsage(p, WrittenSource.Of(dref));   // SR2 — pure check
             return (new BoundFieldOperand(p), false);
         }
         // The grammar admits a numeric literal here; SR3 does not (alphanumeric/boolean/national literals only).
-        return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-            $"INSPECT operand '{WrittenSource.Of(c)}' is a numeric literal; each INSPECT literal "
-            + ctx.Edition.Edition.Cite("must be a nonnumeric literal", "shall be an alphanumeric, boolean, or national literal",
-                y2002: "shall be an alphanumeric, boolean, or national literal", y2014: "shall be an alphanumeric, boolean, or national literal")
-            + $" ({EditionInfo.Designated(InspectLiteralRule)})",
-            $"INSPECT operand '{WrittenSource.Of(c)}' ({EditionInfo.Designated(InspectLiteralRule)})"), false);
+        return (BoundFailure.Report<BoundOperandError>(ctx.Edition,
+            DiagnosticArms.StatementOperandRule.InspectOperandNumericLiteralEachInspect,
+            $"INSPECT operand '{WrittenSource.Of(c)}' ({EditionInfo.Designated(InspectLiteralRule)})", WrittenSource.Of(c),
+            EditionInfo.Designated(InspectLiteralRule)), false);
     }
 }

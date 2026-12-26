@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-2",
  "rule-digest": "2d0fe3b043bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoMethodNameOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeOperandRules.cs#OoMethodNameOf",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/pb1136_invoke_selector_forms; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-2; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2-invoke-literal1-numeric; conformance:cases/14.9.23-INVOKE/pb7724-invoke-zero-length-method-name; conformance:cases/14.9.23-INVOKE/suite14_invoke_literal_class_control; conformance:cases/14.9.23-INVOKE/suite14-invoke-boolean-literal",
- "notes": "§2014:14.9.22.2 SR2. Arms: alphanumeric accepted (SR-3-2 output); national accepted (selector_forms NX lines); another class refused (numeric, COBOL0823); zero-length refused (pb7724). Boolean literal: suite14_invoke_literal_class_control and suite14-invoke-boolean-literal. Positive headers and the numeric refusal need 2014."
+ "notes": "§2014:14.9.22.2 SR2. Arms: alphanumeric accepted (SR-3-2 output); national accepted (selector_forms NX lines); another class refused (numeric, COBOL0823); zero-length refused (pb7724). Boolean literal: suite14_invoke_literal_class_control and suite14-invoke-boolean-literal. Positive headers and the numeric refusal need 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoMethodNameOf (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

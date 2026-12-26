@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -261,7 +262,7 @@ public sealed class FlowUseReentrancyTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, source);
         var r = CompilerDriver.Compile(
             new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "gen.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(r.Success, string.Join("\n", r.Errors));
-        return File.ReadAllText(r.GeneratedCsPath!);
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+        return File.ReadAllText(r.GeneratedSourcePath!);
     }
 }

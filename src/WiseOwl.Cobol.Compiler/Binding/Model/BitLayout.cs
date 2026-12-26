@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// layout is a cursor walk, and the character widths derive FROM it rather than the other way round.</para>
 ///
 /// <para>⛔ <b>ONLY reached for a subtree that actually contains a USAGE BIT leaf</b>
-/// (<see cref="DataItem.HasBitDescendant"/>). Without one there are no sub-byte runs, so this walk and the plain
+/// (<see cref="DataItemLayout.extension(DataItem).HasBitDescendant"/>). Without one there are no sub-byte runs, so this walk and the plain
 /// character sum agree BY CONSTRUCTION — gating on it makes the change provably byte-identical for every program
 /// that writes no <c>USAGE BIT</c>, which is the entire pre-existing corpus. Same discipline as the scale-0
 /// fast path: the new machinery must not perturb the text it is not needed for.</para>
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal static class BitLayout
 {
     /// <summary>Bits per character position. §2023:8.1.2 makes this implementor-specified; WiseOwl COBOL pins <b>8</b>,
-    /// consistent with <see cref="DataItem.ByteWidth"/>'s "DISPLAY = 1 byte per character position" and recorded
+    /// consistent with <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>'s "DISPLAY = 1 byte per character position" and recorded
     /// in <c>docs/CONFORMANCE.md</c> §4.2.16.</summary>
     public const int BitsPerCharacter = 8;
 
@@ -583,7 +583,7 @@ internal static class BitLayout
     /// <summary>The start bit of <paramref name="item"/> within its level-01 record at the occurrence the integer-literal
     /// <paramref name="occurrence"/> subscripts select, outermost first: <see cref="StartBitInRecord(DataItem)"/> plus, for each OCCURS
     /// level, the occurrences before the selected one, each the level's stride (<see cref="StrideBits"/> for a usage bit table, whole
-    /// bytes for any other). The caller has screened the subscripts (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    /// bytes for any other). The caller has screened the subscripts (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public static long? StartBitInRecord(DataItem item, IReadOnlyList<int> occurrence)
     {
         if (StartBitInRecord(item) is not { } bit) return null;
@@ -597,7 +597,7 @@ internal static class BitLayout
     /// <summary>⛔ EVERY DIRECT CHILD'S start bit RELATIVE to <paramref name="group"/>, in <c>group.Children</c>
     /// order, from <see cref="Walk"/> — the one §2023:8.5.1.6.3 placement. A redefining child's entry is its target's
     /// (§2023:13.18.44.4 GR1); -1 marks an unresolvable overlay chain, exactly as <see cref="StartBitWithin"/> reports
-    /// it. The REDEFINES-class walk (<c>DataBinder.AssignClassOffsets</c>) adds the group's own absolute bit
+    /// it. The REDEFINES-class walk (<c>RedefinesClassLayout.AssignClassOffsets</c>) adds the group's own absolute bit
     /// offset to each — it must not run a cursor of its own.</summary>
     public static int[] ChildStarts(DataItem group)
     {
@@ -609,7 +609,7 @@ internal static class BitLayout
     /// <summary>
     /// ⛔ THE ONE §2023:8.5.1.6.3 CURSOR WALK over a group's DIRECT children — <see cref="ExtentBits"/>,
     /// <see cref="StartBitWithin"/> and <see cref="ChildStarts"/> all read it, so a placement is written once. It had
-    /// THREE copies of the loop: the third, in <c>DataBinder.AssignClassOffsets</c>, started its
+    /// THREE copies of the loop: the third, in <c>RedefinesClassLayout.AssignClassOffsets</c>, started its
     /// cursor at the group's ABSOLUTE bit offset and rounded THAT up to a byte before the first child, so a bit group
     /// placed at bit 1 of a byte (§2023:8.5.1.6.3 — "a bit group item immediately following … elementary bit data item …
     /// of the same level") put its first member at bit 8 instead of bit 1, against "the alignment of the start of a
@@ -699,7 +699,7 @@ internal static class BitLayout
 
     /// <summary>⛔ THE STORAGE AREA OF <c>RENAMES data-name-2 THROUGH data-name-3</c> IN A RECORD THAT HOLDS A BIT ITEM, in bits of
     /// <paramref name="root"/>: from <paramref name="from"/>'s first bit to the end of <paramref name="thru"/>'s run. §2023:8.5.1.6.3 packs same-level
-    /// bit items into shared bytes, so the record's character offset walk (each bit item its own <see cref="DataItem.ByteWidth"/>) does not see where
+    /// bit items into shared bytes, so the record's character offset walk (each bit item its own <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>) does not see where
     /// the area begins or ends; this does. Null for a record with no bit item (whose character walk is exact) and for a layout not resolved.
     /// §2023:13.18.45.3 SR10 requires the area to be an integral number of bytes, and §2023:13.18.45.4 GR2 makes data-name-1 the alphanumeric group
     /// item over it.</summary>

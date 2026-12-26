@@ -2,7 +2,7 @@
  "rule-id": "AR-15.51.3-3",
  "rule-digest": "b87ecd480eb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance-test:LocaleDispositionTests.LocaleFunctions_AreLive; conformance:cases/15.51-LOCALE-COMPARE-function/AR-15_51_3-3",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: no cross-argument class rule is applied — the two may differ (the schema carries CrossArgRule.None).",

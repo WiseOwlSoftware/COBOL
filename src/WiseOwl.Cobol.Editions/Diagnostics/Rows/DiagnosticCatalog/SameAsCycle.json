@@ -1,0 +1,44 @@
+{
+  "name": "SameAsCycle",
+  "code": "COBOL1557",
+  "id": "same-as-cycle",
+  "severity": "error",
+  "title": [
+    "A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject ",
+    "may directly or indirectly reference the subject or a group it is subordinate to, via SAME AS (SR3) ",
+    "or a TYPE clause (SR4; the TYPE clause's own statement of the cycle is §2023:13.18.57.3 SR1)."
+  ],
+  "no1985Reason": "No1985Type",
+  "arms": [
+    {
+      "name": "SameReferencesSubjectEntryGroupItem",
+      "template": [
+        "'{0}': SAME AS '{1}' references the subject of the entry or a group item to which it is subordinate, directly or ",
+        "through a SAME AS clause in the description of data-name-1 (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR3",
+          "later": "§2023:13.18.49.3 SR3",
+          "y2002": "§2002:13.16.47.2 SR3",
+          "y2014": "§2014:13.18.49.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "SameReferencesEntryWhoseDescriptionHolds",
+      "template": [
+        "'{0}': SAME AS '{1}' references an entry whose description holds TYPE '{2}', a type declaration whose own description ",
+        "contains this SAME AS clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1",
+          "later": "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1",
+          "y2002": "§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1",
+          "y2014": "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1"
+        }
+      ]
+    }
+  ]
+}

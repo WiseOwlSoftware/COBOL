@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.3.1.2.2.1-p2",
  "rule-digest": "d61cd5f950b2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/LookaheadPredicates.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
  "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size; conformance:cases/8.4.2.3-Subscripts/pb6366-index-subscript-decimal-literal; conformance:cases/III@1985-section-preamble/1985-GR-III_2-p141",
  "notes": "§2014:8.3.1.2.2.1 p2. Arms: a literal with no digit right of the decimal point is an integer literal (value and size, pb1446); a literal with a point and a zero fraction is not one: IX + 1.0 refused COBOL1637 (pb6366) and OCCURS 3.0 refused COBOL5506 (1985-GR-III_2-p141)."
 }

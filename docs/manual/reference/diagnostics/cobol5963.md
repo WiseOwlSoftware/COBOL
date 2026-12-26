@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** warning
 - **Reported by:** the descriptor `repository-entry-shadowed-differs`
-- **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
+- **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) / [§2023:9.3.12](../../../standard/2023/clause-9/#9-3-12) / [§2023:9.3.13](../../../standard/2023/clause-9/#9-3-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 Two assemblies of the external repository publish the program or function a REPOSITORY specifier names, and their signatures differ. The first entry in the documented search order is used (the --repository directories in the order given, then the --reference files); the later one is not. ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) makes the repository the information "required for activating programs, functions, or methods and for checking conformance", so two different signatures under one name mean a caller compiled against the other entry is not checked against this one. At run time the program is activated by its name from the run unit's application directory.

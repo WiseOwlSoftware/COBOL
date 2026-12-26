@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.2.2.2-5",
  "rule-digest": "3f331a4aaf0a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindArgOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindArgOperand",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/func-omitted-arg; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-5",
  "notes": "§2002:8.4.2.2.2 SR5: \"The word OMITTED shall not be specified if intrinsic-function-name-1 is specified\". Observed at --std 2002: OMITTED to an intrinsic function is refused with COBOL1544. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.4.3.2.3-7).",
  "next": {

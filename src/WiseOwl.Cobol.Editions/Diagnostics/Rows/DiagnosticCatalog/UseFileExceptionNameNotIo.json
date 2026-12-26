@@ -1,0 +1,29 @@
+{
+  "name": "UseFileExceptionNameNotIo",
+  "code": "COBOL0715",
+  "id": "use-file-exception-name-not-io",
+  "severity": "error",
+  "title": [
+    "A USE statement's FILE phrase names an exception-name that does not begin with EC-I-O. §2023:14.9.49.3 SR13: ",
+    "\"Exception-name-2 shall be an exception-name beginning with 'EC-I-O'.\""
+  ],
+  "no1985Reason": "No1985Exception",
+  "doc": "COBOL0715 — use file exception name not io.",
+  "arms": [
+    {
+      "name": "FileMaySpecifiedOnlyExceptionName",
+      "template": [
+        "declarative section '{0}': FILE may be specified only with an exception-name beginning 'EC-I-O' — '{1}' does not ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.45.2 SR13",
+          "later": "§2023:14.9.49.3 SR13",
+          "y2002": "§2002:14.8.45.2 SR13",
+          "y2014": "§2014:14.9.45.2 SR13"
+        }
+      ]
+    }
+  ]
+}

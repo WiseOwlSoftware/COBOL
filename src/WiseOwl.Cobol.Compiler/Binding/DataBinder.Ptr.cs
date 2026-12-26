@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -96,7 +97,7 @@ public sealed partial class DataBinder
     /// leaf rides the cell since the Step D arm-1 dissolution (the gate reads THE ONE image predicate);
     /// a national or pointer-class leaf fails it — the class goes Rejected and every reference fails loud
     /// (the caller skips its bridge registration). Returns the forced class, or null on rejection.
-    /// <para>The admitted/refused population is <see cref="ByteWindowResidueOf"/>'s — THE ONE byte-window
+    /// <para>The admitted/refused population is <see cref="RedefinesClassLayout.ByteWindowResidueOf"/>'s — THE ONE byte-window
     /// carriage gate, shared with the REDEFINES classifier.</para></summary>
     internal RedefinesClass? ForceStringCanonical(DataItem item, string what)
     {
@@ -115,7 +116,7 @@ public sealed partial class DataBinder
             item.Class = cls;
         }
 
-        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(RecordTree.LeavesOf).ToList();
         // ⛔ THE SAME gate as the main classifier: ByteWindowResidueOf, ONE predicate for both surfaces. A hand-written
         // ALLOW-list here facing ComputeTier's hand-written DENY-list would need every widening applied twice, and a
         // widening that reached only one of them (a USAGE BIT leaf that ComputeTier admits while this gate refuses every
@@ -148,7 +149,7 @@ public sealed partial class DataBinder
         cls.IsCellBacked = true;
         foreach (var member in cls.Members)
         {
-            AssignClassOffsets(member, 0, cls);
+            RedefinesClassLayout.AssignClassOffsets(member, 0, cls);
             member.IsCanonical = false;   // NO local stored field — the backing is the cell bridge
         }
         // ⛔ THE CELL'S VARIABLE-LENGTH HALF: each COMPONENT — a dynamic-length item or a
@@ -176,10 +177,10 @@ public sealed partial class DataBinder
     }
 
     /// <summary>The first leaf of <paramref name="leaves"/> the shared byte cell cannot carry, as its residue clause, or
-    /// null — <see cref="ByteWindowResidueOf"/> over a whole storage area, the ONE gate <see cref="ForceStringCanonical"/>
+    /// null — <see cref="RedefinesClassLayout.ByteWindowResidueOf"/> over a whole storage area, the ONE gate <see cref="ForceStringCanonical"/>
     /// applies.</summary>
     private static string? CellResidueOf(IEnumerable<DataItem> leaves) =>
-        leaves.Select(ByteWindowResidueOf).FirstOrDefault(r => r is not null);
+        leaves.Select(RedefinesClassLayout.ByteWindowResidueOf).FirstOrDefault(r => r is not null);
 
     /// <summary>⛔ CAN <paramref name="root"/>'s STORAGE AREA MOVE ONTO A CELL WITHOUT A DIAGNOSTIC? The
     /// question an OPTIONAL claim asks before calling <see cref="ForceStringCanonical"/>, which classifies a refused
@@ -195,7 +196,7 @@ public sealed partial class DataBinder
     internal static bool CellCanCarry(DataItem root)
     {
         var members = root.Class?.Members ?? [root];
-        return CellResidueOf(members.SelectMany(DataItem.LeavesOf)) is null;
+        return CellResidueOf(members.SelectMany(RecordTree.LeavesOf)) is null;
     }
 
     /// <summary>Number <paramref name="node"/>'s variable-length COMPONENTS in its scope from ordinal
@@ -215,7 +216,7 @@ public sealed partial class DataBinder
         if (node.IsDynamicTable)
         {
             (int at, int bit) = (node.ClassOffset, node.ClassBitOffset);
-            AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
+            RedefinesClassLayout.AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
             (node.ClassOffset, node.ClassBitOffset) = (at, bit);   // the table keeps its reservation in its parent scope
             AssignMemberComponents(node, 0);
             return next + 1;

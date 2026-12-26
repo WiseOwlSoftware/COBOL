@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:13.18.40.3 SR4's number is the EDITION's: 30 at COBOL-85, 50 in the 2002 text's own SR4
 /// (its Annex F.2 item 94, "increased from 30 to 50"), 63 from COBOL-2014 and in the 2023 text. The two edges are the
 /// construct registry rows <c>picture-string-50-2002</c> and <c>picture-string-63-2014</c>
-/// (docs/VERSION_CHANGE_REFERENCE.md row 7.46); these tests ask the one bound, <see cref="PictureAnalyzer.MaxStringLength"/>,
+/// (docs/VERSION_CHANGE_REFERENCE.md row 7.46); these tests ask the one bound, <see cref="PictureCharacterString.MaxStringLength"/>,
 /// and the one analyzer prologue that applies it, from both sides of every boundary.
 /// </summary>
 public sealed class PictureStringLengthTests
@@ -21,7 +21,7 @@ public sealed class PictureStringLengthTests
     [InlineData(2014, 63)]
     [InlineData(2023, 63)]
     public void MaxStringLength_IsTheEditions(int edition, int expected) =>
-        Assert.Equal(expected, PictureAnalyzer.MaxStringLength(edition));
+        Assert.Equal(expected, PictureCharacterString.MaxStringLength(edition));
 
     private static string[] Diagnose(string picture, int edition, bool permissive = false)
     {

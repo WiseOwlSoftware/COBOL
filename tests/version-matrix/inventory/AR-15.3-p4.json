@@ -2,7 +2,7 @@
  "rule-id": "AR-15.3-p4",
  "rule-digest": "2cddc2e62c3f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IsVariableLengthGroup",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#IsVariableLengthGroup",
  "test-ref": "conformance:cases/15.3-Arguments/pb124-vlg-type-argument",
  "editions": "2014,2023",
  "notes": "§2023:15.3. FUNCTION LENGTH of a variable-length type-name is refused (COBOL1627). BYTE-LENGTH and a dynamic-capacity type are refused too (probe).",

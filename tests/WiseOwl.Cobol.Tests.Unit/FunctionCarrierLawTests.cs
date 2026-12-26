@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Intrinsics;
@@ -84,7 +84,7 @@ public sealed class FunctionCarrierLawTests
                 foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
                     foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
                         yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
-                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))], mayLeave), strings, mean);
+                            [.. Enumerable.Range(0, count).Select(i => sig.IsIntegerPosition(i))], mayLeave), strings, mean);
         }
     }
 

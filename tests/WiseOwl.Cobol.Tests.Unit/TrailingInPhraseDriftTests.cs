@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:14.9.13.2's range-expression <c>WHEN WS-LO THRU WS-HI IN AL</c> was COBOL1639 on 'WS-HI IN AL' for as long
 /// as the phrase existed. ISO §2023:8.3.2.2 makes the word's TYPE decide it ("a given user-defined word may be used as
 /// only one type of user-defined word"), so the binder that owns the rule must re-read the last qualifier by
-/// symbol — <c>WhenPhraseBinder.BindRangeHigh</c> + <c>ReferenceResolver.WithoutTrailingSuffix</c>.</para>
+/// symbol — <c>WhenPhraseBinder.BindRangeHigh</c> + <c>WrittenReference.WithoutTrailingWord</c>.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class TrailingInPhraseDriftTests
@@ -33,9 +33,9 @@ public sealed class TrailingInPhraseDriftTests
         string grammar = Regex.Replace(GrammarSource.Read(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Frontend", "Grammar",
             "Core", "CobolExpressions.g4"))), @"//[^\r\n]*", "");
         Assert.Matches(new Regex(@"\bvalueRange\s*:[^;]*\(\s*IN\?\s+cobolWord\s*\)\?"), grammar);
-        string binder = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs")));
+        string binder = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataDescription", "ValueOperandReader.cs")));
         int at = binder.IndexOf("RangeAlphabetPhraseOf(Core.ValueClauseContext", StringComparison.Ordinal);
-        Assert.True(at >= 0, "DataBinder.RangeAlphabetPhraseOf — the VALUE clause's IN-omitted peel — is gone");
+        Assert.True(at >= 0, "ValueOperandReader.RangeAlphabetPhraseOf — the VALUE clause's IN-omitted peel — is gone");
         string body = binder.Substring(at, Math.Min(2500, binder.Length - at));
         Assert.Contains("IsAlphabetName(", body);
         Assert.Contains("value.IN() is not null", body);

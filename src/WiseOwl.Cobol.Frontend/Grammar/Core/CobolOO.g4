@@ -208,7 +208,7 @@ invokeArgument
     // and the carrier of the predefined NULL object reference (§2023:8.4.3.7 — an identifier-5, which `figurativeConstant`
     // spells): without it `USING BY VALUE NULL` was a parse error (kb/Work PB1137). The binder decides it.
     : BY? VALUE (addressIdentifier | arithmeticExpression | literal)
-    // predefinedNull: admitted only so OoBinder refuses it by §2023:14.9.23.3 SR9's name — the CALL twin (kb/Work PB1427).
+    // predefinedNull: admitted only so InvokeBinder refuses it by §2023:14.9.23.3 SR9's name — the CALL twin (kb/Work PB1427).
     // Every other identifier-3 is a RECEIVING operand (§2023:14.9.23.3 SR20: "If identifier-3 does not reference an
     // address-identifier, identifier-3 is a receiving operand"), so the slot is `receivingIdentifier` and SELF, SUPER or
     // an object-view written here is refused by its own §2023:8.4.3 rule — callByReference's twin (kb/Work PB1551 review R1-1).
@@ -327,7 +327,7 @@ inlineMethodInvocation
 // that a format specifies a literal", and §2023:8.4.3.4.2 writes literal-1 here, so `O :: K (X)` is conforming source and drew
 // COBOL0001. The alternative is `cobolWord`, never `dataReference`: no identifier stands after `::`, and a data
 // reference would swallow the argument list as a subscript. The binder reads the word through the ONE literal-alias
-// resolution (ExpressionBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
+// resolution (LiteralOperandBinder.LiteralAliasOf) and refuses a word that names no constant by the INVOKE statement's
 // literal-1 rule (§2023:8.4.3.4.3 SR3 makes the inline form that INVOKE; §2023:14.9.23.3 SR2).
 // ⛔ THE ARGUMENT-LIST PARENS ARE FNARG_LPAREN / FNARG_RPAREN, the function-identifier's: the lexer knows that the '('
 // after `:: literal-1` opens an argument list, never a grouping parenthesis (CobolLexerBase.PreviousIsInvocationName), and

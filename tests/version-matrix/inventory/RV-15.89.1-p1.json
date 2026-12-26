@@ -2,7 +2,7 @@
  "rule-id": "RV-15.89.1-p1",
  "rule-digest": "38c08e49d2ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Tan",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Tan",
  "test-ref": "conformance:cases/15.89.3-Argument-rule/l1_tan_format",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.89.1. EIGHTH=+1.000000 and NEIGHTH=-1.000000 fail for a wrong function or an argument read in degrees.",

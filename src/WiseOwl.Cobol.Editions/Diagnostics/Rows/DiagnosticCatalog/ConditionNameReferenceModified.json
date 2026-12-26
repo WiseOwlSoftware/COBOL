@@ -1,0 +1,46 @@
+{
+  "name": "ConditionNameReferenceModified",
+  "code": "COBOL3317",
+  "id": "condition-name-reference-modified",
+  "severity": "error",
+  "title": [
+    "A condition-name is written with a reference modifier. A condition-name reference is condition-name-1, ",
+    "qualified and subscripted as its conditional variable requires (ISO §2023:8.4.4.2; §2023:8.4.2.3.2 Format 2), and the ",
+    "condition-name condition prints condition-name-1 alone (§2023:8.8.4.5.2): neither format has a reference ",
+    "modifier. §2023:8.4.3.3.3 SR5 allows reference modification only \"anywhere an identifier referencing a data ",
+    "item of class alphanumeric, boolean, or national is permitted\", and a condition-name names a value of its ",
+    "conditional variable, not a data item. Remove the modifier, or reference-modify the conditional variable ",
+    "in a relation condition."
+  ],
+  "rule1985": "§1985:IV.4.3.8.6 / §1985:IV.4.3.8.4.3 SR3",
+  "doc": [
+    "COBOL3317 — a condition-name reference written with a reference modifier:",
+    "<c>IF CN(1:2)</c>, SEARCH ALL <c>WHEN CN(IX)(1:2)</c>, <c>SET CN(1:2) TO TRUE</c>. It is refused, not resolved to",
+    "the level-88 with the modifier silently dropped. Reported once per reference by",
+    "<c>ConditionBinder.ConditionOf</c>, the one resolver every condition-name position asks."
+  ],
+  "arms": [
+    {
+      "name": "ConditionNameWrittenReferenceModifierCondition",
+      "template": [
+        "the condition-name '{0}' is written with a reference modifier; a condition-name reference is condition-name-1, ",
+        "qualified and subscripted, with no reference modifier ({rule0}), and {cite1} allows reference modification only on an ",
+        "identifier referencing a data item"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.6",
+          "later": "§2023:8.4.4.2; §2023:8.8.4.5.2",
+          "y2002": "§2002:8.4.3.1; §2002:8.8.4.1.4.1",
+          "y2014": "§2014:8.4.3.1; §2014:8.8.4.1.4.1"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.4.3.3.3 SR5",
+          "y2002": "§2002:8.4.2.3.2 SR5",
+          "y2014": "§2014:8.4.2.3.2 SR5"
+        }
+      ]
+    }
+  ]
+}

@@ -16,11 +16,11 @@
 > [`DESIGN-binder-bound-tree.md`](DESIGN-binder-bound-tree.md). SSOT for settled invariants stays `docs/DESIGN.md`.
 
 > **TWO-ARM ARCHITECTURE (the load-bearing invariant).** NO `.Syntax`/raw parse context is added to any bound node
-> — the `BoundTree.cs` invariant STANDS. The pass (`VersionConformancePass.cs`) is **TWO-ARM**:
+> — the bound tree's invariant STANDS. The pass (`VersionConformancePass.cs`) is **TWO-ARM**:
 > (1) a BOUND-tree arm that re-identifies gates by bound-node TYPE or a resolved semantic ATTRIBUTE (the
 > genuinely-semantic gates — MOVE-category, the USAGE/PICTURE-category and pointer-conditioned gates, and the
 > DATA/PICTURE/OO attribute gates over every source-declared item); (2) a **presence-based PARSE-tree arm**
-> (`ParseArm`, over `GroupBindContext.Tree`, running AFTER bind so a construct's semantic errors also accumulate) for
+> (`ConformanceWalk`, over `GroupBindContext.Tree`, running AFTER bind so a construct's semantic errors also accumulate) for
 > the SYNTACTIC introduction/removal/phrase/expression/literal gates + the §2023:8.9 reserved-word funnel — it ABSORBED
 > the former `EditionValidator`. **WHY the split:** an INTRODUCTION/removal gate must fire on the construct's
 > syntactic RECOGNITION, NOT its bound node — a bound-arm gate silently DROPS the 0900 whenever a below-edition
@@ -92,7 +92,7 @@ is this closed, documented set:
    caps a numeric/fixed-point-numeric-edited item's PICTURE digit positions at 1–31).
 3. **The three sanctioned BEHAVIORAL edition reads** (they select semantics for VALID programs, no diagnostic):
    the <2002 keyword-omitted FUNCTION routing gate (`IntrinsicBinder` — §2023:8.4.3.2.3 SR2 routing is inert below
-   2002), its program twin, the <2002 program-prototype-name routing (`CallBinder.ProgramPrototypeNamesExist`,
+   2002), its program twin, the <2002 program-prototype-name routing (`CallTargetResolver.ProgramPrototypeNamesExist`,
    row program-prototype-name-2002: below 2002 a bare word after CALL or CANCEL is identifier-1, never §2023:14.9.4.2
    Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
    Table-16 NE row).
@@ -129,7 +129,7 @@ later phase.
 So the pass can gate without the grammar carrying any edition facts, it recovers each construct's identity itself,
 after parsing — never by a grammar action or a side table keyed on the parse node:
 
-- **Syntactic gates → the parse-tree arm re-recognizes the construct.** The `ParseArm` visitor descends the raw
+- **Syntactic gates → the parse-tree arm re-recognizes the construct.** The `ConformanceWalk` visitor descends the raw
   compilation unit and, at each version-gated grammar rule, recognizes the construct from its OWN parse context (its
   rule type and tokens) and routes it through the one `Check`. Superset parsing (§2.1) is what makes this reliable:
   with the alternative not edition-gated, the rule is matched **deterministically**, so the parse node is
@@ -157,7 +157,7 @@ after parsing — never by a grammar action or a side table keyed on the parse n
 ### 2.3 Forward-detection (only where disambiguation is load-bearing)
 Two constructs cannot be ungated outright without mis-parsing a valid below-edition program (§4 #2, #4). They keep a
 grammar predicate, but generalized from a pure edition gate to an **identity-carrying forward detector**, following the
-existing `boolExprAhead()` precedent (`CobolParserCoreBase.cs:83`):
+existing `boolExprAhead()` precedent (`LookaheadPredicates`):
 
 ```
 ( {is<E>() || <construct>Ahead()}? <constructRule> )?
@@ -193,7 +193,7 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 - The parse-tree arm re-recognizes each syntactic construct and calls `ConstructRegistry.Check(edition, sink, id,
   where)`; the bound-tree arm computes the resolved fact from the bound node for the semantically-conditioned gates
   and Checks. Both funnel through the one `Check`.
-- Absorbs the former `EditionValidator` (its §2023:8.9 reserved-word funnel is the parse arm's `VisitCobolWord`, §3) and is
+- Absorbs the former `EditionValidator` (its §2023:8.9 reserved-word funnel is the parse arm's `CobolWordGate.CheckCobolWord`, §3) and is
   the SINGLE home for every edition `Check`: the binder is edition-agnostic (the former `DataBinder*` /
   `StatementBinder*` / `OoClassTable` / `PicInfo` / `OdoModel` sites now fire from one of the pass's two arms), and the
   former emission-time gate (the anti-pattern #4) is gone. The ONE surviving bind-time `Check` is the documented
@@ -211,14 +211,14 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 
 `VersionConformancePass` owns **edition gating**, and its charter ("the two arms are disjoint: a `Check` for any one
 construct fires from EXACTLY one arm") describes construct edition checks. Sibling passes run in
-`BinderDriver`, each on an axis orthogonal to editions. None is a bolt-on, and the reason is the same every time:
+`CompilationGroupBinder`, each on an axis orthogonal to editions. None is a bolt-on, and the reason is the same every time:
 folding an orthogonal rule into the edition pass silently widens a charter that other decisions depend on.
 
 | Pass | Axis | Severity | Keyed on | Runs |
 |---|---|---|---|---|
 | `FlagConformancePass` | migration flagging (§2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) | always Warning | the user's `>>FLAG` directive state, regardless of `--std` | post-bind |
 | `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776) | Error | the parse tree alone — no edition, no directive state | post-bind |
-| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
+| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `CompilationGroupBinder` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
 | `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness | post-bind |
 | `LevelNumberPass` | the level-number's own syntax rules (§2023:13.18.33.3 SR2/4/5/6, §2023:13.18.33.4 GR2, §2023:13.16.3 SR1/SR2) | Error | the parse tree alone — the entry's SECTION ancestry and its BODY | **pre-bind** |
 
@@ -243,11 +243,11 @@ screens only:
 | post-bind, every text of the group | `ExpressionFormationPass`, `ClosedFormatPass` | pure syntax rules over `GroupBindContext.Texts`, which exists only once the OO expansions have bound |
 
 **Diagnostic order is preserved, not assumed.** Interleaving the screens in one walk would reorder the log, so each screen reports into a
-lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `BinderDriver` replays the lanes
+lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `CompilationGroupBinder` replays the lanes
 (`EditionContext.Replay`) at the place each separate walk would report, with the screens that are not rule walks (the literal and
 word-character token screens) between them.
 
-**What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
+**What stays a separate walk, and why.** `VersionConformancePass` is the group tail's terminal pass: it reads the bound model through
 the tail's state and orders its gates after every other tail pass, so it cannot move into either fused walk without
 reordering the gate. `FlagConformancePass` follows it and is a no-op without a `>>FLAG` directive. `LiteralScreen` and
 `WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass`,
@@ -289,14 +289,14 @@ The RULE itself lives in the frontend (`ArithmeticFormationRules`), not in the p
 expression evaluator applies the same rule during compiler-directive processing — before any compiler pass exists.
 The pass is the compiler's invocation of it, once per parse tree; `CompileTimeExpressionEvaluator` is the other
 consumer. This is the `BooleanExpressionResolver` pattern: one frontend rule, consumer-generic, so the three
-evaluating arms (`ExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
+evaluating arms (`ArithmeticExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
 
 #### 2.4.2 The ONE gate site that runs BEFORE the pipeline — compiler directives (§2023:7.3)
 
 `VersionConformancePass` gates constructs the parser produced a tree for. A **compiler directive never becomes a
 tree**: ISO §2023:7.2 consumes it in the text-manipulation stage, so by the time any pass exists the line is a blank.
 Its edition gate therefore cannot live in the pass, and the disjointness charter above extends to say **exactly
-where it does live: `ConditionalCompilationProcessor`, at the single point it recognizes a `>>` word.** That one
+where it does live: `TextManipulationRun`, at the single point it recognizes a `>>` word.** That one
 site covers the whole §2023:7.3 family — the directives it consumes, the ones a downstream stage owns
 (`TextStages.LeftDirectives`), and the conditional-compilation directives its own switch handles — because §2023:7.3.2
 gives them ONE general format (`>>compiler-instruction`) and §2023:7.3.3 SR6 opens compiler-instruction with ONE

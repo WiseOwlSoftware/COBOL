@@ -1,0 +1,33 @@
+{
+  "name": "EcNameWiderThanStatus",
+  "code": "COBOL1636",
+  "id": "ec-name-wider-than-exception-status",
+  "severity": "warning",
+  "title": [
+    "A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTION-STATUS returns ",
+    "(§2023:15.33.3 r1 fixes the width while COBOL-2023 words run to 63 characters, §2023:8.3.2.1, and the ",
+    "§2023:14.6.13.1.1 open-family suffixes are unbounded) — this name and any other sharing its first 31 ",
+    "characters are indistinguishable through that one function. Checking, declarative selection, and ",
+    "WHEN matching use the full name."
+  ],
+  "citation": "§2023:8.3.2.1 / §2023:14.6.13.1.1",
+  "no1985Reason": "No1985Exception",
+  "arms": [
+    {
+      "name": "ExceptionNameCharactersLongFunctionException",
+      "template": [
+        "exception-name {0} is {1} characters long; FUNCTION EXCEPTION-STATUS returns a 31-character value ({rule0} r1), so ",
+        "this name and any other sharing its first 31 characters are indistinguishable through that function (checking and ",
+        "declarative selection use the full name)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:15.33.3",
+          "later": "§2023:15.33.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

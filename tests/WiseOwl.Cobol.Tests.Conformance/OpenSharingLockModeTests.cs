@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -51,8 +52,8 @@ public sealed class OpenSharingLockModeTests
 
         """;
 
-    private static int CountSharingDiagnostics(IEnumerable<string> diagnostics) =>
-        diagnostics.Count(d => d.Contains("COBOL5994", StringComparison.Ordinal));
+    private static int CountSharingDiagnostics(IEnumerable<Diagnostic> diagnostics) =>
+        diagnostics.Count(d => d.Code == "COBOL5994");
 
     /// <summary>⛔ THE DRIFT GUARD FOR THE EXTRACTION. One violation of one rule draws exactly ONE diagnostic.
     /// SR8 is written once: were it written twice, this program would draw TWO COBOL5994s in two different spellings — one off the SELECT
@@ -79,7 +80,7 @@ public sealed class OpenSharingLockModeTests
     public void ApplyCommitFile_IsExemptFromSr8()
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Violation("PB319APC", applyCommit: true), 2023);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL17", StringComparison.Ordinal));   // the clause is accepted, not declined
+        Assert.DoesNotContain(warnings, w => w.Code.StartsWith("COBOL17", StringComparison.Ordinal));   // the clause is accepted, not declined
         EditionHarness.AssertNoDiagnostic(errors, "COBOL5994");
         Assert.True(ok, "§2023:14.9.27.3 SR8 exempts a file subject to an APPLY COMMIT clause: "
             + string.Join("\n", errors));

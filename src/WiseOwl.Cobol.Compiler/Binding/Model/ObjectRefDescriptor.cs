@@ -98,7 +98,7 @@ public enum ObjectRefKind
 /// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
 /// <c>Compiler.Oo</c> (the allowed edges of DESIGN-architecture-review §8.1).</param>
 /// <param name="ClrName">The type of the class or interface (<c>OoClassSymbol.ClrName</c>): null stands for the word's
-/// upper-case fold (<c>DataItem.WordIdentifier</c>), the type of a class of the compilation group; one IMPORTED from another assembly
+/// upper-case fold (<c>CsNames.WordIdentifier</c>), the type of a class of the compilation group; one IMPORTED from another assembly
 /// (DESIGN-external-repository §10.1) and the standard class BASE, which the runtime declares (§2023:16.1), state theirs. Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
 /// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
@@ -182,7 +182,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
         get
         {
             if (Kind is ObjectRefKind.Universal || Name is null) return UniversalClrName;
-            ClrTypeName cls = ClrName ?? new(DataItem.WordIdentifier(Name));
+            ClrTypeName cls = ClrName ?? new(CsNames.WordIdentifier(Name));
             return IsCarriedInterface ? (Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls))
                 : Factory ? NamingConvention.FactoryClassName(cls) : cls;
         }

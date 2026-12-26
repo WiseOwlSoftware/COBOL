@@ -2,7 +2,7 @@
  "rule-id": "AR-15.98.3-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.98.3-Argument-rule/stat-variance-arg-class-numeric; conformance:cases/15.98-VARIANCE-function/AR-15_98_3-1",
  "editions": "85,2002,2014,2023",
  "notes": "New negative: PIC X(3) at argument-1 of FUNCTION VARIANCE - the shape the adjudicator named as the one that would close the row. 15.98.3 r1 is the clause's only argument rule; the numeric-edited axis of the same Table 2 row is pinned for the family by pb1-numeric-arg-numeric-edited.",

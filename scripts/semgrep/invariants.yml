@@ -118,8 +118,7 @@ rules:
     # comments that merely DISCUSS a past code collision.
     paths:
       exclude:
-        - "**/DiagnosticCatalog.cs"   # the definition site — the literal is the point there
-        - "**/*.g.cs"                 # generated; regenerate the generator, not the output
+        - "**/*.g.cs"   # generated, the catalog among them: its rows are the definition site
     # TEXT, not AST (kb/Work PB4462): this was `Emit($SEV, $CODE, ...)` / `$X.Error($CODE, ...)` / `$X.Warning(...)` /
     # `$X.Report(...)` / `$X.Report($EDITION, $CODE, ...)` with `$CODE` a "COBOL####" literal, and semgrep's C# grammar
     # skipped 130 files' worth of spans (a primary-constructor class header and everything it swallowed), so the count
@@ -173,7 +172,7 @@ rules:
     severity: ERROR
     message: >-
       kb/Work PB1058 / PB1579 - the TEXT of a COBOL integer literal is read through ONE reader,
-      Validation.IntegerOperandRules.HostValue (an integerLiteral node) or TryHostValue (a token, a bound literal's
+      IntegerOperandRules.HostValue (an integerLiteral node) or TryHostValue (a token, a bound literal's
       Text, a constant's integer text), which saturates an over-range value and says so, and which the pre-bind
       IntegerOperandPass pairs with the COBOL2427 implementation-limit screen (ISO 4.5). An int.Parse here took
       the whole compiler down on PAGE LIMIT / COLUMN / LINAGE 77777777777; an int.TryParse answered "not an integer
@@ -209,3 +208,15 @@ rules:
         - "src/WiseOwl.Cobol.Lowering/"
         - "src/WiseOwl.Cobol.Backend.CSharp/"
     pattern-regex: '\((?:int|long)\)\s*\(\{\s*(?:NumericRenderer\.)?Align(?:RoundedUp)?\('
+  # -- A split reference is a slice of the written one (kb/Work PB7048) -----------------------------------------
+  - id: wiseowl-cobol-no-constructed-reference-context
+    languages: [csharp]
+    severity: ERROR
+    message: >-
+      DESIGN-architecture-review 8.3 (4) - a reference the resolved symbols split (a THROUGH range's alphabet-name, the subject of an
+      object view, identifier-3 of a property reference) is a slice of its WrittenReference, never a new parse node: a built node
+      repeats the parser's internals by hand, and a report about it is keyed by a node no second ask presents.
+    paths:
+      include:
+        - "src/WiseOwl.Cobol.Compiler/**"
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\bnew\s+(?:[A-Za-z_]\w*\.)*(?:DataReference|DataReferenceSuffix|Qualification|PropertyObject|FunctionCall)Context\('

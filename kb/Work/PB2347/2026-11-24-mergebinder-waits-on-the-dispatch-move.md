@@ -16,6 +16,5 @@ arm naming it directly.
 **Sites:** `src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs` (`SortBinder.BindMerge`, `SortBinder.BindMergeOf`),
 `src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs` (`StatementBinder.BindStatement`, the `mergeStatement` arm).
 
-**The dispatch has moved.** `StatementBinder` is in `src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs`
-(PB2347's move), so the MERGE statement may now leave `SortBinder` for `MergeBinder` with the `mergeStatement` arm naming
-it directly.
+**Done.** `MergeBinder` (`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MergeBinder.cs`) binds the MERGE statement, and the `mergeStatement` arm of
+`StatementBinder` names it directly.

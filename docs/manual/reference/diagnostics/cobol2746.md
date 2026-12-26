@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `linkage-item-not-referenceable`
-- **Rule:** ISO [§2023:13.7.3 SR4](../../../standard/2023/clause-13-7/#13-7-3-sr4)
+- **Rule:** ISO [§2023:13.7.3 SR4](../../../standard/2023/clause-13-7/#13-7-3-sr4) / [§2023:8.4.5](../../../standard/2023/clause-8-4/#8-4-5)
 - **At `--std 85`:** [§1985:X.5.1 GR4](../../../standard/1985/section-x/#x-5-1-gr4)
 
 The procedure division references a LINKAGE SECTION item that is not referenceable. ISO [§2023:13.7.3 SR4](../../../standard/2023/clause-13-7/#13-7-3-sr4): a linkage item may be referenced in the procedure division "if, and only if" it is an operand of the USING or RETURNING phrase of the procedure division header, subordinate to such an operand, defined with a REDEFINES or RENAMES clause whose object satisfies one of those conditions, subordinate to such a redefinition, or a condition-name or index-name associated with such an item — or it is a BASED item ([§2023:13.18.5](../../../standard/2023/clause-13-18-5/#13-18-5)). Name the item in USING (or RETURNING), or describe it BASED.

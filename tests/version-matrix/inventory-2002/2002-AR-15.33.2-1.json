@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.33.2-1",
  "rule-digest": "5bc5b9d347f6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold",
  "test-ref": "conformance:cases/15.43-HIGHEST-ALGEBRAIC-function/AR-15_43_3-1",
  "notes": "Own verdict from the read lineage-reads-2002/u-31.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer AR-15.43.3-1, witnessed at 2002 by the cases test-ref names. The read: Only 'integer or numeric function' vs 'integer function or numeric function': same meaning. Same categories. Cited: §2002:15.33.2 AR1."
 }

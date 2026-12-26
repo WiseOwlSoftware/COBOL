@@ -1,0 +1,42 @@
+{
+  "name": "PictureWithFloatingPointUsage",
+  "code": "COBOL1521",
+  "id": "picture-with-floating-point-usage",
+  "severity": "error",
+  "title": [
+    "A PICTURE clause is written for an item of a floating-point usage, which is picture-less. §2023:13.16.3 SR8: \"",
+    "${PicturelessUsageQuotation}",
+    "\""
+  ],
+  "no1985Reason": "No1985Float",
+  "doc": "COBOL1521 — PICTURE beside a floating-point usage.",
+  "arms": [
+    {
+      "name": "PictureMayNotSpecifiedFloatingPoint",
+      "template": [
+        "{0}: PICTURE may not be specified with a floating-point usage ({cite0}) — a floating-point item is picture-less ",
+        "({rule1}; {cite2}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": "COMP-1/COMP-2",
+          "later": "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*",
+          "y2002": "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED",
+          "y2014": "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*"
+        },
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        },
+        {
+          "y1985": "§2023:13.18.60.2",
+          "later": "§2023:13.18.60.2",
+          "y2002": "§2002:13.16.58.1",
+          "y2014": "§2014:13.18.60.1"
+        }
+      ]
+    }
+  ]
+}

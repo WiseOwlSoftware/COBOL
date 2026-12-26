@@ -70,6 +70,7 @@ public class Violations
         string big = "//"; System.Numerics.BigInteger afterBig = 1;              // FIRES wiseowl-cobol-no-biginteger
         string pic = "//"; var afterPic = new FakeItem().Pic?.Category;          // FIRES wiseowl-cobol-condition-category-from-raw-picture
         string lit = "//"; int afterLit = int.Parse(new FakeLiteral().integerLiteral().GetText());   // FIRES wiseowl-cobol-integer-n-parsed-outside-host-value
+        string dref = "//"; var built = new Core.DataReferenceContext(null, 0);         // FIRES wiseowl-cobol-no-constructed-reference-context
         int none = 0; // decimal inComment = 5;                                     QUIET
         string text = "a"; // decimal afterString = 6;                               QUIET
         // decimal wholeLine = 7;                                                   QUIET
@@ -80,9 +81,11 @@ public class Violations
         /// <c>record BoundDoc(int Id, string RenderedText)</c>                       QUIET
         // var c = item.Pic?.Category;                                              QUIET
         // int.Parse(lit.integerLiteral().GetText());                               QUIET
-        _ = (url, verbatim, quoted, slash, quote, link, site, big, pic, lit, none, text, odd);
+        // new Core.FunctionCallContext(null, 0);                                   QUIET
+        _ = (url, verbatim, quoted, slash, quote, link, site, big, pic, lit, dref, built, none, text, odd);
     }
 
+    private static class Core { public sealed class DataReferenceContext(object? parent, int state); }
     public sealed class FakeLiteral { public FakeLiteral integerLiteral() => this; public string GetText() => "1"; }
     public sealed class FakeToken { public string Text => "1"; }
     private static class NumericRenderer { public static string Align(string s, int scale) => s; }

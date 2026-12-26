@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.47-T1.3",
  "rule-digest": "96fe741a5e3a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_3-2; conformance:cases/15.59-MAX-function/pb7916_max_min_nested_index_function; conformance:cases/15.59-MAX-function/pb7916-max-nested-index-function-as-numeric; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
  "notes": "§2002:15.47 Table 1 row 3: index arguments give an index function. UniformArgumentType reads the first argument's class from IntrinsicArgumentRules.ClassOf, which answers index for an index data item and for an index function alike (kb/Work PB7916), so MAX whose argument is MAX or MIN of index data items is an index function in either position. pb7916_max_min_nested_index_function compares such references with an index data item; SQRT of one is refused COBOL1627. The unit table binds every ordered pair of argument kinds."
 }

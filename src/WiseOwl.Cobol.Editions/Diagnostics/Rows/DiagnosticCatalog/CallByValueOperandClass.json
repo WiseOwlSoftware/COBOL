@@ -1,0 +1,38 @@
+{
+  "name": "CallByValueOperandClass",
+  "code": "COBOL1628",
+  "id": "call-by-value-operand-class",
+  "severity": "error",
+  "title": [
+    "A CALL … USING BY VALUE operand is not of a class the standard permits to be passed by value. ISO ",
+    "§2023:14.9.4.3 SR22: \"If identifier-4 or its corresponding formal parameter is specified with a BY VALUE ",
+    "phrase, identifier-4 shall be of class numeric, object, or pointer.\" An alphanumeric, national or ",
+    "boolean operand is therefore rejected — GnuCOBOL accepts one as an extension, assuming BY CONTENT, ",
+    "which is a different passing mode and not what the source asked for. --permissive accepts it with a ",
+    "warning. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited item is class ALPHANUMERIC when ",
+    "its usage is display, so it is excluded however numeric it looks."
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR22 / §2023:8.5.2.1 Table 2",
+  "no1985Reason": "No1985Arguments",
+  "comment": [
+    "1628 — CALL … USING BY VALUE operand class (ISO §2023:14.9.4.3 SR22). Surfaced by the pre-merge GnuCOBOL",
+    "differential: two AGREE_ACCEPT→WE_REJECT flips traced to DA6's §2023:8.8.1.1 arithmetic screen firing on a BY",
+    "VALUE operand, because the grammar production is named arithmeticExpression and the binder took that at",
+    "its word. The VERDICT was right — SR22 does exclude an alphanumeric operand — but COBOL0844 quoted a",
+    "rule about arithmetic expressions at a programmer who had broken a CALL rule. Edition-invariant in",
+    "SUBSTANCE, but BY VALUE itself is a COBOL-2002 introduction, so it is unreachable below --std 2002 and",
+    "needs no separate introduction axis of its own."
+  ],
+  "arms": [
+    {
+      "name": "AcceptedUnderPermissive",
+      "template": "{0}; accepted under --permissive",
+      "citations": []
+    },
+    {
+      "name": "PermissiveAcceptsExtension",
+      "template": "{0}. --permissive accepts it as an extension",
+      "citations": []
+    }
+  ]
+}

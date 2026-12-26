@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.89.2-1",
  "rule-digest": "dee0efbeb098",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.89@2014-TRIM-function/2014-AR-15_89_2-1; conformance:cases/15.96.3-Argument-rules/pb7276_trim_data_item_argument_1; conformance:cases/15.89@2014-TRIM-function/2014-RV-15_89_3-1; conformance:cases/15.96.3-Argument-rules/pb7276-trim-literal-argument-1; conformance:cases/15.96.3-Argument-rules/pb7276-trim-figurative-argument-1; conformance:cases/15.89@2014-TRIM-function/2014-AR-15_89_2-1-legal",
  "notes": "§2014:15.89.2 AR1. Arms: alphanumeric item (pb7276_trim_data_item_argument_1), national item (2014-RV-15_89_3-1) and alphabetic item (second placed case) accepted; a literal and a figurative constant refused (the two pb7276 cases); an item of another class refused (first placed case)."
 }

@@ -1,0 +1,34 @@
+{
+  "name": "AllSubscriptNotRepeatable",
+  "code": "COBOL1645",
+  "id": "all-subscript-not-repeatable-argument",
+  "severity": "error",
+  "title": [
+    "A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument. ",
+    "ISO §2023:15.3: \"When the definition of a function permits an argument to be repeated a variable number of ",
+    "times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, ",
+    "followed immediately by subscripting where one or more of the subscripts is the word ALL.\" The ALL ",
+    "subscript stands for every occurrence, so it belongs only where the format is `{ argument } …` (MAX, MIN, ",
+    "SUM, MEAN, MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE, CONCAT, ",
+    "SUBSTITUTE, TRIM's argument-2). Write the occurrence you mean."
+  ],
+  "rule1985": "§1989:A.2.2",
+  "arms": [
+    {
+      "name": "AllSubscriptPermittedOnlyWhenFunction",
+      "template": [
+        "FUNCTION {0} argument '{1}(… ALL …)': the ALL subscript is permitted only when the function's definition permits an ",
+        "argument to be repeated a variable number of times ({rule0}), and FUNCTION {0}'s general format repeats none — write ",
+        "the occurrence you mean, or use a function whose format is `{{ argument }} …` (MAX, MIN, SUM, MEAN, …)."
+      ],
+      "citations": [
+        {
+          "y1985": "§1989:A.2.2",
+          "later": "§2023:15.3",
+          "y2002": "§2002:15.2",
+          "y2014": "§2014:15.3"
+        }
+      ]
+    }
+  ]
+}

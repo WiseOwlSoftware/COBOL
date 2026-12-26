@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -25,7 +26,7 @@ public sealed class DifferentialHarness
             File.WriteAllText(src,
                 "IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY \"OK\".\n    STOP RUN.\n");
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Latest, Path.Combine(tempDir, "p.dll"), SourceFormat: TestSourceFormat.Inline));
-            Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+            Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         }
         finally
         {

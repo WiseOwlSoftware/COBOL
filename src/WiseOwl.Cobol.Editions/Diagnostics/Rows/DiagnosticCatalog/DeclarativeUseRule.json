@@ -1,0 +1,77 @@
+{
+  "name": "DeclarativeUseRule",
+  "code": "COBOL0897",
+  "id": "declarative-use-rule",
+  "severity": "error",
+  "title": [
+    "A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 \"A USE statement, when present, shall ",
+    "immediately follow a section header in the declaratives portion of the procedure division and shall appear in a ",
+    "sentence by itself\"; SR2 \"File-name-1 or file-name-2 shall not be a sort or a merge file.\"; SR7 each open mode ",
+    "once; SR8 \"The same file-name shall not appear in more than one USE AFTER EXCEPTION statement within the same ",
+    "procedure division.\"; SR9 \"Identifier-1 shall reference a report group.\""
+  ],
+  "citation": "§2023:14.9.49.3 SR7, SR8, SR9",
+  "rule1985": "§1985:II.2.2.2.1.1 / §1985:II.2.2.2.1.2 / §1985:IX.4.8.3 SR3 / §1985:VII.4.6.3 SR3 / §1985:VII.4.6.3 SR6 / §1985:VIII.4.8.3 SR3 / §1985:XIII.4.9.3 SR2",
+  "doc": "COBOL0897 — declarative use rule.",
+  "arms": [
+    {
+      "name": "FirstSentenceConsistSingleUseStatement",
+      "template": "declarative section '{0}': the first sentence shall consist of a single USE statement ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.4.6.3 SR1",
+          "later": "§2023:14.9.49.3 SR1",
+          "y2002": "§2002:14.8.45.2 SR1",
+          "y2014": "§2014:14.9.45.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "UseBeforeReportingDoesNotName",
+      "template": "declarative section '{0}': USE BEFORE REPORTING '{1}' does not name a report group ({2})",
+      "citations": []
+    },
+    {
+      "name": "ReportGroupAlreadyUseBeforeReporting",
+      "template": [
+        "declarative section '{0}': report group '{1}' already has a USE BEFORE REPORTING procedure in this procedure division ",
+        "({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OpenModeAlreadyUseProcedureProcedure",
+      "template": "declarative section '{0}': this open mode already has a USE procedure in this procedure division ({1})",
+      "citations": []
+    },
+    {
+      "name": "FileAlreadyUseProcedureProcedureDivision",
+      "template": "declarative section '{0}': file '{1}' already has a USE procedure in this procedure division ({2})",
+      "citations": []
+    },
+    {
+      "name": "UseNamesUnknownFile",
+      "template": "declarative section '{0}': USE names unknown file '{1}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.4.6, §1985:VIII.4.8 and §1985:IX.4.8",
+          "later": "§2023:14.9.49",
+          "y2002": "§2002:14.8.45",
+          "y2014": "§2014:14.9.45"
+        }
+      ]
+    },
+    {
+      "name": "UseMayNotNameSortMerge",
+      "template": "declarative section '{0}': USE may not name the sort/merge file '{1}' ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:II.2.2.2.1.1 and §1985:II.2.2.2.1.2: a sort or merge file is referred to and accessed only by the SORT or MERGE statement",
+          "later": "§2023:14.9.49.3 SR2",
+          "y2002": "§2002:14.8.45.2 SR2",
+          "y2014": "§2014:14.9.45.2 SR2"
+        }
+      ]
+    }
+  ]
+}

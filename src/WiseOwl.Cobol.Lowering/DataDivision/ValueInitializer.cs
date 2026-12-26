@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -316,7 +315,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// or alphanumeric-edited literals in the VALUE clause shall be alphanumeric literals. … Alphanumeric
     /// literals in the VALUE clause of an alphanumeric group item shall not exceed the size of the group item."
     /// That one sentence gives BOTH halves this needs: the literal's category is alphanumeric, and the bound is
-    /// the SIZE OF THE GROUP ITEM, which is <see cref="DataItem.ImageWidth"/>.
+    /// the SIZE OF THE GROUP ITEM, which is <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>.
     /// <para>⚠ NOT §2023:8.8.4.2.1. That clause does say an alphanumeric group item is "treated as an elementary
     /// alphanumeric data item", but its sentence opens "For comparison" — it is the COMPARISON rule, and a
     /// VALUE store is not a comparison. It was inherited from the SET emitter's comment when the private
@@ -370,7 +369,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal char? FigurativeFill(string raw, PicInfo pic) =>
         FigurativeKind(raw) is { } k
             ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.CollatingSequence,
-                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
+                ItemClass.CharacterContext(ItemClass.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
             : null;
 
     /// <summary>The figurative KIND of a VALUE text — Formats 1–5, where the word <c>ALL</c> is OPTIONAL

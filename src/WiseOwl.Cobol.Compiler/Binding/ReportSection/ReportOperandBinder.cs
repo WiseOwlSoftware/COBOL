@@ -1,13 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Expressions;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
+
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -46,7 +51,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// (<see cref="DataItem.SubscriptLevels"/>) are the ordinary ones.</para>
     /// </summary>
     internal ReportSumFamily SumFamilyOf(Core.ReportGroupEntryContext ge, string? entryName, string? picText,
-        int columnCount, List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain,
+        int columnCount, List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain,
         ReportModel model, ReportGroupBuild st)
     {
         if (st.SumFamilies.TryGetValue(ge, out var known)) return known;
@@ -85,7 +90,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Name = entryName,
             Report = model,
-            Entry = ge,
+            Entry = _d.ClauseSyntax.EntryOf(ge),
             Group = st.Group!,
             BaseId = baseId,
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
@@ -113,7 +118,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             SkeletonWhere = sumWhere,
         };
         st.SumFamilies[ge] = family;
-        model.Describe(ge, family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
+        family.Entry.Describe(family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
         model.SumFamilies.Add(family);
         model.EntryFamilies.Add(family);
         // §2023:13.18.54.4 GR5 — a data-name immediately after the level number names THE COUNTER. Publish it into
@@ -131,7 +136,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <see cref="SumFamilyOf"/>: the same repetition geometry, so a rolled total maps an addend's occurrences onto a
     /// counter's by one arithmetic (§2023:13.18.54.4 GR8).</summary>
     internal ReportSourceFamily SourceFamilyOf(Core.ReportGroupEntryContext ge, string? entryName, int columnCount,
-        List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain,
+        List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain,
         ReportModel model, ReportGroupBuild st)
     {
         if (st.SourceFamilies.TryGetValue(ge, out var known)) return known;
@@ -139,7 +144,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Name = entryName,
             Report = model,
-            Entry = ge,
+            Entry = _d.ClauseSyntax.EntryOf(ge),
             Group = st.Group!,
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
             Columns = Math.Max(1, columnCount),
@@ -159,8 +164,8 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// asks of data-name-1 — the conditions of every enclosing entry and of its own, its GROUP INDICATE clause
     /// (<paramref name="indicatedBy"/>) and this replay's OCCURS … DEPENDING tests — exactly as a SUM entry's counter carries them (GR10).</summary>
     internal void RecordSourceOccurrences(ReportSourceFamily family, IReadOnlyList<ReportFieldSource> operands,
-        int placements, Core.ConditionContext? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
-        ReportModel model, int? firstOrdinal = null, Core.ReportGroupEntryContext? indicatedBy = null)
+        int placements, ReportPresentWhen? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
+        ReportModel model, int? firstOrdinal = null, ReportEntry? indicatedBy = null)
     {
         for (int j = 0; j < Math.Max(1, placements); j++)
         {
@@ -192,8 +197,20 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         // §2023:13.18.53.3 SR5 makes an identifier-1 written WITH the ROUNDED phrase an arithmetic-expression, so the
         // two forms merge here and GR2's COMPUTE governs both.
         if (SourceIdentifierOf(op) is not { } identifier || rounded is not null)
-            return new FieldComputeSource(op, WrittenSource.Of(op)) { Rounded = rounded };
-        return new FieldReferenceSource(identifier, WrittenSource.Of(op));
+        {
+            var expression = new FieldComputeSource(WrittenSource.Of(op))
+            {
+                At = ExpansionToken.CursorOf(op.Start), Words = WordsOf(op), HasRoundedPhrase = rounded is not null,
+            };
+            _d.ClauseSyntax.SourceExpressions.Add(expression, (op, rounded));
+            return expression;
+        }
+        var reference = new FieldReferenceSource(WrittenSource.Of(op))
+        {
+            At = ExpansionToken.CursorOf(identifier.Start), Words = WordsOf(identifier), IsDataReference = identifier is Core.DataReferenceContext,
+        };
+        _d.ClauseSyntax.SourceIdentifiers.Add(reference, identifier);
+        return reference;
     }
 
     /// <summary>ISO §2023:13.18.53.3 SR7 — "If the SOURCE clause has more than one operand of which at least one is an
@@ -211,11 +228,10 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
         // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
         foreach (var o in ops.Where(o => SoleOperand.Primary(o.arithmeticExpression())?.LPAREN() is null))
-            Edition.Error(DiagnosticCatalog.ReportSourceOperandParens, $"{where}: the SOURCE clause has "
-                + $"{ops.Length} operands of which at least one is an arithmetic-expression"
-                + (rounded ? $" (the ROUNDED phrase makes each operand one, {Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR5", "§2023:13.18.53.3 SR5", y2014: "§2014:13.18.53.2 SR5")})" : "")
-                + $", so each operand shall be enclosed in parentheses ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR7", "§2023:13.18.53.3 SR7", y2014: "§2014:13.18.53.2 SR7")}); "
-                + $"'{WrittenSource.Of(o)}' is not.");
+            Edition.Error(rounded
+                ? DiagnosticArms.ReportSourceOperandParens.SourceClauseOperandsAtLeastOne
+                : DiagnosticArms.ReportSourceOperandParens.SourceClauseOperandsAtLeastOneArithmetic, where, ops.Length,
+                WrittenSource.Of(o));
     }
 
     /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND: the bare
@@ -276,7 +292,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// characters ('B', '0', '/').</summary>
     private static int CharacterDigits(PicInfo pic) => pic.EditMask is { } mask
         ? mask.Count(c => c is not ('B' or '0' or '/'))
-        : DataItem.DisplayTextWidthOf(pic);
+        : DataItemLayout.DisplayTextWidthOf(pic);
 
     /// <summary>Bind ONE OCCURRENCE of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
     /// whose id is <paramref name="id"/> (<see cref="ReportSumFamily.IdAt"/>): the addend TERMS, their UPON
@@ -316,20 +332,18 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         if (clause.roundedPhrase() is { } rnd)
         {
             if (!hasColumn && Edition.Edition.SumRoundedRequiresColumn)
-                Edition.Error(DiagnosticCatalog.ReportSumRoundedWithoutColumn, $"RD '{model.DisplayName}' entry "
-                    + $"'{entryName ?? "FILLER"}': the SUM clause writes a ROUNDED phrase, which is permitted "
-                    + "only if the COLUMN clause is specified for the subject of the entry ("
-                    + EditionInfo.Designated(SumRoundedClause + " SR3") + ") — the phrase governs "
-                    + Edition.Edition.CiteFrom2014("§2014:13.18.54.3 GR4", "§2023:13.18.54.4 GR4")
-                    + "'s transfer of the sum counter to the "
-                    + "printable item, and this entry defines none.");
+                Edition.Error(DiagnosticArms.ReportSumRoundedWithoutColumn.SumClauseWritesRoundedPhrasePermitted, model.DisplayName,
+                    entryName ?? "FILLER", EditionInfo.Designated(SumRoundedClause + " SR3"));
             else
-                sum.Rounded = rnd;
+            {
+                sum.HasRoundedPhrase = true;
+                _d.ClauseSyntax.SumRoundedPhrases.Add(sum, rnd);
+            }
         }
         // §2023:13.18.54.2 — the RESET phrase sits OUTSIDE the repeated SUM … UPON group, so the clause has at most one.
         if (clause.reportSumReset() is { } reset)
         {
-            sum.ResetAt = reset;
+            sum.ResetAt = ExpansionToken.CursorOf(reset.Start);
             if (reset.FINAL() is not null) sum.ResetFinal = true;
             else if (reset.dataReference() is { } rref)
                 sum.ResetOperand = _controls.ControlOperandRef(rref, DiagnosticCatalog.ReportResetNotControlOperand,
@@ -358,17 +372,17 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     private ReportSumAddend SumAddendRef(Core.ReportValueOperandContext op, ReportModel model)
     {
         string written = WrittenSource.Of(op);
-        if (IdentifierOperandOf(op) is not { } dref)
-            return new ReportSumAddend { Ctx = op, Reference = null, Operand = new WrittenDataName(""), Written = written };
+        var dref = IdentifierOperandOf(op);
         var addend = new ReportSumAddend
         {
-            Ctx = op, Reference = dref, Operand = DataBinder.KeyReference(dref), Written = written,
+            At = ExpansionToken.CursorOf(op.Start), Words = WordsOf(op), IsExpression = dref is null,
+            Operand = dref is null ? new WrittenDataName("") : DataNameOperands.KeyReference(dref), Written = written,
         };
+        _d.ClauseSyntax.SumAddends.Add(addend, (op, dref));
+        if (dref is null) return addend;
         if (RefModBinder.SuffixParts(dref).RefMods.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
-                + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
-                + $"modification creates a data item of class and category alphanumeric{Edition.Edition.Choose("", " unless the usage is national")} ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
+            Edition.Error(DiagnosticArms.ReportSumAddendNotNumeric.SumAddendReferenceModifiedAddendSpecify, model.DisplayName, written);
             addend.Rejected = true;
         }
         return addend;
@@ -392,27 +406,19 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         var (subscripts, refMods) = RefModBinder.SuffixParts(dref);
         if (subscripts.Count > 0 || refMods.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.DisplayName}': the UPON operand '{written}' is "
-                + $"{(refMods.Count > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
-                + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}) — a report group is named, never indexed, and where a general "
-                + "format writes data-name-n reference modification is not permitted"
-                + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)",
-                    y2002: " (§2002:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)",
-                    y2014: " (§2014:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)") + ".");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.UponOperandDataName2Name, model.DisplayName, written,
+                refMods.Count > 0 ? "reference-modified" : "subscripted");
             return null;
         }
         if (quals.Count > 1)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.DisplayName}': the UPON operand '{written}' carries "
-                + $"{quals.Count} qualifiers; "
-                + Edition.Edition.Cite("data-name-1 \"may be qualified by a report-name\" (§1985:XIII.3.19.3 SR2)",
-                    "data-name-2 \"may be qualified only by a report-name\" (ISO §2023:13.18.54.3 SR7)",
-                    y2002: "data-name-2 \"may be qualified by a report-name\" (ISO §2002:13.16.52.2 SR6)",
-                    y2014: "data-name-2 \"may be qualified only by a report-name\" (ISO §2014:13.18.54.2 SR7)")
-                + ", which is one qualifier" + Edition.Edition.Cite("", " (§2023:8.4.2.2.2 Format 1)", y2002: " (§2002:8.4.1.1.1 Format 1)", y2014: " (§2014:8.4.1.1.1 Format 1)") + ".");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.UponOperandCarriesQualifiersDataName, model.DisplayName, written,
+                quals.Count);
             return null;
         }
-        return new ReportDetailRef { Ctx = dref };
+        var detail = new ReportDetailRef { At = ExpansionToken.CursorOf(dref.Start), Written = ReportGroupResolution.Written(dref) };
+        _d.ClauseSyntax.UponOperands.Add(detail, dref);
+        return detail;
     }
 
     /// <summary>The SUM clause's ROUNDED rule's clause: §2014:13.18.54.2 at 2014, §2023:13.18.54.3 otherwise (asked from 2014 only,
@@ -447,21 +453,17 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         if (product > 1 && admissible.Contains(written)) return;
         if (!Edition.Edition.ReportEntryMayRepeat)
         {
-            Edition.Error(code, $"{where}: the {clause} clause of a report group description entry names one operand ({written} written) ({rule})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseReportGroupDescriptionEntryNames.For(code), where, clause, written,
+                rule);
             return;
         }
         if (product <= 1)
         {
-            Edition.Error(code, $"{where}: a {clause} clause with more than one operand ({written} written) requires "
-                + $"the entry to be a repeating entry or to be subordinate to a repeating entry ({rule}); this entry "
-                + "has no repetition — a multiple COLUMN clause, a multiple LINE clause or an OCCURS clause "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.13.3 GR3", "§2023:13.15.4 GR3", y2014: "§2014:13.15.3 GR3")})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandWritten.For(code), where, clause, written, rule);
             return;
         }
-        Edition.Error(code, $"{where}: a {clause} clause with more than one operand shall have as many operands "
-            + $"as the entry has repetitions, or that number multiplied by the repetitions of successive higher "
-            + $"repeating entries ({rule}) — {written} operands against "
-            + $"{string.Join(" / ", admissible.Distinct())} admissible");
+        Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandMany.For(code), where, clause, rule, written,
+            string.Join(" / ", admissible.Distinct()));
     }
 
     /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains
@@ -484,7 +486,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// the number of repetitions of any number of successive repeating entries at higher levels" straight off
     /// the scope stack.</summary>
     internal static List<int> RepetitionChain(List<ReportColumnSpec> columns, ReportOccursSpec? occurs,
-        List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> chain)
+        List<(int Level, ReportPresentWhen? Cond, int Reps, string? Name)> chain)
     {
         var reps = new List<int>(chain.Count + 1) { EntryRepetitions(columns, occurs) };
         for (int i = chain.Count - 1; i >= 0; i--) reps.Add(chain[i].Reps);

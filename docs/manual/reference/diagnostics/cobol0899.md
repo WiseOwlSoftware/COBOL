@@ -55,7 +55,8 @@ A receiving operand names a declared item in a reference shape WiseOwl COBOL doe
 - **Severity:** error
 - **Reported by:** the descriptor `reference-shape-not-implemented`
 - **Suppressed by:** `--suppress recognized-not-implemented`
-- **Rule:** WiseOwl COBOL implementation limit (no ISO rule)
+- **Rule:** ISO [§2023:5.2.4](../../../standard/2023/clause-5/#5-2-4) / WiseOwl COBOL implementation limit (no ISO rule)
+- **At `--std 85`:** The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.
 
 An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. The statement is rejected.
 

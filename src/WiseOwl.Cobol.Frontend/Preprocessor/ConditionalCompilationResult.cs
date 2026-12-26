@@ -27,7 +27,7 @@ public sealed record OmittedCobolWords(WiseOwl.Cobol.Editions.CobolWordsOp Op, S
 public readonly record struct KeyedDirectiveOp(int BeforeEncounter, DirectiveStackOp Op);
 
 /// <summary>
-/// The conditional-compilation driver's product (<see cref="ConditionalCompilationProcessor.Manipulate"/>): the
+/// The conditional-compilation driver's product (<see cref="TextManipulationDriver.Manipulate"/>): the
 /// resultant text and every state encounter, placed in the resultant frame — what the front end needs to carry
 /// §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL, which only the parse of this text can place, back into the state
 /// the driver holds — and every change a DEFINE made to the compilation-variable table, placed in

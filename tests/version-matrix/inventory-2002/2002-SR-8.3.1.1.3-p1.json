@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.3.1.1.3-p1",
  "rule-digest": "7e52aa8d32a0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.ReportReservedWord; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWordSet.RejectsAt",
+ "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWordSet.RejectsAt; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/CobolWordGate.cs#ReportReservedWord",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_3-p1; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_3-p1-legal",
- "notes": "§2002:8.3.1.1.3 p1 'Reserved words shall not be used as system-names or user-defined words.' Refusal case 2002-SR-8_3_1_1_3-p1 (01 ADD PIC X) is refused at --std 2002 with COBOL0901 (exit 65); its sidecar refuse-at is [2002]. Control 2002-SR-8_3_1_1_3-p1-legal (MOVE-ITEM, ADD-ITEM as user words) passes with its .out. The code applies the 2002 edition's reserved list (ReservedWordSet.RejectsAt at the edition year) and reports COBOL0901."
+ "notes": "§2002:8.3.1.1.3 p1 'Reserved words shall not be used as system-names or user-defined words.' Refusal case 2002-SR-8_3_1_1_3-p1 (01 ADD PIC X) is refused at --std 2002 with COBOL0901 (exit 65); its sidecar refuse-at is [2002]. Control 2002-SR-8_3_1_1_3-p1-legal (MOVE-ITEM, ADD-ITEM as user words) passes with its .out. The code applies the 2002 edition's reserved list (ReservedWordSet.RejectsAt at the edition year) and reports COBOL0901. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.ReportReservedWord (the member moved, DESIGN-architecture-review section 8.3)"
 }

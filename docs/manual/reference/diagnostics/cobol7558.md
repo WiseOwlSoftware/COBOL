@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `stop-literal-word-not-literal`
-- **Rule:** X3.23-1985 STOP statement general format; [§1985:IV.4.2.2.2.3 GR7](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr7), p4
+- **Rule:** [§1985:IV.4.2.2.2.3 GR7](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr7) / X3.23-1985 STOP statement general format
 
 STOP is followed by a word that is not RUN and names no symbolic-character. The X3.23-1985 STOP statement is STOP RUN or STOP literal-1 (its general format), and a word stands for a literal only as a symbolic-character, which is a figurative constant ([§1985:IV.4.2.2.2.3 GR7](../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr7)), and by [§1985:IV.4.2.2.2.3 p4](../../../standard/1985/section-iv/#iv-4-2-2-2-3-p4) a figurative constant "may be used whenever 'literal' appears in a format". A data-name, a mnemonic-name or an undeclared word is none.
 <!-- /generated:summary -->

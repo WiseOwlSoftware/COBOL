@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.72",
  "rule-digest": "f1167dd8637b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.78-REVERSE-function/FMT-15_78_2; conformance:cases/15.78-REVERSE-function/RV-15_78_4-1; conformance:cases/_unassigned/reverse_national_result_to_an; conformance:cases/15.6-Argument-types/RV-15_6-T21_72",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric argument reversed. A national argument gives a national result (probe: MOVE to PIC X is refused). Probe only, conforms: alphabetic argument-1 (Alph1), national argument-1 and result (Nat1) (drafts/new-11/RV-15.6-T21.72.cob)."

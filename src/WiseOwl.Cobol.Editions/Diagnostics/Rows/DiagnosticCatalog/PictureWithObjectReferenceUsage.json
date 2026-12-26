@@ -1,0 +1,27 @@
+{
+  "name": "PictureWithObjectReferenceUsage",
+  "code": "COBOL0812",
+  "id": "picture-with-object-reference-usage",
+  "severity": "error",
+  "title": [
+    "A PICTURE clause is written for an item of USAGE OBJECT REFERENCE, which is picture-less. §2023:13.16.3 SR8: \"",
+    "${PicturelessUsageQuotation}",
+    "\""
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL0812 — PICTURE beside USAGE OBJECT REFERENCE.",
+  "arms": [
+    {
+      "name": "PictureMayNotSpecifiedUsageObject",
+      "template": "{0}: PICTURE may not be specified with USAGE OBJECT REFERENCE ({rule0} — an object-reference item is picture-less){1}",
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR8",
+          "later": "§2023:13.16.3 SR8",
+          "y2002": "§2002:13.14.2 SR8",
+          "y2014": "§2014:13.16.2 SR8"
+        }
+      ]
+    }
+  ]
+}

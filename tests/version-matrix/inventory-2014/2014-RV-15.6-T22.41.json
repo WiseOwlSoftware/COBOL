@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.41",
  "rule-digest": "430939d1855a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_35-2; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare",
  "notes": "§2014:15.6 Table 22 row 41. An always-equal result or a wrong ordering changes LT=< GT=> and the CULT lines. Arms: value: T22_35-2; alphabetic, alphanumeric and national arguments, locale argument-3, one-character alphanumeric result: g2lc01-locale-compare."
 }

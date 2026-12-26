@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.34",
  "rule-digest": "c117d1d6d2e1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_argument1_literal_kinds; conformance:cases/15.40-FORMATTED-DATETIME/l1_fdt_general_format",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national formats, integer date, numeric time and offset."

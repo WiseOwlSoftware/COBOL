@@ -1,0 +1,53 @@
+{
+  "name": "ValueAlphabetWithoutThrough",
+  "code": "COBOL2176",
+  "id": "value-alphabet-without-through",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.63.3 syntax rule 31: \"Alphabet-name-1 may be specified only when the literals specified in ",
+    "the THROUGH phrase are of class alphanumeric or national.\" With no THROUGH phrase in the clause there ",
+    "are no \"literals specified in the THROUGH phrase\", so the permission the words 'only when' grant is ",
+    "never satisfied and alphabet-name-1 may not be written. This is a SYNTAX rule: it constrains what may ",
+    "be written, whether or not the phrase would have an effect — a value LIST with no range is compared ",
+    "by §2023:8.8.4.5.3 GR2's ordinary relation rules under the PROGRAM collating sequence, which the IN phrase ",
+    "does not reach. Either add the THROUGH phrase the alphabet is meant to order, or drop the IN phrase."
+  ],
+  "citation": "§2023:14.7.8 / §2023:8.8.4.5.3",
+  "no1985Rule": [
+    "The IN alphabet-name phrase of a condition-name's VALUE clause is not in ANSI X3.23-1985, whose condition-name ",
+    "VALUE clause has no such phrase (§1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002",
+    ")."
+  ],
+  "doc": [
+    "COBOL2176 — §2023:13.18.63.3 SR31's \"only when\": the VALUE clause writes",
+    "<c>IN alphabet-name-1</c> but no THROUGH phrase, so there are no THROUGH literals for the permission to",
+    "apply to."
+  ],
+  "comment": [
+    "⛔ COBOL2176 / COBOL2177 — THE VALUE CLAUSE'S FORMAT-3 SCREEN AND ITS PRINTED CONNECTIVE.",
+    "Both are the same failure shape: an operand or a word the general format",
+    "constrains, accepted because nothing asked the format about it. Neither is a wrong answer on its own",
+    "— one leaves a phrase that governs nothing, the other a spelling no figure prints — which is exactly",
+    "why they were invisible. §2023:13.18.63.3 SR26 (an ASCENDING THROUGH pair) is the third",
+    "member of the family, COBOL2961 (declared with the later codes); its b) arm turns on the runtime",
+    "collating sequence being KNOWN, the one determination it shares with SR27 b) (docs/CONFORMANCE.md §3,",
+    "D-RANGE-KNOWN: every non-LOCALE sequence is known at compile time)."
+  ],
+  "arms": [
+    {
+      "name": "AlphabetNameWrittenNoThroughPhrase",
+      "template": [
+        "{0}: alphabet-name '{1}' is written with no THROUGH phrase in the clause, so there are no \"literals specified in the ",
+        "THROUGH phrase\" for it to order ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR31",
+          "later": "§2023:13.18.63.3 SR31",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "StatementNotImplemented",
+  "code": "COBOL1756",
+  "id": "statement-not-implemented",
+  "severity": "warning",
+  "title": [
+    "A statement this compiler has not implemented was accepted and compiled to a run-time refusal: the ",
+    "compilation succeeds and every other statement runs, but reaching this one ends the run unit with a ",
+    "not-implemented error. This is a gap in WiseOwl COBOL, not an ",
+    "error in the source — the warning exists so the gap is visible before the program is run. It is ",
+    "never raised for a statement whose bind already drew an error: a refused statement makes no claim ",
+    "about the compiler."
+  ],
+  "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
+  "suppressKey": "UnimplementedStatement",
+  "doc": [
+    "COBOL1756 — the DEFERRAL announcing itself. A statement the grammar accepted but this",
+    "compiler binds to <c>BoundUnsupported</c> is staged to a loud run-time refusal (DESIGN §1.4);",
+    "without this diagnostic that staging is invisible at compile time, so a program carrying an unimplemented",
+    "statement on an unexecuted path looks identical to one that compiles cleanly. The",
+    "<see cref=\"DiagnosticSeverity.Warning\"/> severity is the point: the deferral is the COMPILER's gap and not",
+    "the source's error, so it must not fail a compile that the standard gives a meaning — it must only stop",
+    "being silent. Reported ONCE per statement from the single <c>StatementBinder.BindStatement</c> funnel,",
+    "which already positions the diagnostic cursor, so no construction site can forget it and",
+    "every future one inherits it."
+  ],
+  "arms": [
+    {
+      "name": "NotImplementedReachingStatementAbortsRun",
+      "template": "{0} — not implemented; reaching this statement aborts the run unit (DESIGN §1.4)",
+      "citations": []
+    }
+  ]
+}

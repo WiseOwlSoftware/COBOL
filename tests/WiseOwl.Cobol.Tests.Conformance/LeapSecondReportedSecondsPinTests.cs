@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -89,7 +90,7 @@ public sealed class LeapSecondReportedSecondsPinTests
                     STOP RUN.
                 """);
             var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: InitialReferenceFormat.Free));
-            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
 
             var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
                 new Dictionary<string, string?> { [WiseOwl.Cobol.Runtime.IO.SystemClock.PinVariable] = LastTickBeforeLeapSecond });
@@ -162,7 +163,7 @@ public sealed class LeapSecondReportedSecondsPinTests
                     STOP RUN.
                 """);
             var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: InitialReferenceFormat.Free));
-            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
             var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
                 new Dictionary<string, string?> { [WiseOwl.Cobol.Runtime.IO.SystemClock.PinVariable] = LastTickBeforeLeapSecond });
             Assert.True(ok, detail);

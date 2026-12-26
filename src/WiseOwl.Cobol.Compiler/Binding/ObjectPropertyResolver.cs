@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -37,7 +36,7 @@ internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receive
 /// chain ending in a non-word object (<c>propertyObject</c>: SELF, SUPER, a view, a function, NULL).
 /// <para><b>The split is the symbols'.</b> Textually the reference is a qualified data reference, so it is a property
 /// reference exactly when ordinary qualification fails. Identifier-3 is then the written reference less its head word
-/// and its reference modifiers (<see cref="PropertyObjectReference"/>), resolved by this same resolver — so every format
+/// and its reference modifiers (<see cref="WrittenReference.ObjectOfProperty"/>), resolved by this same resolver — so every format
 /// the resolver knows, and every one it learns later, is an identifier-3 with no arm of its own. There is no
 /// one-word special case (<c>qualifiers.Count != 1</c> → not a property): a subscripted object and every other form resolves the same way.</para>
 /// <para><b>The accessor is selected by identifier-3's description</b> (§2023:8.4.3.9.3 SR3/SR4 — "in the object referenced
@@ -55,7 +54,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     private PropertyReceiver? BindPropertyObject(Core.PropertyObjectContext po, Core.CobolWordContext? superQualifier) =>
         refs.Site?.BindPropertyObject(po, superQualifier, refs.Probing);
 
-    /// <summary>True when <paramref name="dref"/> is an OBJECT-PROPERTY reference (§2023:8.4.3.9.2) rather than an ordinary
+    /// <summary>True when <paramref name="reference"/> is an OBJECT-PROPERTY reference (§2023:8.4.3.9.2) rather than an ordinary
     /// data reference. The ONE such test, over the SAME <see cref="ResolveObjectProperty"/> the committing path runs, so
     /// the two can never disagree about what a property reference is.
     /// <para>Its callers are §2023:14.9.4.3 SR20's carve-out: "BY CONTENT shall not be omitted when
@@ -64,25 +63,24 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     /// <para>⛔ PURE — it runs the resolution on the PROBING resolver (<see cref="ReferenceResolver.Prober"/>), so no temp is synthesized, no pending §2023:8.4.3.9.4 op
     /// is registered and no diagnostic is reported (the R30 probe contract). The ordinary-qualification test comes FIRST
     /// for the same reason the committing path orders it that way.</para></summary>
-    public bool IsObjectPropertyReference(Core.DataReferenceContext dref)
+    public bool IsObjectPropertyReference(WrittenReference reference)
     {
-        if (dref.cobolWord() is null) return false;
-        var written = ReferenceResolver.ReadWritten(dref);
-        if (written.PropertyObject is null
-            && (written.Qualifiers.Count == 0
-                || refs.Names.DataItemNamed(WrittenQualifiedName.OfRead(dref, written.Qualifiers)) is not null))
+        if (reference.Head is null) return false;
+        if (reference.PropertyObject is null
+            && (reference.Qualifiers.Count == 0
+                || refs.Names.DataItemNamed(reference.Name) is not null))
             return false;
         var probing = refs.Prober.ObjectProperties;
-        return probing.ViewOfQualifiedItem(dref, report: false) is null && probing.ResolveObjectProperty(dref, written).Temp is not null;
+        return probing.ViewOfQualifiedItem(reference, report: false) is null && probing.ResolveObjectProperty(reference).Temp is not null;
     }
 
     /// <summary>The <c>object-class-name-1</c> of a written <c>object-class-name-1 OF SUPER</c> (§2023:8.4.3.8.2), or null.
     /// The grammar spells it as the chain <c>name OF SUPER</c>, which is equally the property <c>name</c> of SUPER
     /// (§2023:8.4.3.1.2 Format 7); only the declared names tell them apart, and this is the ONE place that does: a name that
     /// is a class-name this source element may reference (§2023:8.4.6.4) is the qualified SUPER.</summary>
-    internal Core.CobolWordContext? QualifiedSuperClass(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix() is [var only] && only.propertyObject()?.SUPER() is not null
-        && dref.cobolWord() is { } word && IsClassName(dref, word)
+    internal Core.CobolWordContext? QualifiedSuperClass(WrittenReference reference) =>
+        reference.Parts is [{ Node: Core.PropertyObjectContext only }] && only.SUPER() is not null
+        && reference.Head is { } word && IsClassName(reference.Node, word)
             ? word : null;
 
     /// <summary>A class-name this source element may reference (§2023:8.4.6.4), or a parameter-name declared CLASS of the
@@ -92,122 +90,102 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         data.OoClasses is { } table
         && table.Names.Lookup(site, word, OoNameWant.Class) is { Class: not null } or { IsFormal: true };
 
-    /// <summary>True when <paramref name="dref"/> is the object-view of a qualified data item written as one chain,
+    /// <summary>True when <paramref name="reference"/> is the object-view of a qualified data item written as one chain,
     /// <c>A OF G AS C</c> — a view, which §2023:8.4.3.5.3 SR2 forbids as a receiving operand. Pure.</summary>
-    internal bool IsObjectViewOfQualifiedItem(Core.DataReferenceContext dref) =>
-        refs.Prober.ObjectProperties.ViewSubjectChain(dref) is not null;
+    internal bool IsObjectViewOfQualifiedItem(WrittenReference reference) =>
+        refs.Prober.ObjectProperties.ViewSubjectChain(reference) is not null;
 
     /// <summary>§2023:8.4.3.1.4 GR1a before c): when the chain <c>head OF … OF subject</c> in front of a trailing object-view
     /// (<c>A OF G AS C</c>) is itself a qualified data name, the view applies to THAT item, not to the last word —
     /// the grammar reads the view as the property object (GR1 c) before d), the reading a property-name needs), so the
     /// data reading is decided here, by the symbols. Null when the chain is no qualified data name.</summary>
-    internal RefResolution? ViewOfQualifiedItem(Core.DataReferenceContext dref, bool report)
+    internal RefResolution? ViewOfQualifiedItem(WrittenReference reference, bool report)
     {
-        if (ViewSubjectChain(dref) is not { } chain) return null;
+        if (ViewSubjectChain(reference) is not { } chain) return null;
         var (subject, view) = chain;
         int subjectProperties = data.Procedure.PropertyOps.Mark();
         var resolved = refs.ResolveImpl(subject, report);
         if (resolved.Place is not { } place || !report) return resolved;
-        // The subject resolved is a node built here: the written reference names its item too, and the word the view is written
-        // over is the last qualifier of that name.
+        // The subject is a slice: the whole reference names its item too, and the word the view is written over is the last
+        // qualifier of that name.
         if (refs.Site is not null)
         {
-            data.State.ResolvedOperands.RecordItem(dref, place.Item);
+            if (reference.Whole is { } whole) data.State.ResolvedOperands.RecordItem(whole, place.Item);
             data.State.ResolvedOperands.RecordNoReference(view.objectReferenceTerm().dataReference());
         }
         if (refs.Site?.ApplyObjectView(place, view, subject, subjectProperties) is { } viewed)
             return RefResolution.Resolved(viewed, "");
-        return RefResolution.Refused(WrittenSource.Of(dref));
+        return RefResolution.Refused(reference.Text);
     }
 
     /// <summary>The qualified data name an object-view written at the end of a chain applies to, and the view — or null.</summary>
-    private (Core.DataReferenceContext Subject, Core.ObjectViewContext View)? ViewSubjectChain(Core.DataReferenceContext dref)
+    private (WrittenReference Subject, Core.ObjectViewContext View)? ViewSubjectChain(WrittenReference reference)
     {
-        var suffixes = dref.dataReferenceSuffix();
-        int at = Array.FindIndex(suffixes, s => s.propertyObject() is not null);
-        if (at < 0 || dref.cobolWord() is not { } head
-            || suffixes[at].propertyObject() is not { } po || po.objectView() is not { } view
-            || view.objectReferenceTerm().dataReference() is not { } term || term.cobolWord() is null
-            || ReferenceResolver.ReadWritten(term).PropertyObject is not null)
+        if (reference.Head is null || reference.PropertyObject?.objectView() is not { } view
+            || view.objectReferenceTerm().dataReference() is not { } operand || operand.cobolWord() is null)
             return null;
-
-        // head + the suffixes before the object + `OF term-word` + the term's own suffixes, as ONE reference.
-        var subject = new Core.DataReferenceContext(dref.Parent as ParserRuleContext, dref.invokingState);
-        subject.AddChild(head);
-        for (int i = 0; i < at; i++) subject.AddChild(suffixes[i]);
-        var qualifier = new Core.QualificationContext(subject, 0);
-        qualifier.AddChild(po.OF());
-        qualifier.AddChild(term.cobolWord());
-        qualifier.Start = po.Start;
-        qualifier.Stop = term.cobolWord().Stop;
-        subject.AddChild(Suffix(subject, qualifier));
-        foreach (var s in term.dataReferenceSuffix()) subject.AddChild(s);
-        subject.Start = dref.Start;
-        subject.Stop = term.Stop;
-
-        return WrittenQualifiedName.Of(subject) is { } named && refs.Names.DataItemNamed(named) is not null ? (subject, view) : null;
+        WrittenReference term = operand;
+        if (term.PropertyObject is not null) return null;
+        var subject = reference.SubjectOfView(term);
+        return refs.Names.DataItemNamed(subject.Name) is not null ? (subject, view) : null;
     }
 
-    /// <summary>Resolve <paramref name="dref"/> (its head word, already known NOT to be a data name, is the property-name)
+    /// <summary>Resolve <paramref name="reference"/> (its head word, already known NOT to be a data name, is the property-name)
     /// as §2023:8.4.3.1.2 Format 7. Returns <c>(temp, null)</c> for a property reference (the §2023:8.4.3.9.4 temporary; a probe gets
     /// the accessor's MODEL item, with nothing synthesized or registered), <c>(null, answer)</c> when identifier-3 or the
     /// property was refused (reported), and <c>(null, null)</c> when the shape is no property reference at all — the
     /// caller keeps its generic unknown-name diagnosis.</summary>
-    internal (DataItem? Temp, RefResolution? Final) ResolveObjectProperty(Core.DataReferenceContext dref, WrittenReference written)
+    internal (DataItem? Temp, RefResolution? Final) ResolveObjectProperty(WrittenReference reference)
     {
-        if (data.OoClasses is not { } table || dref.cobolWord()?.GetText() is not { } name) return default;
-        var terminal = written.PropertyObject;
-        var objRef = PropertyObjectReference(dref);
+        if (data.OoClasses is not { } table || reference.Head?.GetText() is not { } name) return default;
+        var terminal = reference.PropertyObject;
+        var objRef = reference.ObjectOfProperty();
         if (objRef is null && terminal is null) return default;
-        string objWritten = objRef is not null ? WrittenSource.Of(objRef) : ObjectText(terminal!);
-        RefResolution Refusal() => RefResolution.Refused(WrittenSource.Of(dref));
+        string objWritten = objRef is { } chain ? chain.Text : reference.ObjectText;
+        RefResolution Refusal() => RefResolution.Refused(reference.Text);
         int preOpMark = data.Procedure.PendingPreOps.Mark();
 
         PropertyReceiver receiver;
-        if (objRef is null)
+        if (objRef is not { } identifier3)
         {
             // A subscript after a non-word object (`P OF U AS C (2)`) subscripts neither part: identifier-3 is no
             // qualified data name and the property's value is the get method's RETURNING item, no table element
             // (§2023:8.4.2.3.2 writes subscripts only after a qualified data name; §2023:8.4.2.3.3 SR2). One BEFORE the object
             // (`P (2) OF SELF`) is ExpressionFormationPass's COBOL2776; a word chain keeps its subscripts in
-            // identifier-3 (PropertyObjectReference), where the ordinary screen reads them.
-            if (written.SubscriptGroup is { } sub && sub.Start.TokenIndex > terminal!.Stop.TokenIndex)
+            // identifier-3 (WrittenReference.ObjectOfProperty), where the ordinary screen reads them.
+            if (reference.SubscriptGroup is { } sub && sub.Start.TokenIndex > terminal!.Stop.TokenIndex)
             {
-                if (refs.ReportOnce(dref))
-                    data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                        $"'{WrittenSource.Of(dref)}': a subscript is written on the object property '{name}' OF "
-                        + $"'{objWritten}', which is no table element, so no subscript may be written on it "
-                        + "(ISO §2023:8.4.2.3.3 SR2; §2023:8.4.3.9.3 SR5)");
+                if (refs.ReportOnce(reference))
+                    data.Edition.Error(DiagnosticArms.SubscriptOnNonTableItem.SubscriptWrittenObjectPropertyNoTable, reference.Text, name,
+                        objWritten);
                 return (null, Refusal());
             }
             // `name OF SUPER` with a class-name is the qualified SUPER (§2023:8.4.3.8.2) written as an operand: §2023:8.4.3.8.3 SR3
-            // admits it only as the object an invocation selects a method through (OoBinder.OoBindByReceiver).
-            if (terminal!.SUPER() is not null && dref.cobolWord() is { } head && IsClassName(dref, head))
+            // admits it only as the object an invocation selects a method through (InvokeBinder.OoBindByReceiver).
+            if (terminal!.SUPER() is not null && reference.Head is { } head && IsClassName(reference.Node, head))
             {
-                if (refs.ReportOnce(dref))
-                    data.Edition.Error(DiagnosticCatalog.SuperPosition,
-                        $"'{WrittenSource.Of(dref)}' is written as an operand: SUPER may be specified only as the object "
-                        + "in an object-property identifier or as the object used to invoke a method (ISO §2023:8.4.3.8.3 SR3)");
+                if (refs.ReportOnce(reference))
+                    data.Edition.Error(DiagnosticArms.SuperPosition.SuperMaySpecifiedOnlyObjectObject, reference.Text);
                 return (null, Refusal());
             }
             if (BindPropertyObject(terminal, null) is not { } bound)
                 return refs.Probing || refs.Site is null ? default : (null, Refusal());
             receiver = bound;
         }
-        else if (objRef.dataReferenceSuffix().Length == 0
-                 && table.Names.Lookup(dref, objRef.cobolWord()!, OoNameWant.Class).Class is { } cls)
+        else if (identifier3.IsBareWord
+                 && table.Names.Lookup(reference.Node, identifier3.Head!, OoNameWant.Class).Class is { } cls)
         {
             // `prop OF class-name` — the FACTORY accessors (SR3/SR4 "or in the factory object of the object class
             // object-class-name-1"). The class-name is a SOURCE reference and takes the §2023:8.4.6.4 scope.
             receiver = new PropertyReceiver(InvokeForm.Factory, null, cls, null, Factory: true);
         }
-        else if (QualifiedSuperClass(objRef) is { } superClass)
+        else if (QualifiedSuperClass(identifier3) is { } superClass)
         {
-            if (BindPropertyObject(objRef.dataReferenceSuffix()[0].propertyObject(), superClass) is not { } bound)
+            if (BindPropertyObject(identifier3.PropertyObject!, superClass) is not { } bound)
                 return refs.Probing || refs.Site is null ? default : (null, Refusal());
             receiver = bound;
         }
-        else if (refs.Site is { } site && site.TryBindPropertyFunction(objRef, refs.Probing, out var functionObject))
+        else if (refs.Site is { } site && site.TryBindPropertyFunction(identifier3, refs.Probing, out var functionObject))
         {
             if (functionObject is not { } bound) return refs.Probing ? default : (null, Refusal());
             receiver = bound;
@@ -215,19 +193,18 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         else
         {
             // identifier-3 by the ordinary identifier resolver: whatever it is, it shall be an object reference (SR2).
-            if (refs.Probe(objRef) is not { Item.Pic.Category: PicCategory.ObjectReference } sniff)
+            if (refs.Probe(identifier3) is not { Item.Pic.Category: PicCategory.ObjectReference } sniff)
             {
-                // A declared property-name in front of a data item that is no object reference breaks SR2; any other head word
-                // is no property reference, and the caller's diagnosis of the name stands.
-                if (refs.Probing || refs.NamedItem(objRef) is null
+                // A declared property-name in front of a name that identifies an item (or a property) is a property reference, whose object breaks SR2 or a rule of
+                // its own; any other head word is no property reference, and the caller's diagnosis of the name stands.
+                if (refs.Probing || !NamesItemOrProperty(identifier3)
                     || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002) || !data.Symbols.Properties.DeclaresPropertySpecifier(name))
                     return default;
-                // Whether identifier-3 is an object reference is not known when its description was refused: its own answer stands.
-                if (refs.Resolve(objRef) is { DescriptionRefused: not null } undescribed) return (null, undescribed);
-                if (refs.ReportOnce(dref))
-                    data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                        $"the object-property reference '{name}' OF '{objWritten}': '{objWritten}' is not an object reference, and the object "
-                        + "of a property shall be one (ISO §2023:8.4.3.9.3 SR2)");
+                // Whether identifier-3 is an object reference is not known when its description was refused, nor of a reference that is itself in error (its subscripts, its
+                // qualification): its own answer stands.
+                if (refs.Resolve(identifier3) is { Place: null } unidentified) return (null, unidentified);
+                if (refs.ReportOnce(reference))
+                    data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.NotObjectReferenceObjectPropertyOne, name, objWritten);
                 return (null, Refusal());
             }
             // The roster is identifier-3's description AS RESOLVED: for a view of a qualified item (`A OF G AS C`) that
@@ -237,13 +214,13 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             PropertyReceiver? typed;
             if (!refs.Probing)
             {
-                var committed = refs.Resolve(objRef);
+                var committed = refs.Resolve(identifier3);
                 if (committed.Place is not { } place) return (null, committed);
                 typed = RosterOf(place.Item, new PropertyReceiver(InvokeForm.Instance, place, null, null, false), name,
                     objWritten, out answered);
             }
             else
-                typed = ViewSubjectChain(objRef) is { View.Parent: Core.PropertyObjectContext viewed }
+                typed = ViewSubjectChain(identifier3) is { View.Parent: Core.PropertyObjectContext viewed }
                     ? BindPropertyObject(viewed, null)
                     : RosterOf(sniff.Item, new PropertyReceiver(InvokeForm.Instance, null, null, null, false), name,
                         objWritten, out answered);
@@ -301,25 +278,22 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
 
         // A property reference invokes the get / set accessor METHOD (§2023:8.4.3.9.4 GR1/GR2): the source element
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.
-        data.State.ActivationSites.Add(dref);
+        if (reference.Whole is { } whole) data.State.ActivationSites.Add(whole);
 
         // The general format prints OF between the property-name and its object, and no other word: IN stands for OF in a qualification
         // alone, where the text says "The words IN and OF are equivalent" (§2002:8.4.1.1.2 SR3, §2014:8.4.1.1.2 SR3, §2023:8.4.2.2.3 SR3).
         // `qualification` reads both words, and only the declared names tell a property from a qualified data name, so it is refused here.
-        if (objRef is not null && dref.dataReferenceSuffix().First(static s => s.qualification() is not null).qualification().IN() is not null)
+        if (objRef is not null && reference.FirstQualifierByIn)
         {
-            if (refs.ReportOnce(dref))
-                data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                    $"'{WrittenSource.Of(dref)}': an object property is written '{name} OF {objWritten}'. Its general format prints OF ("
-                    + $"{data.Edition.Edition.CiteFrom2002("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", y2014: "§2014:8.4.2.9.1")}), and IN is another word for OF "
-                    + $"only in a qualified name ({data.Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR3", "§2023:8.4.2.2.3 SR3", y2014: "§2014:8.4.1.1.2 SR3")})");
+            if (refs.ReportOnce(reference))
+                data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyWrittenGeneralFormatPrints, reference.Text,
+                    name, objWritten);
             return (null, Refusal());
         }
 
         if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
-            data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                $"the object-property reference '{name}' OF '{objWritten}' requires a PROPERTY specifier in the "
-                + $"REPOSITORY paragraph ({data.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR1", "§2023:8.4.3.9.3 SR1", y2002: "§2002:8.4.2.9.2 SR1", y2014: "§2014:8.4.2.9.2 SR1")}; {data.Edition.Edition.Cite("§2023:12.3.8", "§2023:12.3.8", y2002: "§2002:12.2.7", y2014: "§2014:12.3.7")})");
+            data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyReferenceRequiresPropertySpecifier, name,
+                objWritten);
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
@@ -336,10 +310,16 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
             get, set, name, objWritten, prelude, receiver.Interface)
         {
-            Written = dref, Searched = receiver.Class, GetOfOtherSuperclass = getElsewhere, SetOfOtherSuperclass = setElsewhere,
+            Written = reference.Node, Searched = receiver.Class, GetOfOtherSuperclass = getElsewhere, SetOfOtherSuperclass = setElsewhere,
         });
         return (temp, null);
     }
+
+    /// <summary>Whether the name of <paramref name="reference"/> identifies a data item, one the written qualifiers do not single out among several included, or is itself a property-name of the
+    /// REPOSITORY paragraph written with its object. It asks the name alone: a reference whose subscripts are in error names its item all the same.</summary>
+    private bool NamesItemOrProperty(WrittenReference reference) =>
+        WrittenQualifiedName.Of(reference) is { } written && data.Symbols.IdentifyDataName(written, report: false).Count > 0
+        || reference.Head?.GetText() is { } head && (reference.Qualifiers.Count > 0 || reference.PropertyObject is not null) && data.Symbols.Properties.DeclaresPropertySpecifier(head);
 
     /// <summary>The roster an object-reference item of <paramref name="item"/>'s description selects (§2023:8.4.3.9.3 SR3/SR4):
     /// FACTORY OF selects the factory half, an interface-typed reference its prototype closure (§2023:11.8.4 GR2). A universal reference is SR2's refusal (reported unless probing), and a reference described
@@ -371,9 +351,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             // §2023:8.4.3.9.3 SR2: "Identifier-1 shall be an object reference; neither a universal object reference nor the
             // predefined object reference NULL shall be specified."
             if (!refs.Probing)
-                data.Edition.Error(DiagnosticCatalog.PropertyObject,
-                    $"the object-property reference '{name}' OF '{objWritten}': its object shall not be a universal "
-                    + "object reference (ISO §2023:8.4.3.9.3 SR2)");
+                data.Edition.Error(DiagnosticArms.PropertyObject.ObjectNotUniversalObjectReference, name, objWritten);
             return null;
         }
         if (described.Kind is ObjectRefKind.Interface)
@@ -384,7 +362,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     /// <summary>The accessor <paramref name="accessorName"/> of the object: <c>(accessor, null)</c> when the search finds it, <c>(accessor, class)</c> when the class
     /// named before OF SUPER has none and another superclass has. §2023:8.4.3.9.3 SR3 and SR4 ask that it exist "in the object referenced by
     /// identifier-1", which has the methods of every superclass, and §2023:8.4.3.8.4 GR4 limits only the search, as for an INVOKE
-    /// (<c>OoBinder.WarnMethodOfAnotherSuperclass</c>).</summary>
+    /// (<c>MethodSearchBinder.WarnMethodOfAnotherSuperclass</c>).</summary>
     private (OoMethodSymbol? Method, OoClassSymbol? OfOtherSuperclass) Accessor(PropertyReceiver receiver, string accessorName)
     {
         var key = new ExternalizedMethodName(accessorName);
@@ -394,92 +372,9 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         return receiver.SuperFrom is { } containing && MethodRoster.InSuperclassOf(containing, receiver.Factory, key) is { } other ? (other.Method, other.Class) : default;
     }
 
-    /// <summary>Identifier-3 of a property reference written as a word chain: the written reference less its head word
-    /// (the property-name) and its reference modifiers (§2023:8.4.3.1.4 GR1g applies them to the property's value, last),
-    /// keeping every qualifier, the subscripts and a trailing non-word object — the chain the ordinary resolver then
-    /// reads (a qualified, subscripted data name, or a chained property). Null when no qualifier follows the head, so
-    /// identifier-3 is the non-word object alone. The copy ADOPTS the original children (the
-    /// <see cref="WithoutTrailingSuffix"/> technique) and never mutates the parse tree.</summary>
-    private static Core.DataReferenceContext? PropertyObjectReference(Core.DataReferenceContext dref)
-    {
-        var suffixes = dref.dataReferenceSuffix();
-        int first = Array.FindIndex(suffixes, s => s.qualification() is not null);
-        if (first < 0) return null;
-        var q1 = suffixes[first].qualification();
-        var obj = new Core.DataReferenceContext(dref.Parent as ParserRuleContext, dref.invokingState);
-        obj.AddChild(q1.cobolWord());
-        IToken stop = q1.cobolWord().Stop;
-        foreach (var sp in q1.subscriptPart()) stop = Adopt(obj, Suffix(obj, sp));
-        for (int i = first + 1; i < suffixes.Length; i++)
-        {
-            var s = suffixes[i];
-            if (s.refModPart() is not null) continue;
-            stop = Adopt(obj, s.qualification() is { } q && q.refModPart().Length > 0
-                ? Suffix(obj, WithoutRefMods(q))
-                : s.propertyObject() is { } po && ResultRefModsOf(po).Length > 0 ? Suffix(obj, WithoutResultRefMods(po)) : s);
-        }
-        obj.Start = q1.cobolWord().Start;
-        obj.Stop = stop;
-        return obj;
-
-        static IToken Adopt(Core.DataReferenceContext into, ParserRuleContext child)
-        {
-            into.AddChild(child);
-            return child.Stop;
-        }
-        static Core.QualificationContext WithoutRefMods(Core.QualificationContext q)
-        {
-            var copy = new Core.QualificationContext(q.Parent as ParserRuleContext, q.invokingState);
-            copy.AddChild((ITerminalNode)q.GetChild(0));
-            copy.AddChild(q.cobolWord());
-            IToken last = q.cobolWord().Stop;
-            foreach (var sp in q.subscriptPart()) { copy.AddChild(sp); last = sp.Stop; }
-            copy.Start = q.Start;
-            copy.Stop = last;
-            return copy;
-        }
-    }
-
     /// <summary>The reference modifiers a function object writes after its argument list (§2023:8.4.3.1.4 GR1g) applies them
-    /// to the whole identifier, last: the function returns an object reference, which §2023:8.4.3.3.3 SR1 never lets one
+    /// to the whole identifier, last: the function returns an object dref, which §2023:8.4.3.3.3 SR1 never lets one
     /// modify). Without an argument list a '(' after the name is the function's own business (§2023:8.4.3.2.3 SR6).</summary>
     internal static Core.RefModPartContext[] ResultRefModsOf(Core.PropertyObjectContext po) =>
         po.functionCall() is { } fc && fc.FNARG_LPAREN() is not null ? fc.refModPart() : [];
-
-    /// <summary><paramref name="po"/> without <see cref="ResultRefModsOf"/> — a copy ADOPTING the original children (the
-    /// <see cref="WithoutTrailingSuffix"/> technique), or <paramref name="po"/> itself when it writes none.</summary>
-    internal static Core.PropertyObjectContext WithoutResultRefMods(Core.PropertyObjectContext po)
-    {
-        if (ResultRefModsOf(po).Length == 0) return po;
-        var fc = po.functionCall()!;
-        var copy = new Core.PropertyObjectContext(po.Parent as ParserRuleContext, po.invokingState);
-        copy.AddChild(po.OF());
-        var call = new Core.FunctionCallContext(copy, fc.invokingState);
-        foreach (var child in fc.children)
-        {
-            if (child is Core.RefModPartContext) continue;
-            if (child is ITerminalNode t) { call.AddChild(t); call.Stop = t.Symbol; }
-            else if (child is ParserRuleContext r) { call.AddChild(r); call.Stop = r.Stop; }
-        }
-        call.Start = fc.Start;
-        copy.AddChild(call);
-        copy.Start = po.Start;
-        copy.Stop = call.Stop;
-        return copy;
-    }
-
-    /// <summary>A synthetic <c>dataReferenceSuffix</c> wrapping <paramref name="part"/> (a subscript part or a
-    /// qualification) — the node every suffix reader walks.</summary>
-    private static Core.DataReferenceSuffixContext Suffix(ParserRuleContext parent, ParserRuleContext part)
-    {
-        var suffix = new Core.DataReferenceSuffixContext(parent, 0);
-        suffix.AddChild(part);
-        suffix.Start = part.Start;
-        suffix.Stop = part.Stop;
-        return suffix;
-    }
-
-    /// <summary>The non-word object as written, without its <c>OF</c>.</summary>
-    private static string ObjectText(Core.PropertyObjectContext po) =>
-        WrittenSource.Of(po).AsSpan(po.OF().Symbol.Text.Length).Trim().ToString();
 }

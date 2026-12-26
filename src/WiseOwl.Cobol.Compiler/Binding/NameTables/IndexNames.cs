@@ -70,7 +70,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     /// method-local DATA-name, condition-name, CAPACITY register or constant-name of the spelling shadows every index-name
     /// (§2023:11.7.4 GR5: the caller must not treat the reference as an index); else the method's own declarations (§2023:11.7.4 GR5
     /// privacy); else the unit's, where a nearer source element's declaration wins (§2023:8.4.6.2.1 GR3). The qualifiers are matched
-    /// from the TABLE upward (§2023:8.4.2.2.3 SR6). The COUNT is the caller's verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>),
+    /// from the TABLE upward (§2023:8.4.2.2.3 SR6). The COUNT is the caller's verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>),
     /// so two tables' <c>INDEXED BY IX</c> referenced as a bare <c>IX</c> is §2023:8.4.2.2.3 SR1's ambiguity, never a silently shared
     /// cell. A table's OWN declared index (SEARCH's first index-name, the SET/PERFORM of a known table) is read off
     /// <see cref="DataItem.Indexes"/> directly: it is a declaration, not a reference.</summary>

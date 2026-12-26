@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-8",
  "rule-digest": "2f97353797ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOfPlace",
  "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-5; conformance:cases/15.26.3-Argument-rules/display-of-wrong-category",
  "notes": "Arms: national group (pb79 LEN and BYTES lines), elementary national item (DOF= line), national literal (UPPER-CASE(N\"i\") lines); non-national argument refused (COBOL1546)."
 }

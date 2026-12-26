@@ -45,7 +45,7 @@ nodes and the lowering; a back end only prints or translates the tree.
 `docs/DESIGN.md` §1.1 and §18 #23 promise `CodeGenBackend` with three back ends, each its own assembly
 (DESIGN-backend-abstraction §3). The contract is `Compiler/Backend/CodeGenBackend.cs`; the host constructs a back end
 (`Backends.Create`). The compile path binds the whole compilation group to an immutable `BoundCompilation`
-(`BinderDriver.Bind`), lowers it once (`Lowerer.Lower` → `EmitModule`, through `TreePrinterBackend.Emit`), and hands the
+(`CompilationGroupBinder.Bind`), lowers it once (`Lowerer.Lower` → `EmitModule`, through `TreePrinterBackend.Emit`), and hands the
 module to the chosen back end: `RoslynBackend` prints it (`CSharpPrinter.Print`) and compiles the text, a `CilBackend`
 translates it. `Place` is structural, so nothing on that boundary carries C#.
 
@@ -60,7 +60,7 @@ works over *parse* contexts (not the bound tree), so it stays a switch, and no e
 ### 1.3 The lowering's collaborators
 Emission lives on real collaborators — `ProgramEmitter` (run-unit orchestration) → `UnitEmitters` (the per-unit
 composition root) → `DispatchEmitter`/`StatementEmitter` + the `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/`
-emitters — over an immutable `EmitContext`. Binding is a real phase boundary: `BinderDriver.Bind` runs the bind passes
+emitters — over an immutable `EmitContext`. Binding is a real phase boundary: `CompilationGroupBinder.Bind` runs the bind passes
 (collect units, bind interface/class/program data, validate overrides, bind bodies, build the UDF table, bind
 procedures, compute the EC gate, qualify file connectors) and returns an immutable `BoundCompilation`; the lowering
 performs no binding. Each collaborator returns the nodes it builds (DESIGN-emit-tree.md §4, "How a lowering hands back
@@ -74,7 +74,7 @@ assigns at entry — so a render can never run under a stale receiver: the H1 st
 ### 1.5 Literals and figuratives
 One literal boundary decodes a COBOL literal: `CobolLiteral` (`Frontend/Common/CobolLiteral.cs`: `DecodeCobolString`,
 `AllLiteralText`), which treats the quotation-mark and apostrophe delimiters as equal-standing (§2023:8.3.3.1: "may be either apostrophes or quotation marks").
-`FigurativeConstants` (`Binding/FigurativeConstants.cs`) is the one figurative service (§2.5's table).
+`FigurativeConstants` (`Binding/Model/FigurativeConstants.cs`) is the one figurative service (§2.5's table).
 
 ### 1.6 `RoslynBackend` throughput + packaging
 The framework `MetadataReference` set is built once and cached (`static readonly Lazy<ImmutableArray<MetadataReference>>`
@@ -185,7 +185,7 @@ public sealed record BackendArtifact(
   (`Admission.Decide`), translates it to an IL module with the IL emitter, lowering structured control to branches
   privately (SSOT §1.1: no branch-level IR shared with the C# back end), and writes it through its writer. What a module
   PUBLISHES is backend-independent: the external repository's record of every unit (DESIGN-external-repository §6) is a
-  value, `RepositoryRecord` (`Binding/Model`), built by the BINDER, not the backend: at the end of `BinderDriver.Bind`,
+  value, `RepositoryRecord` (`Binding/Model`), built by the BINDER, not the backend: at the end of `CompilationGroupBinder.Bind`,
   under `--repository-update on` (`EditionContext.RepositoryUpdate`), `RepositoryPublication.Publish` runs
   `RepositoryCodec.Of` over the finished bound data for every unit the module publishes (programs, functions,
   prototypes, classes and interfaces), and the bound compilation carries the results (`BoundUnit.Record`,
@@ -207,7 +207,7 @@ public sealed record BackendArtifact(
 - The host composes the back end (`CodeGenBackend backend = Backends.Create(id);`, `src/WiseOwl.Cobol.Cli/Backends.cs`) and passes it to `CompilerDriver.Compile(options, backend)`; the driver never looks one up.
 
 **Hard boundary:** the backend's `Emit` receives a `BoundCompilation` and produces an artifact. It performs **no
-binding**. The bind orchestration lives in the binder phase (`BinderDriver.Bind` → `BoundCompilation`), owned by the
+binding**. The bind orchestration lives in the binder phase (`CompilationGroupBinder.Bind` → `BoundCompilation`), owned by the
 **binder/driver dimensions**; this dimension **consumes** that immutable tree.
 
 ### 2.3 Decision C — backend-neutral `Place` (structural)
@@ -318,7 +318,7 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters the emitted module: one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |
 | `MethodResolutionTable` | the ONE place what a typed INVOKE states of itself for the class of the object to resolve (`InvocationMatch`, a runtime `MethodInvocation`) and the returning descriptions a class selects among its methods by enter the emitted module: one per run unit; each distinct value is a `static readonly` field of the module's `__MethodResolution` class (OO_DESIGN, "Method resolution") |
 
-OO orchestration is bind orchestration (`BinderDriver.Bind`); `ProgramEmitter` emits the already-bound
+OO orchestration is bind orchestration (`CompilationGroupBinder.Bind`); `ProgramEmitter` emits the already-bound
 class/factory/interface units.
 
 ---

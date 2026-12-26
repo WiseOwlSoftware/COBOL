@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -25,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// either (<c>FlagConformancePass</c>). Every other pass reads <see cref="Texts"/>.</para></summary>
 /// <param name="Tree">The written compilation unit.</param>
 /// <param name="Texts">Every text this compilation screens: <paramref name="Tree"/> first, then each expansion of a skeleton read from
-/// the repository whose recorded state binds as the group's (<c>BinderDriver.CollectUnits</c>).</param>
+/// the repository whose recorded state binds as the group's (<c>SourceUnitForest.Collect</c>).</param>
 internal sealed record GroupBindContext(
     CobolParserCore.CompilationUnitContext Tree,
     IReadOnlyList<Antlr4.Runtime.ParserRuleContext> Texts,
@@ -53,9 +54,8 @@ internal sealed record GroupBindContext(
 /// One declared GROUP pass of the bind pipeline (P6 Step 3): the <see cref="IPassInfo"/> contract plus the work it
 /// runs over the WHOLE compilation (<see cref="GroupBindContext"/>). These are the middle-end passes that need
 /// every unit's BOUND tree — procedure binding, whole-group usage collection, the storage-form computation — and,
-/// terminally, the <c>VersionConformancePass</c>. The manifest is <c>BindPipeline.GroupTail</c>; the runner is
-/// <c>BinderDriver.Bind</c>; the order is validated together with the per-unit prefix by
-/// <c>BindPipeline.ValidateFullChainOnce</c>.
+/// terminally, the <c>VersionConformancePass</c>. The manifest is <c>CompilationGroupBinder.GroupTail</c>, over
+/// <c>BindPipeline.GroupTail</c>; its order is validated together with the per-unit prefix when it is made.
 /// </summary>
 internal sealed record GroupBindPass(string Name, PassPhase Requires, PassPhase Produces, PassFacility Serves, Action<GroupBindContext> Body)
     : IPassInfo

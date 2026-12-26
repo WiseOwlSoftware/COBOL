@@ -1,0 +1,21 @@
+{
+  "name": "FormattedDateFormatNotLiteral",
+  "code": "COBOL1517",
+  "id": "formatted-date-format-not-literal",
+  "severity": "error",
+  "title": [
+    "The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, ",
+    "SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal. Each function states the rule ",
+    "as its first argument rule (§2023:15.39.3 AR1: \"Argument-1 shall be a national or alphanumeric literal.\")."
+  ],
+  "citation": "ISO §2023:15.38.3 AR1 / §2023:15.39.3 AR1 / §2023:15.40.3 AR1 / §2023:15.41.3 AR1 / §2023:15.48.3 AR1 / §2023:15.79.3 AR1 / §2023:15.92.3 AR1",
+  "no1985Reason": "No1985LaterIntrinsic",
+  "doc": "COBOL1517 — formatted date format not literal.",
+  "arms": [
+    {
+      "name": "FunctionArgument1NationalAlphanumericLiteral",
+      "template": "FUNCTION {0} argument-1 shall be a national or alphanumeric literal, the date and time format ({1})",
+      "citations": []
+    }
+  ]
+}

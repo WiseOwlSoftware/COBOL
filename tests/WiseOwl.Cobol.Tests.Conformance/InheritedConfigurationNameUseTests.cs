@@ -262,7 +262,7 @@ public sealed class InheritedConfigurationNameUseTests
             """;
         var (ok, diags) = EditionHarness.Compile(source, 2002);
         Assert.False(ok);
-        Assert.Single(diags, d => d.Contains("COBOL2692", StringComparison.Ordinal));
+        Assert.Single(diags, d => d.Code == "COBOL2692");
         EditionHarness.AssertHasDiagnostic(diags, "'PB53MDIG' names two types of user-defined word in this source "
             + "element (paragraph-name and class-name)");
     }

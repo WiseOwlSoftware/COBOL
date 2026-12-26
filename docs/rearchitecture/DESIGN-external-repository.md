@@ -466,7 +466,7 @@ public static class ACCT_UPDATE
 }
 ```
 - **Names.** The class, the record structs, their members and the `Call` parameters are named by the ONE allocator of
-  §4.5 — `DataItem.Sanitize` of the word, then the smallest free `_2`, `_3`, … in source order — over a scope SEEDED
+  §4.5 — `CsNames.Sanitize` of the word, then the smallest free `_2`, `_3`, … in source order — over a scope SEEDED
   with that scope's reserved names: the enclosing type's own name (CS0542), the fixed members (`Call` and `Cancel` in
   the class; `AsImage` and `FromImage` in a record struct), the record struct's synthesized members (`Equals`,
   `GetHashCode`, `ToString`, `Deconstruct`, `PrintMembers`, `EqualityContract`) and the imported type names (§4.5:
@@ -690,8 +690,8 @@ and a "facade" that "forwards" are rewritten to that statement in the same chang
 
 ### 4.5 Namespaces and `__CobolModule`
 Every emitted type lives in the namespace `Cobol.<S>`, where `<S>` is the assembly simple name made ONE identifier by
-`DataItem.Sanitize` (each character a C# identifier cannot hold, `.` and `_` included, written `_uXXXX_`; a hyphen
-written `_`; a leading digit prefixed with `_` — an INJECTIVE mapping, `DataItem.IdentifierCharacters`), `CsNames.ModuleNamespaceOf`; a segment that is a C# keyword stays bare in metadata (`Cobol.class`) and the
+`CsNames.Sanitize` (each character a C# identifier cannot hold, `.` and `_` included, written `_uXXXX_`; a hyphen
+written `_`; a leading digit prefixed with `_` — an INJECTIVE mapping, `CsNames.IdentifierCharacters`), `CsNames.ModuleNamespaceOf`; a segment that is a C# keyword stays bare in metadata (`Cobol.class`) and the
 C# printer writes it `@`-escaped in the source (`CSharpTypeText.Namespace`), so
 `PAY.V2.dll` is `Cobol.PAY_u002E_V2` and never meets a type `V2` in `Cobol.PAY` (r7-ns: the dotted form is CS0434 in
 a host and CS0437 in a group), and `PAY-ROLL.dll` (`Cobol.PAY_ROLL`) and `PAY_ROLL.dll` (`Cobol.PAY_u005F_ROLL`) are
@@ -702,7 +702,7 @@ tells the run-time probe which type to invoke.
 **The one name allocator.** Every CLR name generated from a COBOL word — the internal record structs' members, the
 host-entry classes, the published record structs and their members, the `Call` parameters, OO classes and interfaces
 — comes from ONE function, `CsNames.Allocate(baseName, scope)` (`Binding/Model/CsNames.cs`): the base name (the
-`DataItem.Sanitize`d word, or a synthesized base such as `_impliedRecordF`) when it is free, else the smallest free
+`CsNames.Sanitize`d word, or a synthesized base such as `_impliedRecordF`) when it is free, else the smallest free
 `_2`, `_3`, … against the scope's claimed set, in source order. Each `CsNameScope` is SEEDED with its reserved names —
 the members the emitter itself writes there and the ones C# synthesizes (a record struct: `AsImage`, `FromImage` and
 the other image and leaf-vector members, `Equals`, `GetHashCode`, `ToString`, `PrintMembers`, …, in
@@ -719,7 +719,7 @@ members, so a word spelled the same (case-sensitively, as C# is) takes the next 
 namespace. The derivation is total: the using directives the emitter writes ARE
 `ImportedNamespaces`; the runtime side equals what Roslyn sees; and no string the compiler holds names a framework
 `System` type by simple name that the core-library derivation misses (`Console.Error.WriteLine` was one, now
-`global::System.Console…`). OO class, interface, method and property names are `DataItem.WordIdentifier`'s UPPER-CASE
+`global::System.Console…`). OO class, interface, method and property names are `CsNames.WordIdentifier`'s UPPER-CASE
 fold and so spell no imported type (the one all-capitals type, `BASE`, is the OO base class itself).
 **Every scope is also seeded with the C# reserved keywords:** `CsNames.CSharpReservedKeywords`,
 written in the model, which references no Roslyn, and equal to Roslyn's `SyntaxFacts` set, so a lowercase data-name `int` is allocated `int_2`. An allocated name is then the
@@ -1070,15 +1070,15 @@ Comparators (as the tree has them): `PrototypeSignatures.Same` →
 `OoConformance.SignatureDifference(DataItem, DataItem)` builds two run-time `ActivationDescription`s
 (`ActivationDescriptions.Of`, with the group's class table for `ObjectClasses` / `ObjectInterfaces`) and asks the
 runtime's ONE pair-mode relation, `ActivationSignature.SignatureDifference`; the description builder reads
-`ActivationDescriptions.ElementaryClauses` (its pointer clause is `PrototypeSignatures.NamedRestriction`, the TO phrase
-by the prototype it names; the description's content restriction is `PrototypeSignatures.SignatureRestriction`,
+`ItemDescriptions.ElementaryClauses` (its pointer clause is `PointerRestrictions.NamedRestriction`, the TO phrase
+by the prototype it names; the description's content restriction is `PointerRestrictions.SignatureRestriction`,
 the identity of the prototype's signature, which the pair-mode relation never reads: every pair-mode check and the signature graph compare the TO phrase by the prototype it names), `AnyLengthClausesOf`, `OfAddress`, `TypeIdentityKey`, `VariableLengthCompatibility.*` →
 `Atoms`, `ImagelessGroup`, `OoClassTable.LeafCarried`, `PictureClauseIdentity.*`; §2023:8.5.3.1: `StrongTypeModel.SameType` →
 `EquivalentTypeDeclarations` → `SameElementaryLayout` → `SameEssentialCharacteristics` →
 `DescriptionClauses.AlignedOrDynamicLengthMismatch` + `SameAnalyzedProfile` — `PicInfo` record equality with
 `EditingRules`, `RestrictedTypeName`, `RestrictedTypeDecl` and `RestrictedPrototypeName` set aside, then `EditingRules`
 element-wise, then a restricted data-pointer by `StrongTypeModel.SameRestriction` (the declaration it names, GR23) and a
-restricted program- or function-pointer by its USAGE clause's TO phrase, `PrototypeSignatures.NamedRestriction` (the prototype
+restricted program- or function-pointer by its USAGE clause's TO phrase, `PointerRestrictions.NamedRestriction` (the prototype
 it names, folded; never its signature's identity, which only a compilation holding the signature computes), under the
 enclosing comparison's `Comparison` assumption set; `BitLayout.*`; `DataItem.ImageWidth`/`ByteWidth`.
 | Member read | Read by | Schema field |
@@ -1087,12 +1087,12 @@ enclosing comparison's `Comparison` assumption set; `BitLayout.*`; `DataItem.Ima
 | `RedefinesTargetName` on subordinates | `ByteWidth`, `ImageWidth`, `Atoms` (§2023:8.5.1.12.1: "any subordinate data items that specify the REDEFINES clause, and all data items subordinate to those data items, are ignored"), `BitLayout` | `RedefinesTarget` |
 | `Occurs`, `OccursSpec.DependingOperand`, `IsDynamicTable` | `ByteWidth`, `Atoms`, `VariableLengthCompatibility` | `Occurs`, `OccursDepending` (word inside the record, else `"<outside>"`) with `OccursDependingEntry` (its entry's preorder index, present exactly when the word is inside the record), `OccursDynamic` |
 | `IsDynamicLength`, `DynMaxSize`, `DynStructure` | `DescriptionClauses`, `Atoms`, `ImagelessGroup`, `IsImageCapable`, `ActivationDescriptions.Of` | `DynamicLength`, `DynMaxSize`, `DynStructure` → `StructureRecord` (definition) |
-| `IsAnyLength`; `IsAligned`, `Justified`, `BlankWhenZero`, `Synchronized` | `SignatureDifference`, `ActivationDescriptions.AnyLengthClausesOf`, `DescriptionClauses`, `ActivationDescriptions.ElementaryClauses`, `SameEssentialCharacteristics` | the five booleans |
+| `IsAnyLength`; `IsAligned`, `Justified`, `BlankWhenZero`, `Synchronized` | `SignatureDifference`, `ItemDescriptions.AnyLengthClausesOf`, `DescriptionClauses`, `ItemDescriptions.ElementaryClauses`, `SameEssentialCharacteristics` | the five booleans |
 | `StrongType`, `TypeName`, `IsTypedef`, `DeclaresStrongType`, `IsExternalTypedef`, `ExternalFromType`, the TYPE anchor | `StrongTypeModel.*` | the six facts + `TypeDeclaration`; `TypeDeclarations` |
 | `GroupUsage`, `IsAsIfElementary`, `AsIfPic` | `ActivationDescriptions.Of` (as-if-elementary arm) | `GroupUsage` |
 | `HasBitDescendant`, bit positions; `IsImageCapable`, `BoundaryImageCapable`, `CurrentExtentImageCapable` | `ByteWidth`, `SameType`, `SameElementaryLayout`; Tier-C arms, `ActivationDescriptions.Of`, `LeafCarried` | derived at decode from the recorded tree |
-| `Pic` — every member, including `ObjectRef` (`Kind, Name, Factory, Only, Formal`), `RestrictedTypeName/Decl`, `RestrictedPrototypeName`, `_digitPositions`, `EditingRules`, `LocaleEdit`, `Clause` | `SameAnalyzedProfile`, `ActivationDescriptions.ElementaryClauses` arms (the object-reference and pointer clauses included), `ClrTypeName` | `PicRecord`: every member; the restriction names as written beside `RestrictedTypeDeclaration` and `RestrictedPrototype` (indexes, §6.2 rule 4); `ObjectRefName` beside `ObjectRefIdentity` (§6.4); `DigitPositions` nullable so the backing round-trips (`SameAnalyzedProfile` and the key read the resolved `DigitPositions`, never the backing) |
-| `DataItem.RestrictedPrototype`, `PointerRestrictionIdentity` (a restricted program- / function-pointer's resolved prototype and the identity of its signature) | `PrototypeSignatures.NamedRestriction`, `SignatureRestriction`, `StampContentRestrictions` | not recorded as such: rebuilt at decode from `RestrictedPrototype` → `ReferencedPrototypes` and stamped (§6.4) |
+| `Pic` — every member, including `ObjectRef` (`Kind, Name, Factory, Only, Formal`), `RestrictedTypeName/Decl`, `RestrictedPrototypeName`, `_digitPositions`, `EditingRules`, `LocaleEdit`, `Clause` | `SameAnalyzedProfile`, `ItemDescriptions.ElementaryClauses` arms (the object-reference and pointer clauses included), `ClrTypeName` | `PicRecord`: every member; the restriction names as written beside `RestrictedTypeDeclaration` and `RestrictedPrototype` (indexes, §6.2 rule 4); `ObjectRefName` beside `ObjectRefIdentity` (§6.4); `DigitPositions` nullable so the backing round-trips (`SameAnalyzedProfile` and the key read the resolved `DigitPositions`, never the backing) |
+| `DataItem.RestrictedPrototype`, `PointerRestrictionIdentity` (a restricted program- / function-pointer's resolved prototype and the identity of its signature) | `PointerRestrictions.NamedRestriction`, `SignatureRestriction`, `StampContentRestrictions` | not recorded as such: rebuilt at decode from `RestrictedPrototype` → `ReferencedPrototypes` and stamped (§6.4) |
 | `Renames` | `AtomsOf` | not applicable (a formal is level 01/77, §2023:14.2.2 SR1) |
 | `CobolName` | diagnostics; REDEFINES/ODO targets inside the record | `Name` |
 Not recorded (emitter facts): `ClrName`, `Uid`, carrier field names, `StoreAsImage`, `RedefinesClass` tiers, VALUEs,
@@ -1104,8 +1104,8 @@ not the invariant: `RestrictedTypeDecl` is a `DataItem` reference (the twin's is
 and decoded for ANOTHER element the restriction names are that element's words (§8.7). The invariant is the
 normalization `SameAnalyzedProfile` already applies — the four restriction members set aside, every other member
 record-equal (so `_digitPositions` and every future member are seen), `EditingRules` element-wise, and the
-restrictions equal by their relations (`SameRestriction`, `PrototypeSignatures.NamedRestriction` and
-the two pointers' `PrototypeSignatures.SignatureRestriction`s equal) — plus, for the activation
+restrictions equal by their relations (`SameRestriction`, `PointerRestrictions.NamedRestriction` and
+the two pointers' `PointerRestrictions.SignatureRestriction`s equal) — plus, for the activation
 description, `ActivationSignature.SignatureDifference` null in both directions (an `ActivationDescription` holds arrays,
 so record `==` is reference equality on them). **Data-names and intermediate grouping are recorded and never
 compared:** `Name` fields serve diagnostics, the host surface and the REDEFINES/ODO targets inside one record;
@@ -1155,7 +1155,7 @@ the group.
   **Correction (§8.7, names in descriptions):** a description's `Name` is already the RESOLVED definition's name in the group's
   one class table, not the word written (`OoDataBinder.DescribeNamedReference`), so the importer needs no
   per-element word to decode a record into: an imported class's `Name` is its table key `class "<identity>"`
-  (`OoClassTable.ImportedKey`; a quote and a space are in no COBOL word, so it is neither a group class's word nor another
+  (`OoClassSymbol.ImportedKey`; a quote and a space are in no COBOL word, so it is neither a group class's word nor another
   identity's), and `RepositoryCodec.Names` is the ONE derivation of what the importing group calls each identity a record names
   (the resolver's provider and `--repository-check` both read it). `RepositoryScope` (the renamed `OoRepositoryScope`) therefore
   maps a written word to an identity only; the reverse map and the program-prototype and structure rows this section's first
@@ -1173,7 +1173,7 @@ the group.
   §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
   conformance of §2023:9.3.8.2.3 rules 3 and 6 and the signature itself (§2023:8.13 "the description of the
   parameters", §2023:13.7.3 SR2) — compares the USAGE clause's TO phrase by the prototype it NAMES, its folded
-  externalized name (`PrototypeSignatures.NamedRestriction`; docs/CONFORMANCE.md D-RP1). So the §2023:8.5.3.1
+  externalized name (`PointerRestrictions.NamedRestriction`; docs/CONFORMANCE.md D-RP1). So the §2023:8.5.3.1
   keys two compilations compare (`ActivationDescription.StrongType`, `PointerType`) are the same text whether or not a
   compilation holds the prototype's signature, and a signature describes its pointer formals by name — the TO phrase and,
   for a typed formal, the type declaration it references (`PointerType`; §2023:8.13 "type declarations required for the
@@ -1223,7 +1223,7 @@ the group.
   `DynStructure?.Name`), which `SignatureDifference` reads, so the compile-time and run-time answers stay one. The tree
   compared the folded NAME in both places (`DescriptionClauses.cs`, `ActivationDescriptions.cs`'s `|DYNAMIC LENGTH`
   clause). The record holds the definition (`StructureRecord`) and every comparison uses it: `DynamicLengthStructure.DefinitionKey` (the PREFIXED phrase, DELIMITED, the physical structure; never the
-  name) is what `DescriptionClauses.AlignedOrDynamicLengthMismatch`, `ActivationDescriptions.ClausesOf` and
+  name) is what `DescriptionClauses.AlignedOrDynamicLengthMismatch`, `ItemDescriptions.ClausesOf` and
   `StrongTypeModel.EssentialCharacteristicsKey` compare, inside the same call-ABI bump as the restriction identity; the
   phrase a reader sees keeps the name.
 - **RAISING, INHERITS, IMPLEMENTS, expansion actuals, skeleton resolutions**: externalized identities;
@@ -1267,7 +1267,7 @@ so where each method's body is. The contract an imported class's module keeps, a
 record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
 OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
-`DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
+`CsNames.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
 lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New` and
 `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
 a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
@@ -1494,14 +1494,14 @@ The steps of determination D-R3 (§8.3), for a program:
    externalized name is that program's, so CALL, CANCEL and ADDRESS OF PROGRAM reach it, and the run-time list of the programs that have a
    program-specifier (`ConfigurationFacts.ProgramSpecifierNames`, §2023:14.2.3 GR9) holds it. A program selected by its
    externalized name while another declares the word draws REPO-13.
-5. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallBinder.ResolvePrototype` — not that it is undeclared).
+5. None → REPO-1; the prototype is not registered (a CALL, CANCEL or CALL … AS through it is COBOL1760, whose sentence says the word is declared but unanswered — `CallTargetResolver.ResolvePrototype` — not that it is undeclared).
 `ProgramPrototype.Signature` is non-nullable (every prototype is resolved with a signature, c) included). The CALL it
 binds is the existing one (§4.2), describing its operands when the callee is compiled elsewhere.
 A CALL or CANCEL through the prototype locates that ONE program, not its name in the scope of the calling program: it passes
 `ProgramPrototype.ScopePath`, the path of the program that directly contains the named one, as the run-time table's `callerPath`. The path is
 empty for an outermost program, so a contained or COMMON program of the same name is never reached (GR10 a), and it is the container's path for
 a containing definition that is itself contained (§2023:8.4.6.8). `CALL literal-1 AS program-prototype-name-1` calls the program the LITERAL reaches
-(§2023:14.9.4.4 GR3b); the call counts as one of the prototype's own definition only when `BinderDriver.ProgramVisibleFrom` reaches that definition.
+(§2023:14.9.4.4 GR3b); the call counts as one of the prototype's own definition only when `ProgramNameVisibility.ReachedFrom` reaches that definition.
 ADDRESS OF PROGRAM takes the address of an outermost program only (§2023:8.4.3.13.4 GR2), so a prototype whose `ProgramPrototype.Container` is not null,
 which is a containing definition that is itself contained, is refused there with COBOL2157.
 
@@ -1609,7 +1609,7 @@ identity: `ImportClass`, `ImportedClasses`), and each source element's `Reposito
 built by the ancestor walk of its REPOSITORY paragraphs) maps a written word to the identity its specifier states
 (`literal ?? word`, §2023:12.3.8.4 GR2). The names a description carries are the class
 table's keys, not per-element words (a description names the RESOLVED definition, `OoDataBinder.DescribeNamedReference`), so
-an imported symbol's `Name` is the key `class "<identity>"` (`OoClassTable.ImportedKey`) and decoding a record for any
+an imported symbol's `Name` is the key `class "<identity>"` (`OoClassSymbol.ImportedKey`) and decoding a record for any
 element needs no per-element word: `RepositoryCodec.Names` maps every identity a record names to the table's name for it
 (importing the class on the way). The reverse map this section first gave the scope, and the program-prototype and
 structure rows, have no reader (a restricted pointer's prototype is identified by its signature's identity, a structure by its
@@ -1765,7 +1765,7 @@ accessors; `Raising`. `OoClassTable.Import(symbol)` registers by IDENTITY (§8.7
 checks — reads the symbol as a source one.
 `OoSymbolOrigin` is the class symbol's origin
 (`OoClassSymbol.Origin`; `Imported` carries `ImportedFrom(path, mvid, module namespace)`). The class table asks an
-`IOoImporter` (implemented by `ImportedOoSymbols` over `RepositoryIndexCache`, built by `BinderDriver.Bind` BEFORE the table and handed to
+`IOoImporter` (implemented by `ImportedOoSymbols` over `RepositoryIndexCache`, built by `CompilationGroupBinder.Bind` BEFORE the table and handed to
 `OoClassTableBuilder.Build`) for an identity no group definition and no earlier import claims: `ImportClass` registers the
 symbol before `Complete` decodes it (a method that takes its own class names the identity being imported), so the import
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
@@ -1948,7 +1948,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
 - *Placement (a) reports where the expansion was asked for*: every diagnostic of the sub-compilation, error and warning
   alike, is returned by `ExpansionAssemblies.Write` relabelled by `AtTheEntry` to the EXPANDS entry (`ExpansionToWrite.RequestedAt`, the
   file, line and column the user's source names) with `[in the expansion 'NAME']` after the message, never to the throw-away file the
-  text was compiled from. The warnings ride `CompilerDriver.Result.Warnings` on every outcome, and the CLI names the generated C# of a
+  text was compiled from. The warnings ride `CompilerDriver.Result.Diagnostics` on every outcome, and the CLI names the generated source of a
   backend failure only when that file exists.
 - *Who answers for the text of an expansion*. The group binds the text of every expansion it makes, to type
   its callers, wherever the expansion is placed; so a text that another compilation also compiles, or already compiled, is bound twice.
@@ -1971,7 +1971,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     compilation that made it, so `ExpansionPlacementPass` withdraws the group's report as it places the import (§2023:9.3.12: an expansion "is
     treated in all respects the same as if it were a class that is not a parameterized class", and a compilation reports nothing of a class
     it imports). Errors are never withdrawn (an error of the group's bind stops the compilation before any sub-compilation runs).
-  - *The text of a repository skeleton is screened as the written tree is* (`GroupBindContext.Texts`, built by `BinderDriver.CollectUnits`:
+  - *The text of a repository skeleton is screened as the written tree is* (`GroupBindContext.Texts`, built by `SourceUnitForest.Collect`:
     the written tree, then each such expansion whose recorded state binds as the group's at the entry, `CompileState.BindsAs`). The
     edition pass's parse-tree arm (COBOL0903 for NEXT SENTENCE), the expression-formation, declined-facility and closed-format screens walk
     every member, so placement (b) reports what placement (a)'s own compilation reports; under another state the group's screens would not
@@ -1992,15 +1992,15 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     screen's gates are introductions and its rules errors, which the published skeleton passed under the same state, so it reports nothing of
     such a text today and asks it so that the next warning-severity gate needs no site. Every screen of the text skips the tokens the client wrote into it, asked
     of ONE type, `ClientWrittenTokens.Contains` (the two frontend screens, and the word-length and reserved-word funnel of
-    `VersionConformancePass.ParseArm.VisitCobolWord`). A token of a text the group parsed carries the answer
+    `CobolWordGate.CheckCobolWord`). A token of a text the group parsed carries the answer
     (`ExpansionToken.ClientWritten`, set by `OoExpansion.SubstitutedTokens` on each actual, the renamed header and END header, and the
     externalized-name phrases of the entry and of an actual). The text of an expansion compiled in an assembly of its own is lexed again from a
     file, so its tokens carry none: `ExpansionOrigin.ClientWritten` records the texts of the client's tokens, `ExpansionToWrite` carries them,
     and the compilation is handed them (`Options.ClientWritten`, read through `EditionContext.ClientWritten`). Those are the written tree's own
     words, which the walk of the written tree screens at the place the client wrote them, so a fault of the client's is one report in every
     placement and the EXPANDS entry carries only the skeleton's own words.
-  *Representation:* `CompilerDriver.Result.Errors` and `Warnings` stay strings; the duplicate was two owners of one text, not the
-  string form, so ownership is decided where the diagnostic is raised and the strings need no structure to be de-duplicated.
+  *Ownership:* the duplicate was two owners of one text, so ownership is decided where the diagnostic is raised, and the driver's one
+  list (`CompilerDriver.Result.Diagnostics`) needs no de-duplication.
 - *Residual, stated:* an expansion of a skeleton published under another `CompileState` than this group's whose code also names a class of
   this group can live neither in an assembly of its own nor, bound under this group's state, in the group's module: it is COBOL2240. So is
   an expansion of such a skeleton whose own assembly's file (`<externalized name>.dll`) already holds the same expansion made over other
@@ -2215,15 +2215,15 @@ work edits the same member.
 | `CallEmitter.ArgText` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallEmitter.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
 | `PublishedRecordEmitter` | A group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share with `RecordStructEmitter`; the emitter renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
-| `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` apply `RepositoryNameRule`'s D-R3) and the metadata provider (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
+| `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` apply `RepositoryNameRule`'s D-R3) and the metadata provider (§8.0) | `CompilationGroupBinder.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
 | `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
 | `ObjectRefDescriptor`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` | `Target` on the descriptor; `ClrTypeName` over `Target`; the description's class facts are folded EXTERNALIZED names (§6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `ObjectReferenceFacts.SetOperand`, `OoSignatureNodes.ReturnProjection`, `OoConformance`, `SetBinder` Format 5 |
 | `DescriptionClauses`, `ActivationDescriptions`, `RaisingTarget` | A dynamic-length structure compares by its DEFINITION key (§6.4, `DynamicLengthStructure.DefinitionKey`); `ClassRaisingCovered` reads `RaisingTarget.Target` | `StrongTypeModel`, `OoConformance`, `RaisingTarget` |
-| `DataItem.RestrictedPrototype`, `DataItem.PointerRestrictionIdentity`, `PrototypeSignatures.NamedRestriction` / `SignatureRestriction` / `Identity` | Attached by `DataBinder.ResolveRestrictedPrototypes` and stamped by `PrototypeSignatures.StampContentRestrictions` from `BinderDriver.ResolvePointerRestrictions`, before every signature check. What a restricted program- or function-pointer may CONTAIN is its prototype's SIGNATURE (§2023:13.18.60.4 GR25 / GR26), read through `ActivationDescription.ContentRestriction` by the SET relation alone; every other relation, the signature itself included, reads the TO phrase by name through `ActivationDescription.Clauses`; `PicInfo.RestrictedPrototypeName` is the written name. `RepositoryCodec.Decode` rebuilds `RestrictedPrototype` from `ReferencedPrototypes` with a `PrototypeOrigin` per row, so a decoded pointer may contain what its decoded SIGNATURE allows (§6.4). The content identity is canonical, `SIG <hex>`, group-independent, equal exactly when `Same` holds; a signature describes a pointer formal by the prototype it names, so the identity is a hash of the signature's own key | `ActivationDescriptions` (`ElementaryClauses`, `OfAddress`), `OoConformance`, `OoBinder`, `BinderDriver`, `OoDriver` |
+| `DataItem.RestrictedPrototype`, `DataItem.PointerRestrictionIdentity`, `PointerRestrictions.NamedRestriction` / `SignatureRestriction` / `Identity` | Attached by `DataBinder.ResolveRestrictedPrototypes` and stamped by `PrototypeSignatures.StampContentRestrictions` from `PointerRestrictionResolver.Resolve`, before every signature check. What a restricted program- or function-pointer may CONTAIN is its prototype's SIGNATURE (§2023:13.18.60.4 GR25 / GR26), read through `ActivationDescription.ContentRestriction` by the SET relation alone; every other relation, the signature itself included, reads the TO phrase by name through `ActivationDescription.Clauses`; `PicInfo.RestrictedPrototypeName` is the written name. `RepositoryCodec.Decode` rebuilds `RestrictedPrototype` from `ReferencedPrototypes` with a `PrototypeOrigin` per row, so a decoded pointer may contain what its decoded SIGNATURE allows (§6.4). The content identity is canonical, `SIG <hex>`, group-independent, equal exactly when `Same` holds; a signature describes a pointer formal by the prototype it names, so the identity is a hash of the signature's own key | `ActivationDescriptions` (`ElementaryClauses`, `OfAddress`), `OoConformance`, `SetObjectReferenceBinder`, `CompilationGroupBinder`, `OoDriver` |
 | `OoClassTableBuilder.Build`; `OoClassSymbol.Origin`; `RepositoryScope` | `OoSymbolOrigin` (`Imported` carries `ImportedFrom(path, mvid, module namespace)`); `ObjectClassNames.ImportClass` / `ImportedClasses`, `ImportedTypes.Assemblies` on `BoundCompilation.Imported`; `RepositoryScope` maps words to identities only (§8.7); `IOoImporter` | `ObjectClassNames`, `OoEmitter.EmitClassUnit` (skips imported), `ResolveOverrides`, `OoExpansion` |
-| `OoExpansion.Expand` | Resolver-driven; imported skeletons re-parsed under their recorded `CompileState` with recorded resolutions; the `ExpansionKey`; import by key; placement (4a)/(4b); stale detection (REPO-9 with the referencing assemblies); publishes keys and skeleton records (§10.5) | `BinderDriver`, `FragmentParse.ParseTokens` (a `CompileState` parameter), the binder's option-dependent arms, `CompilerDriver`, `RepositoryIndex` (`AssemblyRef` listing) |
-| `BinderDriver.ProgramPrototypesOf` / `UserFunctionsOf` | Every PROGRAM and FUNCTION specifier resolves here; `ResolvePointerRestrictions` asks for every forest before any signature is compared or any body binds, and REPO-1 is reported once per specifier (`RepositoryResolver.ReportUnanswered`, keyed by the specifier a contained program inherits). `ResolveRepositorySpecifiers` is not a separate pass: it would be a second walk of the same tables. `ProgramSpecifier` carries its entry (`At`) as `FunctionSpecifier` does | `BinderDriver`, `OoDriver.BindClassData` |
+| `OoExpansion.Expand` | Resolver-driven; imported skeletons re-parsed under their recorded `CompileState` with recorded resolutions; the `ExpansionKey`; import by key; placement (4a)/(4b); stale detection (REPO-9 with the referencing assemblies); publishes keys and skeleton records (§10.5) | `CompilationGroupBinder`, `FragmentParse.ParseTokens` (a `CompileState` parameter), the binder's option-dependent arms, `CompilerDriver`, `RepositoryIndex` (`AssemblyRef` listing) |
+| `BinderDriver.ProgramPrototypesOf` / `UserFunctionsOf` | Every PROGRAM and FUNCTION specifier resolves here; `ResolvePointerRestrictions` asks for every forest before any signature is compared or any body binds, and REPO-1 is reported once per specifier (`RepositoryResolver.ReportUnanswered`, keyed by the specifier a contained program inherits). `ResolveRepositorySpecifiers` is not a separate pass: it would be a second walk of the same tables. `ProgramSpecifier` carries its entry (`At`) as `FunctionSpecifier` does | `CompilationGroupBinder`, `OoDriver.BindClassData` |
 | `OoNameResolution.Resolve` message | "no … is defined in this compilation group" adds "and no information exists for it in the external repository" | — |
 | `RoslynBackend.Compile(csharp, path, name, OutputKind)` | A library for a group with no main unit; `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2); GUID temp + retrying rename (§7.5), `Backend.CSharp/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
 | `BackendOptions`; `CompilerDriver.Options` | `BackendOptions.RepositoryReferences`; `Options.RepositoryPaths`, `ReferencePaths`, `RepositoryCheck = true`, `RepositoryUpdate = true` and the options `--repository`, `--reference`, `--repository-check on|off`, `--repository-update on|off` (`CliOptions`; the one on/off parser `Program.TryParseOnOff`); the driver builds the bind's `RepositorySearchSpace`; `--repository-update` reaches the binder through `EditionContext.RepositoryUpdate` and is stated as `BoundCompilation.PublishesSignatures`; `BackendOptions.AssemblyName` is the output file's base name. `OutputKind` is `Compile`'s parameter, not an option (§10.2) | `WiseOwl.Cobol.Cli BuildParser`, test harnesses |
@@ -2233,7 +2233,7 @@ work edits the same member.
 | `NonCobolActivatorReturnTests`, `FunctionLocateResourceWitnessTests`, `InterProgramFileDifferentialTests` | Reach the module through `EnsureRegistered` named by `[CobolRepository(Registrar)]` (the witness fixture carries the record and a throwing `EnsureRegistered`); the activator test is a host of the generated entries (`Cobol.L1HSTGB.L1HSTGB.Call()` inside `RunUnit.Run`) | — |
 | `docs/CONFORMANCE.md` DOC-A.1-65, -116, -141, -167 | Describe the host entry (§9.4's DOC-A.1-141 text; the other three name the entry, `EnsureRegistered` and the exception contract) | — |
 | Goldens pinning specifier resolution (§8.3 D-R3) | The in-group REPO-13 (COBOL2969) goldens, and REPO-13 across the repository and the word reaching a later-compiled unit as WiseOwl multi-unit cases (§17.1) | — |
-| `OoStandardClasses` comment; XML remarks in `PrototypeSignatures`, `RestrictedPrototype`, `BinderDriver`, `ProgramPrototype`, `GroupRepositoryProvider`, `BoundCallProgram`, `ProgramTable` | State this design: the registry is not the repository, and the signature class is group-independent | — |
+| `OoStandardClasses` comment; XML remarks in `PrototypeSignatures`, `RestrictedPrototype`, `CompilationGroupBinder`, `ProgramPrototype`, `GroupRepositoryProvider`, `BoundCallProgram`, `ProgramTable` | State this design: the registry is not the repository, and the signature class is group-independent | — |
 
 ---
 
@@ -2390,7 +2390,7 @@ guarded on both sides of the boundary, each by a recorded version.**
 - **The .NET name of a method states its description.** The CLR finds a method by its name and its .NET parameter types, and `PIC 9(4)` and `PIC 9(2)V99` are one .NET type. An invocation binds only a method whose parameters and returning item match it (§2023:9.3.6), so the name of a method that has any ends with a digest of
   their descriptions, `SHOW_s1a2b3c4d5e6f7081` (`NamingConvention.DescribedMethodName`): the first sixteen hexadecimal digits (64 bits) of the SHA-256 of `MethodSignatureKey.Of`. A module compiled against another description names a method that does not exist, and that is the case of the member that is gone, above: found at the first use, looked for in the class of the object,
   and otherwise EC-OO-METHOD. An INVOKE, an inline invocation, a property, SUPER and an override in another module are told in the one way, and a call that finds its method pays nothing.
-  - *Methods that conform have one digest.* An override and the method it overrides, and a method and the prototype it implements, are one .NET member, so the key is what the conformance between interfaces compares (§2023:9.3.8.2.3), made by the same function (`ActivationDescriptions.OfInterfaceConformance`): the number of parameters; for each, BY VALUE or BY REFERENCE,
+  - *Methods that conform have one digest.* An override and the method it overrides, and a method and the prototype it implements, are one .NET member, so the key is what the conformance between interfaces compares (§2023:9.3.8.2.3), made by the same function (`ItemDescriptions.OfInterfaceConformance`): the number of parameters; for each, BY VALUE or BY REFERENCE,
     OPTIONAL and the description. In a description the clauses are normalized (`PIC XX` is `PIC X(2)`, `COMP-3` is `PACKED-DECIMAL`), the currency string and the decimal point are resolved, names are left out, and an alphanumeric group is the item `PIC X(n)` of its length. A strongly-typed group is keyed by its type, a variable-length group by the place and kind of its variable-length items, an object
     reference by its class or interface and the FACTORY and ONLY phrases. SYNCHRONIZED is not in the key, because the rules do not compare it. The clauses are described as the newest edition does at every edition, so a class compiled at another edition keeps its names.
   - *A slot has one name.* `OverrideResolver.NameMethodSlots` names an override chain and the prototypes it implements together, so an override always has the name of what it overrides, also when that is a method of an imported class, whose name its module has fixed.
@@ -2591,7 +2591,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   `SameAnalyzedProfile` normalization of `PicInfo` (§6.3): record equality with `EditingRules`, `RestrictedTypeName`,
   `RestrictedTypeDecl` and `RestrictedPrototypeName` set aside (the synthesized `==`, so `_digitPositions` and every
   future member are seen), `EditingRules` element-wise, the two restriction names equal as written (one scope), and
-  `SameRestriction` true and the two `PrototypeSignatures.SignatureRestriction`s equal, so the decoded pointer's `PointerRestrictionIdentity` equals
+  `SameRestriction` true and the two `PointerRestrictions.SignatureRestriction`s equal, so the decoded pointer's `PointerRestrictionIdentity` equals
   the original's — the identity of the DECODED signature (§6.4), so equal identities say "same signature", never "same
   name". Beside it, for every `ReferencedPrototypes` row,
   `PrototypeSignatures.Same(original prototype's signature, decoded signature)` holds. A record that dropped, reordered

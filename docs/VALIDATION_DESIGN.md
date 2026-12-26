@@ -25,20 +25,20 @@ semantics).
 - **Channels** (`Binding/EditionContext.cs`): `Diagnostics` is ERRORS-ONLY (any entry fails the
   compile); `Warnings` never fails; **`Removed(code,msg)` is THE severity seam** — error strict / warning
   permissive; one policy, every emit site. Carriers: `CompilerDriver.Options.Edition` (its `EditionInfo.Permissive`),
-  `Result.Warnings` (every outcome), CLI `--permissive`, warnings always printed to stderr.
+  the warnings of `Result.Diagnostics` (every outcome), CLI `--permissive`, warnings always printed to stderr.
 - **The pass** (`Validation/VersionConformancePass.cs`): THE single post-bind edition-conformance pass — a
-  TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`BindPipeline.GroupTail`;
-  Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `BinderDriver.Bind`, so the Bind
+  TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`CompilationGroupBinder.GroupTail`;
+  Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `CompilationGroupBinder.Bind`, so the Bind
   result already carries every edition diagnostic and the driver HALTs before emit if errors are present (no
-  codegen on an errored tree). The **parse-tree arm** (`ParseArm`, a visitor over the generated
+  codegen on an errored tree). The **parse-tree arm** (`ConformanceWalk`, a visitor over the generated
   `CobolParserCoreBaseVisitor<object?>` — no listener is generated) fires every SYNTACTIC introduction/removal/
-  phrase gate + the `VisitCobolWord` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
+  phrase gate, each in the `ConstructGate` of the grammar fragment that defines its rule (`Validation/EditionGates/`), + the `CobolWordGate` §2023:8.9 reserved-word funnel on the construct's RECOGNITION; the **bound-tree
   arm** fires only the genuinely-SEMANTIC gates whose identity is a RESOLVED bound fact (MOVE figurative-category,
   plus the gates conditioned on file-organization / access-mode / USAGE / pointer-category). Recognition-based
   syntactic gating is required so an introduction gate names its edition even when the below-edition construct
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
-  PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct once among the FORMAT PHRASES of one
-  statement or entry (`ParseArm.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
+  PARSE node is always present. Every parse-arm gate goes through `ConformanceWalk.Check`, which reports a construct once among the FORMAT PHRASES of one
+  statement or entry (`ConformanceWalk.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
   `...Entry` node's own phrases): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
   statusPhrase)*`, a data description entry's clauses in any order), is one construct whose repetition is the binder's own error
   (`ChoiceIndicators.AtMostOnce`). Every other occurrence (a subscript, a function call, a literal at another site) is independent
@@ -51,7 +51,7 @@ semantics).
   `file(line,col): ` shape the parse layer prints, through TWO structural mechanisms — no report site passes a
   location. (1) **The diagnostic CURSOR**: `IDiagnosticSink.Cursor` (a default no-op member) is positioned by the
   walkers with `using var _ = sink.At(ctx)` — `StatementBinder.BindStatement` per statement (nested statements
-  restore), `DataBinder.BindEntries` per entry (+ the FD/SD/SELECT/I-O-CONTROL/SPECIAL-NAMES/OBJECT-COMPUTER/RD/
+  restore), `DataEntryBinder.BindEntries` per entry (+ the FD/SD/SELECT/I-O-CONTROL/SPECIAL-NAMES/OBJECT-COMPUTER/RD/
   USING loops), `ProcedureTableBuilder` per declarative section / procedure unit, the post-build model passes at
   `DataItem.DeclaredAt` (captured from the cursor when the item is bound; a TYPE / SAME AS copy carries its template
   member's, so a fault of PLACEMENT born at the reference — the file-section ban on a dynamic-capacity table, the OCCURS
@@ -64,7 +64,7 @@ semantics).
   line and column and not the statement's first token (`DISPLAY`'s operand screens position per operand,
   `AcceptDisplayBinder.BindDisplay`). What the binder reports about an operand AFTER the
   resolution is positioned by the member that reports it, because the resolver's scope has closed: the expression mapping
-  (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
+  (`ArithmeticExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
   so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column.
   A pass that runs AFTER the
@@ -89,7 +89,7 @@ semantics).
   A new walker positions the cursor once at its loop; a new line-count-changing preprocessing stage is written
   MAPPED (its string overload = the mapped one's `.Text`). Tests: `DiagnosticPositionTests`,
   `SourceLineMapTests`, `conformance:cases/15.30.3-Returned-value-rules/pb82_exception_location_source_line`.
-- **The band** (`WiseOwl.Cobol.Editions/EditionCodes.cs`): 0900 introduction / 0901 reserved word / 0902 removed /
+- **The band** (`WiseOwl.Cobol.Editions/EditionCodes.g.cs`): 0900 introduction / 0901 reserved word / 0902 removed /
   0903 obsolete-archaic. Pinned pre-band codes kept: 0801/0802 (digit capacity), 0873 (DATA RECORDS),
   0810/0811 (ALTER / bare GO TO), 0882 (CALL ON OVERFLOW) — their sites route through `Removed()` unrenumbered.
 - **Reserved words**: `scripts/gen-reserved-words.ps1` derives the

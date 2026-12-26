@@ -2,7 +2,7 @@
  "rule-id": "RV-15.30.1-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/14.9.9-CONTINUE/pb241_continue_bare_equals_after_zero",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.30.1 p2: MOVE FUNCTION EXCEPTION-LOCATION TO the PIC X(80) item S-LOC; a national-typed function is refused there.",

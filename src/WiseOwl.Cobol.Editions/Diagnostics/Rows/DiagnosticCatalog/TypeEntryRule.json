@@ -1,0 +1,45 @@
+{
+  "name": "TypeEntryRule",
+  "code": "COBOL2150",
+  "id": "type-entry-rule",
+  "severity": "error",
+  "title": [
+    "A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS, CONSTANT RECORD, ",
+    "DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, PRESENT WHEN, ",
+    "PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING may."
+  ],
+  "no1985Reason": "No1985Type",
+  "doc": [
+    "A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of",
+    "SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy",
+    "(<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither",
+    "subject can own the clauses it carries), so leaving SR14 unenforced did not merely accept illegal source:",
+    "the subject's own PICTURE / USAGE / REDEFINES won, and silently DISCARDED the type's declared description",
+    "— <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> gave A a 5-digit numeric description the type",
+    "never declared."
+  ],
+  "arms": [
+    {
+      "name": "TypeClauseNotSpecifiedSameData",
+      "template": [
+        "{0}: the TYPE clause shall not be specified in the same data description entry with any clauses except BASED, CLASS, ",
+        "{cite0}DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS, PRESENT WHEN, PROPERTY, ",
+        "TYPEDEF, VALIDATE-STATUS, VALUE, and VARYING ({rule1}); this entry also specifies {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "CONSTANT RECORD, ",
+          "y2002": "",
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.16.3 SR14",
+          "later": "§2023:13.16.3 SR14",
+          "y2002": "§2002:13.14.2 SR13",
+          "y2014": "§2014:13.16.2 SR14"
+        }
+      ]
+    }
+  ]
+}

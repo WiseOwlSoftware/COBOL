@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The operand CLASSES a statement's identifier-position syntax rule can enumerate. Each member is one
 /// phrase the standard writes, read through the ONE §2023:8.5.2.1 Table-2 classifier
-/// (<see cref="IntrinsicArgumentRules.ClassOfItem"/>) and the ONE §2023:5.5 integer primitive
+/// (<see cref="ItemClass.ClassOfItem"/>) and the ONE §2023:5.5 integer primitive
 /// (<see cref="PicInfo.IsIntegerDescription"/>) — never a private category switch at the call site.</summary>
 [Flags]
 internal enum OperandClasses
@@ -83,7 +84,7 @@ internal sealed record OperandPosition(
 /// class-closed position is one row and one call.</para>
 /// <para>What is NOT a row: a position whose rule is not a class closure over an IDENTIFIER — the
 /// arithmetic-expression positions (§2023:8.8.1.1, <c>OperandContextRules</c>), the arithmetic resultants
-/// (<c>ExpressionBinder.ScreenResultant</c>, whose numeric-edited axis §2023:8.8.1.1 does not have), the PERFORM … TIMES
+/// (<c>ArithmeticReceiverBinder.ScreenResultant</c>, whose numeric-edited axis §2023:8.8.1.1 does not have), the PERFORM … TIMES
 /// count and the STOP/GOBACK status operand (each admits a LITERAL or a function as well, so it is screened on
 /// the bound shape by its own binder). DESIGN-binder-bound-tree.md §3.6 lists every position of both kinds.</para></summary>
 internal static class OperandPositions
@@ -207,14 +208,14 @@ internal static class OperandClassScreen
         // is national; otherwise … class and category alphanumeric" — never integer, numeric or index. A
         // reference-modified place is the one kind that denotes no declared item (Place.DenotedItem).
         if (p.DenotedItem is null) return OperandClasses.None;
-        return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
+        return ItemClass.ClassOfItem(p.Item) switch
         {
             null => Undecidable,
-            CobolClass.Index => OperandClasses.IndexDataItem,
-            CobolClass.MessageTag => OperandClasses.MessageTagItem,
-            CobolClass.Object => OperandClasses.ObjectItem,
-            CobolClass.Pointer => OperandClasses.PointerItem,
-            CobolClass.Numeric => OperandClasses.NumericElementaryItem
+            Table2Class.Index => OperandClasses.IndexDataItem,
+            Table2Class.MessageTag => OperandClasses.MessageTagItem,
+            Table2Class.Object => OperandClasses.ObjectItem,
+            Table2Class.Pointer => OperandClasses.PointerItem,
+            Table2Class.Numeric => OperandClasses.NumericElementaryItem
                 | (p.Pic is { IsIntegerDescription: true } ? OperandClasses.IntegerItem : OperandClasses.None)
                 | (p.Pic is { IsUnscaledInteger: true } ? OperandClasses.UnscaledIntegerItem : OperandClasses.None),
             _ => OperandClasses.OtherClassItem,
@@ -282,27 +283,26 @@ internal static class OperandClassScreen
 
     /// <summary>The enumerable classes of the temporary item an intrinsic function-identifier (or a counter
     /// register, "a temporary unsigned integer data item", §2023:8.4.3.15.4 GR1) references: the ONE integer classifier
-    /// (§2023:15.2 type 5, <see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>) and the ONE operand
+    /// (§2023:15.2 type 5, <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>) and the ONE operand
     /// category reader. A temporary item is never of class index.</summary>
     private static OperandClasses FunctionResultClasses(BoundOperand op) =>
-        IntrinsicResultType.IsIntegerOperand(op) ? OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem
-        : IntrinsicResultType.OperandCategory(op) is PicCategory.Numeric ? OperandClasses.NumericElementaryItem
+        OperandClass.IsIntegerOperand(op) ? OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem
+        : OperandClass.OperandCategory(op) is PicCategory.Numeric ? OperandClasses.NumericElementaryItem
         : OperandClasses.None;
 
     private static string DescribeFunctionResult(BoundOperand op, EditionInfo edition) =>
-        IntrinsicResultType.OperandCategory(op) is PicCategory.Numeric
+        OperandClass.OperandCategory(op) is PicCategory.Numeric
             ? "a numeric function-identifier, and " + edition.Cite(
                 "\"A function-identifier which references an integer or numeric function may be used only in an arithmetic "
                 + "expression\" (§1985:IV.4.3.8.3.3 SR4)",
                 "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2023:8.4.3.2.3 SR11)",
                 y2002: "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2002:8.4.2.2.2 SR9)",
                 y2014: "\"A numeric function shall not be specified where an integer operand is required\" (ISO §2014:8.4.2.2.2 SR11)")
-            : $"a function-identifier of category {(IntrinsicResultType.OperandCategory(op) is { } category ? ItemCategory.CategoryName(category) : "unknown")}";
+            : $"a function-identifier of category {(OperandClass.OperandCategory(op) is { } category ? ItemCategory.CategoryName(category) : "unknown")}";
 
     private static void Report(EditionContext edition, OperandPosition pos, string text, string what) =>
-        edition.Error(pos.Diagnostic,
-            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.RequirementIn(edition.Edition)} ({pos.RuleIn(edition.Edition)}); "
-            + $"'{text}' is {what}");
+        edition.Error(DiagnosticArms.StatementOperandRule.Reference.For(pos.Diagnostic), pos.Statement, pos.Operand, text,
+        pos.RequirementIn(edition.Edition), pos.RuleIn(edition.Edition), what);
 
     /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own
     /// edition's rule (COBOL-85 has no national category, and "the categories numeric, numeric edited, and alphanumeric edited
@@ -313,14 +313,14 @@ internal static class OperandClassScreen
             return $"reference-modified, which makes it {edition.Choose("alphanumeric", "alphanumeric or national")} "
                 + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6")})";
         if (p.Item.IsGroup) return "a group item";
-        return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
+        return ItemClass.ClassOfItem(p.Item) switch
         {
-            CobolClass.Index => "an index data item",
-            CobolClass.Numeric when p.Pic is { IsFloat: true } => "a floating-point numeric item",
-            CobolClass.Numeric when p.Pic is { IsIntegerDescription: false } => "a numeric item that is not an integer",
-            CobolClass.Numeric when p.Pic is { IsUnscaledInteger: false } => "an integer data item whose picture contains the symbol P",
-            CobolClass.Numeric => "an integer data item",
-            { } c => $"of class {IntrinsicArgumentRules.Name(c)}",   // the ONE Table-2 class spelling
+            Table2Class.Index => "an index data item",
+            Table2Class.Numeric when p.Pic is { IsFloat: true } => "a floating-point numeric item",
+            Table2Class.Numeric when p.Pic is { IsIntegerDescription: false } => "a numeric item that is not an integer",
+            Table2Class.Numeric when p.Pic is { IsUnscaledInteger: false } => "an integer data item whose picture contains the symbol P",
+            Table2Class.Numeric => "an integer data item",
+            { } c => $"of class {OperandClass.Name(c)}",   // the ONE Table-2 class spelling
             null => "of an undecidable class",
         };
     }

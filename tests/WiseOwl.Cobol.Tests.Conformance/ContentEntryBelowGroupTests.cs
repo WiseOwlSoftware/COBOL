@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -13,13 +14,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class ContentEntryBelowGroupTests
 {
-    private static List<string> Refusals(string data, int edition)
+    private static List<Diagnostic> Refusals(string data, int edition)
     {
         string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CEBG.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
             + data + "       PROCEDURE DIVISION.\n       MAIN-P.\n           STOP RUN.\n";
         var (ok, errors) = EditionHarness.Compile(source, edition);
-        var refusals = errors.Where(e => e.Contains("error COBOL", StringComparison.Ordinal) || e.Contains("COBOL1702", StringComparison.Ordinal)).ToList();
-        Assert.All(refusals, e => Assert.Contains("COBOL1702", e, StringComparison.Ordinal));
+        var refusals = errors.Where(e => e.ToString().Contains("error COBOL", StringComparison.Ordinal) || e.Code == "COBOL1702").ToList();
+        Assert.All(refusals, e => Assert.Equal("COBOL1702", e.Code));
         Assert.Equal(refusals.Count == 0, ok);
         return refusals;
     }
@@ -63,7 +64,7 @@ public sealed class ContentEntryBelowGroupTests
             + "           88  VALUE \"ABCD\" IS INVALID.\n"
             + "           05  Z TYPE T.\n"
             + "           05  Y PIC X(2).\n", 2023);
-        Assert.Contains(At(6), Assert.Single(refusals), StringComparison.Ordinal);
+        Assert.Contains(At(6), Assert.Single(refusals).ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -76,7 +77,7 @@ public sealed class ContentEntryBelowGroupTests
             + "           88  VALUE \"ABCD\" IS INVALID.\n"
             + "           05  Z SAME AS M.\n"
             + "           05  Y PIC X(2).\n", 2023);
-        Assert.Contains(At(5), Assert.Single(refusals), StringComparison.Ordinal);
+        Assert.Contains(At(5), Assert.Single(refusals).ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -90,7 +91,7 @@ public sealed class ContentEntryBelowGroupTests
             + "                   88  VALUE \"AB\" IS INVALID.\n"
             + "       01  R1 TYPE T.\n"
             + "       01  R2 TYPE T.\n", 2023);
-        Assert.Contains(At(5), Assert.Single(refusals), StringComparison.Ordinal);
+        Assert.Contains(At(5), Assert.Single(refusals).ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -106,6 +107,6 @@ public sealed class ContentEntryBelowGroupTests
             + "                   88  VALUE \"CD\" IS INVALID.\n"
             + "           05  Y PIC X(2).\n", 2023);
         Assert.Equal(3, refusals.Count);
-        foreach (int line in new[] { 4, 6, 7 }) Assert.Single(refusals, e => e.Contains(At(line), StringComparison.Ordinal));
+        foreach (int line in new[] { 4, 6, 7 }) Assert.Single(refusals, e => e.ToString().Contains(At(line), StringComparison.Ordinal));
     }
 }

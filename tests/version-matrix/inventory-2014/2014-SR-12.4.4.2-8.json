@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.2-8",
  "rule-digest": "0575efc1f613",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveFileCollating",
  "test-ref": "conformance:cases/12.4.5-File-control/pb742-record-key-on-sequential-file; conformance:cases/12.4.5-File-control/pb742-record-key-no-organization-clause; conformance:cases/12.4.5-File-control/pb742-collating-sequence-on-sequential-file; conformance:cases/12.4.5-File-control/pb742-indexed-format-on-sort-merge-entry; conformance:cases/12.4.5-File-control/SR-12_4_5_2-8; conformance-test:FileControlKeyRuleSpecTests.AKeyClauseOutsideItsFormat_IsRefusedAtEveryEdition",
- "notes": "§2014:12.4.4.2 SR8. Arms: RECORD KEY on a non-indexed file (pb742 record-key cases: the refusal would be lost); ALTERNATE RECORD KEY on a non-indexed file (the theory's two ALTERNATE rows, run at 85/2002/2014/2023); key-level COLLATING SEQUENCE on sequential (pb742-collating-sequence); SD entry (pb742-indexed-format-on-sort-merge-entry); accept on an indexed file (SR-12_4_5_2-8 output)."
+ "notes": "§2014:12.4.4.2 SR8. Arms: RECORD KEY on a non-indexed file (pb742 record-key cases: the refusal would be lost); ALTERNATE RECORD KEY on a non-indexed file (the theory's two ALTERNATE rows, run at 85/2002/2014/2023); key-level COLLATING SEQUENCE on sequential (pb742-collating-sequence); SD entry (pb742-indexed-format-on-sort-merge-entry); accept on an indexed file (SR-12_4_5_2-8 output). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating (the COLLATING SEQUENCE clauses of a file control entry are resolved by a type of their own (kb/Work PB7045))"
 }

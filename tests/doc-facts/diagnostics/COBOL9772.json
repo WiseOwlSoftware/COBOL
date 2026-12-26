@@ -6,7 +6,7 @@
       "id": "screen-global-placement",
       "severity": "error",
       "title": "The GLOBAL clause of a screen description entry is written on an entry that is not a level 1 entry with a screen-name. ISO §2023:13.17.3 SR2: \"If the GLOBAL clause is specified, the screen-name format of the entry-name clause shall be specified and level-number shall be 1.\"",
-      "rule": "ISO §2023:13.17.3 SR2",
+      "rule": "ISO §2023:13.17.3 / §2023:13.17.3 SR2",
       "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
     }
   ]

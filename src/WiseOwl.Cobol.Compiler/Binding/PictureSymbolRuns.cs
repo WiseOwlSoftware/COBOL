@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// bounded by the written string, never by a factor. Asked of the 64 M characters one at a time, the eleven such passes
 /// of <c>PictureAnalyzer.Analyze</c> and the composition rules cost a 30-second compile.
 /// <para>Built once from the expansion with a vectorized scan (<see cref="MemoryExtensions.IndexOfAnyExcept{T}(ReadOnlySpan{T}, T)"/>),
-/// which is the one pass over the characters; <c>PictureAnalyzer.TryExpandRepeats</c> still builds the string, because
+/// which is the one pass over the characters; <c>PictureCharacterString.TryExpandRepeats</c> still builds the string, because
 /// the edit mask, the clause identity and the run-time image are per-position by nature and as large as the item.</para>
 /// </summary>
 internal sealed class PictureSymbolRuns

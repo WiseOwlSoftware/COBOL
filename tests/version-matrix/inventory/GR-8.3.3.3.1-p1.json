@@ -2,8 +2,8 @@
  "rule-id": "GR-8.3.3.3.1-p1",
  "rule-digest": "8e5811f5cf4b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.CheckLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#LiteralOperandBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#LiteralOperandBinder.CheckLiteral",
  "test-ref": "conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_2-1; conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_3-4",
  "editions": "85,2002,2014,2023",
- "notes": "§2023:8.3.3.3.1. Fixed-point and floating-point numeric literals."
+ "notes": "§2023:8.3.3.3.1. Fixed-point and floating-point numeric literals. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.CheckLiteral (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NumericLiteralOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

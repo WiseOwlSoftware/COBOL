@@ -54,8 +54,8 @@ public sealed class RecoveryCategoryCascadeTests
     public void RejectedPicture_IsDiagnosedOnce_AtItsDeclaration(string stmt)
     {
         var diags = EditionHarness.GetDiagnostics(Prog(stmt), 2023);
-        Assert.Contains(diags, d => d.Contains("COBOL1934"));
-        Assert.All(diags, d => Assert.Contains("W-BAD", d));
+        Assert.Contains(diags, d => d.Code == "COBOL1934");
+        Assert.All(diags, d => Assert.Contains("W-BAD", d.Message));
         Assert.Single(diags);
     }
 
@@ -108,9 +108,9 @@ public sealed class RecoveryCategoryCascadeTests
         var diags = EditionHarness.GetDiagnostics(source, edition);
         // One diagnostic per refused entry, each the entry's own rule: W-BAD's and W-BAD-T's.
         Assert.Equal(2, diags.Count);
-        Assert.All(diags, d => Assert.Contains(code, d));
-        Assert.Single(diags, d => d.Contains("'W-BAD'"));
-        Assert.Single(diags, d => d.Contains("'W-BAD-T'"));
+        Assert.All(diags, d => Assert.Equal(code, d.Code));
+        Assert.Single(diags, d => d.Message.Contains("'W-BAD'"));
+        Assert.Single(diags, d => d.Message.Contains("'W-BAD-T'"));
     }
 
     /// <summary>kb/Work PB7383 — a refused description has no SIZE either. Its recovery profile's length is a storage placeholder
@@ -163,7 +163,7 @@ public sealed class RecoveryCategoryCascadeTests
         """;
         var diags = EditionHarness.GetDiagnostics(source, edition);
         Assert.Equal(3, diags.Count);
-        Assert.All(diags, d => Assert.Contains(code, d));
+        Assert.All(diags, d => Assert.Equal(code, d.Code));
     }
 
     /// <summary>kb/Work PB8596 — a refused description leaves its storage area without a layout, so nothing that needs the area may
@@ -241,7 +241,7 @@ public sealed class RecoveryCategoryCascadeTests
                            STOP RUN.
                 """;
             var diags = EditionHarness.GetDiagnostics(source, edition);
-            Assert.True(diags.Count == 1 && diags[0].Contains(code), $"{file}{working}\n{string.Join("\n", diags)}");
+            Assert.True(diags.Count == 1 && diags[0].Code == code, $"{file}{working}\n{string.Join("\n", diags)}");
         }
     }
 
@@ -264,7 +264,7 @@ public sealed class RecoveryCategoryCascadeTests
                        SET W-BAD UP BY 1.
                        STOP RUN.
             """;
-        Assert.Contains("COBOL1934", Assert.Single(EditionHarness.GetDiagnostics(Source, edition)));
+        Assert.Equal("COBOL1934", Assert.Single(EditionHarness.GetDiagnostics(Source, edition)).Code);
     }
 
     /// <summary>kb/Work PB8596 — a group's USAGE clause "applies only to each elementary item in the group" (§2023:13.18.60.4 GR1), so where the
@@ -292,8 +292,8 @@ public sealed class RecoveryCategoryCascadeTests
             """;
         var diags = EditionHarness.GetDiagnostics(source, edition);
         Assert.Equal(reports, diags.Count);
-        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
-        Assert.Contains("'W-G'", diags[0]);
+        Assert.All(diags, d => Assert.Equal("COBOL0900", d.Code));
+        Assert.Contains("'W-G'", diags[0].Message);
     }
 
     /// <summary>⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. COBOL-85 has no PICTURE symbol 'N' or '1' (§1985:VI.5.9.3 SR2)
@@ -320,10 +320,10 @@ public sealed class RecoveryCategoryCascadeTests
         """;
         var at85 = EditionHarness.GetDiagnostics(source, 85);
         Assert.Single(at85);
-        Assert.Contains("COBOL0900", at85[0]);
-        Assert.Contains(what, at85[0]);
+        Assert.Equal("COBOL0900", at85[0].Code);
+        Assert.Contains(what, at85[0].ToString());
         var at2002 = EditionHarness.GetDiagnostics(source, 2002);
         Assert.Single(at2002);
-        Assert.Contains("COBOL0881", at2002[0]);
+        Assert.Equal("COBOL0881", at2002[0].Code);
     }
 }

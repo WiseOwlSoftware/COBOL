@@ -61,7 +61,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   short-record fill) for stages one to four, and stores the saved image back before stage five, before a raise of EC-VALIDATE-VARYING and at
   the statement's end (GR5: the statement changes no content). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
   `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
-  one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
+  one counter scope `ReferenceResolver.ReportSite`), declared by each stage's loop and set at the start of each occurrence, FROM for
   the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Establishes`). Such a default
   depends on the occurrence, so it is held in a grid with one cell per occurrence of every table the element lies in
   (`CompilerTemps.CreateGrid`, `ValidateBinder.HeldDefault`; a dynamic-capacity table's dimension is a dynamic-capacity table of the grid,
@@ -208,7 +208,7 @@ level-3 names, so a directive or declarative naming it covers whichever are rais
 
 The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
 parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
-Each clause is captured with its entry in `DataBinder` as `DataItem.Validation` (`ValidationClauses`: one ordered list, `Written`, of every
+Each clause is captured with its entry in `DataBinder` in the source element's clause syntax (`ClauseSyntax.ValidationOf(item)`, a `ValidationClauses`: one ordered list, `Written`, of every
 clause of the group, of which the named clauses are readings, and the content-validation entries that follow the entry; the format-5
 entry's placement by `CheckValuePlacementPass`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
 screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.
@@ -249,7 +249,7 @@ OCCURS takes one status per occurrence (GR8).
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 (S2) and the edited-picture format check (S4).
 - **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
-  captures the clauses with their entry (`DataItem.Validation`); `ValidateBinder.ScreenClauses` asks their syntax rules once
+  captures the clauses with their entry (`ClauseSyntax.ValidationOf`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
   method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterEntryClauseOf`), and each
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
@@ -262,7 +262,7 @@ OCCURS takes one status per occurrence (GR8).
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
   disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). Each statement resolves an
   entry's operands once (`ValidateBinder.OperandsOf`) through the procedure operand chokepoints: identifier-1 of DEFAULT or VALIDATE-STATUS is
-  classified as every sending operand (`ExpressionBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
+  classified as every sending operand (`OperandBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
   operand (§2023:13.18.64.4 GR4 NOTE, a default that is then established at each occurrence); a DESTINATION receiver is identified at its
   store (`ValidateBinder.ReceiversOf`, by the rule of `ResolveReceivingAtStore`, the MOVE statement's §2023:14.9.25.4 GR1), so a subscript computed into a temporary reads the occurrence's
   counter and every store stage two made before it; the DEFAULT identifier's identification runs with the steps that fill its default
@@ -272,20 +272,20 @@ OCCURS takes one status per occurrence (GR8).
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
-  (`DataBinder.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
+  (`DataForests.GlobalOperandRoots`). The container's PRESENT WHEN, INVALID and content-validation WHEN conditions are carried the same way:
   its screen binds each GLOBAL entry's condition once (`ValidateBinder.ScreenCondition`) and records it
   (`ValidationClauseBindings.RecordCondition`), the items its words name, a condition-name's conditional variable included, are bridged
-  with the operands' roots (`DataBinder.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
+  with the operands' roots (`DataForests.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
   through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). A GLOBAL entry's operands are resolved by the screen
   as a statement of the container resolves them (`ValidateBinder.ResolveOperands`): a DESTINATION receiver identified at its store, the
   identification of each operand kept with it, and what else the resolution staged (`ClauseOperands.Staged`)
   carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
   in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
   (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.BridgeScreenTemps` adds
-  them before the contained program's procedure division binds, and `DataBinder.GlobalPlaceableItems` lists them):
+  them before the contained program's procedure division binds, and `DataForests.GlobalPlaceableItems` lists them):
   `conformance:cases/13.18.18-DESTINATION/pb5577-destination-contained-function`,
   `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-activations`. The identifier-1 of a VALIDATE-STATUS clause, which stage five
-  moves, is bridged with the other operands (`DataBinder.ValidationOperandItems`). A variable-length group (a dynamic-length item below it,
+  moves, is bridged with the other operands (`DataForests.ValidationOperandItems`). A variable-length group (a dynamic-length item below it,
   §2023:8.5.1.12) has a default value as any group does: its all-spaces test (§2023:13.18.17.4 GR1 b, c) is the §2023:8.8.4.2.17 comparison
   with the empty carrier of its shape (`ConditionRenderer.VariableLengthGroupRelational`), and its default temporary, DEFAULT identifier and
   DESTINATION moves are the GR9 group moves (`conformance:cases/13.18.17-DEFAULT/pb7235-default-variable-length-group`). A group above an
@@ -296,7 +296,7 @@ OCCURS takes one status per occurrence (GR8).
   (the conditions, section 4a).
 - **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
-  (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
+  (`ClauseFacts.RecordContentEntry`; `ConditionNameEntryBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. From COBOL-2023 no such entry stands below a group that has one (§2023:13.18.63.3 SR36,

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `same-as-referenced-entry`
-- **Rule:** ISO [§2023:13.18.49.3](../../../standard/2023/clause-13-18-49/#13-18-49-3)
+- **Rule:** ISO [§2023:13.18.49.2](../../../standard/2023/clause-13-18-49/#13-18-49-2) / [§2023:13.18.49.3 SR5](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr5), SR7, SR10 / [§2002:13.16.47.2 SR7](../../../standard/2002/clause-13-16-47/#13-16-47-2-sr7)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A SAME AS reference violates a data-name-1 rule: the target shall resolve to exactly one elementary item or level-1 group item of the file/working-storage/local-storage/linkage section ([§2023:13.18.49.3 SR7](../../../standard/2023/clause-13-18-49/#13-18-49-3-sr7)); it shall not be subject to any OCCURS clause (SR1) nor itself carry one (SR5); it shall not carry a CONSTANT RECORD clause (SR10); in the file section its description shall not contain a USAGE OBJECT REFERENCE item (SR6).

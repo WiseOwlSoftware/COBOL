@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `abbreviated-relation-after-boolean-relation`
-- **Rule:** ISO [§2023:8.8.4.12.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-12-3-sr1)
+- **Rule:** ISO [§2023:8.8.4.12.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-12-3-sr1) / [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1)
 - **At `--std 85`:** Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A relation condition is abbreviated after a boolean relation condition. ISO [§2023:8.8.4.12.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-12-3-sr1): "Relation-condition-1 shall not be a boolean relation condition." [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1): "A relation condition involving operands of class boolean is a boolean relation condition" — so a sequence whose first relation compares boolean items, boolean literals or boolean expressions (B1 = B2, B1 B-AND B2 = B"0") has no abbreviation: a succeeding relation that omits its subject, or its subject and relational operator, has nothing it may inherit. Write the subject and the operator in full.

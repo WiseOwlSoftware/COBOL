@@ -1,0 +1,32 @@
+{
+  "name": "FormatElementRepeated",
+  "code": "COBOL2423",
+  "id": "format-element-repeated",
+  "severity": "error",
+  "title": [
+    "A clause or phrase is written more than once where its general format admits it once. ISO §2023:5.2.6.2: ",
+    "brackets indicate that the enclosed element \"may be explicitly specified or that portion of the ",
+    "general format may be omitted\"; §2023:5.2.7: repetition is indicated only by an ellipsis, which \"applies to ",
+    "the portion of the format between the determined pair of delimiters\". A rule that lets the elements be ",
+    "written in any order (§2023:13.14.3 SR2, §2023:13.18.39.3 SR4) does not let any of them be written twice. Delete ",
+    "the repeated clause or phrase. (A bracket of CHOICE INDICATORS, §2023:5.2.6.4, is COBOL2104.)"
+  ],
+  "citation": "ISO §2023:5.2.6.2 · §2023:5.2.7",
+  "rule1985": "§1985:IV.2.1.4 / §1985:IV.2.1.5 / §1985:IV.2.1",
+  "doc": [
+    "COBOL2423 — a general-format element that is written in its own bracket WITHOUT an ellipsis",
+    "is written more than once (§2023:5.2.6.2 / §2023:5.2.7). The report description entry's clauses (§2023:13.14.2) and the",
+    "PAGE clause's phrases (§2023:13.18.39.2) may be written in any order (§2023:13.14.3 SR2, §2023:13.18.39.3 SR4), but an",
+    "order licence is not a repetition licence."
+  ],
+  "arms": [
+    {
+      "name": "WrittenTimesGeneralFormatAdmitsAt",
+      "template": [
+        "{0}: {1} is written {2} times; {3}'s general format admits it at most once — a bracket with no ellipsis allows its ",
+        "element once ({4}, {5}){6}"
+      ],
+      "citations": []
+    }
+  ]
+}

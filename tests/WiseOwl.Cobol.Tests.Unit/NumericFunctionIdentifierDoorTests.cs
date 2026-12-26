@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// identifier operand is refused with COBOL0900 (construct <c>numeric-function-identifier-operand-2002</c>), through
 /// <c>IntrinsicBinder.ScreenIdentifierPlacement</c>; from 2002 it is a numeric sender (§2002:F.2 item 60). The screen has three
 /// doors: <c>IntrinsicBinder.IntrinsicOperand</c> (every sending operand but the arithmetic verbs'),
-/// <c>ExpressionBinder.BindArithmeticStatementOperand</c> (ADD, SUBTRACT, MULTIPLY, DIVIDE) and
+/// <c>ArithmeticExpressionBinder.BindArithmeticStatementOperand</c> (ADD, SUBTRACT, MULTIPLY, DIVIDE) and
 /// <c>PerformVaryingBinder.BindVaryingOperand</c> (PERFORM VARYING). Deleting one door's call left the gate green until each had
 /// a test of its own.
 /// <para>Each row of <see cref="Doors"/> is one statement, refused at 85 and not at 2002, so the call that stops asking fails
@@ -109,11 +110,11 @@ public sealed class NumericFunctionIdentifierDoorTests
         string source = Program(statement);
         var at85 = Check(85, source);
         Assert.False(at85.Success);
-        Assert.True(at85.Errors.Any(e => e.Contains("error COBOL0900", StringComparison.Ordinal)
-                && e.Contains(Refusal, StringComparison.Ordinal)),
-            $"{door}: no COBOL0900 for the numeric function-identifier at --std 85:\n{string.Join("\n", at85.Errors)}");
+        Assert.True(at85.Diagnostics.Errors().Any(e => e.ToString().Contains("error COBOL0900", StringComparison.Ordinal)
+                && e.ToString().Contains(Refusal, StringComparison.Ordinal)),
+            $"{door}: no COBOL0900 for the numeric function-identifier at --std 85:\n{string.Join("\n", at85.Diagnostics.Errors())}");
         var at2002 = Check(2002, source);
-        Assert.DoesNotContain(at2002.Errors, e => e.Contains(Refusal, StringComparison.Ordinal));
+        Assert.DoesNotContain(at2002.Diagnostics.Errors(), e => e.ToString().Contains(Refusal, StringComparison.Ordinal));
     }
 
     /// <summary>A statement that gives a numeric function its OWN refusal at every edition draws the placement verdict too, at 85, and
@@ -124,10 +125,10 @@ public sealed class NumericFunctionIdentifierDoorTests
     [InlineData("CANCEL FUNCTION LENGTH (W).", "COBOL1696")]
     public void TheStatementsOwnRefusal_FollowsThePlacementVerdict(string statement, string own)
     {
-        var errors = Check(85, Program(statement)).Errors.ToList();
-        int placement = errors.FindIndex(e => e.Contains("error COBOL0900", StringComparison.Ordinal)
-            && e.Contains(Refusal, StringComparison.Ordinal));
-        int statementOwn = errors.FindIndex(e => e.Contains("error " + own, StringComparison.Ordinal));
+        var errors = Check(85, Program(statement)).Diagnostics.Errors().ToList();
+        int placement = errors.FindIndex(e => e.ToString().Contains("error COBOL0900", StringComparison.Ordinal)
+            && e.ToString().Contains(Refusal, StringComparison.Ordinal));
+        int statementOwn = errors.FindIndex(e => e.ToString().Contains("error " + own, StringComparison.Ordinal));
         Assert.True(placement >= 0 && statementOwn >= 0, $"expected COBOL0900 and {own}:\n{string.Join("\n", errors)}");
         Assert.True(placement < statementOwn, $"the placement verdict must come before {own}:\n{string.Join("\n", errors)}");
     }
@@ -137,14 +138,14 @@ public sealed class NumericFunctionIdentifierDoorTests
     {
         ["SendingIdentifierBinder.cs"] = ["MOVE", "INITIALIZE REPLACING", "PERFORM TIMES", "GO TO DEPENDING", "WRITE ADVANCING", "SEND",
             "INSPECT identifier-1", "INSPECT pattern", "DISPLAY"],
-        ["ExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
+        ["ArithmeticExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
         ["PerformVaryingBinder.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
     };
 
     /// <summary>The files whose calls no 85 statement reaches: the text names why, and the test that proves it.</summary>
     private static readonly Dictionary<string, string> FileReasons = new()
     {
-        ["CallBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
+        ["CallArgumentBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
     };
 
     private static string StripComments(string src) => Regex.Replace(src, @"//[^\r\n]*", "");

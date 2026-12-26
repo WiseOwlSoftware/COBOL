@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -157,7 +157,7 @@ internal sealed class ProgramClassEmitter
                 if (f.KeepsArgumentArea)
                     members.Add(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
                 // The presence member every guarded reference to this formal reads: Uid-keyed, so
-                // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
+                // a contained program's GLOBAL bridge of it (CompilationGroupBinder) cannot collide with its own formals.
                 if (f.Item.OmittedGuard is { } og)
                     members.Add(FormalPresence(b, og.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, _owner.Current.Ctx.Tree!, f, crossing)));
             }

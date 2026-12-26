@@ -1,0 +1,32 @@
+{
+  "name": "ValueFormat1SingleLiteral",
+  "code": "COBOL1585",
+  "id": "value-format-1-single-literal",
+  "severity": "error",
+  "title": [
+    "A Format 1 VALUE clause lists more than one literal; a list of literals needs the Format 2 table form's FROM ",
+    "(subscript) phrase (§2023:13.18.63.2)."
+  ],
+  "rule1985": "§1985:VI.5.15.5 GR2",
+  "doc": "COBOL1585 — value format 1 single literal.",
+  "arms": [
+    {
+      "name": "DataItemValueClauseFormat1",
+      "template": "{0}: a data-item VALUE clause (Format 1) takes exactly one {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "literal; a list of literals is Format 2, which \"can be used only in connection with condition-names\"",
+          "later": "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
+          "y2002": "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
+          "y2014": "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase"
+        },
+        {
+          "y1985": "§1985:VI.5.15.5 GR2",
+          "later": "§2023:13.18.63.2",
+          "y2002": "§2002:13.16.61.1",
+          "y2014": "§2014:13.18.63.1"
+        }
+      ]
+    }
+  ]
+}

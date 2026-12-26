@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-source-operand-rule`
-- **Rule:** ISO [§2023:13.18.53.3 SR2](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr2), SR8
+- **Rule:** ISO [§2023:13.18.53.3 SR2](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr2), SR8 / [§2023:13.18.53.4 GR1](../../../standard/2023/clause-13-18-53/#13-18-53-4-gr1)
 - **At `--std 85`:** [§1985:XIII.3.18.3 SR2](../../../standard/1985/section-xiii/#xiii-3-18-3-sr2)
 
 A SOURCE clause identifier-1 violates one of its operand syntax rules. Without the ROUNDED phrase it shall be described such that a MOVE statement is valid with identifier-1 as the sending operand and the printable item as the receiving operand (SR2), and it shall not reference a variable-length group (SR8).
