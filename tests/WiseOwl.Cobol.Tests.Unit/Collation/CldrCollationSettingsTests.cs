@@ -20,7 +20,7 @@ public sealed class CldrCollationSettingsTests
     /// <summary>A key's weights at <paramref name="level"/> (the case level is <c>Collator.CaseLevelNumber</c>) as a list.</summary>
     private static IReadOnlyList<int> Weights(CollationKey key, int level) => key.Level(level).ToArray();
     private static Collator Ja(CollationStrength? strength = null, AlternateHandling? alternate = null) =>
-        LocaleCollationResolver.ForLocale("ja", strength, alternate);
+        LocaleCollationResolver.ResolveLocale("ja").Collator.With(strength, alternate);
 
     // ---- the quaternary relation ----------------------------------------------------------------------------------
 

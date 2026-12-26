@@ -22,9 +22,6 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
         return new(tag, tag, tag, tag, tag, tag);
     }
 
-    /// <summary>The root locale in every category.</summary>
-    public static LocaleValue Root { get; } = Of("");
-
     /// <summary>The tag of one category (LC_ALL → the LC_COLLATE tag).</summary>
     public string this[LocaleCategory category] => category switch
     {

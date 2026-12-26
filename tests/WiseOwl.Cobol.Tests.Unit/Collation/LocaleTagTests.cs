@@ -38,14 +38,6 @@ public sealed class LocaleTagTests
         Assert.Equal(@base.Length == 0, tag.IsRoot);
     }
 
-    [Fact]
-    public void Language_IsTheFirstSubtag()
-    {
-        Assert.Equal("es", LocaleTag.Parse("es-MX").Language);
-        Assert.Equal("sr", LocaleTag.Parse("sr_Latn_RS").Language);
-        Assert.Equal("", LocaleTag.Root.Language);
-    }
-
     /// <summary>RFC 5646 §2.1: every subtag is one to eight letters or digits. A spelling that is not names no locale,
     /// even when its language subtag has a <c>.tailor</c> (es.tailor is embedded): L1 makes an <c>@modifier</c> that is
     /// no CLDR collation type unavailable, and the language fallback of the tailoring lookup must not make

@@ -197,10 +197,6 @@ public readonly struct CobolExact
 
     private static CobolExact NonFinite(double value) => new(new CobolExact(CobolDec.NaN, 0), value);
 
-    /// <summary>A float item's NaN: the content of a binary64 (so every operation over it is a binary64 one and gives a NaN,
-    /// <see cref="TryBinary64Operands"/>) whose image is the SDIDI's quiet NaN. It has no exact form (<see cref="AsBig"/>).</summary>
-    private static CobolExact NaN => NonFinite(double.NaN);
-
     /// <summary>Has this value no exact form: the <see cref="NaN"/> or the infinity (<see cref="IsNonFinite"/>) of a float item, or the
     /// approximation a function's NaN is?</summary>
     internal bool IsNaN => _sdidi && _dec.IsNaN;

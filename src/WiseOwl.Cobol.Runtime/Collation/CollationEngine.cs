@@ -6,10 +6,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
 /// The collator factory of WiseOwl COBOL's collation subsystem — the configurations a COBOL program reaches, each a
-/// cached, thread-safe <see cref="Collator"/> over the derived <see cref="CollationTable"/>:
+/// cached, thread-safe <see cref="Collator"/> over the derived <see cref="CollationTable"/>
+/// (<see cref="Collator.Root"/> is the CLDR root order, the order ICU gives an untailored locale):
 /// <list type="bullet">
-/// <item><see cref="Compare(string?,string?)"/> / <see cref="Root"/> — the CLDR root order (tertiary, non-ignorable),
-/// the order ICU gives an untailored locale.</item>
 /// <item><see cref="OrderingAtLevel"/> — STANDARD-COMPARE's ISO/IEC 14651-style ordering of an ordering table (an edition's
 /// <see cref="DefaultOrderingTable"/>, or a locale's table) at an ordering level: spaces, punctuation and symbols other than
 /// currency signs ignored through level 3 and weighted at level 4 (<see cref="CollationOptions.Standard"/>).</item>
@@ -26,16 +25,6 @@ public static class CollationEngine
     /// <summary>The per-(table, level) shifted collators <see cref="OrderingAtLevel"/> hands out: STANDARD-COMPARE asks once
     /// per call, so the configuration is built once per pair, never a <see cref="CollationOptions"/> per call.</summary>
     private static readonly ConcurrentDictionary<(CollationTable Table, int Level), Collator> s_orderingLevels = new();
-
-    /// <summary>The CLDR root default — root table, tertiary strength, non-ignorable variables.</summary>
-    public static Collator Root => Collator.Root;
-
-    /// <summary>Compare two texts under the CLDR root default: &lt;0, 0, &gt;0.</summary>
-    public static int Compare(string? a, string? b) => Root.Compare(a, b);
-
-    /// <summary>Compare two texts under the root table at an explicit strength and alternate handling.</summary>
-    public static int Compare(string? a, string? b, CollationStrength strength, AlternateHandling alternate = AlternateHandling.NonIgnorable) =>
-        Cached(CollationTable.Root, strength, alternate).Compare(a, b);
 
     /// <summary>The 14651-style ordering of <paramref name="table"/> at ordering level <paramref name="level"/> (1–4;
     /// STANDARD-COMPARE's argument-4), variables shifted: the levels above <paramref name="level"/> do not distinguish.

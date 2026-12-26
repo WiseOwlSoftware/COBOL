@@ -57,10 +57,8 @@ internal static class GroupMove
     private static readonly PrimitiveType StringType = new(Primitive.String);
     private static readonly PrimitiveType CharType = new(Primitive.Char);
     private static readonly PrimitiveType IntType = new(Primitive.Int32);
-    private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly ArrayType LeafVector = new(new PrimitiveType(Primitive.Object));
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
-    private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
 
     /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm. A place with no tree is the
     /// <see cref="PlaceTree.UnbuiltPlaceException"/> its builder throws.</summary>

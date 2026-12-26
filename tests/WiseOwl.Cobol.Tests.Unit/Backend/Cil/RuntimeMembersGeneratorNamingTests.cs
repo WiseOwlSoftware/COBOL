@@ -31,7 +31,7 @@ public sealed class RuntimeMembersGeneratorNamingTests
         namespace WiseOwl.Cobol.Backend.Cil.Catalog
         {
             internal sealed record TypeEntry(string Signature);
-            internal sealed record MemberEntry(string Signature, object[] Parameters);
+            internal sealed record MemberEntry(string Signature);
         }
         """;
 

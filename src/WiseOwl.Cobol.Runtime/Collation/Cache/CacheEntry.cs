@@ -35,13 +35,6 @@ public sealed class CacheEntry
     /// <summary>How many lookups returned this entry after it was built.</summary>
     public long HitCount => Volatile.Read(ref _hits);
 
-    /// <summary>How long ago the entry was built (from the monotonic stamp — the runtime reads no wall clock outside
-    /// the run unit's clock seam).</summary>
-    public TimeSpan Age => System.Diagnostics.Stopwatch.GetElapsedTime(CreatedAt);
-
-    /// <summary>How long ago the entry was last hit.</summary>
-    public TimeSpan IdleFor => System.Diagnostics.Stopwatch.GetElapsedTime(LastAccess);
-
     internal void Touch(long now)
     {
         Volatile.Write(ref _lastAccess, now);

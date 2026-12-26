@@ -54,7 +54,7 @@ public sealed class CobolDynTableTests
     {
         var t = Strings(min: 3);
         for (int i = 1; i <= 4; i++) t.RefReceiving(i) = $"OL{i}";
-        t.FromCurrentImage("AAA", 3, (_, x) => x);
+        t.FromCurrentImage("AAA", 3, "   ", (_, x) => x);
         Assert.Equal(3, t.Capacity);
         Assert.Equal(["AAA", "   ", "   "], [t.RefSending(1), t.RefSending(2), t.RefSending(3)]);
     }
@@ -65,9 +65,9 @@ public sealed class CobolDynTableTests
     public void FromCurrentImage_TakesTheSendersCapacity()
     {
         var t = Strings(min: 1);
-        t.FromCurrentImage("AAABBBCCC", 3, (_, x) => x);
+        t.FromCurrentImage("AAABBBCCC", 3, "   ", (_, x) => x);
         Assert.Equal(3, t.Capacity);
-        t.FromCurrentImage("DDD", 3, (_, x) => x);
+        t.FromCurrentImage("DDD", 3, "   ", (_, x) => x);
         Assert.Equal(1, t.Capacity);
         Assert.Equal("DDD", t.RefSending(1));
     }

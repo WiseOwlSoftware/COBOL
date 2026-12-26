@@ -134,9 +134,6 @@ public sealed class CollationTable
     /// canonical closure over composites (diagnostics; 0 for the root).</summary>
     public int ClosedComposites { get; private init; }
 
-    /// <summary>The number of elements in the pool (diagnostics).</summary>
-    public int ElementCount => _elementCount;
-
     /// <summary>The root → this-table mapping of PRIMARY weights, or null when this table keeps the root's primaries
     /// (the root itself, and every tailoring that only inserted into free room). A tailored table whose CLDR rules
     /// needed a wider gap, or that reordered groups, renumbers — this map is how a root-scale weight (a
@@ -846,9 +843,6 @@ public sealed class WeightMap
         _from = from;
         _to = to;
     }
-
-    /// <summary>The number of defined root weights.</summary>
-    public int Count => _from.Length;
 
     /// <summary>The image of a root-scale weight.</summary>
     public int Map(int weight)

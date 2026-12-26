@@ -62,7 +62,7 @@ public class CacheBenchmarks
         // A small cache fed with ever-new texts: every lookup misses, and eviction runs every few invocations —
         // the steady state of a stream of distinct values (miss + store + amortized eviction).
         _churn = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 1024));
-        _disabled = new CollationKeyCache(Collator.Root, CacheConfig.Disabled);
+        _disabled = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false, MaxEntries: 0));
         foreach (var s in Short) _warm.GetKey(s);
         foreach (var s in _long) _warmLong.GetKey(s);
         foreach (var s in _lower) _warmCase.GetKey(s);
@@ -133,7 +133,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = _warm;
-        for (int i = 0; i < Short.Length; i++) acc += c.Compare(Short[i], Short[(i + 1) % Short.Length]);
+        for (int i = 0; i < Short.Length; i++) acc += c.GetKey(Short[i]).CompareTo(c.GetKey(Short[(i + 1) % Short.Length]));
         return acc;
     }
 
@@ -153,7 +153,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = _warmLong;
-        for (int i = 0; i < _long.Length; i++) acc += c.Compare(_long[i], _long[(i + 1) % _long.Length]);
+        for (int i = 0; i < _long.Length; i++) acc += c.GetKey(_long[i]).CompareTo(c.GetKey(_long[(i + 1) % _long.Length]));
         return acc;
     }
 
@@ -174,7 +174,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = _warmCase;
-        for (int i = 0; i < _lower.Length; i++) acc += c.Compare(_lower[i], _upper[i]);
+        for (int i = 0; i < _lower.Length; i++) acc += c.GetKey(_lower[i]).CompareTo(c.GetKey(_upper[i]));
         return acc;
     }
 

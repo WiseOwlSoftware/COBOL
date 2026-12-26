@@ -39,7 +39,6 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
     private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
     private EmitExpr Int(int value) => B.Constant(new PrimitiveType(Primitive.Int32), value);
-    private EmitExpr Str(string? value) => B.Constant(Text, value);
     private EmitExpr Flag(bool value) => B.Constant(Bool, value);
 
     // ── the statements ────────────────────────────────────────────────────────────────────────────────────────────────────────

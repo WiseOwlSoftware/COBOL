@@ -11,6 +11,4 @@ namespace WiseOwl.Cobol.Runtime;
 public sealed class NotImplementedCobolFeatureException(string feature)
     : Exception("WiseOwl COBOL: a COBOL feature that is not yet implemented was reached at run time: " + feature)
 {
-    /// <summary>The COBOL construct that was not implemented (for diagnostics).</summary>
-    public string Feature { get; } = feature;
 }

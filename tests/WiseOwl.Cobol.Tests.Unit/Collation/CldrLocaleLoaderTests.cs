@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 [Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them
 public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
 {
-    private static Collator L(string tag) => LocaleCollationResolver.ForLocale(tag);
+    private static Collator L(string tag) => LocaleCollationResolver.ResolveLocale(tag).Collator;
 
     private static void Less(Collator c, string a, string b)
     {
@@ -272,8 +272,8 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Less(da, "d", "đ");
         Same(da.With(strength: CollationStrength.Primary), "d", "đ");
         // The root order, for contrast.
-        Less(CollationEngine.Root, "a", "A");
-        Less(CollationEngine.Root, "æ", "b");
+        Less(Collator.Root, "a", "A");
+        Less(Collator.Root, "æ", "b");
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void ScriptReordering_Russian_Croatian_Arabic_Hebrew()
     {
-        var root = CollationEngine.Root;
+        var root = Collator.Root;
         Less(root, "a", "\U000003B1"); Less(root, "\U000003B1", "\U00000430");           // root: Latin < Greek < Cyrillic
         var ru = L("ru");
         Less(ru, "\U00000430", "a");                                    // Cyrillic before Latin
@@ -336,7 +336,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         var cs = L("cs");
         Less(cs, "h", "ch"); Less(cs, "ch", "i");
         Less(cs, "hyena", "chemie");                           // ch is a letter after h
-        Less(CollationEngine.Root, "chemie", "hyena");
+        Less(Collator.Root, "chemie", "hyena");
         Less(cs, "c", "č"); Less(cs, "č", "d");
         Less(cs, "r", "ř"); Less(cs, "ř", "s"); Less(cs, "s", "š"); Less(cs, "š", "t");
         Less(cs, "ch", "cH"); Less(cs, "cH", "Ch"); Less(cs, "Ch", "CH");
@@ -350,7 +350,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         var vi = L("vi");
         // Tone marks reordered: grave < hook above < tilde < acute < dot below (root: acute < grave).
         Less(vi, "à", "ả"); Less(vi, "ả", "ã"); Less(vi, "ã", "á"); Less(vi, "á", "ạ");
-        Less(CollationEngine.Root, "á", "à");
+        Less(Collator.Root, "á", "à");
         Less(vi, "a", "ă"); Less(vi, "ă", "â"); Less(vi, "â", "b");
         Less(vi, "d", "đ"); Less(vi, "đ", "e");
         Less(vi, "u", "ư"); Less(vi, "ư", "v");
@@ -370,7 +370,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         string xml = "<ldml><identity><language type=\"zz\"/></identity><collations><collation type=\"standard\"><cr><![CDATA["
             + rules + "]]></cr></collation></collations></ldml>";
         var data = CldrParser.ParseXml(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)), "test rules");
-        var selection = new CldrCollationSelection(CldrLocaleTag.Parse("zz"), data, data, data.Find("standard"), "standard", []);
+        var selection = new CldrCollationSelection(CldrLocaleTag.Parse("zz"), data, data.Find("standard"), "standard", []);
         return CldrTailoringBuilder.Build(selection, "zz");
     }
 
@@ -496,8 +496,8 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Less(zh, "丁", "一");                                   // pinyin: dīng < yī (code point order says the reverse)
         Less(zh, "一", "a");                                    // [reorder Hani Bopo]: Han before Latin
         Less(zh, "1", "一");
-        Less(CollationEngine.Root, "一", "丁");
-        Less(CollationEngine.Root, "a", "一");
+        Less(Collator.Root, "一", "丁");
+        Less(Collator.Root, "a", "一");
         sw.Restart();
         var ja = L("ja");
         output.WriteLine($"ja built in {sw.ElapsedMilliseconds} ms; unsupported: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("ja").Unsupported)}");
@@ -550,6 +550,6 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.True(LocaleCollationResolver.IsKnownLocale("es-419"));
         Assert.True(LocaleCollationResolver.IsKnownLocale("de-u-co-phonebk"));
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("nb_NO", out var nb));
-        Assert.True(nb.MappingCount > 0 && LocaleCollationResolver.ForLocale("nb-NO").Compare("z", "æ") < 0);
+        Assert.True(nb.MappingCount > 0 && LocaleCollationResolver.ResolveLocale("nb-NO").Collator.Compare("z", "æ") < 0);
     }
 }

@@ -234,7 +234,7 @@ public sealed class LocaleCollationFailureTests
     private static CldrBuildResult Build(string rules)
     {
         var data = CldrParser.ParseXml(new MemoryStream(Encoding.UTF8.GetBytes(Ldml("qac", rules))), "test rules");
-        var selection = new CldrCollationSelection(CldrLocaleTag.Parse("qac"), data, data, data.Find("standard"), "standard", []);
+        var selection = new CldrCollationSelection(CldrLocaleTag.Parse("qac"), data, data.Find("standard"), "standard", []);
         return CldrTailoringBuilder.Build(selection, "qac");
     }
 

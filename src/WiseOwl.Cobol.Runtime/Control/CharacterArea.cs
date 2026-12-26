@@ -160,7 +160,7 @@ public struct CharacterArea
     [GeneratedCodeCallable]
     public readonly string NationalWindow(int startByte, int positions) => IsNoStorage ? "" : NationalImage.ReadWindow(Characters, startByte, positions);
 
-    /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.WriteWindow"/>).</summary>
+    /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.StoreWindow"/>).</summary>
     [GeneratedCodeCallable]
     public void StoreNationalWindow(int startByte, int positions, string value) => NationalImage.StoreWindow(Writable(), startByte, positions, value);
 

@@ -267,9 +267,7 @@ or looks a member up by name:
   core-library built-in is the seam's primitive), naming the assembly by the reference assembly of its simple name. A
   declaring type is instantiated over exactly the arity its text states (`Func`2` takes two; a non-generic type none), or the
   import throws `IlModelException`: a reference to the open definition would pass the module validator and fail only when
-  the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
-  compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
-  picture states) go through `CatalogIndex`, which answers an entry or fails loudly. A member's signature text is decoded
+  the program ran. A member's signature text is decoded
   once per module (`ReferenceImporter.Shape`), and the IL emitter resolves each type, call target, constructor and field
   node of the tree once (`IlReferences`, by the node's reference), since the runtime's are shared `RuntimeRefs` nodes a
   program names thousands of times (kb/Work PB7254).

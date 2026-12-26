@@ -171,12 +171,20 @@ public sealed class StorageCellCostTests
                 foreach (string? slice in new[] { null, "", "1", "1234", "1234567", "1234567890" })
                 {
                     Assert.Equal(CobolString.WindowInto(area, at, length, slice), Stored(c => c.StoreWindow(at, length, slice)));
-                    Assert.Equal(NationalImage.WriteWindow(area, at, Math.Max(0, length), slice ?? ""),
+                    Assert.Equal(NationalWindowInto(area, at, Math.Max(0, length), slice ?? ""),
                         Stored(c => c.StoreNationalWindow(at, Math.Max(0, length), slice ?? "")));
                 }
                 foreach (string bits in new[] { "", "1", "01101", "101010101" })
                     Assert.Equal(CobolBits.WriteWindow(area, at, bits), Stored(c => c.StoreBitWindow(at, bits)));
             }
+
+        static string NationalWindowInto(string image, int startByte, int positions, string value)
+        {
+            if (startByte < 0) return image;
+            char[] stored = image.ToCharArray();
+            NationalImage.StoreWindow(stored, startByte, positions, value);
+            return new string(stored);
+        }
 
         static string Stored(Action<StorageCell> store)
         {

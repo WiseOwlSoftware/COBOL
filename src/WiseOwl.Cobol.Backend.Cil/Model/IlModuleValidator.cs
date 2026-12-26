@@ -493,7 +493,7 @@ public static class IlModuleValidator
             for (int i = 0; i < regions.Length; i++)
             {
                 IlExceptionRegion r = regions[i];
-                if (r.Kind is not (IlRegionKind.Catch or IlRegionKind.Filter or IlRegionKind.Finally or IlRegionKind.Fault))
+                if (r.Kind is not (IlRegionKind.Catch or IlRegionKind.Filter or IlRegionKind.Finally))
                     throw new IlModelException($"{method}: a {r.Kind} clause, a kind the IL model does not define");
                 if (!(0 <= r.TryStart && r.TryStart < r.TryEnd && r.TryEnd <= r.HandlerStart && r.HandlerStart < r.HandlerEnd && r.HandlerEnd <= n)
                     || (r.Kind == IlRegionKind.Filter && !(r.TryEnd <= r.FilterStart && r.FilterStart < r.HandlerStart)))

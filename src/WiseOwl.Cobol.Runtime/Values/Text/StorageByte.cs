@@ -81,12 +81,4 @@ public static class StorageByte
     /// <summary>True when <paramref name="s"/> holds a character with no byte image (see <see cref="HasByte"/>).</summary>
     public static bool AnyWithoutByte(ReadOnlySpan<char> s) =>
         s.IndexOfAnyInRange('Ā', (char)(NativeCollatingSequence.HighValue - 1)) >= 0;
-
-    /// <summary>The characters that stand for <paramref name="bytes"/>, one per byte.</summary>
-    public static string ToChars(ReadOnlySpan<byte> bytes)
-    {
-        var chars = new char[bytes.Length];
-        for (int i = 0; i < bytes.Length; i++) chars[i] = ToChar(bytes[i]);
-        return new string(chars);
-    }
 }
