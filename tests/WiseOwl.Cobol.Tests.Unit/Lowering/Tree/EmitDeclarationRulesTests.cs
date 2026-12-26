@@ -252,6 +252,8 @@ public sealed class EmitDeclarationRulesTests
         { "B22e", "B22: the local 't' is declared in the declaration space of the local 't' (C# CS0128)" },
         { "B23", "B23: the receiver of 'ToUpperInvariant' is the address of a" },
         { "B24", "B24: a character area is loaded as a value" },
+        { "B25", "B25: the instance method StoreWindow is called on the in parameter 'area', and is not readonly" },
+        { "B26", "B26: the count of ShiftLeft is no constant from 0 to the width of int less one" },
         { "B22f", "B22: the local 'n' is declared in the scope of the parameter 'n'" },
         { "B17", "B17: the base call names 'M' of this:Other, which is no base class of Derived" },
         { "B17b", "B17: the base call of 'M' has a receiver other than this" },
@@ -583,6 +585,11 @@ public sealed class EmitDeclarationRulesTests
         // B24: a copy of an area shares the characters a later store writes in place
         "B24" => Wrap(b => b.Block(b.LocalDecl(b.NewLocal("copy", RuntimeRefs.Types.CharacterArea), b.Load(b.ParamAt(0, "area", RuntimeRefs.Types.CharacterArea)))),
             parameters: [new ParameterDecl("area", RuntimeRefs.Types.CharacterArea, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        // B25: C# would store into a copy of the area, IL into the caller's
+        "B25" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(RuntimeRefs.Types.CharacterArea, "StoreWindow", [Int, Int, Str], new PrimitiveType(Primitive.Void), false, 0),
+                b.Load(b.ParamAt(0, "area", RuntimeRefs.Types.CharacterArea)), K(b, 1), K(b, 1), b.Constant(Str, "x")))),
+            parameters: [new ParameterDecl("area", RuntimeRefs.Types.CharacterArea, Nullability.Oblivious, null, RefKind: EmitRefKind.In) { Origin = EmitFamily.Display }]),
+        "B26" => Wrap(b => b.Block(b.LocalDecl(b.NewLocal("n", Int), b.Binary(BinaryOp.ShiftLeft, K(b, 1), K(b, 32))))),
         // B23: a reference type's member is reached through the reference, never through the address of the variable that holds it
         "B23" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(Str, "ToUpperInvariant", [], Str, false, 0), b.AddressOf(b.ParamAt(0, "s", Str))))), parameters: [new ParameterDecl("s", Str, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),

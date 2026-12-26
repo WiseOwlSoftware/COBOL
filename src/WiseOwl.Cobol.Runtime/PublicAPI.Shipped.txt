@@ -2780,6 +2780,7 @@ static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringSkipRun(string? source, stri
 WiseOwl.Cobol.Runtime.IntrinsicArguments
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
 static WiseOwl.Cobol.Runtime.IntrinsicArguments.ArgConcat<T>(params T[]![]! parts) -> T[]!
+static WiseOwl.Cobol.Runtime.CobolTable.AfterTest(long value, long test) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.ConcatImages<T>(T[]! table, int count, System.Func<T, string!>! image) -> string!
