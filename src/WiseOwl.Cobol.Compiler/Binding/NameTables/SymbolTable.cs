@@ -416,6 +416,19 @@ public sealed class SymbolTable
     internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 
+    /// <summary>Every REPORT SECTION sum counter the written reference may reach within the report it is written in
+    /// (<paramref name="within"/>, null outside a report section clause), or null when the name is no counter's
+    /// (<see cref="ReportNames.SumCountersReached"/>): the typed sum-counter question, asked of the reference as decomposed, whose
+    /// qualifiers are its report group entries and its report-name. Its occurrence is recorded when <paramref name="report"/> is
+    /// true and one counter answers.</summary>
+    internal IdentifiedName<ReportCandidates<(ReportModel Report, ReportSumFamily Family)>>? IdentifySumCounter(WrittenReference written,
+        bool report, ReportModel? within)
+    {
+        if (Reports.SumCountersReached(written, within) is not { } counters) return null;
+        Entries.Record(ElementEntries.OneEntry(counters, default), written, report);
+        return new(NameClass.SumCounter, counters, default);
+    }
+
     // <summary>
     // THE §2023:8.4.2.2 CANDIDATE SETS OF A WRITTEN DATA-NAME, private to the table (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     // "Step 6b, remainder slice 3"; kb/Work PB5932). The qualification walk (§2023:8.4.2.2.3 SR4), the one candidate set of a spelling in a

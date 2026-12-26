@@ -749,10 +749,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         var hiNode = range.valueOperand(1);
         if (range.cobolWord() is { } written) return (EvaluateOperands.BindValueOperand(host, hiNode), written);
         if (hiNode.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
-            && dref.dataReferenceSuffix() is { Length: > 0 } suffixes
-            && suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
-            && ctx.Data.SpecialNames.IsAlphabetName(q.cobolWord().GetText()) && !ctx.Refs.DescribesOwnItem(dref))
-            return (host.Operand.FieldOperand(ReferenceResolver.WithoutTrailingSuffix(dref)), q.cobolWord());
+            && ReferenceResolver.ReadWritten(dref) is { TrailingInWord: { } word } reference
+            && ctx.Data.SpecialNames.IsAlphabetName(word.GetText()) && !ctx.Refs.DescribesOwnItem(reference))
+            return (host.Operand.FieldOperand(reference.WithoutTrailingWord()), word);
         return (EvaluateOperands.BindValueOperand(host, hiNode), null);
     }
 

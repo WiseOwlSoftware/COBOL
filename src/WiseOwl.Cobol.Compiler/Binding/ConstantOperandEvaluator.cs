@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// <see cref="ConstantEntryBinder"/>'s, which constructs this evaluator and asks it for an entry's value; a constant-name operand
 /// that re-enters an entry being evaluated is that binder's cycle to report (<paramref name="closesCycle"/>).</summary>
 internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Runtime.ParserRuleContext, bool> closesCycle,
-    Func<Core.DataReferenceContext, ConstantDef?> constantOf)
+    Func<WrittenReference, ConstantDef?> constantOf)
 {
     /// <summary>The constant an AS operand written as ONE constant-name spells, or null for any other operand. The word
     /// is literal-1 — "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of

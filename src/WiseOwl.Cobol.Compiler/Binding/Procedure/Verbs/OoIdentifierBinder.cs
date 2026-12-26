@@ -55,14 +55,14 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
     /// against the compiler's temporary, whose name the program never wrote. An intrinsic function has no item and
     /// never an object result (§15), so it is refused by the same rule. A bound error was already reported by the
     /// identifier's own binder.</summary>
-    internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written,
+    internal Place? OoObjectReferenceTemporary(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written, string text,
                                                string code, string rule)
     {
         using var atReference = ctx.Edition.At(written);
         if (bound is BoundExprError) return null;
         if (IntrinsicBinder.TemporaryItemOf(bound) is { Item.Pic.Category: PicCategory.ObjectReference } temp)
             return temp;
-        ctx.Edition.Error(code, $"'{WrittenSource.Of(written)}': {rule}");
+        ctx.Edition.Error(code, $"'{text}': {rule}");
         return null;
     }
 

@@ -70,16 +70,19 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// D18 reroute discards the queue, which makes the deduplication a property of the control flow.</para></summary>
     /// <param name="indexNames">§2023:8.4.2.3.3 SR4's collector — see
     /// <see cref="ResolveSubscriptName"/>.</param>
-    internal Position? BindPosition(PositionSegment seg, SegmentPosition position, List<IndexUse>? indexNames = null)
+    /// <param name="deferred">Whether a null answer is a DEFERRAL, not a refusal: an operand of the position is itself a deferred shape
+    /// (the statement site answered <see cref="SegmentValue.Unbuilt"/>), and the reference it is written in is deferred with it.</param>
+    internal Position? BindPosition(PositionSegment seg, SegmentPosition position, out bool deferred, List<IndexUse>? indexNames = null)
     {
+        deferred = false;
         var tokens = seg.Tokens;
         if (seg.Operand?.arithmeticExpression() is not { } expr)
-            return MaterializePosition(seg, position);
+            return MaterializePosition(seg, position, out deferred);
         // A QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole
         // expression and requires EC-BOUND-SUBSCRIPT on a non-integer (`E((W-A + W-B) / 2)` with the sum 7 silently
         // selected occurrence 3).
-        if (tokens.Any(t => t.Type is Core.SLASH)) return MaterializePosition(seg, position);
+        if (tokens.Any(t => t.Type is Core.SLASH)) return MaterializePosition(seg, position, out deferred);
         // ⛔ A COMPOUND position (one carrying an arithmetic operator) whose operands include a SCALED item cannot be
         // read operand by operand, because §2023:8.4.2.3.4 GR1b tests the integrality of THE RESULT of the whole
         // expression, not of each operand: `W-E(W-P + W-Q)` with W-P = W-Q = 1.5 has the integral result 3.0 and is
@@ -90,14 +93,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         bool compound = tokens.Any(t => t.Type is Core.PLUS or Core.MINUS or Core.STAR or Core.SLASH or Core.POWER);
         List<PendingScreen>? pending = null;
         bool functionChecked = false;
-        if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position);
+        if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position, out deferred);
         // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE: §2023:8.4.2.3.4 GR1b takes the
         // subscript from "the evaluation of arithmetic-expression-1", and the typed walk renders + - * as C# long
         // arithmetic, so `A * B - C * D` over PIC 9(21) operands wrapped and selected another element. Decided at
         // compile time from the operands' digit bounds (Position.ExceedsLongArithmetic); the narrow common case
         // keeps the fast path, the rest is bound through the ONE expression binder, like every other shape the walk
         // cannot render.
-        if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position);
+        if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position, out deferred);
         if (pending is not null && !refs.Probing)   // R30 purity: a probe never diagnoses
             foreach (var ps in pending)
             {
@@ -181,7 +184,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (written.PropertyObject is not null) return null;
             // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT: the expression binder
             // reports a genuinely undefined name at the operand itself.
-            if (ResolveSubscriptName(dref, WrittenQualifiedName.OfRead(dref, written.Qualifiers), position,
+            if (ResolveSubscriptName(dref, written.Name, position,
                     ref pending, out bool scaled, (dref.Start, indexNames)) is not { } read)
                 return null;
             // A scaled operand inside a compound position — evaluate the whole expression instead (above).
@@ -282,10 +285,11 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// computes the same integer for it, and otherwise keeps what it is written with beside the temporary's read
     /// (<see cref="PositionLiteralExpression"/>).</para>
     /// <para>Null when there is no site (a data-division resolver, which no statement owns) or the site refuses or defers
-    /// the position — in every such case the caller's loud posture stands; a deferral marks the resolution
-    /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal.</para></summary>
-    private Position? MaterializePosition(PositionSegment seg, SegmentPosition position)
+    /// the position — in every such case the caller's loud posture stands; <paramref name="deferred"/> says that
+    /// its null is a deferral, not a refusal.</para></summary>
+    private Position? MaterializePosition(PositionSegment seg, SegmentPosition position, out bool deferred)
     {
+        deferred = false;
         // R30 PURITY: a probe must not BIND the position — the site registers a §2023:15.4 pre-op and a
         // function-bearing position would activate TWICE (once per probe+commit). The probe's Place is discarded
         // after its Item is read, so the dummy occurrence is never emitted.
@@ -319,7 +323,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             return null;
         }
         var value = site.MaterializeSegment(expr, position, tokens[0].Line);
-        if (value.Unbuilt) refs.SegmentDeferred = true;
+        deferred = value.Unbuilt;
         if (value.Temp is not { } temp || PositionRead(temp, position) is not { } read) return null;
         return literals is { } of ? new PositionLiteralExpression(read, of.Operands, of.Integer, of.IsPositiveInteger) : read;
     }
@@ -403,7 +407,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
-        if (qualifiers.Count == 0 && refs.VaryingScope is not null
+        if (qualifiers.Count == 0 && refs.ReportSite.Varyings is not null
             && data.Symbols.Identify(dref.cobolWord(), NameClasses.VaryingCounter, report: true, reportSite: refs.ReportSite)?.Symbol
                 is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);

@@ -280,15 +280,15 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// calling one method. A CALL Format-2 BY CONTENT or BY
     /// VALUE argument and INVOKE take both halves through it, so conforming source is accepted.
     /// No procedure binder reads either table itself.</summary>
-    internal LiteralAlias? LiteralAliasOf(Core.DataReferenceContext dref) =>
-        ctx.Data.ConstantOfIdentifierPosition(dref) is { } k ? new(WrittenSource.Of(dref), k, null)
+    internal LiteralAlias? LiteralAliasOf(WrittenReference reference) =>
+        ctx.Data.ConstantOfIdentifierPosition(reference) is { } k ? new(reference.Text, k, null)
         // A symbolic-character a CONTAINING element declares yields to the referring element's own item of the same
         // spelling: "a source element's reference to such a name, even when it is a different type of user-defined
         // word, is to the item which that source element describes" (§2023:8.4.6.1). Asked BEFORE the
         // resolution, which records the word as used as a symbolic-character (§2023:8.3.2.2). In one element the two
         // cannot coexist (COBOL2692 at the second declaration), so the own-item test changes no own-element answer.
-        : ctx.Data.SpecialNames.NamesSymbolic(dref) && !ctx.Refs.DescribesOwnItem(dref)
-          && ctx.Data.SpecialNames.SymbolicOf(dref) is { } s ? new(WrittenSource.Of(dref), null, s)
+        : ctx.Data.SpecialNames.NamesSymbolic(reference) && !ctx.Refs.DescribesOwnItem(reference)
+          && ctx.Data.SpecialNames.SymbolicNamedBy(reference) is { } s ? new(reference.Text, null, s)
         : null;
 
     /// <summary>The literal-alias a BARE WORD spells where the grammar writes <c>literal | cobolWord</c> — a position no

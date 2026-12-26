@@ -61,7 +61,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   short-record fill) for stages one to four, and stores the saved image back before stage five, before a raise of EC-VALIDATE-VARYING and at
   the statement's end (GR5: the statement changes no content). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
   `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
-  one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
+  one counter scope `ReferenceResolver.ReportSite`), declared by each stage's loop and set at the start of each occurrence, FROM for
   the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Establishes`). Such a default
   depends on the occurrence, so it is held in a grid with one cell per occurrence of every table the element lies in
   (`CompilerTemps.CreateGrid`, `ValidateBinder.HeldDefault`; a dynamic-capacity table's dimension is a dynamic-capacity table of the grid,

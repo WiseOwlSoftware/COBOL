@@ -80,7 +80,9 @@ internal readonly record struct WrittenQualifiedName
     {
     }
 
-    private WrittenQualifiedName(IToken head, string name, IReadOnlyList<IToken> qualifiers, IReadOnlyList<string> qualifierWords)
+    /// <summary>The name whose words the caller has read off their tokens already: the name keeps that list, so the words are read once per
+    /// reference (section 9's budget: every data reference is identified so).</summary>
+    internal WrittenQualifiedName(IToken head, string name, IReadOnlyList<IToken> qualifiers, IReadOnlyList<string> qualifierWords)
     {
         Head = head;
         Name = name;
@@ -101,31 +103,7 @@ internal readonly record struct WrittenQualifiedName
     /// read), or null when the reference writes no name: a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER register,
     /// whose file-name or report-name is a <c>counterQualifier</c> (§2023:8.4.2.2.2 Formats 7 and 8), and a recovery node with no word.
     /// The name is never the reference's glued text.</summary>
-    public static WrittenQualifiedName? Of(Frontend.Parsing.CobolParserCore.DataReferenceContext dref)
-    {
-        if (dref.cobolWord() is not { } word) return null;
-        List<IToken>? qualifiers = null;
-        foreach (var suffix in dref.dataReferenceSuffix())
-            if (suffix.qualification() is { } q) (qualifiers ??= []).Add(q.cobolWord().Start);
-        return new(word.Start, qualifiers ?? (IReadOnlyList<IToken>)[]);
-    }
-
-    /// <summary>A <c>dataReference</c> whose qualifier words the caller has ALREADY read off their tokens (its
-    /// <c>ReferenceResolver.ReadWritten</c> decomposition): the name keeps that list, so the words are read once per reference,
-    /// never again here (section 9's budget: every data reference is identified so), and only a qualified reference walks its
-    /// qualifications again, for their tokens. <paramref name="dref"/> writes a name (the caller has screened the counter
-    /// registers).</summary>
-    internal static WrittenQualifiedName OfRead(Frontend.Parsing.CobolParserCore.DataReferenceContext dref,
-        IReadOnlyList<string> qualifierWords)
-    {
-        var head = dref.cobolWord().Start;
-        string name = head.Text;
-        if (qualifierWords.Count == 0) return new(head, name, [], qualifierWords);
-        List<IToken> qualifiers = new(qualifierWords.Count);
-        foreach (var suffix in dref.dataReferenceSuffix())
-            if (suffix.qualification() is { } q) qualifiers.Add(q.cobolWord().Start);
-        return new(head, name, qualifiers, qualifierWords);
-    }
+    public static WrittenQualifiedName? Of(WrittenReference written) => written.Head is null ? null : written.Name;
 
     /// <summary>The name at <paramref name="at"/> of a token list and the qualifiers written after it (<c>OF</c> or <c>IN</c>, then a
     /// word <paramref name="isWord"/> admits), and the index of the last token read.</summary>

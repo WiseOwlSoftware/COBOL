@@ -1062,12 +1062,17 @@ PAGE-COUNTER and LINE-COUNTER for `CounterResolver`, but the resolver holds no a
 stops at `SpecialRegister` and the statement binder routes them to `BoundLinageCounterRef` / `BoundReportCounterRef`); the code that
 was a counter in the resolver is the REPORT SECTION SUM counter (§2023:13.18.54.4 GR5), which is what the type owns.
 `ReferenceResolver` stays the funnel (`Identify`, the three `RefResolution` entries, the CAPACITY, EXCEPTION-OBJECT and DEBUG-ITEM
-register views, and the per-resolution state `SegmentDeferred`). *What a resolution may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`, implemented by `StatementSite`:
+register views). *What a resolution sees and may do is fixed at construction*: the statement site is ONE immutable interface, `IStatementSite` (`Binding/IStatementSite.cs`, implemented by `StatementSite`:
 the D18 materializer, the §2023:14.6.4 ODO pin, the EC-BOUND-REF-MOD checking query, the property object, the object view),
 passed to the funnel's constructor by the composition root that owns both (`StatementBindContext.Ctx`), absent for a data-division
 resolver, so the two are two constructions and no part holds a settable delegate; a PROBE is a second construction of the
 funnel over the same site (`ReferenceResolver.Prober`), so `Probing` is a constant every part reads and nothing saves, sets or
-restores it (a commit asked while probing goes back to the committer); and one report per written reference is ONE ledger,
+restores it (a commit asked while probing goes back to the committer); the REPORT SITE (`ReportSite`: the enclosing report and the
+VARYING counters in scope) and the reading of a SEARCH WHEN phrase's enclosing occurrence (`EnclosingOccurrenceReading`) are arguments
+of the resolver constructed for that clause or phrase (`ReferenceResolver.At`, `.Naming`), which shares the ledger, and the clause's binder
+puts it in force for one scope through `BinderContext.Resolving`, the one place that says which resolver the binders ask; what a
+resolution finds out on its way, that an operand of a position is deferred, is a value `PositionBinder.BindPosition` returns
+to the subscript and reference-modifier readers and they to `SegmentFailure`; and one report per written reference is ONE ledger,
 `ReferenceReports` (`Binding/ReferenceReports.cs`, keyed by the written node's identity and a `ReferenceReportRule`), asked
 through `ReferenceResolver.ReportOnce`, which a probe is never granted — it replaced the resolver's `Diagnosed`, the three
 index-name and LINKAGE-leg sets of `NameResolution` and the three condition-name sets of `ConditionBinder`. *Not built, by
@@ -1081,13 +1086,17 @@ keeps its effect-free readings (the materializer's occurrence 1, `PropertyObject
 `.CurrentOccurrenceCount` at its comparator's run-time element numbers (three `SortEmitter` sites): bound-tree data when SortBinder
 builds those windows over `StatementLocal` positions.
 *The written reference is the funnel's input.* `ReferenceResolver.ReadWritten` is the one decomposition of a
-written reference, and the funnel reads the suffix chain only through it: `WrittenReference` carries the head word, each
-qualifier segment with its own subscript group and reference modifiers, the property object, and the node the programmer
-wrote, which is the key of `ReferenceReports`. A reference the resolved symbols split (a THROUGH range's alphabet-name, the
-subject of an object view, identifier-3 of a property reference, a function result's reference modifier) is a SLICE of that
-value and never a new parse node: no binder constructs a generated context for a data reference.
-The steps, each a note of the register: the model complete and the funnel reading through it; the trailing-qualifier
-slice; then the object-property slices, the report key and the ban.
+written reference, and the funnel reads the suffix chain only through it: `WrittenReference` (`Binding/WrittenReference.cs`), an
+immutable value every funnel member takes, carries the head word, then each part in written order (a qualifier's word, a
+subscript list, a reference modifier, the property object), and the node the programmer wrote it at. A parsed `dataReference`
+converts to it, so a caller passes the node. A reference the resolved symbols split is a SLICE of that value and never a new
+parse node: `WithoutTrailingWord` (a THROUGH range's alphabet-name), `SubjectOfView` (the subject of an object view),
+`ObjectOfProperty` (identifier-3 of a property reference); a function result's reference modifier is the property's, so the object
+is bound without it (`IntrinsicBinder.BindIntrinsic`, `resultModified`). A slice's node, the key of `ReferenceReports`, is the node
+the programmer wrote it at: the data reference for a slice that keeps the head word, the qualifier's word for identifier-3, because
+the property reference and its object each have reports of their own (`SET P IN LK TO O` breaks a rule at each). `Whole` is null for
+a slice: a fact recorded about a parse node (`ResolvedOperands`, `ActivationSites`) is the whole reference's. No binder constructs a
+generated context for a data reference (semgrep rule `wiseowl-cobol-no-constructed-reference-context`).
 
 **(5) `WiseOwl.Cobol.Binding.Procedure.IntrinsicBinder`** (one file; its hand `case Bound…` arms are counted
 by its Extract note); with `IntrinsicArgumentRules` and `IntrinsicCatalog` (a table written as

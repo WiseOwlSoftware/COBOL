@@ -53,7 +53,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         BoundCondition Bind(Core.ConditionContext c)
         {
             using var at = ctx.Edition.At(c);
-            string scopeKey = ctx.Refs.VaryingScope is { } scope
+            string scopeKey = ctx.Refs.ReportSite.Varyings is { } scope
                 ? string.Join(",", scope.Where(v => ReportGroupRules.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
             // A condition §2023:13.15.3 SR16 refused at data bind was reported there, under its rule; binding it would word
             // the same report-section reference again under §2023:13.8.6.2.3.
@@ -63,31 +63,23 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                     : PerEvaluation(() => host.Cond.BindCondition(c));
             return b;
         }
-        try
+        var reports = ctx.Data.State.Reports.Declared;
+        foreach (var r in reports)
         {
-            var reports = ctx.Data.State.Reports.Declared;
-            foreach (var r in reports)
-            {
-                // The operand-evaluation steps a report's clauses drain are counted per report, outside every statement,
-                // so the GENERATE and TERMINATE statements that present its groups know they carry such steps
-                // (Presenting below gives each such statement its BoundActivationSite).
-                using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(default);
-                BindReportClauses(r, Bind);
-                // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (ClauseOccurrenceBinder.BindClauseOccurrences)
-                r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current.Steps > 0;
-            }
-            BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry
-            // ⛔ NOTHING MAY BE LEFT FOR THE FIRST STATEMENT TO HOIST: a clause operand bound outside a window would leave
-            // its steps on the statement-scoped lists, and that is a wrong answer. Loud at compile time.
-            if (host.Window.Mark != entry)
-                throw new InvalidOperationException("report clause binding left operand-evaluation steps or property operations "
-                    + "outside a per-evaluation window (kb/Work PB4517)");
+            // The operand-evaluation steps a report's clauses drain are counted per report, outside every statement,
+            // so the GENERATE and TERMINATE statements that present its groups know they carry such steps
+            // (Presenting below gives each such statement its BoundActivationSite).
+            using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(default);
+            BindReportClauses(r, Bind);
+            // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (ClauseOccurrenceBinder.BindClauseOccurrences)
+            r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current.Steps > 0;
         }
-        finally
-        {
-            ctx.Refs.VaryingScope = null;
-            ctx.Refs.EnclosingReport = null;
-        }
+        BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry
+        // ⛔ NOTHING MAY BE LEFT FOR THE FIRST STATEMENT TO HOIST: a clause operand bound outside a window would leave
+        // its steps on the statement-scoped lists, and that is a wrong answer. Loud at compile time.
+        if (host.Window.Mark != entry)
+            throw new InvalidOperationException("report clause binding left operand-evaluation steps or property operations "
+                + "outside a per-evaluation window (kb/Work PB4517)");
     }
 
     /// <summary>The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through the one
@@ -130,8 +122,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// entry being bound (§2023:13.18.64.3 SR2 — "only within the current entry or a subordinate entry").</summary>
     private void BindReportClauses(ReportModel r, Func<Core.ConditionContext, BoundCondition> Bind)
     {
-        ctx.Refs.EnclosingReport = r;
-        ctx.Refs.VaryingScope = null;
+        using var inReport = ctx.Resolving(ctx.Refs.At(new ReportSite(r, Varyings: null)));
         if (r.Code is { Identifier: { } codeIdentifier, Refused: false } code) BindCodeIdentifier(r, code, codeIdentifier);
         foreach (var g in r.Groups)
             foreach (var ln in g.Lines)
@@ -142,9 +133,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                     BindPresentWhen(f.PresentWhenCtxs, f.PresentWhen, f.PresentCounters, Bind);
                     BindCounters(f.Varyings);
                     // The field's operands see every counter in scope at the field (SR2).
-                    ctx.Refs.VaryingScope = ScopeOf(f.Varyings.Select(u => u.Counter));
+                    using var scope = ctx.InVaryingScope(ScopeOf(f.Varyings.Select(u => u.Counter)));
                     BindSourceOperands(r, f.Sources, f.PrintItem);
-                    ctx.Refs.VaryingScope = null;
                 }
             }
         // The SOURCE operand of an entry with NO printable item has no field to be bound by, and a rolled total still adds
@@ -157,9 +147,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             if (o.Sum is not null) continue;
             BindPresentWhen(o.PresentWhenCtxs, o.PresentWhen, o.PresentCounters, Bind);
             BindCounters(o.Varyings);
-            ctx.Refs.VaryingScope = ScopeOf(o.Varyings.Select(u => u.Counter));
+            using var scope = ctx.InVaryingScope(ScopeOf(o.Varyings.Select(u => u.Counter)));
             if (o.Source is not null) BindSourceOperands(r, [o.Source]);
-            ctx.Refs.VaryingScope = null;
         }
         foreach (var s in r.Sums)
         {
@@ -174,7 +163,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             // report the same words twice under a second clause.
             // A subscript of an addend sees every counter in scope at the entry (§2023:13.18.64.3 SR2, §2023:13.18.64.4 GR4). An addend
             // that is a counter, or computes with one, is refused already (ReportSumResolver: §2023:13.18.54.3 SR5, SR6).
-            ctx.Refs.VaryingScope = ScopeOf(s.Varyings.Select(u => u.Counter));
+            using var scope = ctx.InVaryingScope(ScopeOf(s.Varyings.Select(u => u.Counter)));
             // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"): decided
             // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
             // addition renders under the one arithmetic.
@@ -195,7 +184,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
                         using var at = ctx.Edition.At(a.Ctx);
                         a.Value = PerEvaluation(() => host.Expr.BindExpr(a.Ctx));
                     }
-            ctx.Refs.VaryingScope = null;
             // The SUM clause's own ROUNDED phrase (§2023:13.18.54.2's trailing rounded-phrase) — §2023:13.18.54.4 GR4
             // computes the counter's delivery to the printable item "according to the general rules for the
             // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's.
@@ -208,7 +196,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// chain). §2023:13.18.64.2 writes them as plain arithmetic-expression-1 and -2, and the report writer's VARYING is on neither
     /// index clause's list (§2023:13.18.38.3 SR7 names only PERFORM's and SEARCH's VARYING; §2023:13.18.60.3 SR10 names no VARYING),
     /// so both screens apply. They may name the counters of the entries above, and a BY those of its own entry
-    /// (§2023:13.18.64.3 SR3), so each binds with exactly those in scope. The scope is left empty.</summary>
+    /// (§2023:13.18.64.3 SR3), so each binds with exactly those in scope.</summary>
     private void BindCounters(IEnumerable<ReportVaryingUse> uses)
     {
         foreach (var v in uses.Select(u => u.Counter))
@@ -219,11 +207,10 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             // (A FROM naming a counter of its own clause is §2023:13.18.64.3 SR3's prohibition, reported ONCE per written entry by
             // ScreenReportVaryingClauses; it binds in the same scope so the refusal is not followed by a second, misleading
             // "not defined".)
-            ctx.Refs.VaryingScope = ScopeOf(v.Enclosing.Concat(v.Group));
+            using var scope = ctx.InVaryingScope(ScopeOf(v.Enclosing.Concat(v.Group)));
             if (v.FromCtx is { } fc) v.From = PerEvaluation(() => host.Expr.BindExpr(fc));
             if (v.ByCtx is { } bc) v.By = PerEvaluation(() => host.Expr.BindExpr(bc));
         }
-        ctx.Refs.VaryingScope = null;
     }
 
     /// <summary>Bind a PRESENT WHEN chain (§2023:13.18.41.2 Format 1), each condition with the VARYING counters it may name:
@@ -238,10 +225,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         {
             var written = WrittenOn(c);
             var visible = counters.Where(u => Declares(u.Counter.Entry, written)).Select(u => u.Counter).ToList();
-            ctx.Refs.VaryingScope = visible.Count > 0 ? ScopeOf(visible) : null;
+            using var scope = ctx.InVaryingScope(visible.Count > 0 ? ScopeOf(visible) : null);
             bound.Add(Bind(c));
         }
-        ctx.Refs.VaryingScope = null;
     }
 
     /// <summary>Whether entry <paramref name="declaring"/> is <paramref name="written"/> or encloses it: the entries that follow it
@@ -463,7 +449,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         return text.Length > 0 && text.All(c => char.IsAsciiDigit(c) || c is '.' or '+' or '-') ? new BoundNumLiteral(text) : null;
     }
 
-    /// <summary>The scope a report entry's clause expression binds in (<see cref="ReferenceResolver.VaryingScope"/>): the counters in
+    /// <summary>The scope a report entry's clause expression binds in (<see cref="ReferenceResolver.ReportSite"/>): the counters in
     /// the order the entries declare them, so the symbol table's lookup finds the nearest declaration of a spelling last.</summary>
     private static List<VaryingCounterModel> ScopeOf(IEnumerable<VaryingCounterModel> counters) => [.. counters];
 
@@ -473,9 +459,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// may be referenced only within its entry or a subordinate entry). Asked by the operand and expression binders
     /// right after the report counters, ahead of name resolution: a counter is "not defined elsewhere in the source
     /// element" (SR2), so no ordinary name can answer the word.</summary>
-    public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
-        ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
-            && dref.cobolWord() is { } w
+    public BoundExpr? VaryingExpr(WrittenReference reference) =>
+        ctx.Refs.ReportSite.Varyings is not null && reference is { IsBareWord: true, Head: { } w }
             && ctx.Data.Symbols.Identify(w, NameClasses.VaryingCounter, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
                 is { } counter
             ? new BoundVaryingCounterRef(counter.Local) : null;

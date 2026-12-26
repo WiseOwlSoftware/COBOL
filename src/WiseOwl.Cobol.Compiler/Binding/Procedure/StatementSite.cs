@@ -70,12 +70,12 @@ internal sealed class StatementSite(DataBinder data, StatementBindContext host) 
     PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
         Core.CobolWordContext? superQualifier, bool probe) => host.PropertyObject.OoBindPropertyObject(propertyObject, superQualifier, probe);
 
-    bool IStatementSite.TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver) =>
+    bool IStatementSite.TryBindPropertyFunction(WrittenReference written, bool probe, out PropertyReceiver? receiver) =>
         host.PropertyObject.OoTryBindPropertyFunction(written, probe, out receiver);
 
     /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
     /// bound by the OO binder like every object view.</summary>
-    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>
+    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, WrittenReference written, int subjectProperties) =>
         host.ObjectView.OoApplyObjectView(subject, view, written, subjectProperties);
 
     /// <summary>The signature probe of the binder that owns each activation.</summary>

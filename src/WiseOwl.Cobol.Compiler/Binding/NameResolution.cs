@@ -73,11 +73,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the
-    /// name <paramref name="dref"/> writes, or null for a reference that writes none (a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER
-    /// register, whose source text as written, WrittenSource.Of(dref), the wording then quotes).</summary>
-    internal void ReportUnidentified(Core.DataReferenceContext dref, WrittenQualifiedName? written)
+    /// name <paramref name="reference"/> writes, or null for a reference that writes none (a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER
+    /// register, whose source text as written the wording then quotes).</summary>
+    internal void ReportUnidentified(WrittenReference reference, WrittenQualifiedName? written)
     {
-        string name = written?.Name ?? WrittenSource.Of(dref);
+        string name = written?.Name ?? reference.Text;
         IReadOnlyList<string> qualifiers = written?.QualifierWords ?? [];
         // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
@@ -91,11 +91,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         object? refusedScreen = nonData is { Kind: DeclarationKind.ScreenEntry } ? data.Symbols.DataNames.RefusedScreenDeclarationOf(name) : null;
         if (refusedScreen is not null || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
         {
-            if (refs.ReportOnce(dref))
+            if (refs.ReportOnce(reference))
                 data.Edition.NoteCauseReportedAtEntry(refusedScreen is not null ? [refusedScreen] : data.Symbols.Constants.DeclaredEntriesOf(name));
             return;
         }
-        if (!refs.ReportOnce(dref)) return;
+        if (!refs.ReportOnce(reference)) return;
         if (nonData is null && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Reports.RefusedEntriesOf(name))) return;
         // ⛔ A DEBUG-ITEM WORD IS NOT UNDEFINED: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
         // them, and the family is activated only inside a debugging section under WITH DEBUGGING MODE. A reference
@@ -107,7 +107,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
             return;
         }
-        string text = WrittenSource.Of(dref);
+        string text = reference.Text;
         // The name printed back is the programmer's spelling: `name` is the comparison key, which stands a character the edition does not fold
         // for a private-use one (CobolNames.EditionSpelling).
         string spelled = written is { } w ? WrittenSource.Of(w.Head) : name;
@@ -167,8 +167,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             msg = MisqualifiedConditionText(text, spelled, spelledQualifiers, data.Edition.Edition);
         // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER: SPECIAL-NAMES declares it, but it names an
         // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
-        else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
-                 && data.Symbols.Identify(dref.cobolWord(), NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
+        else if (qualifiers.Count == 0 && reference.IsBareWord
+                 && data.Symbols.Identify(reference.Head!, NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
             msg = $"'{text}' is the mnemonic-name of the {ImplementorNames.KindWord(mnemonic.Kind)} '{mnemonic.Name}' that SPECIAL-NAMES declares, "
                 + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (nonData is { } declared)
@@ -186,9 +186,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
             // ⛔ NOR IS A SWITCH-STATUS CONDITION-NAME: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
             // qualifier leaves the reference in no format; written alone where a data item is required, it identifies none.
-            msg = written is not null && data.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: false)?.Symbol is { } status
+            msg = written is not null && data.Symbols.Identify(reference.Head!, NameClasses.SwitchCondition, report: false)?.Symbol is { } status
                 ? $"'{spelled}' is the condition-name of the {(status.IsOn ? "on" : "off")} status of the switch '{status.ImplementorName}' that SPECIAL-NAMES declares, "
-                  + (qualifiers.Count > 0 || dref.dataReferenceSuffix().Length > 0
+                  + (qualifiers.Count > 0 || !reference.IsBareWord
                       ? $"and '{text}' is no reference to it: a switch-status condition-name is written alone, with no qualifier or subscript ("
                         + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.4.4.2", y2002: "§2002:8.4.3.1", y2014: "§2014:8.4.3.1") + ")."
                       : $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).")
@@ -276,11 +276,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// (<see cref="LinkageBinder.UnreferenceableLinkageRecord"/> is the decision). The reference still resolves, so the
     /// statement binds without a cascade; the compile fails here, once per written reference. The condition-name and
     /// index-name legs (e) ask <see cref="ReportUnreferenceableLinkage"/> from their own resolutions.</summary>
-    internal void ScreenLinkageReference(Core.DataReferenceContext dref, DataItem item)
+    internal void ScreenLinkageReference(WrittenReference reference, DataItem item)
     {
-        if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record || !refs.ReportOnce(dref)) return;
-        using var atReference = data.Edition.At(dref);
-        ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
+        if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record || !refs.ReportOnce(reference)) return;
+        using var atReference = data.Edition.At(reference.Node);
+        ReportUnreferenceableLinkage(reference.Text, record);
     }
 
     /// <summary>⛔ THE SAME RULE FOR AN IMPLICIT REFERENCE. A reference is explicit or implicit, and "Such an
@@ -293,9 +293,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// storage the caller never passed (the length taken as zero). The objects asked are the ones the operand's PLACE evaluates
     /// (<see cref="OdoDependence.ExtentObjects"/>), the reads the generated code makes; a reference already refused by
     /// <see cref="ScreenLinkageReference"/> is not refused twice. A table no statement references is not refused.</summary>
-    internal void ScreenImplicitLinkageReferences(Core.DataReferenceContext dref, Place operand)
+    internal void ScreenImplicitLinkageReferences(WrittenReference reference, Place operand)
     {
-        if (data.Linkage.HasUnreferenceableLinkage) ScreenImplicitLinkageObjects(dref, OdoDependence.ExtentObjects(operand));
+        if (data.Linkage.HasUnreferenceableLinkage) ScreenImplicitLinkageObjects(reference, OdoDependence.ExtentObjects(operand));
     }
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over the current occurrence counts a statement
@@ -303,21 +303,21 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// SORT, which sorts the table's current occurrences (§2023:14.9.40.4 GR20), and a table(ALL) argument, which stands for
     /// every current occurrence (§2023:15.3). The data-name-1 of each OCCURS DEPENDING count is the object read
     /// (a record the header does not admit is never read for it).</summary>
-    internal void ScreenImplicitLinkageCounts(Core.DataReferenceContext dref, IEnumerable<AllCount> counts) =>
-        ScreenImplicitLinkageObjects(dref, counts.OfType<AllCount.Odo>().Select(odo => odo.Depending));
+    internal void ScreenImplicitLinkageCounts(WrittenReference reference, IEnumerable<AllCount> counts) =>
+        ScreenImplicitLinkageObjects(reference, counts.OfType<AllCount.Odo>().Select(odo => odo.Depending));
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over OCCURS DEPENDING ON objects a statement
     /// reads beside its operand's place: the SEARCH statement's, whose search ends at the table's current number of
     /// occurrences (<see cref="Bound.BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
-    internal void ScreenImplicitLinkageObjects(Core.DataReferenceContext dref, IEnumerable<Place> objects)
+    internal void ScreenImplicitLinkageObjects(WrittenReference reference, IEnumerable<Place> objects)
     {
-        using var atReference = data.Edition.At(dref);
+        using var atReference = data.Edition.At(reference.Node);
         if (!data.Linkage.HasUnreferenceableLinkage) return;
         foreach (var depending in objects)
         {
-            if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(dref)) continue;
+            if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(reference)) continue;
             data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"'{WrittenSource.Of(dref)}' implicitly references '{depending.Item.DisplayName}', its OCCURS DEPENDING ON "
+                $"'{reference.Text}' implicitly references '{depending.Item.DisplayName}', its OCCURS DEPENDING ON "
                 + $"object (which fixes its length or its number of occurrences), and '{depending.Item.DisplayName}' belongs to LINKAGE SECTION record '{record.DisplayName}': the "
                 + $"procedure division may not reference it ({ImplicitLinkageRuleText(data.Edition.Edition)}). {HeaderAdvice(record, data.Edition.Edition)}");
             return;
@@ -397,17 +397,17 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
     /// argument), which read their own subscripts. Resolving without this screen would let `SEARCH L-TABLE`
     /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
-    /// while `MOVE L-TABLE (1) TO X` draws COBOL2746. <paramref name="written"/> is <paramref name="dref"/>'s name as the caller
+    /// while `MOVE L-TABLE (1) TO X` draws COBOL2746. <paramref name="written"/> is <paramref name="reference"/>'s name as the caller
     /// read it. Null having reported.</summary>
-    internal DataItem? FindReportedItem(Core.DataReferenceContext dref, WrittenQualifiedName written)
+    internal DataItem? FindReportedItem(WrittenReference reference, WrittenQualifiedName written)
     {
         if (DataItemNamed(written) is not { } item)
         {
-            ReportUnidentified(dref, written);
+            ReportUnidentified(reference, written);
             return null;
         }
-        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as ReferenceResolver.Identify records it
-        ScreenLinkageReference(dref, item);
+        if (refs.Site is not null && reference.Whole is { } whole) data.State.ResolvedOperands.RecordItem(whole, item);   // as ReferenceResolver.Identify records it
+        ScreenLinkageReference(reference, item);
         return item;
     }
 
@@ -425,16 +425,16 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// definition and in the data division of the containing object definition, the use of that word in this method refers to the
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this method" — which
     /// the symbol table's lookup (<see cref="SymbolTable.IdentifyDataName"/>) implements.</para>
-    /// <para><paramref name="dref"/> is one word (the caller's own data-name screen). Returns null having REPORTED (COBOL1639) when
+    /// <para><paramref name="reference"/> is one word (the caller's own data-name screen). Returns null having REPORTED (COBOL1639) when
     /// no declaration in scope carries the name or when several do — §2023:8.4.2.2.1's ambiguity is the ordinary qualification
     /// question and gets the ordinary diagnostic, never the silent first-wins the bypass took. A caller distinguishes "reported"
     /// from "resolved to the wrong kind of item" with <see cref="WasDiagnosed"/>.</para></summary>
-    internal DataItem? DeclarationOf(Core.DataReferenceContext dref)
+    internal DataItem? DeclarationOf(WrittenReference reference)
     {
-        var written = WrittenQualifiedName.Of(dref);
+        var written = WrittenQualifiedName.Of(reference);
         if (written is { } named && DataItemNamed(named) is { } item) return item;
         // A special register names no data item: it is unidentified as written (its word is a qualifier, or none).
-        if (!refs.Probing) ReportUnidentified(dref, written);
+        if (!refs.Probing) ReportUnidentified(reference, written);
         return null;
     }
 

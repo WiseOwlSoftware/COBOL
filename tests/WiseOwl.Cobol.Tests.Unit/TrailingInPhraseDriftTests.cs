@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:14.9.13.2's range-expression <c>WHEN WS-LO THRU WS-HI IN AL</c> was COBOL1639 on 'WS-HI IN AL' for as long
 /// as the phrase existed. ISO §2023:8.3.2.2 makes the word's TYPE decide it ("a given user-defined word may be used as
 /// only one type of user-defined word"), so the binder that owns the rule must re-read the last qualifier by
-/// symbol — <c>WhenPhraseBinder.BindRangeHigh</c> + <c>ReferenceResolver.WithoutTrailingSuffix</c>.</para>
+/// symbol — <c>WhenPhraseBinder.BindRangeHigh</c> + <c>WrittenReference.WithoutTrailingWord</c>.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class TrailingInPhraseDriftTests

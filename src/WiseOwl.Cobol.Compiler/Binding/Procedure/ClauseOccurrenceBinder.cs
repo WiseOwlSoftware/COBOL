@@ -44,8 +44,7 @@ internal sealed class ClauseOccurrenceBinder(BinderContext ctx, StatementBindCon
             var temporaries = new List<DataItem>();
             using var owner = data.Procedure.TemporaryOwner.Enter(temporaries);
             var mark = host.Window.Mark;
-            var failure = ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
-                out var positions);
+            var failure = ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, out var positions);
             var steps = host.Window.DrainPerEvaluation(mark);
             if (failure is null)
             {

@@ -117,7 +117,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
         }
-        else if (resolver.Subscripts.ReadSubscripts(dref, item, w.SubscriptGroup, out _) is { } unread)
+        else if (resolver.Subscripts.ReadSubscripts(w, item, out _) is { } unread)
         {
             // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
             // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
