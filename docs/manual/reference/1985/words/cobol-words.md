@@ -194,7 +194,7 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-121 conformance-suite test(s) name a rule of this entry in their header:
+123 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
 - `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
@@ -248,6 +248,8 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1-control`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_4-p1`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/condition-name-that-is-a-paragraph-name-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/condition-name-that-is-a-paragraph-name-85-control`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/length-as-a-data-name-85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/one-alphabet-name-defined-twice-85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/one-alphabet-name-defined-twice-85-control`

@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-126 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -270,6 +270,7 @@ Y = 8
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone-control`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
+- `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1-ok`
@@ -285,6 +286,8 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-header-missing-85-control`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-no-header-85`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-using-ok-85`
+- `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/sentence-directly-after-a-section-header-85`
+- `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/sentence-directly-after-a-section-header-85-control`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-GR-IV_6_4_1_2-p2`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-GR-IV_6_4_1_2-p3`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-GR-IV_6_4_1_2-p5`
@@ -369,6 +372,9 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-SR-IV_6_4_2_2_2-p1-control`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/1985-SR-IV_6_4_2_3_1-p1`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/1985-SR-IV_6_4_2_3_1-p2`
+- `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/imperative-communication-verbs-in-a-phrase-85`
+- `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/imperative-report-verbs-in-a-size-error-phrase-85`
+- `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/imperative-verbs-in-a-size-error-phrase-85`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/pb5924-imperative-seq-scope-85`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/pb7028_statements_and_sentences_85`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/receive-as-an-imperative-statement-85`
@@ -380,4 +386,5 @@ Y = 8
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p1`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p2`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-placement-refusal-control-85`
 <!-- /generated:proven-by -->

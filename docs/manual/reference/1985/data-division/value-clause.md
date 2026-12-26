@@ -277,10 +277,11 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-133 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry-ok`
 - `conformance-suite/cases/13.18.63-VALUE/c13n2-group-value-synchronized`

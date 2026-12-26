@@ -382,10 +382,14 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-150 conformance-suite test(s) name a rule of this entry in their header:
+154 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
+- `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
+- `conformance-suite/cases/14.9.30-READ/pb5117_random_read_dup_status_1985`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
+- `conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key`
+- `conformance-suite/cases/14.9.51-WRITE/l1c38_write_alt_key_dup_order`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
 - `conformance-suite/cases/A.1-Implementor-defined-language-element-list/pb690_file_character_set_85`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-4`

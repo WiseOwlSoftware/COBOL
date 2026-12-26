@@ -171,7 +171,7 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb3428_memory_size_modules_85`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb4919_memory_without_size_85`
@@ -200,6 +200,7 @@ Z COLLATES BEFORE 1
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_later_reserved_words_as_computer_names_85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
+- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/program-sequence-applies-to-the-second-key-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_applies_to_contained_programs`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_of_a_contained_sort`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/sequence_of_the_alphabet_the_clause_names_85`

@@ -221,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-74 conformance-suite test(s) name a rule of this entry in their header:
+75 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
@@ -248,6 +248,7 @@ AT END: 10
 - `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file`
 - `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file-control`
 - `conformance-suite/cases/13.18.22-EXTERNAL/pb3212-external-fd-item-relative-key`
+- `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_format_selectors`
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`

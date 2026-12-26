@@ -239,7 +239,7 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-63 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
@@ -251,7 +251,9 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/14.9.49-USE/pb363-generate-in-before-reporting`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/14.9.49-USE/pb5808-control-item-redefines-altered`
+- `conformance-suite/cases/14.9.49-USE/use-before-reporting-one-name-in-two-reports`
 - `conformance-suite/cases/14.9.49-USE/use-before-reporting-refusal-control`
+- `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/global-declarative-of-the-containing-program-85`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/pb7033_global_use_declaratives_85`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/r85-no-qualifying-declarative-none-executed`
