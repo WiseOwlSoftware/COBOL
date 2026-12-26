@@ -494,7 +494,7 @@ public sealed record PicInfo(
     /// this answers "what category did the program declare", and for an entry whose declaration was already
     /// rejected the honest answer is <i>none known</i>. Every §2023:8.5.2.1 class/category READER that a syntax-rule
     /// screen consults (<c>IntrinsicArgumentRules.ClassOfItem</c>, <c>IntrinsicResultType.OperandCategory</c>,
-    /// <c>ExpressionBinder.ScreenResultant</c>) reads THIS, so the nullable type forces it to handle the recovery
+    /// <c>ArithmeticReceiverBinder.ScreenResultant</c>) reads THIS, so the nullable type forces it to handle the recovery
     /// case, and each handles it by their existing contract — "not statically decidable" fails OPEN. Reading
     /// <see cref="Category"/> there turned <c>PIC 9V9V9</c> into "item 'W-BAD' of category alphanumeric is not
     /// a numeric operand" beside the real COBOL1934, at every operand position the item appeared in.</summary>

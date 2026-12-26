@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <para>The RULE itself lives in the frontend (<see cref="ArithmeticFormationRules"/>) because the compile-time
 /// expression evaluator needs it during compiler-directive processing, before any compiler pass exists. This pass
 /// is only the compiler's INVOCATION of it — ONCE per parse tree, never once per binding site.
-/// <c>ExpressionBinder</c> has some eight public entry points and a call at each would be a hand-maintained list
+/// <c>ArithmeticExpressionBinder</c> has some eight public entry points and a call at each would be a hand-maintained list
 /// where a single traversal belongs. Riding <see cref="CursorFollowingVisitor"/> means the diagnostic cursor
 /// follows the walk, so the position comes from the same mechanism every other pass uses.</para>
 /// </summary>

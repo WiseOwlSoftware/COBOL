@@ -78,6 +78,22 @@ public static class SoleOperand
     public static bool IsFigurativeZero(Core.ArithmeticExpressionContext? expr) =>
         Primary(Unparenthesized(expr))?.ZERO_ARITH() is not null;
 
+    /// <summary>What <paramref name="expr"/> consists of (<see cref="SoleOperandForm"/>): the one reading of an operand that is an
+    /// identifier or a literal when it is nothing else, and an arithmetic expression otherwise (§2023:14.9.4.4 GR8,
+    /// §2023:14.9.23.4 GR4, §2023:14.9.13.4 GR1).</summary>
+    public static SoleOperandForm FormOf(Core.ArithmeticExpressionContext expr)
+    {
+        if (Primary(expr) is { } primary)
+        {
+            if (primary.dataReference() is { } reference) return new SoleOperandForm.DataReference(reference);
+            if (primary.functionCall() is { } function) return new SoleOperandForm.Function(function);
+            if (((Antlr4.Runtime.ParserRuleContext?)primary.inlineMethodInvocation() ?? primary.objectView()) is { } identifier)
+                return new SoleOperandForm.OoIdentifier(identifier);
+            if (primary.selfAndSuper() is { } predefined) return new SoleOperandForm.PredefinedObject(predefined);
+        }
+        return NumericLiteralOrZero(expr) is { } literal ? new SoleOperandForm.NumericLiteral(literal) : new SoleOperandForm.Compound();
+    }
+
     /// <summary>The sole <c>dataReference</c> primary of <paramref name="expr"/>, or null.</summary>
     public static Core.DataReferenceContext? DataRef(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr)?.dataReference();
@@ -93,7 +109,7 @@ public static class SoleOperand
     /// (§2023:8.4.3.1.2 Format 4), an object-view (Format 5) or SELF / SUPER (Format 6) — else
     /// null. The construct is an IDENTIFIER that <c>arithmeticExpression</c> subsumes, and a caller that reads the parse node
     /// instead of the meaning applies an expression rule to an identifier. Every consumer binds the answer through the ONE
-    /// door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
+    /// door, <c>OoIdentifierBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
     /// argument) asks <see cref="PredefinedObject"/> first. It only RECOGNIZES the shape: the edition question of the SELF
     /// and SUPER words is its consumers'.</summary>
     public static Antlr4.Runtime.ParserRuleContext? OoIdentifier(Core.ArithmeticExpressionContext? expr) =>

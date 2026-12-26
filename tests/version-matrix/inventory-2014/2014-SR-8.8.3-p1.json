@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.3-p1",
  "rule-digest": "56fb2e5157b4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ConcatOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#ConcatOperand",
  "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_3-p1",
- "notes": "§2014:8.8.3 p1: two operands joined by &. VALUE \"AB\" & \"CD\" displays ABCD; a concatenation that dropped either operand would change it. Passes at 2014."
+ "notes": "§2014:8.8.3 p1: two operands joined by &. VALUE \"AB\" & \"CD\" displays ABCD; a concatenation that dropped either operand would change it. Passes at 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ConcatOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -231,7 +231,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // aborting the run unit, where the numeric data item `IF W` is refused.
         if (dref is { } reg && reg.Register() != SpecialRegister.None)
             what = $"the special register {WrittenSource.Of(reg)}, an unsigned integer data item of class and category numeric";
-        else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Expr.LiteralAliasOf(ad) is { } alias)
+        else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Literal.LiteralAliasOf(ad) is { } alias)
             what = $"{alias.Described}, which is none of the conditions";
         else if (BareClassWord(vo)?.GetText() is { } classWord)
             what = ctx.Data.SpecialNames.IsAlphabetName(classWord)
@@ -269,7 +269,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             // A word that names nothing is the resolver's own diagnostic (COBOL1639), not a second one here —
             // and a shape it DEFERS is announced, not refused.
-            return Unresolved(host.Expr.ResolveSending(undefined), $"condition '{text}'");
+            return Unresolved(host.Operand.ResolveSending(undefined), $"condition '{text}'");
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
@@ -453,7 +453,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The numeric expression an already-bound selection-subject VALUE supplies as a sign-condition
     /// operand (§2023:8.8.4.7.3 SR1 — "any single numeric data item … or any form of arithmetic expression"), or null
     /// when the value has no such operand (the caller then takes the SR1 diagnostic path). ⛔ A DATA ITEM IS JUDGED BY
-    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ExpressionBinder.ScreenPlaceOperand"/>),
+    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ArithmeticOperandScreen.ScreenPlaceOperand"/>),
     /// over the operand AS WRITTEN (<see cref="Written"/> — an intermediate result item is the implementor's device),
     /// never by the item's declared category alone: a reference-modified numeric subject is class
     /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
@@ -468,7 +468,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleOperand.DataRef(node?.arithmeticExpression()) is { } ixRef)
         {
             using var __ = ctx.Edition.At(node);
-            var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            var screenedIx = host.ArithmeticOperand.ScreenIndexNameSignOperand(ix, ixRef);
             return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : ReferenceEquals(value, writtenValue) ? screenedIx : SignOperandOfComputed(value);
         }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
@@ -477,7 +477,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // when it was bound, and only a numeric intermediate is a sign operand (a boolean one has none).
             return field.Place.Item.OperandPic?.Category is PicCategory.Numeric ? new BoundNumRef(field.Place) : null;
         using var _ = ctx.Edition.At(node);
-        var screened = host.Expr.ScreenPlaceOperand(written.Place);
+        var screened = host.ArithmeticOperand.ScreenPlaceOperand(written.Place);
         return screened is BoundNumRef ? new BoundNumRef(field.Place) : screened;
     }
 

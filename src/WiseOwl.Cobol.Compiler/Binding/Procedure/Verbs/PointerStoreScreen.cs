@@ -135,7 +135,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// <c>INITIALIZE g REPLACING PROGRAM-POINTER</c> are the group's program-pointers, each restricted (or not) on its own.
     /// The data-pointer arm is <see cref="ScreenPointerReceiverRestriction"/>, the Format-7 route's own; the
     /// program-pointer and function-pointer arms are <see cref="PointerAssignmentReason"/>, the Format-8/9 routes'; the
-    /// object-reference arm is <c>OoBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
+    /// object-reference arm is <c>SetObjectReferenceBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
     /// ⛔ ALL FOUR ARMS NAME THE STATEMENT AND THE RECEIVER the same way (<paramref name="statement"/> up to the word BY and
     /// identifier-2 as the source writes it, then
     /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a SUBORDINATE of the
@@ -151,7 +151,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
             return ScreenPointerReceiverRestriction(receiver, recvName, StrongTypeModel.PointerRestriction(sender),
                 replacement.AddressOf ?? written, addressSender: replacement.AddressOf is not null, writtenSender: null, implicitSet);
         if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic && sender.Pic is { Category: PicCategory.ObjectReference } spic)
-            return host.Oo.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
+            return host.SetObjectReference.ScreenObjectRefAssignment(spic, rpic, writtenReceiver: null, implicitSet);
         string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");

@@ -51,9 +51,9 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement BindStopWord(Core.CobolWordContext word)
     {
         string written = word.GetText();
-        // The ONE resolution of a literal-alias word (ExpressionBinder.LiteralAliasOf); a constant-name is a
+        // The ONE resolution of a literal-alias word (LiteralOperandBinder.LiteralAliasOf); a constant-name is a
         // COBOL-2002 entry, so at COBOL-85 only the symbolic-character half can answer.
-        if (host.Expr.LiteralAliasOf(word) is { Symbolic: { } sym }) return new BoundStopLiteral(sym.Value);
+        if (host.Literal.LiteralAliasOf(word) is { Symbolic: { } sym }) return new BoundStopLiteral(sym.Value);
         // From 2002 the statement itself is removed: the edition gate's COBOL0902 refuses it, whatever the word names.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.StopLiteralRemoved2002))
             return new BoundStopLiteral(written);
@@ -275,7 +275,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
                 $"internal: section '{sec.Name}' has an EXIT SECTION and no unnamed empty paragraph at its end (ProcedureTableBuilder.CollectSectionBody)"),
                 ctx.SourceLine(e));
         }
-        if (e.methodKeyword() is not null) return host.Oo.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
+        if (e.methodKeyword() is not null) return host.MethodReturn.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
         if (e.FUNCTION() is not null) return BindExitFunction(e);   // function-return synonym ≤2014; 0900/0902 window (validator)
         return new BoundNop();   // bare EXIT (§2023:14.9.14.4 GR1); its SR1 placement is asked by the funnel, see above
     }

@@ -2907,7 +2907,7 @@ lowercase with Annex C. Three pieces, each in one place:
   spelling where the declaring token carried one); `Name` stays the comparison spelling every lookup, qualification and key reads.
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
-  `OoBinder.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
+  `InvokeOperandRules.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
   emitted program calls with the compiled program's edition (`ExternalizedNames.FormInEdition`, a `RuntimeRefs` member the CALL and
   `ADDRESS OF PROGRAM` lowerings name),
   because the run time compares every name by the 2023 table and carries no edition of its own. A C# identifier derived from a word keeps its extended letters, escaping only those C# cannot hold
@@ -3077,7 +3077,7 @@ and `propertyObject` (an object reference), `arithmeticPhraseOperand` (a receive
 A literal position admits a constant-name too: "constant-name-1 may be used anywhere that a format specifies a literal
 of the class and category of constant-name-1" (§2023:13.10.3 SR2). So a slot that prints `literal-n` writes
 the literal rule beside a word alternative (`literal | dataReference`, or `literal | cobolWord` where no identifier
-stands), and the binder asks `ExpressionBinder.LiteralAliasOf` for the word. A reference with no word beside it
+stands), and the binder asks `LiteralOperandBinder.LiteralAliasOf` for the word. A reference with no word beside it
 is a position no constant-name stands in (a level-number, the 1985 STOP literal, the non-ISO ENTRY), and every slot
 that admits a word is witnessed by an enabled 2002+ golden writing a declared constant-name in that rule's word arm
 (it compiles strict, so the binder admitted the word as the literal) or argued (a compiler directive's operand,
@@ -3350,11 +3350,11 @@ unchanged.
   ⚠ **The rewriter is the standing answer to "where does figurative ZERO become arithmetic".** The one position no
   adjacency arm reaches, a SOLE ZERO with no operator or paren pair beside it (`COMPUTE X = ZERO`, `ADD ZERO TO X`),
   keeps its figurative token and is read as the arithmetic zero by the binder (`ComputeFormats.SoleFigurativeZero`;
-  `ExpressionBinder.NonNumericInNumericContext`); a subscript or ref-mod ZERO is rewritten by its
+  `ArithmeticOperandScreen.NonNumericInNumericContext`); a subscript or ref-mod ZERO is rewritten by its
   operator or the ref-mod COLON. ⛔ **The word ALL before ZERO is the figurative constant's own
   optional word** (§2023:8.3.3.6.2 Format 1, `[ALL] ZERO`), so the pass reads the left-hand context past it (`1 + ALL
   ZERO`, `- ALL ZERO`, `(ALL ZERO)`), and `primaryExpression`'s arm is `ALL? ZERO_ARITH`, which carries the ALL to the
-  binder's §2023:8.3.3.6.3 SR1a edition gate (`ExpressionBinder.ZeroOperand`, the numeric reading of the figurative
+  binder's §2023:8.3.3.6.3 SR1a edition gate (`ArithmeticOperandScreen.ZeroOperand`, the numeric reading of the figurative
   ZERO for both of its parse forms: accepted at 85, COBOL0902 from 2002; a direct-shape subscript or
   ref-mod position is read by `PositionBinder.BindPosition` as `PositionConstant(0)` and asks the same gate through
   `FigurativeAssociation.GateAllZeroAsArithmeticOperand`). ⛔ **A sign touching the digits of the
@@ -3380,7 +3380,7 @@ unchanged.
   interpolation hole, no `+` that holds a string literal, and no local that feeds either. ⚠ A `GetText()` of a qualified
   name that is a KEY or a compared VALUE stays (the glued text is the whitespace-insensitive identity two sites agree on: `StorageClaimScan`,
   the linkage-root and report-counter keys), so the rule has no "anywhere" form; a text handed to a message through a method parameter
-  (`ExpressionBinder.ScreenIndexNameOperand`) is the caller's to spell with `WrittenSource.Of`.
+  (`OperandBinder.ScreenIndexNameOperand`) is the caller's to spell with `WrittenSource.Of`.
 - **The five preprocessor stages and their order** — correct per the TURN-anchoring hazard analysis; only
   namespaces + the injected severity policy change.
 - **SUBSCRIPT lexer mode existence** — the `x(i)`/`(a+b)` disambiguation genuinely needs it; we dedup its

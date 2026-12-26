@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 /// own, or that of an element containing it. The word is looked for from the CALL's source element outward, and a data-name found first
 /// is identifier-1: a contained program may give a word its container declares as a prototype to a data item of its own. Out of a
 /// contained program only a global name of the container is visible (§2023:13.18.27.4 GR1, GR2). It answers as
-/// <c>CallBinder</c> does, which binds the word to the item or the prototype.</para>
+/// <c>CallTargetResolver</c> does, which binds the word to the item or the prototype.</para>
 /// </summary>
 internal static class ProgramPrototypeCall
 {

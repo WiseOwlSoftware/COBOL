@@ -288,7 +288,7 @@ internal sealed class VersionConformancePass
             // BoundInvoke` was BOTH under- and over-inclusive: under, because an INVOKE whose target does not
             // resolve returns before the node exists (measured — `INVOKE NOSUCHO "M1"` at --std 85 named
             // COBOL0823 and no edition); over, because BoundInvoke is ALSO the bound form of a PROPERTY
-            // get/set re-write and of NEW / SELF-NEW (OoBinder), none of which is "the INVOKE statement".)
+            // get/set re-write and of NEW / SELF-NEW (PropertyAccessBinder, MethodActivationBinder), none of which is "the INVOKE statement".)
             case BoundMove mv:
                 GateMove(mv); break;
             // INITIALIZE REPLACING's hypothetical MOVE (§2023:14.9.20.3 SR4 → §2023:14.9.25.3 SR5).
@@ -2538,7 +2538,7 @@ internal sealed class VersionConformancePass
         /// <summary>CALL phrases: ON OVERFLOW (the COBOL-74 synonym for ON EXCEPTION, REMOVED at 2023), RETURNING and the AS
         /// phrase. OVERFLOW fires on the ON OVERFLOW phrase (matching BoundCallProgram.UsedOverflowSpelling). An ARGUMENT's
         /// spelling (BY VALUE, OMITTED, a literal or expression) is judged in ONE place at every edition,
-        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
+        /// CallArgumentSpellings.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
         /// gating it here too would report it twice.</summary>
         public override object? VisitCallStatement(CobolParserCore.CallStatementContext ctx)
         {
@@ -3306,7 +3306,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The omitted-argument facility's callee surfaces — COBOL-2002 introductions on
         /// one construct row: the OPTIONAL formal-parameter phrase (§2023:14.2.2) and the §2023:8.8.4.8 omitted-argument condition.
-        /// The CALL's OMITTED argument is CallBinder.Format1Narrowing's.</summary>
+        /// The CALL's OMITTED argument is CallArgumentSpellings.Format1Narrowing's.</summary>
         public override object? VisitUsingParameter(CobolParserCore.UsingParameterContext ctx)
         {
             if (ctx.OPTIONAL() is not null)
@@ -3566,7 +3566,7 @@ internal sealed class VersionConformancePass
             // every statement position is bound by rule and the funnel has nothing to add.
             // A DECLARATION still keeps the funnel: the walk stops at the enclosing statement, and a data
             // description entry has none — which is what must reject `01 EXCEPTION-OBJECT PIC X.`
-            if (Binding.Procedure.Verbs.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
+            if (Binding.Procedure.Verbs.PredefinedObjectRules.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);

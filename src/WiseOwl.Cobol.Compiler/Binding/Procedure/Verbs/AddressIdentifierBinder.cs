@@ -164,7 +164,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary>The edition gate of the function-address-identifier: COBOL 2014 introduces the format (§2014:8.4.2.12), and COBOL 2002 has the
     /// data-address-identifier (§2002:8.4.2.11) and the program-address-identifier (§2002:8.4.2.12) alone. True when the edition in force
     /// lacks it, having reported COBOL0900 at <paramref name="written"/>, which is then the one report. Asked where the format is
-    /// bound and where it stands as a receiving operand, which binds nothing (<c>ExpressionBinder.RefuseNonReceivable</c>).</summary>
+    /// bound and where it stands as a receiving operand, which binds nothing (<c>ReceivingOperandBinder.RefuseNonReceivable</c>).</summary>
     internal bool RefusedByEdition(Antlr4.Runtime.ParserRuleContext written)
     {
         using var _ = ctx.Edition.At(written);
@@ -214,7 +214,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
-        var nameAnswer = host.Expr.ResolveSending(operand!);
+        var nameAnswer = host.Operand.ResolveSending(operand!);
         if (nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) unbuilt = nameAnswer;
@@ -249,8 +249,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.literal() is { } written ? ProgramNameLiteral.Of(host.Expr, written)
-            : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
+        ProgramNameOperand? literal1 = pai.literal() is { } written ? ProgramNameLiteral.Of(host.Literal, written)
+            : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Literal, aliasRef)
             : null;
         if (literal1 is { } lit)
             return ProgramAddressLiteral(lit, site) is { } value ? new BoundProgramAddress(value, null, null) : null;
@@ -295,7 +295,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
-        if (host.Expr.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        if (host.Operand.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report

@@ -41,7 +41,7 @@ public sealed class EditionGateArmDriftTests
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
         ["SetObjectReference2002"] =
-            "the Format-5 RE-ROUTE: `SET a TO b` reaches OoBinder as an object-reference SET only when both "
+            "the Format-5 RE-ROUTE: `SET a TO b` reaches SetObjectReferenceBinder as an object-reference SET only when both "
             + "operands RESOLVE to PicCategory.ObjectReference — setToStatement is the one shape every SET … TO "
             + "format shares, NULL sender included (kb/Work PB4231), so no parse rule names Format 5 (ISO §2023:14.9.39 Format 5)",
         ["SetFunctionPointer2014"] =

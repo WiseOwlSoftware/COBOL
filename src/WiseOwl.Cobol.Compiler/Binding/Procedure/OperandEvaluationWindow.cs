@@ -18,7 +18,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// conditionally (<see cref="AttachPerEvaluation(BoundCondition, PendingMark)"/>, §2023:8.8.4.13 GR2). Every drained
 /// step is stamped as an operand evaluation of the statement now binding (<see cref="OperandSteps"/>).
 /// <para>Four producers feed the lists (<see cref="UdfBinder"/>, the inline-invocation and property arms of
-/// <see cref="OoBinder"/>, <see cref="OperandOrder"/>'s subscript temps) and the statement funnel plus the condition,
+/// <see cref="PropertyAccessBinder"/>, <see cref="OperandOrder"/>'s subscript temps) and the statement funnel plus the condition,
 /// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: owned by <c>UdfBinder</c> it would read as the function binder's private mechanism,
 /// and a property in <c>PERFORM UNTIL P OF S &gt; 3</c> would be fetched once for the whole loop.</para>
 /// </summary>
@@ -72,9 +72,9 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     }
 
     /// <summary>⛔ THE ONE DRAIN OF THE OBJECT-PROPERTY SUFFIX (<see cref="ProcedureBindState.PropertyOps"/>): the
-    /// references registered past <paramref name="propertyMark"/>, removed, for <see cref="OoBinder"/> to translate into their
-    /// accessor steps — the statement's own GET-before / SET-after wrap (<c>OoBinder.OoWrapPropertyOps</c>) or a
-    /// per-evaluation window's GETs (<c>OoBinder.OoDrainPropertyGets</c>). A reference withdrawn because the binder refused it
+    /// references registered past <paramref name="propertyMark"/>, removed, for <see cref="PropertyAccessBinder"/> to translate into their
+    /// accessor steps — the statement's own GET-before / SET-after wrap (<c>PropertyAccessBinder.OoWrapPropertyOps</c>) or a
+    /// per-evaluation window's GETs (<c>PropertyAccessBinder.OoDrainPropertyGets</c>). A reference withdrawn because the binder refused it
     /// (<see cref="ProcedureBindState.WithdrawReceiver"/>) is removed and not answered. Null when nothing was registered.</summary>
     internal List<OoPendingPropertyOp>? TakePropertyOps(int propertyMark)
     {
@@ -98,7 +98,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
 
     /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
     /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
-    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
+    /// (<c>ReceivingOperandBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
     /// and what it registered stays on the list as for any refused operand.</summary>
     internal (T? Value, List<BoundStatement>? Steps) Capture<T>(Func<T?> bind) where T : class
     {
@@ -110,7 +110,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// list, at the argument's position (<see cref="OperandOrder.Record"/>): §2023:8.4.3.9.4 GR1's GET precedes
     /// the activation that consumes the argument's temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).</summary>
     internal void PlacePropertyGetsAtArgument(PendingMark before) =>
-        Pending.AddRange(host.Oo.OoDrainPropertyGets(before.PropertyOps));
+        Pending.AddRange(host.PropertyAccess.OoDrainPropertyGets(before.PropertyOps));
 
     /// <summary>⛔ THE ARGUMENT LIST OF A FUNCTION OR OF AN INLINE METHOD INVOCATION IS BOUND: every step registered since <paramref name="mark"/> evaluates one of its arguments, or
     /// the object a method is invoked on (<see cref="BoundStatement.ArgumentEvaluation"/>). Called before the activation itself is registered, so the activation is marked only when
@@ -177,11 +177,11 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// GET onto the pre-op list at the argument's position, so it precedes the activation that
     /// consumes its temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).
     /// Every property reference a window drains is a SENDING operand (a condition or an arithmetic expression
-    /// has no receiving operand), so each one is a §2023:8.4.3.9.4 GR1 GET (<c>OoBinder.OoDrainPropertyGets</c>).
+    /// has no receiving operand), so each one is a §2023:8.4.3.9.4 GR1 GET (<c>PropertyAccessBinder.OoDrainPropertyGets</c>).
     /// <para>Called directly — not through a wrapper node — by a window whose carrier is no condition and no expression:
     /// a report-section SOURCE identifier and CODE identifier (<c>ReportWriterBinder.PerEvaluation</c>).</para></summary>
     internal List<BoundStatement>? DrainPerEvaluation(PendingMark mark) =>
-        DrainPending(mark.PreOps, host.Oo.OoDrainPropertyGets(mark.PropertyOps));
+        DrainPending(mark.PreOps, host.PropertyAccess.OoDrainPropertyGets(mark.PropertyOps));
 
     /// <summary>Hoist THIS statement's pending function activations (registered while the statement bound)
     /// into the hoisted <see cref="BoundSequence"/>: every activation is a PRE-op — a function-identifier

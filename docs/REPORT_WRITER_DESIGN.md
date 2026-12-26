@@ -356,7 +356,7 @@ off-by-one through every later counter check.
   makes an identifier a *qualified-data-name-with-subscripts*, so the SUBSCRIPT is part of the operand — and a
   subscript may be an integer literal, an index-name or an arithmetic expression (§2023:8.4.2.3), none of which has
   a value in the data division. The addend is therefore bound in `ReportWriterBinder.BindReportGroupClauses`
-  through the ONE `ExpressionBinder.BindExpr` (the `PRESENT WHEN` / `VARYING` precedent) and rendered by the ONE
+  through the ONE `ArithmeticExpressionBinder.BindExpr` (the `PRESENT WHEN` / `VARYING` precedent) and rendered by the ONE
   `NumericRenderer`; `ReferenceResolver` does the subscript arithmetic exactly as it does for a procedure-division
   reference. The arm choice is made once, in `ResolveSumAddend`: SR4's *data-name-1* (a report-section item —
   a rolled total, GR6 — and SR4 g)'s cross-report spelling of it) is resolved by `ResolveRolledAddend` (the
@@ -381,7 +381,7 @@ off-by-one through every later counter check.
   the words of a reference's subscript lists, and a report section item that is not a
   counter is the SUM expression's / SOURCE's own section rule (`ReportSectionNameIn`). `SUM OF` — the format's optional word, §2023:8.3.2.4.3 — parses.
   ⛔ The SOURCE clause's identifier-1 (§2023:13.18.53) is the SAME mechanism's other arm and IS converted: it is kept as its written reference (`FieldReferenceSource`) and bound in the procedure phase by the ONE
-  operand binder a MOVE's sending operand takes (`ExpressionBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
+  operand binder a MOVE's sending operand takes (`OperandBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
   "sending operand of an implicit MOVE statement" said as code. That binder already knows every shape an
   identifier can take, so a subscript, a reference modification, a LINE-/PAGE-COUNTER of this or another report, a
   sum counter of the current report (`ReferenceResolver.EnclosingReport` narrows its candidates to the current report,
@@ -401,7 +401,7 @@ off-by-one through every later counter check.
   SOURCE operand and an alphanumeric one is §2023:8.8.1.1's / SR3's refusal;
   anything else, and any operand under the clause's ROUNDED phrase (§2023:13.18.53.3 SR5 — "it is considered to be an
   arithmetic-expression"), is `FieldComputeSource` / an expression `ReportSumAddend`, bound in the PROCEDURE
-  phase through the ONE `ExpressionBinder.BindExpr` and rendered into GR2's implicit COMPUTE. The screens are
+  phase through the ONE `ArithmeticExpressionBinder.BindExpr` and rendered into GR2's implicit COMPUTE. The screens are
   each clause's own: **COBOL2141** (§2023:13.18.53.3 SR3 — the entry shall be numeric or numeric-edited),
   **COBOL2142** (SR7 — a multi-operand clause containing an expression parenthesizes EVERY operand; enforced,
   never inferred from the greedy parse), **COBOL2143** (§2023:13.18.54.3 SR3 — SUM's ROUNDED needs a COLUMN

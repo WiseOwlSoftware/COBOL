@@ -49,7 +49,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             // literal takes (§2023:13.10.4 GR1 "as if literal-1 … were written"): `VALUE K` where
             // `K CONSTANT AS 1,5` under DECIMAL-POINT IS COMMA normalizes exactly as `VALUE 1,5` does. Asked BEFORE
             // the symbolic-character, as every other literal-position reader asks it (ConcatFolder.FoldTerm,
-            // ExpressionBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
+            // LiteralOperandBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
             : ConstantValueRawText(op) is { } constantRaw ? _d.SpecialNames.NormalizeIfNumericLiteral(constantRaw)

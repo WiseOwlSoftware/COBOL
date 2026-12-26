@@ -377,7 +377,7 @@ build; there was a predicate that stopped short.
   and `StorageForm.TierCWindow` are deleted outright rather than left quarantined, since a name nothing can
   return is a name the next reader has to re-derive. There is **no** `RedefinesClassifier` type; classification
   lives in `ClassifyRedefinesClassesPass` + `ComputeTier`, applied through the ONE
-  `RedefinesClass.Classify` mutator, with the reason threaded to references by `ExpressionBinder.RefFailure`.
+  `RedefinesClass.Classify` mutator, with the reason threaded to references by `RefResolution.Refusal`.
   The de-facto loud backstop is `PlaceBuilder.PlaceForItem` returning null → the caller fails loud.
   - **One area per overlay nest.** `ClassifyRedefinesClassesPass.Run` dissolves a class whose ANCHOR lies
     inside another class's subtree into the outer class. The ancestor test is `DataItem.RedefinesTarget` (any redefiner: a

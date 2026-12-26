@@ -64,7 +64,7 @@ semantics).
   line and column and not the statement's first token (`DISPLAY`'s operand screens position per operand,
   `AcceptDisplayBinder.BindDisplay`). What the binder reports about an operand AFTER the
   resolution is positioned by the member that reports it, because the resolver's scope has closed: the expression mapping
-  (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
+  (`ArithmeticExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
   so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column.
   A pass that runs AFTER the

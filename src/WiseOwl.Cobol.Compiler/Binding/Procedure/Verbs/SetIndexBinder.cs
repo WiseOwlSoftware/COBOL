@@ -30,7 +30,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         foreach (var dref in recvs)
         {
             using var atReceiver = ctx.Edition.At(dref);
-            if (host.Expr.SetTargetOf(dref) is not { } t)
+            if (host.Operand.SetTargetOf(dref) is not { } t)
             {
                 unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");   // the other receivers and the sender report their own faults
                 continue;
@@ -44,7 +44,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
             // data reference is asked only what every format asks of it: that it identifies an item.
             if (targets.Count == 0 && sender.Ref is { } reference)
             {
-                if (alternative is not IndexAssignmentSender.IndexName) _ = host.Expr.ResolveSending(reference);
+                if (alternative is not IndexAssignmentSender.IndexName) _ = host.Operand.ResolveSending(reference);
             }
             else _ = FormatOneValueOf(sender, amount);
             return unresolved;
@@ -66,21 +66,21 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         if (fmt.SelectForTo(kinds, sender, out _) is not SetFormat.F1) return;
         GateCobol85IndexAmount(amount, upDown: false);
         foreach (var dref in recvs)
-            if (host.Expr.SetTargetOf(dref) is { } t)
+            if (host.Operand.SetTargetOf(dref) is { } t)
                 _ = ScreenIndexAssignmentReceiver(t, WrittenSource.Of(dref), IndexAssignmentSender.IndexDataItem, sender.Text);
     }
 
     /// <summary>The value Format 1 stores, as an expression. A function-identifier or inline invocation sender is
     /// ALREADY bound (classifying it bound it, once), so it must not be bound again: an index function is
     /// identifier-2's value as it stands, and any other identifier is arithmetic-expression-1 and takes the SAME
-    /// §2023:8.8.1.1 numeric-class screen the expression spine applies to it — <see cref="ExpressionBinder.ScreenIdentifierOperand"/>,
+    /// §2023:8.8.1.1 numeric-class screen the expression spine applies to it — <see cref="ArithmeticOperandScreen.ScreenIdentifierOperand"/>,
     /// the half <c>BindIdentifierOperand</c> shares. A bare data reference may be index-name-2 or identifier-2; everything else (a
     /// literal, a compound or parenthesized expression) is arithmetic-expression-1, which admits no index (§2023:8.8.1.1).</summary>
     private BoundExpr FormatOneValueOf(SetSender sender, Core.ArithmeticExpressionContext amount) =>
         sender is { Bound: { } bound, Syntax: { } syntax }
             ? sender.IdentifierClass is CobolClass.Index
                 ? bound
-                : host.Expr.ScreenIdentifierOperand(bound, syntax, OperandContext.ArithmeticIndexWindow)
+                : host.ArithmeticOperand.ScreenIdentifierOperand(bound, syntax, OperandContext.ArithmeticIndexWindow)
             : sender.Ref is not null ? host.Expr.BindIndexWindowExpr(amount) : host.Expr.BindExpr(amount);
 
     /// <summary>Format 1's sending brace, <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO
@@ -222,7 +222,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         BoundStatement? unresolved = null;
         foreach (var dref in recvs)
         {
-            if (host.Expr.SetTargetOf(dref) is { } t) targets.Add(t);
+            if (host.Operand.SetTargetOf(dref) is { } t) targets.Add(t);
             else unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
         }
         var by = host.Expr.BindExpr(amount);

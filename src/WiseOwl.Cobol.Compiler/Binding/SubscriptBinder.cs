@@ -637,7 +637,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
 
     /// <summary>§2023:8.4.2.3.2 / §2023:8.8.1.1 AT AN INDEX-NAME INSIDE A COMPOUND SUBSCRIPT — the R29
-    /// disposition <c>ExpressionBinder.IndexNameExpr</c> gives the same operand in a COMPUTE: strict refuses with
+    /// disposition <c>ArithmeticOperandScreen.IndexNameExpr</c> gives the same operand in a COMPUTE: strict refuses with
     /// COBOL1637; <c>--permissive</c> warns and computes the occurrence number (the GnuCOBOL coercion).</summary>
     private void IndexNameInArithmeticSubscriptError(string name, string subscript)
     {

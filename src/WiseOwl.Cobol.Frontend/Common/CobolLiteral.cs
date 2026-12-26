@@ -446,7 +446,7 @@ public static class CobolLiteral
     /// each pair of hexadecimal digits is one character) to its character value; an odd digit count or a non-hexadecimal
     /// digit (both reported by the literal screen) yields the empty string. The
     /// ONE hex decoder (P10 Step 14), reached through <see cref="Decode"/> by every literal consumer — the INVOKE
-    /// method name (<c>OoBinder.OoMethodNameOf</c>, which once kept a private copy that read NX"…" as alphanumeric
+    /// method name (<c>InvokeOperandRules.OoMethodNameOf</c>, which once kept a private copy that read NX"…" as alphanumeric
     /// hex) included — and by the §2023:8.8.3 concatenation fold.</summary>
     public static string DecodeHex(string raw)
         => SplitLiteral(raw) is { Prefix: "X" } lit ? DecodeHexGroups(lit.Body[1..^1], 2) : "";

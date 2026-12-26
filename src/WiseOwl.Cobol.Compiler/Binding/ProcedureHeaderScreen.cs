@@ -116,7 +116,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     /// header arms — the program/function arm and the method arm — so the class set is written once.
     /// <para>⛔ THE CLASS IS ASKED OF THE ONE TABLE-2 CLASSIFIER, never spelled as a PicCategory list:
     /// <see cref="IntrinsicArgumentRules.ClassOfItem"/> is ISO §2023:8.5.2.1's class of a data item, the same answer the
-    /// argument side takes (<c>CallBinder.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). The list
+    /// argument side takes (<c>CallOperandScreens.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). The list
     /// this replaced read the STORAGE category, and a USAGE INDEX item carries category numeric for its storage model
     /// (<c>PicInfo.IndexItem</c>) while Table 2 puts it in class index, so an index formal passed as BY VALUE; it also
     /// re-diagnosed a recovery profile (no class) that every other screen over the table fails open on.</para>

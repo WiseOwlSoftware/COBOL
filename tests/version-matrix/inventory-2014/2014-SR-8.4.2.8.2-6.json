@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.8.2-6",
  "rule-digest": "0cc49257b1b3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#selfAndSuper",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#selfAndSuper; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindByReceiver",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_qualified_super; conformance:cases/8.4.3.8-SELF-and-SUPER/oo_super",
- "notes": "§2014:8.4.2.8.2 SR6. One base class: the qualifier written (pb1425_qualified_super, PB1425B OF SUPER) and omitted (oo_super, and INVOKE SUPER in the former). Both run at 2014."
+ "notes": "§2014:8.4.2.8.2 SR6. One base class: the qualifier written (pb1425_qualified_super, PB1425B OF SUPER) and omitted (oo_super, and INVOKE SUPER in the former). Both run at 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

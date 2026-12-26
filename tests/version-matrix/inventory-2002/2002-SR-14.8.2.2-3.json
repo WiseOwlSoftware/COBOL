@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.2.2-3",
  "rule-digest": "3509352ffb92",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericInNumericContext; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericInNumericContext",
  "test-ref": "conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-SR-14_8_2_2-3; conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-SR-14_8_2_2-3-legal",
- "notes": "§2002:14.8.2.2 SR3: 'Literal-1 and literal-2 shall be numeric literals.' The refusal case 2002-SR-14_8_2_2-3 (sidecar refuse-at [2002], expect COBOL0844) is refused at --std 2002 with COBOL0844 at ADD \"5\" TO WS-A; its control 2002-SR-14_8_2_2-3-legal (numeric literals 2, 3, 4, 6, -1.5, +3) MATCHES. The ADD operand binds through ExpressionBinder, whose NonNumericInNumericContext refuses an alphanumeric literal citing §2002:8.8.1 at 2002."
+ "notes": "§2002:14.8.2.2 SR3: 'Literal-1 and literal-2 shall be numeric literals.' The refusal case 2002-SR-14_8_2_2-3 (sidecar refuse-at [2002], expect COBOL0844) is refused at --std 2002 with COBOL0844 at ADD \"5\" TO WS-A; its control 2002-SR-14_8_2_2-3-legal (numeric literals 2, 3, 4, 6, -1.5, +3) MATCHES. The ADD operand binds through ExpressionBinder, whose NonNumericInNumericContext refuses an alphanumeric literal citing §2002:8.8.1 at 2002. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericInNumericContext (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -37,7 +37,7 @@ internal static class RepositoryPrototypeBinder
     /// (<paramref name="unit"/> null) has neither.</item>
     /// </list>
     /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
-    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>).</summary>
+    /// against this table decide that (<c>CallTargetResolver.ProgramPrototypeNamesExist</c>).</summary>
     internal static void ResolvePrograms(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;

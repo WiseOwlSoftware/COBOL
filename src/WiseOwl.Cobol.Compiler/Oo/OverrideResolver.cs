@@ -268,7 +268,7 @@ internal static class OverrideResolver
     /// <para>A slot is of one externalized name (§2023:11.7.4 GR1b), and its members can have method-names of their own: two prototypes <c>M AS "X"</c> and <c>M AS "Y"</c>
     /// are two slots that one class implements, so a name that literal-1 gives is stated with the description.</para>
     /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>) and every restricted pointer has its prototype, before any procedure binds an INVOKE
-    /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
+    /// (<c>MethodActivationBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
     public static void NameMethodSlots(OoClassTable table)
     {
         var parent = new Dictionary<OoMethodSymbol, OoMethodSymbol>(ReferenceEqualityComparer.Instance);

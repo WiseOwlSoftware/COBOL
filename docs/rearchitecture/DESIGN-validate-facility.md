@@ -262,7 +262,7 @@ OCCURS takes one status per occurrence (GR8).
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
   disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). Each statement resolves an
   entry's operands once (`ValidateBinder.OperandsOf`) through the procedure operand chokepoints: identifier-1 of DEFAULT or VALIDATE-STATUS is
-  classified as every sending operand (`ExpressionBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
+  classified as every sending operand (`OperandBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
   operand (§2023:13.18.64.4 GR4 NOTE, a default that is then established at each occurrence); a DESTINATION receiver is identified at its
   store (`ValidateBinder.ReceiversOf`, by the rule of `ResolveReceivingAtStore`, the MOVE statement's §2023:14.9.25.4 GR1), so a subscript computed into a temporary reads the occurrence's
   counter and every store stage two made before it; the DEFAULT identifier's identification runs with the steps that fill its default

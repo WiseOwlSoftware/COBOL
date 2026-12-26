@@ -83,7 +83,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         var dref1 = identifier1.dataReference();
         if (modifies && ReceivingOperandForms.FormOf(identifier1) is { } form)
         {
-            _ = host.Expr.RefuseNonReceivable(form, identifier1);
+            _ = host.Receiving.RefuseNonReceivable(form, identifier1);
             return BoundRejected.Reported(ctx.Edition);
         }
         if (identifier1.dataReference()?.Register() is null or SpecialRegister.None && host.SendingId.Temporary(identifier1, "INSPECT") is { } temporary)
@@ -92,8 +92,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // contexts — a compile diagnostic, not the unresolvable-item runtime stage below.
         // ⛔ Both lanes, deliberately: identifier-1 is an IDENTIFIER SLOT, so there is no occurrence-number
         // coercion to offer under --permissive (the r7 lane split is written down at
-        // ExpressionBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError).
-        if (host.Expr.IndexFieldOf(dref1) is not null)
+        // OperandBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError).
+        if (host.Operand.IndexFieldOf(dref1) is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext,
                 $"INSPECT identifier-1 is the index-name '{WrittenSource.Of(dref1)}', which is not an "
@@ -109,7 +109,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         Place? target;
         if (modifies)
         {
-            if ((target = host.Expr.ResolveReceiving(dref1)) is null)   // the receiving chokepoint reported it — not a deferral
+            if ((target = host.Receiving.ResolveReceiving(dref1)) is null)   // the receiving chokepoint reported it — not a deferral
                 return BindPhrases(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}'"), ins);
         }
         else if (CounterRegisterOperand(dref1) is { } register)
@@ -119,7 +119,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
                 $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}' {counterUsage}; SR1 admits " + Identifier1Admits());
         }
-        else if (host.Expr.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
+        else if (host.Operand.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
             return BindPhrases(sent.OperandError(ctx.Edition), ins);   // the resolver's answer
         // SR1: identifier-1 is an alphanumeric/national group or an elementary usage DISPLAY/NATIONAL item — a
         // binary/packed/float/index elementary item has no character image to inspect. USAGE NATIONAL joined
@@ -224,13 +224,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 // ⛔ THE TALLYING COUNTER IS A RECEIVING OPERAND, SO IT RESOLVES AT THE RECEIVING CHOKEPOINT.
                 // §2023:14.9.22.4 GR12a: "the content of the data item referenced by identifier-2
                 // is incremented by one for each occurrence of literal-1 matched" — which makes identifier-2 a
-                // receiver, and ExpressionBinder.ResolveReceiving is where every receiver-side
+                // receiver, and ReceivingOperandBinder.ResolveReceiving is where every receiver-side
                 // rule is written down ONCE: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER here ("any context where an
                 // integer data item may appear") and SR3 refuses LINE-COUNTER, a constant-name is refused by
                 // §2023:13.10.4 GR1, EXCEPTION-OBJECT by §2023:8.4.3.6.3 SR1. The sending resolver used here before knew
                 // none of them, so a legal PAGE-COUNTER counter fell out as an unresolved name and became a
                 // COBOL1756 run-time abort — the chokepoint's other arm, unfixed.
-                if (order.Receiving(() => host.Expr.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
+                if (order.Receiving(() => host.Receiving.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
                 {
                     refusal ??= new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it — not a deferral
                     foreach (var phrase in item.inspectCountPhrase())   // the phrase's other operands report their own faults
@@ -495,13 +495,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>A counter register written as an INSPECT identifier — LINAGE-COUNTER (§2023:8.4.3.14.4 GR1; §1985:VII.1.3.7), LINE-COUNTER or
     /// PAGE-COUNTER (§2023:8.4.3.15.4 GR1) — bound through the ONE bare-reference classifier
-    /// (<see cref="ExpressionBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
+    /// (<see cref="OperandBinder.FieldOperand"/>), or null for any other reference. Each register "references a temporary unsigned integer data item"
     /// whose usage SR1 and SR2 read: LINAGE-COUNTER is usage display (its size is the page size's digits) and the emitter reads its digits, zero-filled
     /// to the description's size; PAGE-COUNTER and LINE-COUNTER are binary (determination D-COUNTER-REGISTERS, docs/conformance/3) and are refused, as
     /// STRING and an alphanumeric relation refuse them (<see cref="StatementValidation.CounterOutsideDisplay"/>). Only a SENDING position asks this: a
     /// REPLACING or CONVERTING identifier-1 is a receiving operand (§2023:8.4.3.14.3 SR2 refuses LINAGE-COUNTER there).</summary>
     private BoundOperand? CounterRegisterOperand(Core.DataReferenceContext dref) =>
-        dref.Register() == SpecialRegister.None ? null : host.Expr.FieldOperand(dref);
+        dref.Register() == SpecialRegister.None ? null : host.Operand.FieldOperand(dref);
 
     /// <summary>An operand whose identifier references a temporary item, with SR2's usage rule asked of what describes the item: a
     /// function's §2023:15.2 type, or the description of a user-defined function's or a method's returning item, of an object
@@ -539,12 +539,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 // value the runtime repeats to identifier-6's / literal-4's size (GR22), exactly as §2023:8.3.3.6.4 GR2
                 // repeats any ALL literal to its associated size. ALL ZERO / SPACE / … binds as the bare word's
                 // BoundFigurative and takes the one-character arm below — the same figurative, filled to size.
-                var allFig = host.Expr.FigurativeOperand(fig);
+                var allFig = host.Literal.FigurativeOperand(fig);
                 if (allFig is BoundAllLiteral or BoundOperandError) return (allFig, allFig is BoundAllLiteral);
             }
             // A one-character figurative stays a BoundFigurative, so the emitter reads HIGH-/LOW-VALUE from the
             // collating sequence of identifier-1's category (§2023:8.3.3.6.4 GR6/GR7) — not the native pin.
-            return (host.Expr.FigurativeOperand(fig), true);
+            return (host.Literal.FigurativeOperand(fig), true);
         }
         // ⛔ A FUNCTION-IDENTIFIER OPERAND (ISO §2023:8.4.3.1.2 Format 1). §2023:14.9.22.2 writes these as
         // `identifier-n | literal-n` and every one is a SENDING operand, so `INSPECT S TALLYING N FOR ALL
@@ -565,7 +565,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // operand (§2023:8.4.3.10.3 SR1) — would draw the same wrong reason. The mapping folds a concatenation (§2023:8.8.3.3
         // GR3), decodes each literal class char-correct (the SR4 class mix is recorded by InspectCharOperand and
         // enforced in BindPhrases), and refuses NULL by the ONE SR1 screen (COBOL2576).
-        if (host.Expr.NonNumericLiteralOperand(c.literal()?.nonNumericLiteral()) is { } litOp)
+        if (host.Literal.NonNumericLiteralOperand(c.literal()?.nonNumericLiteral()) is { } litOp)
             return (ScreenZeroLength(litOp, c), false);
         if (written?.dataReference() is { } dref)
         {
@@ -576,15 +576,15 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // screens and SR4/SR6/SR7/SR9 all see it as one. A bare symbolic-character IS a figurative constant
             // (§2023:12.3.7.4 GR11a) — the bare figurative operand, one character, with the SR6 / GR14 figurative expansion
             // the literal figuratives get, and identifier-1's class (SR3), so SR4 does not record it.
-            if (host.Expr.LiteralAliasOf(dref) is { } alias)
+            if (host.Literal.LiteralAliasOf(dref) is { } alias)
                 return alias.IsNumeric
                     ? (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                         $"INSPECT operand '{WrittenSource.Of(dref)}' is a numeric constant-name; each INSPECT literal shall be an "
                         + "alphanumeric, boolean, or national literal (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ", " + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")",
                         $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")"), false)
                     : alias.Constant is not null
-                        ? (ScreenZeroLength(host.Expr.AliasOperand(alias), c), false)
-                        : (host.Expr.AliasOperand(alias), true);
+                        ? (ScreenZeroLength(host.Literal.AliasOperand(alias), c), false)
+                        : (host.Literal.AliasOperand(alias), true);
             // ⛔ A KEYWORD-OMITTED FUNCTION-IDENTIFIER IS A FUNCTION HERE TOO (§2023:8.4.3.2.3 SR2), as it is at identifier-1 above: SR2 makes `UPPER-CASE("b")` and `FUNCTION UPPER-CASE("b")` ONE
             // reference, and resolving it as a data name would refuse legal source as undefined (COBOL1639).
             // The keyword-omitted reading yields to a declared data item, so a genuine subscripted reference still binds as data.
@@ -594,7 +594,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 return (register, false);
             }
             if (host.SendingId.Temporary(written, "INSPECT") is { } omitted) return TemporaryOperand(omitted, c);
-            if (host.Expr.ResolveSending(dref) is var pr && pr.Place is not { } p)
+            if (host.Operand.ResolveSending(dref) is var pr && pr.Place is not { } p)
                 return (pr.OperandError(ctx.Edition), false);   // the resolver's answer
             ctx.Validation.CheckInspectOperandUsage(p, WrittenSource.Of(dref));   // SR2 — pure check
             return (new BoundFieldOperand(p), false);

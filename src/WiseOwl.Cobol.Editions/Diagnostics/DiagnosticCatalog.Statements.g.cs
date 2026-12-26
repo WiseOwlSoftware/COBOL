@@ -1392,7 +1392,7 @@ public static partial class DiagnosticCatalog
     // COBOL2030/2031 — the two §2023:14.9.20.3 screens INITIALIZE never asked at the one place identifier-1 and
     // its REPLACING operands are resolved. The statement's other two unasked rules need no new
     // code: SR5 already had COBOL0835 (wired to a branch that could not reach a resolved RENAMES entry) and
-    // SR7 is a FUNNEL, so identifier-1 now resolves through ExpressionBinder.ResolveReceiving and collects that
+    // SR7 is a FUNNEL, so identifier-1 now resolves through ReceivingOperandBinder.ResolveReceiving and collects that
     // chokepoint's own receiving-operand diagnostics (COBOL1548 for a CONSTANT RECORD among them).
     /// <summary>COBOL2030 — identifier-1 of an INITIALIZE statement is of class index, the one class
     /// §2023:14.9.20.3 SR1's list excludes; at COBOL-85, §1985:VI.6.17.3 SR5, "An index data item may not appear as an operand

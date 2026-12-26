@@ -703,7 +703,7 @@ callArgument
 // ⛔ EVERY OTHER identifier-2 HERE IS A RECEIVING IDENTIFIER (kb/Work PB1551 review R1-1): §2023:14.9.4.3 SR5 — "If the BY
 // REFERENCE phrase is specified or implied for an identifier-2 and identifier-2 is not an address-identifier, it is a
 // receiving operand" — so the slot is `receivingIdentifier`, and SELF / SUPER / an object-view / a function-address-
-// identifier written here is refused by its own §2023:8.4.3 rule (ExpressionBinder.ResolveReceiving), not as a parse error
+// identifier written here is refused by its own §2023:8.4.3 rule (ReceivingOperandBinder.ResolveReceiving), not as a parse error
 // re-coded to §2023:8.9. The two leading arms take the shapes receivingIdentifier also spells, first (ANTLR resolves the
 // overlap to the lower alternative): an address-identifier is SR4's SENDING operand, and NULL keeps SR3's refusal.
 callByReference
@@ -731,7 +731,7 @@ callByReference
 // arms need no alternative at all — the spine subsumes both, and CallBinder RECOVERS them before it binds
 // (the GR8 reduction, `ActivationArguments.Reduce`), which is `callByContent`'s discipline rather than its alternation.
 callByValue
-    : BY? VALUE (addressIdentifier | arithmeticExpression | literal)   // introduction-gated at BIND time (CallBinder.Format1Narrowing → ConstructRegistry.Check(CallByValue2002); kb/Work PB4503)
+    : BY? VALUE (addressIdentifier | arithmeticExpression | literal)   // introduction-gated at BIND time (CallArgumentSpellings.Format1Narrowing → ConstructRegistry.Check(CallByValue2002); kb/Work PB4503)
     ;
 
 // ⛔ THE TWO FORMATS' BY CONTENT OPERAND SETS DIFFER, AND ONE RULE CANNOT BE BOTH (fix-queue PB46, CALL half).
@@ -797,7 +797,7 @@ cancelStatement
     : CANCEL cancelTarget+
     ;
 
-// The CALL target's rule, for the same reason (kb/Work PB5240); CallBinder.BindCancel asks §2023:14.9.5.3 SR1.
+// The CALL target's rule, for the same reason (kb/Work PB5240); CancelBinder.BindCancel asks §2023:14.9.5.3 SR1.
 cancelTarget
     : litProgramName1=literal
     | sendingOperand
@@ -1174,7 +1174,7 @@ displayNoAdvancing
 // once", with "The alternatives may be specified in any order." The rule used to be `(raisingPhrase |
 // statusPhrase)?`, which is the FALSELY-RESTRICTIVE reading: `GOBACK RAISING EXCEPTION EC-USER-X WITH ERROR
 // STATUS 5` and its reverse were both rejected as syntax errors. `*` expresses "zero or more, any order"; the
-// "each at most once" half is §2023:5.2.6.4's and is screened at bind (CallBinder.DecodeGobackPhrases →
+// "each at most once" half is §2023:5.2.6.4's and is screened at bind (GobackBinder.DecodeGobackPhrases →
 // ChoiceIndicators.AtMostOnce), because a grammar cannot say it without enumerating the orderings.
 //
 // ⚠ RETURNING / GIVING IS AN EXTENSION, and §2023:14.9.18.2 contains no such phrase — the figure above has exactly

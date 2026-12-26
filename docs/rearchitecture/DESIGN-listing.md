@@ -1300,7 +1300,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     (`RepeatedRepositorySpecification`, which was `DataBinder.CheckRepositorySpecification` and its table). `NameClass` gains
     `ProgramPrototype`; every program-prototype-name a statement writes is `Identify(written, NameClass.ProgramPrototype, report)`: CALL's
     AS phrase and its bare-word spelling (b), CANCEL's operand, a program-address-identifier's program-prototype-name-1, and the
-    statement funnel's pure question (`CallBinder.CalleeSignatureOf`, `report: false`). The corrections the code proved:
+    statement funnel's pure question (`CallTargetResolver.CalleeSignatureOf`, `report: false`). The corrections the code proved:
     - *The progress table's "program, function, prototype, repository" row is two classes (correction, slice 6).* ISO §2023:8.3.2.2
       lists program-prototype-name and function-prototype-name as two user-defined words, each with its own scope rule (§2023:8.4.6.8 and
       §2023:8.4.6.6), and their tables, lookups and comparisons share nothing but the REPOSITORY paragraph that declares them. Slice 6
@@ -1932,7 +1932,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     model names no runtime type, and only the binder compares names); a copy member, which is no entry, is folded by `CrossReferenceBuilder`
     with the same `CobolNames.UpperFold` as its sort key (review round 1).
   - *Every store occurrence carries its true store kind, the sites included (review round 1).* An index-name's cell is held as a field
-    name, so the receiver node is the reference: `ExpressionBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
+    name, so the receiver node is the reference: `OperandBinder.IndexTargetOf` builds each `SetIndexTarget` (SET, a PERFORM's VARYING
     phrase, SEARCH's VARYING phrase) linked to its index-name's occurrence (`ReferenceResolver.Linked`), SEARCH's same-table VARYING index
     keeps its node in `BoundSearch.VaryingIndex`, and `BoundReferences` yields the index-name receivers beside the places. The store position
     is then SET UP BY and a VARYING phrase Modified (§2023:14.9.39.4 GR4b, §2023:14.9.28.4 GR12, §2023:14.9.37.4 GR3), SET TO Written
@@ -1943,7 +1943,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     §2023:14.9.5.3 SR2), so the literal is the reference the CALL graph is made of. The grammar declares it: `callTarget` and `cancelTarget`
     write `litProgramName1=literal` before `sendingOperand`, a `lit` label (a literal that names a symbol, beside `ref`, `qual`, `def`, `nn`
     and `name`), which the occurrence check reads as a reference slot (a program literal's occurrence is demanded) and the name-slot counter
-    leaves out of its one-for-one comparison. `CallBinder.RecordProgramName` records the occurrence at the literal of the entry of the program
+    leaves out of its one-for-one comparison. `CallTargetResolver.RecordProgramName` records the occurrence at the literal of the entry of the program
     the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `BinderDriver.ProgramVisibleFrom`: arms 1 to 3
     are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every

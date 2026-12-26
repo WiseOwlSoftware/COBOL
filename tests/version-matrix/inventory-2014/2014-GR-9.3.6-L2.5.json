@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.6-L2.5",
  "rule-digest": "fcc5f47f6b96",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L2_5; conformance:cases/9.3-Objects/GR-9_3_6-L2_5; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L2_5-2",
- "notes": "§2014:9.3.6 GRL2.5. A truncating literal BY VALUE (GR-9_3_6-L2_5, P=23) and BY CONTENT with step 4 repeated in an inherited class (the placed program); step 5 repeating step 4 in the order of the INHERITS clause (the placed diamond program, the 1234 literal lines). A literal cannot reach step 5 through a universal reference (COBOL0866)."
+ "notes": "§2014:9.3.6 GRL2.5. A truncating literal BY VALUE (GR-9_3_6-L2_5, P=23) and BY CONTENT with step 4 repeated in an inherited class (the placed program); step 5 repeating step 4 in the order of the INHERITS clause (the placed diamond program, the 1234 literal lines). A literal cannot reach step 5 through a universal reference (COBOL0866). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

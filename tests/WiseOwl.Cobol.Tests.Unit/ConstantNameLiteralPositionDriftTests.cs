@@ -79,7 +79,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
         Assert.True(unargued.Length == 0,
             "grammar rule(s) write a literal position with no word alternative, so a constant-name cannot be written there "
             + "(ISO §2023:13.10.3 SR2): spell the slot `literal | cobolWord` (or its dataReference twin) and bind the word through "
-            + "ExpressionBinder.LiteralAliasOf, or argue it in NotAConstantPosition: " + string.Join(", ", unargued));
+            + "LiteralOperandBinder.LiteralAliasOf, or argue it in NotAConstantPosition: " + string.Join(", ", unargued));
         var stale = NotAConstantPosition.Keys.Where(r => !bare.Contains(r)).Order(StringComparer.Ordinal).ToArray();
         Assert.True(stale.Length == 0, "NotAConstantPosition names rule(s) with no bare literal position: " + string.Join(", ", stale));
     }
