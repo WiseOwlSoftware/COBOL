@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite02_resume_next_after_a_call_and_after_a_perform
-      *> rules: [2002-GR-14.8.31.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.31.3-2, 2014-GR-14.9.31.3-2,
+      *>    GR-14.9.33.4-2]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.31.3 GR2b: "If the exception condition was

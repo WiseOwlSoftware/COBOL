@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1670_replacing_partial_word_copy_replace
 *> rules: [FMT-7.2.3.2, FMT-7.2.4.2, 2002-FMT-7.1.3.1, 2014-GR-7.2.3.3-8, 2014-FMT-7.2.3.1,
-*>    2002-GR-7.1.2.3-8, 2014-GR-7.2.2.3-8, 2014-GR-7.2.2.3-10]
-*> accept: [2002, 2014]
+*>    2002-GR-7.1.2.3-8, 2014-GR-7.2.2.3-8, 2014-GR-7.2.2.3-10, GR-7.2.3.4-9]
+*> accept: {from: 2002}
 *> files: [pb1670cb.cpy]
 *> source-format: free
 *>---
