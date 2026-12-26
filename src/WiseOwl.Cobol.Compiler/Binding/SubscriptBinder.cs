@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Validation;
+using WiseOwl.Cobol.Runtime;
 
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -70,6 +71,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                     : subject is TableSubject.None && ScreenSubscriptArity(dref, item, 0))
                 ? RefResolution.Refused(WrittenSource.Of(dref)) : null;
         if (ScreenEmptyParentheses(dref, subCtx))   // §2023:8.4.2.3.2 / §2023:8.4.3.3.2
+            return RefResolution.Refused(WrittenSource.Of(dref));
+        if (!refs.Probing && ScreenAllOfConditionName(dref, item, subCtx))   // §2023:8.4.2.3.3 SR7
             return RefResolution.Refused(WrittenSource.Of(dref));
         List<IndexUse> ixNames = [];
         int preOpMark = data.Procedure.PendingPreOps.Mark();   // the subscripts' own pre-ops (D18 temp stores, activations) start here
@@ -462,6 +465,24 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>True when one subscript segment is the bare word <c>ALL</c> (§2023:8.4.2.3.3 SR6) — the ONE test, asked by
     /// the reference reader and the table(ALL) intrinsic argument alike.</summary>
     internal static bool IsAllSegment(PositionSegment segment) => segment.Tokens is [{ Type: Core.ALL }];
+
+    /// <summary>§2023:8.4.2.3.3 SR7, "ALL shall not be specified if qualified-condition-name-1 is specified": the subscript ALL of a
+    /// condition-name is refused wherever the reference stands, so this rule is its report and not the list of the places SR6 admits
+    /// ALL in (<see cref="PositionBinder"/>), which would send the reader to a function argument. <paramref name="item"/> is the conditional
+    /// variable whose subscripts the condition-name takes (SR2). True: reported.</summary>
+    private bool ScreenAllOfConditionName(Core.DataReferenceContext dref, DataItem item, Core.SubscriptPartContext group)
+    {
+        if (WrittenQualifiedName.Of(dref) is not { } written || CobolNames.Same(written.Name, item.CobolName ?? "")
+            || !item.Level88Entries.Any(c => CobolNames.Same(c.Name, written.Name)) || !SubscriptSegmentsOf(group).Any(IsAllSegment)) return false;
+        data.Edition.Error(DiagnosticCatalog.NotASubscript, $"'{WrittenSource.Of(dref)}': the subscript ALL is written for the condition-name "
+            + $"{written.Name}: " + data.Edition.Edition.CiteRule(
+                "§1985:IV.4.3.8.2.3 SR7 — the subscript ALL \"may not be used when condition-name-1 is specified\"",
+                "§2023:8.4.2.3.3 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+                y2002: "§2002:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"",
+                y2014: "§2014:8.4.1.2.2 SR7 — \"ALL shall not be specified if qualified-condition-name-1 is specified\"")
+            + ". Write the occurrence you mean.");
+        return true;
+    }
 
     /// <param name="indexNames">§2023:8.4.2.3.3 SR4's collector — the index-names used as subscripts, for
     /// <see cref="ScreenIndexNameAssociation"/> at the caller, which knows the table being referenced.</param>

@@ -487,7 +487,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 // A rule of literal-1 or identifier-1 is reported at it, not at the clause.
                 using var atSender = ctx.Edition.At(status.sendingOperand());
-                if (sender is BoundStringLiteral { Value.Length: 0 } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
+                if (sender is BoundStringLiteral { IsZeroLength: true } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
                 {
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"the VALIDATE-STATUS clause of {name} specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "

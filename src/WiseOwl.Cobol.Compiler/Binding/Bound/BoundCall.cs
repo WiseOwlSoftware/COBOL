@@ -26,11 +26,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// recovered a literal from a computed operand took <c>(3)</c> for the literal 3 (a plain-group formal stored it).</para></summary>
 public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand? Value, bool Omitted = false)
 {
-    /// <summary>Whether a SET statement sends this argument, a function-pointer data item, into the record allocated for the
+    /// <summary>Whether a SET statement sends this argument, a function-pointer data item or a function-address-identifier, into the record allocated for the
     /// formal parameter, and so §2023:14.9.39.4 GR14 screens its address: BY VALUE (§2023:14.2.3 GR10), and BY CONTENT to an element
     /// whose formal the activating element knows (GR9's second regime; the first allocates a record "without conversion" and names
     /// no statement). BY REFERENCE shares the storage and sends nothing.</summary>
-    public bool IsSetFunctionPointer => Place is { Item.Pic.Category: PicCategory.FunctionPointer }
+    public bool IsSetFunctionPointer => (Place is { Item.Pic.Category: PicCategory.FunctionPointer } || Address is { Function: not null })
         && (Mode is CobolPassMode.Value || Mode is CobolPassMode.Content && Formal is not null);
 
     /// <summary>A <b>boolean-expression-1</b> argument (ISO §2023:14.9.4.2 Format 2) — the third of
@@ -44,21 +44,16 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     public BoundBoolExpr? ContentBool { get; init; }
 
     /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.4.3 SR3) — §2023:8.4.3.1.2 identifier
-    /// Format 9, in its DATA arm (§2023:8.4.3.11, <c>ADDRESS OF identifier-1</c>). Its OWN value channel beside
-    /// <see cref="Place"/> and <see cref="Value"/>, because it is neither: §2023:8.4.3.11.4 GR1 makes it "a unique data
-    /// item of class pointer and category data-pointer", which has no storage of the program's to alias.
+    /// Format 9, in any of its arms. Its OWN value channel beside
+    /// <see cref="Place"/> and <see cref="Value"/>, because it is neither: each arm "creates a unique data
+    /// item of class pointer" (§2023:8.4.3.11.4 GR1, §2023:8.4.3.12.4 GR1, §2023:8.4.3.13.4 GR1), which has no storage of the program's to alias.
     /// <para>⛔ SR4 makes it a SENDING operand WHATEVER the mode — "If the BY REFERENCE phrase is not specified
     /// or implied for an identifier-2 OR IF IDENTIFIER-2 IS AN ADDRESS-IDENTIFIER, identifier-2 is a sending
     /// operand" — and SR5 withholds the receiving role from it, so it always crosses as a detached pointer
     /// VALUE: a callee's store into its formal reaches that value and never the program's storage (Annex D:
     /// "it will never be updated even when passed by reference"). <see cref="Mode"/> still records the mode
     /// the source wrote, which the §2023:14.9.4.3 SR19/SR21 mode correspondence reads.</para></summary>
-    public BoundAddressOf? DataAddress { get; init; }
-
-    /// <summary>The PROGRAM arm of the same identifier Format 9 (§2023:8.4.3.13, <c>ADDRESS OF PROGRAM …</c>) —
-    /// "a unique data item of class pointer and category program-pointer" (§2023:8.4.3.13.4 GR1), crossing exactly
-    /// as <see cref="DataAddress"/> does.</summary>
-    public BoundProgramAddress? ProgramAddress { get; init; }
+    public BoundAddressOperand? Address { get; init; }
 
     /// <summary>The CORRESPONDING FORMAL PARAMETER (ISO §2023:14.2.3 GR2 — the positional correspondence), when the
     /// activated element's description is known to the ACTIVATING element at bind time, and null otherwise.
