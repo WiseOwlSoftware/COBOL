@@ -290,7 +290,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             b.Block(dispatchState.ReturnToActivatorNodes(b, "the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)", inMethod))));
 
         var unsigned = new PrimitiveType(Primitive.UInt32);
-        var run = new List<EmitStmt> { b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
+        var run = new List<EmitStmt> { b.Do(b.Call(RuntimeRefs.ActivationStack.RequireForRange, null)), b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
         // An implicit transfer from the control mechanism of an iterative PERFORM (its second and later executions of the
         // range) enters the independent segment in its last-used state: the call starts in the range's own segment, so
         // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3). The segment table stays text, as above.

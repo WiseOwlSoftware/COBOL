@@ -70,7 +70,7 @@ internal static class ObjectCellEmitter
                 new DataEmitter(ctx).NewCellNode(canonical, cellWidth))) with
             { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)")] });
         }
-        foreach (var (cellProp, addrField, width) in data.StorageTier.BasedBridges)
+        foreach (var (cellProp, addrField, positions) in data.StorageTier.BasedBridges)
         {
             // A RECURSIVE unit's static-WS based root, and a method WORKING-STORAGE based root, emits its bridge STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static
             // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5).
@@ -82,7 +82,7 @@ internal static class ObjectCellEmitter
             // The byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and the GR3/GR4 loud deref is on the cell, so both halves see
             // the same null and bounds verdict.
             var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, addrField, pointer, isStatic))),
-                b.Constant(new PrimitiveType(Primitive.Int64), (long)width));
+                b.Constant(new PrimitiveType(Primitive.Int64), (long)positions));
             members.Add(b.Stamp(new PropertyDecl(cellProp, CellType, Nullability.Oblivious, isStatic, Visibility.Private, b.Block(b.Return(deref)))) with
             { Comments = [OwnLine(b, "BASED deref bridge (GR3/GR4 loud)")] });
         }

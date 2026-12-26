@@ -175,6 +175,11 @@ owns both halves of the rule:
   asks it first (before GR3d–f; a CALL and a function activation raise EC-PROGRAM-RESOURCES through the CALL
   carrier), and the emitted head of every method body asks it through `ActivationStack.RequireForMethod`
   (EC-OO-METHOD, before GR7 d). A PROPERTY clause's synthesized accessor executes no statement and is not checked.
+- **A performed range.** Every execution of a range is one call of the unit's dispatcher, and one whose range a GO TO left
+  stays active (§2023:14.9.28.4 GR5). The dispatcher asks `ActivationStack.RequireForRange` first: one comparison with a
+  thread-static floor `RangeReserveBytes` (256 KB) above the bottom of the run unit's stack, below the activation reserve,
+  which is the room of the deepest activation's own PERFORMs. The end is a `CobolImplementorFatalException`, because no
+  exception-name covers it (D-PERFORM-ACTIVE-LIMIT).
 - **No catch-and-rethrow on the activation path.** A catch block runs on top of the stack the exception was thrown
   from, so a `throw;` inside it starts a nested dispatch there. The GR3i boundary mark in `CallProgram` was such a
   rethrow, and a condition crossing N boundaries stacked N dispatches: the EC-PROGRAM-RESOURCES of an exhausted
