@@ -155,9 +155,6 @@ public readonly record struct IlOpInfo(IlOperandKind Operand, sbyte Pops, sbyte 
         return page?[value & 0xFF] ?? throw new IlModelException($"the IL model has no instruction {value:X4}");
     }
 
-    /// <summary>Whether <paramref name="op"/> is a short form the body builder chooses (never the lowering).</summary>
-    public static bool IsShortForm(IlOp op) => Of(op).Long != op;
-
     private static readonly IlOpInfo?[] s_oneByte = new IlOpInfo?[0x100], s_twoByte = new IlOpInfo?[0x100];
 
     static IlOpInfo()

@@ -363,7 +363,6 @@ internal sealed class CecilModuleBuilder
                 IlRegionKind.Catch => ExceptionHandlerType.Catch,
                 IlRegionKind.Filter => ExceptionHandlerType.Filter,
                 IlRegionKind.Finally => ExceptionHandlerType.Finally,
-                IlRegionKind.Fault => ExceptionHandlerType.Fault,
                 _ => throw new UnreachableException($"IlModuleValidator admits no {region.Kind} clause"),
             })
             {
