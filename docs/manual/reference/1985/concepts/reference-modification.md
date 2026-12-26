@@ -208,7 +208,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
@@ -226,6 +226,7 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-5`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/alphabetic_reference_modified_alphabetic_test_85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/edited_item_in_reference_modification`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/function-evaluated-before-its-reference-modifier-85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf04_04`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf05_01`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09`

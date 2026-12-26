@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-199 conformance-suite test(s) name a rule of this entry in their header:
+202 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -469,6 +469,7 @@ THREE
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.41-START/start-random-access-relative`
 - `conformance-suite/cases/14.9.41-START/start-random-access-relative-control`
+- `conformance-suite/cases/9.1.13.2-Successful-completion/l1_open_optional_create`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random-control`
@@ -572,6 +573,7 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb6965-reversed-line-delimited-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_extend_outside_multiple_file_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_write_status_and_extend_85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/read-of-a-file-never-opened-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/rewrite-of-a-closed-sequential-file-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite02-open-reversed-flagged`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite85_maximum_length_conflict_sequential`
@@ -656,6 +658,7 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85-control`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-open-no-rewind-before-another-file-85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-extend-of-an-optional-file-that-is-there`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-output-of-an-existing-file`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-output-of-a-report-file-open-in-output-mode`
