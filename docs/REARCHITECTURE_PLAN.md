@@ -859,7 +859,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   library): the IL data model and the writer seam (`Model/`), the generated runtime catalogue `RuntimeMembers` and its
   importer `ReferenceImporter` (`Catalog/`), the IL emitter (`Backend.Cil/Emission/`: `IlEmitter`, whose `Emit` translates
   the `EmitModule` the lowering builds to an `IlModule`, and `IlBodyEmitter`, which lowers each body's structured control
-  to branches and exception regions), and `CilBackend : TreePrinterBackend`, which admits the tree (`Admission`), has it
+  to branches and exception regions, over `IlExprEmitter` and `IlPlaceEmitter`), and `CilBackend : TreePrinterBackend`, which admits the tree (`Admission`), has it
   emitted and writes the PE + portable PDB + `.runtimeconfig.json`.
 - `src/WiseOwl.Cobol.Backend.Cil.Srm/` (`SrmWriter`, `SrmBackend`) and `src/WiseOwl.Cobol.Backend.Cil.Cecil/`
   (`CecilWriter`, `CecilBackend`, the ONLY place the Cecil dependency lives): each writes the finished `IlModule` as an
