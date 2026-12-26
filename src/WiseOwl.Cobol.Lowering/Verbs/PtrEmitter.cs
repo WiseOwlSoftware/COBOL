@@ -117,9 +117,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     }
 
     /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), any arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
-    /// program arm, a <c>FunctionPointer</c> for the function arm.</summary>
-    public EmitExpr AddressOperand(BoundAddressOperand a) =>
-        a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument: false) : ProgramAddress(a.Program!, callArgument: false);
+    /// program arm, a <c>FunctionPointer</c> for the function arm. <paramref name="callArgument"/> is <see cref="ProgramAddress"/>'s: how a miss is delivered.</summary>
+    public EmitExpr AddressOperand(BoundAddressOperand a, bool callArgument = false) =>
+        a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument) : ProgramAddress(a.Program!, callArgument);
 
     /// <summary>⛔ THE ONE NAME AN ADDRESS-IDENTIFIER LOCATES A UNIT BY (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
     /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
@@ -378,7 +378,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>⛔ THE ONE SCREEN OF §2023:14.9.39.4 GR14 AROUND THE STORES OF A SET: an address that is neither NULL nor the address of a function of
     /// <paramref name="expectedFormals"/> formals sets EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated". The
     /// store-skip is not checking-gated: the standard names the outcome, so it holds whether or not the condition is checked (docs/conformance D-ADDRNF); only the raise is.
-    /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcEmitter.FatalAmbientGates"/>): a
+    /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcEmitter.Gates"/>): a
     /// RESUME AT NEXT STATEMENT ends that statement. For an INITIALIZE it is the implicit INITIALIZE of one identifier-1, and "processing resumes at the next implicit
     /// INITIALIZE statement, if any" (§2023:14.9.20.4 GR3), as after a condition of its implicit MOVE: the elementary items that remain are not initialized.</para></summary>
     private ImmutableArray<EmitStmt> ScreenedStores(Local address, int id, int expectedFormals, IReadOnlyList<Place> receivers)

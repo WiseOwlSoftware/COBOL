@@ -45,10 +45,15 @@ public sealed class ReturnedValueCheckTests
     private static T At<T>(int edition, bool checkedArguments, Func<T> body)
     {
         var unit = RunUnit.Current;
-        var (running, armed) = (unit.Modules.Running, unit.Exceptions.ArgumentFunctionChecking);
-        (unit.Modules.Running, unit.Exceptions.ArgumentFunctionChecking) = (new ActivationContext(null, edition, 0, false), checkedArguments);
+        var (running, armed) = (unit.Modules.Running, unit.Exceptions.IsChecked(CheckedCondition.ArgumentFunction));
+        unit.Modules.Running = new ActivationContext(null, edition, 0, false);
+        unit.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, checkedArguments);
         try { return body(); }
-        finally { (unit.Modules.Running, unit.Exceptions.ArgumentFunctionChecking) = (running, armed); }
+        finally
+        {
+            unit.Modules.Running = running;
+            unit.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, armed);
+        }
     }
 
     [Theory, MemberData(nameof(Functions))]

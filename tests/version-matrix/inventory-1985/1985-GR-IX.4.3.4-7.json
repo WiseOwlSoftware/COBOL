@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-IX.4.3.4-7",
  "rule-digest": "8120a500b2c1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteRecord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#DeleteOperation",
  "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_f23_04",
- "notes": "§1985:IX.4.3.4 GR7: DELETE sets 00, 23, 43 and 49. The code location is that of the linked rule (GR-14.9.10.4-10).",
+ "notes": "§1985:IX.4.3.4 GR7: DELETE sets 00, 23, 43 and 49. The code location is that of the linked rule (GR-14.9.10.4-10). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

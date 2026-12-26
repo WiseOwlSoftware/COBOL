@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>EmitModule.OoTypes</c>, which <c>ProgramEmitter.Emit</c> builds from it for the group's classes and the imported ones alike). The allow-list
 /// names a carried class's interfaces for the group's own classes and the imported ones alike, so a field typed by an IMPORTED carried
 /// class's interface (<c>global::Cobol.P5580LIB.__CLASSIF_P5580A</c>) passes the tree's check (<c>ExternalRepositoryClassImportTests.AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage</c>).
-/// Each case here builds the description the binder builds (<see cref="ObjectRefDescriptor.ClrTypeName"/>) for every shape a typed reference to a class takes
+/// Each case here builds the description the binder builds (<see cref="ObjectRefDescriptor.Class"/>) for every shape a typed reference to a class takes
 /// (§2023:13.18.60.4 GR22d and GR22e: FACTORY OF, ONLY, ACTIVE-CLASS) and asks the census for its type, so a shape that types a reference by a name the census
 /// omits is red here before any compilation reaches the tree's check.
 /// </summary>
@@ -38,7 +38,7 @@ public sealed class OoClassReferenceClrNamesTests
                 foreach (bool only in new[] { false, true })
                 {
                     var reference = new ObjectRefDescriptor(kind, "P5580A", factory, only, ClrName: clrName, Carried: carried);
-                    Assert.Contains(reference.ClrTypeName, cls.ReferenceClrNames);
+                    Assert.Contains(reference.Class.TypeName, cls.ReferenceClrNames);
                 }
     }
 

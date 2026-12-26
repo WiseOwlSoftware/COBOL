@@ -28,7 +28,7 @@ public sealed class ProgramActivationMaskTests
     {
         var ru = new RunUnit();
         ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b0111 };   // the CALLER's own activator half — must be untouched
-        ru.Exceptions.ExternalFileMismatchChecking = true;
+        ru.Exceptions.SetChecking(CheckedCondition.ExternalFileMismatch, true);
         Assert.Throws<CobolCallException>(() => ru.Programs.CallProgram("NOWHERE", "MAIN", [], null));
         Assert.Equal(0b0111, ru.Modules.Running.ActivatorExternalMask);
     }
@@ -47,8 +47,8 @@ public sealed class ProgramActivationMaskTests
         ru.Programs.RegisterModule("Cobol.P1.__CobolModule", RuntimeAbi.Version.ToString(), RuntimeAbi.CallAbi, () =>
             ru.Programs.Register("P1", "P1", null, initial: false, common: false, recursive: false, _ => fake));
         ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b0001 };
-        ru.Exceptions.ExternalDataMismatchChecking = true;
-        ru.Exceptions.ExternalFileMismatchChecking = true;
+        ru.Exceptions.SetChecking(CheckedCondition.ExternalDataMismatch, true);
+        ru.Exceptions.SetChecking(CheckedCondition.ExternalFileMismatch, true);
         ru.Programs.CallProgram("P1", "MAIN", [], null);
         Assert.Equal((int)(ExternalChecks.DataMismatch | ExternalChecks.FileMismatch), seenDuringCall);
         Assert.Equal(0, flagsDuringCall);
@@ -71,7 +71,7 @@ public sealed class ProgramActivationMaskTests
             ExternalStore.DescribeAtMethodActivation("C1", self => ExternalStore.Describe("C1", "W68R-PB1138-EXX",
                 new ExternalRecordDescriptor(ByteCount: 8), self), 0);
             ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b1000 };
-            ru.Exceptions.ExternalFormatConflictChecking = true;
+            ru.Exceptions.SetChecking(CheckedCondition.ExternalFormatConflict, true);
             int mask = (int)ExternalChecks.FormatConflict;
             void Nonconforming() => ExternalStore.DescribeAtMethodActivation("C2", self => ExternalStore.Describe("C2",
                 "W68R-PB1138-EXX", new ExternalRecordDescriptor(ByteCount: 4), self), mask);

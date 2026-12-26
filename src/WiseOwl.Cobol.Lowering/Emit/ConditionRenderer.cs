@@ -389,7 +389,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             return VarGroupOperand(only, "a variable-length group tested for spaces", "a fixed-length group tested for spaces") is var (gc, gs)
                 ? K.Against0(r.Op, K.VarGroupCompare(gc, ctx.Atoms.RefNode(K.B, gs), K.B.Load(K.B.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
                     ctx.Atoms.RefNode(K.B, gs), null))
-                : K.Loud(new PrimitiveType(Primitive.Boolean), TierCIsland.Reason(only.Item, "the §2023:13.18.17.4 GR1 spaces test of"));
+                : K.Loud(new PrimitiveType(Primitive.Boolean), ImagelessGroup.Reason(only.Item, "the §2023:13.18.17.4 GR1 spaces test of"));
         if (r.Left is not BoundFieldOperand { Place: var lp } || r.Right is not BoundFieldOperand { Place: var rp })
             return K.Loud(new PrimitiveType(Primitive.Boolean), "a variable-length group compared with an operand that is not a group");
         var left = VarGroupOperand(lp, "a compared variable-length group",
@@ -397,7 +397,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         var right = VarGroupOperand(rp, "a compared variable-length group",
                         "a fixed-length group compared with a variable-length group");
         if (left is not var (lc, ls) || right is not var (rc, rs))
-            return K.Loud(new PrimitiveType(Primitive.Boolean), TierCIsland.Reason((left is null ? lp : rp).Item,
+            return K.Loud(new PrimitiveType(Primitive.Boolean), ImagelessGroup.Reason((left is null ? lp : rp).Item,
                 "the §2023:8.8.4.2.17 comparison of"));
         // The sequence is the PAIR's, from the ONE pair reader — for two groups, the
         // alphanumeric program collating sequence §2023:8.8.4.2.7 names.

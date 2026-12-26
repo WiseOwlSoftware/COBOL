@@ -5,7 +5,7 @@ using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// ⛔ THE ONE EXPRESSION OF A BYTE-RANGE LOCK ON WINDOWS: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a RANGE of a file

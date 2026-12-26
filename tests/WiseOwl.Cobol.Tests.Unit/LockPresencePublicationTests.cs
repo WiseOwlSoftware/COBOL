@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE. Every other run unit asks the
-/// presence byte first and skips the per-record question when it is not held (<see cref="PhysicalFileTable.AnotherRunUnitHoldsLocks"/>),
+/// presence byte first and skips the per-record question when it is not held (<see cref="RecordLockTable.AnotherRunUnitHoldsLocks"/>),
 /// so §2023:9.1.16's <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> holds
 /// across run units only while the presence byte is held whenever a record byte is. The presence hold's result is never
 /// discarded: were it, one refused hold would leave the endpoint's count at one, no later lock would ask for the byte again, and every record lock

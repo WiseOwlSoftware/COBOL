@@ -113,7 +113,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// resize the dynamic-length item's native string in place — <c>CobolDynString.SetSize</c> space-fills grown
     /// positions (GR39), drops trailing ones on shrink, clamps above the LIMIT and floors a negative to 0
     /// (GR37/GR38); the item takes the result, and then the nonfatal EC-STORAGE-NOT-AVAIL of those legs is raised through
-    /// the engine's ambient (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair — the gate this statement's EC wrapper set —
+    /// the engine's one raise (<c>RaiseIfEnabled</c>) — under the condition this statement's EC wrapper set —
     /// so the raise also runs the §2023:14.6.13.1.4 #3 declarative selection (kb/Work PB367b).</summary>
     public ImmutableArray<EmitStmt> EmitSetSize(BoundSetSize s) => SetNodes.Size(ctx, num, s);
 

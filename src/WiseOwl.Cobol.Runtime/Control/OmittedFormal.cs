@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -88,9 +89,9 @@ public static class OmittedFormal
         string detail = $"reference to formal parameter {formal}, for which the omitted-argument condition is true";
         switch (kind)
         {
-            case ActivatedElementKind.Program: exc.ProgramArgOmittedError(detail + " (ISO §2023:14.9.4.4 GR12)"); break;
-            case ActivatedElementKind.Function: exc.FunctionArgOmittedError(detail + " (ISO §2023:8.4.3.2.4 GR8)"); break;
-            case ActivatedElementKind.Method: exc.OoArgOmittedError(detail + " (ISO §2023:14.9.23.4 GR10)"); break;
+            case ActivatedElementKind.Program: exc.RaiseIfEnabled(CheckedCondition.ProgramArgOmitted, detail + " (ISO §2023:14.9.4.4 GR12)"); break;
+            case ActivatedElementKind.Function: exc.RaiseIfEnabled(CheckedCondition.FunctionArgOmitted, detail + " (ISO §2023:8.4.3.2.4 GR8)"); break;
+            case ActivatedElementKind.Method: exc.RaiseIfEnabled(CheckedCondition.OoArgOmitted, detail + " (ISO §2023:14.9.23.4 GR10)"); break;
             default: throw new System.ArgumentOutOfRangeException(nameof(kind));
         }
     }

@@ -50,8 +50,8 @@ public static class CobolBool
     [GeneratedCodeCallable]
     public static string Sending(string? v)
     {
-        if (ExceptionState.DataIncompatibleChecking && CobolClass.HasNonBooleanPosition(v))
-            ExceptionState.DataIncompatibleError(
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of a boolean sending item is not valid for its data description "
                 + "(ISO §2023:14.6.13.2 GR1 — it would evaluate to false in a boolean class condition)");
         return v ?? "";
@@ -163,8 +163,8 @@ public static class CobolBool
     [GeneratedCodeCallable]
     public static string MoveSending(string? v)
     {
-        if (ExceptionState.DataIncompatibleChecking && CobolClass.HasNonBooleanPosition(v))
-            ExceptionState.DataIncompatibleError(
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of the sending operand of a MOVE to a boolean item is not boolean "
                 + "(ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)");
         return v ?? "";

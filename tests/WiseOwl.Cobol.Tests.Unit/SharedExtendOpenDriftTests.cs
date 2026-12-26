@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SharedExtendOpenDriftTests
 {
     /// <summary>How a connector comes to be opened under §2023:9.1.15 sharing. The first two carry a LOCK MODE clause,
-    /// so they are record-locking participants (<c>FileRegistry.RecordLocksSetUnder</c>, which is what
+    /// so they are record-locking participants (<c>ConnectorShare.RecordLocksSetUnder</c>, which is what
     /// <c>FileConnector.SharedPhysical</c> — the gate the EXTEND write-base seeding reads — is derived from); the
     /// third has none, sets no record locks (§2023:12.4.5.9.4 GR1b.1) and is a non-participant
     /// (<c>RecordLockingParticipationDriftTests</c>), so only its OPEN and append are asserted.
@@ -249,8 +249,8 @@ public sealed class SharedExtendOpenDriftTests
             var back = new FileRegistry();
             back.RegisterRelative("R", host, 4, false, 0, 4, -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string a));
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string b));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
             Assert.Equal("AAAA", a);
             Assert.Equal("BBBB", b);
             back.Close("R");
@@ -283,8 +283,8 @@ public sealed class SharedExtendOpenDriftTests
             var back = new FileRegistry();
             back.RegisterIndexed("R", host, 7, false, 0, [new(0, 4)], -1, -1);
             back.OpenStatic("R", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string a));
-            Assert.Equal(FileStatusCode.Success, back.ReadKeyedNext("R", out string b));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string a));
+            Assert.Equal(FileStatusCode.Success, back.ReadShared("R", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string b));
             Assert.Equal("K002AAA", a);
             Assert.Equal("K006BBB", b);
             back.Close("R");

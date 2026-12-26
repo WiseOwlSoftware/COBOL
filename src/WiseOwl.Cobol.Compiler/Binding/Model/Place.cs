@@ -539,7 +539,7 @@ public closed record CellWindowCoding(AccessPath Cell) : WindowCoding;
 /// ADDRESS OF).</para>
 /// <para>⛔ GR9 IS SATISFIED BY CONSTRUCTION, NOT BY A SEEDING LOOP: an unwritten slot reads null, so "data items
 /// of class object or class pointer in the allocated storage are initialized to null" holds for every allocation
-/// path that exists or will exist, and the read renders the item's own <c>PicInfo.DefaultInitializer</c> as the
+/// path that exists or will exist, and the read renders the item's own <c>PicInfo.InitialState</c> as the
 /// null state — the SAME expression an ordinary declared pointer field is seeded from.</para></summary>
 public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
 {

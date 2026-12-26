@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.47.3-12",
  "rule-digest": "c54ad5ea6a21",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Host/HostFile.cs#AdmitsAnotherRunUnit",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb1587_write_released_to_input_reader; conformance:cases/14.9.51-WRITE/pb1587_write_released_keyed_organizations; conformance:cases/14.9.51-WRITE/pb739_shared_extend_write_2002",
- "notes": "A successful WRITE releases the record to the operating environment: another connector reads it before the writer closes. The NOTE is informative."
+ "notes": "A successful WRITE releases the record to the operating environment: another connector reads it before the writer closes. The NOTE is informative. retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

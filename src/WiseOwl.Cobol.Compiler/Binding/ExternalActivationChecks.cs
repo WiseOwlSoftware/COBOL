@@ -23,9 +23,10 @@ internal sealed class ExternalActivationChecks
 {
     private readonly Dictionary<FileModel, ExternalChecks> _raised = new(ReferenceEqualityComparer.Instance);
 
-    public ExternalActivationChecks(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionInfo edition)
+    public ExternalActivationChecks(ExternalDescribers describers, EditionInfo edition)
     {
         if (!edition.ExternalDisagreementIsRunTime) return;   // the editions before it have no such condition
+        var (units, classes) = (describers.Units, describers.Classes);
         var activations = units.SelectMany(u => ActivationsIn(u.Bound).Select(a => (Activator: (BoundUnit?)u, Statement: a)))
             .Concat(classes.SelectMany(c => ActivationsIn(c.Bound).Concat(ActivationsIn(c.FactoryBound))).Select(a => (Activator: (BoundUnit?)null, Statement: a)))
             .ToList();

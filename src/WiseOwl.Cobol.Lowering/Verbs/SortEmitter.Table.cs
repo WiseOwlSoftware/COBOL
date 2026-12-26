@@ -317,7 +317,7 @@ internal sealed partial class SortEmitter
         if (k.IsGroup)
             return shared || k.IsImageCapable   // a shared-area window read IS the group's byte image
                 ? StrCompare(shared ? pa : StructText(pa, RecordStructMembers.AsImage), shared ? pb : StructText(pb, RecordStructMembers.AsImage), weights)
-                : b.Call(RuntimeRefs.NotImplemented.Value.On(Int), null, b.Constant(Str, TierCIsland.Reason($"table-sort key '{k.CobolName}' over a mixed-usage group")));
+                : b.Call(RuntimeRefs.NotImplemented.Value.On(Int), null, b.Constant(Str, ImagelessGroup.Reason($"table-sort key '{k.CobolName}' over a mixed-usage group")));
         return k.Pic switch
         {
             // ⛔ A WINDOWED numeric key decodes through THE ONE windowed reader (NumericRenderer.WindowedNode), never a lane spelled here: an unsigned

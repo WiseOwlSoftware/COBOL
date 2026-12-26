@@ -125,7 +125,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (SortMergePhraseBinder.SortRecordOf(file) is null)
             // The MECHANISM is derived from the record itself (a fixed "VARIABLE-LENGTH"
             // string would misdiagnose a pointer-leafed record).
-            return new BoundUnsupported(TierCIsland.Reason(file.Records[0], "SORT SD record of"));
+            return new BoundUnsupported(ImagelessGroup.Reason(file.Records[0], "SORT SD record of"));
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
         if (collErr is { } ce) return ce;

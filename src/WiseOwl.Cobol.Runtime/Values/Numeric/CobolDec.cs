@@ -78,7 +78,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     private static CobolDec InvalidOperation(CobolDec a, CobolDec b)
     {
         if (a.Exp == SdidiInfinityExp || b.Exp == SdidiInfinityExp)
-            ExceptionState.DataIncompatibleError("an invalid operation over an infinite operand (infinity - infinity, infinity * 0 or "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, "an invalid operation over an infinite operand (infinity - infinity, infinity * 0 or "
                 + "infinity / infinity) in standard-decimal arithmetic (ISO §2023:8.8.1.5.1)");
         return NaN;
     }
@@ -1316,7 +1316,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     public static int CompareOrder(CobolDec a, CobolDec b, int unordered)
     {
         if (!a.IsNaN && !b.IsNaN) return Compare(a, b);
-        ExceptionState.DataIncompatibleError("a NaN operand of an ordering relation in standard-decimal arithmetic (ISO §2023:8.8.1.5.1)");
+        ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, "a NaN operand of an ordering relation in standard-decimal arithmetic (ISO §2023:8.8.1.5.1)");
         return unordered;
     }
 

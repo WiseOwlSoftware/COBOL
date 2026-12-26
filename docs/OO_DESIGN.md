@@ -171,7 +171,7 @@ universal one because §2023:16.2's `object reference active-class` returning it
 `INVOKE C "NEW"` then dispatches to it, `INVOKE SUPER "NEW"` inside it renders `base.__New()` (`InvokeForm.NewSuper`,
 non-virtual like every SUPER call) and `INVOKE SELF "NEW"` stays virtual (`NewSelf`). `METHOD-ID. NEW.` without
 OVERRIDE in a BASE subclass is §2023:11.7.3 SR4a (0837); outside BASE's hierarchy NEW is an ordinary factory method-name; an `OutOfMemoryException` there is §2023:16.2.1.2 GR2 — NULL, plus
-EC-OO-RESOURCE through `ExceptionState.OoResourceError` when checking for it is enabled). The names are the
+EC-OO-RESOURCE through `RaiseIfEnabled(CheckedCondition.OoResource, …)` when checking for it is enabled). The names are the
 emitted-type convention for the class-name BASE (sanitize + uppercase, behind `__FACTORY_`), so `INHERITS FROM BASE`,
 `USAGE OBJECT REFERENCE BASE` and `FACTORY OF BASE` need no special case in the emitter.
 In the binder, `OoStandardClasses.BuildBase` gives every compilation group an `OoClassSymbol` for BASE (`IsStandard`,
@@ -1182,7 +1182,7 @@ OBJECT GROUP + OCCURS per-instance (from oo_object_group.cob):
   (Group→record struct + fixed OCCURS→T[] mapping is identical to PROGRAM data; the ONLY delta is instance vs static field — no byte image.)
 
 OBJECT REFERENCE storage — the §2023:13.18.60.2 general format is a TUPLE (kind × FACTORY × ONLY × name),
-carried by ONE `ObjectRefDescriptor` on PicInfo.ObjectRef; `ObjectRefDescriptor.ClrTypeName` is the SINGLE
+carried by ONE `ObjectRefDescriptor` on PicInfo.ObjectRef; `ObjectRefDescriptor.Class` is the SINGLE
 derivation of the emitted type (PicInfo.Carrier and StorageForm.ObjectRef both read it):
   01 U USAGE OBJECT REFERENCE.                     → private CobolObject? U = null;   // GR22 b) universal (D-U1)
   01 R USAGE OBJECT REFERENCE IFOO.                → private IFOO? R = null;          // GR22 c) interface-name-1
@@ -1226,7 +1226,7 @@ OBJECT-VIEW (§2023:8.4.3.5, identifier Format 5; live; golden conformance:cases
   of the class or a subclass (`is __FACTORY_C`), GR4/GR5 ONLY = exactly that type, GR6 implements the interface
   (`is I`), GR7 UNIVERSAL = no check (a reference conversion). A NULL reference references no object, so nothing is
   checked. A non-conforming object sets EC-OO-CONFORMANCE (Table 13 fatal) when it is ENABLED (§2023:14.8.1 NOTE 3) —
-  `EcEmitter.FatalAmbientGates` row `OoConformanceChecking`, precise on the `BoundObjectView` node. With checking off
+  `CheckedCondition.OoConformance`, precise on the `BoundObjectView` node. With checking off
   nothing is set: an object that is still a `T` (it failed only ONLY's exact-class test) is viewed as one; an object
   of an unrelated class cannot be held by typed code, so the run unit stops with `CobolImplementorFatalException`
   (the NarrowUniversal posture).

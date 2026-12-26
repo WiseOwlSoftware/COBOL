@@ -45,7 +45,7 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.DataConversionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
             Assert.False(ExceptionState.LastFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
@@ -60,7 +60,7 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.DataConversionChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.DataConversion, false);
             Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
             Assert.Null(ExceptionState.LastName);
         });
@@ -87,7 +87,7 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.DataConversionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0x7F), CobolBits.WriteWindow(Units(0x20AC), 1, "1"));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
         });
@@ -100,7 +100,7 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.DataConversionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
             // '?' is 0x3F = 0011 1111.
             Assert.Equal("00111111", CobolBits.ReadWindow(Units(0x20AC), 0, 8));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
@@ -120,7 +120,7 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.DataConversionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0xFFFF, 0xFFFF), NationalImage.ReadWindow(Units(0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF), 0, 2));
             Assert.Equal(Units(0x00FF), NationalImage.ReadWindow(Units(0x00, 0xFF), 0, 1));
             Assert.Equal(Units(0xE9 << 8 | 'A'), NationalImage.ReadWindow(Units(0xE9, 'A'), 0, 1));

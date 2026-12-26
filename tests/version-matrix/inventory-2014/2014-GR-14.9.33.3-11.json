@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.33.3-11",
  "rule-digest": "be8537724c53",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ReleasePriorRecordLocks",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release",
- "notes": "a1, a2, b and c each observed through a second connector (S1-S7 lines)."
+ "notes": "a1, a2, b and c each observed through a second connector (S1-S7 lines). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

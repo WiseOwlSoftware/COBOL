@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>⛔ THE STORAGE-BYTE LAW — the ONE mapping between a BYTE and the character that stands for it, applied
@@ -60,7 +62,7 @@ public static class StorageByte
     private static byte ImageByteBeyondLatin1(char c)
     {
         if (c == NativeCollatingSequence.HighValue) return 0xFF;
-        Exceptions.ExceptionState.DataConversionError(NoImage);
+        Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.DataConversion, NoImage);
         return SubstituteByte;
     }
 

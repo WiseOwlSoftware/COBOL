@@ -225,7 +225,7 @@ public static partial class CobolNum
     /// than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition is set
     /// to exist" — with the disposition of §2023:14.6.13.1.3, which for this implementation is a
     /// <see cref="CobolSizeError"/> the enclosing statement's fatal-ambient guard dispatches
-    /// (<c>EcEmitter.FatalAmbientGates</c>).
+    /// (<c>EcEmitter.Gates</c>).
     /// <para>Its live callers are the ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossings — "if the formal
     /// parameter is numeric, a COMPUTE statement without the ROUNDED phrase" — on the CALL lane (through
     /// <c>CobolArgAdapt.LandForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms), which have
@@ -1109,6 +1109,21 @@ public static partial class CobolNum
         return new string(digits);
     }
 
+    /// <summary>⛔ THE CHARACTERS OF A NUMERIC ARGUMENT THAT IS NO DATA ITEM, WHERE NO DESCRIPTION OF A FORMAL SIZES THEM: its digits (<see cref="GroupDigits"/>), a negative value's
+    /// sign over-punched on the last one. ISO §2023:14.2.3 GR9 makes the record of an ANY LENGTH formal parameter "a data item of the same category, usage, and length as the
+    /// argument", so a literal or a function's value is the DISPLAY item of the digits it is written with (docs/CONFORMANCE.md DOC-A.1-92), signed when it is negative, and keeps
+    /// the sign the way that item holds it. The compiler calls it on a literal's text, the emitted code on a function value's.</summary>
+    /// <param name="text">The value's text, as <see cref="GroupDigits"/> reads it.</param>
+    /// <param name="encoding">The program's over-punch convention.</param>
+    [GeneratedCodeCallable]
+    public static string SignedDigits(string text, SignEncoding encoding)
+    {
+        string digits = GroupDigits(text);
+        if (text is not ['-', ..] || digits.Length == 0) return digits;
+        bool negative = digits.AsSpan().ContainsAnyExcept('0');
+        return string.Concat(digits.AsSpan(0, digits.Length - 1), [ZonedSign.Punch(encoding, digits[^1] - '0', negative)]);
+    }
+
     // ── THE ALPHANUMERIC SENDING OPERAND (ISO §2023:14.9.25.4 GR6d) ─────────────────────────────────────────────
     //
     // GR6 d) governs "when a numeric or numeric-edited item is the receiving item". Its three clauses about an
@@ -1205,8 +1220,8 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {
-        if (ExceptionState.DataIncompatibleChecking && !CobolClass.IsNumeric(image))
-            ExceptionState.DataIncompatibleError(
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
         return FromAlphanumeric(image);

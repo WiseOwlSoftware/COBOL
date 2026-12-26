@@ -360,7 +360,7 @@ public sealed class CobolFileLockTests : IDisposable
         TwoConnectorsOneFile(a, b, host);
         CobolFile.OpenOutput(a, host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey(a, 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteKeyed(a, "AAAAA"));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared(a, "AAAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close(a);
         CobolFile.OpenIO(a, host, assignDynamic: false, page: null);
         CobolFile.OpenIO(b, host, assignDynamic: false, page: null);
@@ -518,7 +518,7 @@ public sealed class CobolFileLockTests : IDisposable
         for (int i = 0; i < recs.Length; i++)
         {
             if (!indexed) CobolFile.SetRelativeKey("SEED", i + 1);
-            Assert.Equal(FileStatusCode.Success, CobolFile.WriteKeyed("SEED", recs[i]));
+            Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("SEED", recs[i], -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         }
         CobolFile.Close("SEED");
         foreach (string n in new[] { "KA", "KB", "KC" })
@@ -574,7 +574,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.RegisterSharing("IB", FileSharing.AllOther, FileLockMode.Manual, true);
         CobolFile.OpenOutput("IA", host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey("IA", 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteKeyed("IA", "ALPHA"));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("IA", "ALPHA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close("IA");
         CobolFile.OpenIO("IA", host, assignDynamic: false, page: null);
         CobolFile.OpenIO("IB", host, assignDynamic: false, page: null);
@@ -748,9 +748,9 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.RegisterSharing("VA", FileSharing.AllOther, FileLockMode.Manual, false);
         CobolFile.OpenOutput("VB", host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey("VB", 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteKeyed("VB", "ALPHA"));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", "ALPHA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.SetRelativeKey("VB", 2);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteKeyed("VB", "BRAVO"));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", "BRAVO", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close("VB");
         CobolFile.OpenIO("VA", host, assignDynamic: false, page: null);
         // VB has no SELECT clause, but its OPEN carries SHARING WITH ALL OTHER: with neither, a clause-less OPEN I-O

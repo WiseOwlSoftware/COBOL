@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-8",
  "rule-digest": "14c774edbf96",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/Store/FixedFileAttributes.cs#Conflicts",
  "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix",
- "notes": "§2014:14.9.26.3 GR8. Conflicting attributes of an existing sequential or relative file give 39 and matching ones 00 (open_fixed_attribute_conflict); for an indexed file a changed key gives 39 (open_fixed_attribute_conflict_ix I2, I3; I4 = 00)."
+ "notes": "§2014:14.9.26.3 GR8. Conflicting attributes of an existing sequential or relative file give 39 and matching ones 00 (open_fixed_attribute_conflict); for an indexed file a changed key gives 39 (open_fixed_attribute_conflict_ix I2, I3; I4 = 00). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

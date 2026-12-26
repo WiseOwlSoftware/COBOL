@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -49,6 +51,11 @@ internal sealed class RunUnitFileLock : IDisposable
         ExistingSharingColumn.AllOtherInput => 4,
         _ => throw new ArgumentOutOfRangeException(nameof(column), $"{column} is not an ISO §2023:14.9.27.4 Table 19 column"),
     };
+
+    /// <summary>The first byte of <paramref name="column"/>'s range on Windows (<see cref="HandleColumnLockHost"/>). ⛔ A WIRE VALUE
+    /// between Windows run units (<see cref="WireNumber"/>).</summary>
+    internal static long ColumnRangeStart(ExistingSharingColumn column) =>
+        HostRegionLocks.ColumnRegionBase + WireNumber(column) * HostRegionLocks.ColumnRangeWidth;
 
     private static readonly ExistingSharingColumn[] Columns = Enum.GetValues<ExistingSharingColumn>();
 
