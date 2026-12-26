@@ -1,11 +1,1 @@
-{"rule-digest": "4de1e9dd321f920f",
- "parts": [
-  {"id": "rule", "text": "an intrinsic function that returns a zero-length value is a zero-length item: NATIONAL-OF", "observable": "yes", "restricts": "no"},
-  {"id": "second-zero-length-function", "text": "a second intrinsic function, other than NATIONAL-OF, that returns a zero-length value: DISPLAY-OF, TRIM", "observable": "yes", "restricts": "no"},
-  {"id": "second-zero-length-function-2002", "text": "an intrinsic function other than NATIONAL-OF that returns a zero-length value", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "2002-GR-8_5_4-5", "test-digest": "2e48f363c430b02c", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_4-5-2", "test-digest": "cfbf2469061c97fe", "shows": ["rule", "second-zero-length-function"], "how": "read", "reader": "opus"},
-  {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"},
-  {"test": "l1_trim_zero_length_result_2014", "test-digest": "b5c3a379832b8207", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"},
-  {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"}]}
+{"rule-digest": "4de1e9dd321f920f", "parts": [{"id": "rule", "text": "an intrinsic function that returns a zero-length value is a zero-length item: NATIONAL-OF", "observable": "yes", "restricts": "no"}, {"id": "second-zero-length-function", "text": "a second intrinsic function, other than NATIONAL-OF, that returns a zero-length value: DISPLAY-OF, TRIM", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "2002-GR-8_5_4-5", "test-digest": "2e48f363c430b02c", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"}, {"test": "2002-GR-8_5_4-5-2", "test-digest": "cfbf2469061c97fe", "shows": ["rule"], "how": "read", "reader": "opus"}, {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"}, {"test": "l1_trim_zero_length_result_2014", "test-digest": "b5c3a379832b8207", "shows": ["second-zero-length-function"], "how": "read", "reader": "opus"}, {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"}]}
