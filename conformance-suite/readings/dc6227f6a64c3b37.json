@@ -10,4 +10,5 @@
   {"test": "2002-GR-13_16_60_3-6", "test-digest": "2c7130d92781192a", "shows": ["directly"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_31_3-1", "test-digest": "8d443aa77fbeb7ee", "shows": ["indirectly"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["directly", "indirectly"], "how": "read", "reader": "opus"},
-  {"test": "validate_stage_for_all_elements_first", "test-digest": "a2e9e71b1f449aa9", "shows": ["indirectly", "final-stage"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_stage_for_all_elements_first", "test-digest": "52e0f5fe77255168", "shows": ["indirectly", "final-stage"], "how": "read", "reader": "opus-24"},
+  {"test": "validate_status_set_after_relation_validation", "test-digest": "0e9d856da15cb87e", "shows": ["indirectly"], "how": "read", "reader": "opus-24"}]}
