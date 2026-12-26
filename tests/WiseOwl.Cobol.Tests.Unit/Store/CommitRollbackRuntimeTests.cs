@@ -285,6 +285,61 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
+    /// <summary>A REWRITE or DELETE that waits for a transaction's holding (its RETRY phrase) lets the other run units go on, and one of
+    /// them can lock the record in the wait: the record is then <i>"locked by another file connector"</i> when the statement comes to
+    /// change it (§2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6), so the statement is '51' and the record as it was, whatever its test before
+    /// the wait found. With attempts left it waits for that lock too and is then successful (§2023:14.7.9.3 GR4).</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative, false, false)]
+    [InlineData(FileOrg.Relative, false, true)]
+    [InlineData(FileOrg.Relative, true, false)]
+    [InlineData(FileOrg.Relative, true, true)]
+    [InlineData(FileOrg.Indexed, false, false)]
+    [InlineData(FileOrg.Indexed, false, true)]
+    [InlineData(FileOrg.Indexed, true, false)]
+    [InlineData(FileOrg.Indexed, true, true)]
+    public void A_record_locked_while_the_statement_waits_for_a_holding_is_not_changed(FileOrg org, bool delete, bool holderGoes)
+    {
+        string host = Tmp($"pb9746-{org}");
+        try
+        {
+            Seed(host, org);
+            var transaction = Open(host, org, commit: true);
+            var writer = Open(host, org, commit: false);
+            var reader = Open(host, org, commit: false, FileOpenMode.Input);
+            Assert.Equal("00", Rewrite(transaction, org, 2, "T002"));
+            string competing = "";
+            int waits = 0;
+            FileRegistry.PauseObserver.Value = _ =>
+            {
+                waits++;
+                if (waits == 1)
+                {
+                    Assert.Null(transaction.Transactions.Rollback());
+                    competing = Read(reader, org, 2, out var _, phrase: FileRecordLock.WithLock);
+                }
+                else if (holderGoes) reader.Close("F");
+            };
+            string status;
+            try
+            {
+                Position(writer, org, 2);
+                status = delete
+                    ? writer.DeleteShared("F", Rec(2, "    "), FileRetryKind.Times, 1)
+                    : writer.RewriteShared("F", Rec(2, "W002"), -1, FileRecordLock.None, FileRetryKind.Times, 1);
+            }
+            finally { FileRegistry.PauseObserver.Value = null; }
+            Assert.Equal("00", competing);
+            Assert.Equal(holderGoes ? "00" : "51", status);
+            Assert.Equal(2, waits);
+            if (!holderGoes) reader.Close("F");
+            Assert.Equal(!holderGoes ? Rec(2, "A002") : delete ? null : Rec(2, "W002"), Contents(host, org)[2]);
+            transaction.CloseAll();
+            writer.CloseAll();
+        }
+        finally { TryDelete(host); }
+    }
+
     /// <summary>Indexed: A REWRITEs K1's unique key A001 → X001 → Y001 and WRITEs K8 with W008 then
     /// DELETEs K8. B's WRITE with A001 (the value A's change freed) → '51', with Y001 → '22'; X001 and W008 are held too
     /// (freed by A's later changes, in no before-image). After A's COMMIT — or its ROLLBACK — every one of B's WRITEs

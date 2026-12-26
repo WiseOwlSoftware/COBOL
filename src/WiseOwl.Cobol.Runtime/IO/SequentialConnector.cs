@@ -1431,34 +1431,49 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered), or another file connector
         // the record's lock; R3 written
-        if (EnterAppend(out releaseStep) is { } held) return Status = held;
+        if (EnterChange(JournalAppend, NextRecordId, out releaseStep) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;
     }
 
-    /// <summary>The append step of a WRITE (<see cref="JournalAppend"/>) and, under it, the lock a WRITE WITH LOCK sets, on the record
-    /// that will follow the last one in the file. The step keeps every other run unit's writer out until the release, so the record's
-    /// place is known before the record is there: no connector can lock it first, and one that meets it finds it locked
-    /// (<see cref="FileConnector.RecordLockAttempt"/>). A refused attempt gives the step back before its RETRY waits.</summary>
-    private string? EnterAppend(out IDisposable? releaseStep)
+    /// <summary>The journal's step of a change (<see cref="JournalAppend"/>, <see cref="JournalTestOfRecord"/>): the status that refuses it, or null
+    /// with what the change holds until its record is released.</summary>
+    private delegate string? ChangeStep(out IDisposable? release);
+
+    /// <summary>⛔ THE STEP OF A CHANGE AND, UNDER IT, THE HOLD ON THE RECORD IT CHANGES (<see cref="FileConnector.RecordHold"/>), one way for
+    /// WRITE and REWRITE. The step keeps every other run unit's sharing writer out until the release, so the place of a record a
+    /// WRITE appends is known before the record is there, and two writers of one record wait for each other and do not refuse each
+    /// other. A refused hold gives the step back before its RETRY waits.</summary>
+    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep)
     {
-        if (RecordLockAttempt is not { } attempt) return JournalAppend(out releaseStep);
+        if (RecordHold is not { } hold) return enter(out releaseStep);
         string? refused = null;
         IDisposable? kept = null;
         string status = FileRegistry.RetryLoop(() =>
         {
-            if ((refused = JournalAppend(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
+            if ((refused = enter(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
             bool taken = false;
             try
             {
-                var answer = attempt(NextRecordId());
+                var answer = hold.Attempt(recordId());
                 taken = answer.Status == FileStatusCode.Success;
                 return answer;
             }
-            finally { if (taken) kept = step; else step?.Dispose(); }
+            finally { if (taken) kept = new HeldChange(hold, step); else step?.Dispose(); }
         }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
         releaseStep = kept;
         return refused ?? (status == FileStatusCode.Success ? null : status);
+    }
+
+    /// <summary>A change under its step with its record held: the record goes back before the step, so the next writer the step lets
+    /// in does not meet this statement's hold.</summary>
+    private sealed class HeldChange(IRecordHold hold, IDisposable? step) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { hold.ChangeMade(); }
+            finally { step?.Dispose(); }
+        }
     }
 
     /// <summary>The §2023:9.1.16 identity of the record the WRITE in its append step will release: the ordinal
@@ -2114,16 +2129,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         // Every REWRITE arm's validation has run; the lock request is the last check, asked here once.
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53'
-        // '51': another connector locked the record after the statement's own test. The lock is held from here, before the change.
-        if (RecordLockRefusal(LastReadRecordId, out _) is { } locked) return Status = locked;
         // ⛔ The REWRITE arm's §2023:13.18.13.4 GR6 b boundary, for the same reason EmitRecord is the WRITE arm's:
         // `content` is the record's data in the NATIVE character set, and what goes on the medium is the file's
         // coded character set. Being the ONE in-place overwrite makes this the one place either arm converts.
         byte[] bytes = FileCharacterSet.Medium.GetBytes(MediumData(content, national));
-        // R2: the record's image is journaled, and synced, before the overwrite (DESIGN-runtime-library.md 2.2.2.5); '51'
-        // when another transaction holds the record (2.2.2.3).
-        if (JournalImage(stream, anchor, framing.Length + bytes.Length, out var imageStep) is { } held) return Status = held;
-        using var releaseStep = imageStep;   // an uncovered sharing writer's entry mutex, held through the release (UncoveredChangeGuard)
+        // '51' when another transaction holds the record (2.2.2.3), or another connector locked it after the statement's own test:
+        // the record is held from here through the release, and an uncovered sharing writer's entry mutex too (UncoveredChangeGuard).
+        if (EnterChange((out IDisposable? step) => JournalTestOfRecord(anchor, out step), () => LastReadRecordId, out var imageStep) is { } held)
+            return Status = held;
+        using var releaseStep = imageStep;
+        JournalImage(stream, anchor, framing.Length + bytes.Length);   // R2: journaled, and synced, before the overwrite (2.2.2.5)
         long resume = stream.Position;
         stream.Seek(anchor, SeekOrigin.Begin);
         stream.Write(framing);

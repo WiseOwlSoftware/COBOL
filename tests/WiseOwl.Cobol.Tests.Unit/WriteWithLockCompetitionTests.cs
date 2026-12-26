@@ -9,7 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A WRITE or REWRITE WITH LOCK that answers success holds the lock it was to set. §2023:14.9.51.4 GR11 sets the lock on the
+/// A statement that changes a record holds it from its last test for another connector's lock through the change, and a WRITE or
+/// REWRITE WITH LOCK that answers success holds the lock it was to set. §2023:14.9.51.4 GR11 sets the lock on the
 /// record written <i>"when the execution of the WRITE statement is successful"</i>, §2023:14.9.35.4 GR12 c) on the record replaced
 /// <i>"at completion"</i>, and §2023:12.4.5.9.4 GR8 makes that <i>"part of the operation of an I-O statement"</i>. So another run unit
 /// that competes for the record at the instant the lock is taken either finds it locked (§2023:9.1.16) or has it first, and then
@@ -19,11 +20,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class WriteWithLockCompetitionTests
 {
     /// <summary>The host of this process, whose endpoints run an action once before the next record lock any of them takes, or refuse
-    /// that lock as a host does while another handle holds it.</summary>
+    /// that lock as a host does while another handle holds it; or run an action once after the next question about a lock is
+    /// answered, the instant a test for a conflicting lock has passed.</summary>
     private sealed class CompetingHost : IRegionLockHost
     {
         internal Action? BeforeNextRecordLock;
         internal bool RefuseRecordLocks;
+        internal Action? AfterNextQuestion;
+        internal bool QuestionIsAboutARecord;
+
+        private static bool IsRecordByte(long offset) => offset >= HostRegionLocks.RegionBase + (1L << 60);   // HostRegionLocks.RecordLockByte
 
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>
             new Endpoint(HostRegionLocks.HostOfThisProcess.Open(handle, hostPath, writable), this);
@@ -34,7 +40,7 @@ public sealed class WriteWithLockCompetitionTests
 
             internal override RegionLockResult Hold(long offset, bool exclusive, bool wait)
             {
-                if (offset >= HostRegionLocks.RegionBase + (1L << 60))   // a record's byte (HostRegionLocks.RecordLockByte)
+                if (IsRecordByte(offset))
                 {
                     if (host.RefuseRecordLocks) return RegionLockResult.Held;
                     if (Interlocked.Exchange(ref host.BeforeNextRecordLock, null) is { } compete) compete();
@@ -42,7 +48,13 @@ public sealed class WriteWithLockCompetitionTests
                 return inner.Hold(offset, exclusive, wait);
             }
 
-            internal override RegionLockResult HeldByAnother(long offset) => inner.HeldByAnother(offset);
+            internal override RegionLockResult HeldByAnother(long offset)
+            {
+                var answer = inner.HeldByAnother(offset);
+                if (IsRecordByte(offset) == host.QuestionIsAboutARecord
+                    && Interlocked.Exchange(ref host.AfterNextQuestion, null) is { } compete) compete();
+                return answer;
+            }
 
             internal override void Release(long offset) => inner.Release(offset);
 
@@ -50,16 +62,18 @@ public sealed class WriteWithLockCompetitionTests
         }
     }
 
-    private static FileRegistry Sequential(string host, bool lines, FileOpenMode mode)
+    private static FileRegistry Sequential(string host, bool lines, FileOpenMode mode, FileLockMode locks = FileLockMode.Manual,
+        FileSharing sharing = FileSharing.AllOther)
     {
         var unit = new FileRegistry();
         unit.Register("F", host, recordWidth: 8, lineSequential: lines, optional: false, varyMin: -1, varyMax: -1);
-        return Opened(unit, mode);
+        return Opened(unit, mode, locks, sharing);
     }
 
-    private static FileRegistry Opened(FileRegistry unit, FileOpenMode mode)
+    private static FileRegistry Opened(FileRegistry unit, FileOpenMode mode, FileLockMode locks = FileLockMode.Manual,
+        FileSharing sharing = FileSharing.AllOther)
     {
-        unit.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        unit.RegisterSharing("F", sharing, locks, multiple: false);
         unit.OpenStatic("F", mode);
         Assert.Equal("00", unit.Status("F"));
         return unit;
@@ -131,6 +145,80 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("RECORD-1", image);
             writer.Close("F");
             third.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>A REWRITE with no LOCK phrase asks for no lock, and §2023:14.9.35.4 GR11 holds for it all the same: another run unit that
+    /// locks the record after the statement's test and before its change makes the statement unsuccessful, and the record is as
+    /// it was (GR14). A successful one leaves no lock (§2023:12.4.5.9.4 GR5).</summary>
+    [Theory]
+    [InlineData(false, FileLockMode.Manual, FileSharing.AllOther)]
+    [InlineData(true, FileLockMode.Manual, FileSharing.AllOther)]
+    [InlineData(false, FileLockMode.None, FileSharing.AllOther)]
+    [InlineData(true, FileLockMode.None, FileSharing.ReadOnly)]
+    public void Rewrite_WithoutTheLockPhrase_OtherRunUnitLocksTheRecordAfterTheTest_Is51(bool lines, FileLockMode locks, FileSharing sharing)
+    {
+        string host = FileHarness.Tmp("rplain");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            Seed(host, lines);
+            FileRegistry writer = Sequential(host, lines, FileOpenMode.IO, locks, sharing), reader = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
+            string competing = "";
+            medium.QuestionIsAboutARecord = locks == FileLockMode.Manual;   // a connector that sets no locks asks only whether any stands
+            medium.AfterNextQuestion = () => competing = Read(reader, FileRecordLock.WithLock, out _);
+            Assert.Equal("51", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", competing);
+
+            var third = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("51", Read(third, FileRecordLock.None, out _));   // the reader's lock stands
+            reader.Close("F");
+            Assert.Equal("00", Read(third, FileRecordLock.None, out string image));
+            Assert.Equal("RECORD-1", image);
+            third.Close("F");
+
+            writer.Close("F");
+            writer.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
+            Assert.Equal("00", writer.RewriteShared("F", "REWRITE2", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            var last = Sequential(host, lines, FileOpenMode.Input);
+            Assert.Equal("00", Read(last, FileRecordLock.WithLock, out image));   // the statement left no lock on the record
+            Assert.Equal("REWRITE2", image);
+            last.Close("F");
+            writer.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>Two run units that set no locks and rewrite one record at the same time are both successful: no record is locked, so
+    /// §2023:14.9.35.4 GR11's conflict does not exist, and the second waits for the first's change to end.</summary>
+    [Fact]
+    public async Task Rewrite_ByTwoRunUnitsWithoutLocks_NeitherRefusesTheOther()
+    {
+        string host = FileHarness.Tmp("rtwo");
+        var medium = new CompetingHost();
+        using var forced = HostRegionLocks.Forcing(medium);
+        try
+        {
+            Seed(host, lines: false);
+            FileRegistry one = Sequential(host, false, FileOpenMode.IO, FileLockMode.None), two = Sequential(host, false, FileOpenMode.IO, FileLockMode.None);
+            Assert.Equal("00", Read(one, FileRecordLock.None, out _));
+            Assert.Equal("00", Read(two, FileRecordLock.None, out _));
+            Task<string>? second = null;
+            medium.BeforeNextRecordLock = () =>
+                second = Task.Run(() => two.RewriteShared("F", "REWRITE2", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", one.RewriteShared("F", "REWRITE1", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.NotNull(second);   // the first statement held the record for its change
+            Assert.Equal("00", await second);
+            one.Close("F");
+            two.Close("F");
+            var last = Sequential(host, false, FileOpenMode.Input);
+            Assert.Equal("00", Read(last, FileRecordLock.None, out string image));
+            Assert.Equal("REWRITE2", image);
+            last.Close("F");
         }
         finally { FileHarness.TryDelete(host); }
     }

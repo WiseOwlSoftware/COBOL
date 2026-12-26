@@ -303,14 +303,13 @@ public sealed partial class SequentialConnector : IJournalData
         writer.Write(_lineEnd);
     }
 
-    /// <summary>⛔ THE OVERWRITE'S STEP (2.2.2.3, 2.2.2.5 R2), before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
-    /// writes the record of <paramref name="length"/> bytes at <paramref name="anchor"/>: a covered connector whose run unit has no
-    /// transaction begins one under the entry mutex (another live transaction holding the record: '51'); in the base phase the
-    /// record's current bytes are journaled and synced before they are overwritten, the first time the record is rewritten. A
+    /// <summary>⛔ THE OVERWRITE'S STEP (2.2.2.3), before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
+    /// writes the record at <paramref name="anchor"/>: a covered connector whose run unit has no
+    /// transaction begins one under the entry mutex (another live transaction holding the record: '51'). A
     /// connector whose file lock admits another run unit's writer meets every other live transaction's holding of the record:
     /// '51'. Every lock test is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing
     /// status, or null; throws on a refusal (R5: '30'). <paramref name="release"/> is <see cref="JournalAppend"/>'s.</summary>
-    private string? JournalImage(Stream stream, long anchor, int length, out IDisposable? release)
+    private string? JournalTestOfRecord(long anchor, out IDisposable? release)
     {
         release = null;
         bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
@@ -319,24 +318,28 @@ public sealed partial class SequentialConnector : IJournalData
         var journal = Journal;
         if (journal is null)
         {
-            if (JournalLockTest(null, HoldsTheRecord, underMutex: true,
-                    () =>
-                    {
-                        journal = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
-                        return null;
-                    }) is { } refused)
-                return refused;
+            return JournalLockTest(null, HoldsTheRecord, underMutex: true, () =>
+            {
+                Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
+                return null;
+            });
         }
-        else if (sharing && JournalLockTest(journal.Id, HoldsTheRecord, underMutex: false) is { } held)
-            return held;
-        if (!journal!.NeedsImage(_readOrdinal, anchor)) return null;
+        return sharing ? JournalLockTest(journal.Id, HoldsTheRecord, underMutex: false) : null;
+    }
+
+    /// <summary>⛔ THE IMAGE OF THE RECORD THE OVERWRITE REPLACES (2.2.2.5 R2): in the base phase of a covered connector's transaction
+    /// the record's current <paramref name="length"/> bytes at <paramref name="anchor"/> are journaled and synced before they are
+    /// overwritten, the first time the record is rewritten. After every refusal of the statement, because the image makes the
+    /// record the transaction's until it ends (2.2.2.3). Throws on a refusal (R5: '30').</summary>
+    private void JournalImage(Stream stream, long anchor, int length)
+    {
+        if (!CommitControlled || Journal is not { } journal || !journal.NeedsImage(_readOrdinal, anchor)) return;
         byte[] image = new byte[length];
         long resume = stream.Position;
         stream.Seek(anchor, SeekOrigin.Begin);
         stream.ReadExactly(image);
         stream.Seek(resume, SeekOrigin.Begin);
         journal.NoteImage(_readOrdinal, anchor, image);
-        return null;
     }
 
     /// <summary>⛔ THE READ'S STEP (2.2.2.3, 2.2.2.8): a READ not IGNORING LOCK through a connector whose file lock admits another
