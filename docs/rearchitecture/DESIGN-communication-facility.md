@@ -360,12 +360,14 @@ compile and `check-batch` (`Program.Parse` chooses the tree by the first word). 
 - `status` reads the store under the mutex and prints its identity, the definitions' hash and whether `mcs.json` still matches it, every
   endpoint's enabled state, every queue path's count, each destination's `Outbound` count, each device's committed end beside the file's
   length, every `Waits` row with its run id, stamp, bell path and whether that file exists, the three bell counters, and the lock
-  host and whether it answers `Unavailable`. It rings no bell. `McsOperator.Status` returns these as a `McsStatus` record, which the
-  CLI prints and the tests read.
+  host and whether it answers `Unavailable`. It rings no bell and creates nothing: a directory without a store says so. `McsOperator.Status`
+  returns these as a `McsStatus` record, which the CLI prints and the tests read.
 - `reset` holds the store mutex and then `McsPresenceByte` exclusively, both without waiting, and refuses with a nonzero exit code when
-  either is held: a run unit has the MCS open or is inside a statement. Otherwise it recreates `mcs.store` empty through the engine's
+  either is held: a run unit has the MCS open or is inside a statement. A session that opens meanwhile waits for the byte
+  (`McsStore`'s constructor holds it with a wait), so it never runs unseen by the next reset. Otherwise it recreates `mcs.store` empty through the engine's
   creation (`PagedFile.Create`, the one truncation) and unlinks the leftover bells: every bell path the old store's `Waits` rows name,
-  read before the recreation, and every file in its own socket directory's `bell/`. The next statement seeds the store
+  read before the recreation, when the path has a bell's form (`bell/` and the row's own run id, so a damaged store never names another
+  file), and every file in its own socket directory's `bell/`. The next statement seeds the store
   from `mcs.json`. Device files are output already delivered and are left as they are.
 
 **Scheduling.** A process that starts the run unit on the MCS's behalf sets `WISEOWL_COBOL_MCS_SCHEDULED`, the levels of the queue separated by `/` or the terminal's name; the INITIAL CD then holds those names (GR6, GR28) and an

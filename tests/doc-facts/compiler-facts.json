@@ -963,7 +963,6 @@
     "COBOL1982",
     "COBOL1983",
     "COBOL1984",
-    "COBOL1985",
     "COBOL1994",
     "COBOL1995",
     "COBOL1997",
@@ -1223,7 +1222,11 @@
     "COBOL2897",
     "COBOL2900",
     "COBOL2904",
+    "COBOL2910",
+    "COBOL2911",
     "COBOL2912",
+    "COBOL2913",
+    "COBOL2914",
     "COBOL2915",
     "COBOL2918",
     "COBOL2921",
@@ -1512,6 +1515,7 @@
     "--explain",
     "--flat",
     "--frames",
+    "--mcs",
     "--operands"
   ],
   "cliExitStatuses": [
@@ -1523,7 +1527,9 @@
     69,
     70,
     72,
-    73
+    73,
+    74,
+    75
   ],
   "environmentVariables": [
     "COBOL_<SWITCH-NAME>",
