@@ -417,7 +417,7 @@ public sealed record BoundIntrinsicCall(
     /// not read. Null for every other call.</summary>
     public int? DescribedLength { get; init; }
 
-    /// <summary>FUNCTION LENGTH / BYTE-LENGTH of a VARIABLE-LENGTH GROUP, measured over its CURRENT-EXTENT IMAGE:
+    /// <summary>FUNCTION LENGTH / BYTE-LENGTH of a variable-length group, measured over its current-extent image:
     /// §2023:15.50.4 RV7 / §2023:15.14.4 RV6 sum the group's fixed parts and every variable-length
     /// member's current length, which for a table of variable-length elements under OCCURS DEPENDING or dynamic
     /// capacity is a per-occurrence loop over run-time storage that the binder's term-by-term sum

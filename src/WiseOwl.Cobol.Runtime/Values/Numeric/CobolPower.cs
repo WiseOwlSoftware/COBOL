@@ -76,7 +76,7 @@ public static class CobolPower
     public static double Binary64Checked(double b, double e, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, e), b, e, taken);
 
-    /// <summary>Native <c>**</c> on the floating carrier of an EXACT base and a binary64 exponent: <see cref="Binary64Checked(double, double, SizeChecks)"/> of its binary64. A base
+    /// <summary>Native <c>**</c> on the floating carrier of an exact base and a binary64 exponent: <see cref="Binary64Checked(double, double, SizeChecks)"/> of its binary64. A base
     /// outside binary64's range is raised as the value it is, in the decimal intermediate, and the power is brought into binary64, by the
     /// rule of <see cref="CobolFloat.Multiply(CobolExact, CobolExact, SizeChecks)"/>: <c>NUMVAL-F ("1E-400") ** 0.5</c> is 1.0E-200, and a
     /// negative exponent finds no zero base.</summary>
@@ -106,7 +106,7 @@ public static class CobolPower
         return negative ? -magnitude : magnitude;
     }
 
-    /// <summary>⛔ NATIVE <c>**</c> OF TWO EXACT OPERANDS WHOSE EXPONENT THE COMPILER DID NOT PROVE AN INTEGER: the binary64 nearest the power where the
+    /// <summary>Native <c>**</c> of two exact operands whose exponent the compiler did not prove an integer: the binary64 nearest the power where the
     /// power is a rational number (<see cref="CobolExact.TryRationalPower"/>: <c>0.00032 ** 0.2</c> is 0.2 and <c>0.0001 ** 1.5</c> 0.000001), else the approximation
     /// <see cref="Binary64(CobolExact, double, SizeChecks)"/> (docs/conformance DOC-A.1-92b). A truncating store shows the difference:
     /// the binary64 below 0.2 stores 0.1.

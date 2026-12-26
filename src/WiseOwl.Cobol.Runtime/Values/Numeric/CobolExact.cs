@@ -35,8 +35,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// exactly by <see cref="CobolBig"/>; a result that fits the 256-bit form again returns to it, so the fast path has no new
 /// code. The published bound is the SDIDI's range: <c>|value| &lt; 10^6145</c> (EC-SIZE-OVERFLOW past it, ISO §2023:14.7.5 5)); the length of a
 /// value's digits is no size error (<see cref="CobolBig"/>). A comparison never needs more: <see cref="Compare"/> is exact for every pair.</para>
-/// <para>⛔ IT CARRIES ITS PRECISION (numeric design D2): the fraction digits its operands carry, which a nested
-/// quotient above it reads (<see cref="ImageWithPrecision"/>) and which is NOT its scale when an operand is a nested quotient held
+/// <para>It carries its precision: the fraction digits its operands carry, which a nested
+/// quotient above it reads (<see cref="ImageWithPrecision"/>) and which is not its scale when an operand is a nested quotient held
 /// with guard digits. The operations carry it by the rules <see cref="CobolDecWithPrecision"/> applies: the larger for a sum or
 /// difference, the sum for a product, the same for a negation.</para>
 /// </summary>
@@ -545,16 +545,16 @@ public readonly struct CobolExact
         return a._isFloatContent ? new(negated, -a._binary64) : negated;
     }
 
-    /// <summary>⛔ THE NATIVE POWER TO AN INTEGER EXPONENT: the EXACT power, GnuCOBOL's
-    /// <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with scale × n, CLAUDE.md rule 1), for a positive exponent — on the wide form while it
+    /// <summary>The native power to an integer exponent: the exact power, GnuCOBOL's
+    /// <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with scale × n), for a positive exponent, on the wide form while it
     /// fits (<see cref="CobolWide.TryPow"/>), else on the arbitrary-precision form (<see cref="CobolBig.Pow"/>, which keeps the first
-    /// <see cref="CobolBig.HeldDigits"/> digits of a power too long to be written out) — and reduced to the
-    /// SDIDI's 34 digits ONCE, by round-to-odd, wherever a consumer lowers it (<see cref="Image"/>): <c>1.01 ** 119</c> into
-    /// <c>PIC 9V9(30)</c> is …851 as GnuCOBOL and the exact value give, where the chain of round-to-odd products it replaces drifted to
+    /// <see cref="CobolBig.HeldDigits"/> digits of a power too long to be written out), and reduced to the
+    /// SDIDI's 34 digits once, by round-to-odd, wherever a consumer lowers it (<see cref="Image"/>): <c>1.01 ** 119</c> into
+    /// <c>PIC 9V9(30)</c> is …851 as GnuCOBOL and the exact value give, where a chain of round-to-odd products would drift to
     /// …852. A zero exponent is 1 and a negative one is §2023:8.8.1.5.4 GR3's reciprocal <c>1 / (b ** |e|)</c>, one rounding of the exact
     /// quotient, whose range is the reciprocal's own: <c>2 ** -999999999</c> is a value near zero. The §2023:8.8.1.2 rule-6 screen is
     /// <see cref="CobolPower.ScreenRule6(double, double)"/>, written once. The precision is the base's
-    /// times a non-negative exponent (the multiple, numeric design D2), and the reciprocal's own fraction digits.</summary>
+    /// times a non-negative exponent (the multiple), and the reciprocal's own fraction digits.</summary>
     [GeneratedCodeCallable]
     public static CobolExact Pow(CobolExact b, Int128 e) => PowInteger(b, CobolBig.From(CobolWide.From(e), 0));
 
@@ -595,7 +595,7 @@ public readonly struct CobolExact
     /// places such a quotient can keep.</summary>
     private static int Places(double places) => (int)Math.Clamp(places, -2 * CobolBig.LeastMagnitudeScale, 2 * CobolBig.LeastMagnitudeScale);
 
-    /// <summary>⛔ THE NATIVE POWER OF AN EXACT OPERAND WHOSE EXPONENT THE COMPILER DID NOT PROVE AN INTEGER: the exact power
+    /// <summary>The native power of an exact operand whose exponent the compiler did not prove an integer: the exact power
     /// (<see cref="Pow"/>) when the exponent is an integer and neither operand is a binary64, else the binary64
     /// approximation of §2023:8.8.1.3, in the kind of its operands. A float item's content owns the operation it takes part in
     /// (<see cref="TryBinary64Operands"/>), so <c>M ** FUNCTION MAX (F M2)</c> is <c>M ** F</c> when MAX selected F, a run-time fact the
@@ -604,7 +604,7 @@ public readonly struct CobolExact
     /// §2023:8.8.1.2 rule-6 screen is <see cref="CobolPower.Binary64(double, double)"/>'s, written once; <paramref name="taken"/> is the
     /// range conditions whose checking is enabled (<see cref="CobolPower.Binary64Checked(double, double, SizeChecks)"/>).
     /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (
-    /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's EXACT value decides whether a real result exists
+    /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's exact value decides whether a real result exists
     /// (<see cref="CobolPower.Binary64(CobolExact, CobolExact, SizeChecks, bool)"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)

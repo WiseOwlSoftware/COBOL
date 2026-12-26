@@ -35,7 +35,7 @@ public interface ICobolProgram : INonfatalSelector
     /// §2023:8.6.5): the activation boundary calls it when an instance is discarded (at the return of an
     /// INITIAL or RECURSIVE activation, whose fresh instance dies with it, and at a CANCEL of the program) so every
     /// pointer taken into that storage is thereafter "not a valid address of storage" (§2023:13.18.5.4 GR4). A unit with no
-    /// instance-owned ADDRESS-OF cell emits no override and takes this no-op (zero scaffolding); a STATIC cell is
+    /// instance-owned ADDRESS-OF cell emits no override and takes this no-op (zero scaffolding); a static cell is
     /// ended by the reset of the unit's static storage (<see cref="StorageCell.Reinitialize"/>), and a LOCAL-STORAGE cell by
     /// the end of each activation inside <see cref="Call"/> itself.</summary>
     void EndStorage(StorageEnd reason) { }

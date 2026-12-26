@@ -97,7 +97,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal bool IsBeingDescribed(string name) =>
         _openDescriptions.Any(d => owner.Symbols.Declared.EntryDeclares(d.Entry, name));
 
-    /// <summary>Is <paramref name="item"/>'s description still open — the item of the entry being bound, or an ancestor
+    /// <summary>Is <paramref name="item"/>'s description still open: the item of the entry being bound, or an ancestor
     /// of it, so a group whose subordinates are still being described? A level-66 item is open while the group its operands lie in is, or, with
     /// THROUGH, its record, whose storage it is a window of.</summary>
     internal bool IsDescriptionOpen(DataItem item) =>
@@ -320,8 +320,9 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal void CompleteDescriptionAhead(DataItem item)
     {
         // A level-66 item has no description of its own: §2023:13.18.45.4 GR1 and GR2 give it data-name-2's attributes or the storage from
-        // data-name-2 through data-name-3, so its record is completed and linked, and its operands are resolved, by the bodies of the
-        // passes that do so. The storage window is measured in the whole record; data-name-2's attributes need its own group alone.
+        // data-name-2 through data-name-3, so the region it is read from is completed and linked, and its operands are resolved, by the
+        // bodies of the passes that do so. The THROUGH form's storage window is measured in the whole record; the form without THROUGH
+        // needs data-name-2's attributes, so the item that owns the alias is enough.
         if (item.Renames is { } renames)
         {
             var region = renames.IsAlias ? item.Parent! : item.Root;

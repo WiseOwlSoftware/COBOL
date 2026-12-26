@@ -452,16 +452,16 @@ public static class NumericFunctions
     /// and the receiver-less/float arm renders it unquantized through <c>CobolFloat.Display</c>, which is
     /// IEEE-faithful and prints the sign. <c>Math.Abs</c> is rule 4, and it is the only input on which it does
     /// any work.</para>
-    /// <para>The APPROXIMATION half needs nothing for an argument that is a binary64: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded. An exact
+    /// <para>The approximation half needs nothing for an argument that is a binary64: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded. An exact
     /// argument that is none takes <see cref="Sqrt(CobolDec?)"/>.</para></remarks>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4: the absolute value (|−0.0| = +0.0)
 
     /// <summary>§2023:15.84 SQRT of an SDIDI argument under NATIVE arithmetic (§2023:15.84.4 RV4; the standard modes take
     /// <see cref="SqrtDec"/>): the binary64 nearest the root of the argument's own value (<see cref="RootNear"/>), not of its binary64,
-    /// so <c>SQRT (0.053824)</c> is 0.232 and a truncating store shows it. Off the normal binary64 range the root is taken on the exact carrier
-    /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
-    /// root of an underflowed +0.0 - and a root outside binary64's own range is the size error condition
+    /// so <c>SQRT (0.053824)</c> is 0.232 and a truncating store shows it. For an argument below <see cref="ResidualFloor"/> or past binary64's largest
+    /// value the root is taken on the exact carrier (<see cref="CobolDec.Sqrt"/>) and only then narrowed (SQRT(10^−400) is the representable
+    /// 10^−200, not the root of an underflowed +0.0), and a root outside binary64's own range is the size error condition
     /// (<see cref="NumericResults.InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
@@ -499,7 +499,7 @@ public static class NumericFunctions
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double SqrtWide(CobolWide? x, int scale) => x is { } v ? Sqrt(v.ToDec(scale)) : double.NaN;
 
-    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2 — the 34-digit correctly-rounded value)
+    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2, the 34-digit correctly-rounded value)
     /// §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
     /// screen cannot see values): a negative argument is EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
@@ -654,10 +654,10 @@ public static class NumericFunctions
 
     /// <summary>§2023:15.35 EXP10 of a floating argument, as <see cref="Exp(double)"/>.</summary>
     [GeneratedCodeCallable]
-    public static double Exp10(double x) =>                    // §2023:15.35 — 10 ** argument (COBOL-2002+)
+    public static double Exp10(double x) =>                    // §2023:15.35: 10 ** argument (COBOL-2002+)
         double.IsFinite(x) ? NumericResults.InBinary64Range(PowerOfTen(x), nonzero: true, "EXP10") : Math.Pow(10, x);
 
-    /// <summary>10^x: the binary64 nearest it for an integer x, where the power is a decimal number, else the approximation.</summary>
+    /// <summary>10^x: the binary64 nearest it for an integer x of magnitude up to 400, where the power is a decimal number, else the approximation.</summary>
     private static double PowerOfTen(double x) =>
         Math.Abs(x) <= 400 && x == Math.Truncate(x) ? CobolFloat.ScaledToDouble(1, -(int)x) : Math.Pow(10, x);
 

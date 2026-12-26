@@ -50,10 +50,9 @@ internal static class ObjectCellEmitter
 
     /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF):
     /// each ADDRESS-OF-taken record's <c>StorageCell</c>, and each BASED root's implicit data-address pointer and its deref cell.
-    /// ⛔ THE ONE RENDERER for the program class AND the OO type-halves: a class whose emitter declared only the data fields had to REFUSE every BASED item and
-    /// ADDRESS OF target, since the members the bound places name did not exist.
+    /// The one renderer for the program class and the OO type-halves, since the places bound in a class name these members too.
     /// <para>Storage duration follows the owning section. The cell and the data-address pointer of a RECURSIVE unit's static WS are fields of the unit's static storage
-    /// (<see cref="StaticBackings"/>; §2023:13.5.4 GR1); a method LOCAL-STORAGE / LINKAGE root's member is per ACTIVATION, so it is not <c>readonly</c>: <see cref="MethodEmitter.EmitMethod"/>
+    /// (<see cref="StaticBackings"/>; §2023:13.5.4 GR1); a method LOCAL-STORAGE / LINKAGE root's member is per activation, so it is not <c>readonly</c>: <see cref="MethodEmitter.EmitMethod"/>
     /// re-seeds it on entry (<see cref="ActivationPointerSeeds"/>) and restores the activator's on exit.</para></summary>
     public static ImmutableArray<EmitMember> PointerBackings(EmitContext ctx, EmitBuilder b, DataBindResult data, ModuleType self)
     {
@@ -73,7 +72,7 @@ internal static class ObjectCellEmitter
             bool isStatic = data.StorageTier.IsStaticMember(addrField);
             var pointer = RuntimeRefs.Types.ManagedPointer;
             if (!isStatic) members.Add(AddressField(b, addrField, Visibility.Private));
-            // The byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and the GR3/GR4 loud deref is on the cell, so both halves see
+            // The byte image and the addressed area's managed slots are two halves of one StorageCell, and the GR3/GR4 loud deref is on the cell, so both halves see
             // the same null and bounds verdict.
             var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null,
                 b.Load(isStatic ? StaticStorage.Member(b, self, addrField, pointer) : b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, addrField, pointer, false))),
@@ -101,14 +100,14 @@ internal static class ObjectCellEmitter
     /// <summary>The cell of an ADDRESS-OF-taken record, a field that holds the record's storage.</summary>
     private static FieldDecl CellField(EmitContext ctx, EmitBuilder b, string cell, DataItem canonical, int width, bool isReadOnly, Visibility visibility) =>
         b.Stamp(new FieldDecl(cell, CellType, Nullability.Oblivious, false, isReadOnly, visibility, [], new DataEmitter(ctx).NewCellNode(canonical, width))) with
-        { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)")] };
+        { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11)")] };
 
     /// <summary>The implicit data-address pointer of a BASED item.</summary>
     private static FieldDecl AddressField(EmitBuilder b, string field, Visibility visibility) =>
         b.Stamp(new FieldDecl(field, RuntimeRefs.Types.ManagedPointer, Nullability.Oblivious, false, false, visibility, [], b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)))) with
         { Comments = [Note(b, "implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)")] };
 
-    /// <summary>⛔ THE CELLS OF A DATA FOREST'S CELL-BACKED CLASSES THAT ARE PROPERTIES of the unit's class: an EXTERNAL area's cell (a getter over the
+    /// <summary>The cells of a DATA forest's cell-backed classes that are properties of the unit's class: an EXTERNAL area's cell (a getter over the
     /// run unit's one cell, §2023:8.6.7) and a BASED item's dereferencing cell. <see cref="ExternalBackings"/> and
     /// <see cref="PointerBackings"/> declare each so, and <c>PlaceTree</c> reads a cell named here through its getter, as a value and never as a field. An ADDRESS-OF-taken
     /// record's cell is a field.</summary>
@@ -120,7 +119,7 @@ internal static class ObjectCellEmitter
     public static IReadOnlySet<string> PointerFields(DataBindResult data) =>
         data.StorageTier.BasedBridges.Select(static bridge => bridge.AddrField).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>The member form the two backing renderers declare a cell in: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
+    /// <summary>The member form the two backing renderers declare a cell in: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a property. An
     /// ADDRESS-OF-taken record's cell is a field that holds its storage (<see cref="StorageTierSlice.AddressableCellOf"/>); an EXTERNAL record's cell and a BASED root's deref
     /// cell are computed on every read.</summary>
     public static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
@@ -135,7 +134,7 @@ internal static class ObjectCellEmitter
     /// time the runtime element containing them is activated"). These are exactly the storage channels the root-field
     /// re-initialization loops skip (a cell-backed root has no root field), so every loop that re-initializes automatic
     /// data for an activation also emits these. Each is the member of the type <paramref name="self"/> (a root of an activation has no static storage), the
-    /// fresh value — the cell seeded with the SAME VALUE-honoring image the member's declaration takes (<c>DataEmitter.NewCellNode</c>; a default image loses VALUE) — and
+    /// fresh value (the cell seeded with the same VALUE-honoring image the member's declaration takes, <c>DataEmitter.NewCellNode</c>; a default image loses VALUE), and
     /// the statement that ends this activation's life of a cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists while that instance of the runtime element is in active
     /// state"); a BASED pointer owns no storage, so it has none.</summary>
     public static IEnumerable<ActivationPointerSeed> ActivationPointerSeeds(EmitContext ctx, EmitBuilder b, ModuleType self, DataBindResult data, IEnumerable<DataItem> roots)

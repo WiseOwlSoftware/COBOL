@@ -29,11 +29,11 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // Each profile and root field is a member node of its item's data family, the family its initializer was built under.
         foreach (var item in ProfiledItems(ctx.Data))
             members.Add(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
-        // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
-        // a fresh instance IS the §2023:14.6.2.3.2 initial state; the registry's cached singleton IS last-used state.
-        // EXCEPT the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is STATIC data
-        // (ISO §2023:13.5.4 GR1) — ONE copy in last-used state across all activations (§2023:14.6.2.3.3), in the unit's
-        // static storage (StaticFields below) — while its fresh-per-activation instance carries the automatic data
+        // Programs are instantiable classes: root + index fields are instance fields,
+        // a fresh instance is the §2023:14.6.2.3.2 initial state; the registry's cached singleton is last-used state.
+        // Except the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is static data
+        // (ISO §2023:13.5.4 GR1), one copy in last-used state across all activations (§2023:14.6.2.3.3), in the unit's
+        // static storage (StaticFields below), while its fresh-per-activation instance carries the automatic data
         // (LOCAL-STORAGE, §2023:13.6.4 GR1) and formals.
         // The suppression filter skips members another mechanism provides: a carrier-resident LINKAGE formal
         // (it has no field: its storage is the caller's, reached through its carrier, ISO §2023:13.7.1 /
@@ -44,7 +44,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(idx.Cell) && !ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell))
                 members.Add(IndexCell(idx, Visibility.Private));
         // (A METHOD's table cells are never here: a method owns no WORKING-STORAGE, §2023:13.5.3 SR1, and its LOCAL/LINKAGE
-        // table cells are per-activation method locals, emitted in OoEmitMethod.)
+        // table cells are per-activation method locals, emitted by MethodEmitter.)
         foreach (var f in phys.RootPhysicals())
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name) && !ctx.Data.StorageTier.StaticRootFields.Contains(f.Name))
                 members.Add(RootField(f, Visibility.Private));
@@ -95,10 +95,11 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         f.Source is null ? SeedNodes.StringType : f.Source.Class is { Tier: RedefinesTier.StringCanonical } ? RuntimeRefs.Types.CharacterArea : f.Source.FieldTreeType();
 
     /// <summary>The <c>__Reset</c> of the static storage of <paramref name="unit"/> (<see cref="StaticStorage"/>): a RECURSIVE program's or a function's static
-    /// working-storage (§2023:13.5.4 GR1) AND its file-registration guard placed in the §2023:14.6.2.3.2 initial state. It reassigns
-    /// every static WS root field / Tier-B backing to the SAME composed initializer its declaration carries (the ONE
-    /// ValueInitializer channel — §2023:13.18.63 VALUE semantics identical to a new storage object's), every static WS index cell
-    /// to 1, and <c>__filesRegistered</c> to false so the next activation re-registers fresh connectors in no open mode
+    /// working-storage (§2023:13.5.4 GR1) and its file-registration guard placed in the §2023:14.6.2.3.2 initial state. It reassigns
+    /// every static WS root field / Tier-B backing to the same composed initializer its declaration carries (the one
+    /// ValueInitializer channel, §2023:13.18.63 VALUE semantics identical to a new storage object's), every static WS index cell
+    /// to 1, every static based item's address to NULL, the attribute settings of the unit's screen items, and
+    /// <c>__filesRegistered</c> to false so the next activation re-registers fresh connectors in no open mode
     /// (action 3). The runtime runs it after a CANCEL (case 3 / §2023:14.9.5.4 GR3) and in an INITIAL container's implicit cancel
     /// cascade (case 2); case 1, the first activation in a run unit, is the new object each run unit has. EXTERNAL records never enter the static channel (they are run-unit
     /// ExternalStore cells, untouched per §2023:14.9.5.4 GR8).</summary>
@@ -126,7 +127,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
                 // The class's one character area is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
                     stmts.Add(Assign(cls.BackingClrName, RuntimeRefs.Types.CharacterArea, SeedNodes.Area(b, images.AreaImage(root, cls.Width)), $"{root.CobolName ?? "FILLER"} (Tier-B backing)"));
-                // An ADDRESS-OF-taken record's static StorageCell: re-seeded IN PLACE with the same
+                // An ADDRESS-OF-taken record's static StorageCell: re-seeded in place with the same
                 // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin, one composer), so a
                 // pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
@@ -146,7 +147,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // connectors; FileRegistration.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
             stmts.Add(Assign(MemberNames.FilesRegisteredField, SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
-                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3; kb/Work PB168)"));
+                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3)"));
         stmts.AddRange(Verbs.ScreenSectionEmitter.AttributeResets(b, ctx.Data, unit));   // action 4: the attributes of screen items
         return StaticStorage.Reset(b, stmts);
     }
@@ -191,9 +192,9 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         members.Add(StructDecl(item));
     }
 
-    /// <summary>The record struct of one group (§2023:13.18.38 and the group items' storage, DESIGN §4): a <c>record struct</c> nested in the unit's class, a public field
-    /// per physical child and the group's image members. It is private to that class, or as visible as the fields of the unit's static storage (<see cref="StaticStorage"/>)
-    /// that have it as their type: a field is no more visible than its type.</summary>
+    /// <summary>The record struct of one group (§2023:13.18.38 and the group items' storage): a <c>record struct</c> nested in the unit's class, a public field
+    /// per physical child and the group's image members. It is private to that class, or internal when the unit has static storage
+    /// (<see cref="StaticStorage"/>), whose fields are internal: a field is no more visible than its type.</summary>
     private TypeDecl StructDecl(DataItem item)
     {
         var b = new EmitBuilder();

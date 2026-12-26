@@ -10,19 +10,19 @@ namespace WiseOwl.Cobol.Runtime;
 /// An exact native intermediate is a scaled <see cref="Int128"/>, an expression of 39 to 77 digits on <see cref="CobolWide"/>, or an
 /// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is this: its exact
 /// integer and the scale it is written at, nothing rounded. GnuCOBOL 3.2's <c>cob_decimal</c> sum, difference, product, truncated
-/// quotient and integer power are exact over an arbitrary-precision integer at any size (CLAUDE.md rule 1 sends the latitude of
-/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 to it), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> of a 39-digit P is 0, where the 34-digit
-/// image of the 78-digit P² left 99001.
-/// <para>THE PUBLISHED BOUND (§2023:14.7.5 5): "if native arithmetic is in effect and the implementor defines that the range of values allowed
-/// for the intermediate data item is to be checked" — the range is the SDIDI's: <c>|value| &lt; 10^6145</c> (<see cref="MaxIntegerDigits"/>;
-/// decimal128's largest magnitude is 9.999…E+6144). The bound is on the VALUE: one past it raises EC-SIZE-OVERFLOW at the operation that
+/// quotient and integer power are exact over an arbitrary-precision integer at any size (this implementation follows it where
+/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 leave latitude), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c>
+/// of a 39-digit P is 0, where a 34-digit image of the 78-digit P² would leave 99001.
+/// <para>The published bound (§2023:14.7.5 5): "if native arithmetic is in effect and the implementor defines that the range of values allowed
+/// for the intermediate data item is to be checked", the range is the SDIDI's: <c>|value| &lt; 10^6145</c> (<see cref="MaxIntegerDigits"/>;
+/// decimal128's largest magnitude is 9.999…E+6144). The bound is on the value: one past it raises EC-SIZE-OVERFLOW at the operation that
 /// formed it, except a <see cref="Working"/> value, a number an intrinsic's body forms that is no value of the program.</para>
-/// <para>⛔ THE SIZE OF THE REPRESENTATION IS NO SIZE ERROR. A value is exact while its integer fits <see cref="MaxBits"/> bits; one whose exact
+/// <para>The size of the representation is no size error. A value is exact while its integer fits <see cref="MaxBits"/> bits; one whose exact
 /// integer would be longer (<c>1.000001 ** 215000</c>, the value 1.24 with 1.29 million digits) is held to its first <see cref="HeldDigits"/>
 /// significant digits by round-to-odd (<see cref="Of"/>), whatever operation formed it, which also bounds the time of <c>X ** N</c> for every N.
-/// Toward zero there is no bound: a nonzero value below 10^-<see cref="LeastMagnitudeScale"/> is held at that magnitude with its sign, so it stays
-/// nonzero and no receiver, whose finest place is far above it, tells it from the value.</para>
-/// <para>NOTHING CHANGES ON THE FAST PATH: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
+/// Toward zero there is no bound: a nonzero value below 10^-<see cref="LeastMagnitudeScale"/> (a <see cref="Working"/> value excepted) is held at
+/// that magnitude with its sign, so it stays nonzero and no receiver, whose finest place is far above it, tells it from the value.</para>
+/// <para>Nothing changes on the fast path: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
 /// it tries first fails, and normalizes a result that fits the 256-bit form back onto it, so a lane within 77 digits keeps its code.
 /// This file is the one file of the runtime's value model that holds an arbitrary-precision integer for the exact path
 /// (<c>scripts/semgrep/invariants.yml</c>, rule <c>wiseowl-cobol-no-biginteger</c>); every consumer reads it through <see cref="CobolExact"/>.</para>
@@ -61,11 +61,11 @@ internal readonly struct CobolBig
     /// <summary>The decimal scale the integer is written at (negative for an integer with trailing zeros).</summary>
     internal int Scale { get; }
 
-    /// <summary>⛔ A WORKING VALUE: a number a body forms on the way to its result — the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
-    /// VARIANCE, the discount's power <c>(1 + rate)^n</c> of PRESENT-VALUE — which is n² times the variance, or the value times the
+    /// <summary>A working value: a number a body forms on the way to its result (the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
+    /// VARIANCE, the discount's power <c>(1 + rate)^n</c> of PRESENT-VALUE) which is n² times the variance, or the value times the
     /// power, and so may pass the <see cref="MaxIntegerDigits"/> of a program's value while the result they form is in range. It has
     /// no range of its own, and neither has any sum, difference, product or power it takes part in;
-    /// the RESULT is range-checked where a consumer lands it (<see cref="CobolDec"/>'s carrier), as every value of the program is.</summary>
+    /// the result is range-checked where a consumer lands it (<see cref="CobolDec"/>'s carrier), as every value of the program is.</summary>
     internal bool Working { get; }
 
     private CobolBig(BigInteger value, int scale, bool working = false) => (Value, Scale, Working) = (value, scale, working);
@@ -82,9 +82,9 @@ internal readonly struct CobolBig
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
         + "(|value| >= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
-        + "CONFORMANCE.md DOC-A.1-179: EC-SIZE-OVERFLOW)");
+        + "docs/conformance DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
-    /// <summary>⛔ THE ONE PLACE A VALUE THIS FORM COMPUTED IS HELD: <c>value × 10^-scale</c>, exact while its integer fits <see cref="MaxBits"/> bits,
+    /// <summary>The one place a value this form computed is held: <c>value × 10^-scale</c>, exact while its integer fits <see cref="MaxBits"/> bits,
     /// else its first <see cref="HeldDigits"/> digits by round-to-odd (an inexact value keeps an odd last digit, so whatever rounds it next, two
     /// digits coarser or more, sees the exact value on the same side of every boundary). The range is asked of the value: EC-SIZE-OVERFLOW past
     /// <see cref="MaxIntegerDigits"/> integer digits (a <paramref name="working"/> value is exempt), and a nonzero value below
@@ -280,7 +280,7 @@ internal readonly struct CobolBig
     /// <summary>The exact product, at the sum of the scales.</summary>
     internal static CobolBig Mul(CobolBig a, CobolBig b) => Of(a.Value * b.Value, (long)a.Scale + b.Scale, a.Working || b.Working);
 
-    /// <summary>⛔ THE POWER <c>b ** n</c> of an integer n ≥ 1 (<see cref="TryInteger"/>), held as every value of this form is (<see cref="Of"/>): exact,
+    /// <summary>The power <c>b ** n</c> of an integer n ≥ 1 (<see cref="TryInteger"/>), held as every value of this form is (<see cref="Of"/>): exact,
     /// GnuCOBOL's <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with the scale times n), while its integer fits <see cref="MaxBits"/> bits, else its first
     /// <see cref="HeldDigits"/> digits. Only the value decides whether it is in range, and the time is bounded for every exponent.</summary>
     internal static CobolBig Pow(CobolBig b, CobolBig n)
@@ -324,10 +324,10 @@ internal readonly struct CobolBig
         return (magnitude, scale);
     }
 
-    /// <summary>⛔ IS <c>b ** e</c> A RATIONAL NUMBER, AND OF WHICH ROOT IS IT A POWER: with e = p/q in lowest terms, <c>b ** e</c> is
-    /// <c>root ** p</c> for the decimal number <paramref name="root"/> = b ** (1/q), when there is one. An integer e has b itself for its root. For any other,
-    /// b is written u × 10^k with u no multiple of 10; the root is g × 10^j, g no multiple of 10 either, and g ** q is none, so u = g ** q
-    /// and k = j × q, each asked by itself. (A rational root of a decimal number is a decimal number: its denominator's q-th power divides a power
+    /// <summary>Is <c>b ** e</c> a rational number, and of which root is it a power (a zero base or exponent answers false):
+    /// with e = p/q in lowest terms, <c>b ** e</c> is <c>root ** p</c> for the decimal number <paramref name="root"/> = b ** (1/q), when there is one.
+    /// An integer e has b itself for its root. For any other, b is written u × 10^k with u no multiple of 10; the root is g × 10^j, g no multiple of 10 either,
+    /// and g ** q is none, so u = g ** q and k = j × q, each asked by itself. (A rational root of a decimal number is a decimal number: its denominator's q-th power divides a power
     /// of 10.)</summary>
     internal static bool TryRoot(CobolBig b, CobolBig e, out CobolBig root, out CobolBig power)
     {
@@ -377,7 +377,7 @@ internal readonly struct CobolBig
 
     private static long Saturated(BigInteger scale) => (long)BigInteger.Clamp(scale, -FarOrder, FarOrder);
 
-    /// <summary>⛔ THE FIRST <see cref="HeldDigits"/> DIGITS OF A POWER WHOSE EXACT INTEGER IS LONGER THAN <see cref="MaxBits"/>, by round-to-odd: square and
+    /// <summary>The first <see cref="HeldDigits"/> digits of a power whose exact integer is longer than <see cref="MaxBits"/>, by round-to-odd: square and
     /// multiply on truncated integers. A truncation to p digits loses less than the relative part 10^(1 - p), and the losses of a product add, so
     /// the power lies between the integer formed and that integer plus a bound the loop counts. When both begin with the same digits, those are the
     /// power's own, and it is inexact in them, because its integer has no factor 10. Otherwise (a power like <c>(1 + 10^-9000) ** 5</c>, whose
@@ -425,7 +425,7 @@ internal readonly struct CobolBig
     /// <summary>The digits of a positive integer, or one fewer, from its bit length alone.</summary>
     private static int LeastDigits(BigInteger magnitude) => (int)((magnitude.GetBitLength() - 1) * 0.30102999566398119) + 1;
 
-    /// <summary>The quotient TRUNCATED toward zero at <paramref name="scale"/> fraction digits (<c>trunc(a × 10^(bScale + scale − aScale) / b)</c>).
+    /// <summary>The quotient truncated toward zero at <paramref name="scale"/> fraction digits (<c>trunc(a × 10^(bScale + scale − aScale) / b)</c>).
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
     internal static CobolBig DivTruncated(CobolBig a, CobolBig b, int scale)
     {

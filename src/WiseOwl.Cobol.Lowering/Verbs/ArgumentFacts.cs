@@ -46,10 +46,10 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// <para>A slice whose length is a run-time value states its evaluated extent (docs/conformance D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its maximum extent, so
     /// the evaluated slice can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the positions past the slice. The area still
     /// states the slice (GR8: a second argument over the same positions sees the formal's stores), and its <c>Extent</c> (<see cref="PlaceTree.SlicePositions"/>) lets the
-    /// boundary (<c>CobolArgAdapt.Area</c>) give a SHORTER slice a fresh copy: the slice padded to the formal's width, written back through the slice's own receiving store.</para>
-    /// <para>A WHOLE BASED ITEM STATES ITS OWN WIDTH as the extent: the storage at its address may be shorter (§2023:13.18.5.4 GR4 asks only for a valid address), and a formal
+    /// boundary (<c>CobolArgAdapt.Area</c>) give a shorter slice a fresh copy: the slice padded to the formal's width, written back through the slice's own receiving store.</para>
+    /// <para>A whole based item states its own width as the extent: the storage at its address may be shorter (§2023:13.18.5.4 GR4 asks only for a valid address), and a formal
     /// laid over it then ends the run unit where it leaves the storage, as the item itself does, in place of a detached copy.</para>
-    /// <para>⛔ A BIT ITEM HAS AN AREA TOO: its window is stated in BIT positions of the cell (<c>BitWindow.Offset</c>), and §2023:14.9.4.3 SR6 ("identifier-2 shall be
+    /// <para>A bit item has an area too: its window is stated in BIT positions of the cell (<c>BitWindow.Offset</c>), and §2023:14.9.4.3 SR6 ("identifier-2 shall be
     /// described such that it is aligned on a byte boundary") makes a BY REFERENCE bit item's first bit a whole number of characters into the cell, so its area begins at that
     /// bit offset over the bits a character holds, the unit the activated element's bit-group area formal windows its bits in. Only an identity-coded view's start is a
     /// character offset a reference-modified slice can be displaced by.</para>

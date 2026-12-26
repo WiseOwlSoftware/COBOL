@@ -174,7 +174,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>§2023:14.6.13.1.3 item 8's question: <i>"If checking for the exception condition is not enabled, … However,
     /// if there is a fatal exception condition for a file subject to an active APPLY COMMIT clause, then a ROLLBACK
     /// statement is executed unconditionally."</i> The fatal I-O status the ROLLBACK is due for, or null: it is due when <paramref name="checkingEnabled"/> is false (the emitter's
-    /// fact: the raised condition's bit in the statement's checking — with checking enabled items 4-7 decide, and a
+    /// fact: the raised condition's bit in the statement's checking, with checking enabled items 4-7 decide, and a
     /// RESUME continues with no ROLLBACK), <paramref name="name"/>'s I-O status is fatal and the file is under commit
     /// control. Asked at the raise, before any declarative runs, so a declarative that replaces the file's status (its
     /// own CLOSE of the file) does not change the answer; the emitter runs <see cref="RollbackOnFatal"/> after the

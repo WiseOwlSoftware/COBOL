@@ -39,7 +39,7 @@ internal sealed class SortStore(SortMemory memory)
 
     /// <summary>The records returned since the last <see cref="CobolSort.Rewind"/>: those the current GIVING file was offered.</summary>
     public long Returned;
-    /// <summary>The extent table of the most recently RETURNed record — null when it carries none.</summary>
+    /// <summary>The extent table of the most recently RETURNed record: null when it carries none.</summary>
     public RecordExtents? LastReturnedExtents;
     /// <summary>The managed-slot values of the most recently RETURNed record (<see cref="StoredFrame.Carried"/>): null
     /// when it holds none.</summary>
@@ -94,8 +94,8 @@ internal sealed class SortFileTable
     private long _ordinals;
     /// <summary>The RELEASE losses already reported, one report to a sort file and rule (<see cref="LostRecords.ReportRelease"/>).</summary>
     private readonly HashSet<(string File, string Rule)> _releaseReports = [];
-    /// <summary>The file-name of the active format 1 SORT that a USE procedure of ANOTHER element terminated by
-    /// executing EXIT PROGRAM or GOBACK (<see cref="CobolSort.UseProcedureExited"/>) — landed when that element's
+    /// <summary>The file-name of the active format 1 SORT that a USE procedure of another element terminated by
+    /// executing EXIT PROGRAM or GOBACK (<see cref="CobolSort.UseProcedureExited"/>): landed when that element's
     /// activation returns (<see cref="AfterActivationReturn"/>), else null.</summary>
     private string? _exitTerminated;
 
@@ -128,7 +128,7 @@ internal sealed class SortFileTable
         if (_releaseReports.Add((name, rule))) LostRecords.ReportRelease(CobolFile.SelectNameOf(name), $"{why} ({rule})");
     }
 
-    /// <summary>Drop the store of <paramref name="name"/> — the statement ended (<see cref="CobolSort.Close"/>) — and close
+    /// <summary>Drop the store of <paramref name="name"/>, the statement ended (<see cref="CobolSort.Close"/>), and close
     /// its temporary run files, each of which deletes itself as it closes.</summary>
     internal void Remove(string name)
     {

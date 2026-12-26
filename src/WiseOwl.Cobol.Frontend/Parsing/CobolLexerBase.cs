@@ -422,7 +422,7 @@ public closed class CobolLexerBase : Lexer
 
     // A signed numeric literal's sign is the leftmost CHARACTER of the literal (ISO §2023:8.3.3.3.2 SR2): "If a sign is
     // used, it shall appear as the leftmost character of the literal") and an arithmetic operator "shall be
-    // preceded by a space and followed by a space" (§2023:8.7.1) — so inside an operand list (InOperandList) a [+-] that follows a
+    // preceded by a space and followed by a space" (§2023:8.7.1), so inside an operand list (InOperandList) a [+-] that follows a
     // separator and touches its digits starts a NEW argument or subscript (a signed literal), never a binary
     // operator: MAX(A -4) and T(I -4) are two each, MAX(A - 4) and T(I - 4) one subtraction each. Asked by the
     // FN_SIGNED_* action after the match, so the separator test reads the character before the TOKEN'S START, not

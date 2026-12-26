@@ -261,7 +261,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             if (_byPath.TryGetValue(n.Path, out var other))
                 throw new InvalidOperationException(
                     $"module {registrar} registers the path '{n.Path}' module {other.Module} already registered: a path "
-                    + "is formed by ProgramTable.OutermostPath / ContainedPath (kb/Work PB2843)");
+                    + "is formed by ProgramTable.OutermostPath / ContainedPath");
         _modules.Add(registrar);
         foreach (var n in staged)
         {

@@ -39,8 +39,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// <summary>The RD entry's own clauses (<see cref="ReportDescriptionBinder"/>), which share <see cref="_controls"/>.</summary>
     private ReportDescriptionBinder Description => field ??= new(_d, _scope, _controls);
 
-    /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
-    /// <see cref="InheritStep.Seed"/>, before this unit's first entry binds, so every clause of
+    /// <summary>The one point a container's GLOBAL reports become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2):
+    /// <see cref="InheritStep.Seed"/>, before this unit's first entry binds (a name the unit declares still hides the container's at the
+    /// reference, §2023:8.4.6.2), so every clause of
     /// this unit's own data division that names a report item (FILE STATUS, RELATIVE KEY, OCCURS … DEPENDING ON,
     /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportItemReferences.ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
     /// Inheriting after the whole <c>Bind</c> would leave those clauses saying that a name the container's

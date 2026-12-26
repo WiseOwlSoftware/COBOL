@@ -67,8 +67,8 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         bool pictureRefused = false;
         if (clauses.PictureText is not null && Symbols.Constants.UnitHasConstants)
             clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where, out pictureRefused);
-        // The WRITTEN character-string, kept for the rules that cannot run until the forest is complete
-        // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText), before the SR8 recovery clears it.
+        // The written character-string, kept for the rules that cannot run until the forest is complete
+        // (§2023:13.18.60.4 GR1's inherited usage, DataItem.PictureText), before the SR8 recovery clears it.
         string? writtenPicture = clauses.PictureText;
         bool descriptionRefused = _d.UsageClauses.ScreenPictureless(clauses, usage);
 

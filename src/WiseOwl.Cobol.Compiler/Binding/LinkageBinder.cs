@@ -184,7 +184,7 @@ internal sealed class LinkageBinder(DataBinder data)
 
     /// <summary>The one list of this unit's members that a REFERENCE to GLOBAL root <paramref name="g"/> can
     /// render, each becomes a bridge in a contained program, re-anchored by
-    /// <paramref name="anchorOf"/> (<c>BoundUnit.AnchorOf</c>: the <c>__outer</c> chain for an instance member, the
+    /// <paramref name="anchorOf"/> (<c>StorageTierSlice.AnchorOf</c>: the <c>__outer</c> chain for an instance member, the
     /// container's class name for a static one) (ISO §2023:13.18.27.4 GR2: "A statement in a program
     /// contained directly or indirectly within a program that describes a global name may reference that name
     /// without describing it again", the storage stays the container's). A reference renders the root's storage member and, for the residences that
