@@ -58,11 +58,6 @@ internal static class SortKeyAdmission
             y2002: "ISO §2002:14.8.23.2 SR4", y2014: "ISO §2014:14.9.23.2 SR4"),
     };
 
-    /// <summary>The lettered sub-rule of the key rule that is the same obligation in both printings, in the edition in force:
-    /// COBOL-85 letters the record-membership rule a), the group-with-ODO rule c), the OCCURS rule e) and the
-    /// minimum-record-size rule f); 2023 letters them a), d), b) and f), and g).</summary>
-    public static string Occurs(EditionInfo edition) => edition.Cite("e)", "b) and f)", y2002: "f)", y2014: "f)");
-
     /// <summary>The 1985 and 2023 letter of the minimum-record-size sub-rule.</summary>
     public static string MinimumSize(EditionInfo edition) => edition.Cite("f)", "g)", y2002: "g)", y2014: "g)");
 

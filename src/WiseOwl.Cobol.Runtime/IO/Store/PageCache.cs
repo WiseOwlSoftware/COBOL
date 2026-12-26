@@ -33,9 +33,6 @@ internal sealed class PageCache
     /// <summary>The pages the cache holds at most.</summary>
     public int Capacity { get; private set; }
 
-    /// <summary>The pages the cache holds now.</summary>
-    public int Count => _byPage.Count;
-
     /// <summary>Raise the capacity to at least <paramref name="pages"/> (a connector attached with a larger RESERVE).</summary>
     public void Reserve(int pages) => Capacity = Math.Max(Capacity, pages);
 

@@ -1794,13 +1794,6 @@ internal abstract class FileConnector
         : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.FromChannel(mediumImage, Area.National)
         : FileCharacterSet.FromChannel(mediumImage, CodeSet);
 
-    /// <summary>⛔ GR6 b — the STORAGE-MEDIUM form of a record image about to be written, encoded by the file's
-    /// <see cref="MediumEncoding"/>. Every physical write of record data passes through here.
-    /// <para>⛔ <paramref name="national"/> is the category of the record being SENT (§2023:14.9.51.4 GR21 / GR22: "If
-    /// record-name-1 is specified implicitly or explicitly as national …"), never the connector's area category —
-    /// an FD with a national and an alphanumeric record description writes each as what it is.</para></summary>
-    protected string ToMedium(string nativeImage, bool national) => ToMedium(nativeImage, national, fill: true);
-
     /// <summary><see cref="ToMedium(string, bool)"/>, where <paramref name="fill"/> gives a record of a <see cref="NationalCodeSet"/> file its size on the medium; it is false for the text of a
     /// print line.</summary>
     private protected string ToMedium(string nativeImage, bool national, bool fill) =>

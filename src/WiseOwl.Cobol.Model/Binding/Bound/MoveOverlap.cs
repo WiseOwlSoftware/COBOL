@@ -36,10 +36,6 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
 {
     /// <summary>The ordinary store.</summary>
     public static OverlapStore None => default;
-
-    /// <summary>True for the kinds whose emission replaces the whole store (the runtime's in-place algorithm).</summary>
-    public bool IsInPlace => Kind is OverlapStoreKind.DisplayToDisplay or OverlapStoreKind.PackedToDisplay
-        or OverlapStoreKind.AlphanumericToDisplay or OverlapStoreKind.DisplayToPacked;
 }
 
 /// <summary>⛔ <b>ISO §2023:14.6.10 GR1 — "operands … not described by the same data description entry … overlap: the
