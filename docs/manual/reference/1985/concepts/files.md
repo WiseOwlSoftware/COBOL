@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-154 conformance-suite test(s) name a rule of this entry in their header:
+156 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -456,7 +456,9 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-p3-use-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1-control`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-46-after-status-46`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-46-io-mode-47-48-not-open`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-before-the-not-at-end-statement`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_01`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_01`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_01`

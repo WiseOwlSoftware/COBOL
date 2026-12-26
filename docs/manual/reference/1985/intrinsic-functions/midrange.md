@@ -96,7 +96,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.62-MIDRANGE-function/AR-15_62_3-1`
 - `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-argument`
@@ -105,4 +105,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_bf05_07`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_f37_04`
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-midrange-of-integers-as-an-integer`
 <!-- /generated:proven-by -->
