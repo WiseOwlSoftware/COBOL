@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12-p2",
  "rule-digest": "aa5477b7783e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass.Successful",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass.Successful",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p2",
  "notes": "§2002:9.1.12 p2: \"No such procedure is executed if one of the conditions specified in 9.1.12.1, Successful completion, occurs.\" The case has a USE ON file that would set FLAG=Y; OPEN/WRITE/CLOSE succeed with 00 and FLAG stays N; ran at --std 2002, MATCH (a compiler running the USE on success would print FLAG=Y). My extra probe of an absent OPTIONAL file (05, also in 9.1.12.1) also ran no USE (draft 2002-GR-9.1.12-p2.cob). The code returns before any USE tier when the status first digit is 0."
 }

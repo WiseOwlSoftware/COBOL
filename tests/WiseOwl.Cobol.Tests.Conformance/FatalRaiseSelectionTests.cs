@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the run unit is terminated abnormally as specified in 14.6.12". Only a RESUME continues (NOTE 2).
 /// <para>The SET … TO ADDRESS OF PROGRAM / FUNCTION raise sites dispatched their fatal conditions and then CONTINUED
 /// the run unit, while the CALL arm of the same EC-PROGRAM-NOT-FOUND terminated it. The decision now lives in ONE
-/// place (<c>EcEmitter.EmitSelection</c>, fatality from Table 13 via <c>EcEmitter.EmitConditionRaise</c>). A corpus
+/// place (<c>ConditionRaiseEmitter.Select</c>, fatality from Table 13 via <c>ConditionRaiseEmitter.RaiseCondition</c>). A corpus
 /// golden must exit 0, so the abnormal arms — observable only as the exit code, the stderr surface and the stdout
 /// that stops — are asserted here; the RESUME arms are golden
 /// <c>conformance:cases/8.4.3.13-Program-address-identifier/pb1549_set_program_address_fatal_resume</c>.</para>

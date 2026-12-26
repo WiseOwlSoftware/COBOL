@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.6.4-13",
  "rule-digest": "d6ea11141b3a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03",
  "notes": "§1985:VIII.4.6.4 GR13: \"For a file accessed in either random or dynamic access mode, the mass storage ...\" Observed at --std 85: random REWRITE replaced the record of the key item; for a missing number 23 with the record area unchanged. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-21, GR-14.9.35.4-14, GR-9.1.14-1).",
  "next": {

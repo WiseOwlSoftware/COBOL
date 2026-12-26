@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
 /// One per-edition reserved-word row (VERSION_TEST_MATRIX_DESIGN "Phase-2 implementation plan" P2.4): the
-/// four-edition reservation flags for a word, its confidence, and its provenance. Rows come from the generated
+/// four-edition reservation flags for a word and its confidence. Rows come from the generated
 /// table (<c>ReservedWords.Table.cs</c>, emitted by <c>scripts/gen-reserved-words.ps1</c> from each
 /// edition's own reserved-word list: §1985:IV.8, §2002:8.9, §2014:8.9 and §2023:8.9, the 2014 list held to the
-/// 2023 Annex E.2 item 25 additions (VCR row 32) — derived facts with provenance);
-/// <c>tests/version-matrix/reserved-words.json</c> is the same data in its canonical form and a
+/// 2023 Annex E.2 item 25 additions (VCR row 32) — derived facts);
+/// <c>tests/version-matrix/reserved-words.json</c> is the same data in its canonical form, with the provenance of each row, and a
 /// drift test asserts they agree both directions.
 /// </summary>
 /// <param name="Word">The word, uppercase.</param>
@@ -23,10 +23,8 @@ namespace WiseOwl.Cobol.Editions;
 /// <param name="R2023">Reserved in ISO/IEC 1989:2023 (§2023:8.9).</param>
 /// <param name="Confidence">"high" = the row may REJECT; anything lower is present but inert (the conservative
 /// policy — a wrong entry must never reject a valid program; VCR scope-limit rule).</param>
-/// <param name="Provenance">Where the classification comes from (spec §, annex item, or the documented
-/// presumption pending older-standard evidence — the decision-1 provisional policy).</param>
 public sealed record ReservedWordEntry(
-    string Word, bool R85, bool R2002, bool R2014, bool R2023, string Confidence, string Provenance)
+    string Word, bool R85, bool R2002, bool R2014, bool R2023, string Confidence)
 {
     /// <summary>Whether the word is reserved at <paramref name="edition"/> (85/2002/2014/2023).</summary>
     public bool IsReservedAt(int edition) => edition switch

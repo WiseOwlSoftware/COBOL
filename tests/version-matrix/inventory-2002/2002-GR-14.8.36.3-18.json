@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.36.3-18",
  "rule-digest": "272618151ad9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#KeyComparer; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableCompare",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#KeyComparer; src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#TableCompare",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-18; conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-key-significance",
  "notes": "§2002:14.8.36.3 GR18 a)-c): ASCENDING puts the lower key at the lower occurrence number, DESCENDING puts 'the table element containing the key data item with the higher value' there, and a tie goes to the next key. 2002-GR-14_8_36_3-18 (ASCENDING K1, DESCENDING K2, ties on K1) prints 12 11 23 21 39 at --std 2002. That output needs all three arms, and so do legs T1 and T2 of g2-sort-key-significance. KeyComparer compares the keys in written order, negates the result for a DESCENDING key and returns the first nonzero result."
 }

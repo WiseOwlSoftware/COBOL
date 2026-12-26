@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-VII.3.8.4-8",
  "rule-digest": "a28cb464e0ad",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03",
- "notes": "§1985:VII.3.8.4 GR8: the DEPENDING item content at WRITE and RELEASE is the length used. The code location is that of the linked rule (GR-13.18.43.4-11).",
+ "notes": "§1985:VII.3.8.4 GR8: the DEPENDING item content at WRITE and RELEASE is the length used. The code location is that of the linked rule (GR-13.18.43.4-11). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs (PB2339 split the class: RELEASE and RETURN are ReleaseReturnEmitter and the table SORT is TableSortEmitter, which the row cites)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.32.3-4",
  "rule-digest": "45d8f3d62178",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitReturn",
  "test-ref": "conformance:cases/14.9.34-RETURN/pb722_return_into_unsuccessful",
  "notes": "§2002:14.8.32.3 GR4 \"If an at end condition does not exist during the execution of a RETURN statement, then ...\" Observed at 2002: NOT AT END ran after the INTO move, and with no such phrase control went on. Link right: GR-14.9.34.4-4 has the same words and effect.",
  "next": {

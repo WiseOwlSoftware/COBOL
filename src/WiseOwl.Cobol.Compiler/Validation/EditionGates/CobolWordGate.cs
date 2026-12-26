@@ -362,7 +362,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// "Reserved words shall not be used as system-names or user-defined words" (§2023:8.3.2.4.1). The verdict is the ONE reserved-word
     /// table's, of the edition under compile (<see cref="ReservedWordSet.RejectsAt"/>), so a word reserved at 2023 and not at 85 is a legal
     /// text-name at 85. Only a name written as a COBOL word is recorded (<c>CopyNameUse</c>): a literal is no word and is never asked.
-    /// Reported at the COPY statement, once per distinct word, like every §2023:8.9 report.</summary>
+    /// Reported at the name, once per distinct word, like every §2023:8.9 report.</summary>
     public static void CheckCopyNames(EditionContext context, ReservedWordSet reserved)
     {
         var edition = context.Edition;
@@ -371,8 +371,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         {
             string word = CobolNames.UpperFold(use.Name);
             if (!reserved.RejectsAt(word, edition.Year) || !(flagged ??= []).Add(word)) continue;
-            int line = context.LineMap?.ResultantLineOf(use.At) is > 0 and var found ? found : use.At.Line;
-            using var _ = context.At(line, 0);
+            using var _ = context.At(context.CursorOf(use));
             string kind = use.IsLibraryName ? "library-name" : "text-name";
             ReportReservedWord(edition, context, reserved, word,
                 $"'{CobolKeywords.Spelling(use.Name)}' is a reserved word in COBOL-{edition.Year} and cannot be the {kind} of a COPY statement: "

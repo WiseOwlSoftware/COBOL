@@ -32,7 +32,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     // ── 1. The carrier boundary ────────────────────────────────────────────────────────────────────────────
 
     /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 GR5 size error, carrying the Table 13
-    /// level-3 name that <c>EcEmitter</c>'s ON SIZE ERROR arm filters on.</summary>
+    /// level-3 name that <c>ConditionRaiseEmitter</c>'s ON SIZE ERROR arm filters on.</summary>
     [Theory]
     [InlineData("SUM")]
     [InlineData("RANGE")]

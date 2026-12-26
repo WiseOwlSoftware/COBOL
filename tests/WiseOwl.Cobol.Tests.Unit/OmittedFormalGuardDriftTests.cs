@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>every <see cref="SourceElementKind"/> maps to an <see cref="ActivatedElementKind"/> (a sixth source-element
 /// kind is a failure here, not a silently unchecked element);</item>
 /// <item>the guard raises exactly <see cref="OmittedFormal.ConditionName"/> for its kind, armed by exactly the flag
-/// <see cref="EcEmitter"/> sets for that name — the name the binder's per-statement query enables;</item>
+/// <see cref="EcCheckingEmitter"/> sets for that name — the name the binder's per-statement query enables;</item>
 /// <item>a PRESENT argument never raises, and checking off never raises (§2023:14.6.13.1.1).</item>
 /// </list>
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class OmittedFormalGuardDriftTests
         Assert.Equal(expected, name);
         Assert.True(ExceptionCatalog.TryGet(name, out var info) && info.Fatality is not EcFatality.Nonfatal,
             $"{name} is Table 13 Fatal");
-        Assert.True(info.Gate is not null && EcEmitter.Gates.Contains(info), $"no statement guard sets {name}: a TURN could never arm the raise");
+        Assert.True(info.Gate is not null && EcCheckingEmitter.Gates.Contains(info), $"no statement guard sets {name}: a TURN could never arm the raise");
 
         var exc = RunUnit.Current.Exceptions;
         var saved = exc.PushAllCheckingOff();

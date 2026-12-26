@@ -154,7 +154,7 @@ internal static class ExternalFileConnectorRules
                     .Select(i => (int?)i).FirstOrDefault();
                 seen.Add((f, mine));
                 if (differing is not { } d) continue;   // one report per entry: the first clause that differs
-                using (edition.At(f.EntryAt))
+                using (edition.At(mine[d].At))
                     edition.Error(DiagnosticArms.ExternalFileEntryDisagreement.FileControlEntryEarlierOneRun, externalName, mine[d].Clause);
             }
             CheckFileDescriptions(edition, checks, externalName, conns);

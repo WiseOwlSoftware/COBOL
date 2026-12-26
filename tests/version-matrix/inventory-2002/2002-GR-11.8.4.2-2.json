@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-11.8.4.2-2",
  "rule-digest": "fcaf22374e1f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardIntermediate; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#SumAddition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardIntermediate; src/WiseOwl.Cobol.Lowering/Verbs/ReportSumEmitter.cs#SumAddition",
  "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-std-arith-function-values; conformance:cases/11.8.4@2002-ARITHMETIC-CLAUSE/2002-GR-11_8_4_2-2; conformance:cases/13.16.52@2002-SUM-CLAUSE/pb7713_standard_report_transfers_2002",
  "notes": "§2002:11.8.4.2 GR2 (checked): ARITHMETIC IS STANDARD makes expressions, statements, the SUM clause and certain functions follow standard arithmetic (§2002:8.8.1.3). The read's defect (PB5575, CANCEL=00000009) no longer reproduces on the pinned build: pb5575-rt-std-arith-32-digit-truncation (accept 2002) MATCHes at --std 2002 with CANCEL=0 (B*100+9-B*100 cut to 32 digits), 2/3*3 stored 2.000..., and the function-value case also MATCHes. Reaching the rule matters: my control with ARITHMETIC IS NATIVE gives 9 for the same COMPUTE. 2002-GR-11_8_4_2-2 (2/3 -> 0.66, 7/4 -> 1.75) also MATCHes. Code: OptionsBinder.ArithmeticOf binds STANDARD to ArithmeticMode.Standard, which NumericRenderer.StandardIntermediate routes to the 32-digit standard intermediate."
 }

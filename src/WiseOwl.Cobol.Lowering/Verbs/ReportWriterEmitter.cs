@@ -18,7 +18,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// §2023:14.9.49.4 GR4 USE BEFORE REPORTING selectors they hand the engine, as emit-tree nodes of the family <see cref="EmitFamily.ReportWriter"/>. The REPORT SECTION
 /// itself — the engines, their construction, the presence probes and the compose methods the engine runs — is <see cref="ReportSectionEmitter"/>'s.
 /// </summary>
-internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatch, EcState ecState, EcEmitter ec)
+internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatch, EcState ecState, CheckingScopeEmitter scopes)
 {
     // ── The §2023:14.9.49.4 GR4 Format-2 selector ─────────────────────────────────────────────────
 
@@ -237,11 +237,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
 
     /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
     /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
-    /// methods those calls run (<c>ReportSectionEmitter.UnderPresentingChecking</c> and <c>ReportSectionEmitter.FieldImage</c>): the compose reads the flags back as the
+    /// methods those calls run (<c>ReportClauseEmitter.UnderPresentingChecking</c> and <c>ReportLineEmitter.FieldImage</c>): the compose reads the flags back as the
     /// <see cref="SizeChecks"/> it passes to every checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
-    /// transfer's selector. The scope is <see cref="EcEmitter.SizeCheckingScope"/>, so a USE BEFORE REPORTING procedure the engine runs between two groups starts
+    /// transfer's selector. The scope is <see cref="CheckingScopeEmitter.SizeCheckingScope"/>, so a USE BEFORE REPORTING procedure the engine runs between two groups starts
     /// from its own baseline and the flags stand again for the next compose.</summary>
-    private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls) => ec.SizeCheckingScope(calls);
+    private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls) => scopes.SizeCheckingScope(calls);
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
     /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the CURRENT

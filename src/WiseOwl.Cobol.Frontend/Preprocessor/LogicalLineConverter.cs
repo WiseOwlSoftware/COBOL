@@ -57,37 +57,23 @@ public static class LogicalLineConverter
     /// the word).</summary>
     internal const string SourceFormatWord = "SOURCE";
 
-    /// <summary>
-    /// Normalize a compilation group to logical free form, starting in <paramref name="initial"/> — fixed form, the
-    /// standard default (§2023:7.3.24.3 GR2), unless selected otherwise. Each
-    /// <c>&gt;&gt;SOURCE FORMAT [IS] {FIXED|FREE}</c> directive (ISO §2023:7.3.24) switches the reference format of the
+    /// <summary>The ONE §2023:6.5 logical-conversion walker, for source text AND library text (§2023:6.5 applies to both "in
+    /// the order that lines of source text and library text are obtained"), also reporting the reference format it
+    /// read each physical line in (<paramref name="formats"/>).
+    /// <para>Each <c>&gt;&gt;SOURCE FORMAT [IS] {FIXED|FREE}</c> directive (ISO §2023:7.3.24) switches the reference format of the
     /// text that FOLLOWS it, up to the next directive — the source is partitioned into homogeneous-format segments
     /// (§2023:7.3.24.3 GR1) and each is converted in its own format. The directive line is discarded (§2023:6.5 logical
-    /// conversion, step 1) and left as a blank line so downstream source-line numbers stay aligned.
-    /// The edition is a required input (<paramref name="gates"/>) — fixed-form
+    /// conversion, step 1) and left as a blank line so downstream source-line numbers stay aligned.</para>
+    /// <para>The result carries, per output line, the physical lines and columns of <paramref name="sourcePath"/> it came from — a
+    /// fixed-form continuation JOINS lines and the conversion drops positions 1–7, so without the map every later stage (COPY, the
+    /// parser, the binder) would name lines and columns the user cannot find.</para></summary>
+    /// <param name="gates">The compilation's reference-format diagnostics — the ONE instance the main source and every
+    /// copybook share. They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
+    /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them. Fixed-form
     /// continuation carries TWO per-edition obligations the column-blind path cannot see downstream:
     /// the col-7 hyphen indicator itself is OBSOLETE at 2023 (Annex F.2 item 4 → COBOL0903, once per
     /// compilation), and continuing a COBOL WORD across lines is REMOVED at 2023 (Annex E.2 item 1 bullet 2
-    /// → COBOL0902, error strict / warning permissive — the pre-removal join semantics preserved).
-    /// </summary>
-    public static string NormalizeToFreeForm(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
-        InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
-        => NormalizeToFreeFormMapped(sourceText, gates, sourcePath, initial).Text;
-
-    /// <summary>The MAPPED normalizer: the free-form text plus, per output line, the physical
-    /// lines and columns of <paramref name="sourcePath"/> it came from — a fixed-form continuation JOINS lines and the
-    /// conversion drops positions 1–7, so without the map every later stage (COPY, the parser, the binder) would name
-    /// lines and columns the user cannot find. The string overload is this one's <c>.Text</c>.</summary>
-    public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
-        InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
-        => NormalizeToFreeFormMapped(sourceText, gates, sourcePath, initial.InitialFixed(), out _);
-
-    /// <summary>The ONE §2023:6.5 logical-conversion walker, for source text AND library text (§2023:6.5 applies to both "in
-    /// the order that lines of source text and library text are obtained"), also reporting the reference format it
-    /// read each physical line in (<paramref name="formats"/>).</summary>
-    /// <param name="gates">The compilation's reference-format diagnostics — the ONE instance the main source and every
-    /// copybook share. They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
-    /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them.</param>
+    /// → COBOL0902, error strict / warning permissive — the pre-removal join semantics preserved).</param>
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
     /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2); for
     /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3). Null DETECTS it

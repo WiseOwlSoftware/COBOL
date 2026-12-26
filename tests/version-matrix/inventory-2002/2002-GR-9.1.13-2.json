@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.13-2",
  "rule-digest": "8b49aad0d94f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-2-2",
- "notes": "§2002:9.1.13 GR2: the EC-I-O-INVALID-KEY USE procedure is not run when the statement carries INVALID KEY and runs when it does not; EcEmitter.EmitIoCheckEc raises the EC only when no INVALID KEY phrase handles the condition."
+ "notes": "§2002:9.1.13 GR2: the EC-I-O-INVALID-KEY USE procedure is not run when the statement carries INVALID KEY and runs when it does not; DeclarativeDispatchEmitter.EmitIoCheckEc raises the EC only when no INVALID KEY phrase handles the condition."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.2.4-4",
  "rule-digest": "3a0810477a1e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/l1_release_from_sender_available",
  "notes": "§1985:XI.4.2.4 GR4: \"After the execution of the RELEASE statement is complete, the information in the area referenced by identifier-1 is available, even though ...\" Observed at --std 85: identifier-1 of RELEASE FROM kept its value. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.32.4-5).",
  "next": {

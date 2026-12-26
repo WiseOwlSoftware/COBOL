@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.5.3-6",
  "rule-digest": "5dc3da2b9b33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#ObjectView; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForObjectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitObjectView; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ObjectViewBinder.cs#OoBindObjectView",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#ObjectView; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForObjectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom; src/WiseOwl.Cobol.Lowering/Verbs/ObjectReferenceEmitter.cs#EmitObjectView; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ObjectViewBinder.cs#OoBindObjectView",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.3.5-Object-view/GR-8_4_3_5_4-6",
  "notes": "§2014:8.4.2.5.3 GR6. Interface view: an implementing object passes and INVOKE through it dispatches, a non-implementing object is handled (HANDLED before AFTER-GR6). Both run at 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBindObjectView (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

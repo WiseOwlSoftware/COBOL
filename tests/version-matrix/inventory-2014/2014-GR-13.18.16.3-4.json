@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.16.3-4",
  "rule-digest": "8778f441e562",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FloatControlKey; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FloatControlKey; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-GR-13_16_15_3-4; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/g2-control-forms-cd-ws; conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values; conformance:cases/13.18.16-CONTROL/pb1234_report_control_float",
  "notes": "Arms of a): prior values in the footing SOURCE and its USE procedure ('CF A', 'CF-B XX33'); in page heading and footing on a footing's page advance (pb5128 'PH A 2'); restored afterwards ('AFTER B'). b): with no footing the prior takes the new value (g2-control-forms-cd-ws R-C repeats Q with no second CH)."
 }

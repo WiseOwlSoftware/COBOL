@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.8.4-1",
  "rule-digest": "709d0348d1ee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
  "test-ref": "conformance:cases/A.2.8@1985-ATAN-FUNCTION/g85_bf38_02",
  "notes": "§1989:A.2.8.4 RV1 \"The returned value is the approximation of the arctangent of argument-1 and is greater ...\" -1000000 to 123456789 within 1E-8 of the arctangent. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

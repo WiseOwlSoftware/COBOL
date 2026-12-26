@@ -59,7 +59,7 @@ works over *parse* contexts (not the bound tree), so it stays a switch, and no e
 
 ### 1.3 The lowering's collaborators
 Emission lives on real collaborators — `ProgramEmitter` (run-unit orchestration) → `UnitEmitters` (the per-unit
-composition root) → `DispatchEmitter`/`StatementEmitter` + the `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/`
+composition root) → `DispatchEmitter`/`StatementEmitter` + the `Verbs/*Emitter` set + the exception emitters (`ConditionRaiseEmitter`, `EcCheckingEmitter`, `DeclarativeDispatchEmitter`) + the `DataDivision/`
 emitters — over an immutable `EmitContext`. Binding is a real phase boundary: `CompilationGroupBinder.Bind` runs the bind passes
 (collect units, bind interface/class/program data, validate overrides, bind bodies, build the UDF table, bind
 procedures, compute the EC gate, qualify file connectors) and returns an immutable `BoundCompilation`; the lowering
@@ -295,7 +295,7 @@ so field-vs-parameter is semantically identical inside the recursion. The CONDIT
 enables — checking is per level-3 NAME, §2023:14.6.13.1.1) — and receiver-less sites pass `ReceiverContext.None`,
 whose renders take the enclosing statement's `EcState.EnabledChecks`.)*
 
-`IntrinsicRenderer` renders numeric arguments through the **one** expression renderer under `ReceiverContext.None` (the
+A function's renderers render numeric arguments through the **one** expression renderer under `ReceiverContext.None` (the
 public render entries save and restore, so the mid-render default-receiver call is re-entrant).
 
 **Collaborator structure** (real classes, not partials of one god class), matching SSOT §2:
@@ -307,10 +307,10 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `DataEmitter` | DATA DIVISION facade in `Lowering/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<Lowered>` core + shared helpers |
-| per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
+| per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallSiteEmitter`, `InvokeEmitter`, `ClassUnitEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
 | `NumericRenderer` | `IBoundExprVisitor<NumX>`, every numeric value as nodes through `NumNodes` |
 | `ConditionRenderer` | `IBoundConditionVisitor<EmitExpr>` |
-| `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel |
+| `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel — to the renderer of the function's recipe (DESIGN-intrinsic-functions.md §5.6) |
 | `PlaceTree` | `Place`+`AccessSegment` → read and store nodes (§2.3) |
 | `FigurativeConstants` | ONE figurative service in `Binding/` (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime. It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender), so the store and the test of ONE condition-name agree |
 | `RuntimeRefs` | the typed runtime catalogue (§3) |

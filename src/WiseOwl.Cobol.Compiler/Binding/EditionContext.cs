@@ -260,7 +260,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             message = $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}";
             at = region.ReportedAt;
         }
-        return new Diagnostic(code, severity, message, LocationOf(at.Line, at.Column), default) { Flag = flag };
+        return new Diagnostic(code, severity, message, LocationOf(at), default) { Flag = flag };
     }
 
     /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
@@ -275,6 +275,21 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// columns it was written in, and a joined continuation fragment names its own line.</summary>
     public SourceLocation LocationOf(int resultantLine, int column) =>
         LineMap?.Locate(resultantLine, column, SourceFile) ?? new SourceOrigin(SourceFile, resultantLine).ToLocation(column);
+
+    /// <summary>The place <paramref name="cursor"/> names in the text the user edits: where the word is written when a text stage consumed
+    /// it (<see cref="DiagnosticCursor.Consumed"/>), located from the resultant line its statement left behind, else the physical place of the
+    /// resultant position.</summary>
+    private SourceLocation LocationOf(DiagnosticCursor cursor) => cursor.Consumed is { } word
+        ? new SourceOrigin(word.File, word.Line).ToLocation(word.Column).LocatedFrom(cursor.Line, LineMap?.Frame ?? 0)
+        : LocationOf(cursor.Line, cursor.Column);
+
+    /// <summary>The cursor of a name a COPY statement wrote: the resultant line the statement left behind, which places it in its
+    /// program unit, and the place of the word itself, where a diagnostic about it stands.</summary>
+    internal DiagnosticCursor CursorOf(Frontend.Preprocessor.CopyNameUse use)
+    {
+        int line = LineMap?.ResultantLineOf(use.Statement) is > 0 and var found ? found : use.Statement.Line;
+        return new DiagnosticCursor(line, 0) { Consumed = new(use.WrittenAt.FileName, use.WrittenAt.Line + 1, use.WrittenAt.Column) };
+    }
 
     /// <summary>Record an error by its code (fails the compile): an edition verdict's, whose code and flag are the verdict's.</summary>
     private void AddError(string code, string message, EditionFlag? flag = null) =>

@@ -27,7 +27,7 @@ internal static class CallStyle
             && method.Name is "StoreTableComponent" or "StoreGroupTableComponent"
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" } }
             && method.Name == "ConcatImages"
-        // a table(ALL) argument list evaluated once for its leading argument, IntrinsicArguments.With(list, __w => …) (IntrinsicRenderer.LeadThenTail)
+        // a table(ALL) argument list evaluated once for its leading argument, IntrinsicArguments.With(list, __w => …) (FunctionArgumentLists.LeadThenTail)
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "IntrinsicArguments" } } && method.Name == "With"
         // a table SORT gathers an element's managed slots, and a table's leaf vector its occurrences (PlaceTree.CellLeaves), with Enumerable.Select(Enumerable.Range(…), __k => …):
         // an inferred lambda's method carries no nullable context

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14-p2",
  "rule-digest": "f07d55a234c4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#FactoryInstance",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Lowering/Verbs/ClassHalfMembers.cs#FactoryInstance",
  "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p2",
- "notes": "§2002:14 p2: \"contains the methods that may be invoked on the instance object or factory object\". 2002-GR-14-p2 (method HELLO in the FACTORY procedure division, INVOKE GREETER \"HELLO\") MATCH at 2002, HELLO FROM FACTORY. 2002-GR-14-p3-legal invokes the instance method GETVAL through an object reference: MATCH, 42. The grammar allows only methodDefinition* in a factory or object procedure division, and the lowering hangs factory methods on the factory singleton (OoClassMembers.FactoryInstance)."
+ "notes": "§2002:14 p2: \"contains the methods that may be invoked on the instance object or factory object\". 2002-GR-14-p2 (method HELLO in the FACTORY procedure division, INVOKE GREETER \"HELLO\") MATCH at 2002, HELLO FROM FACTORY. 2002-GR-14-p3-legal invokes the instance method GETVAL through an object reference: MATCH, 42. The grammar allows only methodDefinition* in a factory or object procedure division, and the lowering hangs factory methods on the factory singleton (ClassHalfMembers.FactoryInstance)."
 }

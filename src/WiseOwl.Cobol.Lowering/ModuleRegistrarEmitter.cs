@@ -23,11 +23,11 @@ internal static class ModuleRegistrarEmitter
     /// "The implementor shall document how a main program is identified"): here the group's first program; a library (<paramref name="mainUnit"/> null) names none,
     /// so it has no <c>Main</c>.
     /// </summary>
-    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, bool anyFiles, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
+    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, bool anyFiles, ModuleNamespace ns, BoundaryItemNodes? items, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call, references, signEncoding);
+        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, items, references, signEncoding);
         return mainUnit is null ? [registrar] : [registrar, EmitMain(b, mainUnit, anyFiles)];
     }
 
@@ -36,7 +36,7 @@ internal static class ModuleRegistrarEmitter
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        return [EmitModuleRegistrar(b, [], ns, call: null, references, signEncoding),
+        return [EmitModuleRegistrar(b, [], ns, items: null, references, signEncoding),
             EmitMain(b, mainUnit: null, anyFiles: false)];
     }
 
@@ -60,7 +60,7 @@ internal static class ModuleRegistrarEmitter
     /// sibling-assembly probe (the implementor-defined §2023:14.9.4.4 GR3b locate step; §2023:14.6.1: a run unit contains one or
     /// more runtime modules), and a host composing a run unit — so no path registers a module twice. The private
     /// <c>Register()</c> registers every program unit, containers before containees (kb/Work PB6902: a declared static class).</summary>
-    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, CallEmitter? call, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
+    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, BoundaryItemNodes? items, IReadOnlyList<ModuleType> references, SignEncoding? signEncoding)
     {
         var register = new MethodRef(Registrar, "Register", [], Void, true, 0);
         ImmutableArray<EmitExpr> module = [b.Constant(Str, ns.RegistrarClrName), b.Constant(Str, RuntimeAbi.Version.ToString()), b.Constant(Int, RuntimeAbi.CallAbi), b.MethodGroup(register, RuntimeRefs.Types.Action)];
@@ -79,14 +79,14 @@ internal static class ModuleRegistrarEmitter
         foreach (var u in units)
         {
             if (u.IsPrototype) continue;   // a prototype has no body to register as a runtime module; the information §2023:10.6.3 GR1 requires of its compilation is its host entry (BoundCompilation.EntryUnits)
-            body.Add(RegisterUnit(b, u, call));
+            body.Add(RegisterUnit(b, u, items));
         }
         var registerDecl = b.Stamp(new MethodDecl("Register", [], Void, Nullability.Oblivious, true, Visibility.Private, b.Block(body.ToImmutable()), []));
         return b.Stamp(new TypeDecl(ModuleNamespace.RegistrarClass, TypeDeclKind.StaticClass, Visibility.Public, [], [ensure, registerDecl], []));
     }
 
     /// <summary>One unit's <c>ProgramRegistry.Register(…)</c>.</summary>
-    private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, CallEmitter? call)
+    private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, BoundaryItemNodes? items)
     {
         // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: EVERY unit registers its count facts and
         // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
@@ -100,14 +100,14 @@ internal static class ModuleRegistrarEmitter
         while (rq > 0 && u.Data.Linkage.Formals[rq - 1].Optional) rq--;
         bool describe = u.Data.UnitChecking.ArgMismatchChecking;
         EmitExpr? retItem = u.Data.Linkage.Returning is { } ri && u.Places.Of(ri) is { } retPlace
-            ? Call(call).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) ?? CallEmitter.UnstatedItem(b) : null;
+            ? Items(items).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) ?? BoundaryItemNodes.UnstatedItem(b) : null;
         // Each FORMAL's registered description, for §2023:14.8.2's argument comparison at a dynamic
         // CALL — the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
         // half) — and each NUMERIC formal's carrier and each non-numeric ELEMENTARY formal's record builder from every
         // unit, for §2023:14.2.3 GR9's second regime and GR10 at a CALL whose activating element did not know it. Stated only when some formal states anything. The record builder reads only the formal's own
         // description (its PicInfo carries its currency sign and decimal point), so the current unit's emitters render it for every unit.
         var formalItems = u.Data.Linkage.Formals.Select((f, i) => u.Places.Of(f.Item) is { } fp
-            ? Call(call).RegisterFormal(b, fp, describe, describe ? u.FormalDescriptions[i] : null)
+            ? Items(items).RegisterFormal(b, fp, describe, describe ? u.FormalDescriptions[i] : null)
             : null).ToList();
         // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under BOTH
         // names — Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
@@ -140,15 +140,15 @@ internal static class ModuleRegistrarEmitter
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
             retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
             formalItems.Any(f => f is not null)
-                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? CallEmitter.UnstatedItem(b))])
+                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? BoundaryItemNodes.UnstatedItem(b))])
                 : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null)));
     }
 
-    /// <summary>The current unit's CALL emitter, which renders each registered unit's formal and RETURNING descriptions (they
+    /// <summary>The current unit's <see cref="BoundaryItemNodes"/>, which renders each registered unit's formal and RETURNING descriptions (they
     /// read only the unit's own descriptions). A unit is registered only when a program class was emitted for it, so a
-    /// registered unit with no current CALL emitter is an emitter defect, never a module to register silently.</summary>
-    private static CallEmitter Call(CallEmitter? call) =>
-        call ?? throw new InvalidOperationException("a program unit is registered with no unit emitter current");
+    /// registered unit with no current unit's emitters is an emitter defect, never a module to register silently.</summary>
+    private static BoundaryItemNodes Items(BoundaryItemNodes? items) =>
+        items ?? throw new InvalidOperationException("a program unit is registered with no unit emitter current");
 
     /// <summary>The run-unit entry, <c>Program.Main</c>: begin the run unit, register this module through its one registration member, and run the main program; the empty
     /// <c>Main</c> of a module with no program unit when <paramref name="mainUnit"/> is null.</summary>

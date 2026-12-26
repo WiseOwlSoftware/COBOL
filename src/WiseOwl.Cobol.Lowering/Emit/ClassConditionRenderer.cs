@@ -240,7 +240,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         NumX v = num.AsNum(op, ReceiverContext.None, SendingRef.ClassCondition);
         var k = K;
         EmitExpr test;
-        if (v.Real)
+        if (v.Carrier is Binary64Carrier)
         {
             EmitExpr carrier = NumericRenderer.RealOf(v);
             test = kind switch
@@ -277,7 +277,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         AlgebraicRange? described = (op as BoundComputedOperand) is { } computed && AlgebraicRanges.OfCounterRegister(computed.Expr) is { } register ? register
             : op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true, Expr: BoundBinary or BoundHeldValue }
                     or BoundNumericLiteral { FunctionValue: true }
-                ? AlgebraicRanges.OfFunctionReturnedValue(OperandClass.IsIntegerOperand(op), v.Dec)
+                ? AlgebraicRanges.OfFunctionReturnedValue(OperandClass.IsIntegerOperand(op), v.Carrier is SdidiCarrier)
                 : null;
         if (described is not { } range || range.Nearest is null)
             return Loud($"{(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} over a computed operand with no described capacity");

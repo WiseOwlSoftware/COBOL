@@ -113,7 +113,7 @@ public sealed record BoundDeclarative(
 /// only "otherwise, all of the USE statements in the source element are analyzed again" for b) every
 /// interface-name-1 — so the discriminator is load-bearing at EMIT, not decoration.
 /// <para>Both alternatives render as a C# type test over the alternative's own census of emitted types (see the
-/// two cases); the pass structure and the per-pass census are the emitter's, in <c>EcEmitter</c>.</para></summary>
+/// two cases); the pass structure and the per-pass census are the emitter's, in <c>DeclarativeDispatchEmitter</c>.</para></summary>
 public closed record BoundEoOperand;
 
 /// <summary>The object-class-name-1 alternative — ISO §2023:14.9.49.3 SR16, selected by §2023:14.9.49.4 GR14a: the

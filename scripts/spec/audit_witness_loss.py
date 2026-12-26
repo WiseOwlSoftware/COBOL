@@ -15,12 +15,14 @@ derived artifact (the burn-down, the owner's ledger) unchanged. A row whose witn
 CONFORMS; it simply does not have the evidence that justified it.
 
 WHAT COUNTS AS A LOSS is defined ONCE, in `inventory_schema.witness_losses`, and the writer asks the same function
-at record time — so this auditor and `record_verdicts.py` cannot come to disagree about it. Three losses are
+at record time — so this auditor and `record_verdicts.py` cannot come to disagree about it. Four losses are
 EXCUSED, and each is printed: a RETIREMENT (the writer records `retired-witness: <ref> (<reason>)` in the row's
 `notes` when a batch retires a witness by name), a RE-SITE (a record that changes the verdict restates the
 row's `code-location` — see `inventory_schema.WITNESS_FIELDS` for why), and a RE-SPELLING (the test's file was
 MOVED and the row cites it under its new name: git's rename record across the change says which file became
-which, `respellings`, so a move needs no map of its own; counted, not listed). Every other loss is RED.
+which, `respellings`, so a move needs no map of its own; counted, not listed), and MOVED CODE (the change took the
+member a `code-location` names out of that file, and the row still cites a site that resolves: `excuse_moved_code`;
+counted, not listed). Every other loss is RED.
 
 THE SAME AXIS FOR THE STATEMENTS. A row's `notes` is the only record of WHY its verdict
 stands, and a record that restates a verdict without it would write the absent field as empty. `--check` is RED on
@@ -52,6 +54,7 @@ from inventory_schema import (HELD, NEWEST, REPO, RETIRED_WITNESS_MARK, Schema, 
                               Tree, WitnessLoss, dropped_sites_named_in_prose, load_schema, raw_schema,
                               retired_witnesses, statement_losses, statement_text, witness_losses,
                               witness_shape_error)
+from code_location import Tree as CodeTree, PinnedTrees, document_kinds, location_moved, location_problem, working_tree
 from inventory_store import history_pathspecs
 from inventory_view import inventory, inventory_at
 from lineage import chain_of
@@ -149,6 +152,33 @@ def compare(before: list[dict[str, Any]], after: list[dict[str, Any]], schema,
     return losses, vanished
 
 
+def excuse_moved_code(losses: list[WitnessLoss], after: list[dict[str, Any]], head: CodeTree, base: CodeTree,
+                      schema) -> list[WitnessLoss]:
+    """`losses` with every code-location excused that names no code in `head` (`code_location.location_problem`), or whose
+    member the change from `base` to `head` took out of the file while a call of it stayed (`location_moved`: a class
+    split, a member moved, renamed or folded into another), while the row cites at least one site that resolves in `head`. A `code-location` says where the code of a rule stands, so one that names no code
+    any more is a stale address and not evidence. A site that still stands is a loss when a row drops it, and so is a
+    row's last site: a rule whose code cannot be found has lost its evidence. A test-ref is never excused here."""
+    kinds, pattern, sep = document_kinds(), schema.code_location_re, schema.code_location_sep
+    rows = {r["rule-id"]: r for r in after}
+    moved: dict[str, bool] = {}
+    located: dict[str, bool] = {}
+
+    def excused(l: WitnessLoss) -> bool:
+        if l.excused or l.field != "code-location":
+            return False
+        if l.ref not in moved:
+            moved[l.ref] = (location_problem(l.ref, head, pattern, kinds) is not None
+                            or location_moved(l.ref, head, base, pattern, kinds) is not None)
+        if not moved[l.ref]:
+            return False
+        if l.rule_id not in located:
+            sites = schema.split(rows[l.rule_id].get("code-location", "") or "", sep)
+            located[l.rule_id] = any(location_problem(s, head, pattern, kinds) is None for s in sites)
+        return located[l.rule_id]
+    return [l._replace(code_moved=True) if excused(l) else l for l in losses]
+
+
 def compare_revisions(before: list[dict[str, Any]], after: list[dict[str, Any]], before_rev: str,
                       after_rev: str | None, schema) -> tuple[list[WitnessLoss], list[str]]:
     """`compare`, with the re-spellings of the change from `before_rev` to `after_rev` (None: the working tree).
@@ -165,6 +195,10 @@ def compare_revisions(before: list[dict[str, Any]], after: list[dict[str, Any]],
         losses, vanished = compare(before, after, schema,
                                    respellings(before_rev, after_rev, before_schema, after_schema) if refs else None,
                                    moves(before_rev, after_rev) if locations else None)
+    if any(not l.excused and l.field == "code-location" for l in losses):
+        with PinnedTrees(REPO) as pins:
+            losses = excuse_moved_code(losses, after, pins.at(after_rev) if after_rev else working_tree(REPO),
+                                       pins.at(before_rev), schema)
     return losses, vanished
 
 
@@ -278,6 +312,7 @@ def check(base: str, schema, at: Any = inventory_at, now: Any = inventory, revis
     resited = [l for l in losses if l.resited and not l.retired]
     respelled = [l for l in losses if l.respelled and not (l.retired or l.resited)]
     withdrawn = [l for l in losses if l.withdrawn and not (l.retired or l.resited or l.respelled)]
+    code_moved = [l for l in losses if l.code_moved]
     if reopened:
         print(f"  ⓘ {len(reopened)} row(s) whose text moved under their record, the record withdrawn (open for "
               "re-adjudication; their witnesses and statements go with the record): " + ", ".join(sorted(reopened)))
@@ -296,11 +331,14 @@ def check(base: str, schema, at: Any = inventory_at, now: Any = inventory, revis
     if respelled:
         print(f"  ⓘ RE-SPELLED {len(respelled)} witness(es) on {len({l.rule_id for l in respelled})} row(s): the "
               "same files, moved (git's rename record), cited under their new names")
+    if code_moved:
+        print(f"  ⓘ CODE MOVED {len(code_moved)} site(s) on {len({l.rule_id for l in code_moved})} row(s): the member is no "
+              "longer in that file, and the row cites where code of its rule stands now")
     if vanished:
         print(f"  ⓘ {len(vanished)} witnessed row(s) no longer in the inventory (catalog-owned, not gated): "
               + ", ".join(vanished[:10]) + (" …" if len(vanished) > 10 else ""))
     print(f"=== WITNESS LOSS vs {base[:12]}: {len(unexcused)} unexcused, {len(retired)} retired, {len(withdrawn)} withdrawn, "
-          f"{len(resited)} re-sited, {len(respelled)} re-spelled, {len(erased)} statements erased, "
+          f"{len(resited)} re-sited, {len(respelled)} re-spelled, {len(code_moved)} moved code, {len(erased)} statements erased, "
           f"{len(named)} sites dropped but named in the notes — "
           f"{'RED' if unexcused or erased or named else 'GREEN'} ===")
     return 1 if unexcused or erased or named else 0
@@ -430,7 +468,7 @@ def run_history(args, schema) -> int:
     per_commit: Counter[str] = Counter(label for label, _, _ in found)
     owed = owed_back(found, current, schema)
     kinds = Counter(("retired" if l.retired else "re-sited" if l.resited else "re-spelled" if l.respelled
-                     else "lost", l.field) for *_, l in found)
+                     else "moved code" if l.code_moved else "lost", l.field) for *_, l in found)
     print(f"commits that removed a witness : {len(per_commit)}")
     for label, n in per_commit.most_common():
         print(f"   {n:5d}  {label}")
@@ -566,6 +604,28 @@ def self_test(schema) -> int:
     expect("a moved file the row does not cite at its new path is still a loss",
            witness_losses(row, {**row, "code-location": schema.code_location_sep.join(locs[1:])}, schema, None,
                           {path0: relocated_to}), 1, 0)
+    # MOVED CODE: the member left the file, and the row cites another site that resolves.
+    def code(label: str, **files: str) -> CodeTree:
+        return CodeTree({f"src/0-SELF-TEST/{n}.cs": t for n, t in files.items()}.get, label)
+
+    def site(name: str) -> str:
+        return f"src/0-SELF-TEST/{name}"
+    was_code = code("before", A="class A { void M() { } void N() { } }")
+    split_code = code("after", A="class A { void N() { M(); } }", B="class B { void M() { } }")
+
+    def after_split(was_sites: list[str], now_sites: list[str]) -> list[WitnessLoss]:
+        cited, cites = ({**row, "code-location": schema.code_location_sep.join(s)} for s in (was_sites, now_sites))
+        return excuse_moved_code(witness_losses(cited, cites, schema), [cites], split_code, was_code, schema)
+    expect("a site whose member moved out of the file (its call stays) is excused when the row cites the new one",
+           after_split([site("A.cs#M")], [site("B.cs#M")]), 0, 1)
+    expect("a site that named no code before the change either is excused when the row cites one that does",
+           after_split([site("A.cs#Gone")], [site("B.cs#M")]), 0, 1)
+    expect("a site dropped while its member still stands is a loss",
+           after_split([site("A.cs#N"), site("A.cs#M")], [site("B.cs#M")]), 1, 1)
+    expect("a row whose member moved and that cites no site any more has lost it",
+           after_split([site("A.cs#M")], []), 1, 0)
+    expect("a row whose member moved and that cites only a site naming no code has lost it",
+           after_split([site("A.cs#M")], [site("B.cs#Gone")]), 1, 0)
     verify("git's rename record maps each RENAMED path to its new one (a modified, deleted or copied file moves nothing)",
            renamed_from_name_status("\0".join(["R098", "src/A/x.cs", "src/B/x.cs", "M", "src/C.cs", "D", "src/D.cs",
                                                "C075", "src/E.cs", "src/F.cs", ""])) == {"src/A/x.cs": "src/B/x.cs"})

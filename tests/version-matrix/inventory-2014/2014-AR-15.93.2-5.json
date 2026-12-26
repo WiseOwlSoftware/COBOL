@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.93.2-5",
  "rule-digest": "9e1b5eb8c930",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyy; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RawArg",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#RawArg; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyy",
  "test-ref": "conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window; conformance:cases/15.100-YEAR-TO-YYYY-function/AR-15_100_3-5",
  "notes": "§2014:15.93.2 AR5. Arm: omitted argument-3 is the current year: line 'S76 OK' (window 1977..2076) would read 'S76 BAD' were a fixed year such as 2000 used."
 }

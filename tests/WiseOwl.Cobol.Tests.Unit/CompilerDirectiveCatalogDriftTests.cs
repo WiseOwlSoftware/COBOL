@@ -152,7 +152,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         foreach (string word in CompilerDirectiveCatalog.Words)
         {
             var bag = new DiagnosticBag();
-            TextManipulationDriver.Process(
+            ManipulatedText.Of(
                 $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives,
                 bag, "t.cob", dialectLevel: 85);
             if (!bag.Diagnostics.Any(d => d.Code == "COBOL0900")) silent.Add(word);
@@ -172,16 +172,16 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         const string text = "       >>SOURCE FORMAT IS FREE\n       IDENTIFICATION DIVISION.\n";   // fixed form: in the program-text area
         var kept = new DiagnosticBag();
-        string normalized = LogicalLineConverter.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(85, false, kept), "t.cob");
+        string normalized = FreeFormText.Of(text, new ReferenceFormatDiagnostics(85, false, kept), "t.cob");
         Assert.Contains(">>SOURCE", normalized);
         Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL0900");
 
         var gated = new DiagnosticBag();
-        TextManipulationDriver.Process(text, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, gated, "t.cob", dialectLevel: 85);
+        ManipulatedText.Of(text, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, gated, "t.cob", dialectLevel: 85);
         Assert.Contains(gated.Diagnostics, d => d.Code == "COBOL0900");
 
         var ok = new DiagnosticBag();
-        string consumed = LogicalLineConverter.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(2002, false, ok), "t.cob");
+        string consumed = FreeFormText.Of(text, new ReferenceFormatDiagnostics(2002, false, ok), "t.cob");
         Assert.DoesNotContain(">>SOURCE", consumed);
         Assert.DoesNotContain(ok.Diagnostics, d => d.Code == "COBOL0900");
     }
@@ -436,7 +436,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         // The reference-format stage is the one that consumes its own line, so it is checked through its own
         // stage: the directive is RECOGNIZED with a comment on it, and the following segment switches.
         var bag = new DiagnosticBag();
-        string free = LogicalLineConverter.NormalizeToFreeForm(
+        string free = FreeFormText.Of(
             ">>SOURCE FORMAT IS FREE *> switch\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL1911");
         Assert.DoesNotContain(">>SOURCE", free);   // consumed, so the parser never sees it
@@ -460,7 +460,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         foreach (string operand in (string[])["UNKNOWN", "\"literal\"", "", "FORMAT"])
         {
             var bag = new DiagnosticBag();
-            string outp = LogicalLineConverter.NormalizeToFreeForm(
+            string outp = FreeFormText.Of(
                 $">>SOURCE FORMAT {operand}\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
             Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL1911");
             Assert.DoesNotContain(">>SOURCE", outp);
@@ -480,10 +480,10 @@ public sealed class CompilerDirectiveCatalogDriftTests
         if (omittedBranch)
             line = (word == "SOURCE" ? ">>SOURCE FORMAT IS FREE\n" : "") + $">>IF 1 = 2\n{line}\n>>END-IF";
         if (word == "SOURCE")
-            LogicalLineConverter.NormalizeToFreeForm(
+            FreeFormText.Of(
                 line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(edition, false, bag), "t.cob");
         else
-            TextManipulationDriver.Process(
+            ManipulatedText.Of(
                 line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
                 dialectLevel: edition);
         return bag.Diagnostics;
@@ -500,7 +500,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     public void UnknownDirective_IsRefusedByName(string line, string message)
     {
         var bag = new DiagnosticBag();
-        string outp = TextManipulationDriver.Process(
+        string outp = ManipulatedText.Of(
             line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023);
         Assert.DoesNotContain(">>", outp);
@@ -523,7 +523,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
 
         // COBOL-85 has no compiler directives: the line is program text (§1985:III.2 GRL4.3), left as written.
         var at85 = new DiagnosticBag();
-        Assert.Contains(line, TextManipulationDriver.Process(
+        Assert.Contains(line, ManipulatedText.Of(
             line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, at85, "t.cob", dialectLevel: 85));
         Assert.Empty(at85.Diagnostics);
         // …and in a branch the >>IF line leaves out it stays unexamined: the refusal of that line is the only one.
@@ -662,7 +662,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static IReadOnlyList<Diagnostic> DiagnoseIn(string condition, string line, int edition, bool permissive, string before = "")
     {
         var bag = new DiagnosticBag();
-        TextManipulationDriver.Process(
+        ManipulatedText.Of(
             $"{before}>>IF {condition}\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: edition, permissive: permissive);
         return bag.Diagnostics;
@@ -671,7 +671,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static IReadOnlyList<Diagnostic> DiagnoseOmitted(string line, int edition)
     {
         var bag = new DiagnosticBag();
-        TextManipulationDriver.Process(
+        ManipulatedText.Of(
             $">>IF 1 = 2\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: edition);
         return bag.Diagnostics;

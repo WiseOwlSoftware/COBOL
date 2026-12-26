@@ -79,9 +79,6 @@ public sealed class PhaseTimings
         public void Dispose() => _current = null;
     }
 
-    /// <summary>True while a recording is active on this thread.</summary>
-    public static bool Active => _current is not null;
-
     /// <summary>Span <paramref name="phase"/> until the result is disposed. Free when no recording is active.</summary>
     public static Span Begin(CompilePhase phase)
     {
@@ -123,9 +120,6 @@ public sealed class PhaseTimings
         if (_passTicks.TryGetValue(name, out long total)) _passTicks[name] = total + elapsed;
         else { _passTicks[name] = elapsed; _passOrder.Add(name); }
     }
-
-    /// <summary>Wall time since <see cref="Start"/>.</summary>
-    public TimeSpan Elapsed => Stopwatch.GetElapsedTime(_started);
 
     /// <summary>The names of the bind passes recorded, in first-run order.</summary>
     public IReadOnlyList<string> PassNames => _passOrder;

@@ -25,7 +25,7 @@ public sealed class HtmlSyntaxSpanTests
     private static XElement TextOf(string page)
     {
         using var reader = XmlReader.Create(new StringReader(page), new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
-        var row = XDocument.Load(reader).Descendants().Single(e => (string?)e.Attribute("id") == HtmlListingRenderer.LineId(1));
+        var row = XDocument.Load(reader).Descendants().Single(e => (string?)e.Attribute("id") == HtmlAnchors.LineId(1));
         return row.Elements("span").Single(e => (string?)e.Attribute("class") == "tx");
     }
 
@@ -43,7 +43,7 @@ public sealed class HtmlSyntaxSpanTests
         var document = Document(Line(text, spans));
         var tx = TextOf(ListingRendering.Html(document, new ListingRequest(Formats: ListingFormats.Html)));
         Assert.Equal(text, tx.Value);
-        Assert.Equal(spans.Select(s => (HtmlListingRenderer.SpanClass(s.Class), text.Substring(s.Column - 1, s.Length))),
+        Assert.Equal(spans.Select(s => (HtmlMarkup.SpanClass(s.Class), text.Substring(s.Column - 1, s.Length))),
             tx.Elements("span").Select(e => ((string)e.Attribute("class")!, e.Value)));
         // The text listing ignores the spans: the row is the line as written.
         Assert.Contains(text, ListingRendering.Text(document, new ListingRequest()), StringComparison.Ordinal);

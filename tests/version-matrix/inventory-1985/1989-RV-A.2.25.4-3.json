@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.25.4-3",
  "rule-digest": "a99f3ae3be86",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianDec; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianReal; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AlignedArgs; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#AlignedArgs; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianDec; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MedianReal",
  "test-ref": "conformance:cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf40_03",
  "notes": "§1989:A.2.25.4 RV3 \"The comparisons used to arrange the argument-1 values in sorted order are made according ...\" odd and even counts, one value, equal values, unsorted, (ALL) with packed and binary items right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

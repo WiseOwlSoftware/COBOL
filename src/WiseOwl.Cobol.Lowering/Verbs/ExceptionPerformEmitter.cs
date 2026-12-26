@@ -77,7 +77,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             // §2023:14.9.28.4 GR14 covers imp-5 too: the implicit POP ALL sits "immediately preceding the END PERFORM
             // phrase", so FINALLY runs inside the TURN OFF ALL window just as the WHEN bodies do. The binder bound
             // imp-5 under that window, and the run-time half is the nested-list checking scope every statement list
-            // opens (EcEmitter.NestedStatements): its statements set only their own flags, and
+            // opens (CheckingScopeEmitter.NestedStatements): its statements set only their own flags, and
             // a standing guard's flags are re-based to all-off around them. A `goto` out of that scope to __f3end is
             // legal C#, so EXIT PERFORM in imp-5 (§2023:14.9.28.4 GR16) still reaches the implicit CONTINUE.
             body.AddRange(statements.EmitStatementList(fb).Statements);   // imp-5 inline; skipped on the fatal-throw path

@@ -2,7 +2,7 @@
  "rule-id": "GR-14.6.13.1.5-p2",
  "rule-digest": "9a9b93aa225c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectDispatch",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/RaiseStatementEmitter.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#ObjectDispatch",
  "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-2; conformance:cases/14.9.29-RAISE/GR-14_9_29_4-2",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.6.13.1.5 p2: the declarative runs and execution resumes after RAISE (GR-14_6_13_1_5-2); with none, execution continues (GR-14_9_29_4-2)."

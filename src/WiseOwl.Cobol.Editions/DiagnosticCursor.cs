@@ -24,7 +24,15 @@ public readonly record struct DiagnosticCursor(int Line, int Column)
     /// with the position, so a diagnostic a post-build pass reports from a captured cursor is attributed exactly as one reported while
     /// the construct bound.</summary>
     public DiagnosticRegion? Region { get; init; }
+
+    /// <summary>Where the word the diagnostic is about is written, when a text stage consumed that word: a COPY statement's text-name
+    /// stands at no position of the resultant text. <see cref="Line"/> is then the resultant line the statement left behind, and the
+    /// diagnostic is located here. Null for a construct of the resultant text, which the sink maps.</summary>
+    public ConsumedWordPlace? Consumed { get; init; }
 }
+
+/// <summary>The physical place of a word a text stage consumed: the file, the 1-based line and the 0-based column.</summary>
+public sealed record ConsumedWordPlace(string File, int Line, int Column);
 
 /// <summary>⛔ THE TEXT OF AN EXPANSION, AND WHO ANSWERS FOR IT. A parameterized class's expansion is the
 /// skeleton's tokens with the formals replaced (ISO §2023:12.3.8.4 GR5), and the group that asked for it binds that text to type its callers.

@@ -240,7 +240,7 @@ public sealed class SortMergeStatementEcTests
             .ToList();
         Assert.Equal(5, family.Count);   // ACTIVE, FILE-OPEN, RELEASE, RETURN, SEQUENCE — Table 13's five
         foreach (var row in family)
-            Assert.True(row is { Gate: not null, ThrownByOperand: false, IsFatal: true } && EcEmitter.Gates.Contains(row), $"{row.Name} has no fatal statement guard that sets it");
+            Assert.True(row is { Gate: not null, ThrownByOperand: false, IsFatal: true } && EcCheckingEmitter.Gates.Contains(row), $"{row.Name} has no fatal statement guard that sets it");
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 keys on the statement that EXECUTED: a condition a SORT/MERGE statement entry raises
@@ -265,9 +265,9 @@ public sealed class SortMergeStatementEcTests
             CobolSort.Close(sd);
         }
         static BoundStatement Node(Type t) => (BoundStatement)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);
-        Assert.True(EcEmitter.VerbDisposes(Node(typeof(BoundSort)), 2023));
-        Assert.True(EcEmitter.VerbDisposes(Node(typeof(BoundMerge)), 2023));
-        Assert.False(EcEmitter.VerbDisposes(Node(typeof(BoundRelease)), 2023));
+        Assert.True(EcCheckingEmitter.VerbDisposes(Node(typeof(BoundSort)), 2023));
+        Assert.True(EcCheckingEmitter.VerbDisposes(Node(typeof(BoundMerge)), 2023));
+        Assert.False(EcCheckingEmitter.VerbDisposes(Node(typeof(BoundRelease)), 2023));
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 exists only from 2023 (VCR row 7.133): §2014:14.6.12.1.2 item 2 and
@@ -280,10 +280,10 @@ public sealed class SortMergeStatementEcTests
     public void TheVerbDisposesItsFatalConditions_OnlyFrom2023(int dialectLevel, bool disposes)
     {
         static BoundStatement Node(Type t) => (BoundStatement)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);
-        Assert.Equal(disposes, EcEmitter.VerbDisposes(Node(typeof(BoundSort)), dialectLevel));
-        Assert.Equal(disposes, EcEmitter.VerbDisposes(Node(typeof(BoundMerge)), dialectLevel));
-        Assert.Equal(disposes, EcEmitter.SortMergeDisposesFatalConditions(dialectLevel));
-        Assert.False(EcEmitter.VerbDisposes(Node(typeof(BoundRelease)), dialectLevel));
+        Assert.Equal(disposes, EcCheckingEmitter.VerbDisposes(Node(typeof(BoundSort)), dialectLevel));
+        Assert.Equal(disposes, EcCheckingEmitter.VerbDisposes(Node(typeof(BoundMerge)), dialectLevel));
+        Assert.Equal(disposes, EcCheckingEmitter.SortMergeDisposesFatalConditions(dialectLevel));
+        Assert.False(EcCheckingEmitter.VerbDisposes(Node(typeof(BoundRelease)), dialectLevel));
     }
 
     /// <summary>§2002:14.8.36.3 GR14c and §2023:14.9.40.4 GR15: the GIVING WRITE's boundary status ('24' or '34') ends the

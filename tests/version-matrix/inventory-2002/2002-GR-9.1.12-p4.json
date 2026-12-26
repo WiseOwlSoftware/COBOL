@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12-p4",
  "rule-digest": "55a1dc04c3ac",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p4",
  "notes": "§2002:9.1.12 p4: the exception condition depends on the first character of the status and is raised only when checking is enabled. The case turns EC-I-O checking on, OPENs an absent non-optional file (35) and USE AFTER EXCEPTION CONDITION EC-I-O-PERMANENT-ERROR runs (PERM 35); ran at --std 2002, MATCH. I also ran the same program with the TURN removed: it prints NOT RAISED, so nothing is raised when disabled (not a suite case)."
 }

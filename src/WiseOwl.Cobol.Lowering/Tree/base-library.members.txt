@@ -146,7 +146,7 @@ instance ~[System.Runtime]System.ValueTuple`4::.ctor(!0,!1,!2,!3)void
 instance ~[System.Runtime]System.ValueTuple`5::.ctor(!0,!1,!2,!3,!4)void
 instance ~[System.Runtime]System.ValueTuple`6::.ctor(!0,!1,!2,!3,!4,!5)void
 instance ~[System.Runtime]System.ValueTuple`7::.ctor(!0,!1,!2,!3,!4,!5,!6)void
-# SORT and MERGE (Verbs/SortEmitter.cs, SortEmitter.Table.cs): a table sort sorts the span of the table's current occurrences (MemoryExtensions.AsSpan of the array's
+# SORT and MERGE (Verbs/SortEmitter.cs, TableSortEmitter.cs): a table sort sorts the span of the table's current occurrences (MemoryExtensions.AsSpan of the array's
 # prefix, or of an element-number array) with CobolTable.SortInPlace; the element numbers' permutation places a REDEFINES view's elements back through a copy (Span.ToArray);
 # a key compares by value through its carrier's CompareTo; a shared area's managed slots are gathered per element by Enumerable.Select over Enumerable.Range.
 # A host record's characters are copied into a span of its buffer (HostEntryEmitter, PublishedRecordEmitter) through the same AsSpan.
@@ -169,7 +169,7 @@ instance ~[System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Deci
 # Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count) (above), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
 static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string
 #
-# The REPORT SECTION (Verbs/ReportSectionEmitter.cs): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
+# The REPORT SECTION (Verbs/ReportSectionEmitter.cs and its clause emitters): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
 # and a COBOL-85 index data item CONTROL (§1985:XIII.3.7.4 GR3b) is saved as its occurrence number in the invariant culture and restored by parsing it back.
 instance [System.Runtime]System.Object::ToString()string
 instance ~[System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string

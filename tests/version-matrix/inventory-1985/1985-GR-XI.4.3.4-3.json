@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.3.4-3",
  "rule-digest": "0804c2a2a938",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitReturn",
  "test-ref": "conformance:cases/XI.4.3@1985-RETURN-STATEMENT/g85_bf33_03",
  "notes": "§1985:XI.4.3.4 GR3: \"If an at end condition does not occur during the execution of a RETURN statement, then after the record is made available and after ...\" Observed at --std 85: NOT AT END ran after the INTO move and saw it. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.34.4-4).",
  "next": {

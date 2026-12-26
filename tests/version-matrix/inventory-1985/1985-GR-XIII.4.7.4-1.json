@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.4.7.4-1",
  "rule-digest": "a3e86b88cd1a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#ControlDelegates; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Lowering/Verbs/ReportControlEmitter.cs#ControlDelegates; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage",
  "test-ref": "conformance:cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03",
  "notes": "§1985:XIII.4.7.4 GR1 \"The TERMINATE statement causes the report writer control system to produce all ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: control footings minor to major, then the report footing, with prior control values. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.46.4-3, GR-13.18.16.4-5, GR-13.18.57.4-6).",
  "next": {

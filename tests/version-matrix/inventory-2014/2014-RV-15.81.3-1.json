@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.81.3-1",
  "rule-digest": "36a675f5ab04",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#SumDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#SumDec",
  "test-ref": "conformance:cases/15.78@2014-SQRT-function/2014-RV-15_78_3-2",
  "notes": "§2014:15.81.3 RV1. a) SUM1, one argument; b) SUM2, two; c) SUM3, three, added left to right in standard intermediate items: each line changes if the sums are formed or cut differently."
 }

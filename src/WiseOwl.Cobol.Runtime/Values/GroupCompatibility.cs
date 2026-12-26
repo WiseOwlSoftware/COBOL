@@ -138,7 +138,7 @@ public sealed record GroupPair(GroupAtom[] First, GroupAtom[] Second, List<(int 
 internal readonly record struct UnpairedDynamicTable(bool OnFirst, long Position);
 
 /// <summary>The per-side character tally the walk accumulates — the pair-relative character lengths of two
-/// groups (<c>VariableLengthCompatibility.PairCharWidths</c>).</summary>
+/// groups (<c>ArgumentConformance.ReferenceGroupViolation</c>).</summary>
 public sealed class GroupCharTally
 {
     /// <summary>The first group's pair-relative character length.</summary>

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// condition's raise, the VARYING item's step) is lowered by its own emitter, which returns its nodes. An object-oriented method lowers into its class
 /// half's tree, so its SEARCH is the same nodes.
 /// </summary>
-internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec,
+internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, ConditionRaiseEmitter raises,
     DispatchState dispatch)
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -111,7 +111,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             if (checking)
             {
-                body.AddRange(ec.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))"));
+                body.AddRange(raises.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))"));
                 if (ecVar is not null) body.Add(b.Do(b.Store(b.LocalAt(ecVar), b.Constant(Text, ecName))));
             }
             body.Add(b.Goto(atEnd));
@@ -130,7 +130,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // NEXT / no handler) fall through to the end of the SEARCH (nonfatal — §2023:14.6.13.1.4 #3/#4).
         if (ecVar is { } raised)
         {
-            var selection = ec.Select(() => b.Load(b.LocalAt(raised)), terminate: null, out _);   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
+            var selection = raises.Select(() => b.Load(b.LocalAt(raised)), terminate: null, out _);   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
             list.Add(b.If(b.IsNull(b.Load(b.LocalAt(raised)), negated: true), b.Block(selection)));
         }
         bool terminated = false;

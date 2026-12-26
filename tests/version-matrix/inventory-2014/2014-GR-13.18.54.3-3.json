@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-3",
  "rule-digest": "befdfa75b69d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSumTerm; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSumTerm; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
  "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-GR-13_18_54_3-2; conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time; conformance:cases/13.18.54-SUM/GR-13_18_54_4-1; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum01_sum_cd_addends_timing-ws",
  "notes": "§2014:13.18.54.3 GR3. Addition at GENERATE and TERMINATE: g2sum01_sum_cd_addends_timing-ws and GR-13_18_54_4-1. EC-REPORT-SUM-SIZE set at the addition: pb5643_sum_size_error_raise_time. A size error inside an arithmetic-expression addend (division by zero) is tested and the run goes on: the placed program, column 3 blank. retired-witness: src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Align (Align is now NumericRenderer.AlignNode (kb/Work PB7884))"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-200",
  "rule-digest": "af9903308782",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-200; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-200; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2014; conformance:cases/14.9.33-RESUME/pb141_resume_io; conformance:cases/B@2002-Rules/2002-DOC-B_1-181; conformance:wiseowl/cases/B@2002-Rules/wo2002-use-fatal-io-terminates-open; conformance:wiseowl/cases/B@2002-Rules/wo2002-use-fatal-io-terminates-sort",
  "notes": "§2014:A.1 item 200. All five MATCH at 2014, the two terminating cases ending abnormally with exit code 1; the other choice changes which lines print after the declarative."
 }

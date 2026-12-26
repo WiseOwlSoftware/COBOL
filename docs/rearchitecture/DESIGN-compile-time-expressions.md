@@ -252,7 +252,7 @@ public sealed class CompileTimeExpressionEvaluator(
     // literal or numeric-variable name (Table 4 shape screened first), held to the integer-literal FORM (§6).
     public BitString? EvaluateBoolean(CobolParserCore.BooleanExpressionContext e, string where);
 }
-public readonly record struct CtNumber(bool WasSingleLiteral, CobolDec Value, string Literal, bool IsInteger);   // GR3-truncated unless WasSingleLiteral
+public readonly record struct CtNumber(CobolDec Value, string Literal, bool IsInteger);   // GR3-truncated unless a single literal
 ```
 
 * **GR5 + GR3 live INSIDE `EvaluateArithmeticOperand`.** The raw-value recursion (`EvalArith`)
@@ -454,7 +454,7 @@ that path's and cannot disagree with it; the classification does not depend on t
 
 ## 10. One evaluator
 
-`TextManipulationDriver.Process` evaluates every directive expression through the ONE shared evaluator;
+`TextManipulationDriver.Manipulate` evaluates every directive expression through the ONE shared evaluator;
 there is no second, hand-rolled tokenizer or condition parser (the singular-pattern rule: one mechanism, the best
 one). The evaluator handles a single-token operand (a literal, a defined-condition, a relation, a THROUGH range, a
 compound cce) and a multi-token expression alike, and refuses what it cannot evaluate loudly (COBOL1619). A
