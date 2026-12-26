@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5595-currency-hexadecimal-literal-8-2002
-      *> rules: [SR-12.3.7.3-26, 2002-SR-12.2.6.2-22, 2014-FMT-12.3.6.1]
+      *> rules: [SR-12.3.7.3-26, 2002-SR-12.2.6.2-22, 2014-FMT-12.3.6.1,
+      *>    2002-GR-13.16.38.4-6, 2014-GR-13.18.40.4-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

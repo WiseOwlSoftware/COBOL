@@ -2,7 +2,7 @@
       *> id: alphabet-literal-with-also-control
       *> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14,
       *>    2002-SR-12.2.6.2-14]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of alphabet-character-twice-in-one-literal and

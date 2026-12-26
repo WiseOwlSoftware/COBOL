@@ -2,7 +2,7 @@
 *> id: communication_status_input_output
 *> rules: [2002-GR-A.1.2.4-TA.1, 2002-GR-A.1.2.4-p1, 2002-GR-A.1.2.3-34,
 *>    2002-FMT-A.1.2.1, 2002-FMT-A.2.3.1, 2002-SR-A.2.5.2-1, 2002-SR-A.2.4.2-1,
-*>    2002-SR-A.2.6.2-1, 2002-GR-A.2.4.3-3]
+*>    2002-SR-A.2.6.2-1, 2002-GR-A.2.4.3-3, 2002-GR-A.2.6.3-4]
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free

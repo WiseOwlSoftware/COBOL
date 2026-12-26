@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7006-file-status-linkage-using-operand
-      *> rules: [1985-GR-X.5.1-4]
+      *> rules: [1985-GR-X.5.1-4, 1985-SR-VII.2.5.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

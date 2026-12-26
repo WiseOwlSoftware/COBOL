@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: merge_keeps_each_record_size
-*> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7, 2002-GR-14.8.23.3-7]
+*> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7, 2002-GR-14.8.23.3-7,
+*>    2002-GR-14.8.23.3-2, 2014-GR-14.9.23.3-2, GR-14.9.24.4-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

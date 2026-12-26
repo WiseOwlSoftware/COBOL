@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r85-picture-x-with-comma
       *> rules: [1985-SR-VI.5.9.3-2, 1985-SR-VI.5.9.6-p1,
-      *>    1985-GR-VI.5.9.5-2]
+      *>    1985-GR-VI.5.9.5-2, 1985-GR-VI.5.9.4-5]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the PICTURE character-string alone shows it"}
       *> control: r85-picture-x-with-comma-control

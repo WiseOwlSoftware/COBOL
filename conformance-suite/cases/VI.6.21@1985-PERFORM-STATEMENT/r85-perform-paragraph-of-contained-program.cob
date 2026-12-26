@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-perform-paragraph-of-contained-program
-      *> rules: [1985-GR-VI.6.21.4-13, 1985-SR-X.1.3.8-2]
+      *> rules: [1985-GR-VI.6.21.4-13, 1985-SR-X.1.3.8-2,
+      *>    1985-SR-IV.6.4.1.2-p1]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the source text shows it"}
       *> control: r85-perform-paragraph-of-contained-program-control

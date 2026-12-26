@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rw85-page-counter-as-a-control
-      *> rules: [1985-GR-XIII.1.2.2-p1]
+      *> rules: [1985-GR-XIII.1.2.2-p1, 1985-SR-XIII.3.5.5-2]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the clause of the Report Section that names the
       *>    special register is in the source"}

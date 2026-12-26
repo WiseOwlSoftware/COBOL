@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: names_qualified_by_a_file_name
-*> rules: [FMT-8.4.2.2.2, 2002-FMT-8.4.1.1.1, 2014-FMT-8.4.1.1.1]
+*> rules: [FMT-8.4.2.2.2, 2002-FMT-8.4.1.1.1, 2014-FMT-8.4.1.1.1,
+*>    SR-8.4.2.2.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: multiply_standard_binary_intermediate_rounded
-*> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3]
+*> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3, 2014-GR-14.7.6-4,
+*>    GR-14.7.7-4]
 *> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free

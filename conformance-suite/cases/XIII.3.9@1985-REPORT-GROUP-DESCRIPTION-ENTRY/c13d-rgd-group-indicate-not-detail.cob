@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: c13d-rgd-group-indicate-not-detail
-      *> rules: [1985-SR-XIII.3.9.3-10]
+      *> rules: [1985-SR-XIII.3.9.3-10, 1985-SR-XIII.3.13.3-1]
       *> flag: {kind: syntax, at: [85]}
       *> control: c13d-rgd-group-indicate-not-detail-control
       *> requires: [A.4.11]

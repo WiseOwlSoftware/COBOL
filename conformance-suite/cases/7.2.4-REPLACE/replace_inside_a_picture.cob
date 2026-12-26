@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: replace_inside_a_picture
-      *> rules: [GR-7.2.4.4-10, 2014-GR-7.2.3.3-10, 2002-GR-7.1.3.3-10]
+      *> rules: [GR-7.2.4.4-10, 2014-GR-7.2.3.3-10, 2002-GR-7.1.3.3-10,
+      *>    2002-GR-7.1.1.4-1, 2014-GR-7.2.1.4-1, GR-7.2.2.5-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
