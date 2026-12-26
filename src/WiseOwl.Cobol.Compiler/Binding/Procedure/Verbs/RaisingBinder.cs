@@ -36,7 +36,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             // RAISE's OWN rule, the one the shared door does not ask: SR2 refuses NULL and SUPER as the raised object.
             // SUPER is predefined only where §2023:8.9 reserves it; elsewhere an undeclared name.
             if (atom?.selfAndSuper() is { } super && super.SUPER() is not null
-                && host.Oo.UnreservedPredefinedObjectRefusal(super) is not null)
+                && host.PredefinedObject.UnreservedPredefinedObjectRefusal(super) is not null)
                 return BoundRejected.Reported(ctx.Edition);
             if (atom?.predefinedNull() is not null || atom?.selfAndSuper()?.SUPER() is not null)
             {
@@ -198,7 +198,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     /// RAISE §2023:14.9.29.3 SR2, GOBACK §2023:14.9.18.3 SR4 and EXIT §2023:14.9.14.3 SR5 each say "Identifier-1 shall be
     /// an object reference", and §2023:8.4.3.1.3 SR1 lets any identifier format answer: a computed identifier (an inline
     /// invocation, a function-identifier, an object-view) binds to the temporary it references; SELF and SUPER bind through
-    /// the OO identifier door (<see cref="OoBinder.OoBindOoIdentifier"/>), which asks §2023:8.4.3.8.3 SR1 (SELF only in a
+    /// the OO identifier door (<see cref="OoIdentifierBinder.OoBindOoIdentifier"/>), which asks §2023:8.4.3.8.3 SR1 (SELF only in a
     /// method definition) and SR3 (SUPER never an operand) once for every position, and binds SELF to its temporary
     /// (§2023:8.4.3.8.4 GR1); a data reference binds through the sending resolver. The operand that results shall be a USAGE
     /// OBJECT REFERENCE item, which this door asks under <paramref name="rule"/>, the site's own descriptor, citing the
@@ -207,14 +207,14 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     private Place? ObjectReferenceOperand(Core.ObjectReferenceContext oref, EcRaiseSite site, DiagnosticDescriptor rule)
     {
         string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);
-        if (host.Oo.OoBindComputedObjectReference(oref) is { } computed)
-            return host.Oo.OoObjectReferenceTemporary(computed, oref, rule.Code,
+        if (host.OoIdentifier.OoBindComputedObjectReference(oref) is { } computed)
+            return host.OoIdentifier.OoObjectReferenceTemporary(computed, oref, rule.Code,
                 $"identifier-1 shall be an object reference ({cite})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
         if (term.dataReference() is { } written && ExceptionNameWithoutKeyword(written, site, rule)) return null;
         // A reference that did not resolve is the resolver's diagnostic (null = reported).
         Place? op = term.selfAndSuper() is { } selfOrSuper
-            ? host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
+            ? host.OoIdentifier.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
             : host.Operand.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
         if (op is null) return null;
         if (op.Item.Pic?.Category is PicCategory.ObjectReference) return op;

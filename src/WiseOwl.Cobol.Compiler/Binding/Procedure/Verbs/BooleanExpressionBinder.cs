@@ -252,7 +252,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // A sole function-identifier or inline method invocation whose result is boolean, through the enclosing parentheses like
             // the reference (§2023:8.8.2: "a boolean expression enclosed in parentheses"). An object-view and SELF are of class object.
             SoleOperandForm.OoIdentifier { Identifier: Core.InlineMethodInvocationContext invocation } =>
-                host.Oo.InvokedMethodsOf(invocation) is var methods && methods.Count == invocation.inlineInvocationSegment().Length
+                host.InvokedMethods.InvokedMethodsOf(invocation) is var methods && methods.Count == invocation.inlineInvocationSegment().Length
                 && invocation.refModPart().Length == 0 && methods[^1].Binding?.Returning?.OperandPic?.Category is PicCategory.Boolean,
             SoleOperandForm.Function f => f.Call.functionName() is { } function && IsBooleanFunction(function.Start),
             SoleOperandForm.OoIdentifier or SoleOperandForm.PredefinedObject or SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => false,

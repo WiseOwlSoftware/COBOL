@@ -483,7 +483,7 @@ public sealed class MessageTagIntroductionGateTests
     /// argument conforms to (§2023:14.8.2) — is the gate's below 2023, through EVERY receiver the invocation can name: a typed data item, a
     /// FACTORY OF reference, a class-name, an interface-typed reference, SELF, SUPER, an object view of SELF or of a universal reference,
     /// a chained segment, and the INVOKE statement with or without RETURNING. The funnel's diagnostic-free probe
-    /// (<c>OoBinder.InvokedMethodsOf</c> / <c>InvokedMethodOf</c>) selects the method as the binding does, so at 2023 the same statements
+    /// (<c>InvokedMethodProbe.InvokedMethodsOf</c> / <c>InvokedMethodOf</c>) selects the method as the binding does, so at 2023 the same statements
     /// draw the class refusal the gate suppressed (COBOL0869, COBOL0809, COBOL0828, COBOL2470) and no COBOL0900. A statement in the
     /// method of the class (<c>inMethod</c>) is written in MTQ's method MUSE, whose SUPER is MTP.</summary>
     [Theory]

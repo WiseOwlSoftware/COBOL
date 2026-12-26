@@ -2,9 +2,9 @@
  "rule-id": "2002-RV-15.45.3-1",
  "rule-digest": "60643c1ac2cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand",
  "test-ref": "conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5; conformance:cases/15.57.4-Returned-value-rules/pb25_figurative_intrinsic_argument",
- "notes": "§2002:15.45.3 RV1: \"A character string with the content of argument-1 is returned, with any uppercase letters replaced by their corresponding lowercase letters\". Observed at --std 2002: letters change case, other characters stay. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.57.4-1).",
+ "notes": "§2002:15.45.3 RV1: \"A character string with the content of argument-1 is returned, with any uppercase letters replaced by their corresponding lowercase letters\". Observed at --std 2002: letters change case, other characters stay. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.57.4-1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
  "test-ref": "conformance:cases/14.9.2-ADD/da6-group-numeric-operand; conformance:cases/14.9.2-ADD/da6-alphanumeric-numeric-operand; conformance:cases/14.9.2-ADD/da6-refmod-numeric-operand; conformance:cases/14.9.2-ADD/pb128_resultant_categories",
- "notes": "§1985:VI.6.11.3 SR1: Edited items accepted only after GIVING and REMAINDER; alphanumeric operands rejected.",
+ "notes": "§1985:VI.6.11.3 SR1: Edited items accepted only after GIVING and REMAINDER; alphanumeric operands rejected. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericOperandKind (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -114,7 +114,7 @@ public abstract class CobolObject
     /// EXTERNALIZED name through it (<c>OoMethodSymbol.DispatchKey</c>). The fold is 2023's at every edition, so an
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
     /// (<see cref="ExternalizedNames.FormInEdition"/>), as the
-    /// literal does through <c>OoBinder.OoMethodNameOf</c>.</summary>
+    /// literal does through <c>InvokeOperandRules.OoMethodNameOf</c>.</summary>
     [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 

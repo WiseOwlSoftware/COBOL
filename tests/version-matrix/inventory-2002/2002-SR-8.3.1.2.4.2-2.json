@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NAT_BODY; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#QuotedLiteralOperand",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/SR-8_3_3_5_3-2",
- "notes": "Own verdict from the read lineage-reads-2002/u-04.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.3.3.5.3-2, witnessed at 2002 by the cases test-ref names. The read: Word-identical (only the NOTE is renumbered NOTE 1); general format 1 identical apart from 2023's optional character-1. Witness runs at 2002. Cited: §2002:8.3.1.2.4.2 SR2."
+ "notes": "Own verdict from the read lineage-reads-2002/u-04.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-8.3.3.5.3-2, witnessed at 2002 by the cases test-ref names. The read: Word-identical (only the NOTE is renumbered NOTE 1); general format 1 identical apart from 2023's optional character-1. Witness runs at 2002. Cited: §2002:8.3.1.2.4.2 SR2. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
 /// at two times. The universal switch asks <see cref="ActivationMatch.Matches"/> and
 /// <see cref="ArgumentConformance.ParameterViolation"/> at run time; the typed binder
-/// (<c>OoBinder.ByReferenceArgumentVerdict</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
+/// (<c>InvocationArgumentVerdicts.ByReferenceArgumentVerdict</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
 /// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>), so the typed lane RUNS the
 /// method exactly when the universal lane does. What it REFUSES is SR5c's conformance alone: a conforming argument that
 /// does not match compiles and raises EC-OO-METHOD, the universal lane's answer (kb/Work PB7491). A typed
@@ -71,7 +71,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
-                var verdict = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
+                var verdict = InvocationArgumentVerdicts.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
                     ObjectReferenceSet.Rules2023, EditionInfo.Latest, ConformanceClauses.Iso2023);
                 bool binder = verdict.Refusal is null && verdict.NoMatch is null;
                 pairs++;
@@ -89,7 +89,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 if (argument is RefModPlace && argument.Item.Pic is { Usage: not Usage.Binary } pic)
                 {
                     var twin = Item($"{SliceSymbol(argument.Item.PictureText!)}({da.Positions})", pic.Usage);
-                    bool whole = OoBinder.ByReferenceArgumentVerdict(Whole(twin), oof, null, ObjectRefDescriptor.Universal,
+                    bool whole = InvocationArgumentVerdicts.ByReferenceArgumentVerdict(Whole(twin), oof, null, ObjectRefDescriptor.Universal,
                         ObjectReferenceSet.Rules2023, EditionInfo.Latest, ConformanceClauses.Iso2023) is { Refusal: null, NoMatch: null };
                     Assert.True(binder == whole, $"formal PIC {formal.PictureText}: a slice of PIC {argument.Item.PictureText} "
                         + $"{(binder ? "matches" : "does not match")}, and a whole item PIC {twin.PictureText} {(whole ? "does" : "does not")}");
@@ -121,7 +121,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
+                bool binder = InvocationArgumentVerdicts.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
                     "§2002:14.8.35.2", EditionInfo.Of(2002), ConformanceClauses.Iso2002).Refusal is null;
                 pairs++;
                 Assert.True(binder == relation,

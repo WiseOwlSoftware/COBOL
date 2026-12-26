@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.13.2-8",
  "rule-digest": "395721be8781",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindExitMethod",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodReturnBinder.cs#OoBindExitMethod",
  "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_method_ends_method; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-method-in-program; conformance:cases/14.9.13@2014-EXIT-statement/suite14_exit_function_and_method_control; conformance:cases/14.9.13@2014-EXIT-statement/suite14-exit-method-in-function",
- "notes": "§2014:14.9.13.2 SR8. Arms: accepted in a method; refused in a program (COBOL0827); in a function: suite14_exit_function_and_method_control and suite14-exit-method-in-function."
+ "notes": "§2014:14.9.13.2 SR8. Arms: accepted in a method; refused in a program (COBOL0827); in a function: suite14_exit_function_and_method_control and suite14-exit-method-in-function. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindExitMethod (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

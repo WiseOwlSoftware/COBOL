@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericInNumericContext",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal1-nonnumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal2-nonnumeric; conformance:cases/14.9.44-SUBTRACT/SR-14_9_44_3-3; conformance:cases/8.3.3.6-Figurative-constant-values/pb3962_figurative_zero_before_a_signed_literal",
- "notes": "§2014:14.9.40.2 SR3. A non-numeric literal accepted in either position would drop a COBOL0844. Arms: literal-1, literal-2 refused; numeric and ZERO accepted: SR-14_9_44_3-3."
+ "notes": "§2014:14.9.40.2 SR3. A non-numeric literal accepted in either position would drop a COBOL0844. Arms: literal-1, literal-2 refused; numeric and ZERO accepted: SR-14_9_44_3-3. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericInNumericContext (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

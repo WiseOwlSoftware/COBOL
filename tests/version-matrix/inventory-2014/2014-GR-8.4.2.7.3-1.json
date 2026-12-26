@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.7.3-1",
  "rule-digest": "25d51945ed6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#IsNull; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#IsNull; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetObjectReferenceBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InlineInvocationBinder.cs",
  "test-ref": "conformance:cases/8.4.3.7-NULL-object-reference/oo_universal_relation; conformance:cases/8.4.3.7-NULL-object-reference/GR-8_4_3_7_4-1",
- "notes": "§2014:8.4.2.7.3 GR1. NULL equals an unset reference and no created object (U = NULL initially, NOT = NULL after NEW). Both run at 2014."
+ "notes": "§2014:8.4.2.7.3 GR1. NULL equals an unset reference and no created object (U = NULL initially, NOT = NULL after NEW). Both run at 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

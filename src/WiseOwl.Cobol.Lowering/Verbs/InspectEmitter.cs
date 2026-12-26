@@ -36,7 +36,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// numeric target with its retained original sign (GR4d).
     /// <para>An object-property identifier-1 or tally counter needs no placement here: GR6 identifies every
     /// identifier once, as the first operation, and INSPECT has no phrase body, so the statement-level accessors
-    /// (<c>OoBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
+    /// (<c>PropertyAccessBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
     /// exactly that identification.</para>
     /// </summary>
     public ImmutableArray<EmitStmt> Emit(BoundInspect statement)

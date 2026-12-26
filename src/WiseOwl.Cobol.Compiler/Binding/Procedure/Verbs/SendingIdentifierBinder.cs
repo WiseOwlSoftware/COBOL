@@ -104,7 +104,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     private BoundOperand FormatOperand(ParserRuleContext format, string site) => format switch
     {
         Core.FunctionCallContext function => host.Intrinsic.IntrinsicOperand(function),
-        Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext => host.Oo.OoIdentifierOperand(format),
+        Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext => host.OoIdentifier.OoIdentifierOperand(format),
         Core.AddressIdentifierContext address => host.AddressId.AddressItemOperand(address, site),
         // A syntax error inside the identifier leaves no format, and was reported by the parser.
         _ => BoundFailure.Refused<BoundOperandError>(ctx.Edition, site),

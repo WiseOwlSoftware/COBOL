@@ -90,7 +90,7 @@ internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
             SoleOperandForm.Function f => Identified(f.Call, host.Intrinsic.BindIntrinsic(f.Call)),
             SoleOperandForm.PredefinedObject p => OfPredefinedObject(p.Identifier),
             // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
-            SoleOperandForm.OoIdentifier o => Identified(o.Identifier, host.Oo.OoBindOoIdentifier(o.Identifier)),
+            SoleOperandForm.OoIdentifier o => Identified(o.Identifier, host.OoIdentifier.OoBindOoIdentifier(o.Identifier)),
             SoleOperandForm.DataReference d => OfDataReference(d.Reference),
             SoleOperandForm.NumericLiteral or SoleOperandForm.Compound => SetSender.OfExpression(amount),
         };
@@ -101,7 +101,7 @@ internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
         {
             // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference;
             // it is reported once here, so no SET format meets a sender of a facility the edition does not have.
-            if (host.Oo.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
+            if (host.PredefinedObject.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
                 return Identified(predefined, refused);
             return new SetSender(text, null, null, predefined, predefined);
         }

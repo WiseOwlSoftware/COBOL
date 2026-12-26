@@ -275,7 +275,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
                 $"internal: section '{sec.Name}' has an EXIT SECTION and no unnamed empty paragraph at its end (ProcedureTableBuilder.CollectSectionBody)"),
                 ctx.SourceLine(e));
         }
-        if (e.methodKeyword() is not null) return host.Oo.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
+        if (e.methodKeyword() is not null) return host.MethodReturn.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
         if (e.FUNCTION() is not null) return BindExitFunction(e);   // function-return synonym ≤2014; 0900/0902 window (validator)
         return new BoundNop();   // bare EXIT (§2023:14.9.14.4 GR1); its SR1 placement is asked by the funnel, see above
     }

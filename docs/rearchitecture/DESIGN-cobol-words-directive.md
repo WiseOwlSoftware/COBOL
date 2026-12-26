@@ -160,7 +160,7 @@ CLASSIFICATION, ATTRIBUTE, the LC_ categories); `SetBinder` (SET LOCALE categori
 SYSTEM-DEFAULT); `SpecialNamesBinder` (the SPECIAL-NAMES LOCALE clause, the ALPHABET LOCALE phrase and the
 UCS-4/UTF-8/UTF-16 coded-set names, the `DECIMAL-POINT IS COMMA` word and the CURRENCY clause's `PICTURE SYMBOL` word);
 `CallBinder` and `VersionConformancePass` (`CALL … AS NESTED`, both arms, and the funnel's EXCEPTION-OBJECT exemption);
-`ReferenceResolver.IsExceptionObjectRegister` (the predefined register, through `OoBinder.OoIsExceptionObject(word, map)`, the one
+`ReferenceResolver.IsExceptionObjectRegister` (the predefined register, through `PredefinedObjectRules.OoIsExceptionObject(word, map)`, the one
 spelling test of that name). A new site that writes its own `string.Equals(text, "KEYWORD")` re-opens the defect.
 
 **Why not text substitution?** Text renaming cannot make a reserved word *stop* being a keyword (UNDEFINE /

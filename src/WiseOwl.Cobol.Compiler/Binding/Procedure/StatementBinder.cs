@@ -161,8 +161,36 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// <summary>The exception-checking (Format 3) PERFORM.</summary>
     internal ExceptionPerformBinder ExceptionPerform => _exceptionPerformBinder ??= new ExceptionPerformBinder(Ctx, this);
 
-    private OoBinder? _ooBinder;
-    internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
+    private InvokeBinder? _invokeBinder;
+    internal InvokeBinder Invoke => _invokeBinder ??= new InvokeBinder(Ctx, this);
+    private InvokeOperandRules? _invokeOperandRules;
+    internal InvokeOperandRules InvokeOperand => _invokeOperandRules ??= new InvokeOperandRules(Ctx, this);
+    private MethodSearchBinder? _methodSearchBinder;
+    internal MethodSearchBinder MethodSearch => _methodSearchBinder ??= new MethodSearchBinder(Ctx, this);
+    private MethodActivationBinder? _methodActivationBinder;
+    internal MethodActivationBinder MethodActivation => _methodActivationBinder ??= new MethodActivationBinder(Ctx, this);
+    private InvocationArgumentVerdicts? _invocationArgumentVerdicts;
+    internal InvocationArgumentVerdicts ArgumentVerdicts => _invocationArgumentVerdicts ??= new InvocationArgumentVerdicts(Ctx, this);
+    private UniversalInvokeBinder? _universalInvokeBinder;
+    internal UniversalInvokeBinder UniversalInvoke => _universalInvokeBinder ??= new UniversalInvokeBinder(Ctx, this);
+    private PropertyAccessBinder? _propertyAccessBinder;
+    internal PropertyAccessBinder PropertyAccess => _propertyAccessBinder ??= new PropertyAccessBinder(Ctx, this);
+    private PredefinedObjectRules? _predefinedObjectRules;
+    internal PredefinedObjectRules PredefinedObject => _predefinedObjectRules ??= new PredefinedObjectRules(Ctx, this);
+    private SetObjectReferenceBinder? _setObjectReferenceBinder;
+    internal SetObjectReferenceBinder SetObjectReference => _setObjectReferenceBinder ??= new SetObjectReferenceBinder(Ctx, this);
+    private MethodReturnBinder? _methodReturnBinder;
+    internal MethodReturnBinder MethodReturn => _methodReturnBinder ??= new MethodReturnBinder(Ctx, this);
+    private InlineInvocationBinder? _inlineInvocationBinder;
+    internal InlineInvocationBinder InlineInvocation => _inlineInvocationBinder ??= new InlineInvocationBinder(Ctx, this);
+    private InvokedMethodProbe? _invokedMethodProbe;
+    internal InvokedMethodProbe InvokedMethods => _invokedMethodProbe ??= new InvokedMethodProbe(Ctx, this);
+    private ObjectViewBinder? _objectViewBinder;
+    internal ObjectViewBinder ObjectView => _objectViewBinder ??= new ObjectViewBinder(Ctx, this);
+    private OoIdentifierBinder? _ooIdentifierBinder;
+    internal OoIdentifierBinder OoIdentifier => _ooIdentifierBinder ??= new OoIdentifierBinder(Ctx, this);
+    private PropertyObjectBinder? _propertyObjectBinder;
+    internal PropertyObjectBinder PropertyObject => _propertyObjectBinder ??= new PropertyObjectBinder(Ctx, this);
 
     /// <summary>The binder's public EC entry point (BinderDriver / the OO bind half configure the compilation
     /// group's checking + this unit's PROGRAM-ID per bound unit); the state lands on <c>ctx.EcState</c>.</summary>
@@ -248,22 +276,22 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// <summary>The object of an object property that a word cannot spell — SELF, SUPER, a view, a function (§2023:8.4.3.1.2
     /// Format 7): bound by the OO binder, which owns the method context and the view's temporaries.</summary>
     PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
-        Core.CobolWordContext? superQualifier, bool probe) => Oo.OoBindPropertyObject(propertyObject, superQualifier, probe);
+        Core.CobolWordContext? superQualifier, bool probe) => PropertyObject.OoBindPropertyObject(propertyObject, superQualifier, probe);
 
     bool IStatementSite.TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver) =>
-        Oo.OoTryBindPropertyFunction(written, probe, out receiver);
+        PropertyObject.OoTryBindPropertyFunction(written, probe, out receiver);
 
     /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
     /// bound by the OO binder like every object view.</summary>
     Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>
-        Oo.OoApplyObjectView(subject, view, written, subjectProperties);
+        ObjectView.OoApplyObjectView(subject, view, written, subjectProperties);
 
     /// <summary>The signature probe of the binder that owns each activation.</summary>
     DataItem? IStatementSite.ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation) => activation switch
     {
         Core.FunctionCallContext call => Intrinsic.SignatureOf(call)?.Returning,
         Core.DataReferenceContext { } reference when reference.cobolWord() is { } word => Intrinsic.SignatureOf(word.Start)?.Returning,
-        Core.InlineMethodInvocationContext invocation => Oo.InvocationResultOf(invocation),
+        Core.InlineMethodInvocationContext invocation => InvokedMethods.InvocationResultOf(invocation),
         _ => null,
     };
 
@@ -684,7 +712,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     {
         core = WrapReceiverIdentifications(core, identificationMark);
         core = Window.Hoist(core, marks.PreOps);
-        core = Oo.OoWrapPropertyOps(core, marks.PropertyOps);
+        core = PropertyAccess.OoWrapPropertyOps(core, marks.PropertyOps);
         return data.Procedure.OperandEvaluations.Current is { Steps: > 0 } count ? new BoundActivationSite(core) { EvaluatesClauses = count.OfClauses, EvaluatesArguments = count.OfArguments } : core;
     }
 
@@ -735,9 +763,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// ACTIVATES a function or method whose signature has one — its RETURNING item, which the operand's temporary takes the description of
     /// (§2023:8.4.3.2.4 GR1, §2023:8.4.3.4.4 GR1b), or a formal parameter its argument conforms to (§2023:14.8.2): a function-identifier
     /// (<see cref="IntrinsicBinder.SignatureOf(Core.FunctionCallContext)"/>; the keyword-omitted form is a data reference no data item answers
-    /// to), a Format-2 CALL (<see cref="CallTargetResolver.CalleeSignatureOf"/>), an inline method invocation through any receiver (<see cref="OoBinder.InvokedMethodsOf"/>: a typed data item, a class-name, SELF,
+    /// to), a Format-2 CALL (<see cref="CallTargetResolver.CalleeSignatureOf"/>), an inline method invocation through any receiver (<see cref="InvokedMethodProbe.InvokedMethodsOf"/>: a typed data item, a class-name, SELF,
     /// SUPER, an object view, a function-identifier, a previous segment) and an INVOKE statement, RETURNING phrase or not
-    /// (<see cref="OoBinder.InvokedMethodOf"/>). Each is the diagnostic-free answer the binding reads again when it binds.
+    /// (<see cref="InvokedMethodProbe.InvokedMethodOf"/>). Each is the diagnostic-free answer the binding reads again when it binds.
     /// ⛔ THE NO-OP IS EARNED BY A GATED OPERAND, NOT BY THE EDITION: an operand that is
     /// imported has no entry here and no gate fires on it, so the statement is bound and checked at every edition and SR35 refuses it as at 2023,
     /// rather than the statement vanishing unrefused. Pure: the probes report nothing.</summary>
@@ -766,10 +794,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                     if (Intrinsic.SignatureOf(call) is { } function && NamesGatedMessageTag(function)) return true;
                     break;
                 case Core.InlineMethodInvocationContext invocation:
-                    if (Oo.InvokedMethodsOf(invocation).Any(NamesGatedMessageTag)) return true;
+                    if (InvokedMethods.InvokedMethodsOf(invocation).Any(NamesGatedMessageTag)) return true;
                     break;
                 case Core.InvokeStatementContext invoke:
-                    if (Oo.InvokedMethodOf(invoke) is { } method && NamesGatedMessageTag(method)) return true;
+                    if (InvokedMethods.InvokedMethodOf(invoke) is { } method && NamesGatedMessageTag(method)) return true;
                     break;
                 case Core.CallStatementContext call:
                     if (CallTargets.CalleeSignatureOf(call) is { } callee && NamesGatedMessageTag(callee)) return true;
@@ -883,7 +911,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // the validator, its 85 semantics implemented via BoundStopLiteral).
         _ when s.stopStatement() is { } stop => ControlFlow.BindStop(stop),
         _ when s.gobackStatement() is { } gb => Goback.BindGoback(gb),   // §2023:14.9.18 — called-program return; 2002+ gated
-        _ when s.invokeStatement() is { } inv => Oo.OoBindInvoke(inv),   // §2023:14.9.23 — OO method invocation (2002+ grammar-gated)
+        _ when s.invokeStatement() is { } inv => Invoke.OoBindInvoke(inv),   // §2023:14.9.23 — OO method invocation (2002+ grammar-gated)
         _ when s.callStatement() is { } call => Call.BindCall(call),
         _ when s.cancelStatement() is { } cancel => Cancel.BindCancel(cancel),
         // ENTRY: ISO/IEC 1989 defines no ENTRY statement — a vendor extension, which this implementation admits under

@@ -137,7 +137,7 @@ public sealed class ReferenceResolver
     /// <para>⛔ IT RETURNS A SNIFF, NOT A <see cref="Place"/>, AND THE TYPE IS THE FIX. The
     /// documented contract has always been "a probe is a TYPE-DISCRIMINATING sniff whose Place is DISCARDED
     /// after reading its Item" — but it returned a <c>Place</c>, and FOUR callers (CallBinder's BY CONTENT arm,
-    /// OoBinder's INVOKE receiver and SET object-reference sender, PtrBinder's SET UP/DOWN first target) simply
+    /// InvokeBinder's receiver and SetObjectReferenceBinder's sender, PtrBinder's SET UP/DOWN first target) simply
     /// committed it into the bound tree. Everything <c>Probing</c> suppresses to keep a probe pure then went
     /// missing from the committed bind: the §2023:8.8.1.1 position screen and the §2023:13.18.38.3 SR7 index-name screen
     /// never ran (<c>CALL "S" USING BY CONTENT E(XE)</c> with <c>XE PIC X(4)</c> compiled clean while the
@@ -482,7 +482,7 @@ public sealed class ReferenceResolver
         // description entry does, and it is resolved HERE (before ordinary name lookup, the CAPACITY / DEBUG-ITEM
         // pattern) to a read-only VIEW over the run unit's one instance (§2023:8.4.3.6.4 GR2).
         // ⛔ IT IS RESOLVED IN THE ONE RESOLVER SO EVERY CALLER INHERITS IT. Before this, only SET asked the
-        // question (OoBinder's own arm), so every OTHER reference — `IF EXCEPTION-OBJECT = NULL`, an INVOKE
+        // question (SetObjectReferenceBinder's own arm), so every OTHER reference — `IF EXCEPTION-OBJECT = NULL`, an INVOKE
         // receiver, a function argument, and even the ILLEGAL `MOVE U TO EXCEPTION-OBJECT` — drew COBOL1639
         // "'EXCEPTION-OBJECT' is not defined … Check the spelling, or declare the item", advice the very next
         // diagnostic (COBOL0901, "is a reserved word … cannot be used as a user-defined word") forbids taking.
@@ -952,7 +952,7 @@ public sealed class ReferenceResolver
     internal bool IsExceptionObjectRegister(Core.DataReferenceContext dref) =>
         ReservedWords.Find("EXCEPTION-OBJECT")!.IsReservedAt(_data.Edition.DialectLevel)
         && dref.dataReferenceSuffix().Length == 0
-        && Procedure.Verbs.OoBinder.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
+        && Procedure.Verbs.PredefinedObjectRules.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
 
     /// <summary>The place of one entry of the X3.23-1985 DEBUG-ITEM group, reached by the entry the group lists
     /// (MOVE CORRESPONDING's pair walk), or <see langword="null"/> for an item that is no register entry.</summary>

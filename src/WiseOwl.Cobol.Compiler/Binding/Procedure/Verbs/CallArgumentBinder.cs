@@ -188,7 +188,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
             else RefusedArgument(BoundRejected.Reported(ctx.Edition));
             return null;
         }
-        // ── ONE OPERAND, THREE CHANNELS — normalized once, by the reduction OoBindInvocationArg asks ──
+        // ── ONE OPERAND, THREE CHANNELS — normalized once, by the reduction InvocationArgumentBinder asks ──
         // The grammar parses BY CONTENT wide (both formats share this rule). The reduction is
         // §2023:14.9.4.4 GR8's and lives in ONE place, ActivationArguments.Reduce (the BY
         // VALUE arm below and both keyword-less arms read it, and so does every INVOKE argument).
@@ -556,8 +556,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBinder host
         SoleOperand.FormOf(ax) switch
         {
             SoleOperandForm.Function f => host.Intrinsic.IntrinsicOperand(f.Call),
-            SoleOperandForm.OoIdentifier o => host.Oo.OoIdentifierOperand(o.Identifier),
-            SoleOperandForm.PredefinedObject p => host.Oo.OoIdentifierOperand(p.Identifier),
+            SoleOperandForm.OoIdentifier o => host.OoIdentifier.OoIdentifierOperand(o.Identifier),
+            SoleOperandForm.PredefinedObject p => host.OoIdentifier.OoIdentifierOperand(p.Identifier),
             SoleOperandForm.DataReference d when host.Intrinsic.KeywordOmittedFunction(d.Reference) is { } kof
                 => IntrinsicBinder.OperandOf(kof, functionValue: true),   // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted
             // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution

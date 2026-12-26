@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.53.3-1",
  "rule-digest": "60643c1ac2cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand",
  "test-ref": "conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-AR-15_45_2-1; conformance:cases/15.57.4-Returned-value-rules/pb25_figurative_intrinsic_argument; conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5",
- "notes": "§2014:15.53.3 RV1: uppercase replaced (mixed), other content kept (ab12cd); national (NAT OK)."
+ "notes": "§2014:15.53.3 RV1: uppercase replaced (mixed), other content kept (ab12cd); national (NAT OK). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

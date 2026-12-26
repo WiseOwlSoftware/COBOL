@@ -109,7 +109,7 @@ public static class SoleOperand
     /// (§2023:8.4.3.1.2 Format 4), an object-view (Format 5) or SELF / SUPER (Format 6) — else
     /// null. The construct is an IDENTIFIER that <c>arithmeticExpression</c> subsumes, and a caller that reads the parse node
     /// instead of the meaning applies an expression rule to an identifier. Every consumer binds the answer through the ONE
-    /// door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
+    /// door, <c>OoIdentifierBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
     /// argument) asks <see cref="PredefinedObject"/> first. It only RECOGNIZES the shape: the edition question of the SELF
     /// and SUPER words is its consumers'.</summary>
     public static Antlr4.Runtime.ParserRuleContext? OoIdentifier(Core.ArithmeticExpressionContext? expr) =>

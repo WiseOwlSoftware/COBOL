@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.35.2-11",
  "rule-digest": "05f1fb90a286",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ClassNameSenderRule; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ClassNameSenderRule; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetObjectReferenceBinder.cs#OoBindSetObjectRef",
  "test-ref": "conformance:cases/14.9.39-SET/pb451-classname-sender-factory-not-implements; conformance:cases/13.18.60-USAGE/pb451_set_format5_class_name_sender",
- "notes": "§2014:14.9.35.2 SR11: a class-name sender whose factory does not implement the receiver's interface is COBOL0867 citing SR11 at 2014. The same message also cites a 2023 general rule, a wording fault that does not change the refusal."
+ "notes": "§2014:14.9.35.2 SR11: a class-name sender whose factory does not implement the receiver's interface is COBOL0867 citing SR11 at 2014. The same message also cites a 2023 general rule, a wording fault that does not change the refusal. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

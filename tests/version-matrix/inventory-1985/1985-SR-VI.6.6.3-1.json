@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticReceiverBinder.cs#ScreenResultant",
  "test-ref": "conformance:cases/14.9.2-ADD/da6-alphanumeric-numeric-operand; conformance:cases/14.9.2-ADD/da6-group-numeric-operand; conformance:cases/14.9.2-ADD/da6-refmod-numeric-operand; conformance:cases/14.9.2-ADD/pb236-add-giving-alphanumeric; conformance:cases/14.9.2-ADD/pb236-add-giving-reference-modified; conformance:cases/14.9.2-ADD/pb236-add-corr-elementary; conformance:cases/14.9.2-ADD/pb236-add-corr-level-66; conformance:cases/14.9.2-ADD/pb966-add-corr-level66-alias",
- "notes": "§1985:VI.6.6.3 SR1: Numeric elementary operands, edited receiver only after GIVING, group operands for CORRESPONDING; every other form rejected.",
+ "notes": "§1985:VI.6.6.3 SR1: Numeric elementary operands, edited receiver only after GIVING, group operands for CORRESPONDING; every other form rejected. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -319,7 +319,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // Not IntrinsicOperand: a numeric function here is already the 85 SOURCE row's (report-source-expression-2002, asked by
         // VersionConformancePass.GateReportSourceFunctions), so the placement screen would report the one operand twice.
         Core.FunctionCallContext fc => IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fc), functionValue: true),
-        _ => host.Oo.OoIdentifierOperand(identifier),
+        _ => host.OoIdentifier.OoIdentifierOperand(identifier),
     };
 
     /// <summary>Bind one report-clause CONDITION as its own per-evaluation window (see <see cref="BindReportGroupClauses"/>):

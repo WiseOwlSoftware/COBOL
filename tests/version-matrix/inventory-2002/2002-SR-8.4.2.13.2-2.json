@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving",
  "test-ref": "conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct02-linage-counter-move-receiving; conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct03-linage-counter-add-receiving-qualified",
- "notes": "§2002:8.4.2.13.2 SR2 bars LINAGE-COUNTER as a receiving operand: MOVE 1 TO LINAGE-COUNTER (g2lct02) and ADD 1 TO LINAGE-COUNTER OF LPF (g2lct03) are each refused at --std 2002 with COBOL2026 on that line, while g2lct01 accepts it as a sender."
+ "notes": "§2002:8.4.2.13.2 SR2 bars LINAGE-COUNTER as a receiving operand: MOVE 1 TO LINAGE-COUNTER (g2lct02) and ADD 1 TO LINAGE-COUNTER OF LPF (g2lct03) are each refused at --std 2002 with COBOL2026 on that line, while g2lct01 accepts it as a sender. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.22.2-21",
  "rule-digest": "d8f56b598c8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UniversalInvokeBinder.cs#OoBindUniversalInvoke",
  "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2-invoke-cd-receiving-operands; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2-invoke-returning-self; conformance:cases/14.8.22@2002-INVOKE-statement/2002-SR-14_8_22_2-21",
- "notes": "§2002:14.8.22.2 SR21 with SR11 and GR8: a CD record item receives the RETURNING result (A5=[RRRR]); RETURNING SELF is refused COBOL3978 (§2002:8.4.2.8.2 SR2). Matched at --std 2002 (pinned dc1f2dcce8)."
+ "notes": "§2002:14.8.22.2 SR21 with SR11 and GR8: a CD record item receives the RETURNING result (A5=[RRRR]); RETURNING SELF is refused COBOL3978 (§2002:8.4.2.8.2 SR2). Matched at --std 2002 (pinned dc1f2dcce8). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -446,7 +446,7 @@ public sealed class BindContext
 `ProcedureTableBuilder` (paragraphs/sections/declaratives/pc + `ResolveProcedure`), `ArithmeticExpressionBinder`,
 `LiteralOperandBinder`, `OperandBinder`, `ReceivingOperandBinder`, `ConditionBinder` (incl. `AbbrevCarry`, `CheckedRelational`), and per-verb binders `MoveBinder`, `ArithmeticBinder`,
 `IfBinder`, `PerformBinder`, `KeyedIoBinder`, `SequentialIoBinder`, `SortBinder`, `StringBinder`, `InspectBinder`,
-`InitializeBinder`, `IntrinsicBinder`, `UdfBinder`, `ReportWriterBinder`, `CallBinder`, `SetBinder`, `OoBinder`.
+`InitializeBinder`, `IntrinsicBinder`, `UdfBinder`, `ReportWriterBinder`, `CallBinder`, `SetBinder`, `InvokeBinder` and the binders beside it (DESIGN-architecture-review §8.3).
 The core `StatementBinder` shrinks to the dispatch table + shared helpers. `DataBinder` likewise splits into
 `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`,
 `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` — each a pass or a pass-owned collaborator.
@@ -878,7 +878,7 @@ reverse select the same format, and no sender kind names two formats or names on
 ordinary word rather than a reserved token, so it arrives as a written data reference that no data description
 entry declares — and the general resolver therefore answered "'EXCEPTION-OBJECT' is not defined", false about a
 name the standard declares (§2023:8.4.3.6.3 SR2: "implicitly described as class object and category object
-reference"). `KindOf` asks `OoBinder.OoIsExceptionObject` first, which is the ONE place that spelling is
+reference"). `KindOf` asks `PredefinedObjectRules.OoIsExceptionObject` first, which is the ONE place that spelling is
 compared, so the receiving list selects Format 5 and §2023:8.4.3.6.3 SR1 — "EXCEPTION-OBJECT shall not be specified
 as a receiving operand" — is the rule the statement draws. Its three siblings need no arm: NULL, SELF and SUPER
 are grammar tokens (`objectReference`), so §2023:8.4.3.7.3 SR1 and §2023:8.4.3.8.3 SR2 are enforced by the syntax in a
@@ -1168,8 +1168,8 @@ verbs' emitters the bound place (`IdentifiedAtStore`) and step (`IdentifyAgain`)
 
 **Where it stands.** Every statement that identifies identifies in the binder: STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a
 user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder` for a cd-name, `MessagingBinder` for a message-tag),
-ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`OoBinder.Identified` at the
-statement forms and the inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
+ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`PropertyAccessBinder.Identified` at the
+statement forms and the inline invocation, `PropertyAccessBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
 operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). CANCEL has sending operands only: `CallEmitter.EmitCancel` takes the name
 of every program into a local before it cancels the first. `PlaceIdentification` (Lowering) holds the rendering only
 (`Declarations`, `Declare`) and the sender-before-receiver order of a store (`SenderFirst`, which is ordering, not identification). A hoisted local's name is the backend's:

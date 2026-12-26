@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticOperandScreen.cs#NonNumericOperandKind",
  "test-ref": "conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/g2div04_cd_operand_categories",
- "notes": "§2002:14.8.11.2 SR1 admits only elementary numeric identifier-1/identifier-2: the CD integers DC and TL (§2002:A.1.2.3 GR16a/b) are accepted with derived values D1-D3, and STATUS KEY, SYMBOLIC DESTINATION and a CD record group are refused (g2div05-07); the --std 2002 runs matched."
+ "notes": "§2002:14.8.11.2 SR1 admits only elementary numeric identifier-1/identifier-2: the CD integers DC and TL (§2002:A.1.2.3 GR16a/b) are accepted with derived values D1-D3, and STATUS KEY, SYMBOLIC DESTINATION and a CD record group are refused (g2div05-07); the --std 2002 runs matched. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericOperandKind (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }
