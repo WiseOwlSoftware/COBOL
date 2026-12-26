@@ -576,7 +576,7 @@ public static partial class CobolIntrinsics
     /// empty/all-space, any digit 0-9, any of <c>* + - , .</c> (the characters are named outright — the
     /// comma/period ban does not flex with DECIMAL-POINT IS COMMA), or a CR/DB letter pair in any case.
     /// ⛔ THE ONE COPY OF THE RULE: the binder asks it of a LITERAL argument-2 at compile time
-    /// (<c>IntrinsicBinder.BindNumvalCFamily</c>, COBOL1627) and NUMVAL-C and TEST-NUMVAL-C of a data item's content at run time
+    /// (<c>NumvalCBinder.BindNumvalCFamily</c>, COBOL1627) and NUMVAL-C and TEST-NUMVAL-C of a data item's content at run time
     /// (§2023:15.94.3 AR1 mirrors the argument rules), each only where the edition has the rule (from 2002,
     /// <c>DialectBehavior.NumvalCCurrencyContentRules</c>; TEST-NUMVAL-C is itself a 2002 function).</summary>
     public static bool CurrencyStringViolatesContentRules(string currency)
