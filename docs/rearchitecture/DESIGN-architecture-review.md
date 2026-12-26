@@ -179,7 +179,8 @@ generated program runs; the editions layer uses it for `CobolNames`, the Annex C
 `WiseOwl.Cobol.Compiler.Binding.Bound` (with `.Reports`, `.Rules` and `.Screens`), the binders (`WiseOwl.Cobol.Compiler.Binding` and its `.DataDescription`, `.NameTables`, `.Passes`,
 `.Procedure`, `.Procedure.Verbs`, `.ReportSection`, `.Repository`, `.ScreenSection`, `.StatementRules`, with `WiseOwl.Cobol.Compiler.Oo` and
 `WiseOwl.Cobol.Compiler.Symbols`), `WiseOwl.Cobol.Compiler.Validation`, `WiseOwl.Cobol.Compiler.Listing` and
-`WiseOwl.Cobol.Compiler.Backend`; inside a layer the structure is §8.3's concern. Within the front end, the
+`WiseOwl.Cobol.Compiler.Backend`; inside a layer the structure is §8.3's concern. They are two assemblies: `WiseOwl.Cobol.Model` holds
+`Binding.Model`, `Binding.Bound` and `Backend`, what crosses to a back end, and `WiseOwl.Cobol.Compiler` the rest. Within the front end, the
 ANTLR-generated parser and its hand-written superclass are one unit by construction (`CobolParserCore.g4` names
 `superClass = CobolParserCoreBase`, and the build generates the parser into `WiseOwl.Cobol.Frontend.Parsing` through
 `AntlrNamespace`), so they are one layer with the compile-time expressions that parse directive fragments.
@@ -199,18 +200,18 @@ The layers, bottom up:
 |---|---|---|---|
 | 0 | `runtime` | `WiseOwl.Cobol.Runtime` and every `WiseOwl.Cobol.Runtime.*` namespace (`.Collation` with `.Cache`, `.Cldr` and `.Locale`; `.Communication`, `.Exceptions`, `.Globalization`, `.Interop`, `.IO` with `.IO.Host` and `.IO.Store`, `.Mcs`, `.Messaging`, `.Repository`, `.Unicode` with `.Unicode.Segmentation`) | none: the standard defines no run-time library; its general rules assign duties to "the runtime system" (§2023:8.4.3.2.4 GR6b, "the runtime system attempts to locate the function being activated"), which this layer is part of. It is not a runtime module: "A runtime module results from compiling a compilation unit" (§2023:14.6.1), which is the emitted `Cobol.<S>` assembly |
 | 1 | `editions` | `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Editions.Diagnostics`, `WiseOwl.Cobol.Editions.Intrinsics` | the editions' word lists (§2023:8.9, Reserved words) and the conformance criteria (§2023:4.2.1: "To conform to this Working Draft International Standard, an implementation of standard COBOL shall provide the required normative elements") |
-| 2 | `frontend.common` | `WiseOwl.Cobol.Frontend.Common` | source text, spans, literals, compilation inputs (`CompilationInputs`) |
-| 3 | `frontend.diagnostics` | `WiseOwl.Cobol.Frontend.Diagnostics` | the front end's diagnostic bag and the compile's phase timings (`PhaseTimings`); its severity is the one `DiagnosticSeverity` of `editions`, so a layer that writes a diagnostic's severity (the C# back end's Roslyn diagnostics, `backend.csharp → editions`) names that layer |
+| 2 | `frontend.common` | `WiseOwl.Cobol.Frontend.Common` | source text, spans, literals, compilation inputs (`CompilationInputs`), and the vocabularies of the grammar a model fact names (`DataClauseKind`, `SpecialRegister`) |
+| 3 | `frontend.diagnostics` | `WiseOwl.Cobol.Frontend.Diagnostics` | the front end's diagnostic bag, the compile's phase timings (`PhaseTimings`) and the stack a compile runs on (`DeepStack`); its severity is the one `DiagnosticSeverity` of `editions`, so a layer that writes a diagnostic's severity (the C# back end's Roslyn diagnostics, `backend.csharp → editions`) names that layer |
 | 4 | `frontend.parse` | `WiseOwl.Cobol.Frontend.Parsing` (the generated parser's too, through `AntlrNamespace`), `WiseOwl.Cobol.Frontend.Cst`, `WiseOwl.Cobol.Frontend.Expressions` | the compilation stage's syntax: lexer, parser, parse tree, compile-time expressions (§2023:7.1) |
 | 5 | `frontend.preprocessor` | `WiseOwl.Cobol.Frontend.Preprocessor` | the text manipulation stage (§2023:7.1) |
 | 6 | `frontend.pipeline` | `WiseOwl.Cobol.Frontend.Pipeline` | the front-end orchestrator (`FrontendDriver`) |
-| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options and `PlaceBuilder` |
-| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound`, `.Bound.Reports`, `.Bound.Rules`, `.Bound.Screens` | the bound tree (the nine `[BoundNode]` roots and their leaves); the report and screen descriptions, whose operands are bound nodes (`ReportModel`, `ReportScope`, `ScreenModel`, `ScreenScope`); what the binders hand to a back end (`BoundCompilation`, `BoundUnit`, `OoClassUnit`, `DataBindResult`); and the rules asked of a bound operand by the binders and the lowering alike (class, usage, MOVE Table 16, the intrinsic catalogue and its result and argument rules, the collating selection). `BoundOperandWalk` walks the types of `.Bound` itself, so a type that is no part of the tree is in a namespace below it |
+| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` (the assembly `WiseOwl.Cobol.Model`) | the compile-time facts: items, places, files, options and `PlaceBuilder` |
+| 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound`, `.Bound.Reports`, `.Bound.Rules`, `.Bound.Screens` (the assembly `WiseOwl.Cobol.Model`) | the bound tree (the nine `[BoundNode]` roots and their leaves); the report and screen descriptions, whose operands are bound nodes (`ReportModel`, `ReportScope`, `ScreenModel`, `ScreenScope`); what the binders hand to a back end (`BoundCompilation`, `BoundUnit`, `OoClassUnit`, `DataBindResult`); and the rules asked of a bound operand by the binders and the lowering alike (class, usage, MOVE Table 16, the intrinsic catalogue and its result and argument rules, the collating selection). `BoundOperandWalk` walks the types of `.Bound` itself, so a type that is no part of the tree is in a namespace below it |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.DataDescription`, `.Binding.NameTables`, `.Binding.Passes`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.ReportSection`, `.Binding.Repository`, `.Binding.ScreenSection`, `.Binding.StatementRules`, `WiseOwl.Cobol.Compiler.Oo`, `WiseOwl.Cobol.Compiler.Symbols` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, the ownership unit of the name rules) and the finished symbol table the listing reads (`Compiler.Symbols`) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation`, `.Validation.EditionGates` | the pre-bind syntax screens (`ValidationSchedule.Screen`, over the raw tree before the group is bound), the post-bind passes and the one edition gate (`VersionConformancePass`) |
 | 10a | `listing` | `WiseOwl.Cobol.Listing`, `.Html`, `.Json`, `.Text` (the assembly `WiseOwl.Cobol.Listing`, which references no other project) | the listing document and its writers (`DESIGN-listing.md`) |
 | 10b | `compiler.listing` | `WiseOwl.Cobol.Compiler.Listing` | the listing's collector and builder: the compile's facts placed into the listing document |
-| 11 | `compiler.backend` | `WiseOwl.Cobol.Compiler.Backend` | the back-end contract (`CodeGenBackend`, `BackendId`, `BackendNames`, `BackendOptions`, `BackendArtifact`) and the deployment every back end shares (`AssemblyPackager`); in the compiler, which references no back end |
+| 11 | `compiler.backend` | `WiseOwl.Cobol.Compiler.Backend` (the assembly `WiseOwl.Cobol.Model`) | the back-end contract (`CodeGenBackend`, `BackendId`, `BackendNames`, `BackendOptions`, `BackendArtifact`) and the deployment every back end shares (`AssemblyPackager`), beside the bound tree the contract hands over |
 | 11a | `lowering` | `WiseOwl.Cobol.Lowering`, `.DataDivision`, `.Emit`, `.Roslyn`, `.Tree`, `.Verbs` (the assembly `WiseOwl.Cobol.Lowering`) | the bound compilation lowered once to the emit tree (`Lowerer`, `EmitModule`; `.Tree` holds the node kinds, `EmitTreeChecker`, the family table `EmitFamilies` and `Admission`), the base of every tree-printing back end (`TreePrinterBackend`) and the default back end (`AutoBackend`); §2023:14.1's statements rendered |
 | 11b | `backend.csharp` | `WiseOwl.Cobol.Backend.CSharp`, `.Printing` (the assembly `WiseOwl.Cobol.Backend.CSharp`) | the C# back end: `CSharpPrinter` prints the emit tree as C#, `RoslynBackend` compiles it |
 | 11c | `backend.cil` | `WiseOwl.Cobol.Backend.Cil`, `.Catalog`, `.Emission`, `.Model` (the assembly `WiseOwl.Cobol.Backend.Cil`) | the CIL half the two writers share: `IlEmitter` prints the emit tree as the writer-neutral `IlModule`, `CilBackend` and the writer seam `IIlWriter`, the runtime member catalogue; references no writer library |
@@ -231,20 +232,25 @@ layer 9 binds ("A source unit begins with an identification division and ends wi
 compilation group"); §2023:14.1's statements are what layer 11a renders ("The procedure division in a function, a method,
 or a program contains statements that are to be executed").
 
-**The assembly rules.** The lowering and the back ends are assemblies of their own. The compiler (`WiseOwl.Cobol.Compiler`)
-references no lowering or back-end assembly. The lowering references the compiler and is referenced by the back ends
-and the host. No back end references another: the C# back end references the compiler and the lowering; the CIL
-library (`WiseOwl.Cobol.Backend.Cil`, the IL emitter, the IL model and the writer seam the SRM and Cecil back ends
-share) references the compiler and the lowering and no writer; each writer references only the CIL library. Each
-toolchain's assemblies are referenced by its owner alone: `Microsoft.CodeAnalysis*` by the C# back end, `Mono.Cecil*`
-by the Cecil back end. Only the host (`WiseOwl.Cobol.Cli`, the `cobol` command) references both the compiler and a back
-end. The compiler's product friend grants (`InternalsVisibleTo`) are exactly the lowering, the C# back end and the CIL
-library; the lowering's are exactly the C# back end and the CIL library. A new back end that reads the bound tree or
-the emit tree itself is a new friend of the assembly whose internals it reads.
+**The assembly rules.** The model, the lowering and the back ends are assemblies of their own. The model
+(`WiseOwl.Cobol.Model`: the `compiler.model`, `compiler.bound` and `compiler.backend` layers) references the front end, the
+editions and the runtime, and no code-generation package. The compiler (`WiseOwl.Cobol.Compiler`) references the model and
+no lowering or back-end assembly. The lowering references the model and is referenced by the back ends and the host. No
+back end references another: the C# back end references the model and the lowering; the CIL library
+(`WiseOwl.Cobol.Backend.Cil`, the IL emitter, the IL model and the writer seam the SRM and Cecil back ends share)
+references the model and the lowering and no writer; each writer references only the CIL library. Neither the lowering
+nor a back end references the compiler, so one that reaches a binder, a validation pass or the driver does not compile.
+Each toolchain's assemblies are referenced by its owner alone: `Microsoft.CodeAnalysis*` by the C# back end,
+`Mono.Cecil*` by the Cecil back end. Only the host (`WiseOwl.Cobol.Cli`, the `cobol` command) references both the compiler
+and a back end. The model's product friend grants (`InternalsVisibleTo`) are exactly the compiler, the lowering, the C#
+back end and the CIL library; the lowering's are exactly the C# back end and the CIL library; the compiler grants its
+internals to no product. A new back end that reads the bound tree or the emit tree itself is a new friend of the
+assembly whose internals it reads. The parser is in the front end's assembly, which the model references for its positions,
+diagnostics and inputs, so the absent pair `compiler.model → frontend.parse` is held by the list below and not by a reference.
 
 **The allowed edges — the whole list.** An edge between two layers is allowed if and only if the pair is listed; an
 edge inside a layer is always allowed; every product namespace is placed in exactly one layer. The list below is
-`allowed` as main measures it, plus the `tolerated` rows main still has and the notes that remove them:
+`allowed` as main measures it; `tolerated` is for a row a named note removes, and it is empty:
 
 ```json
 {
@@ -299,19 +305,15 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     ["compiler.pipeline", "compiler.backend"], ["compiler.pipeline", "compiler.listing"], ["compiler.pipeline", "listing"], ["compiler.pipeline", "compiler.validation"], ["compiler.pipeline", "compiler.binding"], ["compiler.pipeline", "compiler.bound"], ["compiler.pipeline", "compiler.model"], ["compiler.pipeline", "frontend.pipeline"], ["compiler.pipeline", "frontend.preprocessor"], ["compiler.pipeline", "frontend.parse"], ["compiler.pipeline", "frontend.diagnostics"], ["compiler.pipeline", "frontend.common"], ["compiler.pipeline", "editions"], ["compiler.pipeline", "runtime"],
     ["cli", "compiler.pipeline"], ["cli", "backend.cil.cecil"], ["cli", "backend.cil.srm"], ["cli", "backend.csharp"], ["cli", "lowering"], ["cli", "compiler.backend"], ["cli", "listing"], ["cli", "compiler.model"], ["cli", "frontend.preprocessor"], ["cli", "frontend.diagnostics"], ["cli", "editions"], ["cli", "runtime"]
   ],
-  "tolerated": [
-    { "from": "compiler.model", "to": "frontend.parse", "sites": "PaddingCharacterSpec, LinageOperand, OccursSpec and WrittenSameAsClause hold a parse context; DataItem and the Written* clauses name the enum DataClauseKind, SectionDataItem the enum SpecialRegister", "removedBy": "PB4273" },
-    { "from": "lowering", "to": "compiler.pipeline", "sites": "BodyDivision and Closures run on DeepStack", "removedBy": "PB4273" }
-  ]
+  "tolerated": []
 }
 ```
 
 The `allowed` pairs are the cross-layer edges main has, read from the source with each type name resolved through its
 file's namespace, enclosing namespaces and `using` directives; a pair that falls to zero is deleted, and a new edge
 is added to this list in a reviewed change. No edge runs from the compiler to the lowering or to a back end, and none
-runs between back ends: the project references forbid both. The absent pair `lowering → compiler.binding`
-is what keeps the backend-neutrality contract (`DESIGN-backend-abstraction.md` §1) checkable: the lowering reads no
-type of the binders' layer. A rule or value both read is in `compiler.bound` or `compiler.model`.
+runs between back ends: the project references forbid both. They forbid `lowering → compiler.binding` too, which keeps the
+backend-neutrality contract (`DESIGN-backend-abstraction.md` §1): the lowering reads no type of the binders' layer. A rule or value both read is in `compiler.bound` or `compiler.model`.
 
 **Where a moved type lands: its closure.** A Move changes no reference; it changes only the namespace a type is in. The
 rule: a type moves to the lowest layer whose allowed list admits every type it names, and every type it names that is
@@ -390,6 +392,8 @@ The rules, each listed with the measure that shows today's distance from it:
    time, does not see (its named residue); 0 of either after it.
 
 **Names: what changes, what does not, and the one owner question.**
+- *The model keeps the compiler's namespace root.* `WiseOwl.Cobol.Model` has the root namespace `WiseOwl.Cobol.Compiler` and the
+  folders `Binding/Model`, `Binding/Bound` and `Backend`, so rule 1 holds and a type keeps the name every layer calls it by.
 - *Project and assembly names do not change.* `WiseOwl.Cobol.{Editions,Frontend,Compiler,Runtime,Cli}` and the
   `cobol` executable (`PROJECT_ORG_DESIGN.md` §1.1) stay: the host-entry and activation design
   (`DESIGN-external-repository.md` §4, §7.3) names `WiseOwl.Cobol.Runtime` as the assembly a host references, and the

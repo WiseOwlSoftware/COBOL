@@ -1092,7 +1092,7 @@
      ],
      "controls": "the same inner REDEFINES in the FIRST record (cd-first-redef.cob), in a single CD record (cdredef.cob), and in a WORKING-STORAGE 01 X REDEFINES Y (ws-nested-redef.cob at 2023) all compile and run (B=123 / B=12).",
      "expected": "§2002:A.1.1.2 makes the later records implicit redefinitions of the one record area, and §2002:13.16.42.2 SR4 bars REDEFINES only at level 1 in the communication section, so 05 B REDEFINES A in the second record is legal and B shows 123 after MOVE '123' TO A.",
-     "code-site": "src/WiseOwl.Cobol.Model/Binding/Model/PlaceBuilder.cs BuildBackingPath: a nested class's backing is reached as BuildAccessPath(parent) + MemberSegment(_redef_A), which renders CDREC2._redef_A / FREC2._redef_A; an implicitly redefining record is a view over the first record's backing (_redef_CDREC1), not an emitted struct, so the member path names nothing."
+     "code-site": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs BuildBackingPath: a nested class's backing is reached as BuildAccessPath(parent) + MemberSegment(_redef_A), which renders CDREC2._redef_A / FREC2._redef_A; an implicitly redefining record is a view over the first record's backing (_redef_CDREC1), not an emitted struct, so the member path names nothing."
     },
     "from-slice": "p-12"
    },
