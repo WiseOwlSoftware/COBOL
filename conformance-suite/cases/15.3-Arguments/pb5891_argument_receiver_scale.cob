@@ -18,6 +18,9 @@
       *> 2.33333333333333333 (lines 2, 3, 6, 14), and every other
       *> line as there. Rendering the arguments at scale 0 (the
       *> withdrawn ruling R4-1) printed 2.33333333333333000.
+      *> Line 12 is r / (1 - (1 + r) ** -3) for r = 7 / 300,
+      *> 0.349008475997138883..., whose nearest binary64 is
+      *> 0.34900847599713886 (kb/Work PB9769).
       *> Line 15 (kb/Work PB5893 review R4-1, the coordinator's ruling):
       *> under COMP-2 F2 the argument A / 3 keeps significance, the
       *> SDIDI quotient 2.333...3 (34 digits), an approximation, and

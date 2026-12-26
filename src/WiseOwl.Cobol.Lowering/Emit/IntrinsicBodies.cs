@@ -177,6 +177,7 @@ internal static class IntrinsicBody
     internal static readonly RuntimeBody SinWide = new(nameof(TrigonometricFunctions), nameof(TrigonometricFunctions.SinWide));
     internal static readonly RuntimeBody Sqrt = new(nameof(NumericFunctions), nameof(NumericFunctions.Sqrt));
     internal static readonly RuntimeBody SqrtDec = new(nameof(NumericFunctions), nameof(NumericFunctions.SqrtDec));
+    internal static readonly RuntimeBody SqrtWide = new(nameof(NumericFunctions), nameof(NumericFunctions.SqrtWide));
     internal static readonly RuntimeBody StandardCompare = new(nameof(TextFunctions), nameof(TextFunctions.StandardCompare));
     internal static readonly RuntimeBody StandardDeviation = new(nameof(StatisticalFunctions), nameof(StatisticalFunctions.StandardDeviation));
     internal static readonly RuntimeBody StdDevDec = new(nameof(StatisticalFunctions), nameof(StatisticalFunctions.StdDevDec));

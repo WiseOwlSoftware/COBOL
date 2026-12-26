@@ -98,7 +98,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
@@ -109,4 +109,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f34_05`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/wiseowl/cases/A.2.6@1985-ANNUITY-FUNCTION/pb9769_decimal_value_of_a_native_function_85`
 <!-- /generated:proven-by -->
