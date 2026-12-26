@@ -19,8 +19,8 @@
        01 F PIC 9V9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-<<         PERFORM P1 VARYING N FROM 1 BY 1 UNTIL N > 2
-               AFTER IX FROM 1 BY F UNTIL IX > 2.
+           PERFORM P1 VARYING N FROM 1 BY 1 UNTIL N > 2
+<<             AFTER IX FROM 1 BY F UNTIL IX > 2.
            DISPLAY "DONE".
            STOP RUN.
        P1.

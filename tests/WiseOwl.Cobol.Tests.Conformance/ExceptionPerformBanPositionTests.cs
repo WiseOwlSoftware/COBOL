@@ -154,7 +154,7 @@ public sealed class ExceptionPerformBanPositionTests
         const string head = "    PERFORM\n        ADD 1 TO N\n    WHEN EC-I-O FILE F1 DISPLAY \"a\"\n"
             + "    WHEN EC-I-O FILE F2 DISPLAY \"b\"\n";
         AssertAt(Files + head + "    WHEN EC-I-O FILE F1 DISPLAY \"c\"\n    END-PERFORM.\n    STOP RUN.\n",
-            "COBOL1600", "F1 DISPLAY \"c\"");
+            "COBOL1600", "EC-I-O FILE F1 DISPLAY \"c\"");
         AssertCompiles(Files + head + "    WHEN EC-I-O FILE F3 DISPLAY \"c\"\n    END-PERFORM.\n    STOP RUN.\n");
     }
 

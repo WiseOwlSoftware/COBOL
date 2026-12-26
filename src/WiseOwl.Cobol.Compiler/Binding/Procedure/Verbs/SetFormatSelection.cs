@@ -438,6 +438,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     public void ReportNoFormat(IReadOnlyList<Core.DataReferenceContext> receivers,
                               IReadOnlyList<SetOperandKind> kinds, SetDirections dir, string amount)
     {
+        using var atReceiver = ctx.Edition.At(receivers[0]);
         string written = Written(receivers);
         string what = string.Join("; ", receivers
             .Select((r, i) => $"'{WrittenSource.Of(r)}' is {Describe(kinds[i])}")
@@ -462,6 +463,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         for (int i = 0; i < receivers.Count; i++)
         {
             if (kinds[i] == SetOperandKind.Unclassified || row.Admits.Contains(kinds[i])) continue;
+            using var atReceiver = ctx.Edition.At(receivers[i]);
             ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
                 $"SET '{WrittenSource.Of(receivers[i])}': {BraceOf(row)}, and '{WrittenSource.Of(receivers[i])}' is "
                 + $"{Describe(kinds[i])} ({RuleOf(row)})");

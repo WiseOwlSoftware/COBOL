@@ -644,6 +644,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// </summary>
     public BoundMove BindIntoPhrase(FileModel file, Place area, Place receiver, IntoPhraseRules rules)
     {
+        using var atReceiver = ctx.Edition.On(receiver);
         ctx.Validation.CheckIntoReceiver(file, receiver, rules);
         // §2023:13.18.43.4 GR16a reads the DEPENDING item; GR16 b) applies when the phrase is absent. Resolved
         // HERE, once, for all three INTO arms — the sequential READ, the keyed READ and the sort RETURN.
@@ -762,6 +763,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             // group rules; the one rule a skipped group receiver would hide is SR8, whose letter — "identifier-2 shall
             // reference a numeric or numeric-edited item" — a group item does not satisfy. MOVE CORRESPONDING's
             // pairing filter reads it that way, and the written MOVE agrees with it.
+            using var atReceiver = ctx.Edition.On(t);
             if (MoveTable16.Validity(source, t, ctx.Edition.Edition) is not { } refusal) continue;
             FrameMoveRefusal(refusal, source, Table16Operand.Of(t), t is RefModPlace, t.DescribedItem,
                              t.Item.DisplayName, implicitOf);
@@ -805,14 +807,17 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                     + $"'{receiverItem!.DisplayName}': {refusal.Reason}{ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)}");
                 break;
             case MoveRule.VariableLength:
+            {
                 // Name the operand that IS the variable-length group — the receiver when it is one.
                 var vl = receiverItem is not null && VariableLengthCompatibility.IsVariableLength(receiverItem)
                     ? receiverItem : MoveTable16.OperandItem(source)!;
+                    using var atGroup = ctx.Edition.On(ReferenceEquals(vl, receiverItem) ? null : source);
                 ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
                     $"MOVE involving the variable-length group '{vl.DisplayName}': {refusal.Reason} — "
                     + "ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9") + " requires the two groups to be compatible as specified in " + ctx.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ""
                     + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
                 break;
+            }
             case MoveRule.SourceShape:
                 ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal.Reason}");
                 break;

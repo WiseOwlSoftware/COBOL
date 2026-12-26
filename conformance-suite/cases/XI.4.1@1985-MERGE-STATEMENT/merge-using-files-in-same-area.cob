@@ -42,8 +42,8 @@
            CLOSE A.
            OPEN OUTPUT B.
            CLOSE B.
-<<         MERGE SW ASCENDING KEY SR
-               USING A B
+           MERGE SW ASCENDING KEY SR
+<<             USING A B
                GIVING C D.
            DISPLAY "DONE".
            STOP RUN.

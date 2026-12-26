@@ -29,7 +29,7 @@ public sealed class TurnDirectiveExceptionNameTests
     private static List<string> Omitted(string operand, int dialectLevel)
     {
         var bag = new DiagnosticBag();
-        TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, Loc);
+        TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, new DirectivePosition(Loc));
         return [.. bag.Diagnostics.Select(d => d.Code)];
     }
 
@@ -131,7 +131,7 @@ public sealed class TurnDirectiveExceptionNameTests
         foreach (bool omitted in new[] { false, true })
         {
             var bag = new DiagnosticBag();
-            if (omitted) TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, Loc);
+            if (omitted) TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, new DirectivePosition(Loc));
             else TurnDirectiveProcessor.Process(DirectiveLines.Read(">>TURN " + operand + "\n"), dialectLevel, bag, "t.cob");
             var repeated = bag.Diagnostics.Where(d => d.Message.Contains("more than once", StringComparison.Ordinal)).ToList();
             if (citation is null) Assert.Empty(repeated);

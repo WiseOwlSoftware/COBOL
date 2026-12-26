@@ -40,11 +40,11 @@
           05 PG1 PIC 99 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         UNSTRING
+           UNSTRING
                SRC
                INTO
                R1
-               R2
+<<             R2
                    COUNT IN CI
                WITH POINTER PX
                TALLYING IN TA

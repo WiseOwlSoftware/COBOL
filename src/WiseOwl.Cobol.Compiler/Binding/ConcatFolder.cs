@@ -160,6 +160,7 @@ internal static class ConcatFolder
     /// <see cref="Folded.RawText"/>.</summary>
     public static Folded? FoldAllLiteral(Core.FigurativeConstantContext fig, LiteralEnvironment env, EditionContext? report)
     {
+        using var atLiteral = report?.At(fig);
         if (fig.allLiteral() is { } al)
         {
             if (al.concatenationExpression() is { } ce)
@@ -338,7 +339,11 @@ internal static class ConcatFolder
     {
         var ops = ctx.concatOperand();
         var terms = new Term[ops.Length];
-        for (int i = 0; i < ops.Length; i++) terms[i] = Classify(ops[i], env, report);
+        for (int i = 0; i < ops.Length; i++)
+        {
+            using var atOperand = report?.At(ops[i]);
+            terms[i] = Classify(ops[i], env, report);
+        }
 
         var sb = new System.Text.StringBuilder();
         PicCategory? left = terms[0].Class;          // the accumulated left operand's class (null: a figurative)
@@ -346,6 +351,7 @@ internal static class ConcatFolder
         for (int i = 1; i < terms.Length; i++)
         {
             var right = terms[i];
+            using var atRight = report?.At(ops[i]);
             PicCategory pair = (left, right.Class) switch
             {
                 (null, null) => PicCategory.Alphanumeric,   // GR1b — both operands figurative constants

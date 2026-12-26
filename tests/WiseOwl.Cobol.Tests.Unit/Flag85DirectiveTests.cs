@@ -81,7 +81,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("CORRESPONDING DE-EDITING DIVIDE FUNCTION-ARGUMENT MOVE NUMVAL SET STANDARD-1 STANDARD-2 ZERO-LENGTH", true, 10)]
     public void Flag85_Operand_Parses(string operand, bool on, int optionCount)
     {
-        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag85, operand, out var options, out bool parsedOn, out string? error), error);
+        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag85, operand, out var options, out bool parsedOn, out string? error, out _), error);
         Assert.Equal(on, parsedOn);
         Assert.Equal(optionCount, options.Count);
     }
@@ -94,7 +94,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("ON NUMVAL")]
     [InlineData("ZERO-LENGTHS")]
     public void Flag85_Operand_IsRefused(string operand) =>
-        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag85, operand, out _, out _, out string? error) || error is null);
+        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag85, operand, out _, out _, out string? error, out _) || error is null);
 
     [Theory]
     [InlineData("", true)]
@@ -102,7 +102,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("OFF", false)]
     public void FlagNativeArithmetic_Operand_Parses(string operand, bool on)
     {
-        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.FlagNativeArithmetic, operand, out var options, out bool parsedOn, out _));
+        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.FlagNativeArithmetic, operand, out var options, out bool parsedOn, out _, out _));
         Assert.Equal(on, parsedOn);
         Assert.Empty(options);
     }
@@ -114,7 +114,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("FLAG-NATIVE-ARITHMETIC")]
     [InlineData("ON JUNK")]
     public void FlagNativeArithmetic_Operand_IsRefused(string operand) =>
-        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.FlagNativeArithmetic, operand, out _, out _, out string? error) || error is null);
+        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.FlagNativeArithmetic, operand, out _, out _, out string? error, out _) || error is null);
 
     [Fact]
     public void TheFourDirectiveWords_ResolveToTheirDirective_AndRows()

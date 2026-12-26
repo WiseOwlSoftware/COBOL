@@ -30,8 +30,8 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "123045607890" TO T
-<<         SEARCH ALL E WHEN K1 (IX) = V (1) + 1
-                   AND K2 (IX) = K3 (1) - 1
+           SEARCH ALL E WHEN K1 (IX) = V (1) + 1
+<<                 AND K2 (IX) = K3 (1) - 1
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

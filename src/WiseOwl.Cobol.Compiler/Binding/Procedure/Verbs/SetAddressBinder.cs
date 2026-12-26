@@ -37,6 +37,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
+            using var atReceiver = ctx.Edition.At(dref);
             if (host.Expr.ResolveReceivingAtStore(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
@@ -53,6 +54,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // restricted to differently-signed prototypes cannot both conform to it.
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.FunctionSignatureOf) is { } clash)
         {
+            using var atSecond = ctx.Edition.On(clash.B);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                 $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF FUNCTION: the receiving "
                 + $"function-pointers are restricted to function-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
@@ -76,6 +78,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             // same one the pointer-to-pointer arm runs — one rule, one helper, asked of EVERY receiver.
             foreach (var t in targets)
             {
+                using var atReceiver = ctx.Edition.On(t);
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
                 if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), operand.Restriction?.Signature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
@@ -132,6 +135,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         {
             // The ONE program-name reader the ISO surface uses (§2023:8.4.3.13.3 SR2): an alphanumeric or national literal
             // whose length is not zero, its content FORMED as the run-time locate forms it.
+            using var atEntry = ctx.Edition.At((Antlr4.Runtime.ParserRuleContext?)se.literal() ?? se.dataReference());
             if (lit.Form(ctx.Edition.Edition.Year).Name is not { } entryName)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -181,6 +185,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         for (int i = 0; i < drefs.Length; i++)
         {
+            using var atReceiver = ctx.Edition.At(drefs[i]);
             if (host.Expr.ResolveReceivingAtStore(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
@@ -240,6 +245,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // prototypes cannot both conform to it — the SR20 argument on the function twin, verbatim.
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)
         {
+            using var atSecond = ctx.Edition.On(clash.B);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                 $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF PROGRAM: the receiving "
                 + $"program-pointers are restricted to program-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
@@ -255,6 +261,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             // is asked of the ONE program-pointer store predicate.
             foreach (var t in targets)
             {
+                using var atReceiver = ctx.Edition.On(t);
                 if (t.Item.Pic?.RestrictedPrototypeName is not { } receiverProto
                     || PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
                             receiverProto, ctx.Symbols.Prototypes.ProgramSignatureOf(t.Item), word, ctx.Symbols.Prototypes.ProgramSignatureOf(operand))
@@ -299,12 +306,13 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // The FIRST restricted receiver is named; one is enough to refuse, and which one is named is the only thing
         // the order of the list decides.
         // The receiver is asked against an UNRESTRICTED sender through the ONE program-pointer store predicate.
-        if (receivers.Select(r => r.Item.Pic?.RestrictedPrototypeName).FirstOrDefault(n => n is not null
+        if (receivers.FirstOrDefault(r => r.Item.Pic?.RestrictedPrototypeName is { } n
                 && PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set, n, null, null, null)
-                    is PrototypeSignatures.ProgramPointerStoreFault.ReceiverRestricted) is not { } receiverProto)
+                    is PrototypeSignatures.ProgramPointerStoreFault.ReceiverRestricted) is not { } receiver)
             return false;
+        using var atReceiver = ctx.Edition.On(receiver);
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature,
-            $"{statement}: the receiving program-pointer is restricted to program-prototype '{receiverProto}', and {why}");
+            $"{statement}: the receiving program-pointer is restricted to program-prototype '{receiver.Item.Pic!.RestrictedPrototypeName}', and {why}");
         return true;
     }
 

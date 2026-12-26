@@ -48,8 +48,8 @@
            MOVE "0102" TO UR
            WRITE UR
            CLOSE U
-<<         SORT SW ASCENDING KEY SV SK
-               USING U GIVING F
+           SORT SW ASCENDING KEY SV SK
+<<             USING U GIVING F
            OPEN INPUT F
            PERFORM 2 TIMES
                READ F

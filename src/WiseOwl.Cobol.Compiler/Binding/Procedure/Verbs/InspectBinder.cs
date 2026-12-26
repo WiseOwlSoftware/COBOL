@@ -28,6 +28,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// both fail loud rather than silently aliasing to ALL.</summary>
     public BoundStatement Bind(Core.InspectStatementContext ins)
     {
+        using var atIdentifier1 = ctx.Edition.At(ins.sendingIdentifier());
         // ── identifier-1 may be a FUNCTION-IDENTIFIER, but only where the statement does not MODIFY it.
         // §2023:8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, so this position admits one; §2023:8.4.3.2.3
         // SR1 bars it from a RECEIVING operand. INSPECT splits BY FORMAT, and the split is derived, not assumed:
@@ -243,6 +244,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     }
                     continue;
                 }
+                using var atCounter = ctx.Edition.At(item.receivingIdentifier());
                 ctx.Validation.CheckInspectTallyCounter(counter);   // SR5 — pure check; binding continues
                 // The grammar spells the printed phrase: ONE FOR per counter, each CHARACTERS / ALL / LEADING
                 // phrase carrying its adjective once and then its operands — GR10, ALL and LEADING are transitive
@@ -255,6 +257,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                         tallying.Add(new BoundInspectTally(counter, InspectTallyKind.Characters, null, cBefore, cAfter));
                         continue;
                     }
+                    using var atPhrase = ctx.Edition.At(cp);
                     if (cp.FIRST() is not null || cp.TRAILING() is not null)
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "INSPECT TALLYING FOR "
                             + (cp.FIRST() is not null ? "FIRST" : "TRAILING")
@@ -278,6 +281,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // — the grammar nests them under their adjective, so each pair inherits its item's kind.
             foreach (var item in replPhrase.inspectReplacingItem())
             {
+                using var atItem = ctx.Edition.At(item);
                 if (item.CHARACTERS() is not null)
                 {
                     var (rep, repFigurative) = InspectCharOperand(order, item.sendingOperand());
@@ -323,6 +327,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // adjudication (R32/R38's diagnostic half); the adjudicated posture is the R37-family
             // compile-time rejection, at the position whose format decides.
             foreach (var ch in conv.sendingOperand())
+            {
+                using var atOperand = ctx.Edition.At(ch);
                 if (ch.sendingIdentifier()?.dataReference()?.cobolWord()?.GetText() is { } w
                     && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
                     && ctx.Data.SpecialNames.IsAlphabetName(w))
@@ -331,6 +337,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                         + $"an identifier or a literal ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.3 SR3", "§2023:14.9.22.2", y2002: "§2002:14.8.21.1", y2014: "§2014:14.9.21.1")}), and an alphabet-name is neither "
                         + "(the CONVERTING-alphabet form is a GnuCOBOL extension). Write the character "
                         + "strings, or a data item holding them");
+            }
             var from = InspectCharOperand(order, conv.sendingOperand(0));
             // Literal-5 is the ONE INSPECT literal SR3 does not bar from beginning with the word ALL.
             var to = InspectCharOperand(order, conv.sendingOperand(1), literal5: true);
@@ -423,6 +430,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// to the pattern size.</summary>
     private (BoundOperand Op, bool Figurative) InspectCharOperand(OperandOrder.Sequence order, Core.SendingOperandContext c, bool literal5 = false)
     {
+        using var atOperand = ctx.Edition.At(c);
         bool figurative = false;
         var op = order.Operand(() => { (var read, figurative) = InspectCharOperandOf(c, literal5); return read; });
         var bound = (Op: op, Figurative: figurative);

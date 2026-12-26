@@ -241,6 +241,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// — there is no key condition to raise).</summary>
     public BoundStatement BindDelete(Core.DeleteStatementContext del)
     {
+        using var atFile = ctx.Edition.At(del.fileName());
         string name = del.fileName().GetText();
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(del.fileName(), "DELETE", out var file)) return BoundRejected.Reported(ctx.Edition);
@@ -299,6 +300,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         foreach (var fn in df.fileName())
         {
             string name = fn.GetText();
+            using var atFile = ctx.Edition.At(fn);
             // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639). GR12's as-if
             // duplication means each name is its own statement, so a bad one drops its own element and the
             // others still bind.
@@ -331,6 +333,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// VersionConformancePass parse arm (VisitStartStatement) — never on the node this method may not build.</summary>
     public BoundStatement BindStart(Core.StartStatementContext st)
     {
+        using var atFile = ctx.Edition.At(st.fileName());
         string name = st.fileName().GetText();
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(st.fileName(), "START", out var file)) return BoundRejected.Reported(ctx.Edition);
