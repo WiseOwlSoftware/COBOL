@@ -19,7 +19,7 @@
   constant entry with a FROM phrase are "syntactically correct in the initial source text and library text" (`§2023:7.2.1`), so no
   replacing action makes one correct, on a compiled path either (`ReplacedElementSyntax`), and that library text
   copied with a REPLACING phrase "shall not contain a COPY statement" (`§2023:7.2.3.4 GR10`).
-  Code: `ConditionalCompilationProcessor.Run.RenderCopybook` selects the lines and `Run.ReplaceSelected` then has the phrase
+  Code: `TextManipulationRun.RenderCopybook` selects the lines and `Run.ReplaceSelected` then has the phrase
   applied; REPLACE statements act on the selected text of the whole compilation group. Witnesses:
   `conformance:cases/7.2.3-COPY/pb7902_copy_replacing_across_false_path`,
   `conformance:cases/7.2.3-COPY/pb7902_copy_replacing_selected_lines`,

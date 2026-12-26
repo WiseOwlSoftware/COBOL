@@ -339,9 +339,9 @@ layer's warm-up resolves the default locale through `LocaleManager`, so `Runtime
 layer, control, by placement, until the Move waves give `Control/` its namespace. The locale resolution sits above the
 table and collator core: `Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a
 `ResolvedLocaleCollation` through the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key
-cache is reached from above (`CollationKeyCache.For(collator)`). One `Collation → Cldr` edge remains: the `.tailor`
-lookup chain (`TailoringRules.Candidates` reads `CldrLocaleLoader.Chain`), which moves with the locale half of
-`TailoringRules` in a later wave.
+cache is reached from above (`CollationKeyCache.For(collator)`). The `.tailor` lookup, which walks the CLDR inheritance
+chain, is `Collation.Locale.TailoringSearch`, so the core reads the rules a file holds (`TailoringRules`) and no core
+type names a CLDR or a locale type; `CollationLayerDriftTests` pins that direction.
 
 ### 8.2 Layout and naming rules
 
@@ -1520,14 +1520,13 @@ the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statemen
 `UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (its own file,
 `ParseErrorDiagnoses.cs`, with `ErrorKind` and `HintRank`, since the 1985 code-read store was retired on 2026-12-16; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
-the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
+the sentence builders; the report is `ParseErrorReport`'s, (21)); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
 `SyntaxErrorCauseNotes` (the listener's three cause readers, one location mapping, one once-per-cause set).
-*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `BuildMessage`; `RecoveryLedger`'s
+*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `ParseErrorReport.BuildMessage`; `RecoveryLedger`'s
 `NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
 `IParseErrorSink.ParseError`. The strategy nests no concern but its verdict, every arm is one row of the table, no arm
-asks the structural rule itself, and every rank is a `HintRank`. The decomposition was one change; the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
-with it) is step 1 of (21).
+asks the structural rule itself, and every rank is a `HintRank`. The decomposition was one change.
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; a later review found it.
@@ -1957,8 +1956,8 @@ expression emitter over it, the one back edge, inside one owner.
 end tests make. Each arm lands in the type its root names, and a lowering that is more than an arm (a pattern's decision tree)
 is a type of its own from the start.
 
-**(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (in `CobolErrorStrategy.cs`; a target type of (11), grown past the
-line). *Responsibilities, from the members.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
+**(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (landed; a target type of (11) that had grown past the
+line). *Responsibilities it held.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
 `GuessCobolIntent`, the arms and their sentence builders); the report (`DiagnosticHint`, `HasStructuralHint`, `BuildMessage`),
 which `CobolErrorStrategy` and `MissingPeriodStream` also make hints for; the closed-format residue (`ClosedFormatResidue`,
 `ResidueRefusal`, `Residue`, `WrittenResidueItem`), a structural question the strategy's recovery and `ResimulationWalk` ask
@@ -1975,7 +1974,7 @@ catalogue); `ParseErrorDiagnoses` keeps the catalogue, with
 OffendingPosition)`, unchanged.
 *The catalogue stays one type:* its arms are rows of one ordered table whose runner applies the structural-hint rule once,
 and a type per arm family would split the order the table exists to state.
-*Order:* the file move (11) left, then the report, the two readers and the shared helpers. *Proof:* §4, the diagnostic stream of every negative fixture.
+*Proof:* §4, the diagnostic stream of every negative fixture.
 
 **(22)–(24): types the review found.** A later review found three types of more than one responsibility that no entry
 above designs: `ArithmeticEmitter` and `KeyedConnector`, which the measurement lists by size, and `MetadataRepositoryProvider`,
@@ -2145,8 +2144,8 @@ carries its order and blockers):
 | `Runtime.CobolArgAdapt` (`CallAbi.cs`) | one file holds the whole CALL ABI (`CobolPassMode`, `CobolArg`, `BoundaryItem`, `ICobolProgram`); adapters by boundary class | CallAbi.cs split one type per file (CobolPassMode, CobolArg, BoundaryItem, ICobolProgram); ArgumentAdapters, one per boundary class | a boundary-class selector picks an IArgumentAdapter (`BoundaryClass`, a §2023:14.8.2.2 conformance class, does not exist: `BoundaryItem.Description` carries those facts) |
 | `CodeGen.Emit.ConditionRenderer` | the condition visitor; range membership (`Membership` 4), class conditions | `MembershipRenderer`; `ClassConditionRenderer` | Render(a BoundCondition leaf, EmitContext), ConditionRenderer keeping the dispatch — **extracted:** `MembershipRenderer` (the level-88 test and the through-range tests) and `ClassConditionRenderer` (the class condition), composed lazily by `ConditionRenderer` (`Membership`, `Class`), which keeps the generated visitor dispatch, the relation and the sign condition; the visitor is `ConditionRenderer`'s and each leaf's rendering is its part's |
 | `Runtime.CobolDec` | standard-decimal arithmetic; the unscaled helpers | `CobolDec`; `DecUnscaled` | DecUnscaled, the unscaled-Int128 helpers CobolDec owns (its digit count and trailing-zero strip landed first); emitted names unchanged |
-| `Frontend.Preprocessor.ConditionalCompilationProcessor` | `>>IF`/`>>EVALUATE` evaluation, `>>DISPLAY` (the partial), the line walk | `DirectiveEvaluator`; `DisplayDirective` | DirectiveEvaluator.Evaluate(expression, compilation variables) → value |
-| `Frontend.Generated.CobolParserCoreBase` | the ANTLR superclass: the lookahead predicates (`…Ahead`, `Locale`) | `LookaheadPredicates`; `LocalePredicates`; EditionWordPredicates (every member that reads the compile edition, by §8.4's rule, as one set); the type's namespace becomes its folder's | static predicate types the grammar's predicate actions call directly (no forwarding member on the superclass); a grammar change, after the edition-read verdict decides which edition reads stay |
+| `Frontend.Preprocessor.ConditionalCompilationProcessor` (landed: the type is gone) | the text-manipulation stage: the line walk, `>>IF`/`>>EVALUATE`, `>>DEFINE`, `>>DISPLAY`, operand evaluation, the fragment gates and the reports | `TextManipulationDriver` (the entries); `TextManipulationRun` (one run over a text: the walk, the directives with state of their own); `LineSelection` (the IF and EVALUATE frames); `DirectiveEvaluator`; `DirectiveFragmentScreen` (the fragment parses and their gates); `DefineDirective` with `CompilationVariableTable`; `DisplayDirective`; `DirectiveDiagnostics` | DirectiveEvaluator.EvaluateOperand(operand, compilation variables) → value; `LineSelection` answers whether a line is compiled |
+| `Frontend.Parsing.CobolParserCoreBase` (landed: what a parse is given, counts and reports, and the predicate types it holds) | the ANTLR superclass: every predicate and declaration action of the grammar, the speculative readings, the grammar walks | `LookaheadPredicates`; `LocalePredicates`; `WordPredicates` (the one word-text comparison); `DeclaredNames` (what the declaration actions record); `EditionWordPredicates` (every predicate that reads the compile edition); `ContextSensitiveWordScreen`; `SpeculativeReadings` (the interpreter over a copy of the tokens); `ProcedureNameReadings`; the follow walk in `ParserGrammarFacts`, the token extents in `TokenSpan` | the parser holds one instance of each, because a pass has state (the declared names, a memo), and the grammar's actions call it by name (`{Lookahead.boolExprAhead()}?`, `{EditionWords.reservedHere("CRT")}?`); the superclass forwards nothing |
 | `CodeGen.EcEmitter` | per-statement checking state, declarative dispatch (`Dispatch`) | `EcCheckingEmitter`; `DeclarativeDispatchEmitter` | EcCheckingEmitter.Emit(EcStatementInfo, EmitContext); DeclarativeDispatchEmitter.Emit(the unit's declaratives); both read the element's declaratives and EC facts from `EmitContext.Element` (the `ElementEmissionScope` seam), and `EcState` keeps only the run-unit `Active` and the statement's checking state (`Info`, the size-error interlock, `ComposeSizeChecking` as a `Scoped<bool>`) |
 | `Runtime.IO.FileConnector` | the base of the three organizations: the OPEN and CLOSE flow, the §2023:9.1.13 status register, the read-position guards, the file lock and sharing posture, the medium's coded character set; the open mode moved to `OpenModeMachine` (`IO/OpenModeMachine.cs`: whether the connector is open, the mode it is open in or an OPEN attempts, the USE-declarative statement mode, and the one §2023:9.1.13.7 logic-error table that every organization's READ, START, WRITE, REWRITE and DELETE guard, the base's OPEN and CLOSE and the registry's CLOSE, UNLOCK and DELETE FILE ask); the record area moved to `RecordArea` (`IO/RecordArea.cs`: the width, the RECORD VARYING bounds, the maximum size, the national category and the DEPENDING phrase, the current record, and the one fit, trim, fixed form and stored image) | `OpenModeMachine` (landed); `RecordArea` (landed) | `OpenModeMachine.Transition(FileOperation)` → the I-O status the operation is unsuccessful with, or null (the open mode is the machine's own state; a permanent error in effect answers first, the connector's); the connector owns one of each (`Modes`, `Area`), and neither sets an I-O status nor reaches the medium |
 | `CodeGen.GroupImageCodec` | AsImage/FromImage (`Image`), bit images, image initialization; the variable-length carrier (AsVarImage/FromVarImage, the record layout) | `GroupImageCodec`; `BitImageCodec`; `ImageInitializer`. The carrier's rules are runtime operations both lanes call (landed): the component stores `CobolVarGroup.ReceivedDyn` / `StoreTableComponent` / `StoreGroupTableComponent` and the layout builder `CobolContiguousLayout.Of`, which the emitted `FromVarImage` and layout field and the cell-backed `StorageCell.StoreVarGroupAt` and layout share | the AsImage / FromImage entries (existing). Landed: `GroupImageCodec` keeps the run-time faces and the variable-length carrier; `ImageInitializer` is the compile-time seed (`ImageInitOf`, `BackingSeedOver`, `CellDynSeeds`), reached through `FieldInitializer` (the layout holds no `Images` back-edge), `GroupValueSlicer` and the `DataEmitter` facade; the static `BitImageCodec` is the USAGE BIT faces (`EmitBitGroupFaces`, `EmitBitMethods`) and a run's slice (`PackedRunOf`, `EmitRunFromImage`), and `BitAreaOf` is the one §2023:8.5.1.6.3 placement both the face and the seed compose over |
@@ -2190,14 +2189,14 @@ rule whole with its comments and changed no body.
 
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
 disambiguation (`{boolExprAhead()}?`, `{!numericExpressionAhead()}?` …). **The rule:** EDITION STATE is the
-parser's `Edition` (`Parsing/CobolParserCoreBase.cs:26`, whose getter is `protected` so that nothing outside the
-parser can read it, and which the front end sets, `Pipeline/GroupParse.cs` (`NewParser`), to the
+parser's `Edition` (`CobolParserCoreBase.Edition`, whose getter is `internal` so that nothing outside the
+front end can read it, and which the front end sets, `Pipeline/GroupParse.cs` (`NewParser`), to the
 compile edition for the program and to whatever edition a fragment parse is given), any `EditionInfo` value (a
 parameter, or a fixed one: `DirectiveExpressionFragment.cs:45` parses every directive expression at
 `EditionInfo.Latest` on purpose and gates the `>>` facility separately, so "the compile edition" is not what every
 parse reads), and every lexer field the front end primes from one
 (`_caseMappingEdition` and `_reservedNonNames`, set by `TokenRetypes.PrimeLexer` from `edition.Year` and from
-`ReservedNonDataNames(edition, …)`, `TokenRetypes.cs:47-51`). An EDITION READ is a member of `CobolParserCoreBase`, of a
+`ReservedNonDataNames(edition, …)`, `TokenRetypes.cs:47-51`). An EDITION READ is a member of `CobolParserCoreBase` or of a predicate type it holds (`EditionWordPredicates` above all), of a
 committed `CobolParserCore` partial or a parser grammar's `@members`, of the lexer's hand-written superclass
 `CobolLexerBase` (`Parsing/CobolLexerBase.cs`: the lexer has the parser's shape, `superClass` in
 `CobolLexer.g4` and no `@members`), any lexer `@members` and its partials, or of the retype stage (`TokenRetypes`, which primes the lexer and decides the re-lex) — a member of a
@@ -2275,8 +2274,8 @@ follows rule order, so a split lexer would move token precedence with the import
 
 **Kept:** no left-edge semantic predicate in a lexer mode; the edition reads are what the rule above computes, each
 site with its verdict (§2023:8.9 word status, or a construct gate), so a new read under any name (a new spelling, a new
-`reservedHere` site, a new member, a new action or listener call) is adjudicated and recorded with its verdict (the
-Move takes those members as one set, so they live in one type). The verdict: every read is word status except three
+`reservedHere` site, a new member, a new action or listener call) is adjudicated and recorded with its verdict (those
+members are one set and live in one type, `EditionWordPredicates`). The verdict: every read is word status except three
 construct gates on the declined A.4 surface (`validationClause`, `validateValidPhrase`'s INVALID arm,
 `applyCommitClause`), recorded as D7 defects and since removed (the union grammar, VersionConformancePass naming the
 edition), so the recorded set holds none; `Generated/` is a build output, never committed, regenerated by the csproj's

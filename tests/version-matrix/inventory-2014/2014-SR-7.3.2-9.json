@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.2-9",
  "rule-digest": "4877785bcbc7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine",
  "test-ref": "conformance:cases/7.3-Compiler-directives/w59h-imp-directive-undefined; conformance:cases/7.3-Compiler-directives/pb1366-define-name-is-directive-word-imp",
  "notes": "§2014:7.3.2 SR9. IMP is reserved (pb1366: >>DEFINE IMP refused, it would compile otherwise); no IMP directive is defined (w59h: COBOL9509 at 2014)."
 }

@@ -385,7 +385,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 2: the frontend-inline options (emitted in ConditionalCompilationProcessor, never reach the bound tree) ──
+    // ── Incr 2: the frontend-inline options (emitted in TextManipulationRun, never reach the bound tree) ──
 
     // c EVALUATE (§2023:7.3.15.4 GR4c) — a >>EVALUATE directive carrying both a >>WHEN and a >>WHEN OTHER.
     private static string EvaluateDirectiveProgram(string otherArm) =>

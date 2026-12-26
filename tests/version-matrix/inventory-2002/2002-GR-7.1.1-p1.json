@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.1.1-p1",
  "rule-digest": "344846546893",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7.1.1-p1",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-7.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence tells the reader where to find the meaning of language elements that clause 7 uses without defining them (§2002:7.1.1 p1). It states no requirement of its own: each element's behaviour is required by the clause 8 rule that defines it. No compiler behaviour or program can violate the cross-reference apart from violating one of those rules."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.10.3-4",
  "rule-digest": "d8d306eb67e0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#Standard2002; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ReplaceSelected",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#Standard2002; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#ReplaceSelected",
  "test-ref": "conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/pb5575-ct-arith-32-digit-truncation; conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/pb7902_copy_replacing_selected_lines_2002",
  "notes": "§2002:7.2.10.3 GR4 compares the selection subject with each WHEN value; an arithmetic expression subject is evaluated by the 32-digit standard arithmetic of §2002:7.2.5.2 GR1 (kb/Work PB5575). The witness's EVALUATE 2 / 3 * 3 selects WHEN 1."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-7.3.16.4-3",
  "rule-digest": "aabfe1b61329",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ReplaceSelected",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#ReplaceSelected",
  "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/7.3.16-IF/pb1006-source-format-false-path-below-2002; conformance:cases/7.3.16-IF/GR-7_3_16_4-3; conformance:cases/7.2.3-COPY/pb7902_copy_replacing_across_false_path; conformance:cases/7.2.3-COPY/pb7902_copy_replacing_selected_lines",
  "editions": "2002,2014,2023",
  "notes": "kb/Work/PB1006 (RETIRED 2026-09-22): a FALSE constant-conditional-expression omits text-1 and includes text-2 (golden L2). The omitted text's SOURCE FORMAT directive is still processed, per 7.2.1 Step 1 (golden L3).",

@@ -222,7 +222,7 @@ defined and made available on a processor*" (`--check` OK). WiseOwl COBOL's spec
    script title-case, a region upper-case, the `-u-` extension lower-case. `LocaleIdentification.Normalize` owns the
    POSIX half (`C` / `POSIX` / `INVARIANT`, `.codeset`, `@modifier`) and hands the rest to `LocaleTag`; the CLDR
    loader's tag (`CldrLocaleTag`, which reads the extension's collation keys), the `.tailor` lookup, the CLDR file
-   names, `LocaleFacts`' culture lookup and the engine's cache all read `LocaleTag`, so no second spelling rule exists. The `.tailor` lookup walks the same CLDR inheritance chain as the data (`CldrLocaleLoader.Chain`, via `TailoringRules.Candidates`: `nb` → `no`, `es-MX` → `es-419` → `es`, script truncation), so a site `no.tailor` applies to `nb` and no second chain exists.
+   names, `LocaleFacts`' culture lookup and the engine's cache all read `LocaleTag`, so no second spelling rule exists. The `.tailor` lookup walks the same CLDR inheritance chain as the data (`CldrLocaleLoader.Chain`, via `TailoringSearch.Candidates`: `nb` → `no`, `es-MX` → `es-419` → `es`, script truncation), so a site `no.tailor` applies to `nb` and no second chain exists.
    The engine resolves each canonical tag once (`LocaleCollationResolver.ResolveLocale` → `ResolvedLocaleCollation`, which also
    carries the availability verdict and the collator), and the host's `LocaleManager` normalizes a name by this same
    L1 rule and returns that resolution: a host and a program select the same locale by the same spellings.
@@ -1191,7 +1191,7 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | Module | Change |
 |---|---|
 | `WiseOwl.Cobol.Frontend/Grammar/**` | G1–G5 (§5); delete the `computerAttributes` sink |
-| `WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs` | `localeClauseAhead()` stays; add the analogous OBJECT-COMPUTER predicate if needed |
+| `WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs` | `localeClauseAhead()` stays; add the analogous OBJECT-COMPUTER predicate if needed |
 | `Compiler/Binding/SpecialNamesBinder.Locales.cs` and `SpecialNamesBinder.Alphabets.cs` | LOCALE clause arm: declare instead of reject; ALPHABET `IS LOCALE`; ORDER TABLE |
 | `Compiler/Binding/CollatingModel.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
 | `Compiler/Binding/Model/LocaleRef.cs`, `LocaleSymbol.cs` | NEW |

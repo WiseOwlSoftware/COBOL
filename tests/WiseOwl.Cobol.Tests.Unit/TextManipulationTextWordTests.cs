@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// text-word is, how two text-words compare (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c) and that the COPY
 /// statement is PARSED from its §2023:7.2.3.2 general format, not hand-scanned to the next '.'. Every expectation is
 /// derived from the cited rule, and every case goes through the real merged driver
-/// (<see cref="ConditionalCompilationProcessor.ProcessWithCopy"/>), so COPY and REPLACE are exercised on the one path
+/// (<see cref="TextManipulationDriver.ProcessWithCopy"/>), so COPY and REPLACE are exercised on the one path
 /// the compiler runs.
 /// </summary>
 public sealed class TextManipulationTextWordTests : IDisposable
@@ -28,7 +28,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: false);
-        string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
+        string text = TextManipulationDriver.ProcessWithCopy(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);
     }

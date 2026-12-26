@@ -19,6 +19,6 @@
     "<c>&gt;&gt;WHEN</c> after <c>&gt;&gt;WHEN OTHER</c>, an <c>&gt;&gt;EVALUATE</c> with no <c>&gt;&gt;WHEN</c>,",
     "text between <c>&gt;&gt;EVALUATE</c> and its first <c>&gt;&gt;WHEN</c>, a directive left open at the end of its",
     "library text or source text, or phrases of one directive written in different library texts.",
-    "<c>ConditionalCompilationProcessor</c>'s frame stack is its only reporter."
+    "<c>LineSelection</c>'s frame stack is its only reporter."
   ]
 }

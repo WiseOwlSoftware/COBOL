@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE RANK OF A DIAGNOSIS HINT, the order <see cref="ParseErrorDiagnoses.BuildMessage"/> takes hints
-/// in and the one test of what is STRUCTURAL (<see cref="ParseErrorDiagnoses.DiagnosticHint.IsStructural"/>: this rank or a
+/// <summary>⛔ THE RANK OF A DIAGNOSIS HINT, the order <see cref="ParseErrorReport.BuildMessage"/> takes hints
+/// in and the one test of what is STRUCTURAL (<see cref="DiagnosticHint.IsStructural"/>: this rank or a
 /// lower one), never a bare integer an arm chose by hand.</summary>
 internal enum HintRank
 {

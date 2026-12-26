@@ -112,8 +112,6 @@ WHOLE_FILE_UNREADABLE = {
         "line 72: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Frontend/Parsing/OffendingPosition.cs":
         "line 97: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
-    "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs":
-        "line 526: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs":
         "line 186: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
 }

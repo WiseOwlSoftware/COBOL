@@ -7,7 +7,7 @@ this one shows how they fit and what a program pays.
 
 | Subsystem | Folder | One line |
 |---|---|---|
-| **Collation engine** | `Collation/` | the derived CLDR/UCA table (`CollationTable`), the streaming comparison and keys (`Collator`, `CollationKey`), the façade (`CollationEngine`); `.tailor` site overrides (`TailoringRules`) |
+| **Collation engine** | `Collation/` | the derived CLDR/UCA table (`CollationTable`), the streaming comparison and keys (`Collator`, `CollationKey`), the façade (`CollationEngine`); `.tailor` site overrides (`TailoringRules`, found by `Locale/TailoringSearch`) |
 | **CLDR locale loader** | `Collation/Cldr/` | every CLDR collation file (135 locales), the rule-syntax parser, the builder that turns rules into a locale's table + settings |
 | **Locale selection** | `Collation/Locale/` | `LocaleManager` (select for the run unit; reports the engine's `ResolvedLocaleCollation`) — over the run unit's ONE `LocaleState`; every locale spelling is canonicalized by `Globalization/LocaleTag` |
 | **Key cache** | `Collation/Cache/` | `CollationKeyCache` per collator — SORT/MERGE and INDEXED keys through it |
@@ -80,7 +80,7 @@ keys whole texts.
         ▼  CldrTailoringBuilder.Build: rules → weights (insertions, renumbering, reordering, case bits) +
         │  CollationOptions (strength, alternate/maxVariable, caseFirst, backwards); CollationTable.Rebuild closes it
         │  canonically (the one table-building step both front-ends use)
-        ▼  TailoringRules.ForLocale (a .tailor for the tag or its language — the site override) → WithTailoring
+        ▼  TailoringSearch.ForLocale (a .tailor for the tag or its language — the site override) → WithTailoring
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │

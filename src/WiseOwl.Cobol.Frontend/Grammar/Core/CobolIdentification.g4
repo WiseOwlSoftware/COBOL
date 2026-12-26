@@ -241,7 +241,7 @@ entryConventionClause
 // entry-convention-name-1 is a SYSTEM-NAME (§2023:8.3.2.3.1), which §2023:8.3.2.1 SR1 forbids a reserved word to be, so it
 // stays a cobolWord the §2023:8.9 funnel screens.
 entryConventionName
-    : {wordAhead("COBOL")}? formatWord
+    : {Words.wordAhead("COBOL")}? formatWord
     | nnCobolWord1=cobolWord
     ;
 

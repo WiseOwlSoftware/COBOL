@@ -32,7 +32,7 @@ internal static class ExpressionSymbolPairs
     {
         var secondTable = BinaryOperator(second, edition);
         if (secondTable is null && second.Type != Core.RPAREN) return null;
-        if (Before(stream, second.TokenIndex) is not { } first) return null;
+        if (TokenSpan.PreviousDefault(stream, second.TokenIndex) is not { } first) return null;
 
         Table table;
         if (OperatorTable(first, edition) is { } firstTable)
@@ -133,7 +133,7 @@ internal static class ExpressionSymbolPairs
     internal static IToken? OpenParenthesisAround(ITokenStream stream, IToken token)
     {
         int closed = 0;
-        for (var t = Before(stream, token.TokenIndex); t is not null && t.Type != Core.DOT; t = Before(stream, t.TokenIndex))
+        for (var t = TokenSpan.PreviousDefault(stream, token.TokenIndex); t is not null && t.Type != Core.DOT; t = TokenSpan.PreviousDefault(stream, t.TokenIndex))
             if (IsRightParenthesis(t)) closed++;
             else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN && closed-- == 0) return t;
         return null;
@@ -143,9 +143,8 @@ internal static class ExpressionSymbolPairs
     internal static bool IsClosedLater(ITokenStream stream, IToken token)
     {
         int opened = 0;
-        for (int i = token.TokenIndex; stream.Get(i) is { } t && t.Type is not (Core.DOT or TokenConstants.EOF); i++)
-            if (t.Channel != TokenConstants.DefaultChannel) continue;
-            else if (IsRightParenthesis(t) && opened-- == 0) return true;
+        for (IToken? t = token; t is not null && t.Type is not (Core.DOT or TokenConstants.EOF); t = TokenSpan.NextDefault(stream, t.TokenIndex))
+            if (IsRightParenthesis(t) && opened-- == 0) return true;
             else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN) opened++;
         return false;
     }
@@ -156,16 +155,8 @@ internal static class ExpressionSymbolPairs
     /// parentheses skipped, or null.</summary>
     private static Table? EnclosingOperator(ITokenStream stream, IToken open, EditionInfo edition)
     {
-        var t = Before(stream, open.TokenIndex);
-        while (t?.Type == Core.LPAREN) t = Before(stream, t.TokenIndex);
+        var t = TokenSpan.PreviousDefault(stream, open.TokenIndex);
+        while (t?.Type == Core.LPAREN) t = TokenSpan.PreviousDefault(stream, t.TokenIndex);
         return t is null ? null : OperatorTable(t, edition);
-    }
-
-    /// <summary>The token of the parse before the one at <paramref name="index"/>, or null.</summary>
-    private static IToken? Before(ITokenStream stream, int index)
-    {
-        for (int i = index - 1; i >= 0; i--)
-            if (stream.Get(i) is { Channel: TokenConstants.DefaultChannel } t) return t;
-        return null;
     }
 }

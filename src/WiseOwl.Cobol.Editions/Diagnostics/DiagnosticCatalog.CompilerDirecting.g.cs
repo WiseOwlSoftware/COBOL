@@ -234,7 +234,7 @@ public static partial class DiagnosticCatalog
     /// <c>&gt;&gt;WHEN</c> after <c>&gt;&gt;WHEN OTHER</c>, an <c>&gt;&gt;EVALUATE</c> with no <c>&gt;&gt;WHEN</c>,
     /// text between <c>&gt;&gt;EVALUATE</c> and its first <c>&gt;&gt;WHEN</c>, a directive left open at the end of its
     /// library text or source text, or phrases of one directive written in different library texts.
-    /// <c>ConditionalCompilationProcessor</c>'s frame stack is its only reporter.</summary>
+    /// <c>LineSelection</c>'s frame stack is its only reporter.</summary>
     public static readonly DiagnosticDescriptor DirectiveStructureViolation = new(
         "COBOL2649", "directive-structure-violation", DiagnosticSeverity.Error,
         "A conditional-compilation directive breaks the structure of its general format. ISO §2023:7.3.16.2: "
@@ -247,7 +247,7 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a
     /// DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and
-    /// the DEFINE arm of <c>ConditionalCompilationProcessor</c> and the defined-condition evaluation are its callers.</summary>
+    /// <c>DefineDirective</c> and the defined-condition evaluation are its callers.</summary>
     public static readonly DiagnosticDescriptor DirectiveWordAsName = new(
         "COBOL2650", "directive-word-as-compilation-variable-name", DiagnosticSeverity.Error,
         "A compilation-variable-name is the same as a compiler-directive word. ISO §2023:7.3.11.3 SR1: "
@@ -260,7 +260,7 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL2651 — a DEFINE directive does not match its general format: no
     /// compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after
-    /// OFF. The DEFINE arm of <c>ConditionalCompilationProcessor</c> is its only reporter.</summary>
+    /// OFF. <c>DefineDirective</c> is its only reporter.</summary>
     public static readonly DiagnosticDescriptor DefineDirectiveMalformed = new(
         "COBOL2651", "define-directive-malformed", DiagnosticSeverity.Error,
         "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 "
@@ -435,7 +435,7 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL9509 — the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
     /// which §2023:7.3.3 SR9 reserves for the implementor and WiseOwl COBOL defines no directive for (Annex A.1 item 30).
-    /// <c>ConditionalCompilationProcessor</c> is its only reporter, at an edition that has directives, and consumes the line: in every branch for a misspelled word or none
+    /// <c>TextManipulationRun</c> is its only reporter, at an edition that has directives, and consumes the line: in every branch for a misspelled word or none
     /// (§2023:7.2.1), in a compiled branch for IMP.</summary>
     public static readonly DiagnosticDescriptor UnknownCompilerDirective = new(
         "COBOL9509", "unknown-compiler-directive", DiagnosticSeverity.Error,

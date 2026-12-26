@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.10.3-6",
  "rule-digest": "713200be448b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt1_other_nomatch; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-6",
  "notes": "§2014:7.3.10.3 GR6 (format 1). Run at --std 2014, both match. A break would print the B-WRONG lines before B-AFTER-NO-OTHER (l1c07 fmt1) or TWO/THREE between START and END (GR-..-6). Arms: no TRUE WHEN and no WHEN OTHER: B leg and GR-..-6; no TRUE WHEN with WHEN OTHER, text-1 omitted: A leg (A-WRONG lines). A TRUE WHEN without WHEN OTHER keeps its text-1 under §2014:7.3.10.3 GR4, not this rule."
 }

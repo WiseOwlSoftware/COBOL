@@ -155,15 +155,8 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
             TextSpan.Empty);
     }
 
-    /// <summary>The token before <paramref name="token"/> on the parser's default channel, or null when there is none or no
-    /// stream to ask (a report made outside a parse).</summary>
-    private static IToken? PreviousToken(IRecognizer? recognizer, IToken token)
-    {
-        if (recognizer is not Parser { TokenStream: { } stream } || token.TokenIndex <= 0) return null;
-        for (int i = token.TokenIndex - 1; i >= 0; i--)
-            if (stream.Get(i) is { Channel: TokenConstants.DefaultChannel, StopIndex: var stop, StartIndex: var start } found
-                && stop >= start)
-                return found;
-        return null;
-    }
+    /// <summary>The token written before <paramref name="token"/> (<see cref="TokenSpan.PreviousWritten"/>), or null when there is
+    /// none or no stream to ask (a report made outside a parse).</summary>
+    private static IToken? PreviousToken(IRecognizer? recognizer, IToken token) =>
+        recognizer is Parser { TokenStream: { } stream } ? TokenSpan.PreviousWritten(stream, token.TokenIndex) : null;
 }

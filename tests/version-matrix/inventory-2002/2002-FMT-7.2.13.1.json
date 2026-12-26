@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-7.2.13.1",
  "rule-digest": "c1e690448ff2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#TextManipulationDriver",
  "test-ref": "conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-FMT-7_2_13_1; conformance:cases/7.3.13-EVALUATE/pb1363_omitted_branch_directives_legal; conformance:cases/7.3.16-IF/conditional_compilation",
  "notes": "§2002:7.2.13.1 >>IF constant-conditional-expression [text-1] [>>ELSE [text-2]] >>END-IF. 2002-FMT-7_2_13_1 (relation, ELSE) picks the TRUE/SMALL branches at 2002 (MATCH); pb1363_omitted_branch_directives_legal (accept 2002) covers omitted branches; conditional_compilation covers IS DEFINED with ELSE. The refuter's lead (>>IF POP IS NOT DEFINED refused COBOL2650) is fixed on the pinned build: it prints POP-UNDEF and ABC (POP is not a 2002 compiler-directive word, §2002:8.12; the defined condition's §2002:7.2.7.3.2 SR1 forbids only directive words). Extra draft drafts/w2s10/2002-FMT-7.2.13.1_defined_noelse.cob (POP/PUSH names, no ELSE, empty text-1) MATCHes."
 }

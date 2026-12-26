@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7-p6",
  "rule-digest": "cdcb10d4eca5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7-p6",
  "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2002-GR-7-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says \"The implementor defines the stage during which actions associated with listings, if any, take place\" (§2002:7 p6), so the stage is the implementor's term (§2002:B.1 item 165, shared with register item DOC-A.1-200). The determination is that the text manipulation stage records LISTING, PAGE and COPY SUPPRESS and the listing applies them after compilation. Whatever stage a compiler's actions took place in would be the stage its implementor defined, so no behaviour can make the sentence false. The derivation is contingent on that register entry."
 }

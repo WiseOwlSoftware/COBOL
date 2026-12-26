@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// four editions, so its expected set holds the 2002 boolean operators at COBOL-85 and the 2023 shift operators below
 /// 2023 — words ISO §2023:8.9 has not reserved there, which §2023:8.3.2.1 makes user-defined words. A keyword is named only where
 /// <c>theEditionPrints</c> says a general format of the compile edition can print it
-/// (<c>CobolParserCoreBase.PrintsKeyword</c>: not a word the §2023:8.9 table or the §2023:8.10 row's <c>Introduced</c> edition
+/// (<c>EditionWordPredicates.PrintsKeyword</c>: not a word the §2023:8.9 table or the §2023:8.10 row's <c>Introduced</c> edition
 /// proves a LATER edition introduced).</para>
 /// <para>⛔ AND EXCEPT FOR AN ELEMENT THE EDITION PRINTS ELSEWHERE ONLY, OR NOWHERE. A literal class or an operator a later edition added
 /// (a national literal, the concatenation operator) is no word a table reserves; a word the edition reserves for another place

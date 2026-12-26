@@ -191,7 +191,7 @@ public sealed class ReservedWordSet
 
     /// <summary>⛔ THE §2023:8.9 USER-DEFINED-WORD SLOT ADMISSION RULE — true when a compile at
     /// <paramref name="edition"/> may read <paramref name="upperWord"/> as a user-defined word. The frontend's
-    /// token-level reservation gate (<c>CobolParserCoreBase.userWordHere</c> → <c>ReservationGateRewriter</c>)
+    /// token-level reservation gate (<c>EditionWordPredicates.userWordHere</c> → <c>ReservationGateRewriter</c>)
     /// IS this predicate, so the gate and the §2023:8.9 funnel cannot disagree about which occurrences are names (§2023:8.3.2.1 SR1:
     /// "Reserved words shall not be used as user-defined words or system-names").
     /// <para>⛔ THE MIGRATION MODE IS NOT A BLANKET EXEMPTION, and writing it as one (<c>Permissive || …</c> in the

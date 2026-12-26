@@ -37,7 +37,7 @@ public static class DirectiveStateRegistry
             "The reference format of the following text (§2023:7.3.24.3 GR1) — the normalizer's running segment format, which "
             + "§2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL reach through ImplicitFormatOps (kb/Work PB1066). Each text is "
             + "normalized on its own, and what one saves reaches the others through SavedFormatFlow (kb/Work PB8026)."),
-        new(Constructs.DefineDirective2002, [nameof(ConditionalCompilationProcessor)],
+        new(Constructs.DefineDirective2002, [nameof(CompilationVariableTable)],
             [nameof(DirectiveResults.CompilationVariables)],
             "The compilation-variable table — every instance at once (§2023:7.3.22.4 GR3, §2023:7.3.20.4 GR1: \"all instances "
             + "of that directive are restored\") — held by the conditional-compilation driver for the directives it "
@@ -48,11 +48,11 @@ public static class DirectiveStateRegistry
         new(Constructs.RefModZeroLength2023, [nameof(RefModZeroLengthDirectiveProcessor)],
             [nameof(DirectiveResults.RefModZeroLengthEvents)],
             "The zero-length allowance toggles (§2023:7.3.23.3), folded per reference-modification site by the binder's OnOffDirectiveState."),
-        new(Constructs.Flag02Directive2014, [nameof(FlagDirectiveProcessor), nameof(ConditionalCompilationProcessor)],
+        new(Constructs.Flag02Directive2014, [nameof(FlagDirectiveProcessor), nameof(TextManipulationRun)],
             [nameof(DirectiveResults.FlagEvents)],
             "The FLAG-02 option toggles (§2023:7.3.14.4) — bound options folded by FlagState, frontend-inline options by "
             + "the conditional-compilation driver's running scan."),
-        new(Constructs.Flag14Directive2023, [nameof(FlagDirectiveProcessor), nameof(ConditionalCompilationProcessor)],
+        new(Constructs.Flag14Directive2023, [nameof(FlagDirectiveProcessor), nameof(TextManipulationRun)],
             [nameof(DirectiveResults.FlagEvents)],
             "The FLAG-14 option toggles (§2023:7.3.15.4) — bound options folded by FlagState, frontend-inline options by "
             + "the conditional-compilation driver's running scan."),
@@ -69,7 +69,7 @@ public static class DirectiveStateRegistry
             "NONE HELD: WiseOwl COBOL defines no call-convention-name (DOC-A.1-68), so COBOL — the §2023:7.3.9.3 GR1 "
             + "default — is the only operand the directive's row admits (any other word is COBOL1911, kb/Work "
             + "PB1383), every name is processed under GR2 a), and no call-convention state exists for a PUSH to save."),
-        new(Constructs.ListingDirective2002, [nameof(ConditionalCompilationProcessor)], [],
+        new(Constructs.ListingDirective2002, [nameof(TextManipulationRun)], [],
             "The ON/OFF state of the source listing (§2023:7.3.18.3 GR2, GR4, GR5), held by the conditional-compilation driver, "
             + "which meets the directive and restores the state at the end of each library text (§2023:7.2.3.4 GR5). It "
             + "reaches the listing as the trace's state changes (TextStageTrace.ListingSwitches, DESIGN-listing.md section "

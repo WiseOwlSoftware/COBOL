@@ -103,7 +103,7 @@ public sealed class CobolWordsDriftTests
 
         string g4 = File.ReadAllText(GeneratedWordsG4());
         Assert.DoesNotContain("userWordHere", g4);
-        Assert.Contains("{ gatedDeclaration(TokenStream.LT(-1)); }", g4);
+        Assert.Contains("{ EditionWords.gatedDeclaration(TokenStream.LT(-1)); }", g4);
 
         // Confidence alignment (the generator's RW-3 throw, asserted from the other side): the token-level gate
         // keys on userWordHere() = !IsReservedAt (outside the migration mode), which is confidence-blind, while the §2023:8.9 funnel only REPORTS
@@ -155,7 +155,7 @@ public sealed class CobolWordsDriftTests
         Assert.True(missing.Count == 0 && stray.Count == 0,
             $"keyword rule drift: missing [{string.Join(",", missing)}] stray [{string.Join(",", stray)}] — re-run scripts/gen-cobol-words.ps1");
         foreach (var (rule, token) in expected)
-            Assert.Equal($"    : {token}\n    | {{wordAhead(\"{ToWord(token)}\")}}? IDENTIFIER\n", generated[rule]);
+            Assert.Equal($"    : {token}\n    | {{Words.wordAhead(\"{ToWord(token)}\")}}? IDENTIFIER\n", generated[rule]);
         var gated = DerivedGateSet();
         var ungated = rows.Where(t => !gated.Contains(t)).Order(StringComparer.Ordinal).ToList();
         Assert.True(ungated.Count == 0, $"keywordWhereFree on word(s) the gate never retypes: [{string.Join(",", ungated)}]");

@@ -2,7 +2,7 @@
  "rule-id": "GR-7.1-T2.4",
  "rule-digest": "11cd31f08632",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay; docs/CONFORMANCE.md#DOC-A.1-53",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DisplayDirective.cs#ApplyDisplay; docs/CONFORMANCE.md#DOC-A.1-53",
  "test-ref": "unit:DisplayDirectiveTests.ADisplayInAnOmittedBranch_TransfersNothing; unit:DisplayDirectiveTests.SeveralDirectives_TransferInTheOrderMet; unit:DisplayDirectiveTests.ADisplayBetweenTwoDefines_SeesTheValueInEffectThere",
  "editions": "2023",
  "notes": "§2023:7.3.12.1 leaves the stage of the DISPLAY directive to the implementor, determined in DOC-A.1-53 (during text manipulation). Arms: processed in order with DEFINE (a DISPLAY between two values of one variable shows the value in effect at its place), a DISPLAY in an omitted branch of IF transfers nothing, several directives transfer in the order met. The output is compile-time output, so the witnesses are unit tests at 2023."

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// specifying a FROM phrase" (§2002:7.1; §2014:7.2; §2023:7.2.1, the same words). The false path is part of the initial
 /// text: step 1 lets its lines "be omitted from the expanded compilation group", which says what the group holds, not that
 /// the text it was made from may break the rule. So the conditional-compilation driver hands each run of omitted lines here
-/// (<c>ConditionalCompilationProcessor.Run.Render</c>), and the elements no other stage reads there are judged:
+/// (<c>TextManipulationRun.Render</c>), and the elements no other stage reads there are judged:
 /// <list type="bullet">
 /// <item>COPY statements, by the parse of an included one, without their library text
 /// (<see cref="CopyProcessor.CheckOmittedCopyStatements"/>);</item>

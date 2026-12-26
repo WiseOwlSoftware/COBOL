@@ -35,7 +35,7 @@ fileControlParagraph
 // — OPEN/CLOSE take file-name LISTS, and re-admitting the word there would let a list absorb the next
 // statement's leading keyword again (the PB693 defect). DataBinder reads `grp.fileName()` null-safely.
 fileControlClauseGroup
-    : SELECT OPTIONAL? (defFileName1=fileName | defReservedGatedWord1=reservedGatedWord) { declareName(TokenStream.LT(-1)); }   // keywordContinuesHere (kb/Work PB805)
+    : SELECT OPTIONAL? (defFileName1=fileName | defReservedGatedWord1=reservedGatedWord) { Declared.declareName(TokenStream.LT(-1)); }   // keywordContinuesHere (kb/Work PB805)
       fileControlClauses*
       DOT
     ;
@@ -115,7 +115,7 @@ fileControlClauses
 // clauses that print the same pair (ForPhrasePairDriftTests).
 fileCollatingSequenceClause
     : COLLATING? SEQUENCE
-      ( OF ({!keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
+      ( OF ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
       | collatingForPhrase+                         // Format 1: {FOR ALPHANUMERIC | FOR NATIONAL} IS alphabet-name …
       | IS? refCobolWord2=cobolWord refCobolWord3=cobolWord?                    // Format 1: IS alphabet-name-1 [alphabet-name-2]
       )
@@ -342,7 +342,7 @@ ioControlParagraph
 // tells them apart (SR1 vs SR3), so the binder classifies each operand. COMMIT stays the required anchor, so the
 // clause can never match on APPLY alone: its predicate leaves an APPLY without COMMIT to the name slots of the lists.
 applyCommitClause
-    : {applyCommitAhead()}? APPLY COMMIT ON? ({!keywordContinuesHere()}? refDataReference1=dataReference)*
+    : {Lookahead.applyCommitAhead()}? APPLY COMMIT ON? ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)*
     ;
 
 ioControlClause
@@ -371,7 +371,7 @@ ioControlClause
 // AREA and FOR are optional words (Format 1 `SAME AREA FOR file-1 …` underlines only SAME), so the
 // "SAME AREA" clause may be written `SAME file-1 file-2` (as SQ206A does). Files may be comma-separated.
 sameClause
-    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName ({!keywordContinuesHere()}? COMMA? refFileName2=fileName)*
+    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName ({!EditionWords.keywordContinuesHere()}? COMMA? refFileName2=fileName)*
     ;
 
 // MULTIPLE FILE TAPE clause (obsolete; removed from later standards). Describes several files sharing
@@ -383,7 +383,7 @@ sameClause
 // it is optional HERE, and CONTAINS optional on its own, so `MULTIPLE FILE [TAPE] [CONTAINS].` with no file parses and
 // reaches FileControlBinder.ScreenMultipleFileClause, which reports the missing file-name as COBOL5944 (kb/Work PB7394).
 multipleFileClause
-    : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
+    : multipleKeyword FILE TAPE? CONTAINS? (refMultipleFileTapeEntry1=multipleFileTapeEntry ({!EditionWords.keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
 
 multipleFileTapeEntry
@@ -427,7 +427,7 @@ openStatement
     ;
 
 openClause
-    : openMode (sharingPhrase)? ({editionHasRetryPhrase() || retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
+    : openMode (sharingPhrase)? ({EditionWords.editionHasRetryPhrase() || Lookahead.retryPhraseAhead()}? retryPhrase)? openFileSpec+   // both phrases superset-parsed, gated in the VersionConformancePass parse arm (Check(FileSharingClause2002) / VisitRetryPhrase → Check(RetryPhrase2002)). SHARING is unambiguous; RETRY sits in the openFileSpec+ name-list, so below 2002 (where RETRY is a legal §2023:8.9 user word) the forward-detect retryPhraseAhead() only enters the phrase on an UNAMBIGUOUS numeric tail (n TIMES | FOR? n SECONDS — an integer can never be a file name) with a file name still to follow; RETRY FOREVER / bare RETRY stay file names (fail-safe).
     ;
 
 // COBOL-2002 OPEN SHARING phrase (ISO §2023:14.9.27) — overrides the file-control SHARING clause for this OPEN.
@@ -1055,7 +1055,7 @@ inspectTallyingItem
 // operand declines both and the operand loop ends.
 inspectCountPhrase
     : CHARACTERS inspectDelimiters?
-    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({IsBareInspectOperand() && !keywordContinuesHere()}? inspectCountOperand)*
+    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({Lookahead.IsBareInspectOperand() && !EditionWords.keywordContinuesHere()}? inspectCountOperand)*
     ;
 
 // ⛔ EVERY INSPECT OPERAND AFTER identifier-1 IS A SENDING OPERAND. §2023:14.9.22.2 writes each as `identifier-n |
@@ -1080,7 +1080,7 @@ inspectReplacingPhrase
 // to make the adjective optional at every pair, so `REPLACING "A" BY "Z"` and a bare pair after CHARACTERS parsed.
 inspectReplacingItem
     : CHARACTERS BY sendingOperand inspectDelimiters?
-    | (ALL | LEADING | FIRST | TRAILING) inspectReplacingPair ({IsBareInspectReplacingPair()}? inspectReplacingPair)*
+    | (ALL | LEADING | FIRST | TRAILING) inspectReplacingPair ({Lookahead.IsBareInspectReplacingPair()}? inspectReplacingPair)*
     ;
 
 inspectReplacingPair

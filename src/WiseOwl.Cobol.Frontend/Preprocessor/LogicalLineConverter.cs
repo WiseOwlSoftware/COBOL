@@ -199,7 +199,7 @@ public static class LogicalLineConverter
     /// switch — the following text was then read in the wrong format.</para>
     /// <para>Where the edition has compiler directives (<c>HasCompilerDirectives</c>, 2002 on) this stage CONSUMES the
     /// &gt;&gt;SOURCE FORMAT line (it must — the following segment's reference format depends on it), so the line never
-    /// reaches the shared directive-recognition point in ConditionalCompilationProcessor, and the operand check
+    /// reaches the shared directive-recognition point in TextManipulationRun, and the operand check
     /// (COBOL1911) is asked here. Where it has none (--std 85) no directive line is recognized at all:
     /// the line stays text and the driver emits the COBOL0900 introduction gate
     /// (source-format-directive-2002), once, with the operand check. Both are silent when the conversion

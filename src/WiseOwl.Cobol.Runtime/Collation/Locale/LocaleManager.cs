@@ -59,7 +59,7 @@ public static class LocaleManager
         if (resolved.Failure is { } failure) throw failure;
         if (!resolved.IsAvailable)
             throw new CultureNotFoundException(nameof(localeName), resolved.Tag,
-                $"locale '{resolved.Tag}' is not selectable: no CLDR collation data of its own ({CldrLocaleLoader.DescribeSearch()}), no tailoring file ({TailoringRules.DescribeSearch(resolved.Tag)}) and not a culture .NET recognizes");
+                $"locale '{resolved.Tag}' is not selectable: no CLDR collation data of its own ({CldrLocaleLoader.DescribeSearch()}), no tailoring file ({TailoringSearch.DescribeSearch(resolved.Tag)}) and not a culture .NET recognizes");
         return resolved;
     }
 
@@ -74,7 +74,7 @@ public static class LocaleManager
     /// <c>.tailor</c> file in the searched directories (<c>WISEOWL_COBOL_COLLATION_DIR</c>, <c>Collation/</c> and
     /// <c>Collation/Locales/</c> beside the application). Canonical tags, sorted, distinct.</summary>
     public static IReadOnlyList<string> TailoredLocales =>
-        Canonical(TailoringRules.EmbeddedNames().Concat(TailoringRules.SearchDirectories().SelectMany(TailoringRules.TailoringsIn)));
+        Canonical(TailoringSearch.EmbeddedNames().Concat(TailoringSearch.SearchDirectories().SelectMany(TailoringSearch.TailoringsIn)));
 
     /// <summary>The locales with CLDR collation data of their own — every file in the embedded CLDR pack ("de-AT",
     /// "sr-Latn", "zh-Hant") plus every <c>.xml</c>/<c>.json</c> in a site CLDR directory (<c>WISEOWL_COBOL_CLDR_DIR</c>,

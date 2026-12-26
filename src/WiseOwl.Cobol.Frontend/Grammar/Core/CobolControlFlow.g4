@@ -66,7 +66,7 @@ performInlineHead
 // LOCATION (the continuity invariant — LOCATION remains a cobolWord at every edition).
 performLocationPhrase
     : WITH LOCATION
-    | {editionHasExceptionCheckingPerform()}? LOCATION
+    | {EditionWords.editionHasExceptionCheckingPerform()}? LOCATION
     ;
 
 // A Format-3 WHEN phrase (§2023:14.9.28.2). Two DISJOINT operand forms; each operand list's CONTINUATION is bounded
@@ -86,12 +86,12 @@ performWhenPhrase
 // statement, not a period, follows it), where USE Format 1's `useOnTarget` list is not.
 performWhenModeList
     : openMode
-    | refFileName1=fileName ({whenOperandAhead()}? refFileName2=fileName)*             // gated CONTINUATION only (first operand unconditional)
+    | refFileName1=fileName ({Lookahead.whenOperandAhead()}? refFileName2=fileName)*             // gated CONTINUATION only (first operand unconditional)
     ;
 
 // { exception-name-1 }… | { exception-name-2 FILE file-name-2 }… — each operand the shared `exceptionSelectionOperand`.
 performWhenEcList
-    : nnExceptionSelectionOperand1=exceptionSelectionOperand ({whenOperandAhead()}? nnExceptionSelectionOperand2=exceptionSelectionOperand)*   // gated CONTINUATION only
+    : nnExceptionSelectionOperand1=exceptionSelectionOperand ({Lookahead.whenOperandAhead()}? nnExceptionSelectionOperand2=exceptionSelectionOperand)*   // gated CONTINUATION only
     ;
 // KNOWN LIMITATION (documented; masked while the F3 runtime is staged): a WHEN body that is a BARE 2023
 // inline-method-invocation (`WHEN EC-X  obj(args)`) whose object is a cobolWord can be annexed here as a
@@ -264,7 +264,7 @@ evaluateSubject
     : booleanLiteral                                     // EVALUATE TRUE / FALSE
     | addressIdentifier                                  // identifier-1 that is an address-identifier (PB1060)
     | valueOperand                                       // identifier-1 / literal-1 / arithmetic-expression-1
-    | {boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3d)
+    | {Lookahead.boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3d)
     | condition                                          // condition-1 (§2023:14.9.13.4 GR3e)
     ;
 
@@ -350,7 +350,7 @@ evaluateWhenItem
     : NOT? valueRange                            // [NOT] range-expression: WHEN 1 THRU 10, WHEN NOT "A" THRU "M" IN ALPH
     | NOT? addressIdentifier                     // [NOT] identifier-2 that is an address-identifier (kb/Work PB1060)
     | NOT? valueOperand                          // [NOT] identifier-2 / literal-2 / arithmetic-expression-2: "A", 1, VAR
-    | {boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4a.6)
+    | {Lookahead.boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4a.6)
     | NOT? booleanLiteral                        // TRUE / FALSE: a NOT here is refused by name (COBOL3710)
     | condition                                  // condition-2 (EVALUATE TRUE / complex WHEN), owning its leading NOT
     | partialExpression                          // WHEN > 5, WHEN NOT NUMERIC, WHEN > 5 AND < 10 (§2023:14.9.13.3 SR5), owning its NOT
