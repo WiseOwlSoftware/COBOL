@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ScreenReportingDriftTests
 {
-    /// <summary>The cascade cap is the parse's: a listener drops the parse's syntax errors past
+    /// <summary>The cascade cap is the parse's: a listener gives one notice (COBOL0314) for all the parse's syntax errors past
     /// <see cref="CobolErrorListener.MaxErrors"/>, and reports every screen violation, each its own rule's (the 21st
     /// separator violation of a unit was dropped silently while the screens rode the syntax-error path).</summary>
     [Fact]
@@ -30,7 +30,8 @@ public sealed class ScreenReportingDriftTests
             parseListener.ParseError(null!, token, new ParseError("COBOL0001", "cannot parse"));
             screenListener.Report(new ScreenViolation(token, Editions.Diagnostics.DiagnosticCatalog.PictureTrailingSymbolNotLast, "SR7"));
         }
-        Assert.Equal(CobolErrorListener.MaxErrors, parse.Diagnostics.Count);
+        Assert.Equal(CobolErrorListener.MaxErrors + 1, parse.Diagnostics.Count);
+        Assert.Equal("COBOL0314", parse.Diagnostics[^1].Code);
         Assert.Equal(written, screens.Diagnostics.Count);
         Assert.All(screens.Diagnostics, d => Assert.Equal("COBOL2419", d.Code));
     }

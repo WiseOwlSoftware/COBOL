@@ -18,6 +18,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0310](cobol0310/) | error | The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}). |
 | [COBOL0312](cobol0312/) | error | Unexpected token in FILE-CONTROL paragraph. |
 | [COBOL0313](cobol0313/) | error | A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a… |
+| [COBOL0314](cobol0314/) | error | The parse of a source reports its first 20 syntax errors. |
 | [COBOL0710](cobol0710/) | error | The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. |
 | [COBOL0711](cobol0711/) | error | A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic… |
 | [COBOL0712](cobol0712/) | error | A RESUME statement is neither in a declarative nor in an imperative statement of a WHEN phrase of an exception-checking… |

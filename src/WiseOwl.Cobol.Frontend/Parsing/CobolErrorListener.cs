@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
@@ -19,10 +20,8 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     IMarginRCutLocator? cuts = null, EditionInfo? edition = null)
     : BaseErrorListener, IParseErrorSink
 {
-    /// <summary>
-    /// Maximum number of parse errors (<see cref="SyntaxError"/>) to report per file.
-    /// After this limit, additional parse errors are silently dropped.
-    /// </summary>
+    /// <summary>How many syntax errors of one parse are reported. The first one past the limit is replaced by the notice that
+    /// further syntax errors are not shown (COBOL0314), and nothing is said of the ones after it.</summary>
     public const int MaxErrors = 20;
 
     private int _errorCount;
@@ -48,15 +47,15 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     {
         // A fault AT a virtual separator period is the missing period itself, reported once at the opening it precedes
         // (MissingPeriodStream.Violations): the construct that wanted an operand there meets it instead.
-        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
+        if (MissingPeriodStream.IsVirtual(offending))
             return;
 
         // Dropped BEFORE the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
         if (error.Code == WiseOwl.Cobol.Editions.EditionCodes.ReservedWord && !_reservedWordReported.Add(offending.StartIndex))
             return;
 
-        _errorCount++;
-        Report(recognizer, offending, offending.Line, offending.Column, error.Code, error.Message);
+        if (WithinTheLimit(offending.Line, offending.Column))
+            Report(recognizer, offending, offending.Line, offending.Column, error.Code, error.Message);
     }
 
     /// <summary>A syntax error ANTLR reported itself, which no strategy diagnosis names: the generic COBOL0001, under the
@@ -70,10 +69,21 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         string msg,
         RecognitionException e)
     {
-        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offendingSymbol))
-            return;
-        _errorCount++;
-        Report(recognizer, offendingSymbol, line, charPositionInLine, Diagnostics.DiagnosticDescriptors.COBOL0001.Code, msg);
+        if (!MissingPeriodStream.IsVirtual(offendingSymbol) && WithinTheLimit(line, charPositionInLine))
+            Report(recognizer, offendingSymbol, line, charPositionInLine, Diagnostics.DiagnosticDescriptors.COBOL0001.Code, msg);
+    }
+
+    /// <summary>Count one syntax error of the parse, found at <paramref name="line"/> and <paramref name="column"/>: is it one
+    /// of the <see cref="MaxErrors"/> that are reported? The first that is not draws the notice (COBOL0314) in its place, so a
+    /// list cut short never reads as the whole.</summary>
+    private bool WithinTheLimit(int line, int column)
+    {
+        if (++_errorCount <= MaxErrors) return true;
+        if (_errorCount == MaxErrors + 1)
+            diagnostics.ReportError(DiagnosticCatalog.SyntaxErrorLimitReached.Code,
+                $"Further syntax errors are not shown: the first {MaxErrors} are reported, and at least one more stands here. Correct those "
+                + "reported and compile again.", _causes.Locate(line, column), TextSpan.Empty);
+        return false;
     }
 
     /// <summary>⛔ ONE VIOLATION A TOKEN SCREEN FOUND, REPORTED AS AN ERROR AT ITS TOKEN: located, spanned

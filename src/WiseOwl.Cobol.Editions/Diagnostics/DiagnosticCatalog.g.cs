@@ -228,6 +228,7 @@ public static partial class DiagnosticCatalog
     private static IReadOnlyList<DiagnosticDescriptor> ListAll() =>
     [
         ExtensionReservedWordWritten,
+        SyntaxErrorLimitReached,
         RaisedExceptionNameNotLevel3,
         EcNameUnknown,
         ResumeOutsideDeclarativeOrWhen,
