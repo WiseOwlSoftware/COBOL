@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XII.3.4-4",
  "rule-digest": "f2f1a57f41cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingResultScreen.cs#Judge",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingResultScreen.cs#Judge",
  "test-ref": "conformance:cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_03",
  "notes": "§1985:XII.3.4 GR4: \"Any REPLACE statements contained in a source program are processed after the processing of any COPY statements contained in a source program.\" Observed at --std 85: REPLACE changed text brought in by COPY, a REPLACE in library text took effect, COPY inside pseudo-text-2 was processed first. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-7.2.4.4-1, GR-7.2.4.4-9). retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn (the result rule is asked of the resultant text by ReplacingResultScreen.Judge (kb/Work PB9840))",
  "next": {

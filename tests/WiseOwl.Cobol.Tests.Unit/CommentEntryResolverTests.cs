@@ -25,7 +25,7 @@ public sealed class CommentEntryResolverTests
         var gates = new ReferenceFormatDiagnostics(2023, true, bag ?? new DiagnosticBag());
         var converted = LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, "t.cob",
             initialFixed: false, out _);
-        string compiled = TextManipulationDriver.Process(converted.Text, LeftDirectives, dialectLevel: 2023, permissive: true);
+        string compiled = ManipulatedText.Of(converted.Text, LeftDirectives, dialectLevel: 2023, permissive: true);
         return CommentEntryResolver.Resolve(new MappedText(compiled, converted.Lines), words ?? CobolWordsMap.Empty, EditionInfo.Of(2023), gates);
     }
 
@@ -102,7 +102,7 @@ public sealed class CommentEntryResolverTests
     {
         var gates = new ReferenceFormatDiagnostics(85, true, new DiagnosticBag());
         var converted = LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, "t.cob", initialFixed: true, out _);
-        string compiled = TextManipulationDriver.Process(converted.Text, LeftDirectives, dialectLevel: 85, permissive: true);
+        string compiled = ManipulatedText.Of(converted.Text, LeftDirectives, dialectLevel: 85, permissive: true);
         var resolved = CommentEntryResolver.Resolve(new MappedText(compiled, converted.Lines), CobolWordsMap.Empty, EditionInfo.Of(2023), gates);
         Assert.Equal(converted.Lines.Length, resolved.Text.Lines.Length);
         return (converted.Text.Split('\n'), resolved.Text.Text.Split('\n'), converted.Lines.Length);
@@ -268,7 +268,7 @@ public sealed class CommentEntryResolverTests
         var gates = new ReferenceFormatDiagnostics(2023, true, bag);
         var converted = LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, "t.cob", initialFixed: false, out _);
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2653");
-        string compiled = TextManipulationDriver.Process(converted.Text, LeftDirectives, dialectLevel: 2023, permissive: true);
+        string compiled = ManipulatedText.Of(converted.Text, LeftDirectives, dialectLevel: 2023, permissive: true);
         CommentEntryResolver.Resolve(new MappedText(compiled, converted.Lines), CobolWordsMap.Empty, EditionInfo.Of(2023), gates);
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2653");
         // (b) the run that reads the candidate as program text reports it once, in the converter

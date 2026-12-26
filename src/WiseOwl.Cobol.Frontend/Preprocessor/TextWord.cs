@@ -104,9 +104,9 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
 }
 
 /// <summary>A literal text-word taken apart: its opening-delimiter prefix (<c>""</c>, <c>X</c>, <c>N</c>, <c>NX</c>,
-/// <c>B</c>, <c>BX</c> — as written), its quotation symbol, and its content with doubled quotation symbols collapsed
+/// <c>B</c>, <c>BX</c> — as written) and its content with doubled quotation symbols collapsed
 /// (§2023:7.2.3.4 GR9c.4.b). <see cref="Terminated"/> is false when the line ended before the closing delimiter.</summary>
-internal readonly record struct LiteralParts(string Prefix, char Quote, string Content, bool Terminated)
+internal readonly record struct LiteralParts(string Prefix, string Content, bool Terminated)
 {
     /// <summary>The "non-hexadecimal formats of alphanumeric and national literals" (§2023:7.2.3.4 GR9c.3) —
     /// <c>"…"</c> and <c>N"…"</c> — whose content keeps its letter case in matching.</summary>
@@ -245,7 +245,7 @@ internal static class TextWordScanner
             throw new ArgumentException($"'{literal}' is not a literal text-word: it begins with no opening delimiter", nameof(literal));
         int q = opening.PrefixLength;
         string content = CobolSourceText.LiteralContent(literal, q, out int closing);
-        return new LiteralParts(literal[..q], literal[q], content, Terminated: closing < literal.Length);
+        return new LiteralParts(literal[..q], content, Terminated: closing < literal.Length);
     }
 
     /// <summary>A period, comma or semicolon is a separator only "when followed by a space" (§2023:8.3.5 2) / 3)); the end

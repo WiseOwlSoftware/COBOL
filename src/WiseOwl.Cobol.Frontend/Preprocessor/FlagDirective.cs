@@ -201,10 +201,6 @@ public static class FlagOptions
     /// <summary>The metadata for one option (citation, change summary, owning directive).</summary>
     public static FlagOptionInfo Info(FlagOption option) => ByOption[option];
 
-    /// <summary>Every option of <paramref name="directive"/> — the <c>ALL</c> fan-out set.</summary>
-    public static IReadOnlyList<FlagOption> OptionsOf(FlagDirective directive) =>
-        [.. All.Where(o => o.Directive == directive).Select(o => o.Option)];
-
     /// <summary>Resolve a general-format option WORD to its option within <paramref name="directive"/>; null when the
     /// word is not a valid option of that directive. The word is a COBOL word, so it is keyed by the Annex C fold
     /// (<see cref="DirWordComparer"/>, ISO §2023:8.1.3.2 GR3b) — never by the host's case mapping, which would find an
