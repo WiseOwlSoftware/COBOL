@@ -3,8 +3,8 @@
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
-/// <summary>What the generated code of a screen statement asks about a <see cref="ScreenOutcome"/> and about the cursor locator
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 3.4). The engine does not know which conditions checking enables; the
+/// <summary>What the generated code of a screen statement asks about a <see cref="ScreenOutcome"/> and about the cursor locator.
+/// The engine does not know which conditions checking enables; the
 /// statement passes that set, which the compiler decided.</summary>
 [GeneratedCodeCallable]
 public static class ScreenStatement

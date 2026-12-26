@@ -6,12 +6,12 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE READER OF A LEVEL-NUMBER'S VALUE. Every grammar arm that spells a level-number (a data
+/// <summary>The one reader of a level-number's VALUE. Every grammar arm that spells a level-number (a data
 /// description entry, a report group entry, a screen entry, a constant entry) writes it as <c>levelNumber : INTEGERLIT</c>, and every
 /// stage after <c>LevelNumberPass</c> asks its value here, never by parsing the token text itself: separate readers would give different
 /// answers for one spelling (0, -1 or null on a failed parse, or a comparison of the TEXT with "66" and "88", so <c>088</c> would be no
 /// condition-name to one while the data binder binds it as one).
-/// <para>The answer is the value of the digit run: <c>088</c> is 88. Whether that SPELLING is a level-number is
+/// <para>The answer is the value of the digit run: <c>088</c> is 88. Whether that spelling is a level-number is
 /// <c>LevelNumberPass</c>'s question (§2023:8.3.2.2.13 and §2023:13.18.33.3 SR3 allow one or two digits), asked once where every
 /// level-number passes; it reports the three-digit spelling and the binder goes on with the value, so every later stage agrees
 /// with the binder. A digit run too long for an <see cref="int"/>, which the same pass refuses as out of range, and an absent
@@ -25,12 +25,12 @@ public static class LevelNumberCst
 
     /// <summary>Is the number written a level-number at all: 1 through 49, or one of the special level-numbers 66, 77 and 88
     /// (§2023:13.18.33.1)? A number that is none (<c>50</c>, <c>78</c>, <c>00</c>, a digit run beyond an int) states no place in a hierarchy, so the
-    /// binders give its entry a place that says nothing about the entries around it (kb/Work PB9120).</summary>
+    /// binders give its entry a place that says nothing about the entries around it.</summary>
     public static bool IsLevelNumber(this Core.LevelNumberContext? ln) => ln.Value() is >= 1 and <= 49 or 66 or 77 or 88;
 
     /// <summary>The report group description entries of <paramref name="rd"/>: those whose level-number is 1 through 49 (§2023:13.18.33.3 SR4). An
     /// entry of any other level-number is COBOL1746's and takes no place in the report group's hierarchy: counted, it would make the entry
-    /// before it a group (kb/Work PB9120).</summary>
+    /// before it a group.</summary>
     public static Core.ReportGroupEntryContext[] ReportGroupEntries(this Core.ReportDescriptionEntryContext rd) =>
         System.Array.FindAll(rd.reportGroupEntry(), IsReportGroupEntry);
 

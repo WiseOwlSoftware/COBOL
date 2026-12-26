@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// The <c>&gt;&gt;FLAG-85</c> rules (§2002:7.2.11), asked by <see cref="FlagConformancePass"/> as its walk meets the constructs
 /// (<c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
 /// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a test
-/// of the item the binder RESOLVED the operand to — never a spelling match), each guarded by the
+/// of the item the binder resolved the operand to, never a spelling match), each guarded by the
 /// option's fold at the construct's line so that a source with no FLAG-85 directive pays nothing.
 /// </summary>
 internal sealed class Flag85Rules(FlagContext flags)
@@ -48,7 +48,7 @@ internal sealed class Flag85Rules(FlagContext flags)
         if (function.Id is IntrinsicFunction.Numval or IntrinsicFunction.NumvalC)
             flags.Flag(FlagOption.Flag85Numval, ctx.Start.Line, $"the reference to FUNCTION {function.Name}");
 
-        // e: RANDOM followed IMMEDIATELY by a parenthesized arithmetic expression, written as an argument of a function that
+        // e: RANDOM followed immediately by a parenthesized arithmetic expression, written as an argument of a function that
         // allows several arithmetic-expression arguments. The 1985 text read that parenthesized expression as the next
         // argument of the enclosing function; the 2002 text makes the parenthesis RANDOM's own argument list.
         if (function.Id is IntrinsicFunction.Random && HasArgumentList(ctx) && EnclosingFunction(ctx) is { } outer
@@ -73,7 +73,7 @@ internal sealed class Flag85Rules(FlagContext flags)
         return null;
     }
 
-    /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments" — an
+    /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments": an
     /// intrinsic function whose catalog row admits more than one argument and whose argument schema makes its first two
     /// arithmetic operands (<see cref="IntrinsicSig.FlagsAsArithmetic"/>: numeric, integer, or the
     /// category-polymorphic MAX/MIN family).</summary>
@@ -164,7 +164,7 @@ internal sealed class Flag85Rules(FlagContext flags)
         // is the data item the modification creates, with its own length and category (§2002:8.4.2.3.3 GR5 and GR6).
         var pairs = flags.Resolved.PairsOf(ctx);
 
-        // c: §2002:14.8.24.3 GR3 — "De-editing takes place only when the sending operand is a numeric-edited data item and the
+        // c: §2002:14.8.24.3 GR3: "De-editing takes place only when the sending operand is a numeric-edited data item and the
         // receiving item is a numeric or a numeric-edited data item."
         if (pairs.Any(pair => CategoryOf(pair.Sending) is PicCategory.NumericEdited
                 && CategoryOf(new BoundFieldOperand(pair.Receiving)) is PicCategory.Numeric or PicCategory.NumericEdited))
@@ -212,8 +212,8 @@ internal sealed class Flag85Rules(FlagContext flags)
     }
 
     // ── FLAG-85 k ZERO-LENGTH (§2002:7.2.11.3 GR4k): "A READ statement that could return a zero-length item or any statement
-    //    that references a data item that could be a zero-length item". "Could be" is the DESCRIPTION's answer — a minimum
-    //    length of zero (DataItem.MinimumLengthIsZero, the first half of §2023:8.5.4) — or the function's: "an intrinsic function
+    //    that references a data item that could be a zero-length item". "Could be" is the description's answer, a minimum
+    //    length of zero (DataItem.MinimumLengthIsZero, the first half of §2023:8.5.4), or the function's: "an intrinsic function
     //    that returns a zero-length value" is a zero-length item too (§2002:8.5.4 GR5, §2014:8.5.4 GR6), and a function-identifier
     //    references the data item that holds the value (§2002:8.4.2.2.3 GR1). A condition-name references its conditional variable.
     //    A file could return one whose smallest record has no character positions (FileModel.VaryMin). ──

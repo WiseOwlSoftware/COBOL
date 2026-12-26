@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The statistics section (DESIGN-listing.md section 6.8): the lines by kind and by file, counted from the finished lines; the
+/// The statistics section: the lines by kind and by file, counted from the finished lines; the
 /// diagnostics by severity, counted from the diagnostics the compilation reported; and, when the source was parsed, the programs,
 /// the statements and each verb with every listing line a statement of it begins on, read off the parse tree
 /// (<see cref="SourceUnitFacts.Statements"/>) and placed through the one index (<see cref="ListingLineIndex"/>). It counts every

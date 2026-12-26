@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE SECOND ROUND OF THE QUESTION "IS THIS FIGURATIVE ZERO AN ARITHMETIC OPERAND?", ASKED OF THE GRAMMAR.
+/// ⭐ The second round of the question "IS THIS FIGURATIVE ZERO AN ARITHMETIC OPERAND?", asked of the grammar.
 /// <see cref="ZeroTokenRewriter.Rewrite"/> decides from the source characters, before any parse, by the
 /// ZERO's neighbours: an arithmetic operator, the ref-mod colon or a paren pair around it alone. Two positions are
 /// arithmetic expressions that no neighbour can show, because the position is the grammar's:
@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 ///   <item><b>A figurative ZERO followed by a sign touching its literal</b> (<c>ZERO -1</c>). The rewriter's answer is the
 ///         OPERAND-LIST reading (<see cref="ZeroTokenRewriter"/>'s <c>IsSignOfNextLiteral</c>): the ZERO stays figurative
 ///         and the <c>-1</c> is the next operand. That is right in every operand list (<c>DISPLAY ZERO -1</c>) and wrong
-///         where the grammar puts an ARITHMETIC EXPRESSION (<c>COMPUTE X = ZERO -1</c>, <c>IF X = ZERO -1</c>): there the
+///         where the grammar puts an arithmetic expression (<c>COMPUTE X = ZERO -1</c>, <c>IF X = ZERO -1</c>): there the
 ///         same characters are a subtraction written without its second space, which §2023:8.7.1 refuses by name
 ///         (<c>COBOL2993</c>, <c>SeparatorRule</c>) exactly as it refuses the sibling <c>Y -1</c>. The parse shows it by
 ///         failing at the SIGN.</item>
-///   <item><b>A BARE figurative ZERO in a slot that takes only an arithmetic expression</b> (<c>SET IX UP BY ZERO</c>,
+///   <item><b>A bare figurative ZERO in a slot that takes only an arithmetic expression</b> (<c>SET IX UP BY ZERO</c>,
 ///         <c>SET IX TO ZERO</c>, <c>CONTINUE AFTER ZERO SECONDS</c>, <c>ALLOCATE ZERO CHARACTERS</c>). ISO §2023:8.8.1.1: "An
 ///         arithmetic expression may be [...] the figurative constant ZERO (ZEROS, ZEROES)", and the expression grammar's
 ///         only figurative arm is <c>ZERO_ARITH</c>, so the figurative token is refused in such a slot and the parse fails

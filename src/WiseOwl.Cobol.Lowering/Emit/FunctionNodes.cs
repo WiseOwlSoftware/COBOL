@@ -6,7 +6,7 @@ using Named = WiseOwl.Cobol.Lowering.Emit.IntrinsicNodes.Named;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>The node kernels the function renderers build their calls from (DESIGN-emit-tree.md section 4): constants, the runtime body calls
+/// <summary>The node kernels the function renderers build their calls from: constants, the runtime body calls
 /// (<see cref="IntrinsicNodes"/>) and the types a body takes. Every member runs under the <see cref="EmitFamily.IntrinsicFunctions"/> scope its caller
 /// holds (<see cref="Own"/>).</summary>
 internal static class FunctionNodes

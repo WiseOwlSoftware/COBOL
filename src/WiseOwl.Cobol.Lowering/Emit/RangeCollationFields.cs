@@ -7,15 +7,15 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE ONE reader of a THROUGH range's <c>IN alphabet-name-1</c> carrier for the unit being emitted (ISO §2023:14.7.8 GR2):
+/// The one reader of a THROUGH range's <c>IN alphabet-name-1</c> carrier for the unit being emitted (ISO §2023:14.7.8 GR2):
 /// the <c>CobolCollation</c> field a <see cref="RangeCollationId"/> names, as seen from this unit's type.
 /// <para>A carrier is declared in the type of the unit whose binder made it (<c>ObjectComputerEmit</c>), and the node that
 /// names it crosses units: a container's GLOBAL condition-name is rendered in every contained program that references it
 /// (§2023:13.18.27.4 GR1, §2023:13.18.27.4 GR2), and a clone of a GLOBAL TYPEDEF's condition-name keeps the template's phrase. So
 /// the lookup is by the node's identity, in this unit's own carriers first and then in each container's, outward; a container's
 /// field is reached through the container's type, which encloses this one (a contained program is a nested class, and a
-/// carrier is a static field). A position read against the rendering unit's list named a different carrier or none (kb/Work
-/// PB5932, review round 1 of step 6b slice 4).</para>
+/// carrier is a static field). A position read against the rendering unit's list named a different carrier or none (review round 1 of step 6b slice 4).
+/// </para>
 /// <para>An identity no unit of the chain made is a compiler defect and fails loudly: the backend never guesses a sequence.</para>
 /// </summary>
 internal sealed class RangeCollationFields
@@ -39,7 +39,7 @@ internal sealed class RangeCollationFields
         return new(fields);
     }
 
-    /// <summary>The carrier's declaring type and field, or null for an identity alphabet (the native two-argument comparison IS its sequence).</summary>
+    /// <summary>The carrier's declaring type and field, or null for an identity alphabet (the native two-argument comparison is its sequence).</summary>
     internal Carrier? FieldOf(RangeCollationId id) => _fields.TryGetValue(id, out var f) ? f
         : throw new InvalidOperationException($"range collation '{id.Name}' was made by no unit this one is contained in");
 }

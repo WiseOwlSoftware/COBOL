@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
-/// <summary>⛔ ONE REPORT GROUP DESCRIPTION ENTRY AS WRITTEN (ISO §2023:13.15), one object for every replay of a repeating entry: what the
+/// <summary>One report group description entry as written (ISO §2023:13.15), one object for every replay of a repeating entry: what the
 /// report's lines, fields, counters and item occurrences say they are placements of. It is an identity and the facts of the entry
 /// that outlive its parse tree; a binder that still reads the clauses asks <c>ClauseSyntax.ReportEntries</c>.</summary>
 public sealed class ReportEntry
@@ -19,7 +19,7 @@ public sealed class ReportEntry
     /// <summary>Where the entry stands: the position of a diagnostic about it.</summary>
     public required DiagnosticCursor At { get; init; }
 
-    /// <summary>The names of the levels the entry is subordinate to, INNERMOST FIRST, ending at its 01 report group (a null for an
+    /// <summary>The names of the levels the entry is subordinate to, innermost first, ending at its 01 report group (a null for an
     /// unnamed level, as <see cref="ReportEntryFamily.Qualification"/> keeps them).</summary>
     public required IReadOnlyList<string?> Qualification { get; init; }
 
@@ -29,8 +29,8 @@ public sealed class ReportEntry
     /// <summary>The entry's report group description format, which decides the rule its data-name is held to.</summary>
     public required ReportEntryFormat Format { get; init; }
 
-    /// <summary>⛔ THE DATA ITEM THE ENTRY'S DATA-NAME NAMES: for an entry containing a SUM clause, its sum counter's register
-    /// (<see cref="ReportSumFamily.Register"/> — ISO §2023:13.18.54.4 GR5, "the data-name is the name of the sum counter, not the
+    /// <summary>The data item the entry's data-name names: for an entry containing a SUM clause, its sum counter's register
+    /// (<see cref="ReportSumFamily.Register"/>, ISO §2023:13.18.54.4 GR5, "the data-name is the name of the sum counter, not the
     /// name of the associated printable item, if any"); for any other entry with a COLUMN clause, its printable item (a repeating
     /// entry's first placement stands for it); for an elementary entry with a PICTURE and no COLUMN clause, the unprintable item
     /// its PICTURE describes. A group entry has none. The one answer the symbol table describes an entry by and

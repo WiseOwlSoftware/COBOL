@@ -3,12 +3,12 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// THE ENTRIES COMPILED CODE CALLS TO ADOPT A FORMAL PARAMETER AND TO DELIVER A RETURNING ITEM (design D2/D5). Each maps
+/// The entries compiled code calls to adopt a formal parameter and to deliver a RETURNING item. Each maps
 /// <c>args[i]</c> onto a formal parameter's carrier shape. Same-shape carriers pass through untouched (fully typed
 /// aliasing); a category mismatch (e.g. a caller <c>PIC X(4)</c> viewed by the callee as <c>PIC 9(4)</c>) builds a
-/// CONVERTING view over the caller's storage — the one sanctioned transient-character boundary (design D5; legal COBOL
+/// CONVERTING view over the caller's storage: the one sanctioned transient-character boundary (legal COBOL
 /// exercised by NIST), never a persisted byte image.
-/// <para>⛔ THE COMPILER SELECTS THE ADAPTER. How a formal crosses is a fact of its description (the compiler's
+/// <para>The compiler selects the adapter. How a formal crosses is a fact of its description (the compiler's
 /// <c>ActivationCrossing.Of</c>), so the emitted call names the entry of its class and nothing is selected at run time. The
 /// rules live in one type per class: <see cref="NumericArgumentAdapter"/>, <see cref="CharacterArgumentAdapter"/>,
 /// <see cref="GroupArgumentAdapter"/>, <see cref="ReferenceArgumentAdapter"/> and <see cref="AreaArgumentAdapter"/> for the
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class CobolArgAdapt
 {
-    /// <summary>True when argument <paramref name="i"/> was supplied and is not OMITTED (ISO §2023:14.9.4.4 GR11 —
+    /// <summary>True when argument <paramref name="i"/> was supplied and is not OMITTED (ISO §2023:14.9.4.4 GR11,
     /// the omitted-argument condition is the negation of this).</summary>
     [GeneratedCodeCallable]
     public static bool Present(CobolArg[] args, int i) => ArgumentAdoption.Present(args, i);

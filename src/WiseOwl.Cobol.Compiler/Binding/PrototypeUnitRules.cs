@@ -10,20 +10,20 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE PROTOTYPE SOURCE-UNIT RULES. ISO §2023:10.6 writes the rules once for all
-/// three prototype kinds — "The following restrictions apply to program prototypes, function prototypes, and
-/// method prototypes" (§2023:10.6.2 SR4) — so they are screened once here and every prototype-bearing construct asks:
+/// The one home of the prototype source-unit rules. ISO §2023:10.6 writes the rules once for all
+/// three prototype kinds, "The following restrictions apply to program prototypes, function prototypes, and
+/// method prototypes" (§2023:10.6.2 SR4), so they are screened once here and every prototype-bearing construct asks:
 /// <list type="bullet">
-/// <item><b>§2023:10.6.2 SR4 a)–f)</b> — the BODY of a prototype (<see cref="ScreenBody"/>, COBOL2272). Called by
+/// <item><b>§2023:10.6.2 SR4 a)-f)</b>, the body of a prototype (<see cref="ScreenBody"/>, COBOL2272). Called by
 /// <c>ProgramIdParagraphBinder.Bind</c> for a PROGRAM-ID or FUNCTION-ID prototype and by <c>OoClassTable</c> for an
 /// interface's method prototypes. Every prototype kind gets all of them, not only the method arm's two of the six
-/// restrictions, and not the data division checked against only three of its five non-linkage sections — so a FUNCTION
+/// restrictions, and not the data division checked against only three of its five non-linkage sections, so a FUNCTION
 /// prototype carrying WORKING-STORAGE or procedure statements is refused instead of compiling clean while its
 /// statements silently vanish (a prototype emits no body).</item>
-/// <item><b>§2023:10.6.1's source-unit formats</b> are NOT here any more: every unit kind — the two prototype kinds and
-/// the program and function definitions — is screened by the ONE table in <see cref="SourceUnitShape"/>
+/// <item><b>§2023:10.6.1's source-unit formats</b> are not here any more: every unit kind, the two prototype kinds and
+/// the program and function definitions, is screened by the one table in <see cref="SourceUnitShape"/>
 /// (COBOL2274).</item>
-/// <item><b>§2023:10.6.2 SR1</b> — prototypes precede every other source unit of the compilation group
+/// <item><b>§2023:10.6.2 SR1</b>, prototypes precede every other source unit of the compilation group
 /// (<see cref="ScreenOrder"/>, COBOL2273).</item>
 /// </list>
 /// §2023:10.6.2 SR2 / SR3 (the prototype-and-definition signature pair) live beside the tables that pair them,
@@ -31,9 +31,9 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class PrototypeUnitRules
 {
-    /// <summary>§2023:10.6.2 SR4 a)–f) over the four parts a prototype may carry. <paramref name="what"/> names the
+    /// <summary>§2023:10.6.2 SR4 a)-f) over the four parts a prototype may carry. <paramref name="what"/> names the
     /// prototype in the message (<c>PROGRAM-ID 'P' IS PROTOTYPE</c>, <c>interface 'I', method 'M'</c>).
-    /// <para>⛔ ONE DIAGNOSTIC PER MISPLACED PART OF A METHOD PROTOTYPE. A method prototype is a method
+    /// <para>One diagnostic per misplaced part of a method prototype. A method prototype is a method
     /// definition (§2023:9.3.7: "Method definitions within an interface definition define method prototypes"), so the
     /// method-definition placement tables screen it as they screen every method (<c>OoDataBinder.BindMethodData</c>):
     /// <see cref="OoEnvironmentRules"/> refuses its CONFIGURATION SECTION (§2023:12.3.3 SR2) and INPUT-OUTPUT SECTION

@@ -3,28 +3,28 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE ONE KEY COMPARISON of SORT and MERGE (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 — the relation-condition comparison
-/// rules per key), over a fixed number of SLOTS, each holding one record's keys DECODED ONCE: a chunk being sorted has
+/// The one KEY comparison of SORT and MERGE (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3, the relation-condition comparison
+/// rules per key), over a fixed number of slots, each holding one record's keys decoded once: a chunk being sorted has
 /// one slot per record, a merge one per run head (<see cref="SortWork"/>). A NUMERIC key column holds
-/// the records' algebraic values (GR8 / §2023:8.8.4.2.4 — a collating sequence NEVER applies to a numeric comparison); a
-/// NATIONAL key column holds the records' DECODED national character positions (§2023:8.8.4.2.9 compares national
-/// POSITIONS, and the record image carries each as a UTF-16BE byte pair — §2023:13.18.60.4 GR8 / D-N1); a collated column
-/// under a sequence that supports keys (<see cref="CobolCollation.SupportsKeys"/> — the LOCALE arm) holds the records'
+/// the records' algebraic values (GR8 / §2023:8.8.4.2.4, a collating sequence never applies to a numeric comparison); a
+/// NATIONAL key column holds the records' decoded national character positions (§2023:8.8.4.2.9 compares national
+/// positions, and the record image carries each as a UTF-16BE byte pair, §2023:13.18.60.4 GR8 / D-N1); a collated column
+/// under a sequence that supports keys (<see cref="CobolCollation.SupportsKeys"/>, the LOCALE arm) holds the records'
 /// materialized <see cref="Collation.CollationKey"/>s (built through the collator's
 /// <see cref="Collation.Cache.CollationKeyCache"/>, so records sharing a value share one key); any other character
 /// column holds the records' key windows, sliced once, compared under that key's own sequence (an ALPHABET table) or
 /// the native order. <see cref="Compare"/> compares two slots most significant key first; DESCENDING inverts the
-/// per-key result (GR8b); 0 ⇔ all keys equal (GR8c — the caller's stability or run order then decides, GR3/GR4).
-/// <para>⛔ THE SEQUENCE IS PER KEY, NOT PER STATEMENT (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): one SORT resolves an
+/// per-key result (GR8b); 0 ⇔ all keys equal (GR8c, the caller's stability or run order then decides, GR3/GR4).
+/// <para>The sequence is per KEY, not per statement (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): one SORT resolves an
 /// alphanumeric AND a national sequence and each key takes the one its CLASS names. A single per-statement sequence
-/// applied the alphanumeric weights to a national key's UTF-16BE bytes — right by accident in the native order (byte
-/// order IS code point order) and silently wrong under any declared alphabet.</para>
+/// applied the alphanumeric weights to a national key's UTF-16BE bytes: right by accident in the native order (byte
+/// order is code point order) and silently wrong under any declared alphabet.</para>
 /// </summary>
 internal sealed class SortKeyColumns
 {
     private readonly CobolSort.Key[] _keys;
     private readonly Int128[]?[] _numeric;
-    /// <summary>The unsigned 16-byte binary key columns — see <see cref="NumProfile.ImageExceedsInt128"/>.</summary>
+    /// <summary>The unsigned 16-byte binary key columns, see <see cref="NumProfile.ImageExceedsInt128"/>.</summary>
     private readonly UInt128[]?[] _unsignedWide;
     private readonly double[]?[] _float;
     private readonly Collation.CollationKey[]?[] _collationKeys;
@@ -34,7 +34,7 @@ internal sealed class SortKeyColumns
     /// <summary>Per key the check covers, whether each slot's content is not valid (§2023:14.6.13.2 GR2, GR3); null for every
     /// other key.</summary>
     private readonly bool[]?[] _invalid;
-    /// <summary>The GR5-selected sequence of each key, parallel to <see cref="_keys"/> — null for the native order and
+    /// <summary>The GR5-selected sequence of each key, parallel to <see cref="_keys"/>: null for the native order and
     /// for the two classes GR5 names no sequence for (numeric, boolean).</summary>
     private readonly CobolCollation?[] _seq;
 
@@ -71,15 +71,15 @@ internal sealed class SortKeyColumns
     /// <summary>How a key's column holds its decoded values.</summary>
     private enum Lane { Float, UnsignedWide, Numeric, CollationKey, Slice }
 
-    /// <summary>The one lane selection — shared by the columns and by the resident estimate
+    /// <summary>The one lane selection: shared by the columns and by the resident estimate
     /// (<see cref="ResidentBytesPerRecord"/>), so the two cannot disagree about what a record's keys cost.</summary>
     private static Lane LaneOf(in CobolSort.Key key, CobolCollation? seq) =>
-        // A FLOAT key (an Ieee-form profile wave 2) decodes through the IEEE lane and compares as its
-        // ALGEBRAIC double value (§2023:14.9.40.4 GR8 → §2023:8.8.4.2.4 — a numeric key compares by value regardless of usage;
+        // A float key (an Ieee-form profile wave 2) decodes through the IEEE lane and compares as its
+        // algebraic double value (§2023:14.9.40.4 GR8 → §2023:8.8.4.2.4, a numeric key compares by value regardless of usage;
         // its raw big-endian IEEE bytes would order every negative after every positive). double.CompareTo is a total
         // order, so an exotic NaN payload cannot throw.
         key.Class is CobolSort.KeyClass.Numeric && key.IsFloat ? Lane.Float
-        // An UNSIGNED 16-byte binary key: its [0, 2^128) range does not fit the Int128 column — the
+        // An UNSIGNED 16-byte binary key: its [0, 2^128) range does not fit the Int128 column, the
         // signed decode returns a value at or above 2^127 as a NEGATIVE Int128, so ALL-ONES would sort before 7.
         // §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 compare keys "according to the rules for comparison of operands in a
         // relation condition", which for numeric operands is §2023:8.8.4.2.4's algebraic value, so the key decodes through
@@ -127,7 +127,7 @@ internal sealed class SortKeyColumns
         return 0;
     }
 
-    /// <summary>⛔ WHAT ONE RECORD'S DECODED KEYS COST IN A SLOT, in bytes — the part of <see cref="SortWork"/>'s resident
+    /// <summary>What one record's decoded keys cost in a slot, in bytes, the part of <see cref="SortWork"/>'s resident
     /// estimate the chunk's sort adds: a numeric value is its column element, a window or a national
     /// operand its string (two bytes per character plus the object), a collation key its object and sort-key bytes.
     /// An estimate that errs high, so the limit is kept, not merely approached.</summary>
@@ -148,9 +148,9 @@ internal sealed class SortKeyColumns
     /// <summary>A string object's fixed cost beyond its characters (header, method table, length, terminator).</summary>
     internal const int StringObjectBytes = 32;
 
-    /// <summary>⛔ THE ONE class → collating-sequence selection (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): the ALPHANUMERIC
-    /// sequence for keys of class alphabetic and alphanumeric, the NATIONAL sequence for keys of class national, and NO
-    /// sequence for the two classes GR5 does not name — numeric keys compare algebraically (§2023:8.8.4.2.4) and boolean
+    /// <summary>The one class → collating-sequence selection (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): the ALPHANUMERIC
+    /// sequence for keys of class alphabetic and alphanumeric, the NATIONAL sequence for keys of class national, and no
+    /// sequence for the two classes GR5 does not name, numeric keys compare algebraically (§2023:8.8.4.2.4) and boolean
     /// keys compare by boolean value "regardless of their usage" (§2023:8.8.4.2.8), so a declared alphabet must not reach
     /// either.</summary>
     private static CobolCollation? SequenceFor(CobolSort.KeyClass cls, CobolCollation? alnum, CobolCollation? national) => cls switch
@@ -160,19 +160,19 @@ internal sealed class SortKeyColumns
         _ => null,
     };
 
-    /// <summary>⛔ THE KEY'S COMPARISON OPERAND OUT OF A RECORD IMAGE, FOR EVERY CLASS OF KEY: the window's bytes, or, for a
+    /// <summary>The KEY's comparison operand out of a record image, FOR EVERY CLASS OF KEY: the window's bytes, or, for a
     /// key of usage national (<see cref="CobolSort.Key.Unit"/>), the character positions its UTF-16BE byte pairs hold
     /// (<see cref="NationalImage.Characters"/>). What the column does with the characters is the class's: a national key
-    /// compares by national character positions (§2023:8.8.4.2.9), and a numeric one decodes through the KEY ITEM'S OWN
+    /// compares by national character positions (§2023:8.8.4.2.9), and a numeric one decodes through the KEY item's own
     /// profile (<see cref="NumericImage.ParseImage"/>: zoned digits for USAGE DISPLAY and NATIONAL, radix-2 / BCD for BINARY /
     /// PACKED), which describes characters, never the byte pairs national characters are stored in. The unit is a fact of the
     /// USAGE and is not read off the class: the first byte of a national position is zero, so a numeric key decoded from its
     /// bytes would lose a leading separate sign, and valid content would fail its class test (§2023:14.6.13.2 GR2), while
     /// §2023:8.8.4.2.4 compares the algebraic value "regardless of the manner in which their usage is described".
     /// <para>Scale is irrelevant for ordering: every record's key has the one PICTURE, so the unscaled values order as the
-    /// scaled ones do. A profile with NO byte form (<see cref="NumericByteForm.None"/>) throws the codec's loud invariant break
-    /// rather than yielding an invented ordering. A record shorter than the window (a varying record — §2023:14.9.40.3 SR6g
-    /// requires keys within the MINIMUM size, so a conforming program never hits this) is completed with spaces, the
+    /// scaled ones do. A profile with no byte form (<see cref="NumericByteForm.None"/>) throws the codec's loud invariant break
+    /// rather than yielding an invented ordering. A record shorter than the window (a varying record, §2023:14.9.40.3 SR6g
+    /// requires keys within the minimum size, so a conforming program never hits this) is completed with spaces, the
     /// §2023:8.8.4.2.1 shorter-operand rule.</para></summary>
     private static string Operand(in StoredFrame record, in CobolSort.Key k)
     {

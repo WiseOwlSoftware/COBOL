@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The binder of one source element's FILE SECTION (ISO §2023:13.4.5 FD, §2023:13.4.6 SD; DESIGN-architecture-review §8.3 (1)):
+/// The binder of one source element's FILE SECTION (ISO §2023:13.4.5 FD, §2023:13.4.6 SD):
 /// binds the FD and SD entries into the storage forest and onto the <see cref="FileModel"/>s the SELECT entries declared
 /// (<see cref="BindFileSection"/>, with the RECORD, BLOCK CONTAINS and LINAGE clauses and the implied record of a record-less
 /// FD), and screens that every SELECT has its description (<see cref="ScreenSelectsHaveDescriptions"/>, §2023:12.4.5.2 SR3). The
@@ -30,7 +30,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
 
     /// <summary>Each report-name-1 of an FD's REPORT clause (<see cref="FileModel.ReportNames"/>, which keeps the names as written) and
     /// the word the parser read: the clause's report-name is a reference the symbol table identifies (docs/rearchitecture/
-    /// DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"), and the model names no parse context.</summary>
+    /// DESIGN-listing.md section 6.7.1), and the model names no parse context.</summary>
     private readonly Dictionary<ReportClauseName, Core.ReportNameContext> _reportNamesWritten = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The report-name of an FD's REPORT clause as the parser read it.</summary>
@@ -51,7 +51,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// <summary>The data-name of <paramref name="operand"/> as the parser read it.</summary>
     internal Core.DataReferenceContext WrittenLinage(LinageOperand operand) => _linageWritten[operand];
 
-    /// <summary>ISO §2023:12.4.5.2 SR3 — <i>"For each file-name specified in a SELECT clause, there shall be a file
+    /// <summary>ISO §2023:12.4.5.2 SR3: <i>"For each file-name specified in a SELECT clause, there shall be a file
     /// description entry or a sort-merge file description entry in the file section of the factory, function,
     /// object, or program in which the SELECT clause is specified."</i> Asked once every FD and SD has attached
     /// (both set <see cref="FileModel.HasFd"/>), and separately from <see cref="BindFileSection"/> because a unit
@@ -88,8 +88,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
 
     /// <summary>Bind the FILE SECTION's FD records into the storage forest (they emit as Program fields, like
     /// WORKING-STORAGE), attach them to their <see cref="FileModel"/>, and model the shared record area: multiple
-    /// <c>01</c>s under one FD occupy ONE area (ISO §2023:9.1.2), so each secondary record is synthesized as a REDEFINES of
-    /// the first — the existing tier machinery then makes them alias one backing (the singular-pattern rule).</summary>
+    /// <c>01</c>s under one FD occupy one area (ISO §2023:9.1.2), so each secondary record is synthesized as a REDEFINES of
+    /// the first, the existing tier machinery then makes them alias one backing (the singular-pattern rule).</summary>
     internal void BindFileSection(Core.ProgramUnitContext program, CsNameScope rootNames)
     {
         var fs = program.dataDivision()?.fileSection();
@@ -104,7 +104,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             var records = _host.DataEntries.BindEntries(fd.dataDescriptionEntry(), rootNames, EntrySection.File);
             if (_host.Symbols.IdentifyFile(fdName, report: true, NameReach.Own) is not { } file)
             {
-                // ISO §2023:13.4.5.3 SR1 — "File-name-1 shall be specified in a file control entry." The model is still
+                // ISO §2023:13.4.5.3 SR1: "File-name-1 shall be specified in a file control entry." The model is still
                 // built, so the entry's records resolve and the compile reports this one error rather than a
                 // cascade of undefined names (otherwise it would compile clean and run I-O against an
                 // empty assignment).
@@ -127,9 +127,9 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             // The records' §2023:13.18.33.4 GR3 implicit redefinition is linked after TYPE and SAME AS composition, by
             // LinkImplicitRecordAreasPass: which records have a character window is not known before.
             foreach (var record in records) file.AddRecord(record);
-            // §2023:13.4.5.3 SR5/SR7/SR8: the entry's format is decided ONCE, before any clause binds — from the SELECT's
-            // organization and whether a REPORT clause is written ANYWHERE in the entry (SR2: any order). A clause
-            // its format does not contain is refused and NOT bound.
+            // §2023:13.4.5.3 SR5/SR7/SR8: the entry's format is decided once, before any clause binds, from the SELECT's
+            // organization and whether a REPORT clause is written anywhere in the entry (SR2: any order). A clause
+            // its format does not contain is refused and not bound.
             var format = FileDescriptionFormats.Of(file.Organization, clauses.Any(c => c.reportClause() is not null));
             foreach (var clause in clauses)
                 if (!FileDescriptionClauseAdmitted(clause, format, file, name))
@@ -139,11 +139,11 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 else if (clause.recordClause() is { } rc)
                     BindRecordClause(rc, file);   // RECORD VARYING / m TO n → FileModel.Varying (ISO §2023:13.18.43)
                 else if (clause.blockContainsClause() is { } bcc)
-                    BindBlockContainsClause(bcc, name, file);   // ISO §2023:13.18.10 — the integers are screened; the values are what the 1985 agreement rule compares
+                    BindBlockContainsClause(bcc, name, file);   // ISO §2023:13.18.10: the integers are screened; the values are what the 1985 agreement rule compares
                 else if (clause.codeSetClause() is { } cs)
                     BindCodeSetClause(cs, file);   // ISO §2023:13.18.13
                 else if (clause.formatClause() is { } fmt)
-                    BindFormatClause(fmt, file);   // ISO §2023:13.18.24 / §2002:13.16.22 — the kinds travel on FileModel.Format; its rules are ResolveRecordFormatPass's
+                    BindFormatClause(fmt, file);   // ISO §2023:13.18.24 / §2002:13.16.22: the kinds travel on FileModel.Format; its rules are ResolveRecordFormatPass's
                 else if (clause.linageClause() is { } lc)
                     BindLinageClause(lc, file);   // LINAGE logical-page model → FileModel.Linage (ISO §2023:13.18.34)
                 else if (clause.dataRecordsClause() is { } drc)
@@ -153,13 +153,13 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 else if (clause.labelRecordsClause() is { } lr)
                     _host.ObsoleteFdClauses.CaptureLabelRecords(lr, file);   // §1985:VII.3.6.3 GR4, compared across an external connector's entries
                 else if (clause.reportClause() is { } rep)
-                    // REPORT(S) clause (ISO §2023:13.18.46): the FD hosts these reports — a report FILE (§2023:9.1.22,
+                    // REPORT(S) clause (ISO §2023:13.18.46): the FD hosts these reports, a report FILE (§2023:9.1.22,
                     // legally record-less). Names resolve to ReportModels post-build (ResolveReports).
                     RecordReportNames(rep, file.ReportNames);
                 else if (clause.externalClause() is { } ext)
                 {
                     // FD IS EXTERNAL (ISO §2023:13.18.22): one run-unit file connector + external record data (GR4a/GR4b),
-                    // externalized under literal-1 or the FD's own file-name (GR5) — the ONE reading of the clause the
+                    // externalized under literal-1 or the FD's own file-name (GR5), the one reading of the clause the
                     // data description entry shares (ExternalizedName.AsLiteralOf / ExternalClauseName.Of).
                     file.IsExternal = true;
                     file.ExternalName = ExternalClauseName.Of(
@@ -169,7 +169,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                     // FD IS GLOBAL (ISO §2023:13.18.27.4 GR1): the file-name and record-names are global names, inherited by
                     // contained programs.
                     file.IsGlobal = true;
-            // §2023:13.4.5.3 SR8 — "Format 3 is the file description entry for a report file. No record description
+            // §2023:13.4.5.3 SR8: "Format 3 is the file description entry for a report file. No record description
             // entries or constant entries shall be associated with the file description entry for a report file."
             // Asked after the clause loop because the REPORT clause may follow any other clause (a record asked about
             // earlier would compile, and a WRITE of it would inject a line into the report output).
@@ -180,19 +180,19 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 Edition.Error(DiagnosticArms.ReportFileRecordEntry.FileDescriptionEntrySpecifiesReportClause, name, entries.Length,
                     entries.Length == 1 ? "y" : "ies");
             }
-            // §2023:13.16.3 SR7's FD half — every WRITTEN record of an EXTERNAL / GLOBAL FD has a data-name
+            // §2023:13.16.3 SR7's FD half: every written record of an EXTERNAL / GLOBAL FD has a data-name
             // (EntryClausePlacement). Before the implied record, which is not written.
             ScreenFileRecordEntryNames(file);
-            // ⛔ LAST, because it reads the RECORD, REPORT(S) and (via the SELECT) ORGANIZATION clauses: a file
-            // description entry with NO record description entries still has a record area, and it is created
-            // HERE rather than worked around at each of its consumers.
+            // LAST, because it reads the RECORD, REPORT(S) and (via the SELECT) ORGANIZATION clauses: a file
+            // description entry with no record description entries still has a record area, and it is created
+            // here rather than worked around at each of its consumers.
             if (file.Records.Count == 0) MaterializeImpliedRecord(file, name, rootNames);
         }
 
-        // SD entries (ISO §2023:13.4.6): a sort-merge file's records bind through the SAME entry path as FD records —
-        // they emit as Program fields and multi-01 records share ONE area (synthesized REDEFINES, ISO §2023:9.1.2).
-        // The SD format admits only the record clause (§2023:13.4.6); DATA RECORDS is an obsolete '85 element DELETED
-        // by ISO/IEC 1989:2002 — accepted-inert at 85 (every NIST SD writes it), rejected ≥2002.
+        // SD entries (ISO §2023:13.4.6): a sort-merge file's records bind through the same entry path as FD records,
+        // they emit as Program fields and multi-01 records share one area (synthesized REDEFINES, ISO §2023:9.1.2).
+        // The SD format admits only the record clause (§2023:13.4.6); DATA RECORDS is an obsolete '85 element deleted
+        // by ISO/IEC 1989:2002: accepted-inert at 85 (every NIST SD writes it), rejected ≥2002.
         foreach (var sd in fs.sortMergeDescriptionEntry())
         {
             using var _ = Edition.At(sd);
@@ -201,7 +201,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             var sdRecords = _host.DataEntries.BindEntries(sd.dataDescriptionEntry(), rootNames, EntrySection.File);
             if (_host.Symbols.IdentifyFile(sdNameCtx, report: true, NameReach.Own) is not { } sdFile)
             {
-                // ISO §2023:13.4.6.3 SR1 — the SD twin of the FD arm above.
+                // ISO §2023:13.4.6.3 SR1: the SD twin of the FD arm above.
                 Edition.Error(DiagnosticArms.FileDescriptionWithoutSelect.SortMergeFileDescriptionEntryNames, sdName,
                     UndescribedCounterpart());
                 sdFile = new FileModel { CobolName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
@@ -211,11 +211,11 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             sdFile.HasFd = true;
             sdFile.DescriptionAt = Edition.Cursor;
             sdFile.IsSortMerge = true;   // referenced only by SORT/MERGE/RELEASE/RETURN (§2023:13.4.6.3 SR3/SR4)
-            // ⛔ The SD arm does NOT inherit §2023:13.4.5.3 SR3's permission to omit the record descriptions — that is a
-            // FORMATS 1 AND 2 rule, and §2023:13.4.6.3 SR2 requires them here. A record-less SD would
-            // compile and its SORT would announce itself a COMPILER GAP (COBOL1756, "SORT 'S1' without an SD
+            // The SD arm does not inherit §2023:13.4.5.3 SR3's permission to omit the record descriptions, that is a
+            // formats 1 AND 2 rule, and §2023:13.4.6.3 SR2 requires them here. A record-less SD would
+            // compile and its SORT would announce itself a compiler gap (COBOL1756, "SORT 'S1' without an SD
             // record — not implemented") before aborting the run unit: the compiler would apologise for the source's
-            // error. It reads THIS entry's own records, so it needs nothing the clause loop below sets — unlike
+            // error. It reads this entry's own records, so it needs nothing the clause loop below sets, unlike
             // the FD arm's MaterializeImpliedRecord, which reads the RECORD and REPORT(S) clauses and runs last.
             if (sdRecords.Count == 0)
                 Edition.Error(DiagnosticArms.FileDescriptionRecordRequired.OneMoreRecordDescriptionEntriesAssociated, sdName);
@@ -226,14 +226,14 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                     BindRecordClause(rc, sdFile);
                 else if (clause.dataRecordsClause() is { } drc)
                     _host.ObsoleteFdClauses.ScreenDataRecords(drc, sdRecords, sdName);   // §1985:VII.3.5.3 SR1, the SD's own records
-                // (The SD DATA RECORDS 0873 gate MIGRATED to the version-conformance pass parse-arm (VisitDataRecordsClause) — one
+                // (The SD DATA RECORDS 0873 gate MIGRATED to the version-conformance pass parse-arm (VisitDataRecordsClause), one
                 // enforcement site covering FD AND SD via the shared grammar rule; P2.6 / Table-7 row 7.1.)
             }
         }
     }
 
-    /// <summary>⛔ ISO §2023:8.4.2.1 — "<i>In order to use a resource, a statement shall contain a reference that
-    /// uniquely identifies that resource</i>": a file-name has no qualifier, so a SECOND file description entry or sort-merge file
+    /// <summary>ISO §2023:8.4.2.1: "<i>In order to use a resource, a statement shall contain a reference that
+    /// uniquely identifies that resource</i>": a file-name has no qualifier, so a second file description entry or sort-merge file
     /// description entry of one file-name (FD twice, SD twice, or an FD and an SD, in either order) leaves every reference to
     /// the file ambiguous. It is refused under <c>COBOL4250</c>, the refusal of a second declaration of a name
     /// that cannot be qualified; the entry FIRST IN SOURCE stands, whatever its kind (the FD loop runs before
@@ -268,7 +268,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
 
     /// <summary>Whether one written FD clause belongs in this entry, reporting it when it does not.
     /// Two rules, both keyed on facts decided before the clause loop: the §2023:13.4.5.2 format's clause list
-    /// (<see cref="FileDescriptionFormats"/>, COBOL2604 — including the file control entry's clauses, which no
+    /// (<see cref="FileDescriptionFormats"/>, COBOL2604, including the file control entry's clauses, which no
     /// FD format contains) and §2023:13.4.5.3 SR4's LINE SEQUENTIAL ban on BLOCK CONTAINS and RECORD CONTAINS
     /// (COBOL2605). A clause of another kind of file's entry leaves the file's kind undecided (<see cref="FileModel.KindUndecided"/>):
     /// the program may mean the clause and not the ORGANIZATION it wrote. The <c>unrecognizedDataClause</c> error production has no row and is admitted here: its own pass
@@ -296,11 +296,11 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 FileDescriptionFormats.Admitted(Edition.Edition, format));
             return false;
         }
-        // §2023:13.4.5.3 SR4 (FORMATS 1 AND 3 — the formats a LINE SEQUENTIAL file can be written in): "neither the
+        // §2023:13.4.5.3 SR4 (formats 1 AND 3, the formats a LINE SEQUENTIAL file can be written in): "neither the
         // BLOCK CONTAINS clause nor the RECORD CONTAINS clause shall be specified". RECORD CONTAINS is the record
         // clause's Format 1 and Format 3 (§2023:13.18.43.2, the arms spelled RECORD CONTAINS); the VARYING arm stays
         // legal, as §2023:14.9.51.4 GR22 describes a line sequential file whose RECORD clause has the DEPENDING phrase.
-        // The subject is the WRITTEN phrase: a file made line sequential by RECORD DELIMITER IS LINE-SEQUENTIAL writes no
+        // The subject is the written phrase: a file made line sequential by RECORD DELIMITER IS LINE-SEQUENTIAL writes no
         // such phrase, so a BLOCK CONTAINS clause stays as inert as on any sequential file, and a RECORD CONTAINS
         // integer TO integer clause stays its variable-length format 3.
         if (file.LineSequentialPhraseWritten
@@ -313,32 +313,32 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         return true;
     }
 
-    /// <summary>ISO §2023:14.9.30.4 GR6's IMPLIED record description, made a REAL record at bind time.
-    /// <para>§2023:13.4.5.3 SR3 expressly contemplates a file description entry with no record description entries —
-    /// "When no record description entries are specified: a) a RECORD clause shall be specified …" — and SR7
+    /// <summary>ISO §2023:14.9.30.4 GR6's implied record description, made a real record at bind time.
+    /// <para>§2023:13.4.5.3 SR3 expressly contemplates a file description entry with no record description entries
+    /// ("When no record description entries are specified: a) a RECORD clause shall be specified …") and SR7
     /// confines the <i>one or more record description entries</i> requirement to INDEXED files, so a sequential or
     /// relative FD written without a level-01 is legal source. GR6 then says what its record area IS: a READ INTO
     /// on such a file "proceeds as though there were one record description entry describing an alphanumeric group
-    /// item of the maximum size established by the RECORD clause". This method materializes exactly that entry —
+    /// item of the maximum size established by the RECORD clause". This method materializes exactly that entry:
     /// an unnamed level-01 group over one FILLER of the RECORD clause's maximum size.</para>
-    /// <para>⛔ IT IS SYNTHESIZED HERE, NOT WORKED AROUND AT THE CONSUMERS, and that is the whole fix. Before it,
-    /// <see cref="FileModel.AreaRecord"/> answered null and FIVE consumers each carried their own null arm:
+    /// <para>it is synthesized here, not worked around at the consumers, and that is the whole fix. Before it,
+    /// <see cref="FileModel.AreaRecord"/> answered null and five consumers each carried their own null arm:
     /// <c>FileRegistrationEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
     /// <c>KeyedIoEmitter.EmitRegistration</c> returned outright, and the READ record-area store and implicit INTO
-    /// move were both guarded on it — so every I-O verb on a legal record-description-less file either aborted the
+    /// move were both guarded on it, so every I-O verb on a legal record-description-less file either aborted the
     /// run unit ("file connector … was never registered") or, had registration alone been repaired, would have
     /// read '00' and left identifier-1 unchanged. With the record real, registration, the area store and the INTO
-    /// move all fall out of the ordinary path, for BOTH organizations, from ONE place.</para>
+    /// move all fall out of the ordinary path, for both organizations, from one place.</para>
     /// <para>A GROUP and not an elementary PIC X(n): the distinction is observable. §2023:14.9.25.4 makes a MOVE whose
     /// sending operand is a group item a group (alphanumeric) move, so <c>READ … INTO</c> a numeric receiver copies
     /// bytes; an elementary alphanumeric sender would instead convert. GR6 says "group item", so a group it is.</para>
-    /// <para>The record is kept OFF the symbol table's data-names: the entry is IMPLIED, so it has no record-name and the
+    /// <para>The record is kept OFF the symbol table's data-names: the entry is implied, so it has no record-name and the
     /// program cannot reference it (which is also why §2023:13.4.5.3 SR3 b/c require the FILE … FROM and INTO phrases on
     /// the verbs). It IS on <see cref="ForestSlice.Roots"/>, because it is real storage that has to emit.</para></summary>
     private void MaterializeImpliedRecord(FileModel file, string fdName, CsNameScope rootNames)
     {
         // §2023:13.4.5.3 SR8: "No record description entries or constant entries shall be associated with the file
-        // description entry for a report file." — a report file's area is the report engine's line, and
+        // description entry for a report file.": a report file's area is the report engine's line, and
         // §2023:13.18.43.3 SR1 excludes it from the RECORD-clause requirement by name. Nothing to synthesize.
         if (file.IsReportFile) return;
         // An entry whose REPORT clause was refused (a relative or indexed file) is not asked for the record descriptions the clause bars.
@@ -347,10 +347,10 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             file.RecordLessEntryRefused = true;
             return;
         }
-        // ⛔ THE PERMISSION TO OMIT THE RECORD DESCRIPTIONS IS COBOL-2002's. 1985 states the
-        // requirement with no exception in each of its three file modules — §1985:VII.3.2.3 SR3 (sequential),
+        // The permission to omit the RECORD descriptions is COBOL-2002's. 1985 states the
+        // requirement with no exception in each of its three file modules, §1985:VII.3.2.3 SR3 (sequential),
         // §1985:VIII.3.2.3 SR3 (relative), §1985:IX.3.2.3 SR3 (indexed): "One or more record description entries
-        // must follow the file description entry." — so a RECORD clause does not stand in for one, and COBOL1836's
+        // must follow the file description entry.", so a RECORD clause does not stand in for one, and COBOL1836's
         // repair (write a RECORD clause) is not offered: the FD is refused before it is asked.
         if (Edition.Edition.FileDescriptionNeedsRecordDescription)
         {
@@ -366,7 +366,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         }
         // §2023:13.4.5.3 SR7 withdraws SR3's permission for an INDEXED file. Rejecting is the whole repair: a prime
         // RECORD KEY has to be locatable in a record image (§2023:12.4.5.12.3 SR2), which is why the emitter's
-        // fallback for an unlocatable key was a run-time abort — the compiler announcing the SOURCE's error.
+        // fallback for an unlocatable key was a run-time abort, the compiler announcing the SOURCE's error.
         if (file.Organization == FileOrganization.Indexed)
         {
             Edition.Error(DiagnosticArms.FileDescriptionRecordRequired.IndexedFileOneMoreRecordDescription, fdName);
@@ -374,9 +374,9 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             return;
         }
         // "the maximum size established by the RECORD clause" (§2023:14.9.30.4 GR6): format 1's integer-1, format 3's
-        // integer-5, or format 2's integer-3. A format-2 clause with no TO phrase establishes none — §2023:13.18.43.4
+        // integer-5, or format 2's integer-3. A format-2 clause with no TO phrase establishes none (§2023:13.18.43.4
         // GR10 defers to "the greatest number of bytes described for a record in that file" and this file
-        // describes none — and neither does an absent clause, which §2023:13.4.5.3 SR3a / §2023:13.18.43.3 SR1 forbid.
+        // describes none) and neither does an absent clause, which §2023:13.4.5.3 SR3a / §2023:13.18.43.3 SR1 forbid.
         int? max = file.RecordClause?.Upper;   // the one reading of the clause's upper operand, in all three formats
         if (max is not > 0)
         {
@@ -390,7 +390,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         {
             Level = 1,
             DeclaredAt = Edition.Cursor,
-            CobolName = null,   // implied, so unnamed and unreferenceable — never RegisterName'd
+            CobolName = null,   // implied, so unnamed and unreferenceable, never RegisterName'd
             ClrName = CsNames.Allocate($"_impliedRecord{CsNames.Sanitize(fdName)}", rootNames),
             IsImpliedRecord = true,   // real storage, but no record description entry: WrittenRecords leaves it out
         };
@@ -418,25 +418,25 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// <summary>Bind a RECORD clause's variable-length forms into <see cref="FileModel.Varying"/> (ISO §2023:13.18.43:
     /// <c>RECORD IS VARYING [FROM m] [TO n] [DEPENDING ON d]</c> and <c>RECORD CONTAINS m TO n</c> describe
     /// variable-length records; the fixed Format-1 <c>RECORD CONTAINS n</c> leaves it null). Shared by the FD and
-    /// SD loops — ONE binding for the clause. The DEPENDING operand is a qualified-data-name like every other
+    /// SD loops: one binding for the clause. The DEPENDING operand is a qualified-data-name like every other
     /// clause operand (<see cref="DataNameOperands.ClauseDataName"/>) and resolves post-build in <see cref="FileResolver.ResolveFiles"/>; it
     /// does not keep only the base word: that would bind another item of that name for a qualified one.</summary>
     private void BindRecordClause(Core.RecordClauseContext rc, FileModel file)
     {
-        // ⛔ The clause's OWN position, captured here for §2023:13.18.43.3's syntax rules, which are screened
+        // The clause's own position, captured here for §2023:13.18.43.3's syntax rules, which are screened
         // post-build by RecordClauseRules (SR3/SR4 compare against §2023:13.18.43.4 GR8 byte counts over a forest
-        // that is not complete yet). The RecordKeyAt pattern; set for EVERY format, on BOTH the FD and SD arms,
-        // because it is set HERE and not at the two call sites.
+        // that is not complete yet). The RecordKeyAt pattern; set for EVERY format, on both the FD and SD arms,
+        // because it is set here and not at the two call sites.
         using var _ = Edition.At(rc);
         file.RecordClauseAt = Edition.Cursor;
         string recWhere = $"file '{file.DisplayName}' RECORD clause";
         if (rc.VARYING() is null && rc.TO() is null)
         {
-            // The fixed Format-1 RECORD CONTAINS integer-1 (ISO §2023:13.18.43.2). It SIZES THE FILE — §2023:13.18.43.4
-            // GR6: "Integer-1 specifies the number of bytes contained in each record in the file" — through
+            // The fixed Format-1 RECORD CONTAINS integer-1 (ISO §2023:13.18.43.2). It sizes the FILE (§2023:13.18.43.4
+            // GR6: "Integer-1 specifies the number of bytes contained in each record in the file") through
             // FileModel.RecordWidth, for an FD and an SD alike, and a report file's line width
             // prefers it (REPORT_WRITER_DESIGN §4).
-            // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the ONE integer-n reader; a refused
+            // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the one integer-n reader; a refused
             // one is reported there and leaves the width unset, so it cascades into no size diagnostic.
             if (rc.integerOperand() is { Length: > 0 } fixedOps)
                 file.RecordClauseRefused = (file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere)) is null;
@@ -454,11 +454,11 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             dep = _host.DataNameOperands.ClauseDataNameSubscripted(d, "RECORD DEPENDING ON", SubscriptedClauseOperand.RecordDependingOn,
                 _host.DataNameOperands.OperandSubscriptRule("", "", "", "")).Name;
             _dependingWritten[file] = d;
-            // The OPERAND's own position, inside the clause cursor pushed at the method top.
+            // The operand's own position, inside the clause cursor pushed at the method top.
             using var _dep = Edition.At(d);
             depAt = Edition.Cursor;
         }
-        // FORMAT 2 vs FORMAT 3: the WORD VARYING is the discriminator, and it is load-bearing — §2023:13.18.43.4 GR16
+        // FORMAT 2 vs FORMAT 3: the word VARYING is the discriminator, and it is load-bearing, §2023:13.18.43.4 GR16
         // (the READ/RETURN INTO sending size) sits under the FORMAT 2 heading and §2023:14.9.30.4 GR4b designates
         // the implied move an alphanumeric group move only for a RECORD IS VARYING clause.
         bool varyingClause = rc.VARYING() is not null;
@@ -472,24 +472,24 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     }
 
     /// <summary>Screen a BLOCK CONTAINS clause's integers (ISO §2023:13.18.10.2: <c>BLOCK CONTAINS [integer-1 TO] integer-2
-    /// {CHARACTERS | RECORDS}</c>). The clause models nothing — the physical block is implementor-defined — but each
+    /// {CHARACTERS | RECORDS}</c>). The clause models nothing (the physical block is implementor-defined) but each
     /// <c>integer-n</c> is an operand a constant-name may stand for (§2023:13.10.3 SR2), and a constant that is not an integer,
     /// is zero or is undefined is the program's error whether or not the clause changes the I-O, so each goes through
-    /// THE integer-n reader like every other position. The pair is ORDERED from COBOL-2002: §2023:13.18.10.3 SR1. At COBOL-85
+    /// the integer-n reader like every other position. The pair is ordered from COBOL-2002: §2023:13.18.10.3 SR1. At COBOL-85
     /// it may be equal but not inverted: §1985:VII.3.3.3 GR4 makes integer-1 the minimum and integer-2 the maximum size of the
-    /// physical record, and a minimum above the maximum describes no physical record (kb/Work PB7375).</summary>
+    /// physical record, and a minimum above the maximum describes no physical record.</summary>
     private void BindBlockContainsClause(Core.BlockContainsClauseContext bc, string fileName, FileModel file)
     {
         using var _ = Edition.At(bc);
         var values = new List<long?>();
         foreach (var operand in bc.integerOperand())
             values.Add(_host.IntegerOperands.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
-        // ⛔ §2023:13.18.10.3 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1." The ORDERED-PAIR
+        // §2023:13.18.10.3 SR1: "If integer-1 is specified, integer-2 shall be greater than integer-1." The ORDERED-PAIR
         // rule RECORD CONTAINS / RECORD IS VARYING already states for their pairs (RecordClauseRules, SR5 / SR9), under
         // the same code: equal bounds break it as surely as inverted ones. An operand whose reading was
         // refused (null) is already reported, so the pair is judged only when both are known.
-        // The rule is the 2002 text's (§2002:13.16.10.2 SR1) and every later edition's; the 1985 clause has NO syntax rules
-        // (§1985:VII.3.3.1 – .3) and says only that the two integers "refer to the minimum and maximum size of the physical
+        // The rule is the 2002 text's (§2002:13.16.10.2 SR1) and every later edition's; the 1985 clause has no syntax rules
+        // (§1985:VII.3.3.1, .3) and says only that the two integers "refer to the minimum and maximum size of the physical
         // record, respectively" (§1985:VII.3.3.3 GR4), so at --std 85 equal bounds translate (a physical record of one size),
         // and an inverted pair does not: it names a minimum larger than its maximum, a size no physical record has.
         if (values is [{ } integer1, { } integer2])
@@ -514,13 +514,13 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// <summary>Bind a LINAGE clause into <see cref="FileModel.Linage"/> (ISO §2023:13.18.34: <c>LINAGE IS
     /// {data-name-1 | integer-1} LINES [WITH FOOTING AT {data-name-2 | integer-2}] [LINES AT TOP
     /// {data-name-3 | integer-3}] [LINES AT BOTTOM {data-name-4 | integer-4}]</c>). Each operand is a fixed
-    /// literal (GR6a) or a data-name (GR6b — read at the evaluation points), resolved post-build by
-    /// <see cref="FileResolver.ResolveFiles"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1 — margins zero; no footing
+    /// literal (GR6a) or a data-name (GR6b, read at the evaluation points), resolved post-build by
+    /// <see cref="FileResolver.ResolveFiles"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1, margins zero; no footing
     /// ⇒ no end-of-page condition independent of page overflow).
-    /// <para>⛔ A DATA-NAME OPERAND KEEPS ITS WHOLE WRITTEN REFERENCE. It does not keep only
-    /// <c>d.cobolWord()?.GetText()</c> — the FIRST word — "the FILE STATUS capture pattern", which is wrong
-    /// wherever the name can be QUALIFIED: §2023:13.18.34.2 prints <i>data-name-1</i>, a qualified-data-name
-    /// (§2023:8.4.2.2.2 Format 1), so <c>LINAGE IS SZ OF GRP-B LINES</c> is legal and — with two SZs — the only legal
+    /// <para>A data-name operand keeps its whole written reference. It does not keep only
+    /// <c>d.cobolWord()?.GetText()</c>, the FIRST word, "the FILE STATUS capture pattern", which is wrong
+    /// wherever the name can be qualified: §2023:13.18.34.2 prints <i>data-name-1</i>, a qualified-data-name
+    /// (§2023:8.4.2.2.2 Format 1), so <c>LINAGE IS SZ OF GRP-B LINES</c> is legal and, with two SZs, the only legal
     /// spelling, and dropping the IN/OF qualifier would bind the first same-named item instead. The whole
     /// logical page would then be built on another item's value with no diagnostic at any stage (EOP / LINAGE-COUNTER 1
     /// where the standard requires NO-EOP / 5). The special-register
@@ -536,8 +536,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                 return new LinageOperand(IntegerOperandRules.HostValue(i), null)
                     { At = Edition.Cursor, Refused = IntegerOperandRules.ValueRefused(i, Edition.DialectLevel) };
             }
-            // "data-name-1 or integer-1": a bare word that names a CONSTANT is the integer-1 arm — the parse cannot tell
-            // it from a data-name (§2023:13.10.3 SR2) — and the constant's integer is a literal operand
+            // "data-name-1 or integer-1": a bare word that names a CONSTANT is the integer-1 arm, the parse cannot tell
+            // it from a data-name (§2023:13.10.3 SR2), and the constant's integer is a literal operand
             // from here on (§2023:13.18.34.3 SR3 and GR6a read it as the written literal).
             if (_host.Constants.ConstantOf(d!) is not null)
             {
@@ -559,16 +559,16 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             lc.linageLinesAtBottomPhrase() is { } b ? Operand(b.dataReference(), b.integerLiteral()) : null);
     }
 
-    /// <summary>⛔ THE ONE LINKER of each file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
+    /// <summary>The one linker of each file's implicitly shared record area, §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
-    /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the one loop serves the FD
-    /// and SD arms). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
-    /// dynamic-length record, a variable-length group, a pointer-class record) is NOT linked: it has no window
+    /// with a character window becomes an implicit redefinition of the first such record (the one loop serves the FD
+    /// and SD arms). An out-of-line record (<see cref="RecordLayout.IsOutOfLineRecord"/>, a
+    /// dynamic-length record, a variable-length group, a pointer-class record) is not linked: it has no window
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
-    /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
-    /// (<see cref="FileModel.OutOfLineRecords"/> — determination D-FRA). Linking it keeps such an FD from being
+    /// image, docs/conformance A.1 item 216), and it shares the area at the transfer boundary instead
+    /// (<see cref="FileModel.OutOfLineRecords"/>, determination D-FRA). Linking it keeps such an FD from being
     /// staged loud as COBOL0899: the class model has no shape for a member without a window.
-    /// <para>⛔ ASKED OF THE COMPOSED RECORD: a record whose description comes through a TYPE or SAME AS
+    /// <para>Asked of the composed RECORD: a record whose description comes through a TYPE or SAME AS
     /// clause (<c>01 RP TYPE PTR-T.</c>) has it only once the composition has run, "as though the data description identified
     /// by type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so the linker runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>, never while the FD binds: asked then, a TYPE-declared pointer record
@@ -591,7 +591,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     }
 
     /// <summary>Bind an FD FORMAT clause (ISO §2023:13.18.24; ISO/IEC 1989:2002 §13.16.22). BIT, CHARACTER and NUMERIC sit inside choice
-    /// indicators, so any non-empty combination is legal in any order, each at most once (§2023:5.2.6.4 — the ONE reader,
+    /// indicators, so any non-empty combination is legal in any order, each at most once (§2023:5.2.6.4, the one reader,
     /// <see cref="ChoiceIndicators"/>); DATA is an optional word. The clause's syntax rules ask about the entry's RECORD
     /// descriptions (SR1 - SR3) and the RECORD clause (§2023:13.4.5.3 SR6), which are settled later, so they are
     /// <c>ResolveRecordFormatPass</c>'s.</summary>
@@ -616,23 +616,23 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     }
 
     /// <summary>Bind an FD CODE-SET clause (ISO §2023:13.18.13):
-    /// both formats — <c>IS alphabet-name-1 [alphabet-name-2]</c> and the FOR ALPHANUMERIC /
-    /// FOR NATIONAL phrases (one or both, any order, each at most once — §2023:5.2.6.4). SR1/SR2: each name shall
+    /// both formats, <c>IS alphabet-name-1 [alphabet-name-2]</c> and the FOR ALPHANUMERIC /
+    /// FOR NATIONAL phrases (one or both, any order, each at most once, §2023:5.2.6.4). SR1/SR2: each name shall
     /// reference an alphabet defining a coded character set of its class (a LOCALE alphabet is COBOL1669 through
-    /// the ONE resolver; a class mismatch or an undeclared name is COBOL1672). SR3: with record description
+    /// the one resolver; a class mismatch or an undeclared name is COBOL1672). SR3: with record description
     /// entries and no SELECT WHEN, one class only, every elementary item of that usage, signed items SIGN SEPARATE.
-    /// GR2/GR6: the on-medium coded character set, decided by <see cref="CodedCharacterSet.Medium"/> — the ONE
-    /// classifier, so this binder names no set. <c>Identity</c> (NATIVE; UTF-16 on the D-N1 substrate — the
-    /// whole-channel identity sets) converts as the identity and is CLAIMED, and nothing is emitted for it.
+    /// GR2/GR6: the on-medium coded character set, decided by <see cref="CodedCharacterSet.Medium"/>, the one
+    /// classifier, so this binder names no set. <c>Identity</c> (NATIVE; UTF-16 on the D-N1 substrate, the
+    /// whole-channel identity sets) converts as the identity and is claimed, and nothing is emitted for it.
     /// <c>Translated</c> (an implementor code-name whose GR7 i correspondence with the native set is a
-    /// single-byte code — EBCDIC, kb/Work PB793 — and the ISO/IEC 646 sets STANDARD-1/2 (GR7 c) and the ASCII
-    /// code-name, whose identity correspondence covers only 128 characters) is CLAIMED and
+    /// single-byte code, EBCDIC, and the ISO/IEC 646 sets STANDARD-1/2 (GR7 c) and the ASCII
+    /// code-name, whose identity correspondence covers only 128 characters) is claimed and
     /// carried to the connector, which applies GR6 a/b at the medium boundary and refuses, at the WRITE or
     /// REWRITE, a record character outside the set. <c>National</c> (UCS-4, UTF-8) is carried to the connector too, once
     /// <c>CheckCodeSetRecordItemsPass</c> has seen that the file's records can be converted whole. <c>NotProvided</c> (a literal-phrase
-    /// alphabet's remapped ordinals) is the DOCUMENTED A.3
-    /// item 27 non-support (COBOL1672 — "dependent upon a device capable of supporting the specified code";
-    /// CONFORMANCE.md DOC-A.3-27), never a silent identity.</summary>
+    /// alphabet's remapped ordinals) is the documented A.3
+    /// item 27 non-support (COBOL1672, "dependent upon a device capable of supporting the specified code";
+    /// docs/conformance DOC-A.3-27), never a silent identity.</summary>
     private void BindCodeSetClause(Core.CodeSetClauseContext cs, FileModel file)
     {
         using var _ = Edition.At(cs);
@@ -658,34 +658,34 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             Edition.Error(DiagnosticArms.CodeSetClauseViolation.AlphabetName2ReferenceAlphabetDefines, natName);
             return;
         }
-        // SR3 — "one class only" when record description entries are associated and no SELECT WHEN clause is specified: a fact about the
+        // SR3: "one class only" when record description entries are associated and no SELECT WHEN clause is specified: a fact about the
         // entries' SELECT WHEN clauses, which this FD walk has not bound, so it is CheckCodeSetRecordItemsPass's (it reads CodeSetBothAlphabets).
         file.CodeSetBothAlphabets = alnumName is not null && natName is not null;
-        // GR2/GR6 — which conversion the set asks for. ONE question, asked of the SET (CodedCharacterSet.Medium)
+        // GR2/GR6: which conversion the set asks for. One question, asked of the SET (CodedCharacterSet.Medium)
         // rather than answered from a list of phrase names here: an identity correspondence over the whole
         // one-byte channel converts byte-for-byte and needs nothing; a single-byte code whose correspondence this
-        // processor has (§2023:12.3.7.4 GR7 c / GR7 i — including ISO/IEC 646's 128-character identity, which the
-        // connector needs in order to REFUSE what the set lacks) is carried to the connector,
+        // processor has (§2023:12.3.7.4 GR7 c / GR7 i, including ISO/IEC 646's 128-character identity, which the
+        // connector needs in order to refuse what the set lacks) is carried to the connector,
         // which replaces each character per GR6 a/b; a set whose
-        // medium form is neither is the documented A.3 item 27 non-support — refused loudly, never a silent
+        // medium form is neither is the documented A.3 item 27 non-support, refused loudly, never a silent
         // identity (that would be a wrong answer for an EBCDIC-shaped alphabet).
         foreach (var (set, name) in new[] { (alnumSet, alnumName), (natSet, natName) })
         {
             if (set is null) continue;
             if (set.Medium is CodeSetMedium.NotProvided && !Edition.Edition.CodeSetAdmitsLiteralAlphabet && set.Table is not null)
-                // §1985:VII.3.4.3 SR2 refuses a literal-phrase alphabet as a SYNTAX rule; the A.3 item 27 non-support is the
+                // §1985:VII.3.4.3 SR2 refuses a literal-phrase alphabet as a syntax rule; the A.3 item 27 non-support is the
                 // later editions' reading of it (a 1985 alphabet has no UTF-8 / UCS-4 phrase, so this is the only 85 arm).
                 Edition.Error(DiagnosticArms.CodeSetClauseViolation.AlphabetNameClauseReferencesSpecifiesLiteral, name);
             else if (set.Medium is CodeSetMedium.NotProvided)
                 Edition.Error(DiagnosticArms.CodeSetClauseViolation.CodedCharacterSetNoRepresentationMedium, name, set.Phrase);
             else if (set.Medium is CodeSetMedium.Translated)
-                // GR1/GR2 — the alphabet the medium's data is represented in, from the successful OPEN onwards.
+                // GR1/GR2: the alphabet the medium's data is represented in, from the successful OPEN onwards.
                 file.CodeSetCorrespondence = set.MediumCorrespondence;
             else if (set.Medium is CodeSetMedium.National)
                 file.CodeSetNationalMedium = set.NationalMedium;
         }
-        // SR3 a/b — the selected class's usage over every elementary record item; signed numeric SIGN SEPARATE.
-        // ⛔ DEFERRED, not written here: both sentences ask what an item IS DESCRIBED WITH, and
+        // SR3 a/b: the selected class's usage over every elementary record item; signed numeric SIGN SEPARATE.
+        // Deferred, not written here: both sentences ask what an item is described with, and
         // a group-level SIGN (§2023:13.18.52.4 GR1) / USAGE (§2023:13.18.60.4 GR1) clause reaches the leaf only in a later
         // pass, so a screen run from this FD walk refused the legal `05 G SIGN IS LEADING SEPARATE. 10 N PIC
         // S9(4).`. The CLASS the clause selected is all that travels; the screen is the declared pass
@@ -701,8 +701,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         }
     }
 
-    /// <summary>§2023:13.16.3 SR7's SECOND half — "…or for record descriptions associated with a file description entry
-    /// that contains the EXTERNAL or GLOBAL clause" — the one row whose subject is the FD rather than the entry.
+    /// <summary>§2023:13.16.3 SR7's second half ("…or for record descriptions associated with a file description entry
+    /// that contains the EXTERNAL or GLOBAL clause") the one row whose subject is the FD rather than the entry.
     /// Called once per FD after its clause loop, when <see cref="FileModel.IsExternal"/> / <c>IsGlobal</c> are
     /// known and before an implied record is materialized (that record is the compiler's, not written).</summary>
     private void ScreenFileRecordEntryNames(FileModel file)

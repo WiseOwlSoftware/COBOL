@@ -7,23 +7,23 @@ using WalkState = (WiseOwl.Cobol.Compiler.Binding.Bound.Reach.Builder Found, Sys
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ THE DATA REFERENCES A BOUND STATEMENT MAKES ITSELF, read off the tree with no per-node list (X3.23-1985 USE FOR DEBUGGING
+/// The data references a bound statement makes itself, read off the tree with no per-node list (X3.23-1985 USE FOR DEBUGGING
 /// general rule 5: a debugging section runs "for every statement that explicitly references identifier-1"; rule 7: a statement
-/// nested in it is a statement of its own; docs/CONTROL_FLOW_DESIGN.md D20). <see cref="BoundStores"/> is the TOTAL taxonomy of the
-/// STORING positions, one arm per statement leaf; this is the same question over EVERY position, sending ones included, and it
-/// is answered by the one structural fact every bound node shares — it is an immutable record whose fields hold its operands —
-/// read by the GENERATED walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b)),
+/// nested in it is a statement of its own). <see cref="BoundStores"/> is the TOTAL taxonomy of the
+/// storing positions, one arm per statement leaf; this is the same question over every position, sending ones included, and it
+/// is answered by the one structural fact every bound node shares (it is an immutable record whose fields hold its operands)
+/// read by the generated walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b)),
 /// so a new statement leaf, a new operand shape and a new place kind are covered the day they are added, with no arm to forget.
-/// This class is the reference POLICY over that walk only: which value is a reference, which is no reference of its own, and
+/// This class is the reference policy over that walk only: which value is a reference, which is no reference of its own, and
 /// which nested statement is entered; which values a node holds (its tuples and lists entered element by element) is the
 /// generator's.
 /// <para><b>What it yields.</b> Every <see cref="Place"/> the statement holds in an operand position, in source order, plus a
-/// <see cref="MemberPlace"/> for each data item a subscript or reference-modification position READS (<c>T (I)</c> references
-/// <c>I</c>). A place that wraps another (a reference-modified, group-image or OCCURS-DEPENDING decoration, the leaves a
+/// <see cref="MemberPlace"/> for each data item a subscript or reference-modification position reads (<c>T (I)</c> references
+/// <c>I</c>). A place that wraps another (a reference-modified, group-image or occurs-depending decoration, the leaves a
 /// RENAMES spans) is one reference, the outer place. A current occurrence count (<see cref="AllCount"/>: a loop's, a table SORT's,
 /// a whole table's) is no reference: the places it reads are the table's.</para>
-/// <para><b>What it never enters.</b> A statement NESTED in the one asked — an IF arm, an inline PERFORM body, a conditional
-/// phrase's imperative statements — because it is a statement of its own (rule 7); and any type outside the operand model
+/// <para><b>What it never enters.</b> A statement NESTED in the one asked (an IF arm, an inline PERFORM body, a conditional
+/// phrase's imperative statements) because it is a statement of its own (rule 7); and any type outside the operand model
 /// (<see cref="DataItem"/>, file and communication models), whose graphs are not operands: the generated walk holds no case
 /// for one. The transparent wrappers one written
 /// statement is made of (<see cref="BoundSequence"/>'s operand-evaluation steps, <see cref="BoundImplicitSeries"/>'s members,
@@ -34,9 +34,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// </summary>
 internal static class BoundReferences
 {
-    /// <summary>What <paramref name="statement"/> WRITES a reference to itself, in source order (an operand a node names in
+    /// <summary>What <paramref name="statement"/> writes a reference to itself, in source order (an operand a node names in
     /// <see cref="IBoundImplicitOperands"/> is one the program did not write, and is left out); <paramref name="except"/> (nodes the statement
-    /// holds, compared by reference) are left out too — the planner takes READ INTO's move and each conditional phrase apart itself.</summary>
+    /// holds, compared by reference) are left out too: the planner takes READ INTO's move and each conditional phrase apart itself.</summary>
     public static Reach Of(BoundStatement statement, IEnumerable<object?>? except = null) => Collect([statement], except ?? []);
 
     /// <summary>What an operand tree <paramref name="node"/> (a condition, an expression, a set target, a bound operand, a place)
@@ -125,14 +125,14 @@ internal static class BoundReferences
     }
 }
 
-/// <summary>⛔ THE REFERENCES A BOUND STATEMENT OR OPERAND MAKES, of the two kinds a USE FOR DEBUGGING identifier-1 can be (X3.23-1985 USE FOR DEBUGGING
-/// general rule 5): a <see cref="Place"/> (every data item, special register and sum counter that has one) and a REGISTER — the runtime-sourced
+/// <summary>The references a bound statement or operand makes, of the two kinds a USE FOR DEBUGGING identifier-1 can be (X3.23-1985 USE FOR DEBUGGING
+/// general rule 5): a <see cref="Place"/> (every data item, special register and sum counter that has one) and a register, the runtime-sourced
 /// LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER (ISO/IEC 1989:2023 §2023:8.4.3.14, §2023:8.4.3.15), read as a <see cref="BoundLinageCounterRef"/> or
 /// <see cref="BoundReportCounterRef"/> because the report writer and the I-O control system own their storage.</summary>
 /// <param name="Places">The places, in source order.</param>
 /// <param name="Registers">The register reads, in source order.</param>
 /// <param name="IndexTargets">The index-name receivers (SET, a VARYING phrase), in source order: an index-name's cell is a field name, never a
-/// place, so its reference is the receiver node itself (DESIGN-listing.md section 6.7.1, "Store kind").</param>
+/// place, so its reference is the receiver node itself.</param>
 internal sealed record Reach(IReadOnlyList<Place> Places, IReadOnlyList<BoundExpr> Registers, IReadOnlyList<SetIndexTarget> IndexTargets)
 {
     /// <summary>The accumulator a walk fills; handed down as a parameter so the walk itself holds no state.</summary>

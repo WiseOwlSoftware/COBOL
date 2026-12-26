@@ -7,13 +7,13 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>Which back ends print a construct family as IL (kb/Work PB6838 plan section 2.4, PB6855). Every family builds only nodes and both IL writers print every node
+/// <summary>Which back ends print a construct family as IL. Every family builds only nodes and both IL writers print every node
 /// kind, so an explicit <c>--backend cecil</c> or <c>srm</c> takes every family; <c>--backend auto</c> takes only a family promoted by evidence (<see cref="Admission"/>).</summary>
 public enum EmitFamilyStatus
 {
     /// <summary>Printed as IL by an explicit <c>--backend cecil</c> or <c>srm</c>; <c>auto</c> prints a program that uses it with the C# back end.</summary>
     Converted,
-    /// <summary>Promoted by evidence (the plan's section 4.5): <c>auto</c> prints it as IL too.</summary>
+    /// <summary>Promoted by evidence: <c>auto</c> prints it as IL too.</summary>
     Lowered,
 }
 
@@ -26,7 +26,7 @@ public enum EmitFamilyStatus
 public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilyStatus Status, ImmutableArray<Type> Nodes);
 
 /// <summary>
-/// THE CONSTRUCT FAMILIES, AS DATA (kb/Work PB6838 plan section 2.4, PB6855; docs/rearchitecture/DESIGN-emit-tree.md): one row per <see cref="EmitFamily"/>, the CIL back ends'
+/// The construct families, AS DATA: one row per <see cref="EmitFamily"/>, the CIL back ends'
 /// former coverage table moved here and split. A row names the family (its title, which a refusal and the census print), the bound-statement kinds whose lowering opens
 /// its scope, and whether <c>auto</c> prints it as IL (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, and a program's back-end composition
 /// keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A promotion to <see cref="EmitFamilyStatus.Lowered"/> is one row's status changed; demotion is the change back. The
@@ -134,7 +134,7 @@ public static class EmitFamilies
 }
 
 /// <summary>
-/// A SNAPSHOT OF EVERY FAMILY'S STATUS (kb/Work PB6855): what <see cref="Admission"/> and <c>AutoBackend</c> read, and what a back end's cache composition keys
+/// A snapshot of every family's STATUS: what <see cref="Admission"/> and <c>AutoBackend</c> read, and what a back end's cache composition keys
 /// (<see cref="Fingerprint"/>). <see cref="Current"/> is <see cref="EmitFamilies.All"/>'s; <see cref="With"/> is how a test states a table in which a family has moved, without
 /// editing the table.
 /// </summary>
@@ -152,7 +152,7 @@ public sealed class EmitFamilyStatuses
         family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? _status[(int)family - (int)EmitFamily.ProgramShell]
         : throw new ArgumentOutOfRangeException(nameof(family), family, "no construct family has this value");
 
-    /// <summary>Whether any family is <see cref="EmitFamilyStatus.Lowered"/>: false means <c>auto</c> is the C# back end exactly (the plan's F9), and no IL emitter is ever constructed.</summary>
+    /// <summary>Whether any family is <see cref="EmitFamilyStatus.Lowered"/>: false means <c>auto</c> is the C# back end exactly, and no IL emitter is ever constructed.</summary>
     public bool AnyLowered => _status.Contains(EmitFamilyStatus.Lowered);
 
     /// <summary>These statuses with <paramref name="family"/> at <paramref name="status"/>.</summary>

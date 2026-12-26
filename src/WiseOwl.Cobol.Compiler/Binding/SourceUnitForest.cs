@@ -23,10 +23,10 @@ using Core = CobolParserCore;
 internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit> Classes, OoClassTable Table, SourceElementScopes Elements,
     IReadOnlyList<ParserRuleContext> Texts, SourceMap Sources)
 {
-    /// <summary>Flatten the compilation group into the ordered unit lists — top-level program units in source
+    /// <summary>Flatten the compilation group into the ordered unit lists: top-level program units in source
     /// order, each followed by its contained programs (containers precede containees; load-bearing for GLOBAL
     /// inheritance), plus the group's CLASS-ID units (the Phase-3 OO spine). The pass-1 class symbol table
-    /// (deep-dive D1) is built HERE — before ANY unit binds — so a driver's typed object references and INVOKEs
+    /// is built here (before ANY unit binds) so a driver's typed object references and INVOKEs
     /// resolve classes defined later in the file. A contained <c>nestedProgram</c> parse context is re-shaped
     /// into a synthetic <c>programUnit</c> context (identical child shape) so the per-unit binders consume one
     /// context type.</summary>
@@ -44,11 +44,11 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
         {
             PrototypeUnitRules.ScreenOrder(group, edition);   // §2023:10.6.2 SR1
             classDefs.AddRange(group.classDefinition());
-            ifaceDefs.AddRange(group.interfaceDefinition());   // §2023:11.6 — collected, NEVER silently dropped (the W2 rule)
+            ifaceDefs.AddRange(group.interfaceDefinition());   // §2023:11.6: collected, never silently dropped (the W2 rule)
             foreach (var pu in group.programUnit())
                 CollectProgram(pu, null);
         }
-        // §2023:9.3.12 / §2023:9.3.13: a parameterized definition is a SKELETON, never a class; each
+        // §2023:9.3.12 / §2023:9.3.13: a parameterized definition is a skeleton, never a class; each
         // REPOSITORY EXPANDS phrase creates one, and from here on an expansion is an ordinary definition.
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
         // The group's per-source-element tier first, so a program-only group has it without the class table.
@@ -77,9 +77,9 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
     }
 
     /// <summary>Re-shape a <c>nestedProgram</c> context into a synthetic <c>programUnit</c> context by adopting
-    /// its children (the two rules have the identical child sequence — the generated <c>dataDivision()</c> /
-    /// <c>procedureDivision()</c> accessors scan DIRECT children only, so each unit binds exactly its own
-    /// subtree, never a containee's — the IC235A nested-scoping lesson).</summary>
+    /// its children (the two rules have the identical child sequence, the generated <c>dataDivision()</c> /
+    /// <c>procedureDivision()</c> accessors scan direct children only, so each unit binds exactly its own
+    /// subtree, never a containee's, the IC235A nested-scoping lesson).</summary>
     private static Core.ProgramUnitContext Reparent(Core.NestedProgramContext nested)
     {
         var unit = new Core.ProgramUnitContext(null!, -1);

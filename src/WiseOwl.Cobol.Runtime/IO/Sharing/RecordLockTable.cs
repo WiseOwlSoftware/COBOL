@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RECORD LOCKS ON ONE PHYSICAL FILE (ISO §2023:9.1.16), and every rule of who holds one: the owner test
+/// The record locks on one physical file (ISO §2023:9.1.16), and every rule of who holds one: the owner test
 /// (<see cref="HeldBy"/>), the two maxima of §2023:12.4.5.9.4 GR7 (<see cref="Preflight"/>), the grant (<see cref="Acquire"/>), the
 /// releases, and what of them other run units see through the host's region locks. When a statement asks which of these is
 /// the statement's rule, not the table's.
@@ -13,21 +13,21 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <param name="files">The run unit's physical files, whose locks together are what the run-unit maximum counts.</param>
 internal sealed class RecordLockTable(PhysicalFileTable files)
 {
-    /// <summary>The per-file-connector record-lock ceiling (§2023:12.4.5.9.4 GR7 — implementor max, ≥15) → status 54.</summary>
+    /// <summary>The per-file-connector record-lock ceiling (§2023:12.4.5.9.4 GR7, implementor max, ≥15) → status 54.</summary>
     private const int ConnectorLockMax = 15;
-    /// <summary>The per-run-unit record-lock ceiling (§2023:12.4.5.9.4 GR7 — implementor max, ≥255) → status 53.</summary>
+    /// <summary>The per-run-unit record-lock ceiling (§2023:12.4.5.9.4 GR7, implementor max, ≥255) → status 53.</summary>
     private const int RunUnitLockMax = 255;
 
     /// <summary>record-id → the connector name that holds its lock.</summary>
     private readonly Dictionary<string, string> _owners = new(StringComparer.Ordinal);
 
-    /// <summary>record-id → the handle through which that lock is PUBLISHED to other run units
-    /// (<see cref="HostRegionLocks.RecordLockByte"/>) — a subset of <see cref="_owners"/>:
+    /// <summary>record-id → the handle through which that lock is published to other run units
+    /// (<see cref="HostRegionLocks.RecordLockByte"/>), a subset of <see cref="_owners"/>:
     /// a lock taken through a connector with no <c>RecordLocks</c>, or on a host that cannot carry the
     /// region lock, is this run unit's alone. Every release gives the published byte back.</summary>
     private readonly Dictionary<string, RegionLocks> _published = new(StringComparer.Ordinal);
 
-    /// <summary>How many of <see cref="_published"/>'s locks each endpoint holds — the endpoint holds
+    /// <summary>How many of <see cref="_published"/>'s locks each endpoint holds: the endpoint holds
     /// <see cref="HostRegionLocks.LockPresenceByte"/> while its count is above zero.</summary>
     private readonly Dictionary<RegionLocks, int> _publishedPerEndpoint = [];
 
@@ -37,7 +37,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// <summary>Whether a file connector of this run unit, whichever it is, holds the lock on <paramref name="recId"/>.</summary>
     public bool IsHeld(string recId) => _owners.ContainsKey(recId);
 
-    /// <summary>⛔ THE ONE OWNER TEST: does the file connector <paramref name="name"/> hold the lock on <paramref name="recId"/>
+    /// <summary>The one owner test: does the file connector <paramref name="name"/> hold the lock on <paramref name="recId"/>
     /// (§2023:9.1.16, <i>"While locked by a given file connector"</i>)? A connector is its registry key, compared as COBOL
     /// compares names.</summary>
     public bool HeldBy(string name, string recId) =>
@@ -57,23 +57,23 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// record the connector already holds is idempotent (§2023:9.1.16: <i>"A locked record may be re-accessed by the same
     /// file connector that holds the lock"</i>). Enforces the connector ceiling (54) and the run-unit ceiling (53).
     /// Returns 00 on grant.
-    /// <para>⛔ AND PUBLISHES IT to every other run unit through <paramref name="holder"/>'s
+    /// <para>And publishes it to every other run unit through <paramref name="holder"/>'s
     /// <c>RecordLocks</c>: §2023:9.1.16 makes a locked record inaccessible to a file connector
     /// <i>"in the same or a different run unit"</i>, and this table is one run unit's. A byte another run unit
-    /// already holds refuses the grant with '51' — the host's answer is the arbiter between run units, exactly as
+    /// already holds refuses the grant with '51': the host's answer is the arbiter between run units, exactly as
     /// this table is within one.</para></summary>
     public string Acquire(string name, string recId, FileConnector? holder)
     {
         if (IsHeld(recId))
             return HeldBy(name, recId)
-                ? FileStatusCode.Success                     // self re-lock (§2023:9.1.16) — idempotent
-                : FileStatusCode.RecordLocked;               // 51 — another connector holds it
+                ? FileStatusCode.Success                     // self re-lock (§2023:9.1.16): idempotent
+                : FileStatusCode.RecordLocked;               // 51: another connector holds it
         if (Preflight(name, holder) is var ceiling && ceiling != FileStatusCode.Success) return ceiling;
         if (holder?.RecordLocks is { } regions)
         {
             switch (Publish(regions, HostRegionLocks.RecordLockByte(recId)))
             {
-                case RegionLockResult.Held: return FileStatusCode.RecordLocked;   // 51 — another run unit holds it
+                case RegionLockResult.Held: return FileStatusCode.RecordLocked;   // 51: another run unit holds it
                 case RegionLockResult.Ok: Announce(recId, regions); break;
             }
         }
@@ -81,10 +81,10 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return FileStatusCode.Success;
     }
 
-    /// <summary>Take the record's byte for this run unit: exclusively wherever the host allows it — through a
+    /// <summary>Take the record's byte for this run unit: exclusively wherever the host allows it, through a
     /// writable handle, and through any handle on Windows; through a read-only handle where an exclusive lock needs a
     /// writable one (an <c>OPEN INPUT</c> connector on Linux, <see cref="RegionLocks.CanHoldExclusive"/>)
-    /// as a SHARED hold that is then TESTED, and given back if another handle holds the byte too — publish, then test,
+    /// as a shared hold that is then tested, and given back if another handle holds the byte too, publish, then test,
     /// the <see cref="RunUnitFileLock"/> pattern, so two run units can never both believe they hold it.</summary>
     private static RegionLockResult Publish(RegionLocks regions, long recordByte)
     {
@@ -96,7 +96,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return RegionLockResult.Held;
     }
 
-    /// <summary>⛔ HOLD THE RECORD FOR THE LENGTH OF A CHANGE that sets no lock: its byte, through <paramref name="holder"/>'s handle, exactly
+    /// <summary>Hold the record for the length of a change that sets no lock: its byte, through <paramref name="holder"/>'s handle, exactly
     /// as <see cref="Acquire"/> takes it, so another run unit's lock and this hold exclude each other. It is no record lock (§2023:12.4.5.9.4
     /// GR5): no ceiling, no entry in this table, and no presence byte, so a run unit that finds no lock on the file goes on
     /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked;
@@ -110,7 +110,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
 
     /// <summary>Record a lock whose record byte <see cref="Publish"/> took through <paramref name="regions"/>, announcing the first
     /// one of an endpoint on the presence byte.
-    /// <para>⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE. Every other run unit asks
+    /// <para>An endpoint never holds a published record byte without its presence byte. Every other run unit asks
     /// the presence byte first and skips the per-record question when it is not held (<see cref="AnotherRunUnitHoldsLocks"/>), so
     /// a record byte published under an absent presence byte reads as free to them, with no diagnostic: §2023:9.1.16's
     /// <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> broken in silence.
@@ -119,9 +119,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// is given back and the lock is this run unit's table alone, exactly as a record byte the host cannot take
     /// (<see cref="RegionLockResult.Unavailable"/> from <see cref="Publish"/>) already leaves it. The count is not raised, so the
     /// endpoint's next lock asks for the presence byte again. Its result is never discarded.</para>
-    /// <para>⛔ THE PRESENCE HOLD WAITS. Every holder takes the byte SHARED, so the one hold
-    /// it can conflict with is another run unit's QUESTION: on Windows <see cref="RegionLocks.HeldByAnother"/> takes the byte
-    /// EXCLUSIVELY for an instant and gives it back, and a hold that did not wait would read that instant as
+    /// <para>the presence hold waits. Every holder takes the byte shared, so the one hold
+    /// it can conflict with is another run unit's question: on Windows <see cref="RegionLocks.HeldByAnother"/> takes the byte
+    /// exclusively for an instant and gives it back, and a hold that did not wait would read that instant as
     /// <see cref="RegionLockResult.Held"/> and give the record byte back, losing the record's exclusion against every other run
     /// unit for a refusal the host would lift a moment later. Waiting outlasts the question and nothing else: no holder
     /// keeps the byte exclusively, the open-file-description host (Linux) asks without holding, and the lock-file host
@@ -139,14 +139,14 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         _publishedPerEndpoint[regions] = held + 1;
     }
 
-    /// <summary>Whether a file connector of ANOTHER run unit holds any record lock on the physical file
-    /// <paramref name="asker"/>'s handle is open on — the presence byte, one host question.</summary>
+    /// <summary>Whether a file connector of another run unit holds any record lock on the physical file
+    /// <paramref name="asker"/>'s handle is open on: the presence byte, one host question.</summary>
     public static bool AnotherRunUnitHoldsLocks(FileConnector asker) =>
         asker.RecordLocks is { } regions
         && regions.HeldByAnother(HostRegionLocks.LockPresenceByte) == RegionLockResult.Held;
 
-    /// <summary>⛔ THE ONE QUESTION "is <paramref name="recId"/> locked by a file connector OTHER than
-    /// <paramref name="name"/>?" — and by whom. This run unit's table answers for this run unit; for a record it
+    /// <summary>The one question "is <paramref name="recId"/> locked by a file connector OTHER than
+    /// <paramref name="name"/>?": and by whom. This run unit's table answers for this run unit; for a record it
     /// does not list, the host answers for every other run unit, asked through <paramref name="asker"/>'s
     /// <c>RecordLocks</c> (§2023:9.1.16, <i>"in the same or a different run unit"</i>). A connector
     /// with no such endpoint can only learn about its own run unit.</summary>
@@ -160,7 +160,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     }
 
     /// <summary>Release every record lock <paramref name="name"/> holds (UNLOCK, CLOSE, the GR6 release at the beginning of a
-    /// statement), EXCEPT one on <paramref name="keepId"/> when the caller names it: under the single-lock discipline
+    /// statement), except one on <paramref name="keepId"/> when the caller names it: under the single-lock discipline
     /// (§2023:12.4.5.9.4 GR6) a REWRITE/DELETE releases a self-lock held on a record OTHER than its target at the beginning of
     /// execution (§2023:14.9.35.4 GR12a.2 / §2023:14.9.10.4 GR7a.2), and the target's own lock survives to the completion
     /// rules.</summary>
@@ -173,19 +173,19 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         foreach (var recId in released) Unlock(recId);
     }
 
-    /// <summary>⛔ THE RELEASE OF EVERY RECORD LOCK PUBLISHED THROUGH <paramref name="endpoint"/> — out of this run unit's
-    /// table and given back to every other run unit — for the one owner of a lock that outlives its connector's CLOSE: the
+    /// <summary>The RELEASE of every record lock published through <paramref name="endpoint"/> (out of this run unit's
+    /// table and given back to every other run unit) for the one owner of a lock that outlives its connector's CLOSE: the
     /// endpoint a CLOSE under commit control kept (§2023:14.9.6.4 GR9, §2023:9.1.16). It names the endpoint and not the connector, because
     /// the endpoint is what carries the lock to the other run units. It is the release of a re-OPEN that carried the kept state
     /// on (<c>KeyedConnector.CarryKeptOver</c>): a lock that was never published (a host that cannot carry it) is this run
-    /// unit's table alone and stays, with the connector that re-opened. The ENDING of a kept state releases every lock its
+    /// unit's table alone and stays, with the connector that re-opened. The ending of a kept state releases every lock its
     /// connector holds by name, published or not (<see cref="KeptFile.Release"/>, <see cref="ReleaseAll"/>).</summary>
     public void ReleaseThrough(RegionLocks endpoint)
     {
         foreach (var recId in PublishedThrough(endpoint)) Unlock(recId);
     }
 
-    /// <summary>⛔ MOVE every record lock published through <paramref name="from"/> to <paramref name="to"/>, the endpoint of the
+    /// <summary>MOVE every record lock published through <paramref name="from"/> to <paramref name="to"/>, the endpoint of the
     /// handle a commit-controlled connector's re-OPEN took after its CLOSE kept the first (§2023:14.9.6.4 GR9: the record locks
     /// of a file in an APPLY COMMIT clause are not released by the CLOSE; §2023:9.1.16: only COMMIT and ROLLBACK release them): the
     /// kept handle is given back when the re-OPEN has succeeded, and every byte it holds goes with it, so the locks must
@@ -200,7 +200,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         Republish(Unpublish(from), to);
     }
 
-    /// <summary>⛔ PUBLISH AGAIN, through <paramref name="to"/>, the record locks <paramref name="ids"/> names that this run
+    /// <summary>Publish again, through <paramref name="to"/>, the record locks <paramref name="ids"/> names that this run
     /// unit's table still holds and no endpoint publishes: the second half of <see cref="Rehome"/>, and what a re-OPEN's
     /// unsuccessful end does with the locks <see cref="Unpublish"/> took off its own handle once the handle a CLOSE under
     /// commit control kept is taken again (<c>KeyedConnector.RetakeKeptHandle</c>; §2023:14.9.27.4 GR25, <i>"If the execution of
@@ -214,7 +214,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
                 Announce(recId, to);
     }
 
-    /// <summary>⛔ GIVE BACK TO THE HOST every record lock published through <paramref name="endpoint"/> and leave this run
+    /// <summary>Give back to the host every record lock published through <paramref name="endpoint"/> and leave this run
     /// unit's table as it is: the locks stay held by their connectors, unpublished, as a lock a host cannot carry is. It is
     /// the half of <see cref="Rehome"/> that frees the bytes, and what an unsuccessful OPEN does with the locks a CLOSE under
     /// commit control kept, when the handle it took over goes (§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is
@@ -251,7 +251,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         if (HeldBy(name, recId)) Unlock(recId);
     }
 
-    /// <summary>The ONE release of a record lock: out of this run unit's table, and its published byte given back to
+    /// <summary>The one release of a record lock: out of this run unit's table, and its published byte given back to
     /// every other run unit.</summary>
     private void Unlock(string recId)
     {
@@ -265,12 +265,12 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     }
 
     /// <summary>Would acquiring one NEW lock (a record <paramref name="name"/> does not already hold) exceed a
-    /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 WITHOUT acquiring: the one statement of the two ceilings, asked by
+    /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 without acquiring: the one statement of the two ceilings, asked by
     /// <see cref="Acquire"/> at the grant and, before it, by a verb whose statement must be unsuccessful with the operation NOT
     /// performed (§2023:14.9.51.4 GR15 / §2023:14.9.35.4 GR14) rather than lock-fail after the record already changed.
-    /// <para>⛔ THE ONE STATEMENT OF THE COMMIT POSTURE'S EXEMPTION: the record locks of a keyed connector under
-    /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155; DESIGN-runtime-library.md
-    /// 2.2.1.10): §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
+    /// <para>The one statement of the COMMIT posture's exemption: the record locks of a keyed connector under
+    /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155):
+    /// §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
     /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give.</para></summary>
     public string Preflight(string name, FileConnector? holder)
     {

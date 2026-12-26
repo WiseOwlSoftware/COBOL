@@ -7,7 +7,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ AN ADDRESS-IDENTIFIER WHERE THE GRAMMAR TAKES NO OPERAND OF CLASS POINTER (COBOL9590, kb/Work PB8154). <c>ADDRESS OF X</c>,
+/// An address-identifier where the grammar takes no operand of class pointer (COBOL9590). <c>ADDRESS OF X</c>,
 /// <c>ADDRESS OF PROGRAM …</c> and <c>ADDRESS OF FUNCTION …</c> are identifiers (§2023:8.4.3.11, §2023:8.4.3.13, §2023:8.4.3.12) in
 /// which ADDRESS is the keyword the format prints, so the program that writes one breaks no rule of reserved words. Where the
 /// position's grammar takes an address-identifier the binder refuses it by the statement's own rule; where it does not (an operand of an

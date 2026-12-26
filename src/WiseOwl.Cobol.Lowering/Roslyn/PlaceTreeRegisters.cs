@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// THE PLACES THAT ARE NO STORAGE PATH, AS NODES (kb/Work PB7251, kb/Work PB6878): the registers and engines a <see cref="Place"/> reads through a runtime call rather than
+/// The places that are no storage path, as nodes: the registers and engines a <see cref="Place"/> reads through a runtime call rather than
 /// through a field of the program class. They are a report's sum counter and PAGE-COUNTER (§2023:13.18.54.4 GR1,
 /// §2023:8.4.3.15.4 GR1), a table's CAPACITY register (§2023:13.18.38.4 GR15), the X3.23-1985 DEBUG-ITEM register (VCR 7.17), EXCEPTION-OBJECT (§2023:8.4.3.6.4 GR1), a level-66
 /// alias (§2023:13.18.45.4 GR2), a pointer-class member's managed slot, and a BASED item's data-address pointer.
@@ -37,7 +37,7 @@ internal sealed partial class PlaceTree
             _b.Constant(Int, s.CounterId), extents, subscripts, Profile(s.RegisterItem))
         : _b.Call(RuntimeRefs.CobolReport.SumImage_Int32_RefNumProfile, ReportEngine(s.ReportIndex, s.Depth), _b.Constant(Int, s.CounterId), Profile(s.RegisterItem));
 
-    /// <summary>The family address of an occurrence of a REPEATING entry's sum counter, or null for a counter of one occurrence: the extent of each OCCURS level of its register
+    /// <summary>The family address of an occurrence of a repeating entry's sum counter, or null for a counter of one occurrence: the extent of each OCCURS level of its register
     /// (§2023:8.4.2.3.3 SR3's order, outermost first) as a span of constants and the written subscripts as a span of occurrence numbers, from which the engine forms the occurrence's
     /// id with §2023:8.4.2.3.4 GR2's EC-BOUND-SUBSCRIPT test (<c>CobolReport.SumImage</c>, <c>SetSumImage</c>). The read and the store address it alike.</summary>
     private (EmitExpr Extents, EmitExpr Subscripts)? SumFamily(ReportSumCounterPlace s) => s.Subscripts is { Count: > 0 } subscripts

@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace WiseOwl.Cobol.Listing.Json;
 
 /// <summary>
-/// The JSON listing (DESIGN-listing.md section 7.3): the whole <see cref="ListingDocument"/>, through the one contract
+/// The JSON listing: the whole <see cref="ListingDocument"/>, through the one contract
 /// <see cref="ListingJson"/>. Like every renderer it reads only the model, so the JSON and the text listing of one
 /// compilation describe one document. The document opens with <c>$schema</c> and <c>schemaVersion</c>
 /// (<see cref="ListingDocument.Schema"/>, <see cref="ListingDocument.SchemaVersion"/>); the schema is
@@ -27,7 +27,7 @@ public static class JsonListingWriter
     }
 
     /// <summary>
-    /// Read a JSON listing written by any compiler of schema major 1 (DESIGN-listing.md section 7.3, the compatibility policy):
+    /// Read a JSON listing written by any compiler of schema major 1 (the compatibility policy):
     /// a property this reader does not know is ignored, and in a document of a later minor an enum value it does not know reads
     /// as <see cref="ListingJson.UnknownEnumValue"/>, as the policy requires of every reader. Refused: a document of another
     /// schema or of another major, or with no <c>$schema</c> or <c>schemaVersion</c>; a property the schema requires that is

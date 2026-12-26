@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
-/// <summary>⛔ THE VARIABLES A BODY REACHES IN AN OBJECT OR A FRAME, NOT IN AN IL LOCAL: the closure environments in scope where the body is being printed and the frame of its
+/// <summary>The variables a body reaches in an object or a frame, NOT IN an IL local: the closure environments in scope where the body is being printed and the frame of its
 /// local functions, and how the instance of each is pushed there. An environment's instance is in the local of the body that made it, in argument 0 of a lambda of it (and, for
 /// one that encloses it, along the chain of enclosing-environment fields), or in the frame a local function reaches. <see cref="IlLambdaHost"/> lays their types out; a place,
 /// a call of a local function and a lambda ask this class for the instance.</summary>
@@ -95,7 +95,7 @@ internal sealed class IlClosureScope
         return environment;
     }
 
-    /// <summary>⛔ THE NAME OF A LOCAL THAT HOLDS A DISPLAY CLASS'S INSTANCE (kb/Work PB7250): <c>CS$&lt;&gt;8__locals</c> and this body's count of them, as the C# compiler names
+    /// <summary>The name of a local that holds a DISPLAY class's instance: <c>CS$&lt;&gt;8__locals</c> and this body's count of them, as the C# compiler names
     /// the local of an environment or a local functions' frame and lists it in the PDB. A C# expression evaluator recognizes the prefix and shows the instance's fields, the
     /// captured variables, as the locals they are, so a variable a lambda captures is watched by its name in the IL image as in the C# one.</summary>
     private string DisplayLocalName() => "CS$<>8__locals" + _displayLocals++;

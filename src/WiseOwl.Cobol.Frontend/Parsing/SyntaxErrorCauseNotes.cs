@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE CAUSES AN EARLIER STAGE MAY HAVE GIVEN A SYNTAX ERROR, NAMED BESIDE IT: each cause reader
+/// <summary>The causes an earlier stage may have given a syntax error, named beside it: each cause reader
 /// looks at the error's offending token and the token before it for the evidence another stage left (the reference format's
 /// margin-R cut; a word a <c>&gt;&gt;COBOL-WORDS</c> directive withdrew; a synonym of a word that
 /// begins a compiler directing statement) and reports a warning beside the error, once per cause, before it (a cause
@@ -29,7 +29,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// stand beside it.</summary>
     private readonly HashSet<object> _noted = [];
 
-    /// <summary>⛔ THE ONE LOCATION MAPPING of this listener's reports. A resultant line and column (ANTLR's, which count the
+    /// <summary>The one location mapping of this listener's reports. A resultant line and column (ANTLR's, which count the
     /// text after the reference-format conversion, COPY, REPLACE and continuation joins) are mapped to the file, physical
     /// line and column the user edits (a copybook's own path and line; the column of the physical line, not
     /// of the program-text area the fixed-form conversion kept).</summary>
@@ -44,7 +44,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         foreach (var reader in Readers) reader(this, recognizer, offending, errorAt);
     }
 
-    /// <summary>⛔ A WORD A &gt;&gt;COBOL-WORDS DIRECTIVE WITHDREW IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (ISO §2023:7.3.10.4 GR3, GR4). After <c>&gt;&gt;COBOL-WORDS UNDEFINE "DISPLAY"</c> the word DISPLAY "shall no
+    /// <summary>A word a &gt;&gt;COBOL-WORDS directive withdrew is named beside the syntax error it may cause (ISO §2023:7.3.10.4 GR3, GR4). After <c>&gt;&gt;COBOL-WORDS UNDEFINE "DISPLAY"</c> the word DISPLAY "shall no
     /// longer be reserved or restricted in any way", and any syntax requiring it "shall not be available for use in this
     /// compilation group": <c>DISPLAY "X"</c> is a user-defined word and a literal, not a statement, and the bare COBOL0001
     /// at the literal said nothing of the directive that made it so. The withdrawn word stands at the offending token or
@@ -69,7 +69,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         }
     }
 
-    /// <summary>⛔ A SYNONYM OF COPY OR REPLACE IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (ISO §2023:7.3.10.4
+    /// <summary>A synonym of COPY or REPLACE is named beside the syntax error it may cause (ISO §2023:7.3.10.4
     /// GR6). "A COBOL-WORDS directive does not affect any Compiler directing statements or Compiler directives", and the
     /// compiler directing statements are the COPY and REPLACE statements (§2023:7.2.2.2;
     /// <see cref="CobolWordsMap.CompilerDirectingStatementWords"/>), found and applied in Steps 1 to 3 of §2023:7.2.1, before the
@@ -100,13 +100,13 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// program text and the reference format drops it). The error is the cut's effect in three shapes, each with its evidence
     /// in the token stream, and only where the cut text may have been program text (<see cref="MarginRCut"/>):
     /// <list type="bullet">
-    /// <item>the OFFENDING token ends the program text of its line AT margin R and the cut text begins right there
+    /// <item>the offending token ends the program text of its line AT margin R and the cut text begins right there
     /// (<see cref="LocatedMarginRCut.EndsAtMarginR"/>): a word the margin cut in two, <c>END-SEN</c> for <c>END-SEND</c>;</item>
     /// <item>the token BEFORE the offending one is the last of a physical line that was cut and the offending token stands on
     /// a later line: the statement the line began ended early and the parse failed at the next one, <c>STOP</c> after a
     /// <c>CALL</c> whose last arguments lay past margin R;</item>
-    /// <item>a line BETWEEN the two tokens holds text ONLY past margin R: its program-text area is blank, so it reads as blank
-    /// and a statement written there vanished wholly. A line between the tokens that HOLDS program text and
+    /// <item>a line between the two tokens holds text only past margin R: its program-text area is blank, so it reads as blank
+    /// and a statement written there vanished wholly. A line between the tokens that holds program text and
     /// yet no token is one a later stage consumed (a directive, a COPY statement), and a line the compiler never read is
     /// likewise no cut's effect, however little program text it holds: one a text stage OMITTED (a false
     /// conditional-compilation branch, ISO §2023:7.3.16.4 GR 3: "all lines of text-1 are omitted from the resultant text", which
@@ -130,8 +130,8 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
             && !before.Cut.IsSequenceNumber
             && (before.At.FileName, before.At.Line) != (errorAt.FileName, errorAt.Line))
             ReportMarginRCut(before, "the statement that line began may have continued past it", errorAt);
-        // A line between the two tokens holds no token, so none anchors a question about it. One that holds text ONLY past
-        // margin R reads as blank, and a statement written there vanishes wholly. A line that HOLDS program
+        // A line between the two tokens holds no token, so none anchors a question about it. One that holds text only past
+        // margin R reads as blank, and a statement written there vanishes wholly. A line that holds program
         // text and yet stands tokenless is one a stage after the reference format consumed (a directive, a COPY statement),
         // so it is not asked about. Nor is a line the compiler never read, which holds no program text either:
         // one a text stage OMITTED (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a

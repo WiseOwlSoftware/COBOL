@@ -6,9 +6,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE PLACE AN EDITED ITEM'S MASK IS WRITTEN INTO EMITTED C#. Every edit, de-edit and VALIDATE test of a numeric-edited or character-edited item takes the
-/// item's picture analyzed (<c>EditMask</c>, or <c>FloatEdit.FloatMask</c> for the floating-point form of §2023:13.18.40.4 GR13b): the module states each DISTINCT mask
-/// ONCE as a <c>static readonly</c> field of <c>__EditMasks</c> and every use names the field, so the picture is analyzed once per module and not at every execution.
+/// The one place an edited item's mask is written into emitted C#. Every edit, de-edit and VALIDATE test of a numeric-edited or character-edited item takes the
+/// item's picture analyzed (<c>EditMask</c>, or <c>FloatEdit.FloatMask</c> for the floating-point form of §2023:13.18.40.4 GR13b): the module states each distinct mask
+/// once as a <c>static readonly</c> field of <c>__EditMasks</c> and every use names the field, so the picture is analyzed once per module and not at every execution.
 /// <para>One instance per run unit, shared by every per-unit <see cref="Emit.EmitContext"/> like <see cref="GroupAtomTable"/>, and emitted once, after every unit, by
 /// <see cref="Emit"/>. Masks are identified by their node (<see cref="EmitTreeDump"/>), so two items of one description share a field.</para>
 /// </summary>

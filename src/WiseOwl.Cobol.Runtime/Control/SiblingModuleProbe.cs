@@ -5,7 +5,7 @@ using System.Reflection;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE RUN-TIME LOCATE STEP FOR A NAME NO REGISTERED MODULE CARRIES (DESIGN-external-repository §11.2, §15.5; the
+/// <summary>The run-time locate step for a name no registered module carries (the
 /// implementor-defined part of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b): the one reader of
 /// <see cref="RuntimeFeatures.DynamicProbe"/> for a CALL, and the memo of every name it probed and why
 /// a probe failed, which every not-found message carries (<see cref="NotLocatedReason"/>). A module it finds registers
@@ -14,7 +14,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
 {
     private readonly HashSet<string> _probedNames = new(ExternalizedNames.Comparer);
     /// <summary>Why the probe could not supply a name (a load failure, a module with no registrar, a refused module),
-    /// keyed by <see cref="ProbeKey"/> — the externalized name AND the kind of unit the lookup asked for: a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
+    /// keyed by <see cref="ProbeKey"/>, the externalized name AND the kind of unit the lookup asked for: a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
     /// program X" is not "does not carry the function X"), and CALL and SET … TO ENTRY, which look up a program the
     /// same way, share one. Appended to the EC-PROGRAM-NOT-FOUND / EC-FUNCTION-NOT-FOUND message by every path that
     /// reports a miss (<see cref="NotLocatedReason"/>), so a module that is present but unusable is diagnosable
@@ -42,7 +42,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
             "the dynamic probe is disabled (trimmed or ahead-of-time application): the host registers every module it composes");
     }
 
-    // Reflection (DESIGN-external-repository §15.5), reached only when RuntimeFeatures.DynamicProbe is on:
+    // Reflection, reached only when RuntimeFeatures.DynamicProbe is on:
     // the trimmer removes this method when an application switches the feature off, and an application that keeps it roots the
     // whole runtime, so no member the located callee uses can have been trimmed. FeatureGuard(RequiresUnreferencedCode) cannot
     // state that to the analyzer (IL4000 refuses every body a runtime-configured switch can have), hence the suppression.
@@ -82,7 +82,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     /// registrar arrives as TargetInvocationException; ArgumentException is a registrar name Assembly.GetType cannot parse (a
     /// hand-made or damaged record); NotSupportedException (PlatformNotSupportedException included) is a platform with no assembly
     /// loader by path, a native-AOT application that left the <see cref="RuntimeFeatures.DynamicProbe"/> switch on, and its reason
-    /// says what to do (DESIGN-external-repository §15.5).</summary>
+    /// says what to do.</summary>
     internal static string? ProbeFaultReason(string path, Exception e) => e switch
     {
         NotSupportedException => $"'{path}': this application cannot load an assembly by path (a native-AOT application): its host registers every module it composes and sets the switch {RuntimeFeatures.DynamicProbeSwitch} false",
@@ -91,7 +91,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
         _ => null,
     };
 
-    /// <summary>⛔ THE ONE KEY of the probe's two per-lookup tables (<see cref="_probedNames"/>, <see cref="_probeFailure"/>):
+    /// <summary>The one key of the probe's two per-lookup tables (<see cref="_probedNames"/>, <see cref="_probeFailure"/>):
     /// the externalized name and the KIND of unit asked for. §2023:8.4.6.3's first paragraph makes a
     /// program-name and a function-name different kinds of name, so a probe for one is not a probe for the other.</summary>
     private static string ProbeKey(string name, bool wantFunction) => $"{(wantFunction ? 'F' : 'P')}:{name}";
@@ -110,10 +110,10 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
         _probeFailure.TryGetValue(ProbeKey(ExternalizedNames.Form(name), wantFunction), out var reason)
             ? $"; the sibling module was not usable: {reason}" : "";
 
-    /// <summary>⛔ THE ONE WORDING of a miss on an address-identifier: ISO §2023:8.4.3.13.4 GR4 for a
-    /// <c>PROGRAM</c> / <c>ENTRY</c> operand, §2023:8.4.3.12.4 GR4 for <c>FUNCTION</c> — "If the runtime system cannot locate
+    /// <summary>The one wording of a miss on an address-identifier: ISO §2023:8.4.3.13.4 GR4 for a
+    /// <c>PROGRAM</c> / <c>ENTRY</c> operand, §2023:8.4.3.12.4 GR4 for <c>FUNCTION</c> ("If the runtime system cannot locate
     /// the program [function], the EC-PROGRAM-NOT-FOUND [EC-FUNCTION-NOT-FOUND] exception condition is set to exist and
-    /// the value of the address-identifier is the predefined address NULL" — with the probe's reason, so every
+    /// the value of the address-identifier is the predefined address NULL") with the probe's reason, so every
     /// surface that raises it (<c>ADDRESS OF PROGRAM</c> as a CALL argument or an operand, <c>SET … TO ENTRY</c>,
     /// <c>ADDRESS OF FUNCTION</c>) tells the user why the module was not found.</summary>
     public string AddressNotLocated(string name, bool function) =>

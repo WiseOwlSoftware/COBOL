@@ -3,8 +3,8 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ <see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> FOR A CALLER THAT ASKS IT OF MANY ITEMS: each
-/// record's offsets come from ONE walk (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>), kept per record, so the items of a
+/// <summary><see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> For a caller that asks it of many items: each
+/// record's offsets come from one walk (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>), kept per record, so the items of a
 /// record of n items cost one walk of n items, not n walks. The one-item answer walks its whole record each time it is asked, and the
 /// symbol table's data attributes (<c>SymbolTableFinish</c>) and a FORMAT record's plan (<c>RecordPlans</c>) asked it once per item,
 /// which made both quadratic in the size of a record. The answer is the one-item answer's, item for item: the same subject

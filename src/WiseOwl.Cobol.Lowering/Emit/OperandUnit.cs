@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE ONE ORDER OF AN EVALUATION: THE OPERANDS, FROM LEFT TO RIGHT, THEN THE OPERATORS (docs/conformance/3/D-OPERAND-ORDER.md). "The identifiers within a statement are
+/// The one order of an evaluation: the operands, from left to right, then the operators (docs/conformance/3/D-OPERAND-ORDER.md). "The identifiers within a statement are
 /// evaluated in left to right order as the first operation of the execution of that statement" (§2023:14.6.4; §2014:14.6.4; §2002:14.5.4), so of <c>1 / Z + T (I)</c> with
 /// Z zero and I out of range the exception condition is the subscript's.
 /// <para>A UNIT is what is evaluated together: the initial evaluation of an arithmetic statement, a simple condition, an argument of a function, the expression of a subscript
 /// or of a reference modifier, any other expression (<see cref="NumericRenderer.OpenUnit"/>). A unit is evaluated where it stands and never earlier: a condition
 /// that a logical operator does not reach raises nothing (§2023:8.8.4.13).</para>
-/// <para>THE MECHANISM. The renderers build the unit's value as one tree, whose evaluation interleaves operands and operators. They name to the unit, in the order written, each
+/// <para>the mechanism. The renderers build the unit's value as one tree, whose evaluation interleaves operands and operators. They name to the unit, in the order written, each
 /// operand whose evaluation a program can tell from the operators' (<see cref="Operand"/>), and each operator (<see cref="Operator"/>). Where the tree evaluates such an
 /// operand after an operator that can fail, or after an operand written to its right, the operands up to that one are evaluated first, each into a local
 /// (<see cref="Evaluated"/>, <see cref="Steps"/>), and the tree reads the locals. An evaluation is moved, never made twice, and a unit without such a pair keeps its tree.</para>

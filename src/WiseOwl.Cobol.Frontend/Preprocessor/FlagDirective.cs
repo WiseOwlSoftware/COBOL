@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions;
 using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>Which migration-flagging directive an option belongs to — <c>&gt;&gt;FLAG-02</c> (§2023:7.3.14, the
+/// <summary>Which migration-flagging directive an option belongs to: <c>&gt;&gt;FLAG-02</c> (§2023:7.3.14, the
 /// 2002↔2014 incompatibilities), <c>&gt;&gt;FLAG-14</c> (§2023:7.3.15, the 2014↔2023 incompatibilities),
 /// <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11, the 1985↔2002 incompatibilities) or <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c>
 /// (§2002:7.2.12, native arithmetic under standard arithmetic). The last two exist in the COBOL-2002 and COBOL-2014
@@ -13,22 +13,22 @@ public enum FlagDirective { Flag02, Flag14, Flag85, FlagNativeArithmetic }
 
 /// <summary>
 /// Every flaggable option of <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> (ISO §2023:7.3.14.4 / §2023:7.3.15.4 GR4). The
-/// same option WORD may appear in both directives with a DIFFERENT meaning (<c>I-O-STATUS-07</c> is FLAG-02 c =
+/// same option word may appear in both directives with a different meaning (<c>I-O-STATUS-07</c> is FLAG-02 c =
 /// CLOSE NO REWIND/UNIT, but FLAG-14 f = a condition testing FILE STATUS for '07'), so every member is
 /// directive-qualified. <c>ALL</c> is not a member: it is a parse-time fan-out to every option of its directive.
-/// The canonical spelling is the GENERAL-FORMAT word (not the two GR4 typos — g's <c>NUM-ED-ZERO-FIG-CONSTANT</c>
+/// The canonical spelling is the general-format word (not the two GR4 typos, g's <c>NUM-ED-ZERO-FIG-CONSTANT</c>
 /// and k's <c>VALUE-FIG-CON-NO-LENTH</c>). Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
 public enum FlagOption
 {
-    // ── FLAG-02 (§2023:7.3.14.4 GR4 b–f) ──
+    // ── FLAG-02 (§2023:7.3.14.4 GR4 b-f) ──
     Flag02EcProgramExceptions,
     Flag02IoStatus07,
     Flag02MoveToSameName,
     Flag02RangeExceptionForIndex,
     Flag02TerminateWithVarying,
 
-    // ── FLAG-14 (§2023:7.3.15.4 GR4 b–m) ──
+    // ── FLAG-14 (§2023:7.3.15.4 GR4 b-m) ──
     Flag14CompileTimeArithmeticExpressions,
     Flag14Evaluate,
     Flag14IoDeclarative,
@@ -42,7 +42,7 @@ public enum FlagOption
     Flag14ValueZero,
     Flag14WriteEndOfPage,
 
-    // ── FLAG-85 (§2002:7.2.11.3 GR4 b–k) ──
+    // ── FLAG-85 (§2002:7.2.11.3 GR4 b-k) ──
     Flag85Corresponding,
     Flag85DeEditing,
     Flag85Divide,
@@ -54,14 +54,14 @@ public enum FlagOption
     Flag85Standard2,
     Flag85ZeroLength,
 
-    // ── FLAG-NATIVE-ARITHMETIC (§2002:7.2.12.3 GR1–GR4): the directive selects no option, so it has the one
+    // ── FLAG-NATIVE-ARITHMETIC (§2002:7.2.12.3 GR1-GR4): the directive selects no option, so it has the one
     //    option its ON/OFF toggles ──
     FlagNativeArithmeticOperation,
 }
 
-/// <summary>One flaggable option's static identity: which directive owns it, the general-format WORD that selects
+/// <summary>One flaggable option's static identity: which directive owns it, the general-format word that selects
 /// it, the exact GR4 sub-rule + Annex-E citation, and the one-line behaviour-change summary the warning message
-/// carries. The ONE catalog (§2023:7.3.14.4 / §2023:7.3.15.4) — the emitter reads <see cref="CitationAt"/> / <see
+/// carries. The one catalog (§2023:7.3.14.4 / §2023:7.3.15.4), the emitter reads <see cref="CitationAt"/> / <see
 /// cref="Change"/> for a per-option, spec-faithful warning.</summary>
 /// <param name="Option">The option.</param>
 /// <param name="Directive">The directive that owns it.</param>
@@ -73,13 +73,13 @@ public sealed record FlagOptionInfo(FlagOption Option, FlagDirective Directive, 
     string? Citation2014 = null)
 {
     /// <summary>The option's rule at <paramref name="edition"/>: each edition's message cites that edition's text
-    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a).</summary>
+    /// .</summary>
     public string CitationAt(EditionInfo edition) =>
         edition.Cite(Citation, Citation, y2002: Citation, y2014: Citation2014 ?? Citation);
 }
 
 /// <summary>The single source of truth for the option catalog + the word→option parse: enumerates every option of
-/// both directives once. Reused by BOTH collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
+/// both directives once. Reused by both collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
 /// the in-scan tracker in <see cref="TextManipulationRun"/>) so directive-line parsing is
 /// single-sourced.</summary>
 public static class FlagOptions
@@ -201,15 +201,15 @@ public static class FlagOptions
     /// <summary>The metadata for one option (citation, change summary, owning directive).</summary>
     public static FlagOptionInfo Info(FlagOption option) => ByOption[option];
 
-    /// <summary>Resolve a general-format option WORD to its option within <paramref name="directive"/>; null when the
+    /// <summary>Resolve a general-format option word to its option within <paramref name="directive"/>; null when the
     /// word is not a valid option of that directive. The word is a COBOL word, so it is keyed by the Annex C fold
-    /// (<see cref="DirWordComparer"/>, ISO §2023:8.1.3.2 GR3b) — never by the host's case mapping, which would find an
+    /// (<see cref="DirWordComparer"/>, ISO §2023:8.1.3.2 GR3b), never by the host's case mapping, which would find an
     /// option under a spelling Annex C does not give it.</summary>
     public static FlagOption? TryOption(FlagDirective directive, string word) =>
         ByWord.TryGetValue((directive, word), out var info) ? info.Option : null;
 
-    /// <summary>⛔ THE ONE WARNING a construct flagged by <paramref name="option"/> draws, whichever stage found
-    /// it — the compiler's <c>FlagConformancePass</c> for a construct of the parse tree, the conditional-compilation stage for the
+    /// <summary>The one warning a construct flagged by <paramref name="option"/> draws, whichever stage found
+    /// it, the compiler's <c>FlagConformancePass</c> for a construct of the parse tree, the conditional-compilation stage for the
     /// frontend-inline FLAG-14 options b and c: the directive's one code, the option's construct id, its change summary named
     /// with the directive and option words, and its citation at <paramref name="edition"/>. <paramref name="where"/> says what was flagged.</summary>
     public static EditionDiagnostic Warning(FlagOption option, string where, EditionInfo edition)
@@ -221,7 +221,7 @@ public static class FlagOptions
             where, info.CitationAt(edition));
     }
 
-    /// <summary>The Warning code a construct flagged by an option of <paramref name="directive"/> carries — one code per
+    /// <summary>The Warning code a construct flagged by an option of <paramref name="directive"/> carries: one code per
     /// directive, the option's identity riding in the message, citation and construct id.</summary>
     private static string WarningCode(FlagDirective directive) => directive switch
     {
@@ -240,9 +240,9 @@ public static class FlagOptions
             : $"{directiveWord.ToLowerInvariant()}-{info.Word.ToLowerInvariant()}";
 
     /// <summary>FLAG-14 b's construct test (ISO §2023:7.3.15.4 GR4 b; Annex E.2 item 6): "a compile-time arithmetic
-    /// expression that could give a different result" — an expression that EVALUATES something, i.e. carries a binary
+    /// expression that could give a different result", an expression that evaluates something, i.e. carries a binary
     /// <c>addOp</c> or <c>mulOp</c> (a bare literal or a lone unary sign has one value in every arithmetic mode, so
-    /// nothing could differ). The ONE predicate every site of a compile-time arithmetic expression asks (§2023:7.3.6.1: the
+    /// nothing could differ). The one predicate every site of a compile-time arithmetic expression asks (§2023:7.3.6.1: the
     /// DEFINE, EVALUATE and DISPLAY directive operands and the constant conditional expression, read by the
     /// conditional-compilation stage, and the CONSTANT entry's arithmetic-expression-1, read by
     /// <c>FlagConformancePass</c>), so the sites cannot disagree about what a flaggable expression is.</summary>
@@ -268,32 +268,32 @@ public static class FlagOptions
 
 /// <summary>One <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> toggle, anchored to its 1-based line in the FINAL
 /// preprocessed text (directly comparable to an ANTLR token's <c>Start.Line</c>). A directive applies to the text
-/// that FOLLOWS it (the <c>&gt;&gt;TURN</c> GR2 discipline). An empty <see cref="Options"/> list means the
-/// <c>ALL</c> selection — every option of <see cref="Which"/>. <see cref="FlagState"/> folds these per option.</summary>
+/// that follows it (the <c>&gt;&gt;TURN</c> GR2 discipline). An empty <see cref="Options"/> list means the
+/// <c>ALL</c> selection: every option of <see cref="Which"/>. <see cref="FlagState"/> folds these per option.</summary>
 /// <param name="Line">1-based line of the directive in the final preprocessed text (in <see cref="FlagState.Scan"/>, its
 /// encounter ordinal).</param>
 /// <param name="Which">Which directive (FLAG-02 / FLAG-14 / FLAG-85 / FLAG-NATIVE-ARITHMETIC).</param>
 /// <param name="On">ON (enable flagging) vs OFF (disable) for the selected option(s).</param>
-/// <param name="Options">The selected options, or empty ⇒ ALL of <see cref="Which"/>.</param>
+/// <param name="Options">The selected options, or empty ⇒ all of <see cref="Which"/>.</param>
 public sealed record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnlyList<FlagOption> Options)
 {
     /// <summary>Whether this toggle sets <paramref name="option"/>: an option of its own directive that it names, or any
-    /// option of its directive when it selects <c>ALL</c> (an empty <see cref="Options"/>) — the fan-out of
+    /// option of its directive when it selects <c>ALL</c> (an empty <see cref="Options"/>), the fan-out of
     /// §2023:7.3.14.4 GR2 / §2023:7.3.15.4 GR2. A toggle of another directive never does.</summary>
     public bool Affects(FlagOption option) =>
         FlagOptions.Info(option).Directive == Which && (Options.Count == 0 || Options.Contains(option));
 }
 
-/// <summary>Parses the operand of a <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> directive line —
-/// <c>{ ALL | |option…| } { ON | OFF }</c> (ISO §2023:7.3.14.2 / §2023:7.3.15.2). Both directives print the SAME shape, and in
-/// both <c>ALL</c> and <c>ON</c> are NOT underlined — optional words (§2023:5.2.3) — so by §2023:5.2.6.3 each is the DEFAULT
+/// <summary>Parses the operand of a <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> directive line:
+/// <c>{ ALL | |option…| } { ON | OFF }</c> (ISO §2023:7.3.14.2 / §2023:7.3.15.2). Both directives print the same shape, and in
+/// both <c>ALL</c> and <c>ON</c> are not underlined, optional words (§2023:5.2.3), so by §2023:5.2.6.3 each is the DEFAULT
 /// of its braces and is selected when no other alternative is written: a bare directive is <c>ALL ON</c>, a lone
 /// <c>OFF</c> is <c>ALL OFF</c>, and a lone option list is <c>ON</c>. The option list is one or more words in any
 /// order, each at most once (§2023:5.2.6.4 choice indicators within braces). The single source of directive-line
 /// syntax, reused by both collection sites.</summary>
 public static class FlagDirectiveLine
 {
-    /// <summary>Parse the operand text that FOLLOWS the <c>FLAG-02</c>/<c>FLAG-14</c> keyword. On success yields the
+    /// <summary>Parse the operand text that follows the <c>FLAG-02</c>/<c>FLAG-14</c> keyword. On success yields the
     /// selected options (empty ⇒ ALL) and the ON/OFF flag; on a malformed operand yields <paramref name="error"/>
     /// (an unknown option word, a word written twice, <c>ALL</c> combined with options, or an ON/OFF that is not the
     /// last word).</summary>
@@ -363,11 +363,11 @@ public static class FlagDirectiveLine
     }
 
     /// <summary>§2023:5.2.6.4: within choice indicators enclosed by braces "any single alternative shall be specified only
-    /// once" — a repeated option word (or a repeated ALL) is a syntax error, never a silent merge.</summary>
+    /// once", a repeated option word (or a repeated ALL) is a syntax error, never a silent merge.</summary>
     private static string Repeated(string word) =>
         $"'{word}' is specified more than once (ISO §2023:5.2.6.4: any single alternative shall be specified only once)";
 
-    /// <summary>The directive's general-format word — the ONE spelling per <see cref="FlagDirective"/>.</summary>
+    /// <summary>The directive's general-format word: the one spelling per <see cref="FlagDirective"/>.</summary>
     public static string DirectiveWord(FlagDirective directive) => directive switch
     {
         FlagDirective.Flag02 => "FLAG-02",
@@ -386,7 +386,7 @@ public static class FlagDirectiveLine
         return null;
     }
 
-    /// <summary>The <c>constructs/</c> row id of the directive — the row whose edition window gates its word and whose
+    /// <summary>The <c>constructs/</c> row id of the directive: the row whose edition window gates its word and whose
     /// state <see cref="DirectiveStateRegistry"/> accounts for.</summary>
     public static string Row(FlagDirective directive) => directive switch
     {
@@ -397,7 +397,7 @@ public static class FlagDirectiveLine
         _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
     };
 
-    /// <summary>The citation of the directive's general format — the clause a malformed operand violates — at
+    /// <summary>The citation of the directive's general format (the clause a malformed operand violates) at
     /// <paramref name="edition"/> (FLAG-85 and FLAG-NATIVE-ARITHMETIC are printed by the 2002 and 2014 texts only, FLAG-02 by the
     /// 2014 and 2023 texts, FLAG-14 by 2023's).</summary>
     public static string FormatCitation(FlagDirective directive, EditionInfo edition) => directive switch

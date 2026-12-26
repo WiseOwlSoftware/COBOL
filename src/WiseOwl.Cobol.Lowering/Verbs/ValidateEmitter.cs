@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>The VALIDATE statement emitter (ISO/IEC 1989:2002 §14.8.46; §2023:14.9.50; docs/rearchitecture/DESIGN-validate-facility.md), as nodes of family
-/// <see cref="EmitFamily.InitializeAndValidate"/>. It lays out the five stages of §2023:14.9.50.4 GR4 as passes over the ONE element list the binder expanded
+/// <summary>The VALIDATE statement emitter (ISO/IEC 1989:2002 §14.8.46; §2023:14.9.50), as nodes of family
+/// <see cref="EmitFamily.InitializeAndValidate"/>. It lays out the five stages of §2023:14.9.50.4 GR4 as passes over the one element list the binder expanded
 /// (<see cref="BoundValidate.Steps"/>): "Each stage is executed for all the elements of the operand before each next stage", so a stage is a pass over every element and never a
 /// pass per element. Each stage's TEST is a bound condition the one condition renderer builds (<see cref="ConditionRenderer.Node"/>); the emitter owns only the internal indicator
 /// (GR5) and the order.
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para>Every occurrence variable the stages walk (<see cref="ValidateLoop.Var"/>, <see cref="ValidatePinned.Var"/>, <see cref="ValidateStatusDimension.Var"/>) and every VARYING
 /// counter (<see cref="ValidateCounter.Counter"/>) is a <see cref="Local"/> declared to <see cref="PlaceTree"/> where its loop or block declares it, so an element's place, a
 /// condition and an implicit MOVE inside the walk read it as nodes.</para>
-/// <para>Every member returns the statements it builds, in the order they run (DESIGN-emit-tree.md section 4, "How a lowering hands back its statements"); a stage's
+/// <para>Every member returns the statements it builds, in the order they run; a stage's
 /// visitors return each step's.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, MoveEmitter move, InitializeEmitter initialize,
     SequentialIoEmitter io, PlaceTable places, IStatementSink statements)
@@ -81,9 +81,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>Whether the statement being emitted raises EC-VALIDATE-VARYING: its checking is enabled and a VARYING counter has an expression (<see cref="Emit"/>).</summary>
     private bool _raisesVarying;
 
-    /// <summary>⛔ WHETHER A LOOP'S COUNTERS MUST BE EVALUATED EVEN WHEN NO OCCURRENCE HAS A STEP: data-name-1 is established "for each repetition of the associated data item
+    /// <summary>Whether a loop's counters must be evaluated even when no occurrence has a STEP: data-name-1 is established "for each repetition of the associated data item
     /// during each stage" (§2023:13.18.64.4 GR3), and that evaluation is observable when an expression activates a function (§2023:8.4.3.2.4 GR1) or can raise
-    /// EC-VALIDATE-VARYING (GR6) — a noninteger value ends the statement unsuccessfully whatever the elements' own checks.</summary>
+    /// EC-VALIDATE-VARYING (GR6), a noninteger value ends the statement unsuccessfully whatever the elements' own checks.</summary>
     private bool EvaluatesCounters(ValidateLoop l) =>
         l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr || _raisesVarying && (c.From is not null || c.By is not null));
 
@@ -132,7 +132,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // No exception-name a stage can raise is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause: no stage has an
         // effect (ISO §2023:14.9.50.4 GR5, GR6 e), and the statement builds nothing.
         if (!checks && !distributes) return [];
-        // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4) — except a VARYING counter's noninteger value, which the
+        // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4), except a VARYING counter's noninteger value, which the
         // processing of a table's occurrences raises whatever its elements' checks (§2023:13.18.64.4 GR3, GR6).
         if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0 && !raisesVarying) return [];
 
@@ -255,12 +255,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if (v.VaryingRecordFile is { } varying && io.VaryingDepending(varying) is { } depending && places.Of(v.Written.Item.Root) is { } fileRecord)
             run.AddRange(FillRecordBeyondLength(id, varying, depending, fileRecord));
 
-        // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
+        // Stage one: format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
         run.AddRange(Stage("VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)",
             Walk(v.Steps, new FormatStage(this, indicators), plan, first: true)));
 
         if (distributes)
-            // Stage two — input distribution (GR6 b): each DESTINATION clause's moves, in definition order (§2002:13.16.17.3 GR1-GR6).
+            // Stage two: input distribution (GR6 b): each DESTINATION clause's moves, in definition order (§2002:13.16.17.3 GR1-GR6).
             run.AddRange(Stage("VALIDATE — stage two, input distribution (§2002:14.8.46.3 GR6b; §2002:13.16.17.3)",
                 Walk(v.Steps, new DistributionStage(this), plan, first: false)));
 
@@ -268,14 +268,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // element invalid on content does not undergo a relation check, GR5) and activates the functions its WHEN conditions reference; it runs in
         // full before stage four (GR4).
         if (runsContent)
-            // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
+            // Stage three: content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
             // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
             // content validation on the group item"). An elementary occurrence invalid on format is not checked (GR5).
             run.AddRange(Stage("VALIDATE — stage three, content validation (ISO §2023:14.9.50.4 GR6 c; §2002:14.8.46.3 GR6c)",
                 Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e => ContentCheck(e, indicators, stillValid)), plan, first: false)));
 
         if (runsRelation)
-            // Stage four — relation validation (GR6 d): each element's INVALID clauses, a subordinate before its group (§2002:14.8.46.3 GR6d:
+            // Stage four: relation validation (GR6 d): each element's INVALID clauses, a subordinate before its group (§2002:14.8.46.3 GR6d:
             // "relation validation on the subordinate data item is applied before relation validation on the group item"). The clause takes effect
             // only while the indicator is still valid (§2023:13.18.31.4 GR2): an occurrence invalid on format or on content is not checked (GR5).
             run.AddRange(Stage("VALIDATE — stage four, relation validation (ISO §2023:14.9.50.4 GR6 d; §2002:14.8.46.3 GR6d)",
@@ -377,7 +377,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         LabelRef end)
     {
         if (indicators.Count == 0) return [];
-        // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
+        // Stage five: error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
         // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
         // set to exist, and if any of these internal indicators is set to invalid on relation, an EC-VALIDATE-RELATION exception condition is set to
         // exist".

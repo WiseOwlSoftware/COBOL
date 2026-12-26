@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>THE VALUES OF A TREE'S LEAVES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4): a value is inline in its leaf
+/// <summary>The values of a tree's leaves: a value is inline in its leaf
 /// when it is at most <see cref="BTree.MaxInlineValueBytes"/> and its whole entry fits <see cref="BTree.MaxLeafEntryBytes"/>,
-/// otherwise an <see cref="OverflowChain"/> on the medium, which a change keeps PENDING in memory until the flush writes it
+/// otherwise an <see cref="OverflowChain"/> on the medium, which a change keeps pending in memory until the flush writes it
 /// (<see cref="BTreeSlot.Pending"/>). Every read of a chain goes through <paramref name="file"/>'s stamped reads (2.2.1.6 R3), and
 /// a chain that does not verify throws <see cref="TornPage"/>.</summary>
 internal sealed class ValueStore(PagedFile file)

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE CROSS-REFERENCE (docs/rearchitecture/DESIGN-listing.md sections 6.7 and 6.7.1): a VIEW of the finished symbol table's entries
+/// The CROSS-REFERENCE: a view of the finished symbol table's entries
 /// and the occurrences the bind recorded of them, each placed on its listing line through the one index, and of the inclusions (the
 /// copy members). It derives no reference: every position and use is the table's. The PERFORM and CALL graphs are views of the
 /// procedure and program references. The joins onto the source lines (each line's names, a statement line's margin) are made here
@@ -34,7 +34,7 @@ internal static class CrossReferenceBuilder
                 dataItems is not null && dataItems.TryGetValue(entry.Id, out int item) ? item : null, entry, null,
                 entry.DeclaredAt.IsSet && entry.Occurrences.Count == 0, drafted.Count));
         }
-        // The copy members: a library text each COPY statement names (DESIGN-listing.md section 6.7), its references the COPY lines.
+        // The copy members: a library text each COPY statement names, its references the COPY lines.
         // A member is the library text the compiler read (its file), or, when none was found, the text-name and library as written.
         foreach (var member in inclusions.GroupBy(static i => (i.File, Written: i.File is null ? (i.TextName, i.LibraryName) : default)))
         {
@@ -207,7 +207,7 @@ internal static class CrossReferenceBuilder
     }
 
     /// <summary>
-    /// ⛔ THE JOINS OF THE CROSS-REFERENCE ONTO THE SOURCE LINES (DESIGN-listing.md section 4.2): each line's names
+    /// The joins of the cross-reference onto the source lines: each line's names
     /// (<see cref="ListingLine.Names"/>, every reference placed on it, in column order; a definition is the line's own and stands at its
     /// entry, so it is no name of the line) and, on a line that declares no data item and
     /// writes references, its margin: the listing lines that define the names it uses (section 6.2).

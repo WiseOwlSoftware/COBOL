@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Listing;
 
 /// <summary>
-/// What listing a compilation is asked for (DESIGN-listing.md sections 4.2 and 8). <c>CompilerDriver.Options.Listing</c> is a
+/// What listing a compilation is asked for. <c>CompilerDriver.Options.Listing</c> is a
 /// <see cref="ListingRequest"/>, or null for no listing and no listing work. Every format renders the one document the builder
 /// made (<see cref="ListingOutput"/>), so the formats cannot disagree. A request is never one the listing would fail: its
 /// constructor, each <c>init</c> accessor and so every <c>with</c> expression ask the request's rules
@@ -59,7 +59,7 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
 
     private readonly ListingSectionSet _sections = ListingSectionSet.Standard;
 
-    /// <summary>The sections to produce (<c>--listing-sections</c>; DESIGN-listing.md section 8): never none
+    /// <summary>The sections to produce (<c>--listing-sections</c>): never none
     /// (<see cref="SectionsProblem"/>); <see cref="ListingSectionSet.Standard"/> unless set.</summary>
     public ListingSectionSet Sections { get => _sections; init => _sections = Valid(SectionsProblem(value), nameof(Sections), value); }
 
@@ -76,8 +76,8 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
     /// <summary>The default (and widest fully used) page width.</summary>
     public const int DefaultPageWidth = 132;
 
-    /// <summary>The narrowest page: the source columns need 97, and the heading's instant and page number 40 (DESIGN-listing.md
-    /// section 6.1: what yields when the first heading line does not fit).</summary>
+    /// <summary>The narrowest page: the source columns need 97, and the heading's instant and page number 40 (what yields when the first heading line does not fit).
+    /// </summary>
     public const int MinimumPageWidth = 100;
 
     /// <summary>The widest page.</summary>
@@ -86,7 +86,7 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
     /// <summary>The fewest lines a paginated page may have: its heading and one row.</summary>
     public const int MinimumPageLength = TextHeadingLines + 1;
 
-    /// <summary>The lines of a text page's heading (DESIGN-listing.md section 6.1): the identification line, the section line,
+    /// <summary>The lines of a text page's heading: the identification line, the section line,
     /// a blank line and the column ruler.</summary>
     public const int TextHeadingLines = 4;
 
@@ -127,7 +127,7 @@ public sealed record ListingRequest(string? OutputBase = null, int PageLength = 
 }
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF THE COMPILATION INSTANT in a listing (DESIGN-listing.md section 5): ISO 8601 local time with its
+/// The one spelling of the compilation instant in a listing: ISO 8601 local time with its
 /// offset, <c>yyyy-MM-dd HH:mm:ss zzz</c>. The page heading and the DATE-COMPILED replacement both use it, so they cannot
 /// disagree; WHEN-COMPILED keeps its own 21-character form of the same instant.
 /// </summary>

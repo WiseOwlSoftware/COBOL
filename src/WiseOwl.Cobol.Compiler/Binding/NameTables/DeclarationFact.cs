@@ -71,23 +71,23 @@ internal enum DeclarationKind
 
 /// <summary>A declaration that gives a name although it declares no data item: its kind, for a type declaration's
 /// member or condition-name the type-name whose declaration holds it, whether the
-/// declaration itself was REFUSED and reported at its entry (a constant entry that yielded no value), so a reference to
+/// declaration itself was refused and reported at its entry (a constant entry that yielded no value), so a reference to
 /// it is that one fault's consequence and its reader reports nothing more, and the <paramref name="Depth"/> of the
 /// source element that declares it (0 = this one, n = its n-th container, <see cref="ForestSlice.DeclaringDepth"/>'s
 /// measure), the tier ISO §2023:8.4.6.2.1 GR3 ranks it in against the other declarations of the spelling.
 /// <paramref name="Spelling"/> is the declaration's own spelling where a message quotes it (an inherited GLOBAL file-name, a report
 /// entry's data-name), and <paramref name="Report"/> the report-name of the report description a report entry belongs to.
 /// <paramref name="Line"/> is the source line of the declaring entry where a message names it (0 when none is known): a
-/// declaration of §1985:X.1.3.8.2 GR1's set that HIDES another of its spelling (<see cref="DeclarationKind.DataItem"/> among them)
+/// declaration of §1985:X.1.3.8.2 GR1's set that hides another of its spelling (<see cref="DeclarationKind.DataItem"/> among them)
 /// is a fact too, so a refusal can say what the reference names instead. <paramref name="ReportFormat"/>
 /// is a report entry's report group description format, whose own data-name rule a COBOL-85 refusal cites.
 /// The fact names no symbol: it answers a declaration question (<see cref="Declarations"/>), never a reference
-/// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+/// .</summary>
 internal readonly record struct DeclarationFact(
     DeclarationKind Kind, string? TypeName = null, bool DeclarationRefused = false, int Depth = 0, string? Spelling = null,
     string? Report = null, int Line = 0, ReportEntryFormat? ReportFormat = null)
 {
-    /// <summary>⛔ THE ONE WORDING of what <paramref name="name"/> IS, completing a sentence whose subject
+    /// <summary>The one wording of what <paramref name="name"/> IS, completing a sentence whose subject
     /// is the reference as <paramref name="written"/>: "'T' is declared as a type-name …". Every site that refuses a
     /// reference for naming no data item says this rather than "not defined", which would send the user hunting a
     /// declaration that is right there. Its citations are <paramref name="edition"/>'s own (<see cref="ClassPhrase"/>).</summary>
@@ -131,7 +131,7 @@ internal readonly record struct DeclarationFact(
     /// <summary>What a declaration of a class of §1985:X.1.3.8.2 GR1's name set is, as a noun phrase: the one wording of
     /// <see cref="DeclaredAs"/> ("is declared as …, not as a data item"), of the condition-only position's refusal of a
     /// condition-name a nearer declaration of the class hides (<c>NameResolution.HiddenConditionText</c>, ISO §2023:8.4.6.2.1 GR3a)
-    /// and of a report verb's refusal of a report-name one hides (<see cref="Placed"/>). ⛔ The clause it names is the
+    /// and of a report verb's refusal of a report-name one hides (<see cref="Placed"/>). The clause it names is the
     /// one of the edition the program is compiled at (<see cref="EditionInfo.Cite"/>): COBOL-85 has its own index-name,
     /// file control, communication description and report description clauses, and no
     /// constant entry at all (ISO/IEC 1989:2002 introduced it).</summary>

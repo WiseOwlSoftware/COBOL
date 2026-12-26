@@ -8,27 +8,27 @@ using System.IO.Compression;
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// WiseOwl COBOL's DERIVED collation table: every Unicode code point (or contraction — a sequence of code points that
+/// WiseOwl COBOL's derived collation table: every Unicode code point (or contraction, a sequence of code points that
 /// collates as a unit) → its sequence of <see cref="CollationElement"/>s. The <see cref="Root"/> table is generated
 /// from the Unicode CLDR root collation and UCA data by <c>scripts/collation/generate-collation-table.py</c>
 /// (sources, versions and hashes in <c>Data/root-collation.manifest.json</c>; the pinned inputs live under
 /// <c>data/unicode/</c>) and is embedded in this assembly, so every WiseOwl COBOL program on every host orders text
-/// identically — the order does not depend on the ICU build the operating system happens to ship. The same generator and
+/// identically: the order does not depend on the ICU build the operating system happens to ship. The same generator and
 /// format hold STANDARD-COMPARE's default tables, each the DUCET of the UCA version its COBOL edition names
 /// (<see cref="DefaultOrderingTable"/>).
 /// <para>A table answers three questions the collation engine asks while walking a string: the elements of a code
-/// point (<see cref="GetElements"/>; explicit mappings, plus the two computed families — Hangul syllables through
+/// point (<see cref="GetElements"/>; explicit mappings, plus the two computed families, Hangul syllables through
 /// their conjoining jamo, and the UTS #10 Table 16 IMPLICIT weights of Han/Tangut/Nushu/Khitan ideographs and of
 /// unassigned code points), the contractions that begin with a code point (Thai/Lao prevowel + consonant, tailored
-/// digraphs …), and whether a code point is a NON-STARTER (canonical combining class ≠ 0 — the trigger for canonical
-/// reordering and discontiguous contraction matching). It also carries the CLDR root's REORDERING GROUPS
+/// digraphs …), and whether a code point is a non-starter (canonical combining class ≠ 0, the trigger for canonical
+/// reordering and discontiguous contraction matching). It also carries the CLDR root's reordering groups
 /// (<see cref="ReorderGroups"/>: space, punct, symbol, currency, digit, then one group per script, each a contiguous
-/// primary range) — what a CLDR <c>[reorder …]</c> permutes and <see cref="MaxVariable"/> reads. A DUCET table, which no
+/// primary range), what a CLDR <c>[reorder …]</c> permutes and <see cref="MaxVariable"/> reads. A DUCET table, which no
 /// CLDR rule applies to, has no groups and no decimal-digit runs.</para>
-/// <para>Tables are IMMUTABLE. A tailoring does not mutate a table; it produces a NEW table — <see cref="WithTailoring"/>
-/// for a numeric <see cref="TailoringRules"/> file, <see cref="Rebuild"/> for the CLDR rule builder — that shares
+/// <para>Tables are immutable. A tailoring does not mutate a table; it produces a NEW table (<see cref="WithTailoring"/>
+/// for a numeric <see cref="TailoringRules"/> file, <see cref="Rebuild"/> for the CLDR rule builder) that shares
 /// nothing mutable with its base, so a run unit can hold the root table and any number of locale-tailored tables side
-/// by side. A tailored table's weights may be RENUMBERED relative to the root's (a CLDR relation that needs room
+/// by side. A tailored table's weights may be renumbered relative to the root's (a CLDR relation that needs room
 /// between two adjacent root weights widens that gap; a <c>[reorder]</c> moves whole groups); the table's
 /// <see cref="PrimaryMap"/> / <see cref="SecondaryMap"/> / <see cref="TertiaryMap"/> record the root → this-table
 /// mapping so a root-scale weight (a <c>.tailor</c> file's) can still be layered on top correctly.</para>
@@ -47,7 +47,7 @@ public sealed class CollationTable
 
     private static readonly Lazy<CollationTable> s_root = new(() => Load(RootResourceName, "root"), LazyThreadSafetyMode.ExecutionAndPublication);
 
-    /// <summary>The root table — the CLDR root collation order (UCA <see cref="UcaVersion"/>), loaded once per process.</summary>
+    /// <summary>The root table: the CLDR root collation order (UCA <see cref="UcaVersion"/>), loaded once per process.</summary>
     public static CollationTable Root => s_root.Value;
 
     /// <summary>A contraction: the code points AFTER the first one, and the element sequence the whole contraction maps to.</summary>
@@ -97,7 +97,7 @@ public sealed class CollationTable
     /// locale tag such as "es" or "de-u-co-phonebk").</summary>
     public string Name { get; }
 
-    /// <summary>A one-line description of what this table is built from — for diagnostics.</summary>
+    /// <summary>A one-line description of what this table is built from, for diagnostics.</summary>
     public string Description { get; }
 
     /// <summary>The UCA / CLDR data version the table derives from (e.g. "17.0.0").</summary>
@@ -120,37 +120,37 @@ public sealed class CollationTable
     /// <summary>The number of contractions (multi-code-point mappings).</summary>
     public int ContractionCount { get; private init; }
 
-    /// <summary>The longest contraction in code points (1 when there are none) — the reach of context: a code point's
+    /// <summary>The longest contraction in code points (1 when there are none), the reach of context: a code point's
     /// element sequence can depend on at most this many code points after it. <see cref="Collator"/>'s
     /// identical-prefix skip backs its boundary up by this much.</summary>
     public int MaxContractionLength { get; private init; } = 1;
 
     /// <summary>True when some element of the table carries a <see cref="CollationElement.Quaternary"/> tailoring weight
-    /// (a CLDR <c>&lt;&lt;&lt;&lt;</c> relation) — the collation then has a fourth level even without
+    /// (a CLDR <c>&lt;&lt;&lt;&lt;</c> relation): the collation then has a fourth level even without
     /// <see cref="AlternateHandling.Shifted"/>. False for the root.</summary>
     public bool HasQuaternary { get; private init; }
 
-    /// <summary>The number of precomposed characters <see cref="Rebuild"/> re-derived from tailored components — the
+    /// <summary>The number of precomposed characters <see cref="Rebuild"/> re-derived from tailored components: the
     /// canonical closure over composites (diagnostics; 0 for the root).</summary>
     public int ClosedComposites { get; private init; }
 
-    /// <summary>The root → this-table mapping of PRIMARY weights, or null when this table keeps the root's primaries
+    /// <summary>The root → this-table mapping of primary weights, or null when this table keeps the root's primaries
     /// (the root itself, and every tailoring that only inserted into free room). A tailored table whose CLDR rules
-    /// needed a wider gap, or that reordered groups, renumbers — this map is how a root-scale weight (a
+    /// needed a wider gap, or that reordered groups, renumbers: this map is how a root-scale weight (a
     /// <c>.tailor</c> entry) is translated when layered on top (<see cref="WithTailoring"/>).</summary>
     public WeightMap? PrimaryMap { get; }
 
-    /// <summary>The root → this-table mapping of SECONDARY weights, or null (identity).</summary>
+    /// <summary>The root → this-table mapping of secondary weights, or null (identity).</summary>
     public WeightMap? SecondaryMap { get; }
 
-    /// <summary>The root → this-table mapping of TERTIARY weights, or null (identity).</summary>
+    /// <summary>The root → this-table mapping of tertiary weights, or null (identity).</summary>
     public WeightMap? TertiaryMap { get; }
 
-    /// <summary>True when some weight of this table differs from the root's for the same source element — a
+    /// <summary>True when some weight of this table differs from the root's for the same source element: a
     /// <c>.tailor</c> weight written against the root scale must be mapped before it is applied here.</summary>
     public bool IsRenumbered => PrimaryMap is not null || SecondaryMap is not null || TertiaryMap is not null;
 
-    /// <summary>The CLDR root's REORDERING GROUPS (UTS #35 Part 5, "Collation Reordering") in THIS table's primary
+    /// <summary>The CLDR root's reordering groups (UTS #35 Part 5, "Collation Reordering") in this table's primary
     /// order, each a contiguous primary range in this table's scale: the five special groups (<c>space</c>,
     /// <c>punct</c>, <c>symbol</c>, <c>currency</c>, <c>digit</c>) followed by one group per script, named by its
     /// ISO 15924 code (<c>Latn</c>, <c>Grek</c>, … <c>Hani</c>); a group that holds several scripts (Hiragana +
@@ -159,8 +159,8 @@ public sealed class CollationTable
     /// no group and never move.</summary>
     public ImmutableArray<ReorderGroup> ReorderGroups => ImmutableCollectionsMarshal.AsImmutableArray(_groups);   // a view, never the array
 
-    /// <summary>The group named by a CLDR reorder code — a script code (case-insensitive; <c>Hrkt</c> = the Kana group,
-    /// <c>Zyyy</c>/<c>Zinh</c> name no group) or one of the special codes — or false.</summary>
+    /// <summary>The group named by a CLDR reorder code, a script code (case-insensitive; <c>Hrkt</c> = the Kana group,
+    /// <c>Zyyy</c>/<c>Zinh</c> name no group) or one of the special codes, or false.</summary>
     public bool TryGetReorderGroup(string code, out ReorderGroup group)
     {
         if (string.Equals(code, "Hrkt", StringComparison.OrdinalIgnoreCase)) code = "Kana";
@@ -180,7 +180,7 @@ public sealed class CollationTable
     /// are compared with a number's own and never with a weight of the table's scale.</summary>
     internal CollationElement NumericLead { get; }
 
-    /// <summary>The value 0-9 of <paramref name="codePoint"/> when it is a DECIMAL DIGIT (General_Category Nd) in the
+    /// <summary>The value 0-9 of <paramref name="codePoint"/> when it is a decimal digit (General_Category Nd) in the
     /// Unicode data the table was generated from (the host's <see cref="System.Globalization.CharUnicodeInfo"/> may
     /// know an older Unicode), else false. What <see cref="CollationOptions.NumericOrdering"/> reads a number from.</summary>
     public bool TryGetDecimalDigit(int codePoint, out int value)
@@ -192,15 +192,15 @@ public sealed class CollationTable
         return false;
     }
 
-    /// <summary>True when some contraction starts with <paramref name="codePoint"/> — its element sequence then
+    /// <summary>True when some contraction starts with <paramref name="codePoint"/>: its element sequence then
     /// depends on what follows it.</summary>
     public bool StartsContraction(int codePoint) => _contractions.Count != 0 && _contractions.ContainsKey(codePoint);
 
-    /// <summary>The primary weight the highest possible explicit or implicit primary cannot exceed — the level-4
+    /// <summary>The primary weight the highest possible explicit or implicit primary cannot exceed: the level-4
     /// "no variable here" filler of UTS #10 Table 12 (0xFFFF in source scale, shifted like every primary).</summary>
     public int MaxPrimary => 0xFFFF << _primaryShift;
 
-    /// <summary>The FIRST collation element of <paramref name="codePoint"/>'s sequence — the (primary, secondary,
+    /// <summary>The FIRST collation element of <paramref name="codePoint"/>'s sequence: the (primary, secondary,
     /// tertiary) triple that decides its coarse position. Sufficient for the single-element majority (letters, digits,
     /// punctuation, precomposed letters' base weight); use <see cref="GetElements"/> when the whole sequence matters
     /// (expansions such as æ or ß, Hangul syllables, implicit-weight ideographs).</summary>
@@ -217,8 +217,8 @@ public sealed class CollationTable
     /// <summary>The bit every BBBB (second) weight of an implicit weight carries (UTS #10 Table 16: <c>| 0x8000</c>).</summary>
     internal const int ImplicitSecondFlag = 0x8000;
 
-    /// <summary>True for the SECOND element of an implicit weight (or an explicit copy of one): a large primary with no
-    /// secondary or tertiary, compared only against its own kind and so never renumbered. The ONE statement of the
+    /// <summary>True for the second element of an implicit weight (or an explicit copy of one): a large primary with no
+    /// secondary or tertiary, compared only against its own kind and so never renumbered. The one statement of the
     /// rule, for the tailoring builder's roots and special positions and for <see cref="ElementRemap"/>.</summary>
     internal static bool IsImplicitSecond(in CollationElement e, int primaryShift) =>
         e.Secondary == 0 && e.Tertiary == 0 && e.Primary >= ImplicitSecondFlag << primaryShift;
@@ -249,14 +249,14 @@ public sealed class CollationTable
     /// computed Hangul or implicit weight).</summary>
     public bool HasExplicitMapping(int codePoint) => _singles.ContainsKey(codePoint);
 
-    /// <summary>True when the code point is a NON-STARTER — canonical combining class ≠ 0 (combining marks): the
+    /// <summary>True when the code point is a non-starter, canonical combining class ≠ 0 (combining marks): the
     /// presence of one is what makes canonical reordering (NFD) and discontiguous contraction matching necessary.</summary>
     public bool IsNonStarter(int codePoint) => codePoint >= 0x300 && _ccc.ContainsKey(codePoint);
 
     /// <summary>The canonical combining class of <paramref name="codePoint"/> (0 for every starter).</summary>
     public int CombiningClass(int codePoint) => codePoint >= 0x300 && _ccc.TryGetValue(codePoint, out byte c) ? c : 0;
 
-    /// <summary>The FULL canonical decomposition of a code point (recursively expanded and canonically ordered —
+    /// <summary>The FULL canonical decomposition of a code point (recursively expanded and canonically ordered,
     /// what NFD maps the character to), or false for a code point that is its own NFD. Hangul syllables are
     /// algorithmic (<see cref="DecomposeHangul"/>) and answer false here.</summary>
     public bool TryGetCanonicalDecomposition(int codePoint, out ReadOnlySpan<int> decomposition)
@@ -269,11 +269,11 @@ public sealed class CollationTable
     /// <summary>The number of code points with a canonical decomposition mapping (Hangul syllables excluded).</summary>
     public int CanonicalDecompositionCount => _nfd.Count;
 
-    /// <summary>Every code point with a canonical decomposition and its full NFD sequence — the set
+    /// <summary>Every code point with a canonical decomposition and its full NFD sequence: the set
     /// <see cref="Rebuild"/>'s canonical closure covers, enumerated by the drift test that checks it.</summary>
     internal IEnumerable<KeyValuePair<int, int[]>> CanonicalDecompositions() => _nfd;
 
-    /// <summary>The contractions that begin with <paramref name="codePoint"/>, LONGEST FIRST, or null.</summary>
+    /// <summary>The contractions that begin with <paramref name="codePoint"/>, longest first, or null.</summary>
     internal Contraction[]? ContractionsStartingWith(int codePoint) =>
         _contractions.Count != 0 && _contractions.TryGetValue(codePoint, out var c) ? c : null;
 
@@ -296,10 +296,10 @@ public sealed class CollationTable
     /// <summary>One element of the pool.</summary>
     internal CollationElement ElementAt(int index) => _elements[index];
 
-    /// <summary>The whole element pool (read-only) — what a rule builder scans for the weights in use.</summary>
+    /// <summary>The whole element pool (read-only): what a rule builder scans for the weights in use.</summary>
     internal ReadOnlySpan<CollationElement> Pool => _elements.AsSpan(0, _elementCount);
 
-    /// <summary>Every contraction (full code point sequence → pool slice) — for builders and diagnostics.</summary>
+    /// <summary>Every contraction (full code point sequence → pool slice), for builders and diagnostics.</summary>
     internal IEnumerable<(int[] CodePoints, int Offset, int Count)> Contractions()
     {
         foreach (var (first, list) in _contractions)
@@ -314,7 +314,7 @@ public sealed class CollationTable
 
     internal static bool IsHangulSyllable(int codePoint) => (uint)(codePoint - Hangul_SBase) < Hangul_SCount;
 
-    /// <summary>Whether a tailored key's NFD spelling maps like the key — the one rule both readers of a tailoring
+    /// <summary>Whether a tailored key's NFD spelling maps like the key, the one rule both readers of a tailoring
     /// keep (<see cref="Rebuild"/>'s canonical closure and the CLDR builder's mappings-so-far): every key except one
     /// that starts with a precomposed Hangul syllable. The engine never looks a syllable up as a single (the walk
     /// decomposes it to its jamo before the table, UTS #10 S2.1's algorithmic Hangul arm), so mapping such a key's
@@ -322,7 +322,7 @@ public sealed class CollationTable
     /// builder refuses such a key outright.</summary>
     internal static bool MapsItsNfdSpelling(ReadOnlySpan<int> key) => !IsHangulSyllable(key[0]);
 
-    /// <summary>Algorithmic Hangul syllable → conjoining jamo (L V [T]) decomposition (The Unicode Standard §2023:3.12) —
+    /// <summary>Algorithmic Hangul syllable → conjoining jamo (L V [T]) decomposition (The Unicode Standard §2023:3.12):
     /// the NFD of a precomposed syllable, without a normalization call. Returns the jamo count (2 or 3; <paramref name="t"/>
     /// is 0 for an LV syllable).</summary>
     internal static int DecomposeHangul(int syllable, out int l, out int v, out int t)
@@ -338,7 +338,7 @@ public sealed class CollationTable
 
     /// <summary>The UTS #10 (rev. 53) Table 16 IMPLICIT weight of a code point with no explicit mapping: two elements
     /// [.AAAA.0020.0002][.BBBB.0000.0000] where the (AAAA, BBBB) pair is computed from the code point's script family
-    /// (siniform scripts by block, core Han, other Han, everything else — including unassigned code points and, for
+    /// (siniform scripts by block, core Han, other Han, everything else, including unassigned code points and, for
     /// robustness over ill-formed input, an unpaired surrogate code unit). Sorts after every explicit primary and
     /// before the U+FFFF maximum. In a table whose primaries were renumbered (<see cref="PrimaryMap"/>) the AAAA
     /// primary is mapped like every other primary, so a reordered Han group stays reordered for implicit weights too;
@@ -383,11 +383,11 @@ public sealed class CollationTable
     // ---- derived tables --------------------------------------------------------------------------------------
 
     /// <summary>A NEW table: this table's mappings with <paramref name="rules"/>' entries layered over them (an entry
-    /// REPLACES the whole element sequence of its code point / contraction). The rules' weights are written against
-    /// the ROOT scale; when this table renumbered (<see cref="IsRenumbered"/>) they are translated through its maps
+    /// replaces the whole element sequence of its code point / contraction). The rules' weights are written against
+    /// the root scale; when this table renumbered (<see cref="IsRenumbered"/>) they are translated through its maps
     /// first, so a site's <c>.tailor</c> composes with a CLDR-derived table. Canonical closure is automatic and the
     /// same as for a CLDR collation (<see cref="Rebuild"/>): a tailored key's decomposed spelling maps like the key,
-    /// and every precomposed character containing a tailored code point is re-derived from its components — so
+    /// and every precomposed character containing a tailored code point is re-derived from its components, so
     /// tailoring c moves ç with it, and the precomposed and decomposed spellings keep collating identically.</summary>
     public CollationTable WithTailoring(TailoringRules rules)
     {
@@ -432,14 +432,14 @@ public sealed class CollationTable
         });
     }
 
-    /// <summary>⛔ THE INVARIANT OF <see cref="NumericLead"/>: no character of the table carries its
+    /// <summary>The INVARIANT OF <see cref="NumericLead"/>: no character of the table carries its
     /// primary, the digit zero's primary - 1. The small-integer count and digit elements after a number's lead would
-    /// meet that weight, so a number would compare equal to a character at the first of them, or sort INSIDE the words
+    /// meet that weight, so a number would compare equal to a character at the first of them, or sort inside the words
     /// that start with it. It holds of every table this one derives, whoever placed the weights: a hand-written
     /// <c>.tailor</c> weight can name the value outright, and a tailoring that moves the digit zero moves the lead onto
     /// whatever stands just below the zero's new primary. The CLDR builder keeps the value free by construction (the
     /// reserved top of each root gap and <c>Slot.ReservesValueBelow</c>); this check, at the one derivation step, is
-    /// what a weight it did not place cannot get past. It reads the PRODUCED table's reachable mappings, so a mapping
+    /// what a weight it did not place cannot get past. It reads the produced table's reachable mappings, so a mapping
     /// the plan replaced is not counted, and names the entry of the file like every other problem of it.</summary>
     private void RefuseNumericLeadCarrier(TailoringPlan plan)
     {
@@ -462,7 +462,7 @@ public sealed class CollationTable
             }
         if (!carried) return;
 
-        // The entry whose weight IS the lead, else the one that moved the digit zero, else the file alone.
+        // The entry whose weight is the lead, else the one that moved the digit zero, else the file alone.
         string reason = "a character carries the numeric-ordering lead, the value just below the digit zero's primary, which no character may carry";
         int? line = null;
         for (int i = 0; i < plan.Entries.Count; i++)
@@ -485,10 +485,10 @@ public sealed class CollationTable
         static string Spell(int[] codePoints) => string.Join(" ", codePoints.Select(c => $"U+{c:X4}"));
     }
 
-    /// <summary>The ONE derivation step every tailoring goes through: a NEW table from this one and a
-    /// <see cref="TailoringPlan"/> — the base pool re-weighted through the plan's remapping (renumbering, reordering;
+    /// <summary>The one derivation step every tailoring goes through: a NEW table from this one and a
+    /// <see cref="TailoringPlan"/>, the base pool re-weighted through the plan's remapping (renumbering, reordering;
     /// identity when null), the plan's entries added or replacing existing mappings, contractions starting with the
-    /// plan's suppressed code points removed, the result CANONICALLY CLOSED (the tailored keys' NFD spellings, and
+    /// plan's suppressed code points removed, the result canonically closed (the tailored keys' NFD spellings, and
     /// every precomposed character whose decomposition the tailoring reaches), and the plan's group ranges and
     /// root-scale maps recorded on the new table.</summary>
     internal CollationTable Rebuild(TailoringPlan plan)
@@ -503,8 +503,8 @@ public sealed class CollationTable
                 if (contractions.Remove(cp, out var removed)) contractionCount -= removed.Length;
             }
         }
-        // ONE array holds the new pool: the base's elements (re-weighted when the plan renumbered), the plan's entries,
-        // their NFD spellings' copies, and the composites closure re-derives — spare room for the last two is allotted up
+        // One array holds the new pool: the base's elements (re-weighted when the plan renumbered), the plan's entries,
+        // their NFD spellings' copies, and the composites closure re-derives, spare room for the last two is allotted up
         // front, so the pool is allocated (and, past the large-object threshold, collected) once per build.
         int spare = 2048;
         foreach (var (_, entryElements) in plan.Entries) spare += entryElements.Length * 2;
@@ -535,12 +535,12 @@ public sealed class CollationTable
             touched.UnionWith(codePoints);
         }
 
-        // CANONICAL CLOSURE (the Collator.Compare contract: canonically equivalent texts compare equal; Normalizer walks
-        // a text with no non-starter as it is, trusting the table to be closed). ONE step for every front-end — a CLDR
-        // rule set and a numeric .tailor file alike — as ICU's builder closes every tailoring:
+        // Canonical closure (the Collator.Compare contract: canonically equivalent texts compare equal; Normalizer walks
+        // a text with no non-starter as it is, trusting the table to be closed). One step for every front-end, a CLDR
+        // rule set and a numeric .tailor file alike, as ICU's builder closes every tailoring:
         // (1) every tailored key that is not in NFD (a precomposed letter, a contraction whose first code point
-        //     decomposes, marks out of canonical order) also maps its NFD spelling — what Normalizer turns the text
-        //     into whenever it holds a combining mark — unless the plan maps that spelling itself;
+        //     decomposes, marks out of canonical order) also maps its NFD spelling, what Normalizer turns the text
+        //     into whenever it holds a combining mark, unless the plan maps that spelling itself;
         //     a key that starts with a precomposed Hangul syllable is passed over (MapsItsNfdSpelling).
         foreach (var (codePoints, elements) in plan.Entries)
         {
@@ -551,8 +551,8 @@ public sealed class CollationTable
             touched.UnionWith(nfd);
         }
         // (2) every precomposed character the plan does not map itself, whose decomposition holds a code point the
-        //     tailoring touched, takes the elements its decomposition walks to under the TAILORED mappings (longest
-        //     contraction, discontiguous over unblocked marks — the engine's own walk, UTS #10 S2.1), when they differ
+        //     tailoring touched, takes the elements its decomposition walks to under the tailored mappings (longest
+        //     contraction, discontiguous over unblocked marks, the engine's own walk, UTS #10 S2.1), when they differ
         //     from what it maps to now: tailoring c moves ç; tailoring a mark moves every letter carrying it; a
         //     tailored ă reaches ặ = a + dot below + breve. Hangul syllables are algorithmic and never mapped.
         var provisional = Derived(plan, pool, poolCount, singles, contractions, contractionCount);
@@ -646,8 +646,8 @@ public sealed class CollationTable
     }
 
     /// <summary>The contractions of one first code point with <paramref name="rest"/> mapped to the pool slice
-    /// (<paramref name="offset"/>, <paramref name="count"/>): the existing entry for that rest REPLACED, else a new
-    /// one inserted (<paramref name="added"/>), the array kept LONGEST FIRST — the order the S2.1 walk
+    /// (<paramref name="offset"/>, <paramref name="count"/>): the existing entry for that rest replaced, else a new
+    /// one inserted (<paramref name="added"/>), the array kept longest first, the order the S2.1 walk
     /// (<see cref="ContractionWalker.TryMatchContraction"/>) relies on. A new array; <paramref name="existing"/> is not
     /// modified. Every builder of a contraction list uses it: this table's derivation and the CLDR rule builder's
     /// mappings-so-far.</summary>
@@ -794,7 +794,7 @@ public sealed class CollationTable
 
 /// <summary>One CLDR reordering group of a <see cref="CollationTable"/>: its reorder code(s) and the contiguous
 /// primary range (that table's scale) its members occupy.</summary>
-/// <param name="Codes">The CLDR reorder codes naming the group — one script code (<c>Latn</c>), several for a group
+/// <param name="Codes">The CLDR reorder codes naming the group, one script code (<c>Latn</c>), several for a group
 /// that holds several scripts (<c>Hira Kana</c>), or a special code (<c>space</c>, <c>punct</c>, <c>symbol</c>,
 /// <c>currency</c>, <c>digit</c>).</param>
 /// <param name="FirstPrimary">The lowest primary weight of a member.</param>
@@ -818,12 +818,12 @@ public readonly record struct ReorderGroup(ImmutableArray<string> Codes, int Fir
 }
 
 /// <summary>
-/// A mapping of ONE weight level from the root table's scale to a tailored table's — how a tailored table records
+/// A mapping of one weight level from the root table's scale to a tailored table's: how a tailored table records
 /// that it renumbered (a CLDR relation that needed more room than the free values between two adjacent root weights
 /// widens the gap and shifts every higher weight) or reordered (a <c>[reorder]</c> moves whole groups of primaries).
 /// Defined at every distinct root weight of the level by an explicit pair. A value strictly between two root weights
 /// maps by integer interpolation between its neighbours' images when those are in order (distinct inputs stay
-/// distinct because a gap is only ever widened), else right after the lower neighbour's image — so a root-scale
+/// distinct because a gap is only ever widened), else right after the lower neighbour's image, so a root-scale
 /// weight that is not itself a root weight (a <c>.tailor</c> file's inserted primary) keeps its place relative to its
 /// neighbours.
 /// </summary>
@@ -859,8 +859,8 @@ public sealed class WeightMap
 }
 
 /// <summary>The re-weighting of one pool element by a tailoring that renumbered a level or reordered the primaries
-/// (<see cref="TailoringPlan.Remap"/>): each level through its own map — the primaries by a function (a map over some
-/// 25,000 weights plus the group permutation), the others by a direct lookup array — and an implicit weight's second
+/// (<see cref="TailoringPlan.Remap"/>): each level through its own map, the primaries by a function (a map over some
+/// 25,000 weights plus the group permutation), the others by a direct lookup array, and an implicit weight's second
 /// element (<see cref="CollationTable.IsImplicitSecond"/>), which is never renumbered, left as it is.</summary>
 internal sealed class ElementRemap(Func<int, int>? primary, int[]? secondary, int[]? tertiary, int[]? quaternary, int primaryShift)
 {
@@ -878,7 +878,7 @@ internal sealed class ElementRemap(Func<int, int>? primary, int[]? secondary, in
 }
 
 /// <summary>
-/// The specification a derived <see cref="CollationTable"/> is built from (<see cref="CollationTable.Rebuild"/>) — the
+/// The specification a derived <see cref="CollationTable"/> is built from (<see cref="CollationTable.Rebuild"/>), the
 /// one shape both tailoring front-ends produce: a numeric <c>.tailor</c> file (entries in root scale, no remapping)
 /// and the CLDR rule builder (entries in the new scale, plus the remapping of every base element and the resulting
 /// group ranges and root-scale maps).

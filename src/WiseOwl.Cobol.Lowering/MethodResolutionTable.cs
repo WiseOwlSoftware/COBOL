@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ WHAT THE MODULE'S METHOD RESOLUTION READS AT RUN TIME (§2023:9.3.6), as static fields of one class: the <see cref="MethodInvocation"/> each typed invocation passes to
+/// What the module's method resolution reads at run time (§2023:9.3.6), as static fields of one class: the <see cref="MethodInvocation"/> each typed invocation passes to
 /// the class of its object, and the descriptions of the returning items a class's CLR member selects among. Both are facts of the source, so the
 /// module states each distinct one once and no invocation builds one.
 /// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Values are identified by their node

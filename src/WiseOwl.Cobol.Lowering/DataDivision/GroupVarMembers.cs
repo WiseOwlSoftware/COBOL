@@ -9,11 +9,11 @@ using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// ⛔ THE VARIABLE-LENGTH GROUP'S MEMBERS OF A RECORD STRUCT AS NODES (kb/Work PB7251; DESIGN §14.4): <c>CurrentImage</c>, the activation-boundary pair <c>AsVarImage</c> /
+/// The variable-length GROUP's members of a record struct as nodes: <c>CurrentImage</c>, the activation-boundary pair <c>AsVarImage</c> /
 /// <c>FromVarImage</c>, the record layout (<c>__contiguous</c>, <c>__Contiguous</c>, <c>CurrentExtents</c>, <c>FromContiguousImage</c>), each a <see cref="MethodDecl"/> built by
-/// <see cref="StructScope"/> from the ONE classification of the group's members (<see cref="VarParts"/>).
-/// <para>⛔ NO LAMBDA CAPTURES A PARAMETER. <c>AsVarImage</c>'s <c>__agree</c> and <c>__byReference</c> and <c>FromVarImage</c>'s <c>__storage</c> reach the occurrences of a
-/// table of variable-length elements as the STATE the mapping is handed (<see cref="Runtime.VarImageMode"/>; the runtime's state-taking <c>CurrentOccurrencesAs</c>,
+/// <see cref="StructScope"/> from the one classification of the group's members (<see cref="VarParts"/>).
+/// <para>No lambda captures a PARAMETER. <c>AsVarImage</c>'s <c>__agree</c> and <c>__byReference</c> and <c>FromVarImage</c>'s <c>__storage</c> reach the occurrences of a
+/// table of variable-length elements as the state the mapping is handed (<see cref="Runtime.VarImageMode"/>; the runtime's state-taking <c>CurrentOccurrencesAs</c>,
 /// <c>CreatedAs</c> and <c>StoreGroupTableComponent</c>), so every lambda is static, a table of fixed OCCURS is walked by a loop, and a back end that prints no closure
 /// prints every member.</para>
 /// </summary>
@@ -35,22 +35,22 @@ internal sealed partial class GroupImageCodec
 
     // ── CurrentImage ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A variable-length group's <c>CurrentImage()</c> — the §2023:14.9.11.4 GR7 implementor-defined
-    /// DISPLAY format, documented as CONFORMANCE.md A.1 item 57: the members' images in
-    /// declaration order, each FIXED member contributing exactly its <see cref="AsImageNode"/> recipe (the ONE
-    /// member-image law — no second copy), each dynamic-length leaf its CURRENT content, each dynamic-capacity
-    /// table every occurrence at its CURRENT capacity, each nested SCALAR variable-length group its own
+    /// <summary>A variable-length group's <c>CurrentImage()</c>, the §2023:14.9.11.4 GR7 implementor-defined
+    /// DISPLAY format, documented as docs/conformance A.1 item 57: the members' images in
+    /// declaration order, each FIXED member contributing exactly its <see cref="AsImageNode"/> recipe (the one
+    /// member-image law, no second copy), each dynamic-length leaf its CURRENT content, each dynamic-capacity
+    /// table every occurrence at its CURRENT capacity, each nested scalar variable-length group its own
     /// <c>CurrentImage()</c>, each FIXED-OCCURS table of variable-length group elements the concatenation of its
     /// occurrences', and the group's OCCURS DEPENDING table the prefix of its maximum image that its
-    /// CURRENT count names (the <c>__odo</c> parameter, §2023:13.18.38.4 GR8). The geometry follows the §2023:15.50.4 RV7 LENGTH sum in CHARACTER POSITIONS —
+    /// CURRENT count names (the <c>__odo</c> parameter, §2023:13.18.38.4 GR8). The geometry follows the §2023:15.50.4 RV7 LENGTH sum in character positions:
     /// <c>FUNCTION LENGTH(G)</c> equals <c>CurrentImage().Length</c> (a NATIONAL member contributes the two bytes
-    /// it occupies, A.1 item 57), and a table of variable-length ELEMENTS under OCCURS DEPENDING or dynamic
+    /// it occupies, A.1 item 57), and a table of variable-length elements under OCCURS DEPENDING or dynamic
     /// capacity contributes each occurrence's own current image (<see cref="VarPartKind.OdoTable"/> and the
     /// dynamic-table element lane). DISPLAY and LENGTH read it; the static record codec
-    /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9 — no fixed record window).</summary>
+    /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9, no fixed record window).</summary>
     public MethodDecl CurrentImageMethod(StructScope s, DataItem group)
     {
-        // ONE classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
+        // One classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
         // DISPLAY format, the crossing and the file image cannot disagree about what a member is.
         var parts = VarParts(group).Select(p => CurrentPartImage(s, p)).ToList();
         return s.Returning(RecordStructMembers.CurrentImageName, SeedNodes.StringType, s.Concat(parts), OdoParameters(s, group));
@@ -88,9 +88,9 @@ internal sealed partial class GroupImageCodec
         return b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)))))), new GenericInstance(RuntimeRefs.Types.Func_2, [element, result]), isStatic: true);
     }
 
-    /// <summary>A dynamic-length member's / dynamic-capacity table's current image. <paramref name="agreeAtRun"/>: null — a sending read that agrees with the maximum
-    /// when the member lies in the LINKAGE SECTION (storage the activating element wrote through ITS OWN description, §2023:14.2.3 GR8, which <c>PlaceTree.Read</c> agrees on an
-    /// elementary reference); the caller's <c>__agree</c> — the same, decided at run time (§2023:14.6.13.2 GR5).</summary>
+    /// <summary>A dynamic-length member's / dynamic-capacity table's current image. <paramref name="agreeAtRun"/>: null, a sending read that agrees with the maximum
+    /// when the member lies in the LINKAGE SECTION (storage the activating element wrote through its own description, §2023:14.2.3 GR8, which <c>PlaceTree.Read</c> agrees on an
+    /// elementary reference); the caller's <c>__agree</c>, the same, decided at run time (§2023:14.6.13.2 GR5).</summary>
     private static EmitExpr CurrentMemberImage(StructScope s, VarPart p, Func<EmitExpr>? agreeAtRun)
     {
         var b = s.B;
@@ -98,7 +98,7 @@ internal sealed partial class GroupImageCodec
         var field = s.Place(p.Field);
         if (d.IsDynamicTable)
             return b.Call(RuntimeRefs.CobolDynTable_1.CurrentImage.On(d.ElementTreeType()), s.Read(field), DynElementImage(s, d));
-        // §2023:15.50.4 RV7b — a dynamic-length leaf's current content at its current length, as the image it occupies: a
+        // §2023:15.50.4 RV7b: a dynamic-length leaf's current content at its current length, as the image it occupies: a
         // NATIONAL leaf's characters are its UTF-16BE byte pairs (D-N1), exactly as a fixed national member's are
         // (AsImageNode), so the group's image is its storage and DISPLAY, LENGTH and CONVERT ANY agree.
         EmitExpr content = s.Read(field);
@@ -110,7 +110,7 @@ internal sealed partial class GroupImageCodec
         return d.ImageUnit > 1 ? SeedNodes.NatBytes(b, content) : content;
     }
 
-    /// <summary>The lambda that renders ONE element of the dynamic-capacity table <paramref name="d"/> as its image — what
+    /// <summary>The lambda that renders one element of the dynamic-capacity table <paramref name="d"/> as its image: what
     /// the table's current-extent image concatenates (<see cref="CurrentMemberImage"/>) and what its created element is
     /// carried as (<c>CobolDynTable.CreatedAs</c>, <see cref="AsVarImageMethod"/>).</summary>
     private static EmitExpr DynElementImage(StructScope s, DataItem d)
@@ -125,7 +125,7 @@ internal sealed partial class GroupImageCodec
                 return d.ElementTransferImageCapable
                     ? b.Call(RecordStructMembers.AsImage(StructScope.StructOf(d)), b.AddressOf(ElementOf(e), EmitRefKind.In))
                     : b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(d), false), b.AddressOf(ElementOf(e), EmitRefKind.In));
-            // A class pointer/object ELEMENT (a strong variable-length group's dynamic-capacity table of
+            // A class pointer/object element (a strong variable-length group's dynamic-capacity table of
             // them reaches the one-way CurrentImage only): each occurrence is its 8 positions exactly as a fixed table's
             // are (SlotImage) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The
             // carrier never asks this arm: CurrentExtentImageCapable refuses a slot-carried element.
@@ -154,23 +154,23 @@ internal sealed partial class GroupImageCodec
     /// <summary>The tail as the runtime states it: <c>new OdoTail(elem, max, comps[, lead, positionsPerCharacter[, trailing]])</c>, or <c>default</c> for a group that holds none.</summary>
     private static EmitExpr OdoTailNode(StructScope s, OdoTail odo) => CellLayoutNodes.OdoTail(s.B, odo);
 
-    /// <summary>How many trailing characters of a member's maximum image lie beyond <paramref name="count"/> occurrences of its OCCURS DEPENDING table — <c>OdoTail.CutAt</c>.</summary>
+    /// <summary>How many trailing characters of a member's maximum image lie beyond <paramref name="count"/> occurrences of its OCCURS DEPENDING table: <c>OdoTail.CutAt</c>.</summary>
     private static EmitExpr CutAt(StructScope s, OdoTail odo, EmitExpr count) =>
         s.B.Call(RuntimeRefs.OdoTail.CutAt, s.B.AddressOf(s.B.ValueAt(OdoTailNode(s, odo)), EmitRefKind.In), count);
 
     // ── AsVarImage ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A variable-length group's <c>AsVarImage()</c> — the boundary codec
+    /// <summary>A variable-length group's <c>AsVarImage()</c>: the boundary codec
     /// §2023:14.8.2.2 and §2023:14.8.3.2 need, the exact analogue of <c>AsImage</c>/<c>FromImage</c> for a group that has
-    /// no fixed record window. Gated on <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, THE ONE capability:
+    /// no fixed record window. Gated on <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, the one capability:
     /// a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
     /// and giving the crossing its own gate would be the second copy this repo's two-arm rule forbids.
     /// <para>The fixed members ride exactly the <see cref="AsImageNode"/> / <see cref="MemberFromImage"/>
-    /// member-image law the record codec uses — the ONE recipe, no second spelling — at offsets computed with
+    /// member-image law the record codec uses, the one recipe, no second spelling, at offsets computed with
     /// the variable-length components contributing ZERO, which is §2023:8.5.1.12.3's own convention.</para>
-    /// <para>The parameters are the OCCURS DEPENDING count when the group holds the table and <c>__agree</c> — whether this is a STATEMENT's read of the group, which
+    /// <para>The parameters are the OCCURS DEPENDING count when the group holds the table and <c>__agree</c>, whether this is a STATEMENT's read of the group, which
     /// asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5), as
-    /// opposed to the activation boundary's own copy-out, which references nothing — and <c>__byReference</c>.</para></summary>
+    /// opposed to the activation boundary's own copy-out, which references nothing, and <c>__byReference</c>.</para></summary>
     public MethodDecl AsVarImageMethod(StructScope s, DataItem group)
     {
         var b = s.B;
@@ -189,8 +189,8 @@ internal sealed partial class GroupImageCodec
         // The carrier's components, each whole: its content; for a table of variable-length group
         // elements its occurrence carriers; for a dynamic-capacity table the element each INITIALIZED
         // table creates (ISO §2023:8.5.1.9.5, CobolDynTable.CreatedAs, null for a table without the phrase), which a BY
-        // REFERENCE formal's fixed table sees past the capacity and creates from — stated only for
-        // STORAGE (__byReference: a BY REFERENCE crossing's carrier), since a MOVE's sender and a BY CONTENT copy are
+        // REFERENCE formal's fixed table sees past the capacity and creates from, stated only for
+        // storage (__byReference: a BY REFERENCE crossing's carrier), since a MOVE's sender and a BY CONTENT copy are
         // values; a spliced nested group's own components in place.
         var components = new List<(EmitExpr Expr, Local? Splice)>();
         int n = 0;
@@ -202,7 +202,7 @@ internal sealed partial class GroupImageCodec
                     if (p.Field.Width > 0 || p.Field.BitRun is not null) fixedParts.Add(AsImageNode(s, p.Field));
                     break;
                 case VarPartKind.OdoFixed:
-                    // Rides the fixed run at the table's CURRENT count (the maximum at a boundary — the
+                    // Rides the fixed run at the table's CURRENT count (the maximum at a boundary, the
                     // caller passes it): the carrier's fixed run is then as long as the sender's group is.
                     fixedParts.Add(OdoPrefixImage(s, p));
                     break;
@@ -216,7 +216,7 @@ internal sealed partial class GroupImageCodec
                             b.Constant(FuncCreated, null))), null));
                     break;
                 case VarPartKind.DynGroupTable:
-                    // ONE nested component: no characters of its own, its occurrences' carriers in it.
+                    // One nested component: no characters of its own, its occurrences' carriers in it.
                     components.Add((b.New(RuntimeRefs.VarComponent.New, s.S(""), CurrentOccurrences(s, p, Agree(), ByReference()),
                         b.Conditional(ByReference(), CreatedAs(s, p, Agree()), b.Constant(FuncCreated, null))), null));
                     break;
@@ -375,9 +375,9 @@ internal sealed partial class GroupImageCodec
 
     // ── the record layout ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>THE FILE-RECORD HALF (determination D-FRA) of a variable-length group: a record read back as ONE contiguous image
-    /// (§2023:8.5.1.11.2 — what CurrentImage() wrote) is decomposed into the carrier by the ONE split rule,
-    /// CobolContiguousLayout.Decompose, over the component layout below — the flattened VarParts walk, so a
+    /// <summary>The file-record half (determination D-FRA) of a variable-length group: a record read back as one contiguous image
+    /// (§2023:8.5.1.11.2, what CurrentImage() wrote) is decomposed into the carrier by the one split rule,
+    /// CobolContiguousLayout.Decompose, over the component layout below, the flattened VarParts walk, so a
     /// nested variable-length group's components are located exactly where FromVarImage's Slice expects them. The members: the layout object
     /// <c>__contiguous</c> and its property <c>__Contiguous</c>, <c>CurrentExtents</c> and <c>FromContiguousImage</c>.</summary>
     public IEnumerable<EmitMember> LayoutMembers(StructScope s, DataItem group)
@@ -398,7 +398,7 @@ internal sealed partial class GroupImageCodec
                 + $"(walk {string.Join(", ", tails)}; tail at {totalFixed - odo.Width})");
         EmitExpr Ints(IEnumerable<int> xs) => b.SpanInit(Int, [.. xs.Select(x => b.Constant(Int, x))]);
         var layoutType = RuntimeRefs.Types.CobolContiguousLayout;
-        // ⛔ ONE LAYOUT OBJECT PER RECORD TYPE: the same layout locates a key a variable-length
+        // One layout object per record type: the same layout locates a key a variable-length
         // member precedes (CobolContiguousLayout.Position, read through __Contiguous by the SORT/MERGE key and the
         // indexed key registrations), so the decomposition and the key window cannot disagree. It also carries each
         // component's DYNAMIC LENGTH STRUCTURE, so the same object frames the record on the way out
@@ -409,10 +409,10 @@ internal sealed partial class GroupImageCodec
                 Ints(layout.Select(l => l.LayoutCode)), Ints(layout.Select(l => l.TableWidth)), OdoTailNode(s, odo))));
         yield return b.Stamp(new PropertyDecl(ContiguousProperty, layoutType, Nullability.Oblivious, false, Visibility.Public, b.Block(b.Return(b.Load(b.FieldAt(null, field))))));
         EmitExpr Layout() => b.Load(b.FieldAt(null, field));
-        // ⛔ THE EXTENT TABLE (D-FRA (v)): the WRITE / REWRITE / RELEASE side sends where each
+        // The extent table (D-FRA (v)): the WRITE / REWRITE / RELEASE side sends where each
         // component of CurrentImage() ends, and the READ / RETURN side decomposes by it when it describes the record
-        // received — so every layout round-trips, however many variable-length members flank a fixed one.
-        // A table of variable-length ELEMENTS under OCCURS DEPENDING has a run-time multiplicity of
+        // received, so every layout round-trips, however many variable-length members flank a fixed one.
+        // A table of variable-length elements under OCCURS DEPENDING has a run-time multiplicity of
         // components: the table states it by how many it describes (the layout above lists them at the maximum), and
         // a record that carries no table is decomposed at the count the READ / RETURN passes in __odo. The result says
         // whether the record stated its own count; when it did not, the landing decomposes it again at data-name-1's
@@ -448,11 +448,11 @@ internal sealed partial class GroupImageCodec
     // ── FromVarImage ─────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>A variable-length group's <c>FromVarImage</c>: its members taken from a carrier of its own shape, the OCCURS DEPENDING table to the receiving count (§2023:13.18.38.4 GR8a; the maximum by default,
-    /// GR8b). ⛔ <c>__storage</c> — the boundary copy-in of a LINKAGE formal: §2023:14.2.3 GR8 makes the formal
-    /// "occupy the same storage area as the argument", so a dynamic-length member keeps the argument's WHOLE
+    /// GR8b). <c>__storage</c> - the boundary copy-in of a LINKAGE formal: §2023:14.2.3 GR8 makes the formal
+    /// "occupy the same storage area as the argument", so a dynamic-length member keeps the argument's whole
     /// content even when this description's LIMIT is smaller (the shortened copy was then written back over the
     /// caller's). A read through this description agrees with its maximum (CurrentMemberImage: §2023:14.6.13.2 GR5);
-    /// every other store — a MOVE into the group — still truncates (§2023:8.5.1.10.4).</summary>
+    /// every other store (a MOVE into the group) still truncates (§2023:8.5.1.10.4).</summary>
     public MethodDecl FromVarImageMethod(StructScope s, DataItem group)
     {
         var b = s.B;
@@ -500,7 +500,7 @@ internal sealed partial class GroupImageCodec
                     off = RecordLayout.Advance(off, p.Field.Width);
                     break;
                 case VarPartKind.NestedTable:
-                case VarPartKind.OdoTable:   // every occurrence it USES (§2023:13.18.38.4 GR8 a: __odo of them), to its maximum
+                case VarPartKind.OdoTable:   // every occurrence it uses (§2023:13.18.38.4 GR8 a: __odo of them), to its maximum
                 {
                     int width = p.FixedWidth / p.Occurs, count = p.DynCount / p.Occurs;
                     EmitExpr bound = p.Kind is VarPartKind.OdoTable ? AtMost(s, Odo(), p.Occurs) : s.I(p.Occurs);
@@ -511,12 +511,12 @@ internal sealed partial class GroupImageCodec
                     dynAt += p.DynCount;
                     break;
                 }
-                // ⛔ EACH COMPONENT IS STORED BY THE CARRIER'S ONE RECEIVING STORE OF ITS KIND, the
+                // Each component is stored by the carrier's one receiving store of its kind, the
                 // operation a cell-backed group's store (StorageCell.StoreVarGroupAt) calls too; the emitted text
                 // names only where the component lives and how one element decodes.
                 case VarPartKind.DynLeaf:
-                    // §2023:8.5.1.10.4 — replace, truncate on the right to the LIMIT, never pad; a NATIONAL leaf's
-                    // component is its UTF-16BE image, decoded first so the LIMIT counts POSITIONS.
+                    // §2023:8.5.1.10.4: replace, truncate on the right to the LIMIT, never pad; a NATIONAL leaf's
+                    // component is its UTF-16BE image, decoded first so the LIMIT counts positions.
                     statements.Add(s.Assign(s.Place(p.Field), b.Call(RuntimeRefs.CobolVarGroup.ReceivedDyn, V(), s.I(dynAt), s.I(p.Item!.DynMaxSize), Storage(),
                         b.Constant(Bool, p.Item.ImageUnit > 1))));
                     dynAt++;

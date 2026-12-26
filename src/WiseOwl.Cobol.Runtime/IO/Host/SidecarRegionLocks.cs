@@ -5,36 +5,36 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ THE REGION LOCKS OF A HOST WITH NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all. ISO §2023:9.1.16:
+/// The region locks of a host with no open-file-description locks: macOS above all. ISO §2023:9.1.16:
 /// <i>"While locked by a given file connector, a record is not accessible to another file connector in the same or a
 /// different run unit"</i>; §2023:9.1.13.8 GR1: the access answers I-O status 51. Before this class a record lock and the
 /// store mutex of a shared RELATIVE or INDEXED file had no expression off Linux and Windows, so two run units sharing
 /// such a file under <c>SHARING WITH ALL OTHER</c> both read '00' for a record one of them held, wrote over each other's
 /// store and lost updates, silently.
 /// <para><b>The mechanism is <see cref="SidecarLockFiles"/>'s, with a different NAME.</b> A "byte" is held by publishing a
-/// lock file in the physical file's lock directory — the one <see cref="SidecarColumnLockHost"/> publishes its columns
-/// in — named <c>r&lt;offset as 16 hex digits&gt;-&lt;S|X&gt;-&lt;guid&gt;</c>: the byte, the mode (<c>S</c> shared,
-/// <c>X</c> exclusive) and a name no other holder shares. (⛔ A WIRE VALUE: two runtime versions must find each other.)
+/// lock file in the physical file's lock directory (the one <see cref="SidecarColumnLockHost"/> publishes its columns
+/// in) named <c>r&lt;offset as 16 hex digits&gt;-&lt;S|X&gt;-&lt;guid&gt;</c>: the byte, the mode (<c>S</c> shared,
+/// <c>X</c> exclusive) and a name no other holder shares. (A WIRE VALUE: two runtime versions must find each other.)
 /// Classic <c>fcntl</c> record locks cannot stand in: they belong to the process and are dropped when ANY descriptor the
 /// process holds on the file closes, so a second connector's CLOSE in the same run unit would release the first's locks;
 /// and <c>fcntl</c> is variadic, which Apple's arm64 ABI passes differently from a fixed P/Invoke signature.</para>
 /// <para><b>Publish, then test, as <see cref="RunUnitFileLock"/> does.</b> A hold publishes its file and then looks for
-/// another LIVE holder of the same byte that conflicts with it — any holder for an exclusive hold, an exclusive holder
-/// for a shared one — skipping only its own file. Two exclusive requests at the same instant cannot both pass, because
+/// another live holder of the same byte that conflicts with it (any holder for an exclusive hold, an exclusive holder
+/// for a shared one) skipping only its own file. Two exclusive requests at the same instant cannot both pass, because
 /// whichever completes its publication second finds the first; both may be refused (each saw the other), which is a
 /// refused statement and not a violated lock, and a waiting request retries after a jittered pause, so one of them
 /// goes through. A refused or unavailable hold leaves no file behind.</para>
 /// <para><b>Dead holders refuse nobody, and holders this process cannot observe refuse everybody.</b> A file whose
 /// lock nobody holds is a killed run unit's leftover and is swept by whoever finds it; a file the process may not open
 /// is <see cref="HostFile.LockFileState.Unobservable"/> and is neither: a non-waiting hold reports it
-/// <see cref="RegionLockResult.Held"/>, and a WAITING one reports <see cref="RegionLockResult.Unavailable"/> because it
-/// cannot wait for a release it cannot see — the run unit then has only its own protection for that statement, the
+/// <see cref="RegionLockResult.Held"/>, and a waiting one reports <see cref="RegionLockResult.Unavailable"/> because it
+/// cannot wait for a release it cannot see, the run unit then has only its own protection for that statement, the
 /// same degradation a directory it may not write has. A lock directory this user may enter but not LIST hides every
 /// holder in it and is unobservable as a whole (the train 1056b review: read as a lock the host cannot hold, it gave a
 /// READ WITH LOCK the record §2023:9.1.13.8 GR1 refuses with '51').</para>
 /// <para><b>Release and close.</b> A released byte's file is deleted before its descriptor closes
 /// (<see cref="SidecarLockFiles.LockFileHolder"/>), the endpoint's disposal releases every byte it still holds, and a
-/// run unit that is killed holds nothing — the kernel dropped its locks with its descriptors.</para>
+/// run unit that is killed holds nothing, the kernel dropped its locks with its descriptors.</para>
 /// <para><b>Parking.</b> An endpoint made by <see cref="ParkingForPath"/> does not retire a byte it releases: the
 /// holder's file is renamed to <c>i&lt;offset as 16 hex digits&gt;-&lt;guid&gt;</c> with its lock still held, a name no
 /// <see cref="Look"/> reads, so it holds against no one, and the next hold of the byte renames it back and then looks, which is the
@@ -53,15 +53,15 @@ internal sealed class SidecarRegionLocks : RegionLocks
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new SidecarRegionLocks(hostPath, writable, parkReleased: false);
     }
 
-    /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it — the
+    /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it: the
     /// one kind of endpoint that serves a file that may not exist (<see cref="HostRegionLocks.EntryMutexByte"/>).
     /// Writable: a lock file holds an exclusive byte whatever the access to the physical file
     /// (<see cref="ExclusiveNeedsWritableHandle"/>).</summary>
     internal static RegionLocks ForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: false);
 
-    /// <summary>⛔ AN ENDPOINT THAT PARKS WHAT IT RELEASES: like <see cref="ForPath"/>, but a byte released is not
-    /// retired, it is RENAMED to an idle name no prober reads and kept, its lock still held, until the byte is held again (one
-    /// rename back) or the endpoint is disposed. For a holder who takes and gives back the SAME byte once per statement for the
+    /// <summary>An endpoint that parks what it releases: like <see cref="ForPath"/>, but a byte released is not
+    /// retired, it is renamed to an idle name no prober reads and kept, its lock still held, until the byte is held again (one
+    /// rename back) or the endpoint is disposed. For a holder who takes and gives back the same byte once per statement for the
     /// life of a connector (<see cref="HostRegionLocks.KeptEntryMutex"/>): a publication and a retirement of the file and of the
     /// lock directory per statement is what this replaces.</summary>
     internal static RegionLocks ParkingForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: true);
@@ -112,15 +112,15 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <summary>The prefix of every file holding <paramref name="offset"/>: <c>r</c> and the offset as 16 hex digits.</summary>
     private static string Prefix(long offset) => $"r{offset:x16}-";
 
-    /// <summary>⛔ A WIRE VALUE: the name of a holder file that holds <paramref name="offset"/> (<see cref="Prefix"/>, the mode, the id).</summary>
+    /// <summary>A WIRE VALUE: the name of a holder file that holds <paramref name="offset"/> (<see cref="Prefix"/>, the mode, the id).</summary>
     private static string HeldName(long offset, bool exclusive, Guid id) => $"{Prefix(offset)}{(exclusive ? 'X' : 'S')}-{id:N}";
 
-    /// <summary>The prefix of every PARKED file of <paramref name="offset"/> (<see cref="ParkingForPath"/>): <c>i</c> and the offset
+    /// <summary>The prefix of every parked file of <paramref name="offset"/> (<see cref="ParkingForPath"/>): <c>i</c> and the offset
     /// as 16 hex digits. No <see cref="Look"/> reads it, so a parked file holds nothing against anyone, and no older runtime
     /// reads it either.</summary>
     private static string IdlePrefix(long offset) => $"i{offset:x16}-";
 
-    /// <summary>⛔ A WIRE VALUE: the name a released byte's file is parked under (<see cref="IdlePrefix"/> and the id).</summary>
+    /// <summary>A WIRE VALUE: the name a released byte's file is parked under (<see cref="IdlePrefix"/> and the id).</summary>
     private static string IdleName(long offset, Guid id) => $"{IdlePrefix(offset)}{id:N}";
 
     /// <summary>Give back the holder of <paramref name="offset"/> that is not a hold (or has ceased to be one): parked under its idle
@@ -172,8 +172,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
             bool lastRoundWasTheExtraOne = false;
             for (int pause = 0; ; pause++)
             {
-                // ⛔ THE EXTRA ROUND IS OWED TO EVERY LOST ROUND, NOT ONCE PER CALL: only a lost round that
-                // follows ANOTHER lost round with nothing in between is refused it. A round that saw a live holder (and
+                // The extra round is owed to every lost round, not once per call: only a lost round that
+                // follows another lost round with nothing in between is refused it. A round that saw a live holder (and
                 // waited for it) is progress, so the next lost round beside a holder that has since left earns its own.
                 bool extraRoundSpent = lastRoundWasTheExtraOne;
                 lastRoundWasTheExtraOne = false;
@@ -184,7 +184,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                     if (plain == Conflict.Unobservable) return wait ? RegionLockResult.Unavailable : RegionLockResult.Held;
                     if (plain == Conflict.Live) { if (!wait) return RegionLockResult.Held; Backoff(pause); continue; }
                 }
-                // ⛔ A PARKED HOLDER IS NAMED A HOLDER AGAIN, NOT PUBLISHED AGAIN: one rename, after which the
+                // A parked holder is named a holder again, not published again: one rename, after which the
                 // look below is the publish-then-test protocol exactly as for a fresh file.
                 SidecarLockFiles.LockFileHolder? holder;
                 bool reusedInPlace = false;
@@ -203,7 +203,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                 if (publication == RegionLockResult.Unavailable) return RegionLockResult.Unavailable;   // a host that takes no lock here sees no holder
                 if (publication == RegionLockResult.Held)
                 {
-                    // ⛔ EVERY TRY LOST ITS RACE: no hold of ours, but the holders already published are still
+                    // Every try lost its race: no hold of ours, but the holders already published are still
                     // seen, so a conflicting one is a conflict ('Held', a wait goes on waiting) and not a lock this host cannot
                     // carry; only with nothing in the way is the hold Unavailable.
                     switch (Look(offset, exclusive, ownName: null))
@@ -215,7 +215,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                         case Conflict.Unobservable:
                             return wait ? RegionLockResult.Unavailable : RegionLockResult.Held;
                         default:
-                            // A WAITING hold publishes ONE more round before it gives up: the holder that made its tries lose
+                            // A waiting hold publishes one more round before it gives up: the holder that made its tries lose
                             // (its rmdir of the last file) may have let go during the round, so a lock that was free by the
                             // time we looked is not a lock this host cannot carry. Two lost rounds in a row
                             // with nothing in the way are a host that cannot carry it, so the wait stays bounded.
@@ -223,7 +223,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                             return RegionLockResult.Unavailable;
                     }
                 }
-                // ⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK ON EVERY PATH: a look that throws (a listing that fails
+                // A holder published is held or given back on every path: a look that throws (a listing that fails
                 // mid-enumeration, a sharing or network error) must not leave the published, locked file in neither _holds nor
                 // _parked, where nothing could release it and every other run unit would see a live holder until this process
                 // ended; the shape SidecarColumnLockHost.Establish gives its own publication. The failure still reaches the
@@ -327,8 +327,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
         Thread.Sleep(Random.Shared.Next(1, 3 + Math.Min(attempt, 18)));
     }
 
-    /// <summary>Test seam: when set, the pause of a waiting hold is REPORTED (the attempt number) instead of performed, so a
-    /// test lets a holder go BETWEEN two attempts of one waiting hold without a thread or a timed sleep (the precedent of
+    /// <summary>Test seam: when set, the pause of a waiting hold is reported (the attempt number) instead of performed, so a
+    /// test lets a holder go between two attempts of one waiting hold without a thread or a timed sleep (the precedent of
     /// <see cref="SidecarLockFiles.PauseObserver"/>). An <see cref="AsyncLocal{T}"/>: only the calling test's
     /// own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> BackoffObserver = new();

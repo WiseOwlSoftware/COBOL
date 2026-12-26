@@ -13,19 +13,19 @@ using Core = CobolParserCore;
 internal enum OoDefinition { Class, Factory, Instance, Interface, Method }
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE OO ENVIRONMENT-DIVISION PLACEMENT RULES. Which parts of an
+/// The one home of the OO ENVIRONMENT-DIVISION placement rules. Which parts of an
 /// environment division each kind of OO definition may carry is one table, keyed by (definition kind × element),
-/// judged once per definition — never a per-site check that covers one arm (before this, only the METHOD arm was
+/// judged once per definition, never a per-site check that covers one arm (before this, only the METHOD arm was
 /// screened, and it tested the whole division instead of the sections the standard forbids):
 /// <list type="bullet">
-/// <item><b>§2023:12.3.3 SR2</b> — a method definition carries no CONFIGURATION SECTION (a bare ENVIRONMENT DIVISION
+/// <item><b>§2023:12.3.3 SR2</b>, a method definition carries no CONFIGURATION SECTION (a bare ENVIRONMENT DIVISION
 /// header is legal: §2023:10.6.1 prints <c>[ environment-division ]</c> and §2023:12.2.1 makes both sections optional).</item>
-/// <item><b>§2023:12.3.3 SR3</b> — a factory or instance definition carries no SOURCE-COMPUTER, OBJECT-COMPUTER or
+/// <item><b>§2023:12.3.3 SR3</b>, a factory or instance definition carries no SOURCE-COMPUTER, OBJECT-COMPUTER or
 /// REPOSITORY paragraph (an accepted one was silently inert).</item>
-/// <item><b>§2023:12.4.3 SR1</b> — the INPUT-OUTPUT SECTION belongs to a factory or instance definition only: not a
+/// <item><b>§2023:12.4.3 SR1</b>, the INPUT-OUTPUT SECTION belongs to a factory or instance definition only: not a
 /// method, not the class definition's own environment division, not an interface.</item>
-/// <item><b>§2023:12.3.7.3 SR1</b> — the class definition's outer level writes neither the CURSOR nor the CRT STATUS clause.</item>
-/// <item><b>§2023:12.3.7.3 SR2 / SR3</b> — SPECIAL-NAMES in a factory or instance definition admits only CURSOR and
+/// <item><b>§2023:12.3.7.3 SR1</b>, the class definition's outer level writes neither the CURSOR nor the CRT STATUS clause.</item>
+/// <item><b>§2023:12.3.7.3 SR2 / SR3</b>, SPECIAL-NAMES in a factory or instance definition admits only CURSOR and
 /// CRT STATUS; in an interface definition only ALPHABET, CURRENCY, DECIMAL-POINT and LOCALE.</item>
 /// </list>
 /// The prototype twin (§2023:10.6.2 SR4) is <see cref="PrototypeUnitRules"/>.
@@ -58,7 +58,7 @@ internal static class OoEnvironmentRules
                     + "definition, not in the class definition's own environment division",
             }));
 
-        // §2023:12.4.6.3.3 SR6 (and §2023:9.1.18.6: "APPLY COMMIT clauses … are not permitted in factory and object classes") —
+        // §2023:12.4.6.3.3 SR6 (and §2023:9.1.18.6: "APPLY COMMIT clauses … are not permitted in factory and object classes"),
         // a factory or instance definition may carry an I-O-CONTROL paragraph, which no program binder reads, so the
         // clause is refused here; a program's own is ApplyCommitBinder.BindApplyCommitClause's.
         if (kind is OoDefinition.Factory or OoDefinition.Instance)
@@ -82,7 +82,7 @@ internal static class OoEnvironmentRules
         {
             if (kind != OoDefinition.Interface)
             {
-                // §2023:12.3.3 SR3 — names the paragraph, whichever of the three it is.
+                // §2023:12.3.3 SR3: names the paragraph, whichever of the three it is.
                 ParserRuleContext? forbidden = (ParserRuleContext?)paragraph.sourceComputerParagraph()
                     ?? (ParserRuleContext?)paragraph.objectComputerParagraph()
                     ?? paragraph.repositoryParagraph();

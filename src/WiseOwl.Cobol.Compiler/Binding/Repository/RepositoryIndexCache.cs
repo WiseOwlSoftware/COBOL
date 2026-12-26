@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE EXTERNAL REPOSITORY'S PROVIDER (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13; DESIGN-external-repository §8.0, §8.2 step
+/// The external REPOSITORY's provider (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13; DESIGN-external-repository §8.0, §8.2 step
 /// 3, §2023:8.3, §2023:8.6): what the compiled assemblies of the search space publish, read through the runtime's
 /// <see cref="RepositoryLocator"/> (which file publishes a unit) and the compiler's <see cref="RepositoryReader"/> (its record),
 /// and bound into the throw-away forest by <see cref="RepositoryCodec.Decode"/>, which gives each decoded restricted pointer
@@ -60,7 +60,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         // REPO-10 is a fault of the command line, stated before any source position: an existence probe per named place (no
         // listing, so the zero-cost rule holds), recorded as an input of the compilation. The output directory, which stands
         // in when no --repository is written, is not probed: a missing one is an empty repository (the locator lists nothing
-        // there), nothing is read from it before a question, and a question marks the record (§16) — so whether it exists
+        // there), nothing is read from it before a question, and a question marks the record (§16), so whether it exists
         // decides nothing a compilation that asks no question produces, and the compilation itself creates it.
         foreach (var directory in space.Directories)
         {
@@ -102,9 +102,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
-    /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
-    /// decoded as soon as it is found — the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
-    /// it is IMPORTED (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
+    /// the entry's registrar type, which names the module's namespace) and (for a program or a function, whose record is
+    /// decoded as soon as it is found) the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
+    /// it is imported (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
     internal sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar)
     {
         /// <summary>The decoded signature of a program or a function.</summary>
@@ -156,13 +156,13 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         return string.Join("; ", parts);
     }
 
-    /// <summary>The record of every entry of the search space that publishes a unit <paramref name="wanted"/> accepts, in search order
-    /// (DESIGN-external-repository §8.6), the build this compilation replaces excluded: what <c>--repository-check</c> compares the group's
+    /// <summary>The record of every entry of the search space that publishes a unit <paramref name="wanted"/> accepts, in search order,
+    /// the build this compilation replaces excluded: what <c>--repository-check</c> compares the group's
     /// units against beside that previous build (DESIGN-external-repository §9.2 (b)). A quiet look: an entry that cannot be read or carries
     /// no signatures is no fault of a compilation that does not use it, and the same build in two places is one entry.
     /// <para>A named place (<c>--repository</c>, <c>--reference</c>) is a repository read whatever it holds. The output directory,
     /// which stands in when none is named, is one only when an entry there answers, so a compilation that finds none keeps an input
-    /// record that says it read no repository (DESIGN-external-repository §9.2, "Recorded inputs").</para></summary>
+    /// record that says it read no repository.</para></summary>
     public IReadOnlyList<(string Path, RepositoryRecord Record)> Publishing(Func<RepositoryUnitRow, bool> wanted)
     {
         var records = new List<(string, RepositoryRecord)>();
@@ -291,8 +291,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
         _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
 
-    /// <summary>D-R3's repository arm (DESIGN-external-repository §8.3): every unit of <paramref name="family"/> whose recorded
-    /// WORD, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
+    /// <summary>D-R3's repository arm: every unit of <paramref name="family"/> whose recorded
+    /// word, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
     /// definition before a prototype, as the search by name has it. An expansion has none: its word belongs to the REPOSITORY
     /// paragraph that made it (§2023:9.3.12), so another paragraph reaches it by its externalized name alone. The index of an entry
     /// says its word and its externalized name, so no record is opened and nothing is reported.</summary>
@@ -357,7 +357,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
 
     /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
     /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).
-    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
+    /// <para>The records are the located build's, or the entry is located again. The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
     /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
     /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
     /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is

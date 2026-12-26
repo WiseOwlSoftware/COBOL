@@ -5,17 +5,17 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// WHERE each pushable directive's state lives — the accounting ISO §2023:7.3.22.4 GR2 demands ("the state of all of
+/// Where each pushable directive's state lives: the accounting ISO §2023:7.3.22.4 GR2 demands ("the state of all of
 /// the directives other than EVALUATE, IF, PAGE, POP, or PUSH are saved"), kept as data so that it is checked
 /// rather than remembered.
 ///
-/// <para>One entry per <see cref="CompilerDirectiveCatalog.PushableRows"/> row. A CARRIED entry names the stage
+/// <para>One entry per <see cref="CompilerDirectiveCatalog.PushableRows"/> row. A carried entry names the stage
 /// types that hold the state (each runs a <see cref="DirectiveStateStack"/> and registers a carrier for the row)
 /// and the <see cref="DirectiveResults"/> members the state reaches the binder through; an uncarried entry states,
 /// with its citation, why this compiler holds no state for a PUSH to save. <c>DirectiveStateRegistryDriftTests</c>
 /// fails when a pushable row is missing here, when a carrier names a type that does not exist, when a
 /// <see cref="DirectiveResults"/> member is claimed by no entry, and when a carried row has no PUSH/POP
-/// behavioural case — so the next directive to gain state cannot silently escape PUSH/POP.</para>
+/// behavioural case, so the next directive to gain state cannot silently escape PUSH/POP.</para>
 /// </summary>
 public static class DirectiveStateRegistry
 {
@@ -23,7 +23,7 @@ public static class DirectiveStateRegistry
     /// <param name="Row">The <c>constructs/</c> row id.</param>
     /// <param name="Carriers">The stage types holding the state; empty when none does.</param>
     /// <param name="Products">The <see cref="DirectiveResults"/> members carrying the state onward.</param>
-    /// <param name="Reason">Where the state lives, or — for an uncarried row — why there is none, with the rule.</param>
+    /// <param name="Reason">Where the state lives, or (for an uncarried row) why there is none, with the rule.</param>
     public sealed record Entry(string Row, IReadOnlyList<string> Carriers, IReadOnlyList<string> Products, string Reason)
     {
         /// <summary>True when some stage holds this directive's state.</summary>
@@ -93,7 +93,7 @@ public static class DirectiveStateRegistry
             + "drives the stack over the stage's events directly."),
     ];
 
-    /// <summary>The <see cref="DirectiveResults"/> members that are NOT directive state — the position-ruled
+    /// <summary>The <see cref="DirectiveResults"/> members that are not directive state: the position-ruled
     /// directive sites (§2023:7.3.20.3 SR4 / §2023:7.3.22.3 SR4 / §2023:7.3.25.3 SR5) record where a directive was written.</summary>
     public static IReadOnlyList<string> NotState { get; } = [nameof(DirectiveResults.DirectiveSites)];
 

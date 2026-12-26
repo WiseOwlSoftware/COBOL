@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ A DIAGNOSTIC NAMES A COBOL CONSTRUCT IN COBOL WORDS, NEVER BY AN ENUM MEMBER'S NAME (WOCA0006, kb/Work PB7470).
+/// <summary>A diagnostic names a COBOL construct in COBOL words, never by an enum member's NAME (WOCA0006).
 /// An enum value spliced into a string prints the member's C# identifier: <c>$"TYPE {group.Kind}"</c> wrote
 /// "TYPE PageHeading" where the program wrote PAGE HEADING (or PH), a word the user never wrote and the standard does not use.
 /// A diagnostic that names its construct in words the program cannot contain does not identify the violation the way §2023:4.2.2

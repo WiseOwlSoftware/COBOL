@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 /// </summary>
 internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>§2023:13.18.63.3 SR26 — every THROUGH pair of a condition-name's VALUE clause ascends: "<i>When the
+    /// <summary>§2023:13.18.63.3 SR26: every THROUGH pair of a condition-name's VALUE clause ascends: "<i>When the
     /// THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value
     /// of literal-2 shall be less than the value of literal-3. b) when literal-2 is of class alphanumeric or
     /// national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value
@@ -23,16 +23,16 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// <para>a) is §2023:14.7.8 GR1's algebraic order and always applies: a numeric conditional variable's pair, or
     /// a pair of numeric literals on a subject that is neither numeric nor numeric-edited (their class is numeric
     /// whatever the subject's). A numeric-edited subject takes no numeric literal in format 3 (§2023:13.18.63.3 SR6;
-    /// refused by ValueLiteralScreen, kb/Work PB7278), so its pairs are character values and take b). b) is
-    /// §2023:14.7.8 GR2's collating sequence — the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
-    /// else the native order — read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
-    /// "known" is the one determination both rules share (docs/CONFORMANCE.md §3, D-RANGE-KNOWN): every sequence
+    /// refused by ValueLiteralScreen), so its pairs are character values and take b). b) is
+    /// §2023:14.7.8 GR2's collating sequence, the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
+    /// else the native order, read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
+    /// "known" is the one determination both rules share (docs/conformance/3, D-RANGE-KNOWN): every sequence
     /// this processor fixes at compile time is known, and only a LOCALE sequence (SR26 NOTE, "<i>The runtime
     /// collating sequence is unknown when the collating sequence is defined by a locale</i>") is not, so a range
     /// ordered by a locale is left to §2023:14.7.8's run-time EC-RANGE-INVALID arm. A figurative constant or an
     /// <c>ALL</c> literal is a literal wherever a format prints "literal" (§2023:8.3.3.6.1; §1985:IV.4.2.2.2.3), and
-    /// <see cref="ConditionValueOf"/> gives it its character value — the sequence's fill character (HIGH-VALUE and
-    /// LOW-VALUE the sequence's extremes), repeated to the common width of the pair (§2023:8.3.3.6.4 GR2) — so
+    /// <see cref="ConditionValueOf"/> gives it its character value, the sequence's fill character (HIGH-VALUE and
+    /// LOW-VALUE the sequence's extremes), repeated to the common width of the pair (§2023:8.3.3.6.4 GR2), so
     /// <c>HIGH-VALUE THRU LOW-VALUE</c> and <c>ALL "Z" THRU ALL "A"</c> are refused like <c>"Z" THRU "A"</c>.</para></summary>
     internal void CheckRangesAscending(Condition88 cond, DataItem parent, string subject, bool contentEntry)
     {
@@ -62,31 +62,31 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         }
     }
 
-    /// <summary>§2023:13.18.63.3 SR27 — literal-4 shall name a value the condition-name is FALSE for: "<i>The value of
+    /// <summary>§2023:13.18.63.3 SR27, literal-4 shall name a value the condition-name is FALSE for: "<i>The value of
     /// literal-4 shall not be equal to the value of any occurrence of literal-2. When the THROUGH phrase is
     /// specified: a) when literal-2 is of a class other than alphanumeric or national, the value of literal-4
     /// shall not be equal to any value in the range of any occurrence of literal-2 through literal-3, inclusive.
     /// b) when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the
     /// value of literal-4 shall not be equal to the value of any literal-2 or any value in the range of any
     /// occurrence of literal-2 through literal-3, inclusive.</i>"
-    /// <para>The FIRST sentence is unconditional — it carries no class qualifier and no THROUGH precondition — so
+    /// <para>The FIRST sentence is unconditional, it carries no class qualifier and no THROUGH precondition, so
     /// it is tested against every occurrence of literal-2, singleton or range bound, before the sub-rules are
-    /// reached. a) and b) then add RANGE MEMBERSHIP, and differ only in which ordering decides it: a) is
+    /// reached. a) and b) then add RANGE membership, and differ only in which ordering decides it: a) is
     /// §2023:14.7.8 GR1's algebraic order, b) is GR2's collating sequence. b)'s "<i>any literal-2</i>" clause is
     /// the first sentence restated and needs no second test.</para>
-    /// <para>⛔ WHY b) CAN BE ENFORCED AT ALL. The rule is conditioned on the runtime collating sequence being
-    /// KNOWN, and SR26's NOTE says when it is not: "<i>The runtime collating sequence is unknown when the
+    /// <para>why b) can be enforced at all. The rule is conditioned on the runtime collating sequence being
+    /// known, and SR26's NOTE says when it is not: "<i>The runtime collating sequence is unknown when the
     /// collating sequence is defined by a locale or the collating sequence is otherwise determined at runtime</i>".
-    /// This processor fixes every other sequence at compile time — the <c>IN alphabet-name-1</c> phrase's alphabet
-    /// (§2023:14.7.8 GR2) or, absent it, the PROGRAM COLLATING SEQUENCE — so a LOCALE alphabet is the only arm that
+    /// This processor fixes every other sequence at compile time, the <c>IN alphabet-name-1</c> phrase's alphabet
+    /// (§2023:14.7.8 GR2) or, absent it, the PROGRAM COLLATING SEQUENCE, so a LOCALE alphabet is the only arm that
     /// drops the screen, and it drops it rather than guessing. The ordering itself is the runtime's own
     /// <c>CobolCollation.Compare</c>, reached through <c>CollatingTable.Collation</c>: one §2023:8.8.4.2.7 comparison,
     /// not a compile-time paraphrase of it.</para>
     /// <para>A figurative constant, an <c>ALL</c> literal or a symbolic-character has a value this screen can weigh:
     /// <see cref="ConditionValueOf"/> gives it the fill character of its kind under the program
     /// collating sequence, repeated to the comparison's width (§2023:8.3.3.6.4 GR2), the figurative ZERO family over a
-    /// NUMERIC subject keeping its algebraic zero (GR3). Only an operand of NO value — a figurative on a numeric
-    /// subject other than ZERO, which SR2 refuses — stays unweighed rather than guessed at.</para></summary>
+    /// NUMERIC subject keeping its algebraic zero (GR3). Only an operand of no value (a figurative on a numeric
+    /// subject other than ZERO, which SR2 refuses) stays unweighed rather than guessed at.</para></summary>
     internal void CheckFalseValueDistinct(Condition88 cond, DataItem parent, string where)
     {
         if (cond.FalseValue is not { } raw || cond.Values.Count == 0) return;
@@ -98,9 +98,9 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
             int width = ValueWidth(parent, raw, lo, hi);
             var v4 = ConditionValueOf(parent, raw, width);
             var vlo = ConditionValueOf(parent, lo, width);
-            // ⛔ THE SUB-RULES KEY ON LITERAL-2's VALUE, WHICH IS WHAT "the value of" MEANS ON THIS SUBJECT.
+            // The sub-rules key on LITERAL-2's VALUE, which is what "the value of" means on this subject.
             // SR27 a) opens "when literal-2 is of a class other than alphanumeric or national" and b) "when
-            // literal-2 is of class alphanumeric or national", per occurrence — so the arm is chosen from the
+            // literal-2 is of class alphanumeric or national", per occurrence, so the arm is chosen from the
             // operand in hand, never from the subject's category. On a NUMERIC-EDITED subject every legal operand
             // is a character value (SR7's edited image, or a figurative constant's image; SR6 admits no numeric
             // literal in format 3, so ConditionValueOf weighs none and the literal's own refusal is the one report).
@@ -110,11 +110,11 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 case null: continue;                                      // no value the compiler can weigh
             }
             if (hi is null) continue;
-            // a) / b) — RANGE membership. b) fires only where the runtime collating sequence is KNOWN (SR26's
+            // a) / b), RANGE membership. b) fires only where the runtime collating sequence is known (SR26's
             // NOTE: a LOCALE sequence is not); a) is §2023:14.7.8 GR1's algebraic order and is always known. An
-            // INVERTED range is EMPTY (§2023:14.7.8 GR2's last paragraph — it raises EC-RANGE-INVALID and
+            // inverted range is empty (§2023:14.7.8 GR2's last paragraph, it raises EC-RANGE-INVALID and
             // "execution proceeds as if the range of values were empty"), so nothing can be inside it and the
-            // test is skipped rather than inverted. SR26 refuses the inversion ITSELF (CheckRangesAscending,
+            // test is skipped rather than inverted. SR26 refuses the inversion itself (CheckRangesAscending,
             // COBOL2961, under the same Known), so an inverted pair reaches here only behind its error.
             if (vlo.Str is not null && !ord.Known) continue;
             var vhi = ConditionValueOf(parent, hi, width);
@@ -128,19 +128,19 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 : $"within the VALUE range {lo} THRU {hi}");
     }
 
-    /// <summary>⛔ THE ONE "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE OPERAND, over its conditional variable
-    /// — an algebraic value (<c>Num</c>) or a character value (<c>Str</c>), never both, and
+    /// <summary>The one "<i>value of</i>" A FORMAT-3 VALUE-CLAUSE operand, over its conditional variable:
+    /// an algebraic value (<c>Num</c>) or a character value (<c>Str</c>), never both, and
     /// neither when the operand names no value this compiler can weigh. §2023:13.18.63.3 SR27 is written in terms
-    /// of it, and so is SR26's b) arm (<see cref="CheckRangesAscending"/>), which is why it is ONE
+    /// of it, and so is SR26's b) arm (<see cref="CheckRangesAscending"/>), which is why it is one
     /// reader and not a decoder per screen.
-    /// <para>⛔ ON A NUMERIC-EDITED SUBJECT EVERY VALUE IS A CHARACTER VALUE. §2023:13.18.63.3 SR6 admits a numeric
-    /// literal only in formats 1, 2 and 4, so a format-3 numeric literal there is refused (ValueLiteralScreen, COBOL1657,
-    /// kb/Work PB7278) and names NO value here: weighing it would report the same mistake a second time. SR7 takes an
+    /// <para>ON A NUMERIC-EDITED SUBJECT EVERY VALUE IS A CHARACTER VALUE. §2023:13.18.63.3 SR6 admits a numeric
+    /// literal only in formats 1, 2 and 4, so a format-3 numeric literal there is refused (ValueLiteralScreen, COBOL1657)
+    /// and names no value here: weighing it would report the same mistake a second time. SR7 takes an
     /// alphanumeric or national literal as the edited form the programmer wrote, and the figurative ZERO's value is
-    /// its edited image, composed by the ONE composer the VALUE initializer and the membership test share
+    /// its edited image, composed by the one composer the VALUE initializer and the membership test share
     /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>); §2023:8.8.4.2.1's NOTE makes every comparison of a
-    /// numeric-edited item an alphanumeric or national one. A null from the composer — a PICTURE format-2 (LOCALE)
-    /// subject, whose image exists only at run time, or a figurative ZERO below 2023 — falls back to the literal's own
+    /// numeric-edited item an alphanumeric or national one. A null from the composer, a PICTURE format-2 (LOCALE)
+    /// subject, whose image exists only at run time, or a figurative ZERO below 2023, falls back to the literal's own
     /// value rather than guessing.</para>
     /// </summary>
     private (CobolDec? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
@@ -151,9 +151,9 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
             && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
             return (null, edited);
-        // A FIGURATIVE CONSTANT OR ALL LITERAL ON A NON-NUMERIC SUBJECT IS A CHARACTER VALUE: the fill
+        // A figurative constant or all literal on a non-numeric subject is a CHARACTER VALUE: the fill
         // character the one figurative service names for the kind under this program's collating sequence, repeated to
-        // the comparison's width (§2023:8.3.3.6.4 GR2 — "equal either to 1 or to the number of character positions in
+        // the comparison's width (§2023:8.3.3.6.4 GR2, "equal either to 1 or to the number of character positions in
         // the associated data item, literal, or intermediate result, whichever is greater"). On a numeric subject the figurative ZERO keeps its algebraic zero and every other
         // figurative names no value (SR2 refuses it there).
         if (parent.OperandPic is not { Category: PicCategory.Numeric })
@@ -172,7 +172,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         return (NumericLiteralValue(raw), StringValue(raw));
     }
 
-    /// <summary>The width a comparison of VALUE-clause operands sizes its figurative constants to — the associated
+    /// <summary>The width a comparison of VALUE-clause operands sizes its figurative constants to, the associated
     /// operand's size, at least one (§2023:8.3.3.6.4 GR2): the conditional variable's picture length where it has
     /// one, and the longest literal among <paramref name="operands"/>.</summary>
     private static int ValueWidth(DataItem parent, params string?[] operands)
@@ -183,7 +183,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         return width;
     }
 
-    /// <summary>True when a VALUE-clause operand is a NUMERIC literal — not a nonnumeric literal, a figurative constant
+    /// <summary>True when a VALUE-clause operand is a NUMERIC literal, not a nonnumeric literal, a figurative constant
     /// or an <c>ALL</c> literal (the character operands <see cref="ConditionValueOf"/> weighs by sequence).</summary>
     private static bool IsNumericLiteralOperand(string raw)
     {
@@ -196,10 +196,10 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// greater than the second, and NULL when either names no value the compiler can weigh or the two are not
     /// comparable at all. A character pair is ordered by §2023:14.7.8 GR2's sequence
     /// (<see cref="ConditionValueOrder"/>), an algebraic pair by §2023:14.7.8 GR1's algebraic order.
-    /// <para>A MIXED pair reaching here means the entry already violates the category funnel (§2023:13.18.63.3
+    /// <para>A mixed pair reaching here means the entry already violates the category funnel (§2023:13.18.63.3
     /// SR2/SR4/SR5/SR10, reported by <c>ValidateValueCategory</c>) on a subject whose two spellings have no common
-    /// domain — so it answers "unknown" rather than inventing a conversion. The numeric-edited subject, where
-    /// they DO have a common domain, is normalized in <see cref="ConditionValueOf"/> and never arrives mixed.
+    /// domain, so it answers "unknown" rather than inventing a conversion. The numeric-edited subject, where
+    /// they do have a common domain, is normalized in <see cref="ConditionValueOf"/> and never arrives mixed.
     /// </para></summary>
     private static int? CompareConditionValues(ConditionValueOrder ord,
         (CobolDec? Num, string? Str) a, (CobolDec? Num, string? Str) b)
@@ -209,8 +209,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         return null;
     }
 
-    /// <summary>§2023:14.7.8 GR2's collating sequence for one condition-name's VALUE set — the <c>IN
-    /// alphabet-name-1</c> phrase's alphabet, or the PROGRAM COLLATING SEQUENCE — resolved AT MOST ONCE and
+    /// <summary>§2023:14.7.8 GR2's collating sequence for one condition-name's VALUE set (the <c>IN
+    /// alphabet-name-1</c> phrase's alphabet, or the PROGRAM COLLATING SEQUENCE) resolved at most once and
     /// only when a character comparison actually asks for it, because building the carrier materializes a weight
     /// block and most VALUE sets never reach one. <see cref="Known"/> is SR26's NOTE ("<i>The runtime collating
     /// sequence is unknown when the collating sequence is defined by a locale or the collating sequence is
@@ -228,11 +228,11 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
 
         public bool Known { get { Resolve(); return _known; } }
 
-        /// <summary>The comparison is asked THROUGH the sequence for EQUALITY too, and deliberately:
+        /// <summary>The comparison is asked THROUGH the sequence for equality too, and deliberately:
         /// §2023:8.8.4.5.3 GR2 tests the conditional variable against its values by the ordinary relation rules,
-        /// which §2023:8.8.4.2.7 evaluates in the collating sequence in effect — so a literal-4 that COLLATES
+        /// which §2023:8.8.4.2.7 evaluates in the collating sequence in effect, so a literal-4 that collates
         /// equal to a literal-2 is a value for which the condition-name is TRUE, which is exactly what SR27
-        /// forbids. A null carrier is the native sequence, for which the padded ordinal compare IS the ordering.
+        /// forbids. A null carrier is the native sequence, for which the padded ordinal compare is the ordering.
         /// </summary>
         public int Compare(string a, string b)
         {
@@ -252,7 +252,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     }
 
     /// <summary>The compile-time CHARACTER value of a VALUE-clause operand, or null when the operand is not a
-    /// literal whose characters are known here — a figurative constant, an <c>ALL</c> literal or a
+    /// literal whose characters are known here: a figurative constant, an <c>ALL</c> literal or a
     /// symbolic-character names a value that depends on width or on SPECIAL-NAMES, and §2023:13.18.63.3 SR27 speaks of
     /// "<i>the value of</i>" its operands, so a screen that invented one would reject conforming source.</summary>
     private static string? StringValue(string raw) =>
@@ -269,17 +269,17 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     private static CobolDec? NumericLiteralValue(string raw)
     {
         string w = raw.Trim();
-        // THE one §2023:8.3.3.6.2 operand classifier — the private strip here fired only before a
+        // The one §2023:8.3.3.6.2 operand classifier: the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
         if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? new CobolDec(0, 0) : null;
         return CtNumeric.TryParseLiteral(w, out CobolDec v) ? v : null;
     }
 
-    /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) AS THE COMPILER KNOWS
-    /// IT: the <c>IN alphabet-name-1</c> alphabet when the clause writes one, else the PROGRAM COLLATING SEQUENCE
-    /// (§2023:12.3.6), else the native order. <c>Known</c> is false exactly for §2023:13.18.63.3 SR26 NOTE's unknowable arm
-    /// — a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e) — and for a phrase
+    /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) as the compiler knows
+    /// it: the <c>IN alphabet-name-1</c> alphabet when the clause writes one, else the PROGRAM COLLATING SEQUENCE
+    /// (§2023:12.3.6), else the native order. <c>Known</c> is false exactly for §2023:13.18.63.3 SR26 NOTE's unknowable arm,
+    /// a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e), and for a phrase
     /// that was refused (<see cref="Condition88.CollationRefused"/>), and its consumers
     /// then decline to enforce a rule the standard conditions on knowing it.
     /// <para>A null <c>Order</c> with <c>Known</c> true is the NATIVE (identity) sequence: no carrier exists for

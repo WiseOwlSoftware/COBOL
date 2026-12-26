@@ -9,15 +9,15 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// A parse-tree visitor whose <see cref="IDiagnosticSink.Cursor"/> FOLLOWS the walk: each rule node
+/// A parse-tree visitor whose <see cref="IDiagnosticSink.Cursor"/> follows the walk: each rule node
 /// is positioned for the duration of its own visit and the enclosing node's position is restored on exit, so a
-/// gate fired from any <c>VisitXxx</c> — before OR after it visits the children — names the construct it recognized.
-/// The ONE mechanism for the parse-tree passes (the version-conformance ConformanceWalk, the migration-flag pass); a new
+/// gate fired from any <c>VisitXxx</c> (before OR after it visits the children) names the construct it recognized.
+/// The one mechanism for the parse-tree passes (the version-conformance ConformanceWalk, the migration-flag pass); a new
 /// tree-walking validator derives from this and inherits the positioning.
 /// </summary>
 internal closed class CursorFollowingVisitor(IDiagnosticSink sink) : CobolParserCoreBaseVisitor<object?>
 {
-    /// <summary>The sink whose cursor follows the walk — the same sink the pass reports to.</summary>
+    /// <summary>The sink whose cursor follows the walk: the same sink the pass reports to.</summary>
     protected internal IDiagnosticSink Sink { get; } = sink;
 
     /// <summary>The rule node being visited now: the node a gate fired from any <c>VisitXxx</c> was recognized in (its

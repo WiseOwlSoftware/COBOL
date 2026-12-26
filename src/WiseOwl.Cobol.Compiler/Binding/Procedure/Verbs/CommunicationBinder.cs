@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A.2; docs/rearchitecture/DESIGN-communication-facility.md §4): one
+/// The statements of the communication facility (ISO/IEC 1989:2002 Annex A.2): one
 /// <see cref="BoundCommunicationStatement"/> per statement, carrying the CD's implicit description as its area. Each method asks the statement's syntax rules:
 /// A.2.1.2, A.2.2.2, A.2.3.2, A.2.4.2, A.2.5.2 and A.2.6.2, and X3.23-1985's §1985:XIV.3 where its rules differ. The facility's edges are the edition pass's; the one
 /// edition fact read here is <see cref="ItemHasAClassRule"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>⛔ ONE SYNTAX RULE AS EACH EDITION PRINTS IT. X3.23-1985's §1985:XIV.3 and ISO/IEC 1989:2002's Annex A.2 state the same rules
+    /// <summary>One syntax rule as each edition prints it. X3.23-1985's §1985:XIV.3 and ISO/IEC 1989:2002's Annex A.2 state the same rules
     /// under different numbers and words: 85 writes "must" where 2002 writes "shall", and 2002 inserted SEND's SR2, so SEND's 85 SR2 to SR6 are its SR3 to SR7. A
     /// diagnostic quotes the rule of the edition the program targets (<see cref="Cite"/>), never 2002's at <c>--std 85</c>. Every quotation is checked with
     /// <c>scripts/spec/cite.py --check</c> in both editions.</summary>
@@ -57,7 +57,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     private static readonly SyntaxRule SendFunction = new("XIV.3.6.3 SR6", "If identifier-1 is a function-identifier, it must reference an alphanumeric function.",
         "A.2.6.2 SR7", "If identifier-1 is a function-identifier, it shall reference an alphanumeric function.");
 
-    /// <summary>⛔ WHICH TEXT THE PROGRAM'S EDITION PRINTS: ISO/IEC 1989:2002's Annex A.2 from 2002 (where 2014 and 2023 refuse the facility whole, COBOL0902), else
+    /// <summary>Which text the program's edition prints: ISO/IEC 1989:2002's Annex A.2 from 2002 (where 2014 and 2023 refuse the facility whole, COBOL0902), else
     /// X3.23-1985's §1985:XIV.3. It decides two things. (1) The 2002 class rules on RECEIVE's and SEND's identifier-1: A.2.5.2 SR2 ("Identifier-1
     /// shall reference a data item of category alphanumeric") and A.2.6.2 SR2 ("... of class alphanumeric") are new at 2002: X3.23-1985 prints no rule on RECEIVE's
     /// identifier-1 (§1985:XIV.3.5.3 has SR1 alone) and restricts SEND's only when it is a function-identifier (§1985:XIV.3.6.3 SR6), so at 85 a numeric,
@@ -164,7 +164,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         var withData = s.receiveWithDataPhrase() is { } yes ? host.Statements.BindBlocks([yes.statementBlock()]) : null;
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
         // §1985:IV.4.3.8: identifier-1's subscripts and reference modifiers are evaluated once, as the first operation of the statement
-        // (BoundIdentify) — before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.
+        // (BoundIdentify), before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.
         var identification = new OperandIdentification(ctx.Data);
         var identifiedInto = identification.Identify(into);
         identification.Queue();
@@ -225,9 +225,9 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
         };
     }
 
-    /// <summary>⛔ ONE CAUSE, ONE REPORT: identifier-2 (SEND WITH) and identifier-3 (SEND ADVANCING) whose own binding
-    /// drew an error (a function-identifier at COBOL-85, refused by the function door's placement rule) come back REFUSED, so the rule
-    /// of the position, a property of a DATA ITEM (SR2's one-character integer, SR3's integer), is not asked of an operand that is
+    /// <summary>One cause, one report: identifier-2 (SEND WITH) and identifier-3 (SEND ADVANCING) whose own binding
+    /// drew an error (a function-identifier at COBOL-85, refused by the function door's placement rule) come back refused, so the rule
+    /// of the position, a property of a data item (SR2's one-character integer, SR3's integer), is not asked of an operand that is
     /// none. Identifier-1 (SEND FROM) keeps its own rule: §1985:XIV.3.6.3 SR6 is written about a function-identifier there ("If
     /// identifier-1 is a function-identifier, it must reference an alphanumeric function"), the statement's own rule for that
     /// operand.</summary>
@@ -240,7 +240,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     }
 
     /// <summary>The ADVANCING phrase's operands (SR3 to SR5 at 85, SR4 to SR6 at 2002). This MCS's devices are oriented to variable-length messages, so vertical
-    /// positioning "is not applicable" and "the MCS will ignore" it (A.2.6.3 GR12; docs/CONFORMANCE.md); the statement still has to be a legal one, so its operands
+    /// positioning "is not applicable" and "the MCS will ignore" it (A.2.6.3 GR12; docs/conformance); the statement still has to be a legal one, so its operands
     /// are asked and nothing of them is kept.</summary>
     private void ScreenSendAdvancing(Core.SendAdvancingPhraseContext advancing)
     {
@@ -264,7 +264,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     }
 
     /// <summary>Integer-1, which "may be zero" (SR5 at 85, SR6 at 2002), and the figurative ZERO is that zero: the bound literal answers which constant
-    /// it is, whatever its spelling. ⛔ THE ALL HALF HAS AN EDITION EDGE: integer-1 is a literal restricted to a numeric literal, where from 2002 "the
+    /// it is, whatever its spelling. The all half has an edition edge: integer-1 is a literal restricted to a numeric literal, where from 2002 "the
     /// only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase" (§2002:8.3.1.2.5.2 SR1a, §2023:8.3.3.6.3 SR1a). ALL before ZERO is
     /// redundant at 85, so the one gate of that row asks it (<see cref="FigurativeAssociation.GateAllZeroAsNumeric"/>, VCR Table 7 row 7.28).</summary>
     private void ScreenSendAdvancingLiteral(Core.LiteralContext literal)
@@ -282,7 +282,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     /// refuses an index data item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
     /// is its temporary item, "with the same class, category, and content" as the method's returning item (§2002:8.4.2.4.3 GR1), so it is asked the same. A
     /// LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER is an integer special register, asked through its implicit description, whose size is the LINAGE page size's
-    /// (§1985:VII.1.3.7). ⛔ AN INTRINSIC FUNCTION HAS A TYPE AND NO DESCRIPTION: its temporary item's "description and category are specified by the
+    /// (§1985:VII.1.3.7). An intrinsic function has a type and no description: its temporary item's "description and category are specified by the
     /// definition of that intrinsic function" (§2002:8.4.2.2.3 GR1), which gives an integer function no size, so it is identifier-3's integer data item when its type
     /// is integer (§2002:8.4.2.2.2 SR9 bars a numeric one), and never identifier-2's one-character item, which <paramref name="describedAs"/> asks of a description.
     /// A constant-name of an unsigned integer is integer-1, so it stands only where integer-1 does, beside identifier-3 (<paramref name="describedAs"/> null).

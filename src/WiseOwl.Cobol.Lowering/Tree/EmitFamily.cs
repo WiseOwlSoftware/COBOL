@@ -3,10 +3,10 @@
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// The construct family a node was built for (kb/Work PB6838, PB6848; the plan's section 2.4): <see cref="EmitNode.Origin"/>, stamped by
+/// The construct family a node was built for: <see cref="EmitNode.Origin"/>, stamped by
 /// <see cref="EmitBuilder.Family"/>, is the innermost open family scope when the node is constructed, so cross-family use is recorded by the
 /// code that makes the decision. Two bytes, so a node carries it for free.
-/// <para>The values are the construct families of <see cref="EmitFamilies"/>, the one table of what each family owns and how far it is converted (kb/Work PB6855).
+/// <para>The values are the construct families of <see cref="EmitFamilies"/>, the one table of what each family owns and how far it is converted.
 /// They are the CIL back ends' former families with <c>OtherData</c> split into its nine data families, <c>ControlFlow</c> into four, and Conditions, IntrinsicFunctions,
 /// PlaceAccess and NumericExpressions added: families of a decision no one statement states.</para>
 /// </summary>

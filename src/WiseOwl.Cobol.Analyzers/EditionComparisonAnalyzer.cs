@@ -7,15 +7,15 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ NO EDITION YEAR IS COMPARED OUTSIDE THE REGISTERS (WOCA0010; docs/rearchitecture/DESIGN-edition-rules.md section 6.5). A comparison of
+/// <summary>No edition year is compared outside the registers (WOCA0010). A comparison of
 /// the edition's year states a rule of one edition with no name, no text and no citation, and the next site that needs the rule writes the year again. The
 /// question is asked by name instead: a construct an edition has or lacks through <c>ConstructRegistry</c>, a change in what a valid program does through
 /// <c>DialectBehaviors</c>, and any other rule through a named property of <c>EditionInfo</c>, each of which states the year once beside the text it comes from.
-/// <para><b>WHAT IS REFUSED.</b> A relational or equality operator, an <c>is</c> pattern, a <c>switch</c> or a <c>CompareTo</c>/<c>Equals</c> call over an
+/// <para><b>What is refused.</b> A relational or equality operator, an <c>is</c> pattern, a <c>switch</c> or a <c>CompareTo</c>/<c>Equals</c> call over an
 /// edition's year. A year is recognized by what it is or by what it is compared with: an <c>int</c> read from
 /// <c>EditionInfo.Year</c> or from a member named <c>DialectLevel</c>; an <c>int</c> whose name says edition or dialect; or any <c>int</c> compared with
 /// 2002, 2014 or 2023 (so a local of any name that holds the year is still seen), or, when the <c>int</c>'s name says year, level or edition, with 85.</para>
-/// <para><b>WHERE A YEAR MAY BE COMPARED.</b> The <c>WiseOwl.Cobol.Editions</c> assembly, which holds the registers; generated trees; and, in the run time,
+/// <para><b>where a year may be compared.</b> The <c>WiseOwl.Cobol.Editions</c> assembly, which holds the registers; generated trees; and, in the run time,
 /// which the editions assembly references and so cannot reference it, the two types that decide there: <c>DialectBehaviors</c> and <c>IsoCitations</c>.</para></summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EditionComparisonAnalyzer : DiagnosticAnalyzer

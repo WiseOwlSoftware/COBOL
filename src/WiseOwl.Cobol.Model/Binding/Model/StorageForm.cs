@@ -4,19 +4,19 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The canonical storage representation of an elementary item or table element (rearchitecture PHASE 05;
-/// DESIGN-data-model §2.1). A closed, pure value classification — no C# strings, no emit logic; the emitter
-/// interprets it. Computed ONCE by <c>StorageFormPass</c> and (from Step 10) held init-only on <c>DataItem</c>,
+/// The canonical storage representation of an elementary item or table element (rearchitecture phase 05).
+/// A closed, pure value classification, no C# strings, no emit logic; the emitter
+/// interprets it. Computed once by <c>StorageFormPass</c> and (from Step 10) held init-only on <c>DataItem</c>,
 /// replacing the late-mutated <c>StoreAsImage</c> flag and the recursive image-fact properties. A new representation
 /// is a NEW case (an exhaustive switch makes a missing arm a compile error, not a runtime loud-stmt).
-/// <para>The <c>Width</c> carried on the native cases is the item's CHARACTER-IMAGE width
-/// (<c>ElementaryImageWidth</c> = digit count + a separate-sign position, ISO §2023:13.18.52) — precomputed at
+/// <para>The <c>Width</c> carried on the native cases is the item's character-image width
+/// (<c>ElementaryImageWidth</c> = digit count + a separate-sign position, ISO §2023:13.18.52): precomputed at
 /// construction so <see cref="ImageWidth"/> reproduces <c>DataItem.ImageWidth</c> from the form alone (the D0
-/// amendment, DEVLOG 749).</para>
+/// amendment).</para>
 /// </summary>
 public closed record StorageForm
 {
-    /// <summary>Native scaled integer — <c>long</c> (≤18 digits) or <c>Int128</c> (>18). Not character-imageable as
+    /// <summary>Native scaled integer: <c>long</c> (≤18 digits) or <c>Int128</c> (>18). Not character-imageable as
     /// itself, but IS image-CAPABLE (its zoned digit image is derived on demand). <paramref name="Width"/> = digits
     /// + separate-sign.</summary>
     public sealed record NativeInt(bool Wide, int Digits, int Width) : StorageForm
@@ -28,7 +28,7 @@ public closed record StorageForm
     {
     }
 
-    /// <summary>A C# <c>string</c> of exactly <paramref name="Width"/> characters — the ONE string-stored case:
+    /// <summary>A C# <c>string</c> of exactly <paramref name="Width"/> characters, the one string-stored case:
     /// alphanumeric / numeric-edited / national / boolean, OR a numeric-DISPLAY (or Tier-B BINARY/PACKED) leaf
     /// promoted to its zoned image because it is used under a whole-group operand (§2023:14.9.25.4 GR4). <paramref
     /// name="Category"/> is retained so the numeric pipeline decodes/encodes zoned images and so the promoted-numeric
@@ -37,8 +37,8 @@ public closed record StorageForm
     {
     }
 
-    /// <summary>A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared character area.
-    /// Assigned ONLY to a Tier-B member that is NOT image-promoted (a group backing / a non-numeric-display view); a
+    /// <summary>A Tier-B REDEFINES view: a typed (offset, width) window over the class's one shared character area.
+    /// Assigned ONLY to a Tier-B member that is not image-promoted (a group backing / a non-numeric-display view); a
     /// Tier-B numeric-DISPLAY/BINARY/PACKED leaf is <see cref="CharImage"/>(Numeric) instead.</summary>
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm
     {
@@ -48,14 +48,14 @@ public closed record StorageForm
         // design §2.3 names, and every numeric leaf kind's byte form is pinned (NumericByteForm), so TierBWindow serves them.
 
     /// <summary>An out-of-line OCCURS DYNAMIC table (<c>CobolDynTable&lt;T&gt;</c>, D9). <paramref name="Element"/> is
-    /// the per-occurrence element's form — image-PROMOTED by the same rule as any leaf, so a numeric element a
+    /// the per-occurrence element's form: image-PROMOTED by the same rule as any leaf, so a numeric element a
     /// character channel writes is <see cref="CharImage"/>. The table itself is never
     /// character-image (an item-level query short-circuits on IsDynamicTable).</summary>
     public sealed record DynamicTable(StorageForm Element) : StorageForm
     {
     }
 
-    /// <summary>A DYNAMIC LENGTH elementary item (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014) — a variable-length,
+    /// <summary>A DYNAMIC LENGTH elementary item (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014): a variable-length,
     /// minimum-length-zero native <c>string</c> whose current length varies at runtime. Never a fixed character
     /// image: a dynamic-length item makes its enclosing group a VARIABLE-LENGTH group (§2023:8.5.1.12), so an item-level
     /// query short-circuits on it just like <see cref="DynamicTable"/>. <paramref name="Category"/> is Alphanumeric
@@ -65,9 +65,9 @@ public closed record StorageForm
     {
     }
 
-    /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
+    /// <summary>A .NET object reference. Carries the whole §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
     /// name) rather than a class name, so the storage form and <c>PicInfo.Carrier</c> derive the emitted type
-    /// from ONE place — <c>ObjectRefDescriptor.Class</c> (before it, the derivation was
+    /// from one place: <c>ObjectRefDescriptor.Class</c> (before it, the derivation was
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm
     {
@@ -78,21 +78,21 @@ public closed record StorageForm
     {
     }
 
-    /// <summary>A program pointer (<c>ProgramPointer</c> — the address of an OUTERMOST program, ISO §2023:13.18.60
-    /// GR24; P10 Step 7). Zero character positions (representation is implementor-defined — this
+    /// <summary>A program pointer (<c>ProgramPointer</c>, the address of an outermost program, ISO §2023:13.18.60
+    /// GR24). Zero character positions (representation is implementor-defined, this
     /// implementation's is the managed identity carrier, never storage bytes).</summary>
     public sealed record ProgramPointerRef : StorageForm
     {
     }
 
-    /// <summary>A function pointer (<c>FunctionPointer</c> — the address of a function, ISO §2023:13.18.60.4 GR26).
+    /// <summary>A function pointer (<c>FunctionPointer</c>, the address of a function, ISO §2023:13.18.60.4 GR26).
     /// Zero character positions, exactly like its ProgramPointerRef twin (GR26 leaves the
-    /// representation implementor-defined — this implementation's is the managed identity carrier).</summary>
+    /// representation implementor-defined, this implementation's is the managed identity carrier).</summary>
     public sealed record FunctionPointerRef : StorageForm
     {
     }
 
-    /// <summary>A message tag (<c>MessageTag</c> — ISO §2023:13.18.60.4 GR9). Zero character positions, like
+    /// <summary>A message tag (<c>MessageTag</c>, ISO §2023:13.18.60.4 GR9). Zero character positions, like
     /// its function-pointer sibling (GR9 leaves the representation implementor-defined, DOC-A.1-212: the managed slot).</summary>
     public sealed record MessageTagRef : StorageForm
     {

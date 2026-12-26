@@ -9,14 +9,14 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ WHAT AN EXPANSION MEANS, AS A NUMBER (ISO §2023:9.3.12: two classes "created by expanding the same parameterized class with the same
-/// actual parameters are the same class instance"; DESIGN-external-repository §10.5). The key is a SHA-256, in lower-case
+/// What an expansion means, as a NUMBER (ISO §2023:9.3.12: two classes "created by expanding the same parameterized class with the same
+/// actual parameters are the same class instance"). The key is a SHA-256, in lower-case
 /// hexadecimal, over the canonical encoding (§2023:6.5) of everything that decides what the expansion IS: the definition's identity, the
 /// skeleton (its source, formals with their kinds, <see cref="CompileState"/> and resolutions), the record of the class or interface each
 /// resolution names, and the identity and record of each actual. Bytes, module version ids, file names and the compiler's version are not
 /// in it, so a rebuild by a later compiler with nothing else changed keeps its key, and two expansions with one key are the same class
 /// text over the same published surfaces of everything it names.
-/// <para>A named class's record enters in its SURFACE form: <c>Expansion</c> removed and an expansion's kind read as a class's, so the
+/// <para>A named class's record enters in its surface form: <c>Expansion</c> removed and an expansion's kind read as a class's, so the
 /// record a group computes for its own class equals the record read back from the assembly that published it, and an actual that is
 /// itself an expansion contributes what it is and not how it was placed. A word that only names (a unit's, a formal's, a data item's)
 /// is dropped from every record: no comparator reads one (§2023:6.3), and the CLR names that code is generated against stay in.</para>

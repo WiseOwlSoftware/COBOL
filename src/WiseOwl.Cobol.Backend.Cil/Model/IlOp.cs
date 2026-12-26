@@ -4,11 +4,11 @@
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// The CIL instructions of the writer seam (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). Each member's value
-/// IS its ECMA-335 encoding (Partition III, 1.2.1): a one-byte instruction is its byte, a two-byte instruction is
+/// The CIL instructions of the writer seam. Each member's value
+/// is its ECMA-335 encoding (Partition III, 1.2.1): a one-byte instruction is its byte, a two-byte instruction is
 /// <c>0xFE00 | second byte</c>. A writer maps a member to its library's opcode by that value and never by name, so no
 /// library's opcode type crosses the seam and the two writers cannot disagree about an encoding.
-/// <para>The lowering emits the LONG form of every instruction that has a short one (<see cref="Br"/>, <see cref="Ldloc"/>,
+/// <para>The lowering emits the long form of every instruction that has a short one (<see cref="Br"/>, <see cref="Ldloc"/>,
 /// <see cref="Ldc_I4"/>, ...); <see cref="IlBodyBuilder"/> refuses a short form from it and
 /// chooses each final form itself, once, so no writer and no lowering arm picks an instruction form.</para>
 /// </summary>
@@ -91,7 +91,7 @@ public enum IlOperandKind : byte
     Field,
     /// <summary>A type, method or field (<see cref="IlOp.Ldtoken"/>): <see cref="IlInstruction.Reference"/>.</summary>
     Token,
-    /// <summary>A branch: in a finished body <see cref="IlInstruction.Value"/> is the TARGET INSTRUCTION'S INDEX
+    /// <summary>A branch: in a finished body <see cref="IlInstruction.Value"/> is the target instruction's INDEX
     /// (the body's instruction count for a branch to its end is never legal); the displacement is the writer's to
     /// encode in the width the opcode states.</summary>
     Branch,
@@ -149,7 +149,7 @@ public readonly record struct IlOpInfo(IlOperandKind Operand, sbyte Pops, sbyte 
     public static IlOpInfo Of(IlOp op)
     {
         // indexed by the opcode's last byte in the table of its first (one-byte opcodes, then the 0xFE-prefixed ones): every pass over a body asks this for every
-        // instruction, and a hashed lookup there was a measured share of the IL emitter's time (kb/Work PB7254)
+        // instruction, and a hashed lookup there was a measured share of the IL emitter's time
         ushort value = (ushort)op;
         IlOpInfo?[]? page = value < 0x100 ? s_oneByte : (value & 0xFF00) == 0xFE00 ? s_twoByte : null;
         return page?[value & 0xFF] ?? throw new IlModelException($"the IL model has no instruction {value:X4}");
@@ -261,6 +261,6 @@ public readonly record struct IlOpInfo(IlOperandKind Operand, sbyte Pops, sbyte 
 /// <summary>The IL model was asked for something it cannot state or was handed a body that is not valid CIL (an unmarked
 /// label, a stack underflow, a region whose bounds are out of order, a short form from the lowering). It is a defect of
 /// the compiler, never of the user's program, and it is thrown before any writer runs so that neither library's silent
-/// failure (kb/Work PB6834: Mono.Cecil truncates an over-long <c>br.s</c>; System.Reflection.Metadata serializes unsorted
+/// failure (Mono.Cecil truncates an over-long <c>br.s</c>; System.Reflection.Metadata serializes unsorted
 /// local scopes) can be reached. A writer throws it too, for a seam datum it cannot encode.</summary>
 public sealed class IlModelException(string message) : InvalidOperationException(message);

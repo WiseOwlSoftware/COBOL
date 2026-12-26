@@ -7,34 +7,34 @@ public enum WordCharacterPosition
 {
     /// <summary>Not in the edition's Annex B: the character may not appear in a COBOL word at all.</summary>
     NotPermitted,
-    /// <summary>B.3 item 1 — anywhere (the XID_Start characters and the basic digits).</summary>
+    /// <summary>B.3 item 1: anywhere (the XID_Start characters and the basic digits).</summary>
     Anywhere,
-    /// <summary>B.3 item 2 — anywhere except as the start character (combining marks and other continuers).</summary>
+    /// <summary>B.3 item 2: anywhere except as the start character (combining marks and other continuers).</summary>
     NotFirst,
-    /// <summary>B.3 item 3 — neither first nor last (hyphen, underscore and, from 2023, KATAKANA MIDDLE DOT).</summary>
+    /// <summary>B.3 item 3: neither first nor last (hyphen, underscore and, from 2023, KATAKANA middle DOT).</summary>
     Medial,
 }
 
 /// <summary>
-/// ⛔ THE CHARACTERS OF A COBOL WORD — ISO §2023:8.3.2.1 and §2023:8.1.3.2 GR4 over Annex B, "Characters permitted in
+/// The CHARACTERS OF A COBOL word, ISO §2023:8.3.2.1 and §2023:8.1.3.2 GR4 over Annex B, "Characters permitted in
 /// user-defined words". §2023:8.3.2.1: "Each character of a COBOL word that is not a special character
 /// word shall be selected from the set of basic letters, basic digits, extended letters, and the basic special
 /// characters hyphen and underscore." §2023:8.1.3.2 GR4: the extended letters are the Annex B repertoire "excluding any
 /// character that is defined as a basic letter, basic digit, or basic special character", and GR4 a): "A character in
 /// Annex B is included in the set of extended letters if it exists in the implementor-defined compile-time coded
-/// character set" — WiseOwl COBOL's is UTF-16 (DOC-A.1-25), which holds every one, so the extended letters ARE the
+/// character set", WiseOwl COBOL's is UTF-16 (DOC-A.1-25), which holds every one, so the extended letters are the
 /// rest of Annex B (Annex A.4.6, claimed).
-/// <para><b>Two questions, two answers, never mixed.</b> <see cref="IsWordCharacter"/> is LEXICAL: which characters
-/// a word is made of when source text is split into words — the lexer's <c>NAME_BODY</c> class and every text-stage
+/// <para><b>Two questions, two answers, never mixed.</b> <see cref="IsWordCharacter"/> is lexical: which characters
+/// a word is made of when source text is split into words, the lexer's <c>NAME_BODY</c> class and every text-stage
 /// word scanner ask it, so they all agree where a word ends. It is a superset (every character outside the basic
-/// repertoire except the internal noncharacters), because the character's LEGALITY is the second question,
-/// <see cref="Violation"/>, asked of the finished word with the edition in hand — so a character outside Annex B is
+/// repertoire except the internal noncharacters), because the character's legality is the second question,
+/// <see cref="Violation"/>, asked of the finished word with the edition in hand, so a character outside Annex B is
 /// named in a diagnostic of its own rather than ending the word with an unexplained "unexpected" (the superset-parse
 /// / bind-narrow doctrine the underscore follows).</para>
-/// <para><b>Editions.</b> The tables are COBOL 2023's Annex B.3; COBOL 2014 has its OWN repertoire, Annex B of that edition
+/// <para><b>Editions.</b> The tables are COBOL 2023's Annex B.3; COBOL 2014 has its own repertoire, Annex B of that edition
 /// (TR 10176:2003): §2014:8.1.2.1 GR4b bars the special characters of Annex B and its combining characters
 /// from the first AND the last place of a word, which makes both <see cref="WordCharacterPosition.Medial"/>
-/// (<see cref="Edition2014"/>; Annex E of 2023 reverses to the same characters, <c>AnnexBCDriftTests</c>). COBOL 2002 has its OWN repertoire, Annex C of that edition (TR 10176:2001, narrower
+/// (<see cref="Edition2014"/>; Annex E of 2023 reverses to the same characters, <c>AnnexBCDriftTests</c>). COBOL 2002 has its own repertoire, Annex C of that edition (TR 10176:2001, narrower
 /// than 2014's): §2002:8.1.2.1 GR4b bars the special characters of Annex C
 /// and the combining characters of TR 10176:2001 Annex A from the first AND the last place of a word, which makes both
 /// <see cref="WordCharacterPosition.Medial"/>; Annex C does not label the combining characters, so the rows COBOL 2014's
@@ -44,30 +44,30 @@ public enum WordCharacterPosition
 /// </summary>
 public static partial class CobolCharacterRepertoire
 {
-    /// <summary>The LEXICAL word character: a basic letter, basic digit, hyphen or underscore, or ANY character
-    /// outside the basic repertoire except the Unicode noncharacters U+FDD0–U+FDEF and U+FFFE–U+FFFF, which the
+    /// <summary>The lexical word character: a basic letter, basic digit, hyphen or underscore, or ANY character
+    /// outside the basic repertoire except the Unicode noncharacters U+FDD0-U+FDEF and U+FFFE-U+FFFF, which the
     /// text stages use as internal markers (the debugging-line carrier). A surrogate is a word character, so a
     /// supplementary-plane letter (Adlam, Osage, …) stays inside its word.</summary>
     public static bool IsWordCharacter(char c) =>
         c < 0x80 ? char.IsAsciiLetterOrDigit(c) || c is '-' or '_'
         : c is not ((>= '﷐' and <= '﷯') or '￾' or '￿');
 
-    /// <summary>A basic letter or an extended letter — §2023:8.3.2.2's "each user-defined word shall contain at least one
+    /// <summary>A basic letter or an extended letter: §2023:8.3.2.2's "each user-defined word shall contain at least one
     /// basic letter or extended letter". Annex B.1: every character of the repertoire beyond the basic letters, basic
-    /// digits, hyphen and underscore is an extended letter — a combining mark or a digit of another script included —
+    /// digits, hyphen and underscore is an extended letter (a combining mark or a digit of another script included)
     /// so every character outside the basic repertoire counts; whether the edition's Annex B holds it is
     /// <see cref="Violation"/>'s question.</summary>
     public static bool IsLetter(char c) => IsBasicLetter(c) || (c >= 0x80 && IsWordCharacter(c));
 
-    /// <summary>⛔ THE ONE BASIC-LETTER PREDICATE: the basic letters of §2023:8.1.3.1 Table 1 are the Latin letters
-    /// A–Z and a–z and nothing else — an extended letter (Annex B; §2023:8.1.3.2 GR4) is a DISTINCT row of the same table,
+    /// <summary>The one BASIC-LETTER predicate: the basic letters of §2023:8.1.3.1 Table 1 are the Latin letters
+    /// A-Z and a-z and nothing else, an extended letter (Annex B; §2023:8.1.3.2 GR4) is a distinct row of the same table,
     /// so "any basic letter in the COBOL character set" (§2023:13.18.40.3 SR8, a PICTURE EDITING phrase's character-1)
-    /// excludes every one of them. <see cref="char.IsLetter(char)"/> is NOT this question: it admits
+    /// excludes every one of them. <see cref="char.IsLetter(char)"/> is not this question: it admits
     /// every Unicode letter, which is the word-character question's superset
     /// (<see cref="IsLetter"/>/<see cref="IsWordCharacter"/>), and a rule that says "basic" shall not ask it.</summary>
     public static bool IsBasicLetter(char c) => char.IsAsciiLetter(c);
 
-    /// <summary>The SHAPE of a COBOL word (§2023:8.3.2.1), as every text-stage word reader asks it: one or more
+    /// <summary>The shape of a COBOL word (§2023:8.3.2.1), as every text-stage word reader asks it: one or more
     /// <see cref="IsWordCharacter"/> characters, "The hyphen or underscore shall not appear as the first or last
     /// character". The edition's Annex B question is <see cref="Violation"/>, asked of the word afterwards.</summary>
     public static bool IsWordShape(string word)
@@ -88,7 +88,7 @@ public static partial class CobolCharacterRepertoire
         return false;
     }
 
-    /// <summary>True when <paramref name="word"/> holds a character outside the basic repertoire — an extended letter,
+    /// <summary>True when <paramref name="word"/> holds a character outside the basic repertoire: an extended letter,
     /// or a character that will be refused as not one.</summary>
     public static bool HasExtendedCharacter(string word)
     {
@@ -98,14 +98,14 @@ public static partial class CobolCharacterRepertoire
 
     /// <summary>Whether <paramref name="codePoint"/> is a character the edition <paramref name="dialectLevel"/>'s COBOL character
     /// repertoire lacks: a character beyond the basic characters (the ASCII range, whose basic special characters
-    /// the word scanners and the lexer judge) that is not an extended letter of the edition's Annex B — below 2002 every one, for
+    /// the word scanners and the lexer judge) that is not an extended letter of the edition's Annex B, below 2002 every one, for
     /// COBOL-85 has no extended letters (see <see cref="PositionOf"/>).</summary>
     public static bool IsOutsideRepertoire(int codePoint, int dialectLevel)
         => codePoint >= 0x80 && (dialectLevel < 2002 || PositionOf(codePoint, dialectLevel) == WordCharacterPosition.NotPermitted);
 
     /// <summary>The length of a COBOL word in CHARACTERS (§2023:8.3.2.1's 63): one per code point, so a supplementary-plane
-    /// letter is one character, and §2023:8.1.3.2 GR4c — "the base character and each combining character are treated as
-    /// separate characters in determining the length of a user-defined word" — holds because a combining character is
+    /// letter is one character, and §2023:8.1.3.2 GR4c ("the base character and each combining character are treated as
+    /// separate characters in determining the length of a user-defined word") holds because a combining character is
     /// a code point of its own.</summary>
     public static int LengthInCharacters(string word)
     {
@@ -115,7 +115,7 @@ public static partial class CobolCharacterRepertoire
         return n;
     }
 
-    /// <summary>The edition whose repertoire judges a word at <paramref name="dialectLevel"/>: 2023's Annex B.3, 2014's own Annex B or 2002's own Annex C — the one place the three are told apart.</summary>
+    /// <summary>The edition whose repertoire judges a word at <paramref name="dialectLevel"/>: 2023's Annex B.3, 2014's own Annex B or 2002's own Annex C, the one place the three are told apart.</summary>
     private static int RepertoireOf(int dialectLevel) => dialectLevel >= 2023 ? 2023 : dialectLevel >= 2014 ? 2014 : 2002;
 
     /// <summary>Where the edition <paramref name="dialectLevel"/>'s Annex B.3 permits <paramref name="codePoint"/>.
@@ -133,14 +133,14 @@ public static partial class CobolCharacterRepertoire
         return WordCharacterPosition.NotPermitted;
     }
 
-    /// <summary>Are <paramref name="word"/>'s characters where SOME edition's Annex B permits them (<see cref="Violation"/>
+    /// <summary>Are <paramref name="word"/>'s characters where some edition's Annex B permits them (<see cref="Violation"/>
     /// is null at 2023, 2014 or 2002; COBOL-85's basic repertoire is a subset of all three)? A word
     /// no edition admits is no COBOL word whatever edition is targeted, so a reading of the source that takes it for
     /// one is no reading the standard has (the parse layer's missing-period guess).</summary>
     public static bool IsWordAtSomeEdition(string word) =>
         !BreaksSeparatorPosition(word) && (Violation(word, 2023) is null || Violation(word, 2014) is null || Violation(word, 2002) is null);
 
-    /// <summary>⛔ THE BASIC SEPARATORS' POSITION RULE, as a message — §2023:8.3.2.1: "The hyphen or underscore shall not
+    /// <summary>The basic separators' position rule, as a message, §2023:8.3.2.1: "The hyphen or underscore shall not
     /// appear as the first or last character in such words." Edition-free (it holds at COBOL-85 as at 2023), so it
     /// belongs to no Annex B table: <see cref="Violation"/> judges the extended letters by the edition's Annex B.3, whose
     /// item 3 mirrors this rule for them, and this judges the two basic characters. Null when the word starts and ends
@@ -148,7 +148,7 @@ public static partial class CobolCharacterRepertoire
     /// and the frontend's word screen joins a hyphen the lexer gave the minus (<c>A-</c>, <c>-A</c>)
     /// back into its word for the same question; <see cref="IsWordShape"/> asks it of the text-stage
     /// word readers.
-    /// <para>⛔ The rule is cited by the edition in force (kb/Work PB4950): COBOL-85 says "the hyphen may not appear as the first
+    /// <para>The rule is cited by the edition in force: COBOL-85 says "the hyphen may not appear as the first
     /// or last character in such words" of a word whose characters are "selected from the set of letters, digits, and the hyphen"
     /// (§1985:IV.4.2.2.1), which makes an underscore no word character there at all.</para></summary>
     public static string? SeparatorPositionViolation(string word, int dialectLevel)
@@ -169,16 +169,16 @@ public static partial class CobolCharacterRepertoire
             y2014: "\"The hyphen or underscore shall not appear as the first or last character in such words\" (ISO §2014:8.3.1.1)");
     }
 
-    /// <summary>True when <paramref name="word"/> begins or ends with a hyphen or an underscore — the one test of the position rule
+    /// <summary>True when <paramref name="word"/> begins or ends with a hyphen or an underscore: the one test of the position rule
     /// (<see cref="SeparatorPositionViolation"/> words it).</summary>
     private static bool BreaksSeparatorPosition(string word) =>
         word.Length > 0 && (word[0] is '-' or '_' || word[^1] is '-' or '_');
 
-    /// <summary>The first Annex B violation in <paramref name="word"/> at <paramref name="dialectLevel"/> — a
-    /// character outside the repertoire, a B.3 item 2 character first, or a B.3 item 3 character first or last — as
+    /// <summary>The first Annex B violation in <paramref name="word"/> at <paramref name="dialectLevel"/> (a
+    /// character outside the repertoire, a B.3 item 2 character first, or a B.3 item 3 character first or last) as
     /// the diagnostic's message; null when every character is where Annex B permits it. The basic hyphen and
     /// underscore are not judged here: their position rule is edition-free (<see cref="SeparatorPositionViolation"/>).
-    /// <para>⛔ Each arm cites the rule of the edition whose repertoire judges the word (<see cref="RepertoireOf"/>; kb/Work PB4950):
+    /// <para>Each arm cites the rule of the edition whose repertoire judges the word (<see cref="RepertoireOf"/>):
     /// COBOL-2023's §2023:8.3.2.1 and Annex B.3, COBOL-2014's §2014:8.3.1.1 and §2014:8.1.2.1 GR4 over its Annex B, and
     /// COBOL-2002's §2002:8.3.1.1 and §2002:8.1.2.1 GR4 over its Annex C. Neither earlier edition sorts its characters into B.3's
     /// three items: what bars a character from the first or the last place there is GR4b, "special characters" and "combining
@@ -216,16 +216,16 @@ public static partial class CobolCharacterRepertoire
         return null;
     }
 
-    /// <summary>Is <paramref name="codePoint"/> (beyond the basic repertoire) in SOME edition's Annex B — the 2023 table or the
-    /// 2014 one (every character of the 2002 Annex C is in one of the two, <c>AnnexBCDriftTests</c>)? Such a character is an EXTENDED LETTER (§2023:8.1.3.2 GR4: Annex B less the basic characters), which COBOL-85
+    /// <summary>Is <paramref name="codePoint"/> (beyond the basic repertoire) in some edition's Annex B: the 2023 table or the
+    /// 2014 one (every character of the 2002 Annex C is in one of the two, <c>AnnexBCDriftTests</c>)? Such a character is an extended letter (§2023:8.1.3.2 GR4: Annex B less the basic characters), which COBOL-85
     /// lacks; one in neither is no extended letter at all (U+00A0, the euro sign). The one place that distinction is drawn:
     /// <see cref="HasExtendedLetter"/> and <see cref="ViolationAtEveryEdition"/> both ask it.</summary>
     private static bool IsInSomeAnnexB(int codePoint) =>
         PositionOf(codePoint, 2023) != WordCharacterPosition.NotPermitted
         || PositionOf(codePoint, 2014) != WordCharacterPosition.NotPermitted;
 
-    /// <summary>True when <paramref name="word"/> holds an EXTENDED LETTER — a character beyond the basic repertoire that some
-    /// edition's Annex B holds (<see cref="IsInSomeAnnexB"/>) — whatever else the word holds. The question is per CHARACTER:
+    /// <summary>True when <paramref name="word"/> holds an extended letter, a character beyond the basic repertoire that some
+    /// edition's Annex B holds (<see cref="IsInSomeAnnexB"/>), whatever else the word holds. The question is per CHARACTER:
     /// below COBOL-2002 the construct gate <c>user-word-extended-letter-2002</c> is asked of a word that holds one, even when
     /// the same word also holds a character no edition's Annex B has (<see cref="ViolationAtEveryEdition"/> names that one
     /// separately).</summary>
@@ -239,11 +239,11 @@ public static partial class CobolCharacterRepertoire
         return false;
     }
 
-    /// <summary>The first character of <paramref name="word"/> that NO edition's Annex B holds anywhere — outside the
-    /// COBOL 2023 repertoire and the 2002/2014 one alike — as the diagnostic's message; null when every character is
+    /// <summary>The first character of <paramref name="word"/> that no edition's Annex B holds anywhere (outside the
+    /// COBOL 2023 repertoire and the 2002/2014 one alike) as the diagnostic's message; null when every character is
     /// in some edition's Annex B. This is the question a pre-2002 target asks: COBOL-85 has no extended letters, so
     /// <see cref="Violation"/> has no repertoire to judge by there and the construct gate
-    /// <c>user-word-extended-letter-2002</c> names an extended letter, which a character in NO edition's Annex B is
+    /// <c>user-word-extended-letter-2002</c> names an extended letter, which a character in no edition's Annex B is
     /// not (U+00A0, the euro sign): it is no character of a COBOL word at any edition, so the target is not the cause
     /// and the message says so.</summary>
     public static string? ViolationAtEveryEdition(string word, int dialectLevel)
@@ -294,7 +294,7 @@ public static partial class CobolCharacterRepertoire
 
     /// <summary>The COBOL 2014 classes, from that edition's own Annex B: the letters and digits of B.3.1 are
     /// permitted anywhere, except that §2014:8.1.2.1 GR4b bars the special characters (B.3.1's special row and B.3.2's
-    /// MIDDLE DOT) and the combining characters (B.3.1's rows labelled combining) from the first and the last place — both
+    /// middle DOT) and the combining characters (B.3.1's rows labelled combining) from the first and the last place, both
     /// <see cref="WordCharacterPosition.Medial"/>. Annex B does not sort its characters into 2023's B.3 items, so there is no
     /// <see cref="WordCharacterPosition.NotFirst"/> class at 2014.</summary>
     private static readonly Lazy<((int First, int Second)[] Set, WordCharacterPosition Position)[]> Edition2014 = new(() =>
@@ -309,7 +309,7 @@ public static partial class CobolCharacterRepertoire
 
     /// <summary>The COBOL 2002 classes, from that edition's own Annex C: the letters and digits of C.2.1
     /// are permitted anywhere, except that §2002:8.1.2.1 GR4b bars the special characters (C.2.1's special row and
-    /// C.2.2's MIDDLE DOT) and the combining characters from the first and the last place — both <see cref="WordCharacterPosition.Medial"/>.
+    /// C.2.2's middle DOT) and the combining characters from the first and the last place, both <see cref="WordCharacterPosition.Medial"/>.
     /// The combining characters are those COBOL 2014's Annex B.3.1 labels combining that lie in the 2002 repertoire.</summary>
     private static readonly Lazy<((int First, int Second)[] Set, WordCharacterPosition Position)[]> Edition2002 = new(() =>
     {

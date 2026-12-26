@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE LAYOUT OF A METHOD'S EXCEPTION-HANDLING STRUCTURE (DESIGN-listing.md section 6.9): the clauses the reader
+/// The one layout of a method's exception-handling structure: the clauses the reader
 /// read from the body become the lines ILDASM prints among the instructions (ECMA-335 II.19), each at its IL offset with its nesting
 /// depth, and each stretch of the object-code map takes the lines it prints. No renderer orders, nests or places a region.
 /// </summary>
 /// <remarks>
-/// <para>The BLOCKS of a body are its protected blocks (one per distinct try range: several clauses protecting the same block share it, as
+/// <para>The blocks of a body are its protected blocks (one per distinct try range: several clauses protecting the same block share it, as
 /// a <c>catch</c> and a second <c>catch</c> of one C# <c>try</c> do), each filter clause's filter block (from its filter start to its
 /// handler) and each clause's handler. ECMA-335 I.12.4.2.7 requires two blocks to be disjoint or one to contain the other, so the blocks
 /// form a tree, and its lines are the order a walk of the tree meets them: at one offset every block ending there closes before any block
@@ -77,8 +77,8 @@ internal static class ExceptionRegionLayout
 
     /// <summary>Which of <paramref name="stretches"/> (one method's stretches, by their half-open IL ranges, disjoint, in offset order)
     /// prints each line of <paramref name="marks"/> (the method's lines in print order), and the depth each stretch begins at. A line
-    /// prints in the stretch whose code it bounds: an OPENING line at offset X in the stretch holding X (<c>Start &lt;= X &lt; End</c>),
-    /// before the instruction at X; a CLOSING line at X in the stretch holding the block's last instruction (<c>Start &lt; X &lt;= End</c>),
+    /// prints in the stretch whose code it bounds: an opening line at offset X in the stretch holding X (<c>Start &lt;= X &lt; End</c>),
+    /// before the instruction at X; a closing line at X in the stretch holding the block's last instruction (<c>Start &lt; X &lt;= End</c>),
     /// after it. So a block that lies inside one stretch opens and closes in it, and a block ending where the next statement's code begins
     /// closes under the statement whose code it ends, never at the top of the next one. A line no stretch
     /// owns that way (its code is before the method's first visible sequence point, or in a stretch the map does not place) prints in the

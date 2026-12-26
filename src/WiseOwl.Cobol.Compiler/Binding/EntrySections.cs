@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The sections a <see cref="ClausePlacementKind.Residence"/> rule admits, one bit per
-/// <see cref="EntrySection"/>. ⛔ THERE IS NO "ALL": a residence sentence lists its sections, the row lists the same ones, and a
+/// <see cref="EntrySection"/>. There is no "ALL": a residence sentence lists its sections, the row lists the same ones, and a
 /// section added later is refused by every row until a sentence admits it. An `All` widened the GLOBAL row silently when the communication
 /// section arrived.</summary>
 [Flags]

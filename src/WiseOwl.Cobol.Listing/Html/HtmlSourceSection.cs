@@ -7,7 +7,7 @@ using static WiseOwl.Cobol.Listing.Html.HtmlMarkup;
 
 namespace WiseOwl.Cobol.Listing.Html;
 
-/// <summary>The source section's markup (DESIGN-listing.md sections 6.2 and 7.2): every line in listing order, each inclusion a
+/// <summary>The source section's markup: every line in listing order, each inclusion a
 /// collapsible block, each run of lines the text listing does not print a collapsed block, and under a line its compiled text
 /// when a replacing action changed it, its diagnostics, its DISPLAY transfers and its object code.</summary>
 /// <param name="document">The listing.</param>
@@ -236,7 +236,7 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
     }
 
     // The link of a symbol's references and of its definition, each made once (a name is written many times, a link made per
-    // written name was the page's largest allocation of the cross-reference, DESIGN-listing.md section 9).
+    // written name was the page's largest allocation of the cross-reference).
     private readonly Dictionary<int, string?> _hrefs = [];
     private readonly Dictionary<int, string> _links = [];
 
@@ -251,8 +251,8 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
     /// <summary><paramref name="text"/>, each of its <paramref name="spans"/> in an element of its class (<see cref="SpanClass"/>,
     /// coloured by the style for a light and a dark page), and each 1-based character position in <paramref name="columns"/>
     /// marked (a character outside the Basic Multilingual Plane is one position, as every listing record's column counts). The
-    /// spans are the builder's (DESIGN-listing.md section 7.2): in column order and never overlapping, so the markup nests. Each
-    /// name's WORD (the span that starts at a column of <paramref name="names"/>) is a link to its definition (<see cref="NameHref"/>):
+    /// spans are the builder's: in column order and never overlapping, so the markup nests. Each
+    /// name's word (the span that starts at a column of <paramref name="names"/>) is a link to its definition (<see cref="NameHref"/>):
     /// a link holds one span whole, so links never nest and the markup stays well-formed when one reference is written inside
     /// another (<c>WS-X (WS-X)</c>).</summary>
     private void Marked(string text, IReadOnlyList<ListingSpan> spans, HashSet<int> columns, Dictionary<int, string>? names = null)

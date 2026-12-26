@@ -5,17 +5,17 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE SECOND ROUND OF THE QUESTION "IS THIS REPORT-ENTRY <c>SUM (</c> THE SUM CLAUSE OR THE SUM FUNCTION?", ASKED OF THE
-/// GRAMMAR. The lexer answers first, from the token before the SUM (<c>CobolLexerBase.IsReportSumClauseKeyword</c>): in a
+/// ⭐ The second round of the question "IS THIS REPORT-ENTRY <c>SUM (</c> THE SUM CLAUSE OR THE SUM FUNCTION?", asked of the
+/// grammar. The lexer answers first, from the token before the SUM (<c>CobolLexerBase.IsReportSumClauseKeyword</c>): in a
 /// report description entry, a SUM that stands where a clause can begin (after a complete operand) is the clause keyword,
 /// and its '(' opens a parenthesized addend, a plain group paren. That is the reading of ISO §2023:13.18.54.3 SR9 (from
 /// COBOL 2014, §2014:13.18.54.2 SR9), and at every edition the reading wherever it parses.
 /// <para>COBOL 2002 has no SR9. §2002:12.2.7.3 GR13 and §2002:8.4.2.2.2 SR2 let a REPOSITORY-declared SUM drop the word
 /// FUNCTION in a report entry as anywhere, and the SUM clause's format repeats <c>SUM [OF] addend...</c> (§2002:13.16.52.1),
 /// so after a complete addend a SUM is either a second SUM group or a further addend that calls the function. Where the
-/// clause reading does not parse — <c>SUM WA SUM (WB WC)</c>: <c>(WB WC)</c> is no arithmetic expression (§2002:8.4.2.2.2
-/// SR4 reads that '(' as the argument list) — the function reading is the only one the text has. The parse shows it by
-/// failing INSIDE the paren.</para>
+/// clause reading does not parse, <c>SUM WA SUM (WB WC)</c>: <c>(WB WC)</c> is no arithmetic expression (§2002:8.4.2.2.2
+/// SR4 reads that '(' as the argument list), the function reading is the only one the text has. The parse shows it by
+/// failing inside the paren.</para>
 /// <para>One instance serves one whole-group parse (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). After each pass
 /// <see cref="Revise"/> takes the pass's syntax-error offenders: an offender inside the group paren right after a SUM turns
 /// that paren pair into the argument list (<c>REF_LPAREN</c>/<c>REF_RPAREN</c>, the tokens the lexer gives a keyword-omitted
@@ -67,8 +67,8 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
     }
 
     /// <summary>The innermost paren pair holding the token at <paramref name="at"/> (its ')' included) whose '(' is a group
-    /// paren that follows a SUM — the lexer gives a SUM that group paren only as the report SUM clause's
-    /// keyword — or null.</summary>
+    /// paren that follows a SUM (the lexer gives a SUM that group paren only as the report SUM clause's
+    /// keyword) or null.</summary>
     private (int Open, int Close)? ClauseParenHolding(IList<IToken> tokens, int at)
     {
         if ((uint)at >= (uint)tokens.Count) return null;

@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// too. The format 1 VALUEs of a CONSTANT RECORD's own entries are the record's content (the CONSTANT RECORD clause,
 /// §2023:13.18.15) and stay legal.</para>
 ///
-/// <para>⛔ <b>SR12 bars the redefining entry, never the redefined one.</b> The entry a REDEFINES clause names keeps
+/// <para><b>SR12 bars the redefining entry, never the redefined one.</b> The entry a REDEFINES clause names keeps
 /// its VALUE, so the predicate is the written clause on the subject or an ancestor (<see cref="DataItem.RedefinesTargetName"/>),
 /// never the storage fact <see cref="DataItem.RedefinesTarget"/>: the file section's implicit redefinitions
 /// (§2023:13.18.33.4 GR3) and a SAME RECORD AREA record (§2023:12.4.6.4.4 GR2) write no clause and are not SR12's subject,

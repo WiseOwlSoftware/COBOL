@@ -3,22 +3,22 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE TYPED POSITION CARRIER (D10's second half; docs/rearchitecture/DESIGN-binder-bound-tree.md
-/// §2023:3.9): an integer-valued run-time address term — a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
+/// The typed position carrier (D10's second half):
+/// an integer-valued run-time address term, a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>); no position travels between the two as C# text.
-/// <para>The node set is the set of shapes that render DIRECTLY as an ordinal, and the expression of literals alone whose value is
+/// <para>The node set is the set of shapes that render directly as an ordinal, and the expression of literals alone whose value is
 /// known (<see cref="PositionLiteralExpression"/>). Every other arithmetic expression (a
 /// function-identifier, <c>/</c>, <c>**</c>, a decimal literal, a scaled operand inside a compound) is bound by the
-/// ONE expression binder into the §2023:15.4 position temporary and is then a
+/// one expression binder into the §2023:15.4 position temporary and is then a
 /// <see cref="PositionItemRead"/> of that temporary, so §2023:8.4.2.3.4 GR1b's integrality rule is asked once, of the
 /// result.</para>
 /// </summary>
 [OperandModel]
 public closed record Position
 {
-    /// <summary>The value when this position is a single integer constant within the host's <c>int</c> — the
+    /// <summary>The value when this position is a single integer constant within the host's <c>int</c>: the
     /// structural "is it a literal" question a static reader asks (a slice's extent, a conformance proof); null for
     /// an expression, even one built only from constants.</summary>
     public int? Int32Literal => this is PositionConstant { Value: >= int.MinValue and <= int.MaxValue } c ? (int)c.Value : null;
@@ -68,7 +68,7 @@ public closed record Position
         _ => ConstantValue is { } value ? value > 0 : null,
     };
 
-    /// <summary>True when this position evaluates to itself at any time — a non-negative integer constant, or an offset
+    /// <summary>True when this position evaluates to itself at any time: a non-negative integer constant, or an offset
     /// with no subscript term over one. The structural test the §2023:14.6.4 GR7 evaluate-once identification asks before it
     /// hoists a position into a statement local (<c>ItemIdentification</c>); a term over a constant index
     /// is still a term, so the identification keeps the address it would have computed.</summary>
@@ -80,18 +80,18 @@ public closed record Position
         _ => false,
     };
 
-    /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c>. <c>Lowering.Roslyn.PlaceTree.PositionOf</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
-    /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1" — the expression's value,
-    /// not a 64-bit machine product that wraps — so an expression whose worst case does not fit the host's
-    /// <c>long</c> is not a shape this carrier may render. The worst case is a COMPILE-TIME digit bound: a
+    /// <summary>True when this directly rendered position cannot be evaluated in the host's <c>long</c>. <c>Lowering.Roslyn.PlaceTree.PositionOf</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
+    /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1", the expression's value,
+    /// not a 64-bit machine product that wraps, so an expression whose worst case does not fit the host's
+    /// <c>long</c> is not a shape this carrier may render. The worst case is a compile-time digit bound: a
     /// literal is its own magnitude, an item read is the largest value its PICTURE can hold
     /// (<c>10^digits − 1</c>, widened by trailing P positions), and an operator composes its operands' bounds
     /// (<c>+ -</c> add them, <c>*</c> multiplies them). Narrow operands (the ordinary <c>T(I + 1)</c>) keep the
-    /// <c>long</c> fast path; a position that answers true is bound through the ONE expression binder instead
+    /// <c>long</c> fast path; a position that answers true is bound through the one expression binder instead
     /// (<c>PositionBinder.MaterializePosition</c>), whose intermediate rule is the arithmetic statements'
     /// (§2023:8.8.1.3 native arithmetic) and whose result then meets the §2023:8.4.2.3.4 bound check.
     /// <para>A bare leaf never answers true: an item read is a single <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> and does no arithmetic. Every
-    /// operator node answers for itself, and a leaf that is itself past <c>long</c> (a 19–38 digit item) makes its
+    /// operator node answers for itself, and a leaf that is itself past <c>long</c> (a 19-38 digit item) makes its
     /// parent operator exceed, since a saturated read is not the value.</para></summary>
     public bool ExceedsLongArithmetic => Bound(this, out _);
 
@@ -138,7 +138,7 @@ public closed record Position
                 return false;
             default:
                 // An address term (an offset, a pointer displacement) has no digit bound the walk can state: it is as
-                // wide as the host's long, so any operator over it exceeds — never a silent assumption.
+                // wide as the host's long, so any operator over it exceeds, never a silent assumption.
                 bound = long.MaxValue;
                 return false;
         }
@@ -156,7 +156,7 @@ public closed record Position
 /// <summary>A compile-time integer: an integer literal, an integer constant-name's value, a folded term.</summary>
 public sealed record PositionConstant(long Value) : Position;
 
-/// <summary>⛔ A compile-time integer PAST THE HOST'S <c>long</c>: an integer literal or constant-name of
+/// <summary>A compile-time integer past the host's <c>long</c>: an integer literal or constant-name of
 /// 20 or more digits used as a subscript or a reference-modifier position. It is out of every table's and item's range
 /// whatever the table or item (ISO §2023:8.4.2.3.4 GR2, §2023:8.4.3.3.4 GR5), but the value the program wrote is what the
 /// diagnostic must name, so the node keeps it exactly, signed, instead of the <c>long</c> clamp a
@@ -167,10 +167,10 @@ public sealed record PositionConstant(long Value) : Position;
 public sealed record PositionWideConstant(Int128 Value) : Position;
 
 /// <summary>An index-name used as a position: its occurrence cell (<see cref="IndexDeclaration.Cell"/>, a C# member
-/// name — the index-name's storage, never an expression).</summary>
+/// name, the index-name's storage, never an expression).</summary>
 public sealed record PositionIndexCell(string Cell) : Position;
 
-/// <summary>How a data item is read as an ordinal position — the overload of the runtime position read.</summary>
+/// <summary>How a data item is read as an ordinal position: the overload of the runtime position read.</summary>
 public enum PositionReadForm
 {
     /// <summary>A numeric item as a subscript, through its own profile (scale, sign and byte form):
@@ -190,7 +190,7 @@ public enum PositionReadForm
 /// <paramref name="Path"/> is the item's structural access path; the profile is <paramref name="Item"/>'s.</summary>
 public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position
 {
-    /// <summary>THE ONE choice of how <paramref name="item"/> is read as an integer position: a numeric item in the form its use has
+    /// <summary>The one choice of how <paramref name="item"/> is read as an integer position: a numeric item in the form its use has
     /// (<paramref name="numericForm"/>: a subscript or a reference modifier), any other item, which only <c>--permissive</c> admits
     /// (COBOL0844), by its digits. The binder asks it for a written position. The count an OCCURS or RECORD clause's DEPENDING
     /// phrase names is a <see cref="Place"/> (data-name-1 may be a view of an external, based or redefined area, which has no
@@ -199,18 +199,18 @@ public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionRe
         item.Pic is { Category: PicCategory.Numeric } ? numericForm : PositionReadForm.Digits;
 }
 
-/// <summary>A statement-local integer <paramref name="Local"/> — a report VARYING counter (rendered as a <c>long</c> when
-/// <paramref name="AsLong"/>), a hoisted item identification (ISO §2023:14.6.4), a loop variable — by its identity, never
+/// <summary>A statement-local integer <paramref name="Local"/>, a report VARYING counter (rendered as a <c>long</c> when
+/// <paramref name="AsLong"/>), a hoisted item identification (ISO §2023:14.6.4), a loop variable, by its identity, never
 /// its name (<see cref="MethodLocal"/>).</summary>
 public sealed record PositionLocal(MethodLocal Local, bool AsLong = false) : Position;
 
-/// <summary>A statement-local integer array <paramref name="Local"/> — a table(ALL) enumeration's index vector (ISO §2023:15.3),
+/// <summary>A statement-local integer array <paramref name="Local"/>: a table(ALL) enumeration's index vector (ISO §2023:15.3),
 /// one current occurrence per ALL level. Not itself a position: each element is one (<see cref="PositionLocalElement"/>),
-/// and the enumeration that declares it (<see cref="TableAllPlace"/>) and the subscripts that read it name the SAME
+/// and the enumeration that declares it (<see cref="TableAllPlace"/>) and the subscripts that read it name the same
 /// vector, by its identity (<see cref="MethodLocal"/>).</summary>
 public sealed record LocalVector(MethodLocal Local);
 
-/// <summary>One element of a statement-local integer array — a table(ALL) enumeration's current occurrence of one
+/// <summary>One element of a statement-local integer array, a table(ALL) enumeration's current occurrence of one
 /// level (ISO §2023:15.3): <c>Vector[Index]</c>.</summary>
 public sealed record PositionLocalElement(LocalVector Vector, int Index) : Position;
 
@@ -223,12 +223,12 @@ public sealed record PositionBinary(Position Left, PositionOperator Op, Position
 /// <summary>A unary minus.</summary>
 public sealed record PositionNegate(Position Operand) : Position;
 
-/// <summary>⛔ A POSITION THAT RUNS STEPS EACH TIME IT IS READ — the position twin of
+/// <summary>A position that runs steps each time it is READ: the position twin of
 /// <c>BoundUdfEvaluatedExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
 /// (§2002:14.5.4 for FILE STATUS and RELATIVE KEY, a LINAGE operand at each page, a CONTROL at each control break, an
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
 /// subscript the direct walk cannot read (a function, a division, a power: the §2023:15.4 temporary) therefore carries the
-/// steps that compute it — the temporary's store and any activation it needs — beside <paramref name="Value"/>, the read of
+/// steps that compute it (the temporary's store and any activation it needs) beside <paramref name="Value"/>, the read of
 /// the temporary. Built by the procedure phase of the clause operands (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>); every
 /// step is an operand evaluation of the statement that reads the position, which carries a <c>BoundActivationSite</c>.
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
@@ -249,7 +249,7 @@ public enum LiteralOperands
     AnyNumeric,
 }
 
-/// <summary>⛔ AN EXPRESSION OF NUMERIC LITERALS THE DIRECT WALK DOES NOT READ (a division, a decimal or floating-point literal): what it is
+/// <summary>An expression of numeric literals the direct walk does not READ (a division, a decimal or floating-point literal): what it is
 /// written with, kept beside <paramref name="Value"/>, where its value is read. The value is a constant when every arithmetic mode computes
 /// the same integer, and the read of the §2023:15.4 temporary otherwise, which applies §2023:8.4.2.3.4 GR1b's integrality rule.</summary>
 /// <param name="Value">The position that is read: a <see cref="PositionConstant"/> or the temporary's read.</param>
@@ -258,7 +258,7 @@ public enum LiteralOperands
 /// <param name="IsPositive">Whether its exact value is a positive integer; null when the compiler does not know.</param>
 public sealed record PositionLiteralExpression(Position Value, LiteralOperands Operands, long? Integer, bool? IsPositive) : Position;
 
-/// <summary>A WRITTEN parenthesis, kept so the rendered order of evaluation is the source's.</summary>
+/// <summary>A written parenthesis, kept so the rendered order of evaluation is the source's.</summary>
 public sealed record PositionGroup(Position Inner) : Position;
 
 /// <summary>A BASED item's data-address pointer displacement (ISO §2023:13.18.5): the character offset at which the pointer
@@ -267,18 +267,18 @@ public sealed record PositionPointerOffset(string PointerField) : Position;
 
 /// <summary>The component-ordinal twin of <see cref="PositionPointerOffset"/>: the ordinal of the first
 /// cell component the pointer named by <paramref name="PointerField"/> (a C# member) currently addresses, read at run
-/// time (<c>CellPointer.DynBase</c>). A class laid over storage through its data-address pointer — a BASED item, an
-/// AREA formal (§2023:14.2.3 GR8) — numbers its components from it, as its character window is displaced by the offset.</summary>
+/// time (<c>CellPointer.DynBase</c>). A class laid over storage through its data-address pointer, a BASED item, an
+/// AREA formal (§2023:14.2.3 GR8), numbers its components from it, as its character window is displaced by the offset.</summary>
 public sealed record PositionPointerDynBase(string PointerField) : Position;
 
-/// <summary>⛔ THE ONE STRUCTURED FORM OF EVERY ADDRESS THE PLACE MODEL COMPUTES FROM SUBSCRIPTS (DESIGN-binder-bound-tree.md §3.9.1): <paramref name="Origin"/> + Σ (index − 1) × stride over
+/// <summary>The one structured form of every address the place model computes from subscripts: <paramref name="Origin"/> + Σ (index − 1) × stride over
 /// <paramref name="Terms"/>, outermost level first. A Tier-B view's byte offset (the item's in-class offset plus each
 /// in-class OCCURS level's per-occurrence storage width, ISO §2023:13.18.44), its bit twin (§2023:8.5.1.6.3's bit positions,
 /// strided by <c>BitLayout.StrideBits</c>), a cell component ordinal (<c>DataItem.ClassDynOrdinal</c> plus each level's
 /// components per occurrence) and the ADDRESS OF displacement are all this one node, so the law
 /// "(index − 1) × stride" is written once, here, and every producer builds the node instead of concatenating text.
 /// <para>The origin is any position: the static in-class offset or ordinal (a <see cref="PositionConstant"/>), that
-/// constant displaced by a BASED pointer (<see cref="PositionPointerOffset"/>) or by an enclosing cursor's own offset —
+/// constant displaced by a BASED pointer (<see cref="PositionPointerOffset"/>) or by an enclosing cursor's own offset,
 /// an offset is a valid origin, so a member window built from a group window is the group's offset displaced
 /// again.</para></summary>
 public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> Terms) : Position
@@ -292,8 +292,8 @@ public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> T
 [OperandModel]
 public readonly record struct OffsetTerm(Position Index, long Stride, OccurrenceBound? Bound = null);
 
-/// <summary>The checks a subscript term carries: ISO §2023:8.4.2.3.4 GR2 — the subscript lies within 1 through
-/// <paramref name="Highest"/>, "the highest permissible occurrence number" (EC-BOUND-SUBSCRIPT) — and, for an
+/// <summary>The checks a subscript term carries: ISO §2023:8.4.2.3.4 GR2, the subscript lies within 1 through
+/// <paramref name="Highest"/>, "the highest permissible occurrence number" (EC-BOUND-SUBSCRIPT), and, for an
 /// occurs-depending level when the compilation group can enable it, §2023:13.18.38.4 GR7's data-name-1 bound test
 /// (<paramref name="Odo"/>, EC-BOUND-ODO).</summary>
 public sealed record OccurrenceBound(int Highest, OdoReferenceCheck? Odo);

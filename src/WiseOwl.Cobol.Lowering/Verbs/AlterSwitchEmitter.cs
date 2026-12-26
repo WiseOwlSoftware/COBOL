@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ ALTER, THE ALTERABLE GO TO AND AN INDEPENDENT SEGMENT'S STATE AS EMIT-TREE NODES (kb/Work PB6838 package 2-7; ANSI X3.23-1985; CONTROL_FLOW_DESIGN D4). The program class's members
+/// ALTER, the alterable GO to and an independent segment's state as EMIT-TREE nodes (kb/Work PB6838 package 2-7; ANSI X3.23-1985). The program class's members
 /// (<see cref="Fields"/>, <see cref="SegmentState"/>) are <see cref="FieldDecl"/>, <see cref="PropertyDecl"/> and <see cref="MethodDecl"/> nodes the dispatcher's door takes; each
 /// statement's lowering returns its nodes.
 /// </summary>
@@ -18,10 +18,10 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
 
-    /// <summary>Declare one mutable <c>private int _alter_&lt;para&gt; = &lt;defaultPc&gt;;</c> per altered paragraph (D4 — the C#-native replacement for the legacy slot table), collected from
+    /// <summary>Declare one mutable <c>private int _alter_&lt;para&gt; = &lt;defaultPc&gt;;</c> per altered paragraph (D4, the C#-native replacement for the legacy slot table), collected from
     /// every <see cref="BoundGoToAlterable"/> in the bound program. Called from the dispatcher emission BEFORE the paragraph bodies render, so the dispatcher cases can reference the fields.
     /// Default = the written GO TO target's pc, or −1 for a never-written target-less <c>GO TO.</c> (undefined until ALTERed; −1 exits the <c>while ((uint)__pc &lt; (uint)__N)</c> dispatcher
-    /// loop — D4's run-unit-end realization). The fields are instance fields: ALTER state is per-program-instance, and ISO §2023:14.6.2.3.2 resets it via a fresh instance.</summary>
+    /// loop, D4's run-unit-end realization). The fields are instance fields: ALTER state is per-program-instance, and ISO §2023:14.6.2.3.2 resets it via a fresh instance.</summary>
     public static ImmutableArray<EmitMember> Fields(BoundProgram bound, EmitBuilder b)
     {
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
@@ -38,9 +38,9 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
             Comments = [b.Stamp(new Comment(note, CommentPlacement.EndOfLine))],
         };
 
-    /// <summary>⛔ AN INDEPENDENT SEGMENT'S INITIAL STATE (CONTROL_FLOW_DESIGN D4). §1985:XVI.1.4.3: "On subsequent transfers of control to the segment, an independent segment is also in its
+    /// <summary>An independent segment's INITIAL state. §1985:XVI.1.4.3: "On subsequent transfers of control to the segment, an independent segment is also in its
     /// initial state when" control reaches it from a segment with a different segment-number by falling through, by a SORT or MERGE entering its procedure, or by an explicit transfer; it is
-    /// in its LAST-USED state when control returns to it implicitly (the end of a PERFORM range, a SORT or MERGE procedure, a declarative) or by EXIT PROGRAM. §1985:VI.6.7.4 GR1 names what
+    /// in its last-used state when control returns to it implicitly (the end of a PERFORM range, a SORT or MERGE procedure, a declarative) or by EXIT PROGRAM. §1985:VI.6.7.4 GR1 names what
     /// the initial state changes: "Modified GO TO statements in independent segments may, under some circumstances, be returned to their initial states". So the dispatcher keeps the segment
     /// control is in (<c>__seg</c>): every pc it enters whose segment differs from <c>__seg</c> calls <c>__EnterSegment</c>, which returns that segment's alterable GO TOs to the targets they
     /// were written with; each <c>__Dispatch</c> call restores the caller's <c>__seg</c> when it returns, which is the last-used return (an EXIT PROGRAM returns to another program instance,
@@ -95,7 +95,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
 
     // ── the statements ──────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The alterable GO TO transfers to the CURRENT field value (D4: <c>__pc = _alter_X; __atExit = false; goto __xfer;</c>) — the written target until an ALTER executes, then the most
+    /// <summary>The alterable GO TO transfers to the CURRENT field value (D4: <c>__pc = _alter_X; __atExit = false; goto __xfer;</c>), the written target until an ALTER executes, then the most
     /// recent ALTER's destination; −1 (a never-ALTERed target-less GO TO, undefined per ANSI-85) exits the dispatcher loop. Like every transfer out of a paragraph it leaves through the
     /// dispatcher's transfer label, never a bare <c>break</c> a lowered container could capture. X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an altered GO TO transfer is DEBUG-CONTENTS
     /// SPACES (Transfer), DEBUG-LINE the GO TO statement's own line.</summary>
@@ -108,7 +108,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
         return [.. dispatch.DebugCauseNodes(ctx.Element, b, self, "Transfer", g.SourceLine), .. dispatch.ExplicitTransferOutNodes(target)];
     }
 
-    /// <summary>ALTER assigns each entry's new destination pc into the target paragraph's field at the ALTER site (ANSI X3.23-1985 ALTER GR — subsequent executions of the GO TO transfer to
+    /// <summary>ALTER assigns each entry's new destination pc into the target paragraph's field at the ALTER site (ANSI X3.23-1985 ALTER GR, subsequent executions of the GO TO transfer to
     /// proc-2), then runs the debugging sections the ALTER triggers (<see cref="DebugTriggerEmitter.EmitAlterTriggers"/>).</summary>
     public ImmutableArray<EmitStmt> EmitAlter(BoundAlter al)
     {
@@ -119,9 +119,9 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
         return [.. stores, .. debug.EmitAlterTriggers(al)];
     }
 
-    /// <summary>Collect alterable-GO-TO fields from a statement and every nested statement — recursing over the generated <see cref="BoundStatementTree.StatementChildren"/> (PHASE-07 Step 6g),
-    /// the ONE drift-proof enumeration of every nesting container the binder produces, so a new container node is covered automatically. A missed container would reference an undeclared
-    /// field and fail the generated-C# compile LOUDLY, never run silently wrong.</summary>
+    /// <summary>Collect alterable-GO-TO fields from a statement and every nested statement: recursing over the generated <see cref="BoundStatementTree.StatementChildren"/>,
+    /// the one drift-proof enumeration of every nesting container the binder produces, so a new container node is covered automatically. A missed container would reference an undeclared
+    /// field and fail the generated-C# compile loudly, never run silently wrong.</summary>
     private static void CollectFields(BoundStatement s, Dictionary<string, int> fields)
     {
         if (s is BoundGoToAlterable g) fields.TryAdd(g.AlterField, g.DefaultPc);

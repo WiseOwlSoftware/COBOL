@@ -12,13 +12,13 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
+/// The SET STATEMENT AS EMIT-TREE nodes (the plan's P1a-4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it builds.</b> Every SET format but the pointer formats 7, 8, 9, 10 and 17 and the address-identifiers, which are <see cref="PtrEmitter"/>'s: Format 1 and 2
 /// (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name, index-data-item and fixed-point numeric receivers (GR2a to GR2c), a receiver with object-property accessors
 /// stored inside them; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the conditional variable); Format 13
 /// (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a dynamic table's capacity); Formats 11 and 12 (the run unit's locale state); Format 15's canonical floating-point values (its
-/// numeric-content arm is the MOVE the binder built, <c>NumericMove</c>'s); Format 16 (a dynamic-length item's size). The amount of Formats 1, 2 and 14 is evaluated ONCE through
+/// numeric-content arm is the MOVE the binder built, <c>NumericMove</c>'s); Format 16 (a dynamic-length item's size). The amount of Formats 1, 2 and 14 is evaluated once through
 /// the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not result in an integer", or lies outside the implementor range, is the
 /// unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg; PERFORM VARYING's index-name initialization takes the
 /// same landing (<see cref="Landed"/>, §2023:13.18.38.4 GR2). The augment of an index (<see cref="Augment"/>) is the one PERFORM VARYING and SEARCH ride too.</para>
@@ -50,7 +50,7 @@ internal static class SetNodes
     /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
     /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
     /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
-    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).
+    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is).
     /// GR8 makes each pair a separate SET statement, so its conditional variable is identified after the ones before it are stored
     /// (<see cref="ReceiverBracketEmitter"/>), and a debugging section that describes it reads that identification.</summary>
     public static ImmutableArray<EmitStmt> Conditions(EmitContext ctx, DataEmitter data, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, BoundSetConditions set)
@@ -83,7 +83,7 @@ internal static class SetNodes
     /// <summary>The statements of <c>SET receivers TO value</c> (Format 1) or of <c>SET index-names UP/DOWN BY amount</c> (Format 2; <paramref name="down"/> says which, and
     /// <paramref name="value"/> is then the amount). <paramref name="tableRange"/> is the edition's table-range test (<c>SetEmitter.SetIndexTableRange</c>, §2002:14.8.35.3 GR2a.1
     /// and GR3b), which Format 1 applies only to an arithmetic-expression sender. GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go
-    /// around ITS store (<see cref="ReceiverBracketEmitter"/>), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
+    /// around its store (<see cref="ReceiverBracketEmitter"/>), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
     /// subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed").</summary>
     public static ImmutableArray<EmitStmt> Indexes(EmitContext ctx, NumericRenderer num, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug,
         Func<BoundSetTarget, NumX, ImmutableArray<EmitStmt>> store, IReadOnlyList<BoundSetTarget> targets, BoundExpr value, bool? down, bool tableRange)
@@ -104,7 +104,7 @@ internal static class SetNodes
                 var by = Widen(b, Landed());
                 if (highest is { } top && written is SetIndexTarget ix)
                 {
-                    // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for THAT receiver.
+                    // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for that receiver.
                     var cell = places.IndexCellPlace(ix.IndexField);
                     stores.Add(b.Do(b.Store(cell, b.Call(RuntimeRefs.SetIndexTableRange.AugmentWithinTable, null, b.Load(cell), by, b.Constant(Bool, dir), b.Constant(Long, top),
                         b.Constant(Text, verb)))));
@@ -113,7 +113,7 @@ internal static class SetNodes
             }
             else if (highest is { } limit)
             {
-                // §2002:14.8.35.3 GR2a.1: a value outside its table is unsuccessful for THAT receiver (an index-name receiver under the edition's table-range rule).
+                // §2002:14.8.35.3 GR2a.1: a value outside its table is unsuccessful for that receiver (an index-name receiver under the edition's table-range rule).
                 stores.Add(b.If(b.Call(RuntimeRefs.SetIndexTableRange.WithinTable, null, Landed(), b.Constant(Long, limit), b.Constant(Text, verb)),
                     b.Block(store(written, new NumX(Landed(), 0)))));
             }
@@ -128,10 +128,10 @@ internal static class SetNodes
         return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(stores.ToImmutable()))];
     }
 
-    /// <summary>⛔ THE STORE OF AN OCCURRENCE NUMBER INTO AN INDEX (§2023:14.9.39.4 GR2a, GR2b; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13): an
-    /// index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (an index IS its occurrence number, through the one carrier store,
+    /// <summary>The store of an occurrence number into an INDEX (§2023:14.9.39.4 GR2a, GR2b; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13): an
+    /// index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (an index is its occurrence number, through the one carrier store,
     /// <see cref="PlaceTree.WriteCarrier"/>, which encodes the eight bytes of an index item that holds its image). A numeric data item (GR2c) is the arithmetic store's
-    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> SHALL have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
+    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> Shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
     /// the value before it reaches the <c>long</c> carrier.</summary>
     public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value) => t switch
     {
@@ -142,7 +142,7 @@ internal static class SetNodes
         _ => throw new InvalidOperationException($"SET: a receiver of kind {t.GetType().Name}"),
     };
 
-    /// <summary>⛔ THE AUGMENT OF A SET-STYLE INDEX BY ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
+    /// <summary>The augment of A SET-STYLE INDEX BY ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
     /// §2023:14.9.37.4 GR3 b and c): <paramref name="amount"/> aligned to scale 0 and widened to the <c>Int128</c> the guard takes, so a 31-digit BY operand reaches it unwrapped.
     /// A numeric data item varied by PERFORM is its PICTURE's store, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
     public static EmitStmt Augment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail)
@@ -195,7 +195,7 @@ internal static class SetNodes
     private static EmitExpr LocaleStateOf(EmitBuilder b) =>
         b.Call(RuntimeRefs.RunUnit.get_Locale, b.Call(RuntimeRefs.RunUnit.get_Current, null));
 
-    /// <summary><c>SET LOCALE … TO …</c> (§2023:14.9.39 Format 11): one call on the run unit's locale state per (first operand, source) pair — GR22 sets the user default, GR23 the
+    /// <summary><c>SET LOCALE … TO …</c> (§2023:14.9.39 Format 11): one call on the run unit's locale state per (first operand, source) pair, GR22 sets the user default, GR23 the
     /// categories named from a locale-name, a saved locale or the defaults.</summary>
     public static EmitStmt SetLocale(EmitContext ctx, BoundSetLocale s)
     {
@@ -235,7 +235,7 @@ internal static class SetNodes
     /// <summary>One receiver of <c>SET CONTENT OF … TO {FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING}</c> (§2023:14.9.39 Format 15, GR33 to GR35): the receiver's
     /// carrier written bit for bit from the encoding the binder recorded (<see cref="SetContentStore.IeeeBits"/>), through the runtime's one opaque from-bits call (a JIT floating
     /// constant would quiet a signaling NaN). No numeric store path carries an infinity or a NaN, and SR32 has confined the receiver to a standard floating-point usage, so the
-    /// carrier IS the ISO/IEC 60559:2020 interchange format the rules name; a receiver that holds its image takes its IEEE window bytes through the one carrier store
+    /// carrier is the ISO/IEC 60559:2020 interchange format the rules name; a receiver that holds its image takes its IEEE window bytes through the one carrier store
     /// (<see cref="PlaceTree.WriteCarrier"/>).</summary>
     public static EmitStmt IeeeStore(EmitContext ctx, SetContentStore st)
     {
@@ -312,7 +312,7 @@ internal static class SetNodes
     /// <summary>The landing of one amount: its two declared locals, the call that says whether it succeeded, and the integral occurrence number it leaves.</summary>
     private readonly record struct Landing(ImmutableArray<EmitStmt> Declarations, EmitExpr Succeeded, Local Value);
 
-    /// <summary>⛔ PERFORM VARYING'S INDEX-NAME INITIALIZATION THROUGH THE SET LANDING (§2023:14.9.28.4 GR13 a; §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and SEARCH as a
+    /// <summary>PERFORM VARYING's index-name initialization through the SET landing (§2023:14.9.28.4 GR13 a; §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and SEARCH as a
     /// statement that creates a value for an index, and makes a value outside the implementor range the EC-RANGE-INDEX case): the FROM value <paramref name="from"/> landed once,
     /// and the statements <paramref name="body"/> builds over the landed occurrence number inside the landing's success leg.</summary>
     public static ImmutableArray<EmitStmt> Landed(EmitContext ctx, NumericRenderer num, NumX from, string detail, Func<EmitBuilder, PlaceTree, EmitExpr, ImmutableArray<EmitStmt>> body)
@@ -324,7 +324,7 @@ internal static class SetNodes
         return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(body(b, tree.Places, b.Load(b.LocalAt(landing.Value)))))];
     }
 
-    /// <summary>⛔ THE LANDING OF A SET AMOUNT, one arm per lane: <c>Int128 __amtN = amount; … CobolIndex.TryAmount(__amtN, scale, rule, detail,
+    /// <summary>The landing of a SET amount, one arm per lane: <c>Int128 __amtN = amount; … CobolIndex.TryAmount(__amtN, scale, rule, detail,
     /// out __setN)</c> for an exact scaled amount, <c>TryAmountReal</c> over a binary64 one and <c>TryAmountDec</c> over a standard decimal one, so the integrality and range
     /// tests of §2023:14.9.39.4 GR2a.1, GR3 and GR29 run on the value in its own domain (a binary64 amount keeps its <c>double</c>, so the integrality test runs on it rather than
     /// on a truncation that would bypass the raise; a magnitude past the 64-bit index carrier is a value the runtime sees rather than a wrap).</summary>

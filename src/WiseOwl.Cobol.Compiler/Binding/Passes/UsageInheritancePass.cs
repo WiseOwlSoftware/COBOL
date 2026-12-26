@@ -32,34 +32,34 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
         binder.Inheritance.UsageInheritanceWalk(subtree, DescriptionInheritance.InheritedUsageAt(subtree));
 
     /// <summary>
-    /// ⛔ THE USAGE-INHERITANCE PASS (P5.11e, DESIGN-data-model §2.7) — ISO §2023:13.18.60.4 GR1, run ONCE over the
+    /// The usage-inheritance pass: ISO §2023:13.18.60.4 GR1, run once over the
     /// completed forest: <i>"If the USAGE clause is specified or implied at a group level, it applies only to
     /// each elementary item in the group. Unless the GROUP-USAGE clause is also specified or implied, the USAGE
     /// clause applies only to each elementary item in the group and not to the group itself."</i>
     ///
-    /// <para><b>THE INVARIANT THIS PASS EXISTS TO HOLD.</b> GR1 does not say a group's usage <i>influences</i>
+    /// <para><b>The invariant this pass exists to hold.</b> GR1 does not say a group's usage <i>influences</i>
     /// its leaves; it says the clause <i>applies to</i> each of them. So an elementary item that acquired its
-    /// usage from a group shall be THE SAME ITEM the written-clause spelling produces — same representation,
+    /// usage from a group shall be the same item the written-clause spelling produces: same representation,
     /// same width, same syntax-rule verdicts, same diagnostics. <c>01 G USAGE u. 05 A ⟨pic⟩.</c> ≡
     /// <c>01 G. 05 A ⟨pic⟩ USAGE u.</c> That equivalence is a drift test (<c>UsageInheritanceTests</c>), it
     /// enumerates the <see cref="Usage"/> enum, and it is what makes the NEXT usage automatic.</para>
     ///
-    /// <para><b>Why it is ONE walk over ONE derivation.</b> Two passes — one shedding a hand-listed
-    /// set of synthesized profiles from group headers, one applying a DIFFERENT hand-listed set
-    /// (<c>Binary or Packed or Comp5</c>) to leaves — would disagree, and every usage in neither would fall
-    /// through in SILENCE: a picture-less leaf under a group-level BINARY-SHORT or FLOAT-LONG would become a
+    /// <para><b>Why it is one walk over one derivation.</b> Two passes, one shedding a hand-listed
+    /// set of synthesized profiles from group headers, one applying a different hand-listed set
+    /// (<c>Binary or Packed or Comp5</c>) to leaves, would disagree, and every usage in neither would fall
+    /// through in silence: a picture-less leaf under a group-level BINARY-SHORT or FLOAT-LONG would become a
     /// ZERO-LENGTH item (a MOVE into it then crashes the emitter), a group-level FLOAT-SHORT would leave its synthesized
     /// float profile ON the group so the record struct emits a scalar <c>float</c> and every member reference
     /// becomes a raw Roslyn CS1061, and a PICTURE-bearing leaf under a group-level BINARY-LONG or INDEX would keep its
-    /// usage-display width with no diagnostic at all. There is ONE derivation of an elementary item's
-    /// effective usage — its own clause, else the nearest enclosing one — and three consumers of it: the group
+    /// usage-display width with no diagnostic at all. There is one derivation of an elementary item's
+    /// effective usage (its own clause, else the nearest enclosing one) and three consumers of it: the group
     /// header's shed, the leaf's representation, and the screens (§2023:13.18.60.3 SR2/SR3/SR5/SR12/SR20 and
-    /// §2023:13.16.3 SR8), each of which is the SAME code the written-clause path runs.</para>
+    /// §2023:13.16.3 SR8), each of which is the same code the written-clause path runs.</para>
     ///
-    /// <para>Runs BEFORE <see cref="InheritSignClausesPass.Run"/> — a non-DISPLAY item takes the BinaryMinus sign form
+    /// <para>Runs BEFORE <see cref="InheritSignClausesPass.Run"/>: a non-DISPLAY item takes the BinaryMinus sign form
     /// regardless of any inherited SIGN clause (§2023:13.18.52 applies only to usage-display items).</para>
     ///
-    /// <para><b>⛔ EVERY WRITTEN TREE, THE TYPE DECLARATIONS TOO.</b> A TYPEDEF template is off
+    /// <para><b>Every written tree, the TYPE declarations too.</b> A TYPEDEF template is off
     /// <see cref="ForestSlice.Roots"/> but its clauses are source (§2023:4.3), and §2023:13.18.57.4 GR1 makes a TYPE subject's description
     /// "as though the data description identified by type-name-1 had been coded in place", so the rules this walk asks
     /// of a group's USAGE and GROUP-USAGE hold of the declaration whether or not anything references it. Walked over

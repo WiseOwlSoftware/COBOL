@@ -11,32 +11,32 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The compile-time <c>&gt;&gt;TURN</c> resolution (ISO/IEC 1989:2023 §2023:7.3.25; deep-dive D10): the source-ordered
-/// directive events, folded per query to decide WHETHER an EC guard is emitted at a statement at all — checking
-/// OFF (the §2023:7.3.25.4 GR1 default) compiles to NOTHING, the zero-scaffolding invariant (SSOT §18.16). A query
+/// The compile-time <c>&gt;&gt;TURN</c> resolution (ISO/IEC 1989:2023 §2023:7.3.25): the source-ordered
+/// directive events, folded per query to decide whether an EC guard is emitted at a statement at all, checking
+/// OFF (the §2023:7.3.25.4 GR1 default) compiles to nothing, the zero-scaffolding invariant (SSOT §18.16). A query
 /// names a LEVEL-3 exception-name; an event matches it per the hierarchy expansion rules: EC-ALL covers every
 /// name except EC-I-O-WARNING (GR2), a level-2 name covers its level-3 children except EC-I-O-WARNING (GR3),
 /// EC-I-O-WARNING toggles only explicitly (GR4); a file-scoped event applies only to that file (GR6/GR8). The
-/// fold is over events with <c>Line &lt; statementLine</c> — strict for REAL directives, which occupy their own
-/// line and apply to SUCCEEDING statements only (GR5) — plus the SYNTHETIC Inclusive events (the GR14 implicit
-/// enable and handler floor), which also govern a statement starting on their own line (kb/Work R14); the LAST
-/// matching event wins (GR6/GR8 — enabled/disabled "until" the next toggle).
+/// fold is over events with <c>Line &lt; statementLine</c>, strict for real directives, which occupy their own
+/// line and apply to succeeding statements only (GR5), plus the synthetic Inclusive events (the GR14 implicit
+/// enable and handler floor), which also govern a statement starting on their own line; the LAST
+/// matching event wins (GR6/GR8, enabled/disabled "until" the next toggle).
 /// </summary>
 public sealed class TurnState
 {
     /// <summary>One flattened (line, name, file) toggle in source order. <paramref name="Inclusive"/> marks a
-    /// SYNTHETIC event that governs statements starting ON its own line (kb/Work R14): a REAL directive
+    /// synthetic event that governs statements starting ON its own line: a real directive
     /// occupies its own line, so no statement can share one and the fold's strict <c>Line &lt;
-    /// statementLine</c> is right for it — but the GR14 implicit enable is placed AT the PERFORM's line and
+    /// statementLine</c> is right for it, but the GR14 implicit enable is placed AT the PERFORM's line and
     /// imperative-statement-1 can legally START there (`PERFORM WITH LOCATION GO TO … WHEN …` on one line),
     /// and the GR14 handler floor is placed AT the first WHEN's line, where a handler statement can also
-    /// start. Both synthetics must cover their own line or the same-line statement silently escapes checking
-    /// — measured: the one-line form raised nothing while the two-line form raised and caught.
+    /// start. Both synthetics must cover their own line or the same-line statement silently escapes checking,
+    /// measured: the one-line form raised nothing while the two-line form raised and caught.
     /// <paramref name="RevokedAt"/> is the line of the <c>&gt;&gt;POP</c> that restored the checking state saved
-    /// before this directive (§2023:7.3.20.4 GR1/GR3) — from that line on the event is as though it had
+    /// before this directive (§2023:7.3.20.4 GR1/GR3), from that line on the event is as though it had
     /// never been written. <see cref="int.MaxValue"/> for a directive no POP undid, and for every synthetic.
     /// <para>The file an EC-I-O event is scoped to is one of two (§2023:7.3.25.4 GR6, GR8): <paramref name="File"/>, the file-name a
-    /// REAL directive writes, or <paramref name="Identified"/>, the file a WHEN phrase's file-name identified, for the GR14 implicit
+    /// real directive writes, or <paramref name="Identified"/>, the file a WHEN phrase's file-name identified, for the GR14 implicit
     /// enable an exception-checking PERFORM assumes (§2023:14.9.28.4 GR14). Both null for an event that names no file.</para>
     /// <para><paramref name="Modes"/> is not zero for the event a WHEN phrase that names an open mode adds: it enables the name for the files that are
     /// in one of those modes when the condition is detected, which the run time alone knows (<see cref="EnabledInModes"/>).</para></summary>
@@ -46,18 +46,18 @@ public sealed class TurnState
         /// <summary>Does this event apply to a statement that references <paramref name="file"/> (null: a statement that references
         /// none)? An event that names no file applies to every statement; a file-scoped one only to a statement that references that
         /// file (GR6, GR8): the identified file by identity, a directive's file-name by the symbol table's one name equality
-        /// (<see cref="FileNames.DirectiveNamesFile"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+        /// (<see cref="FileNames.DirectiveNamesFile"/>).</summary>
         public bool AppliesTo(FileModel? file) =>
             (File is null && Identified is null)
             || (file is not null && (Identified is not null ? ReferenceEquals(Identified, file) : FileNames.DirectiveNamesFile(File!, file)));
 
-        /// <summary>Is this event written AFTER the statement starting on <paramref name="statementLine"/>? GR5 —
-        /// a directive governs SUCCEEDING statements only; an Inclusive synthetic also governs its own line. The
+        /// <summary>Is this event written AFTER the statement starting on <paramref name="statementLine"/>? GR5:
+        /// a directive governs succeeding statements only; an Inclusive synthetic also governs its own line. The
         /// events are line-ordered, so a fold stops at the first such event.</summary>
         public bool After(int statementLine) => Line >= statementLine && !(Inclusive && Line == statementLine);
 
         /// <summary>Has a POP revoked this event before the statement starting on <paramref name="statementLine"/>
-        /// (§2023:7.3.20.4 GR1/GR3)? A revoked event is skipped, never a stopping point — later events still apply.</summary>
+        /// (§2023:7.3.20.4 GR1/GR3)? A revoked event is skipped, never a stopping point: later events still apply.</summary>
         public bool RevokedFor(int statementLine) => statementLine >= RevokedAt;
     }
 
@@ -74,7 +74,7 @@ public sealed class TurnState
     /// (<see cref="WithImplicitEnable"/>) adds events to it, and a level-2 name there expands to that edition's names.</summary>
     public static TurnState None(int dialectLevel) => new(dialectLevel);
 
-    /// <summary>Build the state from the frontend's directive events. The names in an event are ALREADY resolved:
+    /// <summary>Build the state from the frontend's directive events. The names in an event are already resolved:
     /// §2023:7.3.25.3 SR2 (a name shall be one of the §2023:14.6.13.1 names, here or in an edition that has it) is a syntax
     /// rule of the directive, asked by the directive stage for a compiled line and an omitted-branch line alike
     /// (<c>TurnDirectiveProcessor</c> through <see cref="ExceptionNameRule"/>), so this fold reports
@@ -89,13 +89,13 @@ public sealed class TurnState
         for (int k = 0; k < timeline.Count; k++)
         {
             var ev = timeline[k];
-            // Position every diagnostic of this directive at ITS line (the event's resultant-text line, which the
+            // Position every diagnostic of this directive at its line (the event's resultant-text line, which the
             // sink maps to the source file and line): the declined-module and width diagnostics of `>>TURN` would
             // otherwise carry no location at all.
             using var _ = edition.At(ev.Line, 0);
             foreach (var (ec, file) in ev.Names)
             {
-                // The 1636 width advisory and the declined-module postures live in the ONE funnel (kb/Work R05).
+                // The 1636 width advisory and the declined-module postures live in the one funnel.
                 if (!EcNameResolution.AdviseResolved(edition, ec, ">>TURN", out var info)) continue;
                 s._events.Add(new Ev(ev.Line, info.Name, file, ev.On, ev.WithLocation, RevokedAt: timeline.RevokedAt(k)));
             }
@@ -103,23 +103,23 @@ public sealed class TurnState
         return s;
     }
 
-    /// <summary>Return a NEW state = the base events with a synthetic ENABLING event at <paramref name="imp1Line"/>
-    /// spliced in for each named exception that is NOT already enabled there — the GR14 implicit TURN of an
+    /// <summary>Return a NEW state = the base events with a synthetic enabling event at <paramref name="imp1Line"/>
+    /// spliced in for each named exception that is not already enabled there, the GR14 implicit TURN of an
     /// exception-checking PERFORM over imperative-statement-1 (§2023:14.9.28.4 GR14): "if checking … is NOT enabled for
     /// imperative-statement-1 by a TURN directive, an implicit TURN directive … is assumed BEFORE the first
     /// statement in imperative-statement-1" (WITH LOCATION iff the PERFORM specified LOCATION). Correctness of the
     /// fold demands the event list stay LINE-SORTED (Fold keeps the last match with <c>Line &lt; statementLine</c>),
-    /// so the synthetic is placed at imp-1's line — AFTER everything that already governs that line (a pre-PERFORM
-    /// <c>&gt;&gt;TURN OFF</c> therefore LOSES to it, per GR14's "not enabled ⇒ assume on", and so does the synthetic of an enclosing
+    /// so the synthetic is placed at imp-1's line: AFTER everything that already governs that line (a pre-PERFORM
+    /// <c>&gt;&gt;TURN OFF</c> therefore loses to it, per GR14's "not enabled ⇒ assume on", and so does the synthetic of an enclosing
     /// PERFORM written on the same line) and BEFORE any real
     /// <c>&gt;&gt;TURN OFF</c> inside imp-1 (which overrides it). The "not already enabled" guard means a real
-    /// enable BEFORE the PERFORM keeps its own settings (GR22 — no implicit is assumed); a level-1 or level-2 name of which a
+    /// enable BEFORE the PERFORM keeps its own settings (GR22, no implicit is assumed); a level-1 or level-2 name of which a
     /// directive enables only some level-3 names is enabled for the others (<see cref="NotEnabled"/>). This overlay is discarded
-    /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half — NOT
+    /// after imp-1; imp-2..5 then bind under <see cref="WithAllDisabledFrom"/>, which is GR14's other half: NOT
     /// against the base state.
-    /// The synthetic is INCLUSIVE (kb/Work R14): imperative-statement-1 can start on the PERFORM's own line
-    /// and must bind under the enable — measured, the one-line form silently escaped checking.
-    /// (Known edge: WITH LOCATION precedence when a real enable precedes — a refinement for the interceptor
+    /// The synthetic is inclusive: imperative-statement-1 can start on the PERFORM's own line
+    /// and must bind under the enable, measured, the one-line form silently escaped checking.
+    /// (Known edge: WITH LOCATION precedence when a real enable precedes, a refinement for the interceptor
     /// wave.)</summary>
     /// <param name="names">What the WHEN phrases name: an exception-name, one for a file, or EC-I-O for the file of a phrase that names a file alone.</param>
     /// <param name="modes">The bit mask of the open modes (<c>FileOpenMode</c> ordinals) the WHEN phrases name. Such a phrase names no exception-name and no file, so
@@ -154,15 +154,15 @@ public sealed class TurnState
     }
 
     /// <summary>Return a NEW state = the base events with a synthetic <c>EC-ALL OFF</c> floor spliced in at
-    /// <paramref name="handlerLine"/> — the GR14 implicit disable that governs an exception-checking PERFORM's
-    /// HANDLER bodies (§2023:14.9.28.4 GR14): "An implicit PUSH ALL followed by TURN OFF ALL is assumed AT THE END OF
+    /// <paramref name="handlerLine"/>, the GR14 implicit disable that governs an exception-checking PERFORM's
+    /// handler bodies (§2023:14.9.28.4 GR14): "An implicit PUSH ALL followed by TURN OFF ALL is assumed AT THE END OF
     /// imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL …".
-    /// imp-2/3/4 (WHEN / OTHER / COMMON) and imp-5 (FINALLY) all execute between those two points, so NO exception
-    /// checking is in effect inside them and §2023:14.6.13.1.1 applies — "if checking for an exception that occurs is
+    /// imp-2/3/4 (WHEN / OTHER / COMMON) and imp-5 (FINALLY) all execute between those two points, so no exception
+    /// checking is in effect inside them and §2023:14.6.13.1.1 applies, "if checking for an exception that occurs is
     /// not enabled, no exception condition is raised".
-    /// <para>⚠ GR21 is NOT the governing rule here: it says only that an
-    /// exception raised in imp-2..5 "will not cause transfer of control to any of these imperative-statements"
-    /// — re-entry, not the checking state. GR22 governs what survives AFTER the PERFORM. GR14 controls during.</para>
+    /// <para>GR21 is not the governing rule here: it says only that an
+    /// exception raised in imp-2..5 "will not cause transfer of control to any of these imperative-statements",
+    /// re-entry, not the checking state. GR22 governs what survives AFTER the PERFORM. GR14 controls during.</para>
     /// <para><c>EcAll</c> matches every name in <c>NameMatches</c>/<c>Fold</c>, so the floor shadows every prior
     /// enable; real handler-local <c>&gt;&gt;TURN</c> directives are appended AFTER it and therefore still win,
     /// which is what keeps the fold's line-sorted invariant meaningful rather than flattening the state.</para></summary>
@@ -171,14 +171,14 @@ public sealed class TurnState
         var s = new TurnState(_dialectLevel);
         foreach (var e in _events) if (!e.After(handlerLine)) s._events.Add(e);   // the enable of an enclosing PERFORM on this line too
         // Inclusive: a handler statement can START on the first WHEN's own line and must bind under the floor
-        // (kb/Work R14 — the same same-line rule as the GR14 enable, in the disabling direction).
+        // (the same same-line rule as the GR14 enable, in the disabling direction).
         s._events.Add(new Ev(handlerLine, ExceptionCatalog.EcAll, null, On: false, WithLocation: false, Inclusive: true));
         foreach (var e in _events) if (e.After(handlerLine)) s._events.Add(e);
         return s;
     }
 
-    /// <summary>The 1-based lines of every <c>&gt;&gt;TURN</c> directive that NAMES one of <paramref name="ecNames"/>
-    /// (matched on the canonical exception-name, ON or OFF alike) — the FLAG-02 b EC-PROGRAM-EXCEPTIONS detector
+    /// <summary>The 1-based lines of every <c>&gt;&gt;TURN</c> directive that names one of <paramref name="ecNames"/>
+    /// (matched on the canonical exception-name, ON or OFF alike): the FLAG-02 b EC-PROGRAM-EXCEPTIONS detector
     /// flags such a directive when its source element calls a function or invokes a method (§2023:7.3.14.4 GR4b). A
     /// directive naming several of the set contributes its line once per name; the caller de-duplicates.</summary>
     public IEnumerable<int> DirectiveLinesNaming(IReadOnlySet<string> ecNames)
@@ -187,12 +187,12 @@ public sealed class TurnState
     /// <summary>The <c>&gt;&gt;TURN</c> directives in force for a source element whose first line is <paramref name="elementLine"/>, as
     /// the (exception-name, file, ON, WITH LOCATION) toggles written before it and not undone by a <c>&gt;&gt;POP</c>, in the order
     /// written: replayed in that order they leave exactly the checking state the fold (<c>Enabled</c>) answers at that line, whatever
-    /// the hierarchy expansion makes of each name. A skeleton publishes this replay (<c>CompileState.DirectiveFolds</c>,
-    /// DESIGN-external-repository §6.1), so an expansion made elsewhere is bound under the checking it was written under.</summary>
+    /// the hierarchy expansion makes of each name. A skeleton publishes this replay (<c>CompileState.DirectiveFolds</c>),
+    /// so an expansion made elsewhere is bound under the checking it was written under.</summary>
     public IEnumerable<(string Ec, string? File, bool On, bool WithLocation)> DirectivesInForceAt(int elementLine) =>
         _events.Where(e => !e.Inclusive && e.Line < elementLine && !e.RevokedFor(elementLine)).Select(e => (e.Ec, e.File, e.On, e.WithLocation));
 
-    /// <summary>True when no event of THIS state enables anything: every query answers "disabled". ⛔ It is no answer about the compilation
+    /// <summary>True when no event of this state enables anything: every query answers "disabled". It is no answer about the compilation
     /// group: an exception-checking PERFORM adds events to the state its imperative-statement-1 is bound under, and the group's state does not hold them.
     /// What the group can enable is asked of <c>GroupChecking</c>.</summary>
     public bool EnablesNothing => !_events.Exists(e => e.On);
@@ -241,27 +241,27 @@ public sealed class TurnState
         return result;
     }
 
-    /// <summary>⛔ THE ACTIVATED ELEMENT'S HALF OF AN "ENABLED IN BOTH" GATE — asked at its PROCEDURE DIVISION HEADER.
+    /// <summary>The activated element's half of an "ENABLED IN BOTH" gate: asked at its procedure division header.
     /// The parameter-conformance conditions §2023:14.9.4.4 GR3d (EC-PROGRAM-ARG-MISMATCH) and
     /// §2023:14.9.23.4 GR7c (EC-OO-UNIVERSAL) are set "if checking for it is enabled in both the activated program
     /// [method] and activating runtime element", and a TURN reaches the activated side through its header: §2023:7.3.25.4
     /// GR6 / GR8 enable or disable checking "for the procedure division statements and procedure division headers
-    /// that follow in the compilation group". So the fold point is the header's line — NOT the Environment division
+    /// that follow in the compilation group". So the fold point is the header's line, not the Environment division
     /// line §2023:14.8.4.1 fixes for the EC-EXTERNAL conditions alone (a TURN between the DATA DIVISION and the header
-    /// is not ignored), and NOT the METHOD-ID line. <paramref name="header"/> is the element's
+    /// is not ignored), and not the METHOD-ID line. <paramref name="header"/> is the element's
     /// <c>procedureDivision</c>; <paramref name="absentLine"/> answers for an element that has none.</summary>
     public bool EnabledAtHeader(string level3, Antlr4.Runtime.ParserRuleContext? header, int absentLine) =>
         Enabled(level3, null, header?.Start.Line ?? absentLine);
 
-    /// <summary>Did the event that ENABLED <paramref name="level3"/> at this statement carry WITH LOCATION
-    /// (§2023:7.3.25.4 GR7 — the EXCEPTION-LOCATION/-STATEMENT information capture)?</summary>
+    /// <summary>Did the event that enabled <paramref name="level3"/> at this statement carry WITH LOCATION
+    /// (§2023:7.3.25.4 GR7, the EXCEPTION-LOCATION/-STATEMENT information capture)?</summary>
     public bool WithLocation(string level3, FileModel? file, int statementLine) =>
         Fold(level3, file, statementLine) is { On: true, WithLocation: true };
 
     /// <summary>The last event that governs <paramref name="level3"/> for <paramref name="file"/> at the statement starting on
-    /// <paramref name="statementLine"/>. Events are in line order; GR5: a directive governs SUCCEEDING statements only. A synthetic
-    /// Inclusive event (the GR14 implicit enable / handler floor) also governs a statement starting ON its own line (see the Ev remark,
-    /// kb/Work R14). A POP-revoked event is skipped, and a file-scoped one applies only to that file (GR6/GR8).
+    /// <paramref name="statementLine"/>. Events are in line order; GR5: a directive governs succeeding statements only. A synthetic
+    /// Inclusive event (the GR14 implicit enable / handler floor) also governs a statement starting ON its own line (see the Ev remark).
+    /// A POP-revoked event is skipped, and a file-scoped one applies only to that file (GR6/GR8).
     /// <para>Every exception-name every statement can raise is asked here, so the events that name it are selected once
     /// (<see cref="EventsNaming"/>) and read from the statement's line back to the first that governs. An event of open modes is
     /// <see cref="EnabledInModes"/>'s.</para></summary>
@@ -297,18 +297,18 @@ public sealed class TurnState
     private readonly Dictionary<string, Ev[]> _eventsNaming = new(StringComparer.Ordinal);
 
     /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
-    /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/> — the
-    /// RUNTIME fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
+    /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/>: the
+    /// runtime fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
     /// run time) walks the identical rule, and a second copy here is how the two would drift.
     /// </summary>
     private bool NameMatches(string evName, string level3) =>
         ExceptionCatalog.DirectiveCovers(evName, level3, _dialectLevel);
 
     /// <summary>The §2023:7.3.25 checking state that governs the statement starting on <paramref name="statementLine"/>,
-    /// as a RUNTIME-queryable profile — the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
+    /// as a RUNTIME-queryable profile: the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
     /// the ACTIVATING runtime element about an exception-name a callee may not choose until run time
     /// (<c>GOBACK … RAISING LAST EXCEPTION</c>). It is the same event prefix <see cref="Fold"/> walks, so
-    /// <c>profile.Enabled(n)</c> and <c>Enabled(n, null, statementLine)</c> agree for every level-3 <c>n</c> —
+    /// <c>profile.Enabled(n)</c> and <c>Enabled(n, null, statementLine)</c> agree for every level-3 <c>n</c>:
     /// asserted by <c>ExceptionCheckingProfileDriftTests</c>.
     /// <para>The events of a file or of open modes are excluded, matching the <c>file: null</c> fold: an activating statement
     /// references no file, and §2023:7.3.25.4 GR6/GR8 scope a FILE-phrase directive to the statements that do.</para>
@@ -323,7 +323,7 @@ public sealed class TurnState
             // Only the LAST event naming a given exception-name can ever be a query's last match, so an earlier
             // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
             // exactly (the relative order of the surviving, differently-named events is untouched) and bounds
-            // the literal by the count of DISTINCT names the element mentions rather than by directive count.
+            // the literal by the count of distinct names the element mentions rather than by directive count.
             evs ??= [];
             evs.RemoveAll(x => CobolNames.Same(x.Ec, e.Ec));
             evs.Add((e.Ec, e.On));

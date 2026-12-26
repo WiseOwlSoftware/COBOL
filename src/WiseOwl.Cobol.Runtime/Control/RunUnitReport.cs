@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE ONE WAY THE RUNTIME TELLS THE PERSON AT THE TERMINAL WHAT NO STATEMENT OF THE PROGRAM CAN: standard error. The abnormal
+/// <summary>The one way the runtime tells the PERSON at the terminal what no statement of the program can: standard error. The abnormal
 /// termination of a run unit (<see cref="ProgramTable"/>, with the place in the source from <see cref="TerminationPlace"/>), the records its end lost
 /// (<see cref="IO.LostRecords"/>) and an implicit CLOSE that failed at process exit are written here, one report to a call.
 /// <para>A report changes nothing about the run unit's end: when standard error cannot be written (a closed pipe, a full disk), the report is lost, and the

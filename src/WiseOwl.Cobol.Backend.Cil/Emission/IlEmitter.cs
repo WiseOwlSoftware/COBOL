@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ THE IL PRINTER (the plan's section 1; DESIGN-emit-tree.md section 1; DESIGN-backend-abstraction section 3): the emit tree the C# printer prints,
+/// The IL PRINTER: the emit tree the C# printer prints,
 /// printed instead as the writer-neutral <see cref="IlModule"/> both CIL writers (Cecil, SRM) write. It reads only the tree: every code-generation decision is the lowering's, made
 /// once, so the two back ends agree by construction. It has no refusal logic: <see cref="Admission.Decide"/> decides, before it runs, whether the module is one it prints, and a node
 /// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).
@@ -24,9 +24,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); an auto-property is
 /// its <c>&lt;Name&gt;k__BackingField</c> and its two accessors; a record struct's constructor zeroes the instance and calls no base, and its equality, hash and printing members
 /// are synthesized (<see cref="IlRecordStructMembers"/>); the assembly carries <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c> and Roslyn's <c>Debuggable</c> for the optimized build, and the PDB the import scope of the
-/// module's usings (kb/Work PB7250); and the entry point is the module's one
+/// module's usings; and the entry point is the module's one
 /// static <c>Main</c>.</para>
-/// <para>What the seam does not state, the IL emitter cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
+/// <para>What the seam does not state, the IL emitter cannot write, and each is a named deviation from the Roslyn image: a constant
 /// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
 /// Property row that names it, as C# writes it. A parameter or return-value attribute is refused, loudly.</para>
 /// </summary>
@@ -43,7 +43,7 @@ internal static class IlEmitter
 
         MethodDecl? main = EntryPoint(tree.Declaration);
         var module = new IlModule(options.AssemblyName, main is null ? IlModuleKind.Library : IlModuleKind.ConsoleApplication);
-        // the external repository's assemblies (DESIGN-external-repository §10.2), read for the object types the tree names of them (EmitModule.OoTypes), as Roslyn reads them
+        // the external repository's assemblies, read for the object types the tree names of them (EmitModule.OoTypes), as Roslyn reads them
         var catalogs = new Dictionary<string, (string Path, ReferencedAssemblyCatalog Catalog)>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: an assembly's simple name
         foreach (string path in options.RepositoryReferences ?? [])
         {
@@ -52,11 +52,11 @@ internal static class IlEmitter
                 throw new IlModelException($"the external repository's assemblies {catalogs[catalog.AssemblyName].Path} and {path} have one simple name, {catalog.AssemblyName}");
         }
         var imports = new ReferenceImporter(module, catalogs.ToDictionary(c => c.Key, c => c.Value.Path, StringComparer.OrdinalIgnoreCase));
-        // what the classes and interfaces the module's types extend and implement state, so Finish refuses a type the runtime would not load (kb/Work PB7483)
+        // what the classes and interfaces the module's types extend and implement state, so Finish refuses a type the runtime would not load
         module.ReferencedTypes = new ReferencedTypeShapes(imports.AssemblyPaths);
         var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName, tree.OoTypes,
             catalogs.ToDictionary(c => c.Key, c => c.Value.Catalog, StringComparer.OrdinalIgnoreCase));
-        // every sequence point names its file; the name is resolved once per file, not once per point (kb/Work PB7254)
+        // every sequence point names its file; the name is resolved once per file, not once per point
         var documents = new Dictionary<string, IlDocument>(StringComparer.Ordinal);
         IlDocument Document(string file)
         {
@@ -85,7 +85,7 @@ internal static class IlEmitter
     }
 
     /// <summary>
-    /// ⛔ THE ASSEMBLY'S <c>DebuggableAttribute</c> (kb/Work PB7250), as the C# compiler writes it for the configuration the C# back end compiles under
+    /// The ASSEMBLY'S <c>DebuggableAttribute</c>, as the C# compiler writes it for the configuration the C# back end compiles under
     /// (<c>RoslynBackend.Compile</c>: <c>OptimizationLevel.Release</c>, the only one the CLI selects): <c>DebuggingModes.IgnoreSymbolStoreSequencePoints</c>, so the JIT
     /// optimizes and takes its sequence points from the IL rather than from a symbol store, and a debugger attached to either image sees the same code. A Debug
     /// configuration would add <c>Default | DisableOptimizations | EnableEditAndContinue</c>; the CLI has none.
@@ -100,11 +100,11 @@ internal static class IlEmitter
     }
 
     /// <summary>
-    /// ⛔ THE IMPORT SCOPES A DEBUGGER RESOLVES A SIMPLE NAME AGAINST (kb/Work PB7250; Portable PDB v1.0, ImportScope table), in the shape the C# compiler writes for the file the
+    /// The import scopes a debugger resolves a simple name against (Portable PDB v1.0, ImportScope table), in the shape the C# compiler writes for the file the
     /// C# printer prints (<c>CSharpPrinter.Header</c>: a file-scoped <c>namespace</c>, then the module's <c>using</c> directives inside it): the root, which holds the
     /// module's own imports (C# has none); the compilation unit's, which holds none (the printer writes every <c>using</c> inside the namespace); then one scope per segment of
     /// the namespace the module's types are declared in, the innermost holding <see cref="ModuleDecl.Imports"/>: a namespace import for each unaliased one, in order, then an
-    /// alias of the one type it names for each aliased one (an expansion of another assembly, DESIGN-external-repository §10.5, which <see cref="EmitModule.OoTypes"/> holds by its
+    /// alias of the one type it names for each aliased one (an expansion of another assembly, which <see cref="EmitModule.OoTypes"/> holds by its
     /// alias), in order, as the C# compiler writes a scope's using directives before its using aliases.
     /// </summary>
     private static IlImportScope ImportScopes(ModuleDecl module, IlReferences refs)
@@ -276,7 +276,7 @@ internal static class IlEmitter
             IlMethodDef made;
             if (m.Slot == MethodSlot.Abstract)
             {
-                // an interface's slot: public and virtual in a slot of its own, and abstract when it states no answer of its own (ECMA-335 II.15.4.2.2, II.12.2); the checker holds it to an interface (D21)
+                // an interface's slot: public and virtual in a slot of its own, and abstract when it states no answer of its own (ECMA-335 II.15.4.2.2, II.12.2); the checker holds it to an interface
                 made = def.DefineMethod(m.Name, MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | (m.HasBody ? 0 : MethodAttributes.Abstract),
                     signature, [.. m.Parameters.Select(p => p.Name)]);
                 refs.Declare(def, m.Name, parameters, made);
@@ -303,7 +303,7 @@ internal static class IlEmitter
             return made;
         }
 
-        /// <summary>⛔ AN AUTO-PROPERTY AS ROSLYN LOWERS ONE (ECMA-334 clause 15.7.4; ECMA-335 II.22.34, II.22.28): the private backing field <c>&lt;Name&gt;k__BackingField</c>
+        /// <summary>An AUTO-PROPERTY as roslyn lowers one (ECMA-334 clause 15.7.4; ECMA-335 II.22.34, II.22.28): the private backing field <c>&lt;Name&gt;k__BackingField</c>
         /// marked <c>CompilerGenerated</c>, the getter <c>get_Name</c> that loads it and the setter <c>set_Name(T value)</c> that stores it, each <c>CompilerGenerated</c> (and the
         /// getter of a struct's instance property <c>IsReadOnly</c>, as C# makes an auto getter of a struct readonly), and the Property row naming both. No body names the field
         /// (the node's rule): a body reaches the property through its accessors, which <see cref="IlReferences.Declare(IlTypeDef, string, ImmutableArray{EmitType}, IlMethodDef)"/>
@@ -361,7 +361,7 @@ internal static class IlEmitter
             return made;
         }
 
-        /// <summary>The flags of a class member's slot (rule D23; ECMA-335 II.10.3): a new virtual slot is <c>newslot virtual</c>; an override reuses its base's slot
+        /// <summary>The flags of a class member's slot (ECMA-335 II.10.3): a new virtual slot is <c>newslot virtual</c>; an override reuses its base's slot
         /// (<c>virtual</c>, <c>final</c> when sealed), or, where it returns a type derived from the overridden method's, takes a slot of its own that a <c>.override</c> binds
         /// (<see cref="CovariantOverride"/>), as C# 9's covariant returns lower.</summary>
         private static MethodAttributes SlotFlags(MethodSlot slot, MethodRef? overridden, EmitType returns)
@@ -377,7 +377,7 @@ internal static class IlEmitter
             };
         }
 
-        /// <summary>⛔ A COVARIANT RETURN'S OVERRIDE (ECMA-335 II.10.3.4; the lowering of C# 9's covariant returns): an override returning a type derived from the overridden
+        /// <summary>A covariant return's OVERRIDE (ECMA-335 II.10.3.4; the lowering of C# 9's covariant returns): an override returning a type derived from the overridden
         /// method's return is a slot of its own, so a MethodImpl names the slot it overrides and <c>PreserveBaseOverridesAttribute</c> keeps a call through the base's slot
         /// reaching the most derived override.</summary>
         private void CovariantOverride(IlTypeDef def, IlMethodDef made, MethodRef? overridden, EmitType returns)
@@ -466,7 +466,7 @@ internal static class IlEmitter
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
                 lambdas.Member = ".cctor";
-                // the static field initializers, then the declared type initializer's body (ECMA-334 clause 15.12; rule D24: at most one)
+                // the static field initializers, then the declared type initializer's body (ECMA-334 clause 15.12; at most one)
                 Block declared = type.StaticConstructors is [var initializer] ? initializer.Body : new Block([]);
                 cctor.Body = IlBodyEmitter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, (il, expressions) =>
                 {
@@ -483,7 +483,7 @@ internal static class IlEmitter
         }
 
         /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
-        /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names (rule D23), or, for the constructor C# gives a
+        /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names, or, for the constructor C# gives a
         /// derived class that declares none, the base's parameterless one (ECMA-334 clause 15.11.5).</summary>
         private void InstancePrologue(IlBodyBuilder il, IlExprEmitter expressions, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
         {

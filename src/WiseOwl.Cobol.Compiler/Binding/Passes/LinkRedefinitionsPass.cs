@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Why a pass of its own, and why here</b>. The
 /// layout reads a redefiner's overlay off the resolved <see cref="DataItem.RedefinesTarget"/> (<c>BitLayout</c>'s walk: a redefining
 /// child begins where its target does, §2023:13.18.44.4 GR1), never by matching the written data-name-2 again (the model reads the
-/// symbol the table resolved, DESIGN-listing.md section 6.7.1). The link is not made by <see cref="ResolveRedefinesPass"/>, which
+/// symbol the table resolved). The link is not made by <see cref="ResolveRedefinesPass"/>, which
 /// runs AFTER <see cref="CheckStorageLimitsPass"/>, and that pass measures every item (<c>RecordLayout.ExceedsSizeLimit</c> through
 /// <c>BitLayout.ExactExtentBits</c>, whose phase of a redefining bit group is its target's): measured before the link, a redefining
 /// bit group would be placed at bit 0 of a byte instead of its target's bit. The SR8 size screen and the other entry rules still run in
 /// <see cref="ResolveRedefinesPass"/>, after the size limit, because measuring an over-limit item narrows a size that no admitted item
 /// has; the link measures nothing, so it runs first and every measure reads a linked overlay.</para>
-/// <para>⛔ <b>LINK, THEN CLEAR, ONE ITEM AT A TIME</b>. A clause whose data-name-2 names
-/// no preceding entry is reported HERE (COBOL1577 for a method's level-01 entry, otherwise the unresolved-target error, COBOL1654)
+/// <para><b>link, then clear, one item at a TIME</b>. A clause whose data-name-2 names
+/// no preceding entry is reported here (COBOL1577 for a method's level-01 entry, otherwise the unresolved-target error, COBOL1654)
 /// and its written name cleared before the next item is linked: "no half-state, an unresolved redefiner is an ordinary entry".
 /// <see cref="DataItem.RedefinedEntry"/> picks the nearest candidate that is no redefinition by reading each candidate's
 /// <see cref="DataItem.RedefinesTargetName"/>, so a later redefiner linked while an earlier unresolved one still carried its name
@@ -46,11 +46,11 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>Link each redefiner of the COMPOSED forest (roots, TYPE / SAME AS clones and the TYPEDEF templates:
+    /// <summary>Link each redefiner of the composed forest (roots, TYPE / SAME AS clones and the TYPEDEF templates:
     /// every clone's target feeds the layout) to the entry its REDEFINES clause names: §2023:13.18.44.3 SR4/SR7 and NOTE 1, the
     /// original definition among the same-named entries that precede it in <see cref="RedefinitionScopeOf"/> (the placement, never a
     /// qualifier: "Data-name-2 shall not be qualified", SR6). A template's own level-01 entry has no siblings to redefine.
-    /// <para>Every clone is linked in its own scope (its target feeds the layout); only a WRITTEN entry (no clone) is reported, so a
+    /// <para>Every clone is linked in its own scope (its target feeds the layout); only a written entry (no clone) is reported, so a
     /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
@@ -62,7 +62,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                     RedefinitionKind.Clause);
                 if (item.RedefinesTarget is not null)
                 {
-                    // The written data-name-2 is a reference to the entry it is linked to (DESIGN-listing.md section 6.7.1).
+                    // The written data-name-2 is a reference to the entry it is linked to.
                     if (item.ClonedFrom is null) binder.Symbols.RecordRedefinition(item);
                     continue;
                 }
@@ -75,7 +75,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     private static void ReportUnresolved(DataBinder binder, DataItem item, string tname)
     {
         // The clause finds no entry because an entry's place was refused: the redefined entry is one whose level-number is, or this entry was written
-        // below an elementary one. That report is the one diagnostic (kb/Work PB9221).
+        // below an elementary one. That report is the one diagnostic.
         if (item.Parent is { Pic: not null } or { DescriptionRefused: true }
             || binder.Forests.UnplacedEntryNamed(item.RedefinesTargetName) is not null)
         {
@@ -84,8 +84,8 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         }
         using var _ = binder.Edition.At(item);
         // A method 01 REDEFINES whose target isn't in the method's own roots is a scope error (never a silent cross-scope bind
-        // to an object/program item) — §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the
-        // locale-module non-support meaning (review V11 — the code comes from the catalog descriptor, never a literal).
+        // to an object/program item), §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the
+        // locale-module non-support meaning (review V11, the code comes from the catalog descriptor, never a literal).
         if (item.Parent is null && binder.Oo.RootOwner.ContainsKey(item.Root))
             binder.Edition.Error(DiagnosticArms.MethodRedefinesScope.RedefinesTargetMethodDataItemNot, tname, item.DisplayName);
         else if (SeparatedTargetOf(binder, item) is { } separated)
@@ -97,7 +97,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         else
             // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
             // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
-            // field) would have a storage shape no edition defines. ONE diagnostic; the item then binds as an ORDINARY entry.
+            // field) would have a storage shape no edition defines. One diagnostic; the item then binds as an ordinary entry.
             binder.Edition.Error(DiagnosticArms.RedefinesTargetUnresolved.DataName2DoesNotName, item.DisplayName, tname,
                 binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
                     "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", "§2002:13.16.42.2 SR5/SR8/SR11; §2002:8.4.1",
@@ -136,11 +136,11 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     }
 
     /// <summary>
-    /// The entries a REDEFINES clause of <paramref name="item"/> is resolved and screened among: the ONE statement of that scope,
+    /// The entries a REDEFINES clause of <paramref name="item"/> is resolved and screened among: the one statement of that scope,
     /// read by this pass (the link) and by <see cref="ResolveRedefinesPass"/> (§2023:13.18.44.3 SR10's intervening-storage screen).
     /// A subordinate (02+) redefiner's siblings (correct in every scope). A top-level 01/77 METHOD redefiner's own section of the
-    /// owning method (§2023:13.18.44.3 — the target is a preceding item in the SAME data description; a method may not redefine
-    /// object or program data, §2023:11.7.4 GR5, and cross-section LOCAL / LINKAGE aliasing is illegal, their storage classes differ),
+    /// owning method (§2023:13.18.44.3, the target is a preceding item in the same data description; a method may not redefine
+    /// object or program data, §2023:11.7.4 GR5, and cross-section local / LINKAGE aliasing is illegal, their storage classes differ),
     /// never the cross-scope global roots (M2-OO-1h step 3). Any other top-level redefiner, the unit's roots: the candidates are
     /// narrowed to the subject's own section by <see cref="SymbolTable.RedefinitionCandidatesOf"/>.
     /// </summary>

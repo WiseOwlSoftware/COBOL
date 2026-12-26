@@ -12,22 +12,22 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
-/// <summary>X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3): the debugging declaratives <see cref="ProcedureTableBuilder"/> collected, resolved to their trigger SUBJECTS (a
-/// paragraph or section of the pc space) and TARGETS (a data-name, ALL REFERENCES OF, a file-name, a cd-name) once every
+/// <summary>X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17):
+/// the debugging declaratives <see cref="ProcedureTableBuilder"/> collected, resolved to their trigger subjects (a
+/// paragraph or section of the pc space) and targets (a data-name, ALL REFERENCES OF, a file-name, a cd-name) once every
 /// procedure is in the pc space, each operand held to the §1985:XV.3.2.3 syntax rules, and the DEBUG-CONTENTS width they
 /// need. The table owns the subject and target lists the resolver appends to; it reads the pc space and the one
 /// procedure-name resolution through the table.</summary>
 internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTableBuilder table,
     List<BoundDebugSubject> subjects, List<BoundDebugTarget> targets, int contentsWidth)
 {
-    /// <summary>Resolve the collected debug declaratives to trigger SUBJECTS now that the whole pc space exists
+    /// <summary>Resolve the collected debug declaratives to trigger subjects now that the whole pc space exists
     /// (X3.23-1985 debug module, VCR Table 7 row 7.17). <c>ALL PROCEDURES</c> and a bare procedure-name bind to
-    /// real trigger points at procedures outside every debugging section (a debugging declarative is never debugged
-    /// — the '85 ALL PROCEDURES exclusion, DB101A "USE PROCEDURE NOT EXECUTED"): a paragraph-name is its pc, a
+    /// real trigger points at procedures outside every debugging section (a debugging declarative is never debugged,
+    /// the '85 ALL PROCEDURES exclusion, DB101A "USE PROCEDURE NOT EXECUTED"): a paragraph-name is its pc, a
     /// section-name its first pc (<see cref="AddDebugSectionSubject"/>). The data-name (incl. ALL REFERENCES OF), file-name and
     /// cd-name operands become <see cref="ProcedureTableBuilder.DebugTargets"/> (<see cref="AddDebugDataTarget"/>, <see cref="AddDebugCdTarget"/>;
-    /// the triggers are planned per statement, CONTROL_FLOW_DESIGN D20); a file-name operand is a target too
+    /// the triggers are planned per statement); a file-name operand is a target too
     /// (<see cref="AddDebugFileTarget"/>, general rule 2). A SORT/MERGE INPUT/OUTPUT
     /// procedure subject needs nothing here: the SORT or MERGE statement sets the cause where it transfers control
     /// (§1985:XV.3.2.4 GR19, <c>SortEmitter</c>).</summary>
@@ -54,7 +54,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // ALL, not REFERENCES, marks the arm: REFERENCES and OF are the '85 format's optional words,
                     // so `ALL W-A` is this operand too and never a procedure-name subject. The
                     // message names the operand, so two ALL operands of one USE are two diagnostics (DB201A).
-                    // ⛔ THE OPERAND IS RESOLVED BEFORE IT IS CALLED A DATA ITEM: identifier-1 is a
+                    // The operand is resolved before it is called a data item: identifier-1 is a
                     // data item, and a word that names a procedure or names nothing is refused for what it names.
                     var adr = t.dataReference();
                     string anm = DebugOperandAsWritten(adr);
@@ -74,11 +74,11 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                 else if (t.dataReference() is { } dr)    // bare name: procedure-name, else file/data/cd (staged)
                 {
                     string nm = DebugOperandAsWritten(dr);
-                    // ⛔ THE SAME §2023:8.4.2.2 RESOLUTION AS EVERY OTHER PROCEDURE-NAME REFERENCE, through the same
-                    // method — USE FOR DEBUGGING ON procedure-name is an explicit reference, so
+                    // The SAME §2023:8.4.2.2 resolution as every other procedure-name reference, through the same
+                    // method: USE FOR DEBUGGING ON procedure-name is an explicit reference, so
                     // an ambiguous spelling owes the same diagnostic here as it does at GO TO. The referencing
-                    // section is THIS declarative section, which is what §2023:8.4.2.2.1 SR6 is measured against.
-                    // ⛔ ONE PROCEDURE-NAME IS ONE TRIGGER POINT (§1985:XV.3.2.4 GR3 a: "Immediately before each execution
+                    // section is this declarative section, which is what §2023:8.4.2.2.1 SR6 is measured against.
+                    // One procedure-name is one trigger point (§1985:XV.3.2.4 GR3 a: "Immediately before each execution
                     // of the named procedure"): a paragraph is its own pc, and a SECTION is executed when control
                     // reaches its FIRST paragraph, so it is one trigger there, named by the section. Treating the section
                     // as every one of its paragraphs would run the debugging section once per paragraph under the paragraph's
@@ -105,7 +105,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
             }
         }
 
-        // General rule 15: DEBUG-CONTENTS is "large enough to contain the data required" — the widest data-name or cd-name target,
+        // General rule 15: DEBUG-CONTENTS is "large enough to contain the data required", the widest data-name or cd-name target,
         // and, when a paragraph is a subject, the widest procedure-name-2 of an ALTER (GR17 c: the name is the contents).
         if (subjects.Any(s => !s.IsSection))
             foreach (var para in table.Paragraphs)
@@ -141,9 +141,9 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     private ProcedureResolution ResolveDebugProcedure(Core.DataReferenceContext operand, SectionInfo section, bool report) =>
         table.Identified(operand, section, report);
 
-    /// <summary>Whether the operand names a data item the program declares, or a special register — the §2023:8.4.2.2
+    /// <summary>Whether the operand names a data item the program declares, or a special register: the §2023:8.4.2.2
     /// lookup alone, asked silently (<see cref="ReferenceResolver.ProbeDeclaration"/>), so the answer is about the
-    /// DECLARATION. The reference SHAPE screens that <see cref="ReferenceResolver.Probe"/> applies are left out on
+    /// declaration. The reference shape screens that <see cref="ReferenceResolver.Probe"/> applies are left out on
     /// purpose: the debug identifier of a table element is written without its subscripts (the DEBUG-SUB-n items
     /// report them, X3.23-1985), so that operand is the data item the trigger watches, not one the
     /// COBOL2270 "shall be subscripted" rule (ISO §2023:8.4.2.3.3 SR5) judges.</summary>
@@ -180,11 +180,11 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
         && ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: false) is not null;
 
-    /// <summary>An operand that is no procedure, data item, file or cd-name is told why. A qualified word whose HEAD is a
+    /// <summary>An operand that is no procedure, data item, file or cd-name is told why. A qualified word whose head is a
     /// paragraph or section the program declares (<c>P1 OF NOSEC</c>) is a procedure-name that identifies nothing,
     /// and is reported as every other procedure-name operand is (<c>RejectProcedureName</c>, COBOL1639): the data
     /// resolver's "no declaration gives the name P1" would send the user hunting for a declaration that is there.
-    /// Any other operand is asked of the ONE reference resolver, which says why — "'X' is not defined" for a name
+    /// Any other operand is asked of the one reference resolver, which says why, "'X' is not defined" for a name
     /// nothing declares (COBOL1639, ISO §2023:8.4.2.1: "a statement shall contain a reference that uniquely identifies
     /// that resource"), the ambiguity for a name several declarations share (§2023:8.4.2.2.3 SR1). True when it
     /// reported; false when it found nothing to say, and the caller falls back to the staged COBOL1571 rather than
@@ -229,7 +229,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// the three syntax rules that speak of one: §1985:XV.3.2.3 SR5, "Procedure-names defined within debugging
     /// sections must not appear within USE FOR DEBUGGING statements."; SR8, no procedure-name-1 in a program with ALL PROCEDURES
     /// (<paramref name="allProcedures"/>); and SR6, a procedure-name "may appear in only one USE FOR DEBUGGING statement and may
-    /// appear only once in that statement" — a repeat is not swallowed silently. A paragraph is one trigger
+    /// appear only once in that statement", a repeat is not swallowed silently. A paragraph is one trigger
     /// point and a section another, at its first paragraph (§1985:XV.3.2.4 GR3a), so P and the section that
     /// begins with P are two procedure-names.</summary>
     private void AddNamedDebugSubject(ResolvedProcedure named, string written, SectionInfo debugging, Core.UseDebugTargetContext? allProcedures)
@@ -271,7 +271,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         }
     }
 
-    /// <summary>Record one data-name or ALL REFERENCES OF target. The operand is resolved to its DATA ITEM (a qualified name is the one
+    /// <summary>Record one data-name or ALL REFERENCES OF target. The operand is resolved to its data item (a qualified name is the one
     /// item its qualifiers pick, §2023:8.4.2.2), written without subscripts or a reference modifier (syntax rules 10 and 12: the trigger watches
     /// the item, and DEBUG-SUB-n report which occurrence a statement referenced) and named once (syntax rule 6). A report sum counter is its
     /// register item (syntax rule 9). LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER are special-register data items nothing in the format
@@ -290,7 +290,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         else
             item = ctx.Refs.ProbeDeclaration(operand) ?? SumCounterOf(operand)
                 ?? throw new InvalidOperationException($"USE FOR DEBUGGING {phrase}: NamesDataItem said the operand names a data item, and none resolves");
-        // identifier-1 is written in a Procedure Division statement — an explicit reference (§1985:IV.4.4.1) — so a LINKAGE item the header does
+        // identifier-1 is written in a Procedure Division statement, an explicit reference (§1985:IV.4.4.1), so a LINKAGE item the header does
         // not admit is refused as every written reference is (§1985:X.5.1 GR4).
         if (item is not null) ctx.Refs.Names.ScreenLinkageReference(operand, item);
         if (operand.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.refModPart() is not null
@@ -311,7 +311,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     }
 
     /// <summary>The counter register a USE FOR DEBUGGING operand names, and the data item a store to it names: the file whose LINAGE clause
-    /// LINAGE-COUNTER belongs to (§2023:8.4.3.14), or the report whose LINE-COUNTER or PAGE-COUNTER it is (§2023:8.4.3.15), by the ONE resolution
+    /// LINAGE-COUNTER belongs to (§2023:8.4.3.14), or the report whose LINE-COUNTER or PAGE-COUNTER it is (§2023:8.4.3.15), by the one resolution
     /// every counter reference takes (<see cref="CounterResolver"/>; the qualification rules of §2023:8.4.2.2.3 SR8 to SR10). Only PAGE-COUNTER can
     /// be stored into (its receiving <see cref="ReportPageCounterPlace"/> names the report's counter item); LINAGE-COUNTER and LINE-COUNTER are
     /// changed by the I-O and report engines alone, which no statement "explicitly references". A null register: the resolver has reported.</summary>

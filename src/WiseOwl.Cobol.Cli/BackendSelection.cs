@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// WHICH BACK END A COMPILATION USES (kb/Work PB6855): the <c>--backend</c> option, else the environment variable <see cref="EnvironmentVariable"/>, else <see cref="Backends.Default"/>
+/// Which back end a compilation uses: the <c>--backend</c> option, else the environment variable <see cref="EnvironmentVariable"/>, else <see cref="Backends.Default"/>
 /// (<c>auto</c>). The option wins over the variable; a variable that names no back end is an error that names the variable, never a silent default. The one reading of the variable, so
 /// the command line, the test host and a script agree.
 /// </summary>

@@ -21,7 +21,7 @@ public sealed record LocalPlace(Local Local) : EmitPlace
 }
 
 /// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL emitter reads the index,
-/// the C# printer the name, and the checker holds both to the method's <see cref="ParameterDecl"/> (kb/Work PB6893).</summary>
+/// the C# printer the name, and the checker holds both to the method's <see cref="ParameterDecl"/>.</summary>
 public sealed record ParamPlace(int Index, string Name, EmitType ParameterType) : EmitPlace
 {
     /// <inheritdoc/>
@@ -56,7 +56,7 @@ public sealed record DerefPlace(EmitExpr ByRef) : EmitPlace
     public override EmitType Type => ByRef.Type is ByRefType b ? b.Element : throw new InvalidOperationException("a dereference of a value that is no by-ref");
 }
 
-/// <summary>The variable that holds the value of <paramref name="Value"/> where an access needs its address (kb/Work PB6907): an instance member of a struct that is a call's
+/// <summary>The variable that holds the value of <paramref name="Value"/> where an access needs its address: an instance member of a struct that is a call's
 /// value, such as the indexer of the <c>ReadOnlySpan&lt;byte&gt;</c> a property returns, is called on the address of a temporary the value is stored into. C# makes that
 /// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL emitter declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
 /// <see cref="AddressOf"/>, a receiver that is not written: rule B14 refuses a load of it, a store to it and any other address of it.</summary>
@@ -109,7 +109,7 @@ public sealed record AddressOf(EmitPlace Place, EmitRefKind Kind) : EmitExpr
     /// <inheritdoc/>
     public override EmitType Type => new ByRefType(Place.Type, Kind);
 
-    /// <summary>True when the address is an OUT VARIABLE DECLARATION, C#'s <c>out var x</c>: the argument declares the local it names (<see cref="EmitBuilder.OutDeclaration"/>),
+    /// <summary>True when the address is an out variable declaration, C#'s <c>out var x</c>: the argument declares the local it names (<see cref="EmitBuilder.OutDeclaration"/>),
     /// whose scope is the enclosing statement's (ECMA-334 §7.7.1: a <see cref="While"/>'s condition and body, else the enclosing block). Only an <c>out</c> address of a local
     /// declares. A while whose condition declares its loop variable is the loop C# lowers with the test at the top (the variable is the loop's own), which a local declared
     /// before the loop does not reproduce.</summary>
@@ -127,7 +127,7 @@ public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
 /// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
 public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
-    /// <summary>⛔ A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>; kb/Work PB7251 wave D): the method a base class of the enclosing type declares, run on
+    /// <summary>A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>): the method a base class of the enclosing type declares, run on
     /// <c>this</c> exactly as declared and never dispatched to an override (the OO universal dispatch's <c>base.__CobolInvoke</c>, §2023:9.3.6 step 4, and a SUPER call the derivation
     /// reaches, §2023:8.4.3.8.4 GR3). Its receiver is <c>this</c>, and its method an instance method of a proper base class of the type (rule B17).</summary>
     public bool IsBaseCall { get; init; }
@@ -136,7 +136,7 @@ public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArra
     public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
 }
 
-/// <summary>A call of a local function (kb/Work PB6907) a <see cref="LocalFunctionDecl"/> of an enclosing block declares: every argument written, positional against its
+/// <summary>A call of a local function a <see cref="LocalFunctionDecl"/> of an enclosing block declares: every argument written, positional against its
 /// parameters (a default the declaration states is for the text that still calls it, never filled in here). Every local its body reads, directly or through the local
 /// functions it calls, is definitely assigned at the call (C# CS0165; rule B15).</summary>
 public sealed record LocalFunctionCall(LocalFunction Function, ImmutableArray<EmitExpr> Args) : EmitExpr
@@ -166,7 +166,7 @@ public sealed record ArrayInit(EmitType Element, ImmutableArray<EmitExpr> Elemen
     public override EmitType Type => new ArrayType(Element);
 }
 
-/// <summary>⛔ A READ-ONLY SPAN OF CONSTANTS (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt;T&gt;</c>; kb/Work PB6912: the published record's layout arguments of
+/// <summary>A read-only span of constants (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt; T&gt; </c>; the published record's layout arguments of
 /// <c>VarGroupRunCodec.RunOf</c>, <c>WindowOf</c> and the cell's variable-length group helpers): constant data, so no array is allocated where it is passed (the C# compiler keeps the
 /// elements in the assembly's static data and reads a span over them, <c>RuntimeHelpers.CreateSpan</c>; an empty one is the default span). Each element is a <see cref="Constant"/>
 /// of <see cref="Element"/>, a primitive integral type (rule B10).</summary>
@@ -336,7 +336,7 @@ public sealed record Conditional(EmitExpr Condition, EmitExpr WhenTrue, EmitExpr
     public override EmitType Type => WhenTrue.Type;
 }
 
-/// <summary>The length of a one-dimensional array, <c>a.Length</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences): the CLI's <c>ldlen</c> and
+/// <summary>The length of a one-dimensional array, <c>a.Length</c> (the published record's walk over a table's occurrences): the CLI's <c>ldlen</c> and
 /// <c>conv.i4</c> (ECMA-335 III.4.12), never a call of <c>Array.Length</c>'s getter.</summary>
 public sealed record ArrayLength(EmitExpr Array) : EmitExpr
 {
@@ -344,7 +344,7 @@ public sealed record ArrayLength(EmitExpr Array) : EmitExpr
     public override EmitType Type => new PrimitiveType(Primitive.Int32);
 }
 
-/// <summary><c>a ?? b</c> (kb/Work PB6912 step 3: the published record's <c>__image ?? blank</c>): <paramref name="Left"/>, a value of a reference type, when it is not null, else
+/// <summary><c>a ?? b</c> (the published record's <c>__image ?? blank</c>): <paramref name="Left"/>, a value of a reference type, when it is not null, else
 /// <paramref name="Right"/>, of the same type or a <see cref="ThrowExpr"/>, evaluated only then. The IL is C#'s: the left once, <c>dup</c>, <c>brtrue</c> past the right.</summary>
 public sealed record Coalesce(EmitExpr Left, EmitExpr Right) : EmitExpr
 {
@@ -352,7 +352,7 @@ public sealed record Coalesce(EmitExpr Left, EmitExpr Right) : EmitExpr
     public override EmitType Type => Left.Type;
 }
 
-/// <summary>A <c>throw</c> as an expression (kb/Work PB6912 step 3: the published record's <c>__bad is null ? __r : throw __bad</c>): it stands only as an arm of a
+/// <summary>A <c>throw</c> as an expression (the published record's <c>__bad is null ? __r : throw __bad</c>): it stands only as an arm of a
 /// <see cref="Conditional"/> or the right of a <see cref="Coalesce"/> (C# CS8115), where its value type is the other operand's, <paramref name="ValueType"/>; control never
 /// leaves it but by the exception.</summary>
 public sealed record ThrowExpr(EmitExpr Exception, EmitType ValueType) : EmitExpr
@@ -361,7 +361,7 @@ public sealed record ThrowExpr(EmitExpr Exception, EmitType ValueType) : EmitExp
     public override EmitType Type => ValueType;
 }
 
-/// <summary><c>x is null</c>, or with <paramref name="Negated"/> <c>x is not null</c> (kb/Work PB6908): a test of a reference for null that binds no operator (a
+/// <summary><c>x is null</c>, or with <paramref name="Negated"/> <c>x is not null</c>: a test of a reference for null that binds no operator (a
 /// <c>string</c>'s <c>==</c> is its <c>op_Equality</c>), the <c>brfalse</c>/<c>brtrue</c> of the CLI. Rule B9: the operand is of a reference type.</summary>
 public sealed record IsNull(EmitExpr Operand, bool Negated) : EmitExpr
 {
@@ -377,8 +377,8 @@ public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
 }
 
 /// <summary>A pattern a <see cref="SwitchExpr"/> arm or an <see cref="IsPattern"/> tests its subject against (C# 9 patterns): a constant, a relational bound and the conjunction of
-/// two (the forms an occurrence-run table needs), a property pattern (the published record's, kb/Work PB6912), and a type pattern and the disjunction of two (the exception-object
-/// selector's, kb/Work PB6909), and a var pattern (an <see cref="IsPattern"/>'s capture of its subject, kb/Work PB7244).</summary>
+/// two (the forms an occurrence-run table needs), a property pattern (the published record's), and a type pattern and the disjunction of two (the exception-object
+/// selector's), and a var pattern (an <see cref="IsPattern"/>'s capture of its subject).</summary>
 [EmitNode]
 public abstract record EmitPattern : EmitNode;
 
@@ -391,7 +391,7 @@ public sealed record RelationalPattern(BinaryOp Op, Constant Bound) : EmitPatter
 /// <summary>Both patterns hold (<c>&gt;= 3 and &lt;= 5 =&gt;</c>).</summary>
 public sealed record AndPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
 
-/// <summary><c>T</c> (kb/Work PB6909: the exception-object selector's <c>__obj is A or __FACTORY_A</c>): the subject, a reference, is a non-null instance of <paramref name="Tested"/>,
+/// <summary><c>T</c> (the exception-object selector's <c>__obj is A or __FACTORY_A</c>): the subject, a reference, is a non-null instance of <paramref name="Tested"/>,
 /// a reference type, or of a type derived from it or implementing it; the CLI's <c>isinst</c>. Rule B13.</summary>
 public sealed record TypePattern(EmitType Tested) : EmitPattern;
 
@@ -399,15 +399,15 @@ public sealed record TypePattern(EmitType Tested) : EmitPattern;
 /// <see cref="AndPattern"/>.</summary>
 public sealed record OrPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
 
-/// <summary><c>{ }</c> (kb/Work PB6912 step 3: the published record's <c>__r.M is { } __t</c>): the subject, a reference or a <c>Nullable&lt;T&gt;</c>, is not null.</summary>
+/// <summary><c>{ }</c> (the published record's <c>__r.M is { } __t</c>): the subject, a reference or a <c>Nullable&lt;T&gt;</c>, is not null.</summary>
 public sealed record PropertyPattern : EmitPattern;
 
-/// <summary><c>var</c> (kb/Work PB7244: the 1985 and 2002 sign holder's store, <c>sender is var __sg0 ? store : default!</c>): the subject, read once, matches always and is
+/// <summary><c>var</c> (the 1985 and 2002 sign holder's store, <c>sender is var __sg0 ? store : default!</c>): the subject, read once, matches always and is
 /// assigned to the <see cref="IsPattern"/>'s designation, so the store reads the sender's value and its sign from one read (§1985:VI.6.19.4 GR2). It stands only as the whole
 /// pattern of an <see cref="IsPattern"/> that has a designation (rule B16).</summary>
 public sealed record VarPattern : EmitPattern;
 
-/// <summary><c>x is pattern d</c> (kb/Work PB6912 step 3: the published record's <c>__r.M is { } __t</c>): whether the subject
+/// <summary><c>x is pattern d</c> (the published record's <c>__r.M is { } __t</c>): whether the subject
 /// matches. <paramref name="Designation"/>, when present, is a local the test declares in the enclosing scope (C#'s scope of a pattern variable in a condition, an expression
 /// statement or a declaration) and assigns the subject when it matches: it is definitely assigned only where the test is true (an if's then branch, a conditional's true arm).</summary>
 public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Designation) : EmitExpr
@@ -419,7 +419,7 @@ public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Des
 /// <summary>One arm of a <see cref="SwitchExpr"/>: the value when the subject matches the pattern.</summary>
 public sealed record SwitchArm(EmitPattern Pattern, EmitExpr Value) : EmitNode;
 
-/// <summary>⛔ A SWITCH EXPRESSION: <c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>. Arms are tried in order; <paramref name="Default"/> is the discard arm, so the switch is
+/// <summary>A switch expression: <c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>. Arms are tried in order; <paramref name="Default"/> is the discard arm, so the switch is
 /// total. Every arm value has the type of <paramref name="Default"/>. A chain of <see cref="Conditional"/> is another IL, so a dispatch the source states as a switch is stated as one here.</summary>
 public sealed record SwitchExpr(EmitExpr Subject, ImmutableArray<SwitchArm> Arms, EmitExpr Default) : EmitExpr
 {
@@ -435,7 +435,7 @@ public sealed record Lambda(int? EnvironmentId, ImmutableArray<ParameterDecl> Pa
     public override EmitType Type => DelegateType;
 }
 
-/// <summary>⛔ A METHOD GROUP CONVERTED TO A DELEGATE (kb/Work PB6902, PB6977): <paramref name="Method"/> as a <paramref name="DelegateType"/>. A static method has no
+/// <summary>A method group converted to a delegate: <paramref name="Method"/> as a <paramref name="DelegateType"/>. A static method has no
 /// <paramref name="Receiver"/> (C# <c>Register</c> passed to an <c>Action</c>; ECMA-335 III.4.21 <c>ldnull; ldftn method; newobj</c> the delegate's constructor); a non-virtual
 /// instance method of a module type binds the object <paramref name="Receiver"/> evaluates to (C# <c>__CommitItems</c> passed from the class that declares it: the receiver,
 /// then <c>ldftn method; newobj</c>, II.14.6). No lambda stands between: the delegate binds the method itself. The method's parameters and return are its delegate's Invoke

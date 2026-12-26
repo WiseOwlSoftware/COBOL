@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The screen of one terminal and its screen mode (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The screen belongs
+/// The screen of one terminal and its screen mode. The screen belongs
 /// to the terminal, not to a run unit: every run unit that has the same <see cref="ITerminal"/> object draws on the one
 /// <see cref="VirtualScreen"/>, which is what the operator sees. A run unit joins at its first screen statement and leaves when it
 /// ends. The first to join begins with a new screen, and the terminal is taken out of screen mode when the last one leaves, so the

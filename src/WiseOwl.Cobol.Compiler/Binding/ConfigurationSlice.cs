@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
-/// ⛔ THE CONFIGURATION SLICE of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): everything ISO §2023:12.3 ("The configuration section specifies aspects of the data processing system that are
-/// dependent on the specific system", §2023:12.3.1) and the OPTIONS paragraph (§2023:11.9) establish for the unit — SPECIAL-NAMES
+/// The configuration slice of one bound unit: everything ISO §2023:12.3 ("The configuration section specifies aspects of the data processing system that are
+/// dependent on the specific system", §2023:12.3.1) and the OPTIONS paragraph (§2023:11.9) establish for the unit, SPECIAL-NAMES
 /// (decimal point, currency signs, the configuration-section names, mnemonic-names), the OBJECT-COMPUTER collating
 /// sequences and classification, DEBUGGING MODE, the REPOSITORY specifiers, and the OPTIONS model.
-/// <para>ONE PRODUCER PER UNIT: <see cref="ConfigurationStep"/> seeds it from the arm the unit's kind names — an outermost
+/// <para>One producer per unit: <see cref="ConfigurationStep"/> seeds it from the arm the unit's kind names, an outermost
 /// program, function, class definition or interface binds its own section (<c>Own</c>), a contained program takes its
 /// container's slice (<c>Contained</c>; §2023:12.3.3 SR1, §2023:12.3.4 GR1), an OBJECT or FACTORY half takes its class definition's
-/// (<c>ClassHalf</c>; §2023:12.3.3 SR3) — and the unit's own CONFIGURATION SECTION and OPTIONS paragraph then overlay it in
+/// (<c>ClassHalf</c>; §2023:12.3.3 SR3), and the unit's own CONFIGURATION SECTION and OPTIONS paragraph then overlay it in
 /// <c>DataBinder.BindDeclarations</c> (the section's state is bound by <c>SpecialNamesBinder</c>). The slice is read by the data phases, the procedure binders and code generation through
 /// <see cref="DataBindState.Configuration"/>; a method reads its half's (§2023:12.3.3 SR2).</para>
 /// </summary>
@@ -29,51 +29,51 @@ public sealed class ConfigurationSlice
     /// <c>EmitContext.Options</c> while its LOCAL-STORAGE initializers are emitted.</summary>
     public OptionsModel Options { get; internal set; } = OptionsModel.Default;
 
-    /// <summary>The OPTIONS baseline the unit starts from — its container's model (ISO §2023:11.9.4 GR1: "The clauses in the
+    /// <summary>The OPTIONS baseline the unit starts from, its container's model (ISO §2023:11.9.4 GR1: "The clauses in the
     /// OPTIONS paragraph apply to the source element in which they are specified and to all source elements contained in
     /// that source element unless overridden by a clause in an OPTIONS paragraph in a contained source element"), or the
     /// class definition's for an OBJECT or FACTORY half. Null for an outermost unit (the all-defaults model). Written by
     /// <see cref="ConfigurationStep"/> only.</summary>
     internal OptionsModel? InheritedOptions { get; set; }
 
-    /// <summary>The OPTIONS paragraph of an OO source element, which sits on the SKELETON (§2023:10.6.1: the class, OBJECT,
+    /// <summary>The OPTIONS paragraph of an OO source element, which sits on the skeleton (§2023:10.6.1: the class, OBJECT,
     /// FACTORY and INTERFACE definitions) outside the synthetic program unit <c>DataBinder.BindDeclarations</c> walks;
     /// null for a program unit, whose paragraph is in its identification division. Written by <see cref="ConfigurationStep"/>
-    /// only; bound at the ONE point every source element's OPTIONS paragraph binds, after the element's constant entries are
+    /// only; bound at the one point every source element's OPTIONS paragraph binds, after the element's constant entries are
     /// declared (the INITIALIZE clause's literal-1 may be a constant-name, §2023:13.10.3 SR2).</summary>
     internal Core.OptionsParagraphContext? OptionsParagraph { get; set; }
 
-    /// <summary>The OBJECT-COMPUTER <c>CHARACTER CLASSIFICATION</c> clause (ISO §2023:12.3.6.2; §2023:12.3.6.4 GR5–GR8), or null when none is specified and no containing unit specifies one (GR6 — the coded character set's
-    /// classification). Inherited per §2023:12.3.6.4 GR1; consumed by the emitter (resolved at each activation —
+    /// <summary>The OBJECT-COMPUTER <c>CHARACTER CLASSIFICATION</c> clause (ISO §2023:12.3.6.2; §2023:12.3.6.4 GR5-GR8), or null when none is specified and no containing unit specifies one (GR6, the coded character set's
+    /// classification). Inherited per §2023:12.3.6.4 GR1; consumed by the emitter (resolved at each activation,
     /// <c>__CLASSIFY</c>), by UPPER-CASE / LOWER-CASE without a LOCALE phrase (§2023:15.97.4 RV3 / §2023:15.57.4 RV3) and by the
     /// ALPHABETIC class tests (§2023:8.8.4.4.4 GR3).</summary>
     public ClassificationSpec? Classification { get; internal set; }
 
-    /// <summary>The resolved ALPHANUMERIC PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9–GR11) — a literal-phrase table
-    /// or a LOCALE sequence — or null when none is specified / the named alphabet is the native order. Drives
+    /// <summary>The resolved ALPHANUMERIC PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9-GR11) (a literal-phrase table
+    /// or a LOCALE sequence) or null when none is specified / the named alphabet is the native order. Drives
     /// relation, condition-name and SORT/MERGE-key comparisons (GR11/GR13), MAX/MIN, ORD/CHAR, and the HIGH-/LOW-VALUE
-    /// characters (§2023:8.3.3.6.4 GR6/GR7). The emitter renders it ONCE as the program's <c>__COLLATE</c> carrier.</summary>
+    /// characters (§2023:8.3.3.6.4 GR6/GR7). The emitter renders it once as the program's <c>__COLLATE</c> carrier.</summary>
     public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
 
     /// <summary>The alphabet the ALPHANUMERIC PROGRAM COLLATING SEQUENCE clause names, identity sequences included, or null
     /// when none is specified. <see cref="Collating"/> is its comparison carrier; this is what the sequence's own extent
     /// is read from where an identity sequence covers fewer characters than the native set (STANDARD-1 / STANDARD-2, the
-    /// ASCII code-name: <see cref="AlphabetDef.BoundedIdentityPositions"/>) — CHAR's domain (§2002:15.13.2 AR2) and
+    /// ASCII code-name: <see cref="AlphabetDef.BoundedIdentityPositions"/>), CHAR's domain (§2002:15.13.2 AR2) and
     /// the HIGH-VALUE character (§2002:12.2.6.3 GR8).</summary>
     public AlphabetDef? CollatingSequence { get; internal set; }
 
-    /// <summary>The resolved NATIONAL PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9 — alphabet-name-2 / the FOR
-    /// NATIONAL form), or null when none is specified / the named alphabet is an identity sequence (NATIVE, UCS-4 —
+    /// <summary>The resolved NATIONAL PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6.4 GR9, alphabet-name-2 / the FOR
+    /// NATIONAL form), or null when none is specified / the named alphabet is an identity sequence (NATIVE, UCS-4,
     /// the native UTF-16 code-unit order, D-N3). Drives NATIONAL relation and condition-name comparisons (GR11 /
     /// §2023:8.8.4.2.9), CHAR-NATIONAL/ORD-over-national (§2023:15.16.4 / §2023:15.70.4 RV2), and the national HIGH-/LOW-VALUE
-    /// characters (§2023:12.3.7.4 GR8/GR9). National SORT/MERGE keys (GR13 / §2023:14.9.40.4 GR5b) cannot yet EXIST — D-N2
-    /// refuses national leaves in FD/SD records and the table-sort national key is staged loud — so no key
+    /// characters (§2023:12.3.7.4 GR8/GR9). National SORT/MERGE keys (GR13 / §2023:14.9.40.4 GR5b) cannot yet exist (D-N2
+    /// refuses national leaves in FD/SD records and the table-sort national key is staged loud) so no key
     /// consumer reads this yet.</summary>
     public AlphabetDef? NationalCollating { get; internal set; }
 
-    /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14 — the decimal and grouping separator characters EXCHANGE
+    /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14, the decimal and grouping separator characters EXCHANGE
     /// functionality in numeric literals [GR14a] and PICTURE character-strings / edited insertion [GR14b]).
-    /// Version-invariant 85→2023 (no VERSION_CHANGE_REFERENCE row). Set BEFORE any literal or PICTURE binds —
+    /// Version-invariant 85→2023 (no VERSION_CHANGE_REFERENCE row). Set BEFORE any literal or PICTURE binds:
     /// SPECIAL-NAMES is walked at the top of <c>DataBinder.Bind</c>.</summary>
     public bool DecimalPointIsComma { get; internal set; }
 
@@ -83,22 +83,22 @@ public sealed class ConfigurationSlice
     public char DecimalSeparator => DecimalPointIsComma ? ',' : '.';
 
     /// <summary>
-    /// The unit's CURRENCY SIGN SET (ISO §2023:12.3.7): every currency PICTURE SYMBOL (uppercase-keyed — §2023:12.3.7.3
+    /// The unit's CURRENCY SIGN SET (ISO §2023:12.3.7): every currency PICTURE SYMBOL (uppercase-keyed, §2023:12.3.7.3
     /// r20 / §2023:8.1.3.2 GR3 make the letter cases equivalent) → the currency STRING it stands for (GR13) AND the CLASS
     /// of the literal-7 that gave it (<see cref="CurrencyDefinition"/>; §2023:12.3.7.3 SR28 confines an alphanumeric
     /// literal-7's symbol to usage-display numeric-edited items and a national one's to usage-national ones, and a set
     /// of symbol → string alone cannot ask it). A bare
     /// <c>CURRENCY SIGN IS literal-7</c> makes literal-7 both string and symbol (r22, one character); the 2002+
     /// <c>WITH PICTURE SYMBOL literal-8</c> form names the one-character symbol (r26/r27) for a string "of any
-    /// length" (r23). r25 IMPLIES <c>CURRENCY SIGN '$' PICTURE SYMBOL '$'</c> unless a clause specifies '$' as
-    /// literal-7 or literal-8 — so <c>PIC $$9</c> stays legal beside a declared '#', and the set is never empty.
+    /// length" (r23). r25 implies <c>CURRENCY SIGN '$' PICTURE SYMBOL '$'</c> unless a clause specifies '$' as
+    /// literal-7 or literal-8, so <c>PIC $$9</c> stays legal beside a declared '#', and the set is never empty.
     /// r21: two clauses may not bind equivalent symbols to different strings. Completed by
     /// <see cref="FinalizeCurrencySigns"/> at the end of the SPECIAL-NAMES walk; a contained program inherits the
     /// container's set whole (<c>ConfigurationStep.Produce</c>, §2023:12.3.4 GR1).
-    /// ⛔ THIS IS NOT A SCALAR PAIR (AR-15.68.3-3): <c>CurrencyPicSymbol</c>/<c>CurrencyString</c>
-    /// would hold ONE symbol and ONE string per unit — a second clause would silently overwrite the first, the implied '$'
+    /// This is not a scalar pair (AR-15.68.3-3): <c>CurrencyPicSymbol</c>/<c>CurrencyString</c>
+    /// would hold one symbol and one string per unit, a second clause would silently overwrite the first, the implied '$'
     /// would die the moment any clause bound another symbol (a legal <c>PIC $$,$$9.99</c> under <c>CURRENCY SIGN "#"</c>
-    /// would be COBOL0808), and a multi-character string would be refused outright (COBOL0896, "not yet supported" —
+    /// would be COBOL0808), and a multi-character string would be refused outright (COBOL0896, "not yet supported",
     /// deferral debt). Every PICTURE consumer now asks this set which symbol a mask uses (<c>PictureAnalyzer</c>
     /// records it on <c>PicInfo.CurrencyString</c> after canonicalizing the mask's symbol to '$'), and NUMVAL-C's
     /// §2023:15.68.3 AR3 default is <see cref="SoleCurrencyString"/>.
@@ -107,9 +107,9 @@ public sealed class ConfigurationSlice
 
     internal Dictionary<char, CurrencyDefinition> DeclaredCurrencySigns { get; } = new();
 
-    /// <summary>The DISTINCT currency strings the unit's EXPLICIT CURRENCY SIGN clauses specify (r3 of §2023:15.68.3
+    /// <summary>The distinct currency strings the unit's explicit currency sign clauses specify (r3 of §2023:15.68.3
     /// counts these: "there shall be only one currency string for the compilation unit, either the default
-    /// currency sign or a currency string specified in the SPECIAL-NAMES paragraph" — the implied '$' clause of
+    /// currency sign or a currency string specified in the SPECIAL-NAMES paragraph", the implied '$' clause of
     /// r25 is the picture-symbol default, not a competing string).</summary>
     internal HashSet<string> ExplicitCurrencyStrings { get; } = new(StringComparer.Ordinal);
 
@@ -118,12 +118,12 @@ public sealed class ConfigurationSlice
     /// SPECIAL-NAMES paragraph, and a contained unit restating its container's clause is not a second occurrence there.</summary>
     internal HashSet<char> PictureSymbolLiterals { get; } = new();
 
-    /// <summary>True once a clause named '$' as literal-7 or literal-8 (r25 — the implied clause is then NOT added).</summary>
+    /// <summary>True once a clause named '$' as literal-7 or literal-8 (r25, the implied clause is then not added).</summary>
     internal bool DollarSpecified { get; set; }
 
-    /// <summary>The ONE currency string NUMVAL-C / TEST-NUMVAL-C use when argument-2 (and LOCALE) is absent
+    /// <summary>The one currency string NUMVAL-C / TEST-NUMVAL-C use when argument-2 (and LOCALE) is absent
     /// (§2023:15.68.3 AR3): the single explicitly specified string, or the default "$" when the unit has no CURRENCY
-    /// SIGN clause; NULL when the unit specifies two or more distinct strings — r3's "there shall be only one" is
+    /// SIGN clause; NULL when the unit specifies two or more distinct strings, r3's "there shall be only one" is
     /// then violated and the reference is diagnosed at bind (COBOL1644).</summary>
     public string? SoleCurrencyString => ExplicitCurrencyStrings.Count switch
     {
@@ -157,24 +157,24 @@ public sealed class ConfigurationSlice
 
     /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
     /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,
-    /// <see cref="Frontend.Parsing.DebuggingModeUnits"/> — consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
+    /// <see cref="Frontend.Parsing.DebuggingModeUnits"/>, consumed by the declaratives binder to decide the USE FOR DEBUGGING posture: with the switch the
     /// debugging section is compiled AND its procedure-trigger leg is modeled (fires; the DEBUG-ITEM register
     /// resolves), without it the section is comment-treated (VCR Table 7 rows 7.9/7.17).</summary>
     public bool DebuggingModeDeclared { get; internal set; }
 
 
-    /// <summary>The unit's REPOSITORY intrinsic-function specifiers by name (§2023:12.3.8 —
+    /// <summary>The unit's REPOSITORY intrinsic-function specifiers by name (§2023:12.3.8,
     /// <c>FUNCTION intrinsic-function-name INTRINSIC</c>): the §2023:8.4.3.2.3 SR2 precondition that lets the word
     /// FUNCTION be OMITTED when referencing that intrinsic (GR13). Keyed by <see cref="StandardWord"/>: an
     /// intrinsic-function-name is a word of the standard (§2023:8.11), never a user-defined word, so it is no name of the
-    /// symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 7"). The user-defined-function
+    /// symbol table's. The user-defined-function
     /// specifiers beside it are the symbol table's (<see cref="PrototypeNames.DeclareFunctionSpecifier"/>).</summary>
     internal HashSet<StandardWord> RepositoryIntrinsics { get; } = [];
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
     /// FUNCTION may be omitted for EVERY §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
-    /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
-    /// — which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
+    /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> (the membership that applies GR14's >>COBOL-WORDS clauses and the edition)
+    /// which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's

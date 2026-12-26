@@ -8,12 +8,12 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE NAME-UNIQUENESS RULES OF A DECLARATION, asked once the unit's own data division has bound and every name
+/// <summary>The NAME-UNIQUENESS rules of a declaration, asked once the unit's own data division has bound and every name
 /// of the unit is declared. A name resolver asks uniqueness of a REFERENCE (§2023:8.4.2.2.3 SR1,
-/// COBOL1639); these rules are about the DECLARATIONS, so an unreferenced duplicate is refused too.</summary>
+/// COBOL1639); these rules are about the declarations, so an unreferenced duplicate is refused too.</summary>
 public sealed partial class DataBinder
 {
-    /// <summary>⛔ A GLOBAL data-name names no other data item of its source element, whatever the dialect. §2023:8.4.2.1: "The
+    /// <summary>A GLOBAL data-name names no other data item of its source element, whatever the dialect. §2023:8.4.2.1: "The
     /// same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data
     /// item described in the source element that describes that global data item." (the 1985 and 2002 texts carry the same
     /// sentence, §1985:IV.4.3.8.1). It states the rule on two items both written GLOBAL too, which §1985:X.4.6.3 SR2 repeats:
@@ -24,17 +24,17 @@ public sealed partial class DataBinder
     /// §2023:8.4.6.2.3 says "If a data item possessing the global attribute includes a table described with an index-name",
     /// so it is the group that possesses it (§1985:X.1.3.8.2 GR1 likewise applies "the normal rules for qualification" to
     /// find a global name). The
-    /// data-names subordinate to it are global NAMES ("All data-names subordinate to a global name are global names",
-    /// §2023:13.18.27.4 GR1), a matter of SCOPE, and they are told apart by qualification like any other data-names
-    /// (§2023:8.4.2.2.1; §2023:8.4.6.2.1 GR3b.1) picks the nearest declaring element for a name duplicated ACROSS nested
+    /// data-names subordinate to it are global names ("All data-names subordinate to a global name are global names",
+    /// §2023:13.18.27.4 GR1), a matter of scope, and they are told apart by qualification like any other data-names
+    /// (§2023:8.4.2.2.1; §2023:8.4.6.2.1 GR3b.1) picks the nearest declaring element for a name duplicated across nested
     /// source elements): a second subordinate of the same name, in the same record or another, is no violation of the
     /// sentence, and an unqualified reference to the pair is the reference-time ambiguity COBOL1639
-    /// (the ruling on this sentence). A description a TYPE or SAME AS clause copied in IS a data
+    /// (the ruling on this sentence). A description a TYPE or SAME AS clause copied in is a data
     /// item of the source element: "as though the type description had been coded in place" (§2023:13.18.57.4 GR1; SAME AS,
-    /// §2023:13.18.49.4 GR1), so the screen runs on the COMPOSED forest (<see cref="Passes.CheckGlobalNameUniquenessPass"/>,
-    /// after ExpandTypes) and counts the copies. A GLOBAL name a CONTAINER declared and this unit inherited
+    /// §2023:13.18.49.4 GR1), so the screen runs on the composed forest (<see cref="Passes.CheckGlobalNameUniquenessPass"/>,
+    /// after ExpandTypes) and counts the copies. A GLOBAL name a container declared and this unit inherited
     /// (<see cref="ForestSlice.DeclaringDepth"/> above 0) is another source element's and is left out.</para>
-    /// <para>The pair is reported once, at the LATER entry of the two that the programmer wrote: a copy is reported at the entry
+    /// <para>The pair is reported once, at the later entry of the two that the programmer wrote: a copy is reported at the entry
     /// whose TYPE or SAME AS clause brought it in (<see cref="DataItem.ReferenceSite"/>), never at the declaration it was
     /// copied from, which is legal on its own.</para></summary>
     internal void ScreenGlobalNameUniqueness()
@@ -61,7 +61,7 @@ public sealed partial class DataBinder
         }
     }
 
-    /// <summary>⛔ §1985:VI.5.8.3 SR14, "Index-name-1 must be a unique word within the program", asked of the DECLARATION, in
+    /// <summary>§1985:VI.5.8.3 SR14, "Index-name-1 must be a unique word within the program", asked of the declaration, in
     /// the dialect that states it. COBOL-2002 and later let an index-name be qualified "in the same manner as data and
     /// condition-names" (ISO/IEC 1989:2002 Annex F item 108), so two tables may each declare one spelling and a
     /// REFERENCE that fails to tell them apart is the §2023:8.4.2.2.3 SR1 ambiguity (COBOL1639, the index-name resolver).

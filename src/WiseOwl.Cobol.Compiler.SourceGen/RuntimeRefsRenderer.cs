@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// THE EMIT TREE'S VIEW OF THE RUNTIME CATALOGUE (kb/Work PB6870, plan P1a-2): the same members <see cref="RuntimeMembersGenerator"/> collects for the CIL catalogue, written as
+/// The emit tree's view of the runtime catalogue (plan P1a-2): the same members <see cref="RuntimeMembersGenerator"/> collects for the CIL catalogue, written as
 /// the typed references the emit tree names a call by (<c>MethodRef</c>, <c>CtorRef</c>, <c>FieldRef</c>, <c>PropertyRef</c>, with parameter and return <c>EmitType</c>s), into the
 /// compilation that declares <c>WiseOwl.Cobol.Lowering.Tree.MethodRef</c>. Generated from compiled symbols, so a runtime change moves the reference with it and a lowering that
 /// names a member that does not exist stops compiling. <c>RuntimeRefsDriftTests</c> holds every reference against the built runtime.
@@ -130,7 +130,7 @@ internal static class RuntimeRefsRenderer
     /// <summary>The reference type and its construction text for <paramref name="member"/>; throws when its signature states a shape the tree has no type for.</summary>
     private static (string Kind, string Value) Describe(RuntimeMembersGenerator.Member member, Registry registry)
     {
-        // a member of a type the tree states as a primitive (string's indexer, int's ToString; kb/Work PB6906) is declared by that primitive, the one spelling of its type
+        // a member of a type the tree states as a primitive (string's indexer, int's ToString) is declared by that primitive, the one spelling of its type
         string declaring = Primitive(member.Declaring) is { } primitive
             ? $"new {TreeAlias}.PrimitiveType({TreeAlias}.Primitive.{primitive})"
             : registry.NameOf(CatalogSignature.Definition(member.Declaring));
@@ -184,7 +184,7 @@ internal static class RuntimeRefsRenderer
                 string definition = registry.NameOf(key);
                 // A generic type in a signature is always an instance, its own definition's included: inside ManagedPointer<T>, Cell's return type
                 // ManagedPointer<T> IS the definition symbol, whose arguments are its own parameters, so it is the instance over them, which a call's
-                // substitution applies (kb/Work PB6912: the open definition stood there, and ManagedPointer<string>.Cell(…) typed as ManagedPointer`1).
+                // substitution applies (the open definition stood there, and ManagedPointer<string>.Cell(…) typed as ManagedPointer`1).
                 return named.IsGenericType
                     ? $"new {TreeAlias}.GenericInstance({definition}, [{string.Join(", ", named.TypeArguments.Select(a => TypeExpression(a, registry)))}])"
                     : definition;

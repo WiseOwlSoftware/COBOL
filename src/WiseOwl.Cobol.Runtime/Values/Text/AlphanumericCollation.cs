@@ -4,15 +4,15 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// A non-native ALPHANUMERIC program collating sequence (an <c>ALPHABET</c> literal phrase, ISO §2023:12.3.7.4 GR7k)
-/// over the native alphanumeric character set — the 65,536 UTF-16 code units (implementor item 188). The rule
-/// itself lives ONCE, in <see cref="LiteralPhraseCollation"/>, which the <c>FOR NATIONAL</c> twin
+/// over the native alphanumeric character set: the 65,536 UTF-16 code units (implementor item 188). The rule
+/// itself lives once, in <see cref="LiteralPhraseCollation"/>, which the <c>FOR NATIONAL</c> twin
 /// <see cref="NationalCollation"/> shares: §2023:12.3.7.4 GR7 k governs both classes with one set of sub-rules, and
 /// keeping two copies of it would let the alphanumeric arm drift to a 256-entry Latin-1 block that masks every
 /// operand with <c>&amp; 0xFF</c> (so <c>ALPHABET A IS 305 THRU 300</c> would silently reverse
 /// <c>'+'</c>…<c>'0'</c>).
 /// <para>The compiler emits one instance per program as <c>__COLLATE</c>; CHAR (§2023:15.15.4), ORD (§2023:15.70.4 RV1),
 /// relations (§2023:8.8.4.2.7), SORT/MERGE keys (§2023:14.9.40.4 GR5), indexed keys (§2023:12.4.5.7) and MAX/MIN read it
-/// through the ONE <see cref="CobolCollation"/> carrier.</para>
+/// through the one <see cref="CobolCollation"/> carrier.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class AlphanumericCollation : LiteralPhraseCollation

@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// Packages a successfully-emitted assembly into a runnable deployment (P7 Step 2 — the side-effecting
-/// packaging every back end shares, kb/Work PB6832; the C# back end's <c>Compile</c> stays pure C#→assembly): writes the
+/// Packages a successfully-emitted assembly into a runnable deployment (the side-effecting
+/// packaging every back end shares; the C# back end's <c>Compile</c> stays pure C#→assembly): writes the
 /// <c>.runtimeconfig.json</c> so the output launches via <c>dotnet &lt;name&gt;.dll</c>, and deploys
 /// <c>WiseOwl.Cobol.Runtime.dll</c> next to it (left alone when it already is this runtime, else a copy) so the generated program's runtime calls resolve.
 /// </summary>
@@ -32,16 +32,16 @@ public static class AssemblyPackager
             : RuntimeInformation.RuntimeIdentifier;   // an operating system the build cannot target names no image
 
     /// <summary>The WiseOwl COBOL runtime assembly the generated program calls (deployed alongside the compiler).
-    /// Consumed by BOTH halves of a back end: it references this file when it compiles or writes the program and
+    /// Consumed by both halves of a back end: it references this file when it compiles or writes the program and
     /// <see cref="Package"/> deploys it at packaging time, so a program is compiled against the very file it runs
     /// with.
-    /// <para>It is this platform's READYTORUN IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16): the build
+    /// <para>It is this platform's READYTORUN image: the build
     /// precompiles the runtime for each platform in <c>CobolRuntimeReadyToRunIdentifiers</c> and lays each beside
     /// the compiler at <c>ReadyToRun/&lt;rid&gt;/</c>, because a COBOL program is its own process and would otherwise
     /// JIT-compile the runtime's methods at every start. On a platform the build precompiled nothing for, it is the
     /// portable assembly beside the compiler, the same source compiled by the JIT at run time, which is also what a
     /// build with <c>CobolRuntimeReadyToRun=false</c> deploys.</para>
-    /// <para>⛔ It is a WHOLE ASSEMBLY or nothing is (<see cref="WholeAssembly"/>): a file a stopped build leaves torn is a
+    /// <para>It is a whole assembly or nothing is (<see cref="WholeAssembly"/>): a file a stopped build leaves torn is a
     /// <see cref="CompilerDeploymentException"/> naming it at the first read, which every back end's first compile makes,
     /// never a reference that compiles every program to errors on every runtime name. The image found is the one checked;
     /// a torn image is never passed over for the portable assembly, which would hide it.</para></summary>
@@ -88,10 +88,10 @@ public static class AssemblyPackager
         return files;
     }
 
-    /// <summary>⛔ A FILE OF THE COMPILER'S OWN DEPLOYMENT IS READ ONLY WHEN IT IS A WHOLE ASSEMBLY: <paramref name="path"/>
+    /// <summary>A file of the compiler's own deployment is READ only when it is a whole assembly: <paramref name="path"/>
     /// when it is (<see cref="WhyNotWhole"/>), else a <see cref="CompilerDeploymentException"/> naming the file, what is wrong
     /// with it, how a file comes to be so and what replaces it. A build stopped while it wrote a file leaves it empty or cut
-    /// short, with a write time newer than its inputs (DESIGN-test-build-ci §3.16); a runtime reference read so would compile
+    /// short, with a write time newer than its inputs; a runtime reference read so would compile
     /// every program to an error on every name the runtime defines.</summary>
     /// <param name="role">What the file is to the compiler, in the message: <c>runtime</c>, <c>framework reference assembly</c>.</param>
     internal static string WholeAssembly(string path, string role) =>
@@ -105,7 +105,7 @@ public static class AssemblyPackager
     /// empty, its PE headers read, every section's raw data lies within its length (a file cut short ends inside one), and
     /// its metadata reads as an assembly's. Never its length alone: a torn file can have any length. A copy stopped part way
     /// can leave the whole length with bytes never written; when its headers and metadata survived it passes here, and the
-    /// next build replaces it, since every build copy is by equality of size and write time (DESIGN-test-build-ci §3.16).
+    /// next build replaces it, since every build copy is by equality of size and write time.
     /// It reads the headers and the metadata, never the whole file.</summary>
     internal static string? WhyNotWhole(string path)
     {
@@ -148,8 +148,8 @@ public static class AssemblyPackager
 
     /// <summary>Package the emitted assembly at <paramref name="outputDllPath"/>: runtimeconfig + runtime deploy.
     /// (The design sketch passed the Roslyn <c>EmitResult</c> + options; the output path is the one input the
-    /// packaging actually consumes — reduced accordingly.)</summary>
-    /// <param name="library">The assembly is a library (a group with no main program, DESIGN-external-repository §7.2):
+    /// packaging actually consumes, reduced accordingly.)</summary>
+    /// <param name="library">The assembly is a library (a group with no main program):
     /// it is loaded into a host's process, never launched, so it has no runtimeconfig.json.</param>
     /// <returns>Every file packaging wrote, as full paths (the backend's output set).</returns>
     internal static IReadOnlyList<string> Package(string outputDllPath, bool library)
@@ -162,9 +162,9 @@ public static class AssemblyPackager
 
     /// <summary>Put <see cref="RuntimePath"/> next to the compiled program at <paramref name="outputDllPath"/>, as
     /// <c>WiseOwl.Cobol.Runtime.dll</c>, so it resolves at run time, and return its path (null when the
-    /// program's directory is the compiler's own). A file already there that IS this runtime (<see cref="IsDeployed"/>) is
+    /// program's directory is the compiler's own). A file already there that is this runtime (<see cref="IsDeployed"/>) is
     /// left alone, writing nothing; any other is replaced by a COPY of the compiler's image, renamed over it.
-    /// <para>⛔ Never a hard link: a link shares its bytes with the compiler's own image, so any
+    /// <para>Never a hard link: a link shares its bytes with the compiler's own image, so any
     /// writer that opens the deployed file in place (a build tool's copy over it, a cache that materializes it with
     /// <c>File.Create</c>, the user's own program) rewrites the compiler's runtime, and a write torn by a crash or a kill
     /// leaves every later compile deploying a corrupt runtime. A copy is a file of its own whatever writes it.</para>
@@ -177,7 +177,7 @@ public static class AssemblyPackager
             return null;
         if (IsDeployed(dest))
             return dest;
-        // §7.5: replaced by rename, never written in place — a program of the directory may be running on the old copy.
+        // §7.5: replaced by rename, never written in place, a program of the directory may be running on the old copy.
         OutputFileProtocol.Replace(dest, temporary =>
         {
             File.Copy(RuntimePath, temporary, overwrite: true);
@@ -189,7 +189,7 @@ public static class AssemblyPackager
     /// <summary>Whether <paramref name="dest"/> already is this compiler's runtime image: the same length, which tells the
     /// ReadyToRun image from the portable assembly of one build, and the same module version id, which tells one build
     /// from the next. Read from the two files' metadata through the repository's one build-identity reader
-    /// (<see cref="RepositoryIndex.BuildOf"/>, DESIGN-external-repository §17.3), never a hash of their bytes, so the question
+    /// (<see cref="RepositoryIndex.BuildOf"/>), never a hash of their bytes, so the question
     /// costs microseconds.</summary>
     private static bool IsDeployed(string dest)
     {

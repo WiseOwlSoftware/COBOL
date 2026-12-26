@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE IDENTIFIER FORMATS A COPY REPLACING OPERAND ADMITS: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9 — "Text-1 and text-2 shall be one
+/// The identifier formats a COPY REPLACING operand admits: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9, "Text-1 and text-2 shall be one
 /// of the following formats of identifiers: function-identifier, qualified-data-name-with-subscripts, reference-modification,
 /// qualified-linage-counter, or qualified-report-counter", the same five for "any identifier specified in subscripts, reference
 /// modifiers, or function arguments", and "Function identifiers in text-1 or text-2 shall be intrinsic function references only". The

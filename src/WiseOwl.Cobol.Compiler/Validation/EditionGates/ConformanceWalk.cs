@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation.EditionGates;
 
 /// <summary>
-/// The parse arm of the edition-conformance pass (<see cref="VersionConformancePass"/>): ONE walk of a text's tree, which hands each
+/// The parse arm of the edition-conformance pass (<see cref="VersionConformancePass"/>): one walk of a text's tree, which hands each
 /// node to the <see cref="ConstructGate"/> of the grammar fragment that defines its rule and then, unless the gate says otherwise,
 /// visits its children. One walk and not one per gate, because diagnostics are reported in the order they are found and nothing
 /// sorts them: a program's reports stand in tree order.
@@ -23,7 +23,7 @@ internal sealed class ConformanceWalk : CursorFollowingVisitor
 {
     private readonly ConstructGateMap _checks = new();
 
-    /// <summary>⛔ A FORMAT PHRASE WRITTEN TWICE IS ONE CONSTRUCT. A phrase or clause the
+    /// <summary>A format phrase written twice is one construct. A phrase or clause the
     /// general format allows once in a statement or entry, written twice there (GOBACK's <c>(raisingPhrase | statusPhrase)*</c>, a
     /// data description entry's clauses in any order), is one construct the edition lacks, whose repetition is the binder's own error
     /// (<c>ChoiceIndicators.AtMostOnce</c> counts the same parsed arrays); reporting it per copy drew one COBOL0879/COBOL0900 each.

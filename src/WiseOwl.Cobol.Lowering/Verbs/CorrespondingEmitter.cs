@@ -17,13 +17,13 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
 
     /// <summary>
     /// MOVE/ADD/SUBTRACT CORRESPONDING (ISO §2023:14.7.6): render the bind-time-expanded pairs as the per-pair implied
-    /// statements, in D1 declaration order. MOVE pairs are ordinary MOVEs (MOVE GR11 §2023:14.9.25.4 — "the same as if
+    /// statements, in D1 declaration order. MOVE pairs are ordinary MOVEs (MOVE GR11 §2023:14.9.25.4, "the same as if
     /// the user had referred to each pair … in separate MOVE statements"), reusing the one MOVE emission path.
-    /// ADD/SUBTRACT pairs run inside ONE statement-level ON SIZE ERROR region (§2023:14.7.6): the shared
+    /// ADD/SUBTRACT pairs run inside one statement-level ON SIZE ERROR region (§2023:14.7.6): the shared
     /// <c>EmitArith</c> flag latches across the per-pair guarded stores, an erring pair's receiver stays
-    /// UNCHANGED while the remaining pairs still execute (§2023:14.7.5) — whether the pair erred while its sum was evaluated
-    /// or while it was stored, because each pair sits in its own guard — the ON imperative dispatches ONCE after all
-    /// pairs complete, and the NOT branch is suppressed when any pair erred — never a per-pair phrase. With no phrase
+    /// unchanged while the remaining pairs still execute (§2023:14.7.5), whether the pair erred while its sum was evaluated
+    /// or while it was stored, because each pair sits in its own guard, the ON imperative dispatches once after all
+    /// pairs complete, and the NOT branch is suppressed when any pair erred, never a per-pair phrase. With no phrase
     /// under EC-SIZE checking, the latched name is assigned per failing pair, so the condition raised after the loop is
     /// the LAST erring pair's (§2023:14.7.6).
     /// </summary>
@@ -39,14 +39,14 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 {
                     // §1985:VI.6.19.4 GR1/GR2: a COBOL-85 pair identifies the groups afresh, immediately before its move.
                     foreach (var step in c.PairIdentification) pairs.AddRange(statements.EmitStatement(step).Statements);
-                    pairs.AddRange(move.Emit(p.Move!));   // BOUND with the pair; never null for CorrVerb.Move
+                    pairs.AddRange(move.Emit(p.Move!));   // Bound with the pair; never null for CorrVerb.Move
                 }
                 return pairs.ToImmutable();
             }
             return [.. hoists, .. Deferred(EmitMovePairs)];
         }
         // ADD GR3 (§2023:14.9.2.4): target ← target + source. SUBTRACT GR3 (§2023:14.9.44.4): "data items in identifier-4
-        // are subtracted from and stored in corresponding items in identifier-5" — target ← target − source (GR5's
+        // are subtracted from and stored in corresponding items in identifier-5", target ← target − source (GR5's
         // reduction to separate `SUBTRACT a FROM b` statements settles the operand order over the inverted-looking
         // standard-arithmetic print at GR3).
         string op = c.Verb is CorrVerb.Add ? "+" : "-";
@@ -55,9 +55,9 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             var hoists = EmitHoists(c.Hoists);
             var pairs = Deferred(() =>
             {
-                // Each pair is ONE implied statement (§2023:14.9.2.4 GR5 / §2023:14.9.44.4 GR5: "separate ADD statements"),
+                // Each pair is one implied statement (§2023:14.9.2.4 GR5 / §2023:14.9.44.4 GR5: "separate ADD statements"),
                 // stored through the in-place store an explicit ADD uses, inside its own size-error guard, so a raise
-                // in one pair's evaluation leaves the later pairs to run. ONE rounded-phrase mode for
+                // in one pair's evaluation leaves the later pairs to run. One rounded-phrase mode for
                 // every pair (§2023:14.7.4).
                 var stores = ImmutableArray.CreateBuilder<EmitStmt>();
                 foreach (var p in c.Pairs)
@@ -72,18 +72,18 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     }
 
     /// <summary>
-    /// Run the implied statements inside the §2023:14.7.6 EC-DATA-INCOMPATIBLE DEFERRAL region: "For any statement
+    /// Run the implied statements inside the §2023:14.7.6 EC-DATA-INCOMPATIBLE deferral region: "For any statement
     /// with the CORRESPONDING phrase, if any of the implied statements would set the EC-DATA-INCOMPATIBLE
     /// exception condition to exist, the EC-DATA-INCOMPATIBLE exception condition is set to exist AFTER ALL OF
     /// THE IMPLIED STATEMENTS ARE COMPLETED."
-    /// <para>Without the region a pair-1 raise would abandon pairs 2..n — exactly what that sentence forbids —
+    /// <para>Without the region a pair-1 raise would abandon pairs 2..n (exactly what that sentence forbids)
     /// because EC-DATA-INCOMPATIBLE is fatal (Table 13) and the per-pair sending reads raise inline. The runtime
-    /// LATCHES the first detail instead; the region is left in a <c>finally</c> so an unrelated fatal still exits
+    /// latches the first detail instead; the region is left in a <c>finally</c> so an unrelated fatal still exits
     /// it, and the deferred raise is emitted AFTER the try so it can never displace an exception already in
     /// flight. The shape is §2023:14.7.6's SIZE ERROR paragraph's: one latching flag, one dispatch after all pairs.</para>
-    /// <para>Emitted only when EC-DATA-INCOMPATIBLE checking is enabled for this statement — with checking off
+    /// <para>Emitted only when EC-DATA-INCOMPATIBLE checking is enabled for this statement, with checking off
     /// no pair can raise, so the region would be pure overhead and the output stays byte-identical.</para>
-    /// <para>⛔ THE REGION IS EMIT-TREE NODES (kb/Work PB6894; <see cref="DeferralRegion"/>): the implied statements <paramref name="emitPairs"/> returns are the
+    /// <para>the region is EMIT-TREE nodes (<see cref="DeferralRegion"/>): the implied statements <paramref name="emitPairs"/> returns are the
     /// <c>try</c>'s body (ADD and SUBTRACT CORRESPONDING's pairs are the arithmetic family's).</para>
     /// </summary>
     private ImmutableArray<EmitStmt> Deferred(Func<ImmutableArray<EmitStmt>> emitPairs)
@@ -94,7 +94,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         return DeferralRegion(tree.Builder, pending, emitPairs());
     }
 
-    /// <summary>⛔ THE §2023:14.7.6 GR6 DEFERRAL REGION AS MOVE STATEMENT NODES (kb/Work PB6894; a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
+    /// <summary>The §2023:14.7.6 GR6 deferral region as MOVE statement nodes (a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
     /// <c>string</c> local named <paramref name="pendingName"/> that latches the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied statements
     /// <paramref name="pairs"/> in a <c>try</c> whose <c>finally</c> leaves the region (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched
     /// (<c>RaiseIfEnabled</c>, behind the <c>brtrue</c> null test the text's <c>is not null</c> compiles to).</summary>
@@ -115,11 +115,11 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>The name of the local that latches a CORRESPONDING statement's deferred EC-DATA-INCOMPATIBLE detail, from the unit's exception-check number.</summary>
     private static string PendingName(int id) => NameStems.CorrespondingIncompatible.At(id);
 
-    /// <summary>Anchor each group operand ONCE before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6 — all item identification, including
+    /// <summary>Anchor each group operand once before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6, all item identification, including
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a
     /// <c>ref var</c> local aliases a member-path group (evaluating the ref-returning table-subscript accessor
     /// (<c>At</c>) exactly once, so the alias is a true lvalue the pair stores write through). A REDEFINES view group and a group in a
-    /// dynamic-capacity table are identified by the statement's <c>BoundIdentify</c> step and need no alias. Each local is an emit-tree node (<see cref="GroupMove.Anchor"/>,
-    /// kb/Work PB6873), declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too.</summary>
+    /// dynamic-capacity table are identified by the statement's <c>BoundIdentify</c> step and need no alias. Each local is an emit-tree node (<see cref="GroupMove.Anchor"/>),
+    /// declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too.</summary>
     private ImmutableArray<EmitStmt> EmitHoists(IReadOnlyList<CorrespondingHoist> hoists) => [.. hoists.Select(h => GroupMove.Anchor(ctx, h))];
 }

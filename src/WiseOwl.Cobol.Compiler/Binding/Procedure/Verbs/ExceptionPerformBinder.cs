@@ -17,7 +17,7 @@ using WiseOwl.Cobol.Runtime.IO;
 /// The exception-checking (Format-3) PERFORM binder (ISO §2023:14.9.28 Format 3, COBOL-2023). Produces a
 /// <see cref="BoundExceptionPerform"/> and emits the Format-3 syntax-rule + cross-statement-ban diagnostics
 /// (COBOL1597-1617; see <c>docs/rearchitecture/evidence/PHASE-13-c5-perform-format3-DESIGN.md</c>). The version
-/// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm — not here.
+/// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm, not here.
 /// </summary>
 internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -26,18 +26,18 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     /// bind inside an <see cref="EnclosingConstruct.PerformWhen"/> frame (RESUME NEXT STATEMENT is legal there,
     /// §2023:14.9.33.3 SR1); imp-5 (FINALLY) binds inside a <see cref="EnclosingConstruct.PerformFinally"/> frame
     /// instead, because RESUME is not admitted in a FINALLY phrase. imp-2..5 bind under GR14's TURN OFF ALL.
-    /// <para>The whole statement — imp-1, every handler and the FINALLY phrase — binds inside ONE
+    /// <para>The whole statement (imp-1, every handler and the FINALLY phrase) binds inside one
     /// <see cref="EnclosingConstruct.ExceptionCheckingPerform"/> frame, which is what §2023:14.9.14.3 SR8 and
-    /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits THIS PERFORM.</para></summary>
+    /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits this PERFORM.</para></summary>
     public BoundStatement EcBindExceptionPerform(Core.PerformStatementContext p)
     {
-        ctx.EcState.F3Perform = true;   // this unit installs the F3-frame interceptor (emitter gate — §2023:14.9.28)
+        ctx.EcState.F3Perform = true;   // this unit installs the F3-frame interceptor (emitter gate, §2023:14.9.28)
         using var f3Frame = ctx.EnterConstruct(EnclosingConstruct.ExceptionCheckingPerform);
 
         var whenPhrases = p.performWhenPhrase();
         bool withLocation = p.performInlineHead()?.performLocationPhrase()?.LOCATION() is not null;
 
-        // PF3-STRUCT-WHEN-REQUIRED (COBOL1597): ≥1 ordinary WHEN — the outer brace is a required group in the
+        // PF3-STRUCT-WHEN-REQUIRED (COBOL1597): ≥1 ordinary WHEN, the outer brace is a required group in the
         // §2023:14.9.28.2 Format-3 general format (PDF-resolved). WHEN OTHER / WHEN COMMON / FINALLY alone is not admitted.
         if (whenPhrases.Length == 0)
             ctx.Edition.Error(DiagnosticArms.ExceptionPerformWhenRequired.ExceptionCheckingFormat3PerformRequires);
@@ -54,39 +54,39 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         CheckSr14Sr15(census);
 
         // GR14 overlay, part 1 of 2: imp-1 binds with the WHEN-named ECs implicitly enabled over its extent
-        // (WITH LOCATION iff the PERFORM specifies LOCATION). Popped after imp-1 — and then REPLACED by the
-        // TURN OFF ALL floor below, which is GR14's other half. imp-2..5 do NOT bind against the base state.
+        // (WITH LOCATION iff the PERFORM specifies LOCATION). Popped after imp-1: and then replaced by the
+        // TURN OFF ALL floor below, which is GR14's other half. imp-2..5 do not bind against the base state.
         var savedTurn = ctx.EcState.Turn;
         // imp-1's line ≈ the PERFORM statement's line (imp-1's statements are at ≥ this line, pre-PERFORM
-        // directives at < it) — the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
+        // directives at < it): the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
         ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, modes, withLocation, p.Start.Line);
         ctx.EcState.Group?.Record(p.statementBlock(), ctx.EcState.Turn);
         var imp1 = host.Statements.BindBlocks([p.statementBlock()]);
         ctx.EcState.Turn = savedTurn;
 
-        CheckCrossStatementBans(p);   // parse-subtree walks — order-independent; run once for both paths below
+        CheckCrossStatementBans(p);   // parse-subtree walks: order-independent; run once for both paths below
 
-        // An F3 PERFORM inside an OO method binds its handler pc-ranges EXACTLY like a program's (design SSOT §9.10):
+        // An F3 PERFORM inside an OO method binds its handler pc-ranges exactly like a program's (design SSOT §9.10):
         // AddF3Handler records ctx.CurrentMethodScope so ProcedureDivisionBinder.BindMethodRoster stamps each method's
         // contiguous handler sub-range, and OoEmitter emits the method-LOCAL __RunUse/__RunF3 + the two-range
-        // __MDispatch + the entry frame FLOOR. (Formerly rejected loud COBOL0899 — the F3StagedInMethodStub gap,
+        // __MDispatch + the entry frame floor. (Formerly rejected loud COBOL0899, the F3StagedInMethodStub gap,
         // lifted here.)
 
-        // imp-2/3/4 (WHEN / OTHER / COMMON bodies) bind IN LEXICAL CONTEXT with InF3When (RESUME-NEXT relaxation)
-        // and are REDIRECTED into synthetic pc-range paragraphs (the pc-RANGE interceptor, §9.1-B) run by the
+        // imp-2/3/4 (WHEN / OTHER / COMMON bodies) bind in lexical context with InF3When (RESUME-NEXT relaxation)
+        // and are redirected into synthetic pc-range paragraphs (the pc-RANGE interceptor, §9.1-B) run by the
         // reused __RunUse; imp-5 (FINALLY) stays inline.
         //
-        // ⛔ THEY BIND UNDER TURN OFF ALL, not under the base state. §2023:14.9.28.4 GR14: "An implicit PUSH ALL
+        // They bind under turn off all, not under the base state. §2023:14.9.28.4 GR14: "An implicit PUSH ALL
         // followed by TURN OFF ALL is assumed at the END of imperative-statement-1. Immediately preceding the END
-        // PERFORM phrase, there is an implicit POP ALL …" — and imp-2..5 all run between those two points, so no
+        // PERFORM phrase, there is an implicit POP ALL …", and imp-2..5 all run between those two points, so no
         // checking is in effect inside them (§2023:14.6.13.1.1: "if checking for an exception that occurs is not
         // enabled, no exception condition is raised"). This code previously restored the BASE state here and cited
-        // GR21, which says only that an exception raised in imp-2..5 does not transfer control back into them —
+        // GR21, which says only that an exception raised in imp-2..5 does not transfer control back into them:
         // re-entry, not checking. A pre-PERFORM `>>TURN ec ON` therefore leaked into every handler body and
         // EcWrap wrapped handler statements in BoundEcChecked that the standard says cannot fire.
         //
-        // The floor is spliced at the FIRST HANDLER's line (the END-PERFORM line when there is no WHEN), so a real
-        // `>>TURN` written INSIDE a handler still sorts after it and still wins — GR14 disables, it does not
+        // The floor is spliced at the first handler's line (the END-PERFORM line when there is no WHEN), so a real
+        // `>>TURN` written inside a handler still sorts after it and still wins: GR14 disables, it does not
         // freeze. Restored to savedTurn after imp-5 so GR22 governs what survives the PERFORM.
         int performId = ctx.EcState.NextF3PerformId();
         int line = p.Start.Line;
@@ -115,9 +115,9 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         return new BoundExceptionPerform(imp1, whens, otherPc, commonPc, final, withLocation, performId, HandlerExitsOf(handlers));
     }
 
-    /// <summary>Bind ONE handler body (imp-2/3/4) inside a <see cref="EnclosingConstruct.PerformWhen"/> frame and
+    /// <summary>Bind one handler body (imp-2/3/4) inside a <see cref="EnclosingConstruct.PerformWhen"/> frame and
     /// register it as a synthetic pc-range paragraph. The frame is what §2023:14.9.33.3 SR1 / §2023:14.9.14.3 SR6 /
-    /// §2023:14.9.18.3 SR5 mean by "a WHEN phrase"; ONE method, so the three handler kinds cannot acquire three
+    /// §2023:14.9.18.3 SR5 mean by "a WHEN phrase"; one method, so the three handler kinds cannot acquire three
     /// different answers to it. The bound body joins <paramref name="handlers"/>, which the PERFORM reads for the statements that leave them.</summary>
     private int BindHandler(Core.StatementBlockContext[] body, int performId, int line, List<BoundStatement> handlers)
     {
@@ -150,9 +150,9 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         }
     }
 
-    /// <summary>Resolve ONE WHEN phrase's operands. The mode form (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND) answers
+    /// <summary>Resolve one when phrase's operands. The mode form (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND) answers
     /// the mode, which the caller enables over imp-1 for the files in it. The name/file forms resolve each exception-name against the
-    /// §2023:14.6.13.1 catalog at ANY level (the USE §2023:14.9.49.4 GR3a-3g tiers select by level — NOT the RAISE level-3-only rule),
+    /// §2023:14.6.13.1 catalog at ANY level (the USE §2023:14.9.49.4 GR3a-3g tiers select by level, not the RAISE level-3-only rule),
     /// enforce SR16 (a FILE-paired name shall begin EC-I-O), and the per-name edition window. Contributes GR14
     /// overlay enables and the SR14/SR15 census.</summary>
     private (FileOpenMode? Mode, List<BoundExceptionSelector> Ops) ResolveWhenOperands(
@@ -212,12 +212,12 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     /// <summary>One WHEN operand as the SR14/SR15 census counts it: the exception-name (the catalog's own spelling) and/or the
     /// file its file-name identified, the token a repeated file-name is reported at and the one a repeated exception-name is
     /// (<paramref name="NameAt"/>): the operand itself, not the PERFORM that contains it. Two file-names are the same file-name when they identify the same file, so the census keeps the file, not its
-    /// spelling: the comparison of written names is the symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+    /// spelling: the comparison of written names is the symbol table's.</summary>
     private readonly record struct WhenOperandSite(string? Ec, FileModel? File, Antlr4.Runtime.IToken At, Antlr4.Runtime.IToken NameAt);
 
-    /// <summary>PF3-SR14 (COBOL1599) — a file-name shall not appear more than once across the WHEN phrases
-    /// unless every instance is paired with an exception-name (§2023:14.9.28.3 SR14). PF3-SR15 (COBOL1600) — an
-    /// exception-name shall appear only once unless each occurrence pairs a DIFFERENT file-name (§2023:14.9.28.3
+    /// <summary>PF3-SR14 (COBOL1599): a file-name shall not appear more than once across the WHEN phrases
+    /// unless every instance is paired with an exception-name (§2023:14.9.28.3 SR14). PF3-SR15 (COBOL1600): an
+    /// exception-name shall appear only once unless each occurrence pairs a different file-name (§2023:14.9.28.3
     /// SR15). Each rule is a predicate over one name's instances; a group that breaks it is reported once, at its
     /// <see cref="FirstOffender"/>.</summary>
     private void CheckSr14Sr15(List<WhenOperandSite> census)
@@ -232,8 +232,8 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             }
 
         // SR15: an exception-name may repeat ONLY "in conjunction with different file-names". A repeat is illegal
-        // if ANY occurrence is bare (no file — not "in conjunction with a file-name"), or two occurrences share a
-        // file. A bare occurrence's null is NOT a licensing "distinct file-name" (so bare+FILE-paired same name is
+        // if ANY occurrence is bare (no file, not "in conjunction with a file-name"), or two occurrences share a
+        // file. A bare occurrence's null is not a licensing "distinct file-name" (so bare+FILE-paired same name is
         // rejected, not just bare+bare).
         foreach (var g in census.Where(c => c.Ec is not null).GroupBy(c => c.Ec!, StringComparer.Ordinal))   // the catalog's spelling
             if (FirstOffender(g, inst => inst.Count <= 1 || (inst.All(c => c.File is not null)
@@ -259,10 +259,10 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         return null;
     }
 
-    /// <summary>⛔ ONE REPORTER FOR EVERY CROSS-STATEMENT BAN: each statement of type
+    /// <summary>One reporter for every CROSS-STATEMENT ban: each statement of type
     /// <typeparamref name="TStmt"/> in <paramref name="region"/> that <paramref name="offends"/> is reported under
     /// <paramref name="rule"/> AT THAT STATEMENT. The bans run after imperative-statement-1 has bound, so the
-    /// diagnostic cursor is back at the PERFORM — a ban that reported at the cursor would print the PERFORM's line and
+    /// diagnostic cursor is back at the PERFORM: a ban that reported at the cursor would print the PERFORM's line and
     /// column, and two offending statements in one PERFORM would be one de-duplicated report. A new ban is one more call, and positions
     /// itself.</summary>
     private void Ban<TStmt>(IEnumerable<IParseTree> region, Func<TStmt, bool> offends,
@@ -290,11 +290,11 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         var regionB = regionA.Concat(regionD).ToList();
 
         // ── Region B (whole PERFORM) ──
-        // ⛔ XS-EXIT-PERFORM-CYCLE (COBOL1604, §2023:14.9.14.3 SR8 sentence 2) IS NOT CHECKED HERE: no
-        // ExitCyclesOfThisPerform walker exists. SR8 is ONE syntax rule about the EXIT PERFORM
-        // statement — "may be specified only in an inline or exception-checking PERFORM statement. The CYCLE
-        // phrase shall not be specified within an exception-checking PERFORM statement" — and it is enforced
-        // WHOLE at the one site that binds that statement, ControlFlowBinder.BindExit, against the enclosing
+        // XS-EXIT-PERFORM-CYCLE (COBOL1604, §2023:14.9.14.3 SR8 sentence 2) is not checked here: no
+        // ExitCyclesOfThisPerform walker exists. SR8 is one syntax rule about the EXIT PERFORM
+        // statement ("may be specified only in an inline or exception-checking PERFORM statement. The CYCLE
+        // phrase shall not be specified within an exception-checking PERFORM statement") and it is enforced
+        // whole at the one site that binds that statement, ControlFlowBinder.BindExit, against the enclosing
         // construct stack (ctx.Enclosing.InExceptionCheckingPerform). Splitting it would leave sentence 1 with no home
         // at all: an EXIT PERFORM outside every PERFORM would compile clean and emit a bare `break;` that spins the
         // pc dispatcher forever. A rule written down in two places is how one of the two ends up empty.
@@ -303,27 +303,27 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         Ban<Core.ValidateFacilityStatementContext>(regionB, s => s.dataReference().Length > 1, DiagnosticArms.ExceptionPerformValidateMultiIdentifier.ValidateNamingMoreThanOneIdentifier);
 
         // ── Region A (imperative-statement-1 only) ──
-        // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went LIVE with the Format-2 grammar.
+        // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went live with the Format-2 grammar.
         Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1, DiagnosticArms.ExceptionPerformDeleteFileMulti.DeleteFileNamingMoreThanOne);
         Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1, DiagnosticArms.ExceptionPerformCloseMultiFile.MultiFileCloseNotAppearImperative);
-        // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES.
+        // §2023:14.9.20.3 SR2 and §2023:14.9.27.3 SR3 count the METAVARIABLE'S occurrences, not repeated values.
         // "Identifier-1 shall be specified only once" and "An OPEN statement that
         // specifies file-name-1 more than once" speak of the FORMAT TERM, which the general format repeats with
-        // its ellipsis — the statement's own general rules use the same words for the multi-operand form:
+        // its ellipsis, the statement's own general rules use the same words for the multi-operand form:
         // §2023:14.9.20.4 GR3 "If more than one identifier-1 is specified in an INITIALIZE statement" and §2023:14.9.27.4
         // GR20 "If more than one file-name is specified in an OPEN statement", each expanding into separate
-        // implicit statements. That is the family's shape — CLOSE (§2023:14.9.6.3 SR3), DELETE FILE (§2023:14.9.10.3 SR4),
-        // INITIATE, TERMINATE and VALIDATE all ban the MULTI-OPERAND statement — and its purpose: an unsuccessful
+        // implicit statements. That is the family's shape, CLOSE (§2023:14.9.6.3 SR3), DELETE FILE (§2023:14.9.10.3 SR4),
+        // INITIATE, TERMINATE and VALIDATE all ban the multi-operand statement, and its purpose: an unsuccessful
         // implicit statement transfers control to the WHEN phrase and abandons the rest. A check grouping
         // the operands' parse TEXT for duplicates would let `INITIALIZE N M` and `OPEN OUTPUT F1 F2` compile,
         // and one item spelled two ways (`N OF G` / `N IN G`) would slip past even the duplicate reading. A
         // duplicate is still rejected: it is one case of "more than once".
         Ban<Core.InitializeStatementContext>(regionA, s => s.initializeOperandList().receivingIdentifier().Length > 1, DiagnosticArms.ExceptionPerformInitializeMulti.InitializeNamingMoreThanOneIdentifier);
         Ban<Core.MergeStatementContext>(regionA, _ => true, DiagnosticArms.ExceptionPerformMerge.MergeNotAppearImperativeStatement1);
-        // Counted over EVERY open-mode group: the outer ellipsis repeats the whole group, so file-name-1 is
+        // Counted over every open-mode group: the outer ellipsis repeats the whole group, so file-name-1 is
         // specified more than once whenever the statement names two file-names in any groups (see above).
         Ban<Core.OpenStatementContext>(regionA, s => s.openClause().Sum(oc => oc.openFileSpec().Length) > 1, DiagnosticArms.ExceptionPerformOpenMulti.OpenNamingMoreThanOneFile);
-        // ⛔ SR3 IS PRINTED UNDER THE `FORMAT 1` HEADING (§2023:14.9.40.3: SR3-SR12 are Format 1, SR13-SR15 Format 2), so the
+        // SR3 is printed under the `FORMAT 1` HEADING (§2023:14.9.40.3: SR3-SR12 are Format 1, SR13-SR15 Format 2), so the
         // ban is on the FILE-format SORT; a table SORT is legal here and no other rule restricts where it may appear.
         // The parse node is shared by both formats and the split is semantic (SortBinder.IsFileFormat).
         Ban<Core.SortStatementContext>(regionA, s => SortBinder.IsFileFormat(ctx, s), DiagnosticArms.ExceptionPerformFileSort.SortNotAppearImperativeStatement1);
@@ -338,11 +338,11 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // §2023:14.9.28.4 GR16: "There shall be no statements that include a transfer of control out of the PERFORM
         // statement within imperative-statement-5". Every such statement is statically visible in
         // the subtree: a GO TO (a procedure-name never lies inside a statement), an EXIT naming a paragraph,
-        // section, program, method or function, a GOBACK, a NEXT SENTENCE, and a STOP RUN — "control is transferred
+        // section, program, method or function, a GOBACK, a NEXT SENTENCE, and a STOP RUN, "control is transferred
         // to the operating system" (§2023:14.9.42.4 GR6); §2023:14.6.3 names STOP beside EXIT PROGRAM and GOBACK as the
         // statements that transfer control outside the source element, and a GOBACK in a main program "operates as
         // if executing a STOP statement" (§2023:14.9.18.4 GR3), so the two cannot take different verdicts. EXIT PERFORM
-        // stays admitted — GR16's third sentence gives it the implicit CONTINUE after END-PERFORM.
+        // stays admitted: GR16's third sentence gives it the implicit CONTINUE after END-PERFORM.
         foreach (var transfer in finallyBody.SelectMany(TransfersOut))
         {
             using var at = ctx.Edition.At(transfer);   // the statement, not the PERFORM
@@ -350,30 +350,30 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
                 WrittenSource.Of(transfer));
         }
 
-        CheckDirectiveBans(p);   // region B, by LINE — a directive is not in the parse tree
+        CheckDirectiveBans(p);   // region B, by LINE: a directive is not in the parse tree
     }
 
-    /// <summary>The three COMPILER-DIRECTIVE bans on region B (the whole PERFORM), as ONE lexical-containment
-    /// test — owner decision D20, which settled both the reading and the shape:
+    /// <summary>The three compiler-directive bans on region B (the whole PERFORM), as one lexical-containment
+    /// test, owner decision D20, which settled both the reading and the shape:
     /// <list type="bullet">
-    /// <item>ISO §2023:7.3.25.3 SR5 — "A TURN directive shall not be specified within an exception processing PERFORM
+    /// <item>ISO §2023:7.3.25.3 SR5, "A TURN directive shall not be specified within an exception processing PERFORM
     /// statement."</item>
-    /// <item>ISO §2023:7.3.22.3 SR4 — "The PUSH directive shall not be specified within an exception checking PERFORM
+    /// <item>ISO §2023:7.3.22.3 SR4, "The PUSH directive shall not be specified within an exception checking PERFORM
     /// statement."</item>
-    /// <item>ISO §2023:7.3.20.3 SR4 — "The POP directive shall not be specified within an exception checking PERFORM
+    /// <item>ISO §2023:7.3.20.3 SR4, "The POP directive shall not be specified within an exception checking PERFORM
     /// statement."</item>
     /// </list>
-    /// <para><b>FLAT BAN, SUPPRESSIBLE WARNING</b> (D20). The ban covers the WHOLE statement —
-    /// imperative-statement-1 included, not only the handler phrases — because Annex D.16.4 uses "exception-
+    /// <para><b>flat ban, suppressible warning</b>. The ban covers the whole statement
+    /// (imperative-statement-1 included, not only the handler phrases) because Annex D.16.4 uses "exception-
     /// processing PERFORM statement" for the PUSH/POP ban that is stated normatively as "exception checking", so
     /// the two phrasings are drafting synonyms and the narrow reading's sole tie-breaker fails. The program still
-    /// COMPILES: §2023:4.2.2 requires only "a warning mechanism that optionally may be invoked by the user at compile
+    /// compiles: §2023:4.2.2 requires only "a warning mechanism that optionally may be invoked by the user at compile
     /// time to indicate violations of the general formats" for a syntax rule of this kind, and §2023:14.9.28.4 GR14's
     /// semantics are implemented for the accepted case.</para>
-    /// <para>⛔ BY LINE, AND THAT IS NOT A SHORTCUT. A compiler directive is removed by the preprocessor and is
-    /// in no parse tree, so "lexically within this statement" is a question about POSITIONS — which is why the
+    /// <para>BY LINE, and that is not a shortcut. A compiler directive is removed by the preprocessor and is
+    /// in no parse tree, so "lexically within this statement" is a question about positions, which is why the
     /// sites are recorded on the FINAL text (<c>DirectiveSiteProcessor</c>), the one frame where a directive line
-    /// and a token line are the same number. ONE predicate, three directive words: a fourth directive with a
+    /// and a token line are the same number. One predicate, three directive words: a fourth directive with a
     /// position rule is one entry in <c>DirectiveSiteProcessor.PositionRuled</c> plus one row below.</para></summary>
     private void CheckDirectiveBans(Core.PerformStatementContext p)
     {
@@ -385,7 +385,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             var ban = Array.Find(DirectiveBans,
                 b => CobolNames.Same(b.Word, site.Word));
             if (ban.Word is null) continue;   // a position-ruled word this statement's rules do not ban
-            // Nested Format-3 PERFORMs contain the same directive line; the rule is about the DIRECTIVE, so it
+            // Nested Format-3 PERFORMs contain the same directive line; the rule is about the directive, so it
             // is one violation and one warning, reported by whichever bind reaches it first.
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
             using var _ = ctx.Edition.At(site.Line, 0);   // the directive is what breaks the rule, not the PERFORM
@@ -394,7 +394,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         }
     }
 
-    /// <summary>⛔ ONE ROW PER BANNED DIRECTIVE — the three syntax rules as DATA, each with its own clause and
+    /// <summary>One row per BANNED directive: the three syntax rules as DATA, each with its own clause and
     /// its own words, so the diagnostic quotes the rule the programmer broke rather than an intersection of the
     /// three (the CorrespondingOperandRule discipline). D20 requires one predicate for all three; it does not
     /// require one sentence for all three.</summary>

@@ -2,20 +2,20 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⭐ THE MASK OF AN EDITED ITEM, ANALYZED ONCE — what the edit, the de-edit, the size-error bound and the scale of a fixed-point numeric-edited or
+/// <summary>⭐ The mask of an edited item, analyzed once, what the edit, the de-edit, the size-error bound and the scale of a fixed-point numeric-edited or
 /// a character-edited item are read from: the expanded PICTURE, the item's PICTURE EDITING rules, currency string, BLANK WHEN ZERO and DECIMAL-POINT IS COMMA. A
 /// generated module declares one per distinct mask, a <c>static readonly</c> field of its <c>__EditMasks</c> class, and every entry of <see cref="CobolEdit"/> takes it,
 /// so an execution of a statement analyzes no picture.
-/// <para>⭐ THE DIGIT POSITIONS are decided here and nowhere else. Which symbols of an edited
+/// <para>⭐ The digit positions are decided here and nowhere else. Which symbols of an edited
 /// PICTURE are digit positions is the question the render, the size-error bound (<see cref="Capacity"/>), the scale (<see cref="Scale"/>) and the de-edit must all
 /// answer identically, and none re-derives it from the mask text: a version that dropped the
-/// <see cref="CobolEdit.EditRule"/> array would make a FLOATING extended editing sign control symbol — a digit position by
-/// §2023:13.18.40.5 GR6 — a digit in the render and not in the bound or the scale.
+/// <see cref="CobolEdit.EditRule"/> array would make a floating extended editing sign control symbol (a digit position by
+/// §2023:13.18.40.5 GR6) a digit in the render and not in the bound or the scale.
 /// The rule: 9, Z and * always; the currency symbol and the editing sign control symbols '+' and '-'
-/// when used as FLOATING insertion symbols (a string of at least two, rule 6); and a PICTURE EDITING
-/// character-1 whose <see cref="CobolEdit.EditRule.Floating"/> bind decided. Rule 6's fourth paragraph — "The second
-/// floating symbol represents the leftmost limit of the numeric data that may be stored in the item" — makes
-/// ONE member of a floating string the symbol itself, so <see cref="Capacity"/> is the digit-position count
+/// when used as floating insertion symbols (a string of at least two, rule 6); and a PICTURE EDITING
+/// character-1 whose <see cref="CobolEdit.EditRule.Floating"/> bind decided. Rule 6's fourth paragraph ("The second
+/// floating symbol represents the leftmost limit of the numeric data that may be stored in the item") makes
+/// one member of a floating string the symbol itself, so <see cref="Capacity"/> is the digit-position count
 /// less one whenever any floating string exists. The rules are a required argument for that reason: a
 /// caller with no PICTURE EDITING phrase says so with <c>null</c>.</para></summary>
 public sealed class EditMask
@@ -23,7 +23,7 @@ public sealed class EditMask
     /// <summary>The currency symbol an expanded mask carries, whatever PICTURE SYMBOL the program declares (ISO §2023:12.3.7.4 GR13; '$' per SR25).</summary>
     internal const char CurrencySymbol = '$';
 
-    /// <summary>Analyze <paramref name="picture"/>, the EXPANDED edited picture (repeats unrolled, uppercased, the implied decimal point <c>V</c> and every <c>P</c>
+    /// <summary>Analyze <paramref name="picture"/>, the expanded edited picture (repeats unrolled, uppercased, the implied decimal point <c>V</c> and every <c>P</c>
     /// retained) as the program writes it.</summary>
     /// <param name="picture">The expanded picture.</param>
     /// <param name="edits">The item's PICTURE EDITING rules, or null for an item with none.</param>
@@ -42,7 +42,7 @@ public sealed class EditMask
         Canonical = commaMode ? CobolEdit.SwapSeparators(picture) : picture;
         Pattern = Canonical.Replace("V", "").Replace("P", "");   // V and P hold no output position (§2023:13.18.40.3)
         // The currency STRING replaces the canonical '$' the mask carries whenever it is not that single
-        // character — a one-character '#' (§2023:12.3.7.4 GR13) as much as a multi-character "USD" (§2023:12.3.7.3 SR23).
+        // character: a one-character '#' (§2023:12.3.7.4 GR13) as much as a multi-character "USD" (§2023:12.3.7.3 SR23).
         WideCurrency = currencyString is not null and not "$";
         if (edits is not null)
             foreach (var e in edits) if (e.Width > 1) WideLiteral = true;
@@ -108,14 +108,14 @@ public sealed class EditMask
     /// <summary>The number of digit positions in the pattern, a floating string's own position among them.</summary>
     private int DigitSymbols { get; }
 
-    /// <summary>Whether a FLOATING PICTURE EDITING character-1 stands in the pattern.</summary>
+    /// <summary>Whether a floating PICTURE EDITING character-1 stands in the pattern.</summary>
     internal bool FloatingChar1 { get; }
 
     /// <summary>The decimal point position and the scale (<see cref="PointOf"/>).</summary>
     internal DecimalPoint Point { get; }
 
-    /// <summary>The mask's fraction scale — the digit positions right of the point. Public so
-    /// the compiler can fold the working scale of an edited RECEIVER at emit time (a quotient/ROUNDED result must
+    /// <summary>The mask's fraction scale: the digit positions right of the point. Public so
+    /// the compiler can fold the working scale of an edited receiver at emit time (a quotient/ROUNDED result must
     /// be computed and rounded AT this scale before editing, ISO §2023:14.7.4/§2023:14.7.7).</summary>
     public int Scale => Point.Scale;
 
@@ -132,9 +132,9 @@ public sealed class EditMask
     /// <summary>Does a floating insertion string of any kind exist in the mask?</summary>
     internal bool HasFloating => Currency > 1 || Plus > 1 || Minus > 1 || FloatingChar1;
 
-    /// <summary>The mask's digit-position capacity — the §2023:14.7.5 size-error bound and the width of the
-    /// rendered digit string. Public so the compiler can reuse the ONE
-    /// canonical edited digit-position count for the HIGHEST/LOWEST-ALGEBRAIC PICTURE fold (§2023:15.43/§2023:15.58).</summary>
+    /// <summary>The mask's digit-position capacity: the §2023:14.7.5 size-error bound and the width of the
+    /// rendered digit string. Public so the compiler can reuse the one
+    /// canonical edited digit-position count for the highest/LOWEST-ALGEBRAIC PICTURE fold (§2023:15.43/§2023:15.58).</summary>
     public int Capacity => HasFloating ? DigitSymbols - 1 : DigitSymbols;
 
     /// <summary>Is <paramref name="raw"/> (a symbol of the expanded mask) a digit position?</summary>
@@ -148,11 +148,11 @@ public sealed class EditMask
             || IsFloatingChar1(raw);
     }
 
-    /// <summary>Is <paramref name="raw"/> a FLOATING PICTURE EDITING character-1 (a digit position by rule 6)?</summary>
+    /// <summary>Is <paramref name="raw"/> a floating PICTURE EDITING character-1 (a digit position by rule 6)?</summary>
     internal bool IsFloatingChar1(char raw) => CobolEdit.RuleFor(raw, Edits) is { Floating: true };
 
-    /// <summary>⭐ WHERE THE DECIMAL POINT STANDS, decided ONCE for every way a picture says it: <paramref name="At"/>
-    /// is the index in the OUTPUT PATTERN (the mask without V and P, which hold no character position,
+    /// <summary>⭐ Where the decimal point stands, decided once for every way a picture says it: <paramref name="At"/>
+    /// is the index in the output pattern (the mask without V and P, which hold no character position,
     /// §2023:13.18.40.4 GR14) of the first symbol at or right of the point, the pattern's length when there is none,
     /// and <paramref name="Scale"/> is the mask's fraction scale. The scale alignment, the end of the suppression
     /// walk and the end of a floating string's landing (§2023:13.18.40.5 GR6a and GR7a, "the decimal point
@@ -167,13 +167,13 @@ public sealed class EditMask
     ///     digit positions", right of it if they indicate the rightmost; a V beside it says the same place again
     ///     (§2023:13.18.40.3 SR19). Leading P are digit positions right of the point, so the scale is the P count
     ///     plus the digit positions; trailing P make the value a multiple of 10^P, a NEGATIVE scale. Leftmost is
-    ///     asked of EVERY digit position, a floating string's members included (§2023:13.18.40.6 Table 10 admits a
+    ///     asked of every digit position, a floating string's members included (§2023:13.18.40.6 Table 10 admits a
     ///     trailing P after a floating string): <c>$$$$PP</c> holds no 9, Z or *, and its P are the rightmost. A
     ///     FIXED <c>+ - cs</c> is no digit position: the P of <c>+PZZ</c> are leftmost, those of <c>99PPCR</c>
     ///     rightmost.</item>
     ///   <item>None of them: the point is right of the rightmost digit position, scale 0.</item>
     /// </list>
-    /// A FLOATING extended editing sign control symbol is a digit position on the footing of a floating currency
+    /// A floating extended editing sign control symbol is a digit position on the footing of a floating currency
     /// symbol (§2023:13.18.40.5 GR6). A floating string may reach past the point, so its members right of it count
     /// in the scale, all but the string's leftmost, which is the symbol's own position (as in
     /// <see cref="Capacity"/>).</summary>

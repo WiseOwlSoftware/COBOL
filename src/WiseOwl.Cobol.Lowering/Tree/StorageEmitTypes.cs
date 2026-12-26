@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A <see cref="Carrier"/> BECOMES THE TREE'S <see cref="EmitType"/> (kb/Work PB6869, PB6849 finding F7; DESIGN-emit-tree.md section 4). The binder decides which storage type an
+/// The one place a <see cref="Carrier"/> becomes the tree's <see cref="EmitType"/> (PB6849 finding F7). The binder decides which storage type an
 /// item's value is held in; this is its meaning in the tree, and every converted family reads a carrier's type from here, never from a printer's spelling. The C# printer spells
 /// the result (<c>CSharpTypeText</c>), and <c>PlaceTreeTests</c> holds its spelling of every carrier kind to <see cref="Carrier.KeyText"/>, so a kind added to one
 /// and not the other is red.
@@ -35,7 +35,7 @@ internal static class CarrierTypes
         _ => throw new ArgumentOutOfRangeException(nameof(carrier), carrier.Kind, "a carrier kind with no emit type"),
     };
 
-    /// <summary>⛔ THE tree type of the class or interface type <paramref name="name"/> (kb/Work PB6338): what a reference to it, a type test for it, a base list and a call on it all name. A type
+    /// <summary>The tree type of the class or interface type <paramref name="name"/>: what a reference to it, a type test for it, a base list and a call on it all name. A type
     /// the runtime declares (<see cref="ModuleNamespace.Runtime"/>: the root every class derives from, D-U1, and the standard classes' types, §2023:16.1, §2023:16.2) is the runtime's;
     /// one of another module is named in full; any other is a type of this module, a group's own class BASE among them.</summary>
     public static EmitType OfClass(ClrTypeName name) => name.Module switch
@@ -58,7 +58,7 @@ internal static class CarrierTypes
         : throw new InvalidOperationException($"the runtime declares no class or interface '{name}' a COBOL name references");
 }
 
-/// <summary>⛔ THE TREE TYPE OF A <see cref="StorageType"/> (kb/Work PB6869): a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it
+/// <summary>The tree type of A <see cref="StorageType"/>: a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it
 /// under, a table by its element, a cell and a carrier pointer by the runtime's own types.</summary>
 internal static class StorageTypes
 {

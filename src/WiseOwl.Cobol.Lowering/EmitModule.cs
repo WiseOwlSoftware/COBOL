@@ -6,9 +6,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE LOWERING'S RESULT, the root of the emit tree every back end prints (docs/rearchitecture/DESIGN-emit-tree.md): the bound
-/// compilation lowered ONCE. <see cref="Declaration"/> holds the module's declarations as nodes and <see cref="Units"/> hold the rest, one per emitted unit, each a value
-/// the program shell's builder states (<c>ProgramEmitter.Emit</c>, kb/Work PB6980): its declared types, and an empty body at the module's top level.
+/// The lowering's result, the root of the emit tree every back end prints: the bound
+/// compilation lowered once. <see cref="Declaration"/> holds the module's declarations as nodes and <see cref="Units"/> hold the rest, one per emitted unit, each a value
+/// the program shell's builder states (<c>ProgramEmitter.Emit</c>): its declared types, and an empty body at the module's top level.
 /// </summary>
 /// <param name="Units">The units in the order the program is written: each interface, class and skeleton, each program class, the host entries, the module trailer and
 /// the atom table.</param>
@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// against the referenced assemblies; the IL emitter references the type by its identity and reads its members from that assembly's metadata.</param>
 public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration, ImmutableArray<OoType> OoTypes = default);
 
-/// <summary>An object class or interface of another assembly that the tree names as a <see cref="ModuleType"/> (<see cref="EmitModule.OoTypes"/>; DESIGN-external-repository
-/// §10.1, §10.2).</summary>
+/// <summary>An object class or interface of another assembly that the tree names as a <see cref="ModuleType"/> (<see cref="EmitModule.OoTypes"/>).
+/// </summary>
 /// <param name="Name">The qualified name a <see cref="ModuleType"/> states it by.</param>
 /// <param name="Home">Its metadata identity: the simple name of the assembly that declares it, its namespace there and its type name.</param>
 public sealed record OoType(string Name, TypeRef Home);
@@ -32,7 +32,7 @@ public sealed record OoType(string Name, TypeRef Home);
 /// <param name="Body">The code the unit leaves at the module's top level: the empty block of a unit that only declares its <paramref name="Types"/>, the one body the IL emitter emits (a fragment a test prints alone may hold the statements it prints).</param>
 /// <param name="SelfType">The qualified name of the type whose body the unit's code stands in, or null for a unit that stands in none (the module header and trailer): the context a
 /// converted node's C# is spelled in, where a static field of that type is its bare name. The program class's units name it until the program shell converts and the declarations
-/// state the context themselves (PB6838 P2).</param>
+/// state the context themselves.</param>
 /// <param name="Types">The qualified names of the module's declared types (<see cref="ModuleDecl.Types"/>, a top-level one by its name) the unit prints AFTER its body, in this order: a
 /// converted family's declarations stand in the unit that holds the text around them, so the program is written in the order it always was. Default for a unit
 /// that prints none.</param>

@@ -7,11 +7,11 @@ using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingMatcher;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>A cursor over the text-words of ONE COPY or REPLACE statement — the parser of their general formats
+/// <summary>A cursor over the text-words of one COPY or REPLACE statement: the parser of their general formats
 /// (§2023:7.2.3.2 / §2023:7.2.4.2) reads through it. Separator commas and semicolons "may be used anywhere the separator
 /// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
 /// reported; recovery (<see cref="ExpectSeparatorPeriod"/>) skips to the statement's separator period.
-/// <para>⛔ A LITERAL ITS LINE ENDS INSIDE IS NAMED WHERE IT IS CONSUMED. The text-word scanner makes
+/// <para>A literal its line ends inside is named where it is consumed. The text-word scanner makes
 /// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 SR1) and §2023:6.4.2 let a literal stay open at
 /// a line's end only where a continuation line continues it, and the reference-format stage has joined every one that
 /// was), so a COPY or REPLACE statement holding one has lost the rest of its line: <c>COPY "ABC</c> drew COBOL2450 "not
@@ -29,12 +29,12 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
     /// Find the next COPY or REPLACE statement (<paramref name="keyword"/>) from <paramref name="startPos"/> (a
     /// position between statements): the next text-word that is that character-string (§2023:7.2.2.3 "A character-string is
     /// either a text-word or the word 'COPY'"). Both statements may appear anywhere a character-string may (§2023:7.2.3.3 SR1
-    /// / §2023:7.2.4.3 SR1) — after a level number (77 COPY K1W03.), after a data-name (01 TST-TEST COPY K101A.), inside a
-    /// statement (ADD COPY K1P01. TO …), after another statement on the same line (DISPLAY X. REPLACE …) — and because
+    /// / §2023:7.2.4.3 SR1), after a level number (77 COPY K1W03.), after a data-name (01 TST-TEST COPY K101A.), inside a
+    /// statement (ADD COPY K1P01. TO …), after another statement on the same line (DISPLAY X. REPLACE …), and because
     /// the search walks <see cref="TextWordScanner"/> words it can never match inside a literal, a comment, a compiler
     /// directive line, or a longer word (COPYSECT-1, REPLACE-FLAG).
-    /// <para>A keyword glued behind a period, comma or semicolon (<c>PIC X.COPY BK.</c>) is not a text-word at all —
-    /// those characters separate only when a space follows (§2023:8.3.5 SR2 and SR3) — so it is not a statement; it is the
+    /// <para>A keyword glued behind a period, comma or semicolon (<c>PIC X.COPY BK.</c>) is not a text-word at all,
+    /// those characters separate only when a space follows (§2023:8.3.5 SR2 and SR3), so it is not a statement; it is the
     /// SR2 mistake ("shall be preceded by a space"), and <paramref name="onGlued"/> is told where it is so the caller
     /// can name the rule instead of leaving the downstream parser to trip over the word.</para>
     /// </summary>
@@ -52,13 +52,13 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         return -1;
     }
 
-    /// <summary>The COPY or REPLACE statement that <paramref name="text"/> ENDS INSIDE — its keyword and its position —
+    /// <summary>The COPY or REPLACE statement that <paramref name="text"/> ends inside (its keyword and its position)
     /// or null when every statement the text starts is finished. A statement ends at its separator period (§2023:7.2.3.4 GR6,
     /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing, so
     /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
     /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
-    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement", so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
-    /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from appearing.</summary>
+    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement", so the question has one answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
+    /// between a pair of pseudo-text delimiters: the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from appearing.</summary>
     internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
     {
         int pos = 0;
@@ -87,7 +87,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         public bool HasError { get; private set; }
 
         /// <summary>The next text-word, not consumed, stepping over separator commas and semicolons and compiler
-        /// directive lines (<see cref="TextWord.IsSpaceForMatching"/> — each stands where a separator space may).</summary>
+        /// directive lines (<see cref="TextWord.IsSpaceForMatching"/>, each stands where a separator space may).</summary>
         public bool TryPeek(out TextWord word) => PeekFrom(Pos, out word);
 
         /// <summary>The text-word after <paramref name="word"/> (one <see cref="TryPeek"/> returned), not consumed, stepping
@@ -108,7 +108,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
             return false;
         }
 
-        /// <summary>The next text-word of any kind, consumed — how a pseudo-text body is read.</summary>
+        /// <summary>The next text-word of any kind, consumed: how a pseudo-text body is read.</summary>
         public bool TryTake(out TextWord word)
         {
             int p = Pos;

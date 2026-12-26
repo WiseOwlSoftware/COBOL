@@ -22,7 +22,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
 
     private EditionContext Edition { get; } = edition;
 
-    /// <summary>Capture one file-control COLLATING SEQUENCE clause as written (ISO §2023:12.4.5.7) — resolved to per-key
+    /// <summary>Capture one file-control COLLATING SEQUENCE clause as written (ISO §2023:12.4.5.7): resolved to per-key
     /// weight tables post-build in <see cref="ResolveFileCollating"/> (the keys are not yet bound here). Format 2 is
     /// OF-led; Format 1 is the FOR-split or the IS alphabet-name-1 [alphabet-name-2] form.</summary>
     internal void CaptureFileCollating(FileModel file, Core.FileCollatingSequenceClauseContext ctx)
@@ -30,7 +30,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
         using var _ = Edition.At(ctx);
         if (ctx.OF() is not null)   // Format 2 (key-level): OF {key}… IS alphabet-name-3
         {
-            // Each key through the ONE data-name-n capture: qualified names are legal (§2023:8.4.2.2.1),
+            // Each key through the one data-name-n capture: qualified names are legal (§2023:8.4.2.2.1),
             // and SR6's "shall not be subscripted" is refused by name there.
             var keys = ctx.dataReference()
                 .Select(d => _host.DataNameOperands.ClauseDataNameSubscripted(d, "COLLATING SEQUENCE OF", SubscriptedClauseOperand.KeyCollatingSequence, _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2014:12.4.4.6.2 SR6)", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2023:12.4.5.7.3 SR6)")))
@@ -41,7 +41,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             _host.SpecialNames.UseAlphabetName(ctx.cobolWord(0));   // the clause's §2023:8.3.2.2 use
             return;
         }
-        if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
+        if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3: at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
             $"file '{file.DisplayName}' COLLATING SEQUENCE", new("12.4.5.7.2 Format 1", "12.4.4.6.1 Format 1", "12.3.4.6.1 Format 1"), ConstructRegistry.Row(Constructs.FileCollatingClause2002));
@@ -53,13 +53,13 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
     }
 
     /// <summary>Resolve each INDEXED key's collating-weight table from the file's §2023:12.4.5.7 COLLATING SEQUENCE
-    /// clauses (post-build — the keys are bound by now). Per §2023:12.4.5.7.4 the sequence for a key is, in order: (GR6)
+    /// clauses (post-build, the keys are bound by now). Per §2023:12.4.5.7.4 the sequence for a key is, in order: (GR6)
     /// a Format-2 clause naming it; else (GR2/GR3) the Format-1 default for the key's CLASS; else (GR4/GR5) the
-    /// native sequence of that class (null weights = ordinal) — see <see cref="ResolveKeyCollating"/>. The clause's
-    /// syntax rules are screened HERE, as written and before any key is resolved: SR3 (one file-level clause),
+    /// native sequence of that class (null weights = ordinal), see <see cref="ResolveKeyCollating"/>. The clause's
+    /// syntax rules are screened here, as written and before any key is resolved: SR3 (one file-level clause),
     /// SR1/SR2 (the Format-1 alphabets' classes), SR4/SR5 (Format-2 names are declared keys), SR7 (alphabet-name-3
     /// against each named key's class) and SR8 (a key in at most one clause).
-    /// <para>⛔ SR1/SR2 ARE RULES ABOUT THE CLAUSE, NOT ABOUT THE KEYS IT REACHES. They are NOT
+    /// <para>SR1/SR2 are rules about the clause, not about the keys it reaches. They are not
     /// checked lazily, inside the per-key resolution: an alphabet-name-1 that every key's Format-2 clause
     /// shadowed would never be looked at (`COLLATING SEQUENCE IS NOSUCH` would compile clean) and alphabet-name-2 would never be
     /// read at all.</para></summary>
@@ -70,12 +70,12 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             Edition.Error(DiagnosticArms.FileCollatingKey.AtMostOneFileLevelCollating, file.DisplayName);
         if (file.FileLevelCollating is null && file.KeyLevelCollating.Count == 0) return;   // no clause → native
 
-        // ⛔ THIS IS §2023:12.4.5.2 SR8's FIRST SENTENCE over the collating-sequence-clause operand, not §2023:12.4.5.7.1.
-        // The clause appears ONLY in §2023:12.4.5.1's Format 1 (indexed), so writing it specifies Format 1, and SR8 —
-        // "Format 1 shall be specified only for an indexed file" — is the sentence that forbids it elsewhere.
-        // §2023:12.4.5.7.1 is the clause's GENERAL paragraph ("…for an indexed file"), which is descriptive prose and
-        // states no obligation, so it is not cited as a rule. The rule's other operands — the RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses —
-        // are rows of FileControlKeyRules; this one stays here because the test is also the GUARD that stops the
+        // This IS §2023:12.4.5.2 SR8's FIRST SENTENCE over the collating-sequence-clause operand, not §2023:12.4.5.7.1.
+        // The clause appears only in §2023:12.4.5.1's Format 1 (indexed), so writing it specifies Format 1, and SR8
+        // ("Format 1 shall be specified only for an indexed file") is the sentence that forbids it elsewhere.
+        // §2023:12.4.5.7.1 is the clause's general paragraph ("…for an indexed file"), which is descriptive prose and
+        // states no obligation, so it is not cited as a rule. The rule's other operands (the RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses)
+        // are rows of FileControlKeyRules; this one stays here because the test is also the guard that stops the
         // rest of this method (there are no keys on a non-indexed file to resolve alphabets for), and splitting
         // a guard from its report would leave the resolution running on an entry it has already refused.
         if (file.Organization != FileOrganization.Indexed)
@@ -85,17 +85,17 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             return;
         }
 
-        // SR4/SR5: every Format-2 operand shall name a declared RECORD KEY or ALTERNATE RECORD KEY of this file — SR4
+        // SR4/SR5: every Format-2 operand shall name a declared RECORD KEY or ALTERNATE RECORD KEY of this file, SR4
         // a data-name-1 key, SR5 a SOURCE-form key by its record-key-name. A data-name operand is a qualified
-        // data-name, so it is RESOLVED — §2023:8.4.2.2 over the file's key items — and compared by ITEM:
+        // data-name, so it is resolved (§2023:8.4.2.2 over the file's key items) and compared by item:
         // two files' keys may share a name, and only qualification tells them apart.
         var fileKeys = new List<RecordKey>();
         if (file.PrimeKey is { } pk) fileKeys.Add(pk);
         fileKeys.AddRange(file.AlternateKeys.Select(a => a.Key));
         // SR8: "Neither data-name-1 nor record-key-name-1 shall be specified in more than one COLLATING SEQUENCE
-        // clause." The boundary is the CLAUSE, and the screen is per OPERAND *within* it: §2023:12.4.5.7.2's Format-2
+        // clause." The boundary is the clause, and the screen is per operand *within* it: §2023:12.4.5.7.2's Format-2
         // figure is `OF { data-name-1 | record-key-name-1 } … IS alphabet-name-3`, and by §2023:5.2.7 the ellipsis
-        // applies to the brace group, so ONE clause may list the same key twice — and one clause is never "more
+        // applies to the brace group, so one clause may list the same key twice, and one clause is never "more
         // than one". Hence the shared ConstructOperandRegister (the clause is the construct), never a HashSet
         // hoisted out of the clause loop: that screened per operand across ALL clauses at once and rejected
         // `COLLATING SEQUENCE OF IX-KEY IX-KEY IS ALPHA-X` with a diagnostic the program itself falsified
@@ -110,14 +110,14 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             foreach (var k in keys)
             {
                 string written = k.Operand.Written;
-                if (_host.State.Clauses.RefusedClauseOperands.Contains(k.Operand.Name)) continue;   // SR6 / shape — refused at capture
+                if (_host.State.Clauses.RefusedClauseOperands.Contains(k.Operand.Name)) continue;   // SR6 / shape: refused at capture
                 k.Key = CollatingKeyNamed(file, k, fileKeys, written);
                 if (k.Key is null) continue;
-                if (namedIn.Register(k.Key) is ConstructOperand.Duplicate)   // an EARLIER clause named it
+                if (namedIn.Register(k.Key) is ConstructOperand.Duplicate)   // an earlier clause named it
                     Edition.Error(DiagnosticArms.FileCollatingKey.KeyNamedMoreThanOneCollating, file.DisplayName, written);
             }
-            namedIn.EndConstruct();   // the clause is complete — a repeat from here on is across clauses
-            // SR7 — alphabet-name-3 against the class of EACH key the clause names: "When the class of data-name-1
+            namedIn.EndConstruct();   // the clause is complete (a repeat from here on is across clauses
+            // SR7) alphabet-name-3 against the class of each key the clause names: "When the class of data-name-1
             // or record-key-name-1 is national, alphabet-name-3 shall reference an alphabet that defines a national
             // collating sequence; otherwise, alphabet-name-3 shall reference an alphabet that defines an
             // alphanumeric collating sequence." An undeclared alphabet breaks both halves and is said once.
@@ -135,7 +135,7 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
                         IsNationalKey(key) ? "a national" : "an alphanumeric", fault);
         }
 
-        // SR1/SR2 — the Format-1 alphabet names, screened as WRITTEN, whatever keys they end up reaching.
+        // SR1/SR2: the Format-1 alphabet names, screened as written, whatever keys they end up reaching.
         if (file.FileLevelCollating is var (alnum, nat))
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
@@ -151,22 +151,22 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
             file.AlternateKeyCollations.Add(ResolveKeyCollating(file, alt.Key));
     }
 
-    /// <summary>A record key's CLASS for §2023:12.4.5.7 — national when the key is category national (a PIC N item or a
+    /// <summary>A record key's CLASS for §2023:12.4.5.7: national when the key is category national (a PIC N item or a
     /// GROUP-USAGE NATIONAL group), alphanumeric otherwise. Only keys §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2 admit
     /// (alphanumeric or national) reach a caller.</summary>
     private bool IsNationalKey(RecordKey key) => !ItemCategory.IsAlphanumeric(key.CategorySource, Edition.Edition);
 
-    /// <summary>The RECORD KEY or ALTERNATE RECORD KEY one key-level COLLATING SEQUENCE operand names — ISO
+    /// <summary>The RECORD KEY or ALTERNATE RECORD KEY one key-level COLLATING SEQUENCE operand names, ISO
     /// §2023:12.4.5.7.3 SR4: "shall be a name specified as the data-name in an ALTERNATE RECORD KEY clause or in a
     /// RECORD KEY clause in the file control entry", SR5: "Record-key-name-1 shall be a name specified as a
-    /// record-key-name in an ALTERNATE RECORD KEY clause or in a RECORD KEY clause in the file control entry" — or
-    /// null, REPORTED, when it names none (kb/Work PB1099).
-    /// <para>⛔ BOTH READINGS IN ONE COUNTED SET (kb/Work PB1099). The operand position admits
+    /// record-key-name in an ALTERNATE RECORD KEY clause or in a RECORD KEY clause in the file control entry", or
+    /// null, reported, when it names none.
+    /// <para>Both readings in one counted set. The operand position admits
     /// data-name-1 or record-key-name-1, and §2023:8.3.2.2 lets one word be both, so the record-key-names this entry
     /// declares (<see cref="FileNames.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
     /// qualifier) and the qualified data-names resolved by §2023:8.4.2.2 and narrowed to this file's data-name-1 key
-    /// items are ONE candidate set: qualification is what separates two files' same-named keys (the case that used
-    /// to be a parse error), and a reference that still leaves two readings is ambiguous (§2023:8.4.2.2.3 SR1) — never
+    /// items are one candidate set: qualification is what separates two files' same-named keys (the case that used
+    /// to be a parse error), and a reference that still leaves two readings is ambiguous (§2023:8.4.2.2.3 SR1), never
     /// "the record-key-name first". A key clause whose own operand failed to resolve has already been reported, so
     /// an operand naming it is not reported a second time as "not a key"
     /// (<see cref="FileNames.DeclaresUnresolvedKeyNamed"/>: one fault, one verdict).</para></summary>
@@ -190,23 +190,23 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
     }
 
     /// <summary>Resolve one key's collating sequence BY THE KEY'S CLASS (§2023:12.4.5.7.4): a Format-2 alphabet naming
-    /// the key wins (GR6); else the Format-1 alphabet of the key's class — alphabet-name-1 for a key of class
+    /// the key wins (GR6); else the Format-1 alphabet of the key's class, alphabet-name-1 for a key of class
     /// alphanumeric (GR2), alphabet-name-2 for a key of class national (GR3); else that class's native sequence
-    /// (GR4/GR5 — null, ordinal). An alphabet whose class the screen above refused resolves to native (the compile
+    /// (GR4/GR5, null, ordinal). An alphabet whose class the screen above refused resolves to native (the compile
     /// has already failed).
-    /// <para>⛔ THE ALPHABET IS PICKED BY KEY CLASS: a key that took <c>keyLevel ?? FileLevelCollating.Alnum</c> regardless would let an
-    /// alphanumeric alphabet re-order — and re-judge the uniqueness of — a NATIONAL key (a spurious '22' on a
+    /// <para>The alphabet is picked by key CLASS: a key that took <c>keyLevel ?? FileLevelCollating.Alnum</c> regardless would let an
+    /// alphanumeric alphabet re-order, and re-judge the uniqueness of, a NATIONAL key (a spurious '22' on a
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> would be stored and never read, silently.</para>
-    /// <para>Either class's alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
-    /// owner decision Q3 (determination L8), a LOCALE sequence — which the connector compares the key's character
-    /// positions under. An alphabet that is the native sequence of its class (NATIVE, UCS-4 —
+    /// <para>Either class's alphabet resolves to its <see cref="AlphabetDef"/>, a literal-phrase table or, per
+    /// owner decision Q3 (determination L8), a LOCALE sequence, which the connector compares the key's character
+    /// positions under. An alphabet that is the native sequence of its class (NATIVE, UCS-4,
     /// <see cref="AlphabetDef.IsIdentity"/>) resolves to native.</para></summary>
     private AlphabetDef? ResolveKeyCollating(FileModel file, RecordKey? key)
     {
         if (key is null || !ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)) return null;   // SR2 has refused it
         bool national = IsNationalKey(key);
         CollatingAlphabet? alphabet = null;
-        // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
+        // GR6: the FIRST key-level clause naming this key item (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
         foreach (var clause in file.KeyLevelCollating)
             if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = clause.Alphabet; break; }
         if (alphabet is null && file.FileLevelCollating is { } fileLevel)

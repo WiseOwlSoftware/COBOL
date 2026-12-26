@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// A run unit's use of its terminal's screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The screen and the screen
+/// A run unit's use of its terminal's screen. The screen and the screen
 /// mode belong to the terminal (<see cref="TerminalSession"/>); the run unit joins its terminal's session at its first screen
 /// statement and leaves it when it ends. A program with no screen statement joins nothing and never asks its terminal for
 /// anything.

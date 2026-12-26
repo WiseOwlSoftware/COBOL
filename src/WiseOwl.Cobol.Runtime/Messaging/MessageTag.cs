@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>The party a <see cref="MessageTag"/> names (ISO §2023:3.120 message requestor and message server; §2023:8.8.4.2.14).</summary>
 public enum MessageParty
 {
-    /// <summary>No party: the NULL content (ISO §2023:8.4.3.10.4 GR4 — "guaranteed not to represent a message server or message requestor").</summary>
+    /// <summary>No party: the NULL content (ISO §2023:8.4.3.10.4 GR4, "guaranteed not to represent a message server or message requestor").</summary>
     None = 0,
     /// <summary>A message server, named by its server name.</summary>
     Server,
@@ -17,7 +17,7 @@ public enum MessageParty
 }
 
 /// <summary>
-/// The message-tag carrier (ISO §2023:13.18.60.4 GR9 — "The class and category of a message-tag data item are message-tag";
+/// The message-tag carrier (ISO §2023:13.18.60.4 GR9, "The class and category of a message-tag data item are message-tag";
 /// §2023:8.5.2.9, <c>docs/rearchitecture/DESIGN-message-control.md</c> §4.2). The standard leaves the
 /// alignment, representation and size of a message-tag data item to the implementor (Annex A.1 item 212, the
 /// documented determination <c>DOC-A.1-212</c>): the item occupies 8 character positions, which hold its token
@@ -26,7 +26,7 @@ public enum MessageParty
 /// identity, and the message's serial number. <see cref="Null"/> (the default) is the value with no party
 /// (§2023:8.4.3.10.3 SR1b, §2023:8.4.3.10.4 GR4). Only the message control system makes a non-null tag; a program copies tags
 /// (SET, a strongly-typed group MOVE, a parameter, a message) and compares them.</para>
-/// <para>⛔ A <c>readonly struct</c>, NOT a record: C# has no <c>==</c> an emitter could mistake for §2023:8.8.4.2.14's
+/// <para>A <c>readonly struct</c>, not a record: C# has no <c>==</c> an emitter could mistake for §2023:8.8.4.2.14's
 /// equality, which <see cref="SameParty"/> alone decides.</para>
 /// </summary>
 [GeneratedCodeCallable]

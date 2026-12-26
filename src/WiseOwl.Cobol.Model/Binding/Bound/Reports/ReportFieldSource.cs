@@ -14,21 +14,21 @@ public closed record ReportFieldSource
     /// <summary>The words the SOURCE operand writes, or null for a literal and a sum counter: which VARYING counters it names.</summary>
     public WrittenWords? Words { get; init; }
 
-    /// <summary>The operand-evaluation steps the SOURCE operand's value needs before each evaluation — a function
-    /// activation, a §2023:15.4 subscript temporary store — or null. Bound with the operand, outside every
+    /// <summary>The operand-evaluation steps the SOURCE operand's value needs before each evaluation (a function
+    /// activation, a §2023:15.4 subscript temporary store) or null. Bound with the operand, outside every
     /// statement, and run by the compose before the placement that reads the value and by a rolled addition before it
     /// adds it (§2023:13.18.53.4 GR1/GR2, §2023:13.18.54.4 GR6).</summary>
     public IReadOnlyList<BoundStatement>? Steps { get; set; }
 }
 
-/// <summary>ONE format-4 VALUE clause operand (raw operand text — figurative word or literal; ISO §2023:13.18.63.2
-/// format 4). A multi-operand clause contributes one of these PER OPERAND to
-/// <see cref="ReportFieldModel.Sources"/> — the raw text of the operands is never glued together.</summary>
+/// <summary>One format-4 VALUE clause operand (raw operand text, figurative word or literal; ISO §2023:13.18.63.2
+/// format 4). A multi-operand clause contributes one of these per operand to
+/// <see cref="ReportFieldModel.Sources"/>: the raw text of the operands is never glued together.</summary>
 public sealed record FieldValueSource(string Raw) : ReportFieldSource;
 
-/// <summary>A SOURCE clause <b>identifier-1</b> (ISO §2023:13.18.53.2), kept as the WRITTEN REFERENCE and bound in the
-/// PROCEDURE phase through the ONE operand binder a MOVE's sending operand takes (<c>OperandBinder.FieldOperand</c>)
-/// — which is §2023:13.18.53.4 GR1's "sending operand of an implicit MOVE statement" said as code. That one binder is the
+/// <summary>A SOURCE clause <b>identifier-1</b> (ISO §2023:13.18.53.2), kept as the written reference and bound in the
+/// PROCEDURE phase through the one operand binder a MOVE's sending operand takes (<c>OperandBinder.FieldOperand</c>),
+/// which is §2023:13.18.53.4 GR1's "sending operand of an implicit MOVE statement" said as code. That one binder is the
 /// only place that knows every shape an identifier-1 can have: a subscript, a reference-modification, a LINE-COUNTER
 /// or PAGE-COUNTER of this or another report (§2023:8.4.2.2.3 SR9/SR10), a sum counter of the current report (§2023:13.18.53.3
 /// SR4), a VARYING counter in scope (§2023:13.18.64.3 SR2) and a constant-name (§2023:13.10.3 SR2).
@@ -56,13 +56,13 @@ public sealed record FieldReferenceSource(string Written) : ReportFieldSource
 }
 
 /// <summary>A SOURCE clause operand that is an <b>arithmetic-expression-1</b> (ISO §2023:13.18.53.2), or an
-/// identifier-1 written WITH the ROUNDED phrase — §2023:13.18.53.3 SR5: "If identifier-1 is specified with the
+/// identifier-1 written WITH the ROUNDED phrase, §2023:13.18.53.3 SR5: "If identifier-1 is specified with the
 /// ROUNDED phrase, it is considered to be an arithmetic-expression." Its rule is §2023:13.18.53.4 GR2:
 /// "Arithmetic-expression-1 specifies the operand of an implicit COMPUTE statement that is executed implicitly
 /// whenever the associated item is printed. If the ROUNDED phrase is specified, the implicit COMPUTE statement
 /// has the corresponding ROUNDED phrase."
-/// <para>The operand is kept as WRITTEN (<c>ClauseSyntax.SourceExpressions</c>) and bound in the PROCEDURE phase through the ONE expression
-/// binder — the same route the SUM addend takes, and for the same reason: a subscript may
+/// <para>The operand is kept as written (<c>ClauseSyntax.SourceExpressions</c>) and bound in the PROCEDURE phase through the one expression
+/// binder, the same route the SUM addend takes, and for the same reason: a subscript may
 /// be an index-name or an expression and has no value at data bind.</para></summary>
 public sealed record FieldComputeSource(string Written) : ReportFieldSource
 {
@@ -78,11 +78,11 @@ public sealed record FieldComputeSource(string Written) : ReportFieldSource
     public bool Rejected { get; set; }
 
     /// <summary>The rounding mode the ROUNDED phrase selects (§2023:14.7.4.3), resolved in the procedure phase
-    /// through the ONE <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
+    /// through the one <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
     public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
 }
 
-/// <summary>The printable face of a SUM entry (ISO §2023:13.18.54.4 GR4 — the sum counter acts as the source item).
-/// <paramref name="CounterId"/> is the counter's ENTRY ORDINAL (GR1; <see cref="ReportSumModel.Id"/>), never a
-/// data-name — two entries may legally carry the same one.</summary>
+/// <summary>The printable face of a SUM entry (ISO §2023:13.18.54.4 GR4, the sum counter acts as the source item).
+/// <paramref name="CounterId"/> is the counter's entry ordinal (GR1; <see cref="ReportSumModel.Id"/>), never a
+/// data-name: two entries may legally carry the same one.</summary>
 public sealed record FieldSumSource(int CounterId) : ReportFieldSource;

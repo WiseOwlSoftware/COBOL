@@ -19,7 +19,7 @@ internal enum EndpointKind : byte
     Terminal = (byte)'T',
 }
 
-/// <summary>An <c>Endpoints</c> row: whether the endpoint is enabled, and what the definitions last said of it (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store").</summary>
+/// <summary>An <c>Endpoints</c> row: whether the endpoint is enabled, and what the definitions last said of it.</summary>
 internal sealed record EndpointRow(bool Enabled, string? Key, int? Capacity, string? DeliverTo, string? Source)
 {
     internal byte[] Encode()
@@ -55,7 +55,7 @@ internal sealed record EndpointRow(bool Enabled, string? Key, int? Capacity, str
 }
 
 /// <summary>The <c>Meta</c> row: the store's identity, the next message serial, the SHA-256 of the <c>mcs.json</c> the store was seeded from, and the three bell counters
-/// (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"; the counters are the bell's, §9 item 4).</summary>
+/// (the counters are the bell's, §9 item 4).</summary>
 internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] DefinitionsHash, ulong BackstopFires, ulong BackstopFinds, ulong BellUnavailable)
 {
     private const int IdentityBytes = 16, HashBytes = 32, Size = IdentityBytes + sizeof(ulong) + HashBytes + 3 * sizeof(ulong);
@@ -84,7 +84,7 @@ internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] Definit
 }
 
 /// <summary>
-/// ⛔ THE MCS'S LOGICAL TABLES over the one B+ tree of the paged store (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"): the first key byte is a tag
+/// The MCS'S logical tables over the one B+ tree of the paged store: the first key byte is a tag
 /// and each tag is one table. Keys are big-endian, names are UTF-8, a queue path is its level names each followed by the byte 0x01, and a serial is the 8-byte big-endian
 /// value of <see cref="Meta"/>'s next serial. A node's own messages (path, 0x00, serial) sort before its children's (path, a name, 0x01, ...), children sort by name and
 /// serials first in, first out, so the next message of a designated structure is the first <c>QueueMessages</c> key at or after the structure's prefix: one seek

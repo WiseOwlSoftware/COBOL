@@ -20,7 +20,7 @@ internal enum TypeNameCarried
     RestrictedPointer,
 }
 
-/// <summary>The type-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 11): its
+/// <summary>The type-names of one source element: its
 /// own type declarations, each method's (held by its <see cref="MethodTier"/>, read through <see cref="TieredNames{T}"/>'s one
 /// precedence), the containers' GLOBAL ones, and the lapsed members a referenced type declaration contributes to the data-name,
 /// index-name and condition-name candidates (§2023:8.4.2.2.1 SR4). The element's table composes it (<see cref="SymbolTable.Types"/>);
@@ -44,7 +44,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>Every GLOBAL type declaration of a containing program, a nearer one of its name included. "All data-names … subordinate
     /// to a global name are global names" (§2023:8.4.6.2.2), so the members of one a TYPE clause references are other definitions
-    /// here too, each at its container's distance (<see cref="ForestSlice.DeclaringDepth"/>; kb/Work PB7704).</summary>
+    /// here too, each at its container's distance (<see cref="ForestSlice.DeclaringDepth"/>).</summary>
     private readonly List<DataItem> _inheritedDeclarations = [];
 
     /// <summary>The members of every type declaration of this element a TYPE clause references, by name: §2023:8.4.2.2.1 SR4's
@@ -86,7 +86,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>The type declaration the type-name <paramref name="carrier"/> holds as text names (<paramref name="which"/>), in the
     /// scope of the element whose entry writes it, or null when it names none (the caller states the
     /// rule its position breaks). A name a SYMBOL carries is resolved by the table from the symbol
-    /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 6").</summary>
+    /// .</summary>
     internal DataItem? TypeDeclarationOf(DataItem carrier, TypeNameCarried which) =>
         (which switch
         {
@@ -107,7 +107,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
-    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first,
+    /// <summary>The one type-name lookup, in the binder's active scope: a METHOD's own declaration first,
     /// and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one, unless a nearer source element declares the word as anything else
@@ -161,10 +161,10 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         _lapsedTypeMembers = index;
     }
 
-    /// <summary>⛔ ISO §2023:8.4.2.2.1 RULE 4, IN THE ONE PLACE EVERY DATA-NAME LOOKUP READS. "Qualification of a
+    /// <summary>ISO §2023:8.4.2.2.1 rule 4, in the one place every data-name lookup reads. "Qualification of a
     /// user-defined name is required unless … 4) Any other definition of the name is subordinate to a type declaration entry for
     /// which the type-name is not referenced in any TYPE clause in the source unit." A type declaration's members are off the
-    /// name index (§2023:13.18.58.4 GR1), which IS the exemption while the type is unreferenced; once any TYPE clause names it
+    /// name index (§2023:13.18.58.4 GR1), which is the exemption while the type is unreferenced; once any TYPE clause names it
     /// (<see cref="DataItem.ReferencedByTypeClause"/>) its members are "other definitions" again, so they join
     /// <paramref name="storage"/> (the name's storage definitions, never empty) as candidates that COUNT for the uniqueness
     /// verdict and never resolve alone (<see cref="SymbolTable.DataNameCandidates"/>). A member a candidate is a copy of
@@ -183,9 +183,9 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         return merged ?? storage;
     }
 
-    /// <summary>The INDEX-NAME arm of <see cref="WithLapsedTypeMembers"/>: an INDEXED BY name written on a member of a referenced
+    /// <summary>The index-name arm of <see cref="WithLapsedTypeMembers"/>: an INDEXED BY name written on a member of a referenced
     /// type declaration is "another definition of the name" (§2023:8.4.2.2.1 SR4) exactly as the member's data-name is, so it
-    /// COUNTS against <paramref name="declared"/> (the reference's qualified index survivors) when <paramref name="qualifies"/>
+    /// counts against <paramref name="declared"/> (the reference's qualified index survivors) when <paramref name="qualifies"/>
     /// reaches it, and only while at least one declared survivor exists (such a member declares no index cell to resolve to). A
     /// member a survivor's table is a copy of is that survivor's own definition, and one of a source element farther out than the
     /// survivors' is hidden by them (§2023:8.4.6.2.1 GR3).</summary>
@@ -225,7 +225,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
             .SelectMany(RecordTree.DescendantsOf).Where(m => m.CobolName is { } n && NameKeys.Key(n) == name);
     }
 
-    /// <summary>The CONDITION-NAME arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
+    /// <summary>The condition-name arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
     /// user-defined word, and a type declaration's level-88 entries are "part of the type declaration of that type"
     /// (§2023:13.18.58.4 GR1), off the condition-name index exactly as its data members are off the data-name index. Once the type
     /// is referenced by a TYPE clause they COUNT against <paramref name="registered"/> (never empty), except one a registered

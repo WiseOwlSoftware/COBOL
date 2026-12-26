@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ HOW THE C# PRINTER SPELLS A TYPE (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3: the tree states identity, the printer states spelling). A primitive is its C# keyword
+/// How the C# printer spells a TYPE (the tree states identity, the printer states spelling). A primitive is its C# keyword
 /// (or <c>Int128</c> / <c>UInt128</c>, which the generated file's <c>using System;</c> brings in); a runtime type of the namespace the generated file imports
 /// (<c>WiseOwl.Cobol.Runtime</c>) is its simple name, every other runtime or base-library type is <c>global::</c>-qualified; a type the module declares is its qualified name, one another module declares its full name from <c>global::</c>; a generic
 /// instance is its definition's name over the arguments. These are the spellings the emitters wrote as text before the conversion, so a converted site prints as it did.
@@ -41,7 +41,7 @@ internal static class CSharpTypeText
     /// <summary>The C# spelling of a namespace, or of a type's full name, that metadata names <paramref name="clrName"/>: every segment that is a C# reserved keyword is written
     /// <c>@</c>-escaped (the module <c>Cobol.class</c> is declared <c>namespace Cobol.@class;</c>). A module's namespace is the one emitted name not allocated in a scope that refuses a
     /// keyword (<see cref="CsNames.ModuleNamespaceOf"/>), so its spelling is formed here, once, for the declaration, for an import and for a reference to a type of another module
-    /// (kb/Work PB6338).</summary>
+    /// .</summary>
     public static string Namespace(string clrName) =>
         string.Join('.', clrName.Split('.').Select(static s => CsNames.CSharpReservedKeywords.Contains(s) ? "@" + s : s));
 

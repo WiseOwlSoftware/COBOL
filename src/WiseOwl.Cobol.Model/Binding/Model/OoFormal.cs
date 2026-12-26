@@ -5,18 +5,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One resolved USING formal: the LINKAGE item, the 0-based positional slot, the emitted C# parameter name
 /// (the argument's carrier), and whether the
-/// procedure division header specifies the OPTIONAL phrase for it (ISO §2023:14.2.1 general format; §2023:14.2.3 GR3 — what §2023:14.9.23.3 SR18 and
+/// procedure division header specifies the OPTIONAL phrase for it (ISO §2023:14.2.1 general format; §2023:14.2.3 GR3, what §2023:14.9.23.3 SR18 and
 /// §2023:14.8.2.1 read, and what §2023:9.3.8.2.3 GR8 compares between a method and its prototype). <paramref name="ByValue"/>
-/// is the passing mode of the formal — the BY VALUE phrase specified or implied for it (§2023:14.2.1; §2023:14.2.3 GR4: "Both the
+/// is the passing mode of the formal, the BY VALUE phrase specified or implied for it (§2023:14.2.1; §2023:14.2.3 GR4: "Both the
 /// BY REFERENCE and the BY VALUE phrases are transitive"), what §2023:14.9.23.3 SR5 and §2023:14.9.23.4 GR6 select the argument's
 /// mode by and what §2023:9.3.8.2.3 GR1 compares ("consistent BY REFERENCE and BY VALUE specifications"). A BY VALUE
-/// formal crosses the method ABI exactly as a BY REFERENCE one does — the carrier, the area and the omitted flag —
-/// but the activator hands it a DETACHED cell and no area (never its own storage) and the method never copies it back
+/// formal crosses the method ABI exactly as a BY REFERENCE one does (the carrier, the area and the omitted flag)
+/// but the activator hands it a detached cell and no area (never its own storage) and the method never copies it back
 /// (§2023:14.2.3 GR10), so the mode is a fact of the binding, not a second C# signature.
-/// <para>⛔ THE FORMAL OCCUPIES ITS ARGUMENT'S STORAGE (ISO §2023:14.2.3 GR8, the method arm). The parameter is
-/// the argument's CARRIER (<c>ManagedPointer&lt;T&gt;</c>) plus its AREA (<see cref="AreaParam"/>, the cell the argument
+/// <para>The formal occupies its argument's storage (ISO §2023:14.2.3 GR8, the method arm). The parameter is
+/// the argument's carrier (<c>ManagedPointer&lt;T&gt;</c>) plus its AREA (<see cref="AreaParam"/>, the cell the argument
 /// lives in, or null), exactly the pair a program's <c>CobolArg</c> carries. A <paramref name="CarrierResident"/>
-/// formal (an elementary one no other LINKAGE entry REDEFINES and whose ADDRESS OF is not taken — the program arm's
+/// formal (an elementary one no other LINKAGE entry REDEFINES and whose ADDRESS OF is not taken, the program arm's
 /// <c>LinkageBinder.FormalIsCarrierResident</c>) reads and writes through the carrier on every access: its access path
 /// starts at the method local <see cref="Carrier"/> (<see cref="DataItem.ResidentCarrier"/>) and steps through a
 /// <c>CarrierValueSegment</c>, while its <see cref="DataItem.ClrName"/> stays its name. Every other
@@ -25,8 +25,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed record OoFormal(DataItem Item, int Position, string ParamName, bool Optional = false, bool ByValue = false,
     bool CarrierResident = false)
 {
-    /// <summary>The method-local carrier a RESIDENT formal's references read and write — named by its identity, which the
-    /// backend spells where it declares the local (DESIGN-backend-abstraction §1.2, §1.3 L8). Only a
+    /// <summary>The method-local carrier a resident formal's references read and write: named by its identity, which the
+    /// backend spells where it declares the local (§1.3 L8). Only a
     /// <see cref="CarrierResident"/> formal's method declares it.</summary>
     public MethodLocal Carrier => new StatementLocal(StatementLocalRole.MethodFormalCarrier, Item.Uid);
 
@@ -36,7 +36,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     public string AreaPointerClrName => FormalCarrier.AreaPointerName(Item);
 
     /// <summary>The C# name of the formal's AREA parameter (<c>CellPointer?</c>): the cell area its argument occupies,
-    /// or null — positional, outside every COBOL-word family, like <see cref="OmittedFlag"/>.</summary>
+    /// or null, positional, outside every COBOL-word family, like <see cref="OmittedFlag"/>.</summary>
     public string AreaParam => $"__area{Position}";
 
     /// <summary>True for an AREA formal: its class was claimed onto a cell whose implicit data-address pointer IS
@@ -44,8 +44,8 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     /// cannot disagree about which formals are areas.</summary>
     public bool IsArea => FormalCarrier.IsAreaFormal(Item, CarrierResident);
 
-    /// <summary>The C# name of the formal's omitted-presence parameter — the METHOD arm of the one presence fact
-    /// (<see cref="OmittedProbe.MethodFlag"/>). EVERY formal carries one, not only an OPTIONAL
+    /// <summary>The C# name of the formal's omitted-presence parameter: the METHOD arm of the one presence fact
+    /// (<see cref="OmittedProbe.MethodFlag"/>). Every formal carries one, not only an OPTIONAL
     /// one: §2023:8.8.4.8.4 GR1c makes omission transitive through a forwarded formal whatever the receiving
     /// formal's own phrase, exactly as the program arm's null carrier is. The name is positional and outside
     /// every COBOL-word-derived family: every <c>ParamName</c> carries the <c>__formal_</c> tag

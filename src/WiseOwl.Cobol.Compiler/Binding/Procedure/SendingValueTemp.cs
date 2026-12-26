@@ -7,44 +7,44 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ <b>THE ONE MATERIALIZATION OF A SENDING VALUE</b>.
+/// <b>The one materialization of a sending VALUE</b>.
 ///
 /// <para><b>The rule, in two verbs.</b> ISO §2023:14.9.25.4 GR1 (MOVE): "If identifier-1 is reference-modified,
 /// subscripted, or is a function-identifier, the reference modifier, subscript, or function-identifier is
 /// evaluated only once, immediately before data is moved to the first of the receiving operands", and the rule
-/// then writes the required shape out as an EQUIVALENCE — <c>MOVE a (b) TO b, c (b)</c> is "equivalent to:
+/// then writes the required shape out as an equivalence, <c>MOVE a (b) TO b, c (b)</c> is "equivalent to:
 /// MOVE a (b) TO temp / MOVE temp TO b / MOVE temp to c (b) … where 'temp' is an intermediate result item
 /// provided by the implementor". ISO §2023:14.9.13.4 GR3 (EVALUATE): "At the beginning of the execution of the
 /// EVALUATE statement, each selection subject is evaluated and assigned a value, a range of values, or a truth
-/// value". Both sentences say ONE thing: <b>the sending value is materialized, once, before it is used.</b></para>
+/// value". Both sentences say one thing: <b>the sending value is materialized, once, before it is used.</b></para>
 ///
-/// <para><b>Why it is a mechanism and not two edits (CLAUDE.md rule 5).</b> Before this, neither verb had
-/// anywhere to PUT a value, so each re-ran the source EXPRESSION at every place it needed one — MOVE once per
+/// <para><b>Why it is a mechanism and not two edits.</b> Before this, neither verb had
+/// anywhere to put a value, so each re-ran the source expression at every place it needed one: MOVE once per
 /// receiver (<c>MoveEmitter.Emit</c>'s per-target loop re-rendered <c>BoundMove.Source</c> in all four
-/// <c>MoveKind</c> arms), EVALUATE once per selection pair and TWICE per THRU arm. The two defects had one
+/// <c>MoveKind</c> arms), EVALUATE once per selection pair and twice per THRU arm. The two defects had one
 /// cause, and the repair is the missing noun: an intermediate result item. Every future verb with one sender
 /// and many uses (<c>SET … TO</c>, <c>ADD … TO</c>, <c>STRING … INTO</c>) asks this class for one rather than
 /// growing its own hoist.</para>
 ///
-/// <para><b>The item's description is the OPERAND's own</b>, so the store into it is an identity move and the
+/// <para><b>The item's description is the operand's own</b>, so the store into it is an identity move and the
 /// equivalence is exact rather than approximate:</para>
 /// <list type="bullet">
 ///   <item><b>A data item</b> (<see cref="BoundFieldOperand"/> over an undecorated place,
-///     <see cref="BoundCurrentRecord"/>) — the item's description, cloned. <c>CompilerTemps.Create</c>
+///     <see cref="BoundCurrentRecord"/>), the item's description, cloned. <c>CompilerTemps.Create</c>
 ///     copies the PICTURE and the description clauses at the root and deep-clones a group's subtree, and it does
-///     NOT copy the root's OCCURS, which is exactly right: the sender <c>a (b)</c> is ONE OCCURRENCE, and the
+///     not copy the root's OCCURS, which is exactly right: the sender <c>a (b)</c> is one occurrence, and the
 ///     temp holds one occurrence's value. A <b>group whose length is decided at run time</b> is frozen with its length (§2023:14.9.25.4 GR1, "The length of
 ///     the data item referenced by identifier-1 is evaluated only once"): the dynamic-length items and dynamic-capacity tables of a variable-length group
 ///     (§2023:8.5.1.12) take their current length and capacity from the group move that fills the clone (§2023:14.9.25.4 GR9, §2023:14.6.9.2), and
 ///     <see cref="FreezeOdoExtent"/> gives an <c>OCCURS … DEPENDING ON</c> table its control value.</item>
-///   <item><b>A reference-modified data item</b> — §2023:8.4.3.3.4 GR6's "unique data item", which "has the same
+///   <item><b>A reference-modified data item</b>, §2023:8.4.3.3.4 GR6's "unique data item", which "has the same
 ///     class, category, and usage as that defined for identifier-1" with the three lettered exceptions
-///     (<see cref="RefModPlace.Category"/> is the ONE reader of that rule). Its LENGTH is a run-time value, so
-///     the temp is a RUN-TIME-LENGTH item — see below.</item>
-///   <item><b>A function-identifier</b> — §2023:15.4: "The evaluation of a function produces a returned value in a
+///     (<see cref="RefModPlace.Category"/> is the one reader of that rule). Its LENGTH is a run-time value, so
+///     the temp is a run-time-length item (see below.</item>
+///   <item><b>A function-identifier</b>) §2023:15.4: "The evaluation of a function produces a returned value in a
 ///     temporary elementary data item", and §2023:15.4.1: "When native arithmetic is in effect, the characteristics
-///     and representation of the returned value are defined by the implementor". ⛔ A NUMERIC result, and the value of an arithmetic
-///     expression, has NO description, so it is held in no item: <see cref="Hold"/> keeps it whole in a local of its own carrier
+///     and representation of the returned value are defined by the implementor". A NUMERIC result, and the value of an arithmetic
+///     expression, has no description, so it is held in no item: <see cref="Hold"/> keeps it whole in a local of its own carrier
 ///     (<see cref="BoundHeldValue"/>). An alphanumeric / national / boolean result has a
 ///     run-time length and lands in a run-time-length item.</item>
 /// </list>
@@ -52,19 +52,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <para><b>The run-time-length carrier</b> is a dynamic-length elementary item (§2023:8.5.1.10), because
 /// §2023:8.5.1.10.4 states precisely the property the intermediate needs: "A dynamic-length elementary item that is
 /// used as a sending operand or is reference-modified is treated as a fixed-length data item whose length is
-/// the dynamic-length elementary item's current length." ⚠ §2023:8.5.1.10.1's "may be category alphanumeric or
-/// national" constrains what a programmer may DECLARE with the §2023:13.18.19 DYNAMIC LENGTH clause; this item is
-/// not declared by anyone — it is §2023:14.9.25.4 GR1's "intermediate result item provided by the implementor" and
-/// §2023:15.4.1's implementor-defined representation — so a BOOLEAN slice's carrier keeps category boolean and the
+/// the dynamic-length elementary item's current length." §2023:8.5.1.10.1's "may be category alphanumeric or
+/// national" constrains what a programmer may declare with the §2023:13.18.19 DYNAMIC LENGTH clause; this item is
+/// not declared by anyone (it is §2023:14.9.25.4 GR1's "intermediate result item provided by the implementor" and
+/// §2023:15.4.1's implementor-defined representation) so a BOOLEAN slice's carrier keeps category boolean and the
 /// emitter's category-aware store still sees the right class.</para>
 ///
-/// <para><b>What is NOT materialized, and why each is a decision rather than an omission:</b></para>
+/// <para><b>What is not materialized, and why each is a decision rather than an omission:</b></para>
 /// <list type="bullet">
-///   <item>A <b>literal</b> or <b>figurative constant</b> — GR1's antecedent names only a reference-modified,
+///   <item>A <b>literal</b> or <b>figurative constant</b>, GR1's antecedent names only a reference-modified,
 ///     subscripted or function-identifier operand, a literal's value cannot change, and a figurative /
-///     <c>ALL "literal"</c> operand has NO description of its own to clone: §2023:8.3.3.6.4 GR2 sizes it from THE
-///     RECEIVER, so materializing it at one receiver's width would corrupt the others.</item>
-///   <item>A <b>boolean expression</b> or an <b>error operand</b> — neither is a §2023:14.9.25 sending operand this
+///     <c>ALL "literal"</c> operand has no description of its own to clone: §2023:8.3.3.6.4 GR2 sizes it from the
+///     receiver, so materializing it at one receiver's width would corrupt the others.</item>
+///   <item>A <b>boolean expression</b> or an <b>error operand</b>, neither is a §2023:14.9.25 sending operand this
 ///     path can reach with more than one use (a boolean-expression sender is COMPUTE Format 2's channel), and
 ///     an error operand was already diagnosed.</item>
 /// </list>
@@ -75,20 +75,20 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// return the <see cref="Place"/> holding it, or <see langword="null"/> when the operand needs no
     /// materialization (a literal / figurative constant). The store registers as a statement-scoped PRE-op on the shared
     /// <c>ProcedureBindState.PendingPreOps</c>, which the <c>BindStatement</c> chokepoint drains into a
-    /// <c>BoundSequence</c> ahead of the carrying statement — "immediately before data is moved to the first of
+    /// <c>BoundSequence</c> ahead of the carrying statement, "immediately before data is moved to the first of
     /// the receiving operands" (§2023:14.9.25.4 GR1) and "at the beginning of the execution of the EVALUATE
     /// statement" (§2023:14.9.13.4 GR3) are the same position in the generated code.</summary>
     /// <param name="op">The sending operand / selection subject to freeze.</param>
     /// <param name="tag">A short source tag for the temp's synthesized names (diagnostics and readability only).</param>
     /// <param name="at">Where on the pending list the freeze belongs: the count of pre-ops registered when the
     /// operand finished binding, so the value is frozen AFTER its own pre-ops (the function-bearing subscripts and
-    /// activations it reads) and BEFORE those the statement's LATER operands registered — §2023:14.6.4's left-to-right
+    /// activations it reads) and BEFORE those the statement's later operands registered, §2023:14.6.4's left-to-right
     /// order, which a receiving operand's function-bearing subscript would otherwise overtake.
     /// <see langword="null"/> appends, for a caller whose later operands register nothing.</param>
     internal Place? Materialize(BoundOperand op, string tag, int? at = null) =>
         window.RegisterAt(at, () => Freeze(op, tag));
 
-    /// <summary>⛔ THE VALUE MOVED INTO A RECORD OF THE FORMAL PARAMETER'S DESCRIPTION (§2023:14.2.3 GR9; §2023:14.8.2.3.3 rule 2 d): the item an INVOKE's numeric function argument
+    /// <summary>The VALUE moved into a record of the formal parameter's description (§2023:14.2.3 GR9; §2023:14.8.2.3.3 rule 2 d): the item an INVOKE's numeric function argument
     /// crosses by. A DYNAMIC LENGTH formal, or a group read as one elementary item, takes the run-time-length carrier of its category, which holds every character of the value.
     /// An ANY LENGTH formal describes no item to move the value into.</summary>
     internal Place? MaterializeFor(BoundOperand op, DataItem formal, string tag) => window.RegisterAt(null, () => FreezeAs(op,
@@ -96,9 +96,9 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
             : CharacterCarrier("__SENDVAL-FORMAL", "__sendvalFormal", formal.OperandPic?.Category ?? PicCategory.Alphanumeric, UsageOf(formal), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength),
         tag));
 
-    /// <summary>⛔ HOLD <paramref name="op"/>'S VALUE, WHOLE, FOR A LATER READ OF IT AS A VALUE — the operand that stands for it from then on, or null when it needs no
+    /// <summary>Hold <paramref name="op"/>'S VALUE, whole, for a later READ of it as a VALUE: the operand that stands for it from then on, or null when it needs no
     /// hold or has none (as <see cref="Materialize"/>). A data item, or a function's character value, is held in an item (<see cref="Materialize"/>): its description, or a
-    /// run-time-length carrier's current length, says how much there is of it. ⛔ A NUMERIC EXPRESSION OR FUNCTION VALUE HAS NO DESCRIPTION, so no item is made for it: a
+    /// run-time-length carrier's current length, says how much there is of it. A NUMERIC expression or function VALUE has no description, so no item is made for it: a
     /// statement local of the type of the carrier the value is computed on holds every digit of it (<see cref="BoundHeldValue"/>). <c>EVALUATE A / B</c> compares the
     /// quotient the arithmetic in force gives (ISO §2023:14.9.13.4 GR3c, GR4a.6), whatever its size.
     /// <para>A parenthesized data item is the item (<see cref="BoundComputedOperand.EnclosedOperand"/>) and is held as it is; a parenthesized literal needs no hold.</para></summary>
@@ -129,12 +129,12 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         return held;
     }
 
-    /// <summary>⛔ HOLD AN EVALUATE STATEMENT'S SELECTION SUBJECT (ISO §2023:14.9.13.4 GR3): <see cref="Hold"/>, but for an item whose content its description may not
+    /// <summary>Hold an EVALUATE statement's selection subject (ISO §2023:14.9.13.4 GR3): <see cref="Hold"/>, but for an item whose content its description may not
     /// admit, a numeric, boolean or numeric-edited one, which is held as its CONTENT (<see cref="BoundHoldContent"/>). Each WHEN phrase then refers to that content under
     /// the rule of the condition it forms: a class condition tests it and is excepted from EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR1, GR2), a relation or sign condition
     /// refers to its value and sets the condition if the content is not valid, and only when it is evaluated ("If the content of a sending operand is not referenced by a
     /// given execution of a statement, any incompatible data in that operand is not detected", §2023:14.6.13.2).
-    /// <para>⛔ <paramref name="assigned"/>: GR3a assigns identifier-1 "the value and class of the data item" at the beginning, a reference to its value whatever phrase is
+    /// <para><paramref name="assigned"/>: GR3a assigns identifier-1 "the value and class of the data item" at the beginning, a reference to its value whatever phrase is
     /// selected later. It is false where every object paired with the subject is a partial expression (or ANY, which reads nothing): "the corresponding selection subject is
     /// treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8), and the subject is an operand of the conditions the objects stand for.</para></summary>
     /// <param name="written">The subject as the source writes it, which a diagnostic about the held item names.</param>
@@ -173,14 +173,14 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     private Place? Freeze(BoundOperand op, string tag) =>
         Model(op) is { } model ? FreezeAs(op, model, tag) : null;
 
-    /// <summary>⛔ A NON-FIGURATIVE LITERAL HELD IN AN ITEM OF ITS OWN DESCRIPTION — the implicit record
+    /// <summary>A non-figurative literal held in an item of its own description: the implicit record
     /// of <c>WRITE FILE file-name-1 FROM literal-1</c> and <c>REWRITE FILE …</c>, which §2023:14.9.51.4 GR8c and
     /// §2023:14.9.35.4 GR9a (§2002:14.8.47.3 GR5c, §2002:14.8.33.3 GR8c) describe "as though implicit-record-1 were a record
     /// description entry … having the same class, category, usage, and length as literal-1". The returned place is the
     /// item the literal is MOVEd into (a pre-op, ahead of the carrying statement) and whose image the statement releases.
     /// <see cref="Materialize"/> leaves a literal alone, and rightly: its callers hold a VALUE against a later change, which
     /// a literal's cannot suffer. A zero-length literal is held in a dynamic-length item (§2023:8.5.1.10) whose current length
-    /// is 0 — §2023:14.9.51.4 GR14 sizes the record from the literal's own length and a length-0 record is legal.
+    /// is 0: §2023:14.9.51.4 GR14 sizes the record from the literal's own length and a length-0 record is legal.
     /// A boolean literal is <c>PIC 1(n)</c> with the USAGE DISPLAY a missing USAGE clause implies (§2023:13.18.24.4 GR2c,
     /// §2023:13.18.60.3 SR13b): one character position per digit, never the packed USAGE BIT.</summary>
     internal Place? MaterializeLiteral(BoundStringLiteral literal, string tag)
@@ -205,15 +205,15 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     private Place? FreezeAs(BoundOperand op, TempModel model, string tag, string? written = null, bool content = false)
     {
         var temp = ctx.Data.Temps.Create(model.Item, "__SENDVAL-", "__sendval", tag, written);
-        // ⛔ GR1's OTHER sentence, for a group whose extent is decided at run time: "The length of the data item
+        // GR1's OTHER sentence, for a group whose extent is decided at run time: "The length of the data item
         // referenced by identifier-1 is evaluated only once, immediately before the data is moved to the first of
-        // the receiving operands", and the paragraph after it names the mechanism — "The evaluation of the length
+        // the receiving operands", and the paragraph after it names the mechanism, "The evaluation of the length
         // of identifier-1 or identifier-2 may be affected by the DEPENDING ON phrase of the OCCURS clause". The
-        // clone carries the DESCRIPTION, so it has to carry the CONTROL VALUE too.
+        // clone carries the description, so it has to carry the CONTROL VALUE too.
         if (!FreezeOdoExtent(temp, model.Item, tag)) return null;
-        // The run-time-length attributes are not part of the cloned DESCRIPTION (Temps.Create copies the
+        // The run-time-length attributes are not part of the cloned description (Temps.Create copies the
         // PICTURE and the description clauses); §2023:8.5.1.10 is a storage property, set here for the carrier shapes.
-        // DynLimit 0 means "this clone is FIXED-length", not "a maximum size of zero" — the two are different
+        // DynLimit 0 means "this clone is FIXED-length", not "a maximum size of zero": the two are different
         // facts and DynMaxSize carries only the second (§2023:8.5.1.10.1), so a fixed-length clone keeps the real
         // default rather than being stamped with a bound no rule gives it.
         temp.IsDynamicLength = model.DynLimit > 0;
@@ -221,14 +221,14 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
         // The store is a plain BoundMove, NOT a re-entry into MoveBinder.BindMoveOf: the statement's own syntax
         // rules (the SR5 edition gates, the Table-16 legality, SR2's strong-typing check, SR9's §2023:8.5.1.12
-        // compatibility screen) are about the operands the PROGRAMMER wrote and have already been applied to
-        // them; re-running them against the implementor's intermediate would report the same source twice and —
-        // for a strongly-typed sender, whose clone is a DIFFERENT strongly-typed item (it carries the type-name,
-        // but is not the sender's declaration) — report a violation that no rule
-        // states. The move itself is an identity copy by construction (the temp's description IS the sender's).
-        // ⛔ AN INDEX DATA ITEM IS STORED BY SET, NEVER BY MOVE. A USAGE INDEX item is class index, not
+        // compatibility screen) are about the operands the programmer wrote and have already been applied to
+        // them; re-running them against the implementor's intermediate would report the same source twice and,
+        // for a strongly-typed sender, whose clone is a different strongly-typed item (it carries the type-name,
+        // but is not the sender's declaration), report a violation that no rule
+        // states. The move itself is an identity copy by construction (the temp's description is the sender's).
+        // An index data item is stored by SET, never by MOVE. A USAGE INDEX item is class index, not
         // category numeric (§2023:13.16.3 SR10): §2023:14.9.39.4 GR2b is what stores a value into one, and a MOVE into it is not that
-        // store — `EVALUATE IDA WHEN I2 WHEN I1` materialized its subject into an index clone through a MOVE and
+        // store, `EVALUATE IDA WHEN I2 WHEN I1` materialized its subject into an index clone through a MOVE and
         // then compared a value that never arrived, so it took WHEN OTHER. The identity copy of an index data item into
         // its own class-index clone is the SET it names.
         if (content && op is BoundFieldOperand { Place: var source })
@@ -242,18 +242,18 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
 
     /// <summary>The identity copy of <paramref name="op"/> into its own clone <paramref name="place"/>: a MOVE for
     /// every item MOVE can store unchanged, and the SET that names the copy for the classes MOVE does not store.
-    /// <para>⛔ A NUMERIC-EDITED ITEM IS COPIED AS ITS CONTENT. A MOVE between two numeric-edited items de-edits and edits again
+    /// <para>A numeric-edited item is copied as its CONTENT. A MOVE between two numeric-edited items de-edits and edits again
     /// (§2023:14.9.25.4 GR5), which changes content its picture would not produce ("007" in a PIC ZZ9 item becomes "  7")
     /// and sets EC-DATA-INCOMPATIBLE for it (§2023:14.6.13.2 GR4), although what reads the clone may refer to its characters alone. The
     /// MOVE that de-edits the clone, if one does, is the one that refers to its value.</para>
-    /// <para>⛔ A CLASS-POINTER OR OBJECT-REFERENCE ITEM IS STORED BY SET, NEVER BY MOVE — the index rule's
+    /// <para>A class-pointer or object-reference item is stored by SET, never BY MOVE: the index rule's
     /// sibling. A pointer, program-pointer, function-pointer or object reference is not a
     /// MOVE operand (§2023:14.9.25.3 SR1: "The class of identifier-1 or identifier-2 shall not be index, message-tag,
     /// object, or pointer"); §2023:14.9.39 Format 7 (data-pointer), Format 8
     /// (function-pointer), Format 9 (program-pointer) and Format 5 (object-reference) are what store a value into
-    /// one. A MOVE into the clone would store NOTHING, so
-    /// `SET P TO ADDRESS OF B` / `EVALUATE P WHEN Q … WHEN P …` — a subject read by two arms, hence materialized
-    /// (§2023:14.9.13.4 GR3) — compared a null clone and took WHEN OTHER: a wrong answer on conforming source.</para></summary>
+    /// one. A MOVE into the clone would store nothing, so
+    /// `SET P TO ADDRESS OF B` / `EVALUATE P WHEN Q … WHEN P …`, a subject read by two arms, hence materialized
+    /// (§2023:14.9.13.4 GR3), compared a null clone and took WHEN OTHER: a wrong answer on conforming source.</para></summary>
     private static BoundStatement IdentityStore(BoundOperand op, DataItem model, Place place) =>
         (op, model.Pic?.Usage) switch
         {
@@ -272,25 +272,25 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         };
 
     /// <summary>
-    /// ⛔ <b>THE TRUTH-VALUE ARM — the condition→boolean bridge</b>. ISO §2023:14.9.13.4 GR3's
-    /// stem assigns EVERY selection subject its value "at the beginning of the execution of the EVALUATE
+    /// <b>The TRUTH-VALUE arm: the condition→boolean bridge</b>. ISO §2023:14.9.13.4 GR3's
+    /// stem assigns every selection subject its value "at the beginning of the execution of the EVALUATE
     /// statement", and GR3 e) says what a condition subject is assigned: "Any selection subject specified by
     /// condition-1 is assigned a truth value according to the rules for evaluating conditional expressions".
-    /// <see cref="Materialize"/> could hold a VALUE and nothing could hold a TRUTH value — <see cref="BoundCondition"/>
-    /// and <see cref="BoundBoolExpr"/> are separate hierarchies — so a condition subject was re-bound and
+    /// <see cref="Materialize"/> could hold a VALUE and nothing could hold a truth value (<see cref="BoundCondition"/>
+    /// and <see cref="BoundBoolExpr"/> are separate hierarchies) so a condition subject was re-bound and
     /// re-evaluated once per WHEN, and a user-defined function inside one was refused (COBOL1509) rather than
     /// over-activated.
-    /// <para>The intermediate result item for a truth value is a ONE-POSITION BOOLEAN item: §2023:8.8.4.3.4 GR1 —
-    /// "Boolean-expression-1 evaluates true if the result of the expression is 1" — reads exactly such an item, so
+    /// <para>The intermediate result item for a truth value is a ONE-POSITION BOOLEAN item: §2023:8.8.4.3.4 GR1
+    /// ("Boolean-expression-1 evaluates true if the result of the expression is 1") reads exactly such an item, so
     /// the store (<c>IF condition-1 → B"1" ELSE B"0"</c>, a statement-scoped PRE-op on the same
     /// <c>ProcedureBindState.PendingPreOps</c> list, so it lands at the same "beginning of the execution" position as a
     /// value subject's store) and the read-back (<see cref="BoundBooleanCondition"/> over
     /// <see cref="BoundBoolRef"/>) are both ordinary nodes the emitter already renders. No new bound leaf.</para>
-    /// <para>User-defined-function activations inside the condition stay on the pending list AHEAD of this
+    /// <para>User-defined-function activations inside the condition stay on the pending list ahead of this
     /// store (they registered while the condition bound), so the statement hoist runs each of them once, before
-    /// the truth value is computed from their temps — the exact §2023:8.4.3.2.4 GR1 cardinality for a window evaluated
+    /// the truth value is computed from their temps: the exact §2023:8.4.3.2.4 GR1 cardinality for a window evaluated
     /// once per statement. A non-first AND, OR or XOR operand's activations were already attached per evaluation by
-    /// <c>ConditionBinder.BindFlatSequence</c> and travel INSIDE the stored condition (§2023:8.8.4.13 GR2).</para>
+    /// <c>ConditionBinder.BindFlatSequence</c> and travel inside the stored condition (§2023:8.8.4.13 GR2).</para>
     /// <para>An already-diagnosed <see cref="BoundConditionError"/> is returned as it stands.</para>
     /// </summary>
     internal BoundCondition MaterializeTruth(BoundCondition truth, string tag)
@@ -309,10 +309,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         static BoundStatement StoreBit(Place p, string bit) => new BoundComputeBoolean(new BoundBoolLiteral(bit), [p]);
     }
 
-    /// <summary>The BOOLEAN-EXPRESSION arm: store a boolean expression's value, of
-    /// <paramref name="positions"/> boolean positions (§2023:8.8.2 GR10 — "the number of boolean positions of the
+    /// <summary>The boolean-expression arm: store a boolean expression's value, of
+    /// <paramref name="positions"/> boolean positions (§2023:8.8.2 GR10, "the number of boolean positions of the
     /// larger item referenced"), into an intermediate boolean item, as a PRE-op on the same
-    /// <c>ProcedureBindState.PendingPreOps</c> — so a function argument that IS a boolean expression is evaluated at its place
+    /// <c>ProcedureBindState.PendingPreOps</c>, so a function argument that is a boolean expression is evaluated at its place
     /// in the argument list (§2023:8.4.3.2.4 GR2) and not after a later argument's activation changed an item it reads.
     /// The store is COMPUTE Format 2's (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
     /// and <see cref="Materialize"/> deliberately does not reach. Null when the item cannot be resolved.</summary>
@@ -333,30 +333,30 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     }
 
     /// <summary>
-    /// ⛔ <b>THE EXTENT FREEZE</b> — §2023:14.9.25.4 GR1's "The length of the data item referenced by identifier-1 is
+    /// <b>The extent freeze</b>: §2023:14.9.25.4 GR1's "The length of the data item referenced by identifier-1 is
     /// evaluated only once, immediately before the data is moved to the first of the receiving operands", for the
     /// one shape whose length is a run-time value the clone can hold: an <c>OCCURS … DEPENDING ON</c> table
     /// (§2023:13.18.38 Format 2) beneath the sending group. §2023:13.18.38.4 GR8a makes the group's extent "only that part
     /// of the table area that is specified by the value of the data item referenced by data-name-1", so the
-    /// intermediate's own extent has to be pinned to data-name-1's value AT THE HOIST, not to whatever the value
+    /// intermediate's own extent has to be pinned to data-name-1's value at the hoist, not to whatever the value
     /// has become after the first receiver was stored.
     ///
-    /// <para><b>What it does.</b> For every cloned node whose model carries a resolved DEPENDING item, a SECOND
+    /// <para><b>What it does.</b> For every cloned node whose model carries a resolved DEPENDING item, a second
     /// compiler temp is minted from data-name-1's own description, a store of data-name-1 into it is registered as
     /// a PRE-op <i>ahead of</i> the group store (<see cref="Materialize"/> adds the group store after this call
     /// returns, so the order is the rule's own: freeze the length, then move the data), and the clone's
-    /// <see cref="OccursSpec.Depending"/> is repointed at it — which is what <c>PlaceBuilder.WrapIfOdoGroup</c>
+    /// <see cref="OccursSpec.Depending"/> is repointed at it, which is what <c>PlaceBuilder.WrapIfOdoGroup</c>
     /// reads to build the GR8 extent slice, so the temp's every use inherits the frozen length with no second
-    /// mechanism. The clone's <see cref="OccursSpec.DependingOperand"/> deliberately stays data-name-1 AS WRITTEN: it
-    /// is a description-clause fact (the temp's description IS identifier-1's, §2023:14.9.25.4 GR1), nothing re-resolves
-    /// a name after <c>OdoResolvePass</c>, and the RESOLVED item is the only thing the extent is read from.</para>
+    /// mechanism. The clone's <see cref="OccursSpec.DependingOperand"/> deliberately stays data-name-1 as written: it
+    /// is a description-clause fact (the temp's description is identifier-1's, §2023:14.9.25.4 GR1), nothing re-resolves
+    /// a name after <c>OdoResolvePass</c>, and the resolved item is the only thing the extent is read from.</para>
     ///
     /// <para><b>Case:</b> a 3-of-5 <c>OCCURS 1 TO 5 DEPENDING ON N</c> group into
-    /// <c>N, Z</c> where <c>N</c> is the first receiver gives <c>Z=[1    ]</c> unfrozen — the second receiver sees a
-    /// ONE-occurrence group — and gives <c>Z=[125  ]</c> once the extent is frozen.</para>
+    /// <c>N, Z</c> where <c>N</c> is the first receiver gives <c>Z=[1    ]</c> unfrozen (the second receiver sees a
+    /// ONE-occurrence group) and gives <c>Z=[125  ]</c> once the extent is frozen.</para>
     ///
     /// <para>Returns <see langword="false"/> when data-name-1 cannot be resolved to a place of its own (it is
-    /// within a table, so a reference to it needs subscripts this hoist has none of) — the caller then leaves the
+    /// within a table, so a reference to it needs subscripts this hoist has none of): the caller then leaves the
     /// operand un-materialized, i.e. exactly the behaviour that stood before, rather than freezing it at a length
     /// no rule gives.</para>
     /// </summary>
@@ -378,7 +378,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         return true;
     }
 
-    /// <summary>⛔ THE HELD FORM OF A table(ALL) FUNCTION ARGUMENT (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): copy the elements
+    /// <summary>The held form of A table(ALL) function argument (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): copy the elements
     /// <paramref name="all"/> enumerates into a compiler-temporary table of the element's own description, as a PRE-op placed at
     /// <paramref name="at"/> (<see cref="Positioned"/>), and answer the enumeration over that table. §2023:15.3 makes <c>T (ALL)</c> "as if each
     /// table element associated with that subscript position were specified" - a sequence of arguments, each evaluated where it
@@ -445,7 +445,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         AllCount heldCount;
         if (dynamic)
         {
-            // A dynamic-capacity table's count IS its current capacity, which the holder sets to the number of elements it counted.
+            // A dynamic-capacity table's count is its current capacity, which the holder sets to the number of elements it counted.
             if (ctx.Refs.Places.CurrentOccurrenceCount(cell, []) is not { } capacityCount)
                 throw new InvalidOperationException($"SendingValueTemp: the held dynamic-capacity table '{cell.DisplayName}' has no current-capacity count");
             heldCount = capacityCount;
@@ -471,19 +471,19 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// carrier, its §2023:8.5.1.10 limit (0 = a fixed-length clone). Null when the operand is not materialized.</summary>
     private readonly record struct TempModel(DataItem Item, int DynLimit);
 
-    /// <summary>⛔ THE ONE description derivation — every <see cref="BoundOperand"/> leaf is named, so a leaf
-    /// added tomorrow is a COMPILE error here rather than a silent fall-through to "no hoist" (the
+    /// <summary>The one description derivation: every <see cref="BoundOperand"/> leaf is named, so a leaf
+    /// added tomorrow is a compile error here rather than a silent fall-through to "no hoist" (the
     /// feedback_a_dead_lookup_is_also_unverified shape: a default arm that quietly means "correct as it is").</summary>
     private TempModel? Model(BoundOperand op) => op switch
     {
-        // §2023:8.3.3.6.4 GR2 sizes a figurative / ALL "literal" from the RECEIVER, and §2023:14.9.25.4 GR1's antecedent
+        // §2023:8.3.3.6.4 GR2 sizes a figurative / ALL "literal" from the receiver, and §2023:14.9.25.4 GR1's antecedent
         // names neither; a literal's value cannot change. No description of their own ⇒ no intermediate.
         BoundNumericLiteral or BoundStringLiteral or BoundFigurative or BoundAllLiteral => null,
         BoundOperandError => null,                 // already diagnosed
-        BoundPredefinedNull => null,               // §2023:8.4.3.10.1 — a predefined address, no storage to change
+        BoundPredefinedNull => null,               // §2023:8.4.3.10.1: a predefined address, no storage to change
         BoundBoolOperand => null,                  // the §2023:8.8.2 boolean-expression channel (COMPUTE Format 2)
-        // An address-identifier is "a unique data item of class pointer" CREATED at the reference
-        // (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1) — it has no storage an earlier store could change.
+        // An address-identifier is "a unique data item of class pointer" created at the reference
+        // (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1): it has no storage an earlier store could change.
         BoundAddressOperand => null,
         BoundFieldOperand f => OfPlace(f.Place),
         BoundCurrentRecord cr => OfPlace(cr.Area),
@@ -496,13 +496,13 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// for a reference-modified one.</summary>
     private TempModel? OfPlace(Place place)
     {
-        // A reference modifier's LENGTH is an arithmetic expression (§2023:8.4.3.3.3 SR4) — a run-time value — so the
-        // unique data item GR6 describes is carried by a run-time-length item, whose current length IS the slice
-        // length (§2023:8.5.1.10.4). Its class/category/usage are GR6's, read through the ONE reader.
+        // A reference modifier's LENGTH is an arithmetic expression (§2023:8.4.3.3.3 SR4) (a run-time value) so the
+        // unique data item GR6 describes is carried by a run-time-length item, whose current length is the slice
+        // length (§2023:8.5.1.10.4). Its class/category/usage are GR6's, read through the one reader.
         if (place is RefModPlace rm)
             return CharacterCarrier("__SENDVAL-REFMOD", "__sendvalRefMod", rm.Category, UsageOf(rm.Inner.Item),
-                // ⛔ THE CAPACITY IS COUNTED IN THE POSITIONS REFERENCE MODIFICATION INDEXES (§2023:8.4.3.3.4 GR5a),
-                // through the ONE reader — never in the item's character OCCUPANCY. A slice of a
+                // The capacity is counted in the positions reference modification indexes (§2023:8.4.3.3.4 GR5a),
+                // through the one reader, never in the item's character OCCUPANCY. A slice of a
                 // USAGE BIT item may be up to its BOOLEAN-position count long and a slice of a DYNAMIC LENGTH item
                 // up to its §2023:13.18.19.4 GR2 LIMIT, both of which ImageWidth answers with a smaller number (1 and 0),
                 // so the intermediate silently truncated the value it exists to preserve. An ANY LENGTH item's
@@ -510,21 +510,21 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
                 // ceiling, never the one position its PICTURE spells.
                 limit: Math.Max(1, rm.MaximumInnerPositions));
         var item = place.Item;
-        // ⛔ AN ANY LENGTH ITEM'S PICTURE STATES ONE POSITION AND NOT ITS LENGTH: its description is "n repetitions of the picture symbol … where n is
+        // An any LENGTH item's PICTURE states one position and not its LENGTH: its description is "n repetitions of the picture symbol … where n is
         // the length of the corresponding argument" (§2023:13.18.2.4 GR1b), a run-time value, so its intermediate is the run-time-length carrier. A
         // clone of the PICTURE would hold its first character.
         if (item is { IsAnyLength: true, Pic: { } anyLength })
             return CharacterCarrier("__SENDVAL-ANYLENGTH", "__sendvalAnyLength", anyLength.Category, UsageOf(item), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
-        // A DYNAMIC-LENGTH elementary sender IS frozen exactly, by the carrier the standard defines for it:
-        // §2023:8.5.1.10.4 — "A dynamic-length elementary item that is used as a sending operand … is treated as a
-        // fixed-length data item whose length is the dynamic-length elementary item's current length" — so the
+        // A dynamic-length elementary sender is frozen exactly, by the carrier the standard defines for it:
+        // §2023:8.5.1.10.4 ("A dynamic-length elementary item that is used as a sending operand … is treated as a
+        // fixed-length data item whose length is the dynamic-length elementary item's current length") so the
         // intermediate is a dynamic-length item of the same limit, and GR1's "The length of the data item
         // referenced by identifier-1 is evaluated only once" holds for it.
         if (item is { IsDynamicLength: true, IsGroup: false })
             return new TempModel(item, DynLimit: Math.Max(1, item.DynMaxSize));
-        // ⛔ AN ALPHANUMERIC-EDITED OR NATIONAL-EDITED SENDER IS HELD AS THE CHARACTERS IT CONTAINS, NEVER RE-EDITED.
+        // An alphanumeric-edited or national-edited sender is held as the characters it contains, never RE-EDITED.
         // The identity copy into the intermediate is a MOVE, and a MOVE into an item whose PICTURE carries
-        // insertion characters EDITS (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by") — so a
+        // insertion characters edits (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by"), so a
         // temp cloned WITH the sender's mask put the already-inserted blank or slash through the mask a second time, and
         // `MOVE SXE (PIC XBX, "A B") TO RX RX2` stored "A" in both receivers where GR1 moves "the content of the data
         // item referenced by identifier-1" to each. The intermediate result item's description is the implementor's
@@ -550,7 +550,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         // that description and moves its digits, never a function value's literal form.
         if (AlgebraicRanges.CounterRegisterDescription(c.Expr) is { } counter)
             return new TempModel(new DataItem { Level = 1, CobolName = "__SENDVAL-COUNTER", ClrName = "__sendvalCounter", Pic = counter }, DynLimit: 0);
-        // §2023:15.2 classifies every function; the bound node carries the call's RESOLVED category (BoundIntrinsicCall.ResultCategory, never the declared column, for the
+        // §2023:15.2 classifies every function; the bound node carries the call's resolved category (BoundIntrinsicCall.ResultCategory, never the declared column, for the
         // twenty argument-typed rows). A numeric value has no description to be held by: Hold keeps it in its own carrier, and MaterializeFor moves it into a formal's.
         if (c.Expr is not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric and var cat })
             throw new InvalidOperationException("SendingValueTemp: a numeric value was to be materialized in an item; it is held in its own carrier (Hold)");
@@ -563,10 +563,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         new(CompilerTemps.CharacterCarrier(cobolName, csName, category, usage), DynLimit: limit);
 
     /// <summary>The usage the §2023:8.4.3.3.4 GR6 unique data item inherits ("the same class, category, and usage as
-    /// that defined for identifier-1"), through THE ONE §2023:8.5.2.1 usage reader.
-    /// <para>⛔ NOT <c>inner.Pic?.Usage ?? Usage.Display</c>. §2023:8.4.3.3.3 SR5 permits reference modification of "a data item of class alphanumeric, boolean, or
-    /// national", so identifier-1 may be a GROUP-USAGE NATIONAL group — whose <c>Pic</c> is null and whose usage
-    /// is NATIONAL (§2023:13.18.29.4 GR2b) — and the raw <c>Pic</c> read would give its intermediate usage DISPLAY beside
+    /// that defined for identifier-1"), through the one §2023:8.5.2.1 usage reader.
+    /// <para>NOT <c>inner.Pic?.Usage ?? Usage.Display</c>. §2023:8.4.3.3.3 SR5 permits reference modification of "a data item of class alphanumeric, boolean, or
+    /// national", so identifier-1 may be a GROUP-USAGE NATIONAL group, whose <c>Pic</c> is null and whose usage
+    /// is NATIONAL (§2023:13.18.29.4 GR2b), and the raw <c>Pic</c> read would give its intermediate usage DISPLAY beside
     /// the category NATIONAL <see cref="RefModPlace.Category"/> already answers: one item, two usages. The
     /// reader settles it once. DISPLAY remains the fallback for the shapes §2023:8.5.2.1 states no usage for (a
     /// strongly-typed or variable-length group), where GR6 still owes the intermediate one.</para></summary>

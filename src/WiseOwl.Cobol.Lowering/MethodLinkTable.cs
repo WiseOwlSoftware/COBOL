@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE MODULE'S LINKS TO THE METHODS OF OTHER MODULES (DESIGN-external-repository §15.4; ISO §2023:14.9.23.4 GR7b). The CLR resolves every member a .NET method names when
-/// it compiles the method, and a paragraph range is one .NET method. So the call of a method that another module declares is in a .NET method of its own, the LINK <c>__Link3</c>, and the statement
+/// The module's links to the methods of other modules (ISO §2023:14.9.23.4 GR7b). The CLR resolves every member a .NET method names when
+/// it compiles the method, and a paragraph range is one .NET method. So the call of a method that another module declares is in a .NET method of its own, the link <c>__Link3</c>, and the statement
 /// calls <c>Call3</c>, which calls the link. When the CLR reports that it does not find what the link names, <c>MethodLinks.Lacks</c>, the filter of the call, says so, and the runtime looks for the method in the object's
 /// class now, or raises EC-OO-METHOD. The filter is asked nothing in a complete deployment, and the call costs what a call costs.
 /// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Two statements that call one member share its link, except that each class whose factory object is

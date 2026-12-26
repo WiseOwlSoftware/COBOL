@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ WHAT A BARE DATA REFERENCE DENOTES, CLASSIFIED ONCE: the special forms a <c>dataReference</c> may
+/// What a bare data reference denotes, classified once: the special forms a <c>dataReference</c> may
 /// spell, in the one precedence the binder asks them (<see cref="OperandBinder.ClassifyBareReference"/>), and the
 /// resolved place when it is none of them. The operand path (<see cref="OperandBinder.FieldOperand"/>) and the
 /// expression path (<c>ArithmeticExpressionBinder.RefExpr</c>) are two projections of this one answer: they differ only in the node

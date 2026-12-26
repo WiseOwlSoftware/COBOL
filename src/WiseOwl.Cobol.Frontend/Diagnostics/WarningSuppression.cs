@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
 /// <summary>
-/// ⛔ THE ONE RULE OF <c>--suppress</c> (owner decision D20): which warnings a compilation does not report. A name
+/// The one rule of <c>--suppress</c>: which warnings a compilation does not report. A name
 /// is a diagnostic's code (<c>COBOL2187</c>), a catalog descriptor's stable <see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>
 /// (<c>directive-in-exception-checking-perform</c>) or its family key (<see cref="Editions.Diagnostics.DiagnosticDescriptor.ResolvedSuppressKey"/>,
 /// <c>recognized-not-implemented</c>); a warning whose code, or whose descriptor's id or key, is named is not recorded at all, so it
 /// is in neither the printed lines nor the listing's records. ISO §2023:4.2.2 makes the warning mechanism one "that optionally
 /// may be invoked by the user at compile time", and this is the user's choice of which of its warnings to see.
-/// <para>⛔ AN ERROR IS NEVER MUTED: an error refuses the program, and a compilation that fails with
+/// <para>An error is never muted: an error refuses the program, and a compilation that fails with
 /// its reason muted fails with no reason. A name that also names an error is accepted, and mutes only the warnings it names (a removed
 /// construct's code is an error strictly and a warning under <c>--permissive</c>).</para>
 /// <para>Both sinks ask it, each before it records a warning: the front end's <see cref="DiagnosticBag"/> and the binder's
@@ -52,8 +52,8 @@ public sealed class WarningSuppression
             : $"'{name}' is not a diagnostic code, id or suppress key of this compiler (the diagnostics reference lists them)";
 
     /// <summary>Every name a diagnostic of this compiler answers to: the catalog's codes, ids and family keys, the construct
-    /// register's codes (the edition flags), and the front end's own descriptors' codes. ⛔ HELD IN ITS OWN CLASS SO IT IS BUILT ON
-    /// FIRST USE: every compile asks for <see cref="None"/>, and only a real <c>--suppress</c> name reads this set,
+    /// register's codes (the edition flags), and the front end's own descriptors' codes. Held in its own class so it is built on
+    /// first use: every compile asks for <see cref="None"/>, and only a real <c>--suppress</c> name reads this set,
     /// so the walk over the 799-descriptor catalog is paid by that command line alone.</summary>
     private static class KnownNames
     {

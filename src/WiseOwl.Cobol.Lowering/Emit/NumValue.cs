@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ A SCALED NUMERIC VALUE AS EMIT-TREE NODES (kb/Work PB6872; DESIGN-emit-tree.md section 4): the tree twin of <see cref="NumX"/>'s scaled carrier
+/// A scaled NUMERIC value as EMIT-TREE nodes: the tree twin of <see cref="NumX"/>'s scaled carrier
 /// (<see cref="ScaledCarrier"/>), the value <paramref name="Unscaled"/> holds being <c>Unscaled × 10^-Scale</c>. Its carrier is the node's own type
 /// (<c>long</c> or <c>Int128</c>, from <c>CarrierTypes</c> for a data item and the literal's magnitude for a constant), never a printer's spelling, so a consumer
 /// converts it where the tree says, with the conversion stated. The SDIDI, binary64, unsigned-wide and exact-intermediate carriers are <see cref="NumX"/>'s.
@@ -22,7 +22,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     private static readonly PrimitiveType ULong = new(Primitive.UInt64);
     private static readonly PrimitiveType UWide = new(Primitive.UInt128);
 
-    /// <summary>⛔ THE ONE WIDENING OF A NATIVE INTEGER CARRIER TO THE <c>Int128</c> A RUNTIME PARAMETER TAKES: an <c>int</c> (a runtime count, a record length), a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit
+    /// <summary>The one widening of a native integer carrier to the <c>Int128</c> A runtime parameter takes: an <c>int</c> (a runtime count, a record length), a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit
     /// operator, an <c>Occurrence</c> (a count <c>PlaceTree.CountRead</c> reads through its profile) through its own, written explicit as an argument (B2: an argument is no typed target), an <c>Int128</c> as it is; null for any other type (a <c>UInt128</c>, a float, a
     /// <c>decimal</c>), which the caller refuses. The DISPLAY, MOVE and SET families ask it for a carrier they pass to an <c>Int128</c> parameter.</summary>
     public static EmitExpr? Widened(EmitBuilder b, EmitExpr value) => value.Type switch
@@ -44,7 +44,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>).</summary>
     public const int LongDigits = 18;
 
-    /// <summary>⛔ THE ONE RULE FOR THE CARRIER THE <c>Int128</c> A STORE RETURNS REACHES (kb/Work PB6872): an unsigned 16-byte binary item's <c>UInt128</c>, an unsigned 8-byte
+    /// <summary>The one rule for the carrier the <c>Int128</c> A store returns reaches: an unsigned 16-byte binary item's <c>UInt128</c>, an unsigned 8-byte
     /// binary item's <c>ulong</c>, a signed item of more than <see cref="LongDigits"/> digits keeps the <c>Int128</c>, every other fixed-point item a <c>long</c>. Keyed on the
     /// carrier, never the digit count alone, and it must be the binder's (<see cref="CarrierTypes"/>, <see cref="NumericMove.NativeCarrier"/>).</summary>
     public static PrimitiveType NarrowedCarrier(PicInfo pic) => pic switch
@@ -55,9 +55,9 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         _ => Long,
     };
 
-    /// <summary>⛔ THE ONE NARROWING OF THE <c>Int128</c> A STORE RETURNS TO A RECEIVER'S CARRIER <paramref name="carrier"/>: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s
+    /// <summary>The one narrowing of the <c>Int128</c> A store returns to a receiver's carrier <paramref name="carrier"/>: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s
     /// explicit operator, exact since the stored value fits the receiver's digits; a <c>UInt128</c> through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation
-    /// of the container's bits (<c>FixedPointStore.WrapBinary</c>'s 16-byte contract, kb/Work R10); an <c>Int128</c> as it is.</summary>
+    /// of the container's bits (<c>FixedPointStore.WrapBinary</c>'s 16-byte contract); an <c>Int128</c> as it is.</summary>
     public static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
         carrier.Kind switch
         {
@@ -77,7 +77,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// a <c>UInt128</c> overload).</summary>
     public static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };
 
-    /// <summary>⛔ THE ONE CROSSING DECODE AS NODES, <see cref="NumericRenderer.CarrierOfImage"/>'s twin: the native carrier of the elementary numeric <paramref name="item"/>
+    /// <summary>The one crossing decode as nodes, <see cref="NumericRenderer.CarrierOfImage"/>'s twin: the native carrier of the elementary numeric <paramref name="item"/>
     /// decoded from its storage image <paramref name="image"/> through the item's own profile, a copy of the content and never an arithmetic read. A fixed-point carrier is
     /// <c>NumericImage.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type (<see cref="NumericMove.NativeCarrier"/>); a floating-point one is
     /// <c>NumericImage.ParseImageSingle</c> or <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null, and the caller keeps its text, for an item stored as its image
@@ -89,7 +89,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return NumericMove.NativeCarrier(item) is null ? null : CarrierOfImage(b, image, item, profile);
     }
 
-    /// <summary>⛔ THE ONE DECODE OF A FIXED-POINT NUMERIC ITEM'S STORAGE IMAGE TO ITS NATIVE CARRIER, for every caller (the tree's, and the text's <see cref="NumericRenderer.CarrierOfImage"/>):
+    /// <summary>The one decode of a fixed-point NUMERIC item's storage image to its native carrier, for every caller (the tree's, and the text's <see cref="NumericRenderer.CarrierOfImage"/>):
     /// <c>NumericImage.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type. A floating-point item decodes through <c>NumericImage.ParseImageSingle</c> or
     /// <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null for an item with no native carrier.</summary>
     public static EmitExpr CarrierOfImage(EmitBuilder b, EmitExpr image, DataItem item, EmitExpr profile)
@@ -109,7 +109,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return b.Call(store, null, image, profile, b.Default(carrier));
     }
 
-    /// <summary>⛔ THE ONE DECODE OF A DISPLAY IMAGE TO A NATIVE NUMERIC CARRIER: <c>ZonedImage.StoreDisplay(display, profile, current)</c>, the overload of <paramref name="current"/>'s
+    /// <summary>The one decode of a DISPLAY image to a native NUMERIC carrier: <c>ZonedImage.StoreDisplay(display, profile, current)</c>, the overload of <paramref name="current"/>'s
     /// type, which keeps the positions the image leaves unset from the current value (a report's CONTROL restore, a universal method's zoned formal).</summary>
     public static EmitExpr CarrierOfDisplay(EmitBuilder b, EmitExpr display, EmitExpr profile, EmitExpr current)
     {
@@ -124,7 +124,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return b.Call(store, null, display, profile, current);
     }
 
-    /// <summary>⛔ THE ONE ENCODING OF A NUMERIC ITEM'S CARRIER AS ITS STORAGE IMAGE: a floating-point item's IEEE bytes (<c>NumericImage.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
+    /// <summary>The one encoding of a NUMERIC item's carrier as its storage image: a floating-point item's IEEE bytes (<c>NumericImage.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
     /// fixed-point item's <c>NumericImage.FormatImage</c> of the overload C# chooses for the carrier (a <c>long</c> through <c>Int128</c>'s implicit widening, a <c>ulong</c> or <c>UInt128</c> its own).</summary>
     public static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr value, DataItem item, EmitExpr profile)
     {
@@ -144,7 +144,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             _ => b.Call(RuntimeRefs.NumericImage.FormatImage_Int128_RefNumProfile, null, Widened(b, narrowed) ?? narrowed, profile),
         };
 
-    /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNode"/>'s fixed-point lanes: the value of an elementary
+    /// <summary>The tree's one windowed NUMERIC reader, the twin of <see cref="NumericRenderer.WindowedNode"/>'s fixed-point lanes: the value of an elementary
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
     /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>NumericImage.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
     /// (<c>NumericImage.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
@@ -193,7 +193,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
-    /// <summary>⛔ THE DE-EDITING OF A FIXED-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS VALUE AT THE MASK'S SCALE (§2023:14.9.25.4 GR6d.1; the runtime holds the §2023:14.6.13.2 GR4
+    /// <summary>The de-editing of a fixed-point numeric-edited item's image to its value at the mask's scale (§2023:14.9.25.4 GR6d.1; the runtime holds the §2023:14.6.13.2 GR4
     /// test): <c>CobolEdit.DeEdit</c> with the item's mask (<see cref="EditMaskTable"/>), or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
     /// (<see cref="NumericRenderer.FieldNum"/>) take it here; the scale is the picture's (<see cref="PicInfo.ReceiverScale"/>, a locale picture's own).</summary>
     public static EmitExpr DeEdited(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item)
@@ -204,7 +204,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return b.Call(RuntimeRefs.CobolEdit.DeEdit, null, image, ctx.Masks.Of(b, item));
     }
 
-    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>FloatEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
+    /// <summary>The de-editing of a floating-point numeric-edited item's image to its exact value (§2023:14.9.25.4 GR6d.1): <c>FloatEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
     /// item's mask.</summary>
     public static EmitExpr DeEditedFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item) =>
         b.Call(RuntimeRefs.FloatEdit.DeEditFloat, null, image, ctx.Masks.Of(b, item));

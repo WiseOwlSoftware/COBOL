@@ -8,20 +8,20 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>AN INVOCATION SITE</b> — everything the §2023:14.9.23 binder reads off a statement, abstracted so the
-/// §2023:8.4.3.4 INLINE form reaches the SAME receiver resolution, the SAME roster selection and the SAME §2023:14.8
-/// conformance. §2023:8.4.3.4.4 GR1 does not merely resemble INVOKE, it DEFINES the inline form as one of four
+/// <b>An invocation site</b>, everything the §2023:14.9.23 binder reads off a statement, abstracted so the
+/// §2023:8.4.3.4 inline form reaches the same receiver resolution, the same roster selection and the SAME §2023:14.8
+/// conformance. §2023:8.4.3.4.4 GR1 does not merely resemble INVOKE, it defines the inline form as one of four
 /// INVOKE statements, and §2023:8.4.3.4.3 SR3 requires that statement to be valid under §2023:14.9.23's own syntax
-/// rules — so a second activation path would be a second answer to one rule.
+/// rules, so a second activation path would be a second answer to one rule.
 /// </summary>
 internal sealed class InvocationSite
 {
     /// <summary>The argument operands in written order.</summary>
     public required IReadOnlyList<InvocationArg> Args { get; init; }
 
-    /// <summary>Whether an argument PHRASE was written at all (INVOKE's USING, or the inline form's
-    /// parenthesised list). Distinct from an empty <see cref="Args"/>: the standard class BASE's methods (ISO §2023:16.2
-    /// — no USING phrase in either header) reject the phrase, not merely a non-empty one.</summary>
+    /// <summary>Whether an argument phrase was written at all (INVOKE's USING, or the inline form's
+    /// parenthesised list). Distinct from an empty <see cref="Args"/>: the standard class BASE's methods (ISO §2023:16.2,
+    /// no USING phrase in either header) reject the phrase, not merely a non-empty one.</summary>
     public required bool ArgsWritten { get; init; }
 
     /// <summary>INVOKE's written RETURNING identifier; null for the inline form.</summary>
@@ -32,7 +32,7 @@ internal sealed class InvocationSite
     /// §2023:8.4.3.4.4 GR1c temporary rather than into a written identifier.</summary>
     public bool ReturningImplicit { get; init; }
 
-    /// <summary>How the site names itself in a diagnostic — <c>INVOKE</c> or
+    /// <summary>How the site names itself in a diagnostic: <c>INVOKE</c> or
     /// <c>the inline method invocation of</c>.</summary>
     public required string Verb { get; init; }
 

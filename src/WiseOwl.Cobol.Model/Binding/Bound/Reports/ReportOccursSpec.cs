@@ -5,23 +5,23 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
-/// A report group description entry's OCCURS clause — ISO §2023:13.18.38 FORMAT 3 (report-writer):
+/// A report group description entry's OCCURS clause, ISO §2023:13.18.38 FORMAT 3 (report-writer):
 /// <c>OCCURS [ integer-1 TO ] integer-2 TIMES [ DEPENDING ON data-name-1 ] [ STEP integer-3 ]</c>.
-/// <para>The entry is a REPEATING ENTRY: §2023:13.18.38.4 GR10 makes it "define integer-2 distinct report items",
+/// <para>The entry is a repeating entry: §2023:13.18.38.4 GR10 makes it "define integer-2 distinct report items",
 /// GR11 gives every repetition the same PICTURE/VALUE/JUSTIFIED/BLANK WHEN ZERO/GROUP INDICATE effect, and GR12
-/// makes the STEP phrase the interval between successive occurrences. The binder REPLAYS the entry's subtree
+/// makes the STEP phrase the interval between successive occurrences. The binder replays the entry's subtree
 /// once per repetition (REPORT_WRITER_DESIGN §3.4), which is what §2023:13.18.63.4 GR21's import of GR9
 /// ("causes every occurrence of the associated data item to be assigned the specified value") asks for.</para>
 /// </summary>
 /// <param name="Min">integer-1 (the DEPENDING minimum); 0 when the TO phrase is absent.</param>
-/// <param name="Max">integer-2 — the number of repetitions the entry defines.</param>
+/// <param name="Max">integer-2: the number of repetitions the entry defines.</param>
 /// <param name="DependingOperand">data-name-1 of the DEPENDING phrase as written, with its IN/OF qualifier words
 /// (§2023:8.4.2.2), else null.</param>
 /// <param name="Step">integer-3 of the STEP phrase, else null.</param>
 public sealed record ReportOccursSpec(
     int Min, int Max, WrittenDataName? DependingOperand, int? Step)
 {
-    /// <summary>data-name-1, resolved post-build (the SOURCE-operand pattern) — the §2023:13.18.38.4 GR13 count, read from the
+    /// <summary>data-name-1, resolved post-build (the SOURCE-operand pattern): the §2023:13.18.38.4 GR13 count, read from the
     /// occurrence <see cref="DependingOccurrence"/> selects.</summary>
     public DataItem? DependingItem { get; set; }
 
@@ -31,7 +31,7 @@ public sealed record ReportOccursSpec(
     /// from <c>ClauseSyntax.OccursDependingOperands</c>.</summary>
     public ClauseOccurrence DependingOccurrence { get; set; } = ClauseOccurrence.None;
 
-    /// <summary>⛔ THE AXIS DECIDES WHICH HALF OF GR10 AND GR12 APPLIES, AND A STEP DISPLACES ON THAT AXIS ONLY.
+    /// <summary>The axis decides which half of GR10 and GR12 applies, and a STEP displaces on that axis only.
     /// §2023:13.18.38.4 GR10a/GR10b and GR12a/GR12b are the COLUMN (horizontal) arms; GR10c/GR10d and GR12c/GR12d are
     /// the LINE (vertical) arms. An entry that contains, or has subordinate to it, a LINE clause repeats
     /// VERTICALLY; every other repeating entry repeats horizontally. Writing it down once is what keeps a
@@ -44,6 +44,6 @@ public sealed record ReportOccursSpec(
     /// LINE or COLUMN clause with more than one operand (§2002:13.13.3 GR3).</summary>
     public bool FromMultipleLine { get; init; }
 
-    /// <summary>Where data-name-1 was written — its post-build resolution reports there.</summary>
+    /// <summary>Where data-name-1 was written: its post-build resolution reports there.</summary>
     public Editions.DiagnosticCursor DependingAt { get; init; }
 }

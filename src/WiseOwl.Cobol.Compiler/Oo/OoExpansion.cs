@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ PARAMETERIZED CLASSES AND INTERFACES ARE EXPANDED, NOT GENERIC (OO deep-dive D12).
+/// Parameterized classes and interfaces are expanded, not generic.
 ///
 /// <para><b>The rule.</b> ISO §2023:9.3.12: "A parameterized class is a generic or skeleton class that has formal
 /// parameters that will be replaced by one or more object-class-names or interface-names. When it is expanded by
@@ -29,26 +29,26 @@ using WiseOwl.Cobol.Runtime;
 /// concept).</para>
 ///
 /// <para><b>Why a re-parse and not a C# generic.</b> The binder resolves method names, conformance (§2023:9.3.8.2.4),
-/// typed object-reference descriptions and INVOKE lookups STATICALLY, keyed on a class NAME; a formal parameter is
+/// typed object-reference descriptions and INVOKE lookups statically, keyed on a class NAME; a formal parameter is
 /// unconstrained, so none of those can be answered inside the definition, only inside an expansion. So each
-/// expansion becomes an ORDINARY class definition: the parameterized definition's own tokens, re-parsed with each
+/// expansion becomes an ordinary class definition: the parameterized definition's own tokens, re-parsed with each
 /// formal replaced by its actual (GR5's own words) and the header renamed to the expansion's name. From
-/// <see cref="OoClassTableBuilder.Build"/> onward nothing can tell an expansion from a written class — which is exactly
+/// <see cref="OoClassTableBuilder.Build"/> onward nothing can tell an expansion from a written class, which is exactly
 /// the "in all respects" of §2023:9.3.12, and makes every later OO rule apply to expansions with no new code.</para>
 ///
 /// <para><b>Why token substitution is the rule and not an approximation.</b> §2023:11.3.4 GR6 (§2023:11.6.4 GR4 for an
 /// interface): "Parameter-name-1 may be specified within this class definition only where an object-class-name
-/// or an interface-name is permitted." Every occurrence of a formal's word inside its definition therefore IS a
+/// or an interface-name is permitted." Every occurrence of a formal's word inside its definition therefore is a
 /// class-name or interface-name position, so replacing every user-defined-word occurrence is GR5's "each
-/// specification of the formal parameter" — the substitution cannot hit a data-name, because a formal cannot be
+/// specification of the formal parameter", the substitution cannot hit a data-name, because a formal cannot be
 /// spelled as one.</para>
 ///
 /// <para><b>Identity.</b> §2023:9.3.12: "two classes with the same externalized object-class-name that are created by
 /// expanding the same parameterized class with the same actual parameters are the same class instance", and
-/// expansions with different actuals "shall not have the same externalized object-class-name". The EXTERNALIZED name
+/// expansions with different actuals "shall not have the same externalized object-class-name". The externalized name
 /// (the specifier's <c>AS literal-1</c>, else the word it declares, §2023:12.3.8.4 GR2) is the expansion's identity, never the word: the word
 /// belongs to the REPOSITORY paragraph that declares it (§2023:8.4.6.4), so two source elements may give one word to two expansions, and
-/// two words may name one. Specifiers repeating one (externalized name, definition, actuals) triple create ONE class, whatever words they
+/// two words may name one. Specifiers repeating one (externalized name, definition, actuals) triple create one class, whatever words they
 /// declare; an externalized name reused with a different definition or actuals is COBOL2240. The definition and the actuals are
 /// compared by their externalized names too, for the same reason.</para>
 ///
@@ -56,25 +56,25 @@ using WiseOwl.Cobol.Runtime;
 /// is a class described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
 /// paragraph") leaves it no other use. It is kept out of the class table and recorded as parameterized, so
 /// <see cref="OoNameResolution.Resolve"/> can name GR1 when some other position writes it. It is still a class or
-/// interface definition, so it BINDS as itself for its own rules — its data, environment and method headers, with each
+/// interface definition, so it binds as itself for its own rules: its data, environment and method headers, with each
 /// formal resolving as a formal (<c>OoDriver.BindParameterized</c>).</para>
 ///
 /// <para><b>It is published, and another group's is expanded.</b> A group built with <c>--repository-update on</c> publishes each
-/// definition as a SKELETON (<see cref="SkeletonSource"/>; <c>ClassUnitEmitter.EmitSkeletonUnit</c>): its text after text manipulation, its
+/// definition as a skeleton (<see cref="SkeletonSource"/>; <c>ClassUnitEmitter.EmitSkeletonUnit</c>): its text after text manipulation, its
 /// formals, what its REPOSITORY paragraph names and the compile state it was written under. An EXPANDS target this group does not define
 /// is read from the external repository (<see cref="IOoImporter.Skeleton"/>) and lexed again from that recorded text
 /// (<c>FragmentParse.ParseUnit</c>), then expanded exactly as a written skeleton is. Which assembly an expansion lives in, and whether
 /// one that already exists is the class, is decided once the group is bound (<c>ExpansionPlacementPass</c>): an expansion's meaning is
-/// the published surface of everything it names, which exists only then (DESIGN-external-repository §10.5).</para>
+/// the published surface of everything it names, which exists only then.</para>
 /// </summary>
 internal static class OoExpansion
 {
     /// <summary>The group's definitions after expansion: the written NON-parameterized definitions in source order,
     /// then one synthesized definition per distinct expansion (in first-specifier order), plus the names of the
     /// parameterized definitions (class and interface names share one namespace, §2023:8.3.2.2) and the parameterized
-    /// definitions themselves — kept out of the class table, but still class and interface definitions that every
+    /// definitions themselves, kept out of the class table, but still class and interface definitions that every
     /// rule of their own text governs: <c>OoClassTableBuilder.Build</c> screens their headers and the
-    /// binder binds each as itself (<c>OoDriver.BindParameterized</c>), emitting nothing — and the names of the
+    /// binder binds each as itself (<c>OoDriver.BindParameterized</c>), emitting nothing, and the names of the
     /// definitions that some expansion re-binds (<see cref="ExpansionNames.IsExpanded"/>, the names of the expansion that the
     /// group tier of the symbol table holds, <see cref="Result.Names"/>): those are checked through their
     /// expansions, never also as themselves, because one fact is one diagnostic and a report naming the definition
@@ -88,7 +88,7 @@ internal static class OoExpansion
         IReadOnlyList<SkeletonSource> Skeletons,
         IReadOnlyDictionary<ParserRuleContext, ExpansionOrigin> Origins)
     {
-        /// <summary>⛔ THE EXPANSIONS WHOSE TEXT THE WRITTEN TREE DOES NOT HOLD: each made from a skeleton read from the
+        /// <summary>The expansions whose text the written tree does not hold: each made from a skeleton read from the
         /// repository, in the order the expansions were made (classes, then interfaces), with what it was made from. An expansion of a
         /// skeleton written in this group is the skeleton's own text with the formals replaced, at the skeleton's own positions, so the
         /// screens of the written tree have asked it already; these are the texts they have not seen.</summary>
@@ -100,8 +100,8 @@ internal static class OoExpansion
     }
 
     /// <summary>One parameterized definition: its context, its formals in USING order, and the kind each formal's
-    /// REPOSITORY specifier declares it as (null when undeclared — already COBOL2239). <paramref name="Source"/> is what the
-    /// group publishes for it, or — for a skeleton another group published — what that group published.</summary>
+    /// REPOSITORY specifier declares it as (null when undeclared, already COBOL2239). <paramref name="Source"/> is what the
+    /// group publishes for it, or (for a skeleton another group published) what that group published.</summary>
     internal sealed record Skeleton(ParserRuleContext Ctx, string Name, bool IsInterface,
         IReadOnlyList<Core.OoParameterNameContext> Formals, IReadOnlyList<bool?> FormalIsInterface, SkeletonSource? Source = null);
 
@@ -123,8 +123,7 @@ internal static class OoExpansion
     {
         var published = new List<SkeletonSource>();
         var origins = new Dictionary<ParserRuleContext, ExpansionOrigin>(ReferenceEqualityComparer.Instance);
-        // The expansion's names are the compilation group tier's (ExpansionNames; docs/rearchitecture/DESIGN-listing.md
-        // section 6.7.1, "Step 6b, remainder slice 5").
+        // The expansion's names are the compilation group tier's (ExpansionNames).
         var names = new ExpansionNames();
         var plainClasses = new List<Core.ClassDefinitionContext>();
         var plainInterfaces = new List<Core.InterfaceDefinitionContext>();
@@ -150,7 +149,7 @@ internal static class OoExpansion
         CollectExpandsEntries(tree, entries);
         if (!names.HasWrittenSkeletons && entries.Count == 0)
             return new Result(classes, interfaces, names, [], [], [], NoOrigins);   // the overwhelmingly common path
-        // §2023:12.3.8.3 SR3 — an EXPANDS phrase inside a parameterized definition is reported once, on the definition
+        // §2023:12.3.8.3 SR3, an EXPANDS phrase inside a parameterized definition is reported once, on the definition
         // (AddSkeleton), and is otherwise inert: it creates nothing.
         entries.RemoveAll(e => EnclosingSkeleton(e) is not null);
 
@@ -228,8 +227,8 @@ internal static class OoExpansion
             using var _ = edition.At(ctx);
             string header = isInterface ? "INTERFACE-ID" : "CLASS-ID";
             var rules = HeaderRules.Of(edition.Edition, isInterface);
-            // The definition's OWN REPOSITORY paragraph (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 say "of this class
-            // definition" / "of this interface definition" — never a factory's or object's, which §2023:12.3.3 SR3
+            // The definition's own REPOSITORY paragraph (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 say "of this class
+            // definition" / "of this interface definition", never a factory's or object's, which §2023:12.3.3 SR3
             // forbids to carry one anyway).
             var repo = RepositoryScope.SpecifierEntries(env).ToList();
             var kinds = new List<bool?>();
@@ -268,16 +267,16 @@ internal static class OoExpansion
                 }
             // §2023:12.3.8.3 SR12 / SR13: a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
             // of this definition's REPOSITORY paragraph, so one its FUNCTION … INTRINSIC specifier identifies is
-            // refused — through the one declaration funnel, in a scope of its own: the binder that binds the definition
+            // refused, through the one declaration funnel, in a scope of its own: the binder that binds the definition
             // as itself (OoDriver.BindParameterized) declares the formal's class-specifier as an
             // object-class-name, and one word is only one type of user-defined word in a scope (§2023:8.3.2.2).
             new DataBinder(edition) { CobolWords = words }
                 .Words.DeclareParameterNames(RepositoryScope.RepositoryEntries(env), formals);
             // §2023:11.3.4 GR6 / §2023:11.6.4 GR4: a parameter-name may be specified "only where an object-class-name or an
             // interface-name is permitted". Every occurrence is substituted (that is GR5), so a formal written in
-            // a DECLARATION slot would silently rename a data item, paragraph, method or file in every expansion;
+            // a declaration slot would silently rename a data item, paragraph, method or file in every expansion;
             // one written in a data REFERENCE is caught downstream (the actual names no data item). The
-            // declaration slots are exactly the name rules below — none of them admits a class-name.
+            // declaration slots are exactly the name rules below, none of them admits a class-name.
             foreach (var w in DeclarationSlotWords(ctx).Where(w => ExpansionNames.IsFormal(formals, w.GetText())))
             {
                 using var __ = edition.At(w);
@@ -292,7 +291,7 @@ internal static class OoExpansion
             }
             // The skeleton's own END CLASS / END INTERFACE name (§2023:10.7.3 SR4 / SR6) is asked with every other end
             // marker by Validation.EndMarkerPass, over the written tree, before any expansion renames it.
-            // What this group publishes for the definition (DESIGN-external-repository §10.5): its text, the state it is compiled
+            // What this group publishes for the definition: its text, the state it is compiled
             // under and the specifiers of its own REPOSITORY paragraph that are not its formals.
             var source = new SkeletonSource(name, StatedIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.AtDefinition(ctx),
                 [.. formals.Select(f => f.GetText())], [.. kinds.Select(k => k ?? false)],
@@ -428,8 +427,8 @@ internal static class OoExpansion
         }
 
         // A parameterized definition another group published (ISO §2023:12.3.8.3 SR4 / SR6 b): the class-specifier or interface-specifier
-        // of the EXPANDS target names it, under the externalized name `identity`, and a definition of this group wins a tie as everywhere
-        // (DESIGN-external-repository §8.4). Re-lexed from the
+        // of the EXPANDS target names it, under the externalized name `identity`, and a definition of this group wins a tie as everywhere.
+        // Re-lexed from the
         // text it recorded, under the edition and words map it recorded, so the expansion is made from the definition that was
         // published and not from this group's reading of the same words.
         Skeleton? ImportedSkeleton(ParserRuleContext targetWord, Core.RepositoryEntryContext specifier, string identity, bool isInterface)
@@ -488,8 +487,8 @@ internal static class OoExpansion
 
     private static string Kind(Skeleton s) => s.IsInterface ? "interface" : "class";
 
-    /// <summary>⛔ THE RULES OF AN EXPANDS PHRASE AND OF A PARAMETERIZED DEFINITION'S NAME THAT A MESSAGE CITES, EACH IN THE EDITION THE PROGRAM
-    /// IS COMPILED UNDER (kb/Work PB4950). COBOL-2002, COBOL-2014 and COBOL-2023 number the REPOSITORY paragraph's rules alike in
+    /// <summary>The rules of an EXPANDS phrase and of a parameterized definition's NAME that a message cites, each in the edition the program
+    /// is compiled under. COBOL-2002, COBOL-2014 and COBOL-2023 number the REPOSITORY paragraph's rules alike in
     /// clauses of their own (§2002:12.2.7.2 and §2002:12.2.7.3, §2014:12.3.7.2 and §2014:12.3.7.3, §2023:12.3.8.3 and §2023:12.3.8.4: SR4
     /// and SR7 name where the actuals are defined, GR1, GR5 and GR8 what the phrase does); the parameterized classes and interfaces are
     /// §2023:9.3.12 and §2023:9.3.13 (§2002:9.3.12, §2002:9.3.13, §2014:9.3.12, §2014:9.3.13), and the name's uniqueness is the scope of class-names and interface-names with the user-defined
@@ -514,7 +513,7 @@ internal static class OoExpansion
     }
 
     /// <summary>The rules of a parameterized definition's header that <c>AddSkeleton</c> asks, each cited in the edition the program
-    /// is compiled under (kb/Work PB4950): the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
+    /// is compiled under: the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
     /// parameter-name (<see cref="Repeated"/>, a rule from COBOL-2014 only, cited through <c>CiteRuleFrom2014</c> and reported
     /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>) and
     /// no EXPANDS phrase in the definition's own REPOSITORY paragraph (<see cref="NoExpands"/>). COBOL-85 has no object
@@ -567,14 +566,14 @@ internal static class OoExpansion
             foreach (var token in Terminals(rule.GetChild(i))) yield return token;
     }
 
-    /// <summary>The name a CLASS / INTERFACE specifier DECLARES (object-class-name-1 / interface-name-2); null for
+    /// <summary>The name a CLASS / INTERFACE specifier declares (object-class-name-1 / interface-name-2); null for
     /// every other specifier.</summary>
     private static string? DeclaredName(Core.RepositoryEntryContext r) => DeclaredWord(r)?.GetText();
 
-    /// <summary>The word a CLASS / INTERFACE specifier DECLARES, as the parser read it; null for every other specifier.</summary>
+    /// <summary>The word a CLASS / INTERFACE specifier declares, as the parser read it; null for every other specifier.</summary>
     private static ParserRuleContext? DeclaredWord(Core.RepositoryEntryContext r) => ExpansionNames.DeclaredWord(r);
 
-    /// <summary>Every word the definition writes in a DECLARATION slot — a data-name, condition-name,
+    /// <summary>Every word the definition writes in a declaration slot: a data-name, condition-name,
     /// paragraph- or section-name, method-name, file-name, report-name, screen-name or property-name. None of
     /// those positions admits an object-class-name or interface-name, so a formal parameter found in one breaks
     /// §2023:11.3.4 GR6 / §2023:11.6.4 GR4.</summary>
@@ -596,10 +595,10 @@ internal static class OoExpansion
 
     private static string SlotKind(Core.CobolWordContext w) => SlotOf(w) ?? "name";
 
-    /// <summary>⛔ THE GRAMMAR RULES THAT DECLARE A USER-DEFINED WORD A CLASS OR INTERFACE DEFINITION'S ENTRIES MAY WRITE, each with the
-    /// type of user-defined word it declares (§2023:8.3.2.2) — the one table <see cref="SlotOf"/> reads. A
+    /// <summary>The grammar rules that declare a user-defined word a class or interface definition's entries may WRITE, each with the
+    /// type of user-defined word it declares (§2023:8.3.2.2): the one table <see cref="SlotOf"/> reads. A
     /// parameter-name written in one of them breaks §2023:11.3.4 GR6 / §2023:11.6.4 GR4. The grammar marks every position that
-    /// DEFINES a word with a <c>def</c>-prefixed label (<c>defIndexNameList1=indexNameList</c>); <c>OoExpansionDeclarationSlotDriftTests</c>
+    /// defines a word with a <c>def</c>-prefixed label (<c>defIndexNameList1=indexNameList</c>); <c>OoExpansionDeclarationSlotDriftTests</c>
     /// holds this table total over every such label that names a name rule, so a rule added to the grammar cannot be missed
     /// again (an index-name was, since the table was a hand-written list). A word is declared in a source element of its own
     /// class definition only through the rules a REPOSITORY paragraph or SPECIAL-NAMES paragraph write, which the
@@ -654,15 +653,15 @@ internal static class OoExpansion
     }
 
     /// <summary>The expansion's token run: the skeleton's own on-channel tokens, copied (a fresh stream renumbers
-    /// them, and the originals belong to the live tree), with — (a) the header's and the end marker's name
+    /// them, and the originals belong to the live tree), with, (a) the header's and the end marker's name
     /// replaced by the expansion's name; (b) the USING clause dropped, since the expansion is not parameterized
     /// ("a class is created that functions as a non-parameterized class", §2023:9.3.12); (c) the header's
-    /// <c>AS literal-1</c> dropped: it externalizes the SKELETON, and §2023:9.3.12 forbids two expansions with
+    /// <c>AS literal-1</c> dropped: it externalizes the skeleton, and §2023:9.3.12 forbids two expansions with
     /// different actuals to share an externalized name, so carrying it into every expansion would make each
-    /// program with two expansions non-conforming by construction — the expansion's externalized name is its
+    /// program with two expansions non-conforming by construction, the expansion's externalized name is its
     /// specifier's object-class-name-1 (§2023:12.3.8.4 GR5 "a class object-class-name-1 is created"); and (d) every
     /// user-defined-word occurrence of a formal replaced by its actual (§2023:12.3.8.4 GR5/GR8, sound by §2023:11.3.4 GR6 /
-    /// §2023:11.6.4 GR4 — see the type summary).</summary>
+    /// §2023:11.6.4 GR4, see the type summary).</summary>
     private static HashSet<string> ClientWrittenTexts(IEnumerable<IToken> tokens) =>
         [.. tokens.OfType<ExpansionToken>().Where(t => t.ClientWritten).Select(t => t.Text)];
 
@@ -672,7 +671,7 @@ internal static class OoExpansion
         var substitution = ExpansionNames.Substitution(skel.Formals, x.Actuals);
         // The identity an actual stands for is its specifier's (`AS literal-1`, ISO §2023:12.3.8.4 GR2), not its word: the formal's own
         // specifier in the definition's REPOSITORY paragraph becomes the actual's, so the expansion names the class the actual
-        // names wherever it is made (DESIGN-external-repository §10.5: "substitutes the ACTUALS' identities (not the importer's words)").
+        // names wherever it is made ("substitutes the ACTUALS' identities (not the importer's words)").
         var actualSpecifier = ((Core.RepositoryParagraphContext)x.Entry.Parent).repositoryEntry();
 
         var drop = new HashSet<IToken>();
@@ -759,7 +758,7 @@ internal static class OoExpansion
                         foreach (var (type, spelling) in new[] { (CobolLexer.AS, "AS"), (CobolLexer.STRINGLIT, $"\"{text}\"") })
                             result.Add(new ExpansionToken(tok, region) { Type = type, Text = spelling, ClientWritten = true, Ordinal = ordinal, Line = copy.Line });
                 }
-                // (e) the specifier's own `AS literal-1` externalizes the EXPANSION (§2023:12.3.8.4 GR2), right after the name it follows.
+                // (e) the specifier's own `AS literal-1` externalizes the expansion (§2023:12.3.8.4 GR2), right after the name it follows.
                 if (ReferenceEquals(tok, headerName) && x.Entry.externalizedNamePhrase() is { } entryAs)
                     foreach (var asToken in Terminals(entryAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
                 return;

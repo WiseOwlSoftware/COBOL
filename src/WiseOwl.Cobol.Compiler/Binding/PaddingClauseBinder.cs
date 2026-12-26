@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-// ⛔ THE PADDING CHARACTER CLAUSE'S OPERAND RULES, IN ONE PLACE: CapturePadding and
+// The padding character clause's operand rules, in one place: CapturePadding and
 // ScreenPaddingDataName. The clause exists at COBOL-85
 // (§1985:VII.2.7) and COBOL-2002 (§2002:12.3.4.10, obsolete there) and is deleted from 2014 (the version gate,
 // IoConstructGate.CheckPaddingCharacterClause). WiseOwl COBOL has no blocking model, so the padding character
@@ -87,10 +87,10 @@ internal sealed class PaddingClauseBinder(DataBinder host, EditionContext editio
         return new PaddingCharacterSpec { Literal = value ?? lit.GetText(), At = Edition.Cursor };
     }
 
-    /// <summary>The ONE report of literal-1's rule (COBOL6848), at the cursor the caller set; <paramref name="via"/> names a
+    /// <summary>The one report of literal-1's rule (COBOL6848), at the cursor the caller set; <paramref name="via"/> names a
     /// constant-name that stands for the literal.</summary>
     // COBOL-2014 removed the PADDING CHARACTER clause (§2014:E.2 item 19): from 2014 each message names the 2002 rule, the last
-    // edition's that has the clause (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "An edition with no such rule" (a)).
+    // edition's that has the clause ("An edition with no such rule" (a)).
     private void ReportPaddingLiteral(string written, string via) =>
         Edition.Error(DiagnosticArms.PaddingCharacterOperand.Literal1NotOneCharacterAlphanumeric, written, via);
 

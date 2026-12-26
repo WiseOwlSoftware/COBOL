@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The registers the standard (or the 1985 debug module) describes IMPLICITLY, so no DATA DIVISION entry declares them
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): the X3.23-1985 <c>DEBUG-ITEM</c> family
+/// The registers the standard (or the 1985 debug module) describes implicitly, so no DATA DIVISION entry declares them:
+/// the X3.23-1985 <c>DEBUG-ITEM</c> family
 /// and the predefined object reference <c>EXCEPTION-OBJECT</c>. A value slice of <see cref="DataBindState"/>, kept OFF
 /// the symbol table's data-names and <see cref="ForestSlice.Roots"/> like the CAPACITY register: it is not storage this
 /// program declares or emits; the resolver builds a <see cref="DebugRegisterPlace"/> or an <see cref="ExceptionObjectPlace"/>
-/// VIEW over the runtime's. Its writers are the procedure table builder (the debug family, activated when a procedure-subject
+/// view over the runtime's. Its writers are the procedure table builder (the debug family, activated when a procedure-subject
 /// debugging declarative is collected) and the first reference to <c>EXCEPTION-OBJECT</c> (synthesized on demand).
 /// </summary>
 public sealed class ImplicitRegisters
@@ -18,18 +18,18 @@ public sealed class ImplicitRegisters
     private readonly List<(DataItem Item, DebugRegisterMember Member)> _debugRegisters = [];
 
     /// <summary>The X3.23-1985 <c>DEBUG-ITEM</c> special register and its members (DEBUG-LINE / DEBUG-NAME / DEBUG-SUB-1/2/3 /
-    /// DEBUG-CONTENTS), each the synthesized <see cref="DataItem"/> VIEW and the member it reads, the members in the order of the
-    /// implicit description and the group last. The register is IMPLICITLY described (no DATA DIVISION entry, §ISO absent — 1985
+    /// DEBUG-CONTENTS), each the synthesized <see cref="DataItem"/> view and the member it reads, the members in the order of the
+    /// implicit description and the group last. The register is implicitly described (no DATA DIVISION entry, §ISO absent, 1985
     /// debug module, VCR Table 7 row 7.17). Populated by <see cref="ActivateDebugRegisters"/> when a procedure-subject debugging
-    /// declarative is collected under WITH DEBUGGING MODE (empty otherwise — a non-debug program's resolution is unchanged). Its
-    /// names are the symbol table's (<c>DebugRegisterNames.Activate</c> keys them; docs/rearchitecture/DESIGN-listing.md
-    /// section 6.7.1): no table here is keyed by a name.</summary>
+    /// declarative is collected under WITH DEBUGGING MODE (empty otherwise, a non-debug program's resolution is unchanged). Its
+    /// names are the symbol table's (<c>DebugRegisterNames.Activate</c> keys them):
+    /// no table here is keyed by a name.</summary>
     public IReadOnlyList<(DataItem Item, DebugRegisterMember Member)> DebugRegisters => _debugRegisters;
 
-    /// <summary>The implicit description of the predefined object reference <c>EXCEPTION-OBJECT</c> (ISO §2023:8.4.3.6.3 SR2 —
+    /// <summary>The implicit description of the predefined object reference <c>EXCEPTION-OBJECT</c> (ISO §2023:8.4.3.6.3 SR2,
     /// "EXCEPTION-OBJECT is implicitly described as class object and category object reference, as an external data item, and as
     /// a universal object reference"), synthesized on first reference and shared thereafter: §2023:8.4.3.6.4 GR2 gives
-    /// the run unit ONE instance of it. It is a DESCRIPTION carrier only, so every class/category screen (§2023:14.9.25.3 SR1's
+    /// the run unit one instance of it. It is a description carrier only, so every class/category screen (§2023:14.9.25.3 SR1's
     /// "shall not be … object", a relation condition's operand class, an argument's class) reads it as the object-reference item
     /// SR2 says it is.</summary>
     public DataItem ExceptionObjectRegister => field ??= new DataItem
@@ -38,29 +38,29 @@ public sealed class ImplicitRegisters
         CobolName = "EXCEPTION-OBJECT",
         ClrName = "__exceptionObject",
         Pic = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal),
-        // ⚠ SR2's "as an external data item" is NOT carried as an EXTERNAL clause of a written entry: that clause drives the
-        // §2023:13.18.22 EXTERNAL-store re-basing of a DECLARED record, and this item is never declared, laid out or
-        // emitted. What the phrase asserts — one instance shared by the whole run unit (§2023:8.4.3.6.4 GR2) — is
+        // SR2's "as an external data item" is not carried as an EXTERNAL clause of a written entry: that clause drives the
+        // §2023:13.18.22 EXTERNAL-store re-basing of a declared record, and this item is never declared, laid out or
+        // emitted. What the phrase asserts, one instance shared by the whole run unit (§2023:8.4.3.6.4 GR2), is
         // already realized by the runtime's single ExceptionState, which is what the place reads.
     };
 
-    /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family — called by the procedure table builder when it
+    /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family, called by the procedure table builder when it
     /// collects a <c>USE FOR DEBUGGING</c> declarative under WITH DEBUGGING MODE, BEFORE statement binding resolves the
     /// DEBUG-* references inside the debugging section, and again by <c>FinalizeDebug</c> once the targets are known, to
-    /// WIDEN DEBUG-CONTENTS to the largest of 30 and every data-name or cd-name target's image width (general rule 15:
-    /// "large enough to contain the data required"; docs/CONTROL_FLOW_DESIGN.md D20).
-    /// <para>⛔ DEBUG-ITEM IS A GROUP, AND IS MODELED AS ONE. General rule 10 describes
+    /// widen DEBUG-CONTENTS to the largest of 30 and every data-name or cd-name target's image width (general rule 15:
+    /// "large enough to contain the data required").
+    /// <para>DEBUG-ITEM is a group, and is modeled as one. General rule 10 describes
     /// <c>01 DEBUG-ITEM</c> with eleven subordinate entries (the six members and the single-space FILLER between each pair), so
     /// the item is a <see cref="DataItem"/> group whose <see cref="DataItem.Children"/> are exactly those entries: every consumer
     /// that walks a group by its children (INITIALIZE's receiver walk, MOVE CORRESPONDING's pair matcher, the group image width)
     /// sees the description the standard gives, instead of one alphanumeric item that INITIALIZE would fill with spaces. Each
-    /// member is a synthesized elementary VIEW over the program-instance <c>__dbgItem</c>
-    /// (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>) — carried as a STRUCTURAL <see cref="DebugRegisterMember"/> selector
+    /// member is a synthesized elementary view over the program-instance <c>__dbgItem</c>
+    /// (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>), carried as a structural <see cref="DebugRegisterMember"/> selector
     /// (the C# read text lives in the renderer); the whole-group DEBUG-ITEM reads the concatenated image.</para>
-    /// ⛔ DEBUG-SUB-n IS A NUMERIC
-    /// ITEM: general rule 10 describes it as <c>PICTURE S9999 SIGN IS LEADING SEPARATE</c>, so its profile is that PICTURE's and it is
-    /// IMAGE-CARRIED (<see cref="StorageForm.CharImage"/>, the report sum counter's precedent): the register stores its five-character
-    /// image (<c>+0003</c>, SPACES for a reference that is not subscripted) and every numeric consumer decodes it — a comparison,
+    /// DEBUG-SUB-n is a numeric
+    /// item: general rule 10 describes it as <c>PICTURE S9999 SIGN IS LEADING SEPARATE</c>, so its profile is that PICTURE's and it is
+    /// image-carried (<see cref="StorageForm.CharImage"/>, the report sum counter's precedent): the register stores its five-character
+    /// image (<c>+0003</c>, SPACES for a reference that is not subscripted) and every numeric consumer decodes it, a comparison,
     /// COMPUTE or DISPLAY sees the value, and a MOVE to an alphanumeric item drops the separate sign (§2023:14.9.25.4 GR6; CCVS DB201A
     /// moves it to X(5) and compares <c>"0005"</c>). <paramref name="takeUid"/> is the binder's unique-id counter
     /// (<c>DataBinder.TakeUid</c>).</summary>
@@ -83,7 +83,7 @@ public sealed class ImplicitRegisters
                 ? _debugRegisters[at].Item
                 : NewItem(name, pic);
         static PicInfo Alnum(int width) => new(PicCategory.Alphanumeric, Usage.Display, Length: width, Digits: 0, Scale: 0, Signed: false);
-        // General rule 10: DEBUG-SUB-n is PICTURE S9999 SIGN IS LEADING SEPARATE — a separate leading sign and four digits, five characters.
+        // General rule 10: DEBUG-SUB-n is PICTURE S9999 SIGN IS LEADING SEPARATE, a separate leading sign and four digits, five characters.
         var sub = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: true)
         { SignKind = PicInfo.SignKindFor(Usage.Display, signed: true, new SignSpec(Leading: true, Separate: true)) };
         DataItem SubMember(string name, DebugRegisterMember member)
@@ -124,14 +124,14 @@ public sealed class ImplicitRegisters
         static void AddFiller(DataItem g, DataItem filler) { g.AddMember(filler); filler.Parent = g; }
     }
 
-    /// <summary>The members of the DEBUG-ITEM group in the order of its implicit description (general rule 10) — the named
+    /// <summary>The members of the DEBUG-ITEM group in the order of its implicit description (general rule 10): the named
     /// entries only; the single-space FILLER between each pair is not a receiver (§2023:14.9.20.4 GR5a.2) and has no register.
     /// Empty until <see cref="ActivateDebugRegisters"/> runs.</summary>
     public IEnumerable<(DataItem Item, DebugRegisterMember Member)> DebugItemMembers =>
         _debugRegisters.Where(r => r.Member is not DebugRegisterMember.Item).OrderBy(r => r.Member);
 
     /// <summary>The <see cref="DebugRegisterPlace"/> of a member (or of the whole group) of the DEBUG-ITEM register, by its
-    /// item — the one place a CORRESPONDING pair and an INITIALIZE receiver reach a member by the entry the group lists —
+    /// item (the one place a CORRESPONDING pair and an INITIALIZE receiver reach a member by the entry the group lists)
     /// or <see langword="null"/> for an item that is no register.</summary>
     public DebugRegisterPlace? DebugPlaceOf(DataItem item) =>
         _debugRegisters.Where(r => ReferenceEquals(r.Item, item)).Select(r => new DebugRegisterPlace(r.Item, r.Member)).FirstOrDefault();
@@ -146,7 +146,7 @@ public sealed class ImplicitRegisters
     /// <see cref="ActivateDebugRegisters"/> runs; the emitter declares each one's numeric profile.</summary>
     public IReadOnlyList<DataItem> DebugSubRegisters => _debugSubRegisters;
 
-    /// <summary>The declared DEBUG-CONTENTS width of the DEBUG-ITEM register — the width the emitted <c>__dbgItem</c> is
+    /// <summary>The declared DEBUG-CONTENTS width of the DEBUG-ITEM register: the width the emitted <c>__dbgItem</c> is
     /// constructed with; 30 until <see cref="ActivateDebugRegisters"/> widens it.</summary>
     public int DebugContentsWidth { get; private set; } = Runtime.DebugItem.MinContentsWidth;
 }

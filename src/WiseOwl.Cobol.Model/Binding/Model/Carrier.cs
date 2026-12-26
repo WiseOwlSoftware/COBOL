@@ -2,15 +2,15 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Which storage type an elementary item's value is held in (kb/Work PB6849).</summary>
+/// <summary>Which storage type an elementary item's value is held in.</summary>
 public enum CarrierKind
 {
-    /// <summary>⛔ NOT A CARRIER: the zero value, so <c>default(Carrier)</c> (an uninitialized field, array slot or out-parameter)
+    /// <summary>Not a carrier: the zero value, so <c>default(Carrier)</c> (an uninitialized field, array slot or out-parameter)
     /// names no storage type. <see cref="Carrier.KeyText"/> and every printer refuse it loudly; no factory builds it.</summary>
     None,
-    /// <summary>The 1–18 digit fixed-point numeric and the signed binary containers of up to 8 bytes.</summary>
+    /// <summary>The 1-18 digit fixed-point numeric and the signed binary containers of up to 8 bytes.</summary>
     Int64,
-    /// <summary>The 19–38 digit fixed-point numeric (the 2002+ wide tier).</summary>
+    /// <summary>The 19-38 digit fixed-point numeric (the 2002+ wide tier).</summary>
     Int128,
     /// <summary>An unsigned 8-byte BinaryCapacity container (§2023:13.18.60.4 GR12 / DOC-A.1-208).</summary>
     UInt64,
@@ -40,7 +40,7 @@ public enum CarrierKind
     Unstored,
 }
 
-/// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it
+/// <summary>The type an elementary item's value is held in, as a fact (plan finding F7). The binder decides it
 /// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); the lowering's tree states it as a type (<c>CarrierTypes</c>), and the
 /// type-identity key and the host surface read <see cref="KeyText"/>.</summary>
 /// <remarks>Closed: the one constructor is private, so a carrier is built only through the static scalar members and
@@ -81,11 +81,11 @@ public readonly record struct Carrier
             ? throw new ArgumentException("an object-reference carrier needs a class; default(ClrTypeName) names none", nameof(cls))
             : new(CarrierKind.ObjectReference, cls);
 
-    /// <summary>⛔ THE TYPE-IDENTITY KEY TEXT: one frozen, compiler-owned switch, independent of every printer. Its spellings are the
+    /// <summary>The type-identity key text: one frozen, compiler-owned switch, independent of every printer. Its spellings are the
     /// ones the key carried before the carrier was a fact; §2023:14.8.2.2 compares keys across separately compiled programs, so a
     /// spelling here is a wire contract (its spellings are those of the former
     /// <c>PicInfo.Carrier</c>). An object reference's carrier says that it is one and no more: the type that holds it is named per compilation group
-    /// (§2023:8.3.2.2), so the class is the key's through <see cref="ObjectRefDescriptor.KeyText"/> alone (kb/Work PB9742).</summary>
+    /// (§2023:8.3.2.2), so the class is the key's through <see cref="ObjectRefDescriptor.KeyText"/> alone.</summary>
     public string KeyText => Kind switch
     {
         CarrierKind.Int64 => "long",

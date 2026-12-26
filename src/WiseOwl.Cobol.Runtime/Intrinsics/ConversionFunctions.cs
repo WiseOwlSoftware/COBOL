@@ -13,12 +13,12 @@ public static class ConversionFunctions
     /// <summary>BASECONVERT (§2023:15.12.4 RV1, 2023): the unsigned integer whose digits are <paramref name="value"/> in
     /// base <paramref name="fromBase"/>, re-expressed as a string of 0-9 / A-F digits in base <paramref name="toBase"/>.
     /// Each §2023:15.12.3 rule the value breaks sets EC-ARGUMENT-FUNCTION (§2023:15.3 AR14) and returns the zero-length result
-    /// (CONFORMANCE.md row DOC-A.1-90): a base outside 2 to 16 or two equal bases (AR1), a base below 11 when argument-1
+    /// (docs/conformance row DOC-A.1-90): a base outside 2 to 16 or two equal bases (AR1), a base below 11 when argument-1
     /// is not an unsigned integer data item or literal (AR1; <paramref name="integerSource"/> is the binder's answer for
     /// argument-1), and a character that is not a digit of the source base, or no digit at all (AR2,
     /// <see cref="BaseConvertDigitViolation"/>). A literal base is screened at compile time; this screens a data-item base.</summary>
     /// <remarks><para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="TextFunctions.ReturnedValueMaximum"/>,
-    /// CONFORMANCE.md row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
+    /// docs/conformance row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
     /// ("neither it nor the returned value would exceed that defined by the implementor for a data item": an input
     /// whose value needs more output digits than the maximum takes the same raise).</para></remarks>
     [GeneratedCodeCallable]
@@ -27,12 +27,12 @@ public static class ConversionFunctions
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 AR1)");
-        // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
+        // §2023:15.12.3 AR1: "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
         // reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 AR1)");
-        // §2023:15.12.3 AR1 — "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
+        // §2023:15.12.3 AR1: "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
         // integer data item or literal": the runtime twin of the compile-time screen of a literal base.
         if (fromBase < 11 && !integerSource)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
@@ -56,17 +56,17 @@ public static class ConversionFunctions
         return new string(lowFirst.ToArray());
     }
 
-    /// <summary>⛔ THE ONE COPY OF §2023:15.12.3 AR2: "The characters used in argument-1 shall be digits in the range
+    /// <summary>The one copy of §2023:15.12.3 AR2: "The characters used in argument-1 shall be digits in the range
     /// appropriate to the base indicated by argument-2, where the basic-letters A to F are used in sequence to indicate the
     /// corresponding decimal equivalents of the numbers 10 to 15". Null when <paramref name="value"/> obeys it for
     /// <paramref name="fromBase"/>; otherwise what breaks it, phrased to follow "argument-1". The binder asks it of a literal
     /// argument-1 under a literal base (<c>RepertoireArgumentScreen.CheckBaseConvertArgs</c>, COBOL1642) and
     /// <see cref="BaseConvert"/> of the value at run time.</summary>
-    /// <remarks><para>⛔ EVERY CHARACTER OF THE ARGUMENT IS ONE "USED IN ARGUMENT-1", the space fill of a fixed-width item
+    /// <remarks><para>every CHARACTER of the argument is one "USED IN ARGUMENT-1", the space fill of a fixed-width item
     /// included: a PIC X(4) item holding "FF" holds "FF  ", whose spaces are no digits, and the rule makes no exception for
     /// them (FUNCTION TRIM is the conforming way to pass the digits alone). A zero-length argument has no digit at all, and
     /// breaks the rule rather than reading as 0.</para>
-    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:8.1.3.1 Table 1 defines the basic letters as the Latin
+    /// <para>lowercase <c>a</c>, <c>f</c> are not digits: §2023:8.1.3.1 Table 1 defines the basic letters as the Latin
     /// CAPITAL letters; §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not run-time data.</para></remarks>
     public static string? BaseConvertDigitViolation(string value, long fromBase)
     {
@@ -83,22 +83,22 @@ public static class ConversionFunctions
     /// <summary>The value of one BASECONVERT digit character (0-9, then the basic-letters A-F), or -1.</summary>
     private static int DigitValue(char ch) => ch is >= '0' and <= '9' ? ch - '0' : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
 
-    // ── CONVERT (§2023:15.19, 2023) — data-representation conversion ─────────────────────────────────────────────────
+    // ── CONVERT (§2023:15.19, 2023): data-representation conversion ─────────────────────────────────────────────────
     // Source codes: 0 = ANY, 1 = ANUM, 2 = HEX, 3 = NAT.  Dest codes: 1 = ANUM, 3 = NAT, 4 = BYTE.
-    // Char-set model, TWO distinct implementor determinations:
-    //   (1) The CHARACTER correspondence (Annex A.1 item 33, CONFORMANCE.md §7): both repertoires are UTF-16, one
+    // Char-set model, two distinct implementor determinations:
+    //   (1) The CHARACTER correspondence (Annex A.1 item 33, docs/conformance/7): both repertoires are UTF-16, one
     //       code unit per character position (item 188's substrate), so the alphanumeric↔national correspondence
-    //       is the TOTAL IDENTITY in both directions — see <see cref="Repertoire"/>. No substitution, no
+    //       is the total identity in both directions, see <see cref="Repertoire"/>. No substitution, no
     //       EC-DATA-CONVERSION, on any character↔character pathway.
-    //   (2) The BYTE serialization (ANUM/ANY → BYTE/HEX) is a DISTINCT, implementor-defined 8-bit Latin-1 mapping
-    //       (§2023:8.1.2 NOTE 2 leaves the usage representation implementor-defined; CONFORMANCE.md item 209's one
+    //   (2) The BYTE serialization (ANUM/ANY → BYTE/HEX) is a distinct, implementor-defined 8-bit Latin-1 mapping
+    //       (§2023:8.1.2 NOTE 2 leaves the usage representation implementor-defined; docs/conformance item 209's one
     //       byte per DISPLAY character position): one byte per code unit, '?' + EC-DATA-CONVERSION for a code
-    //       unit > 0xFF — the r1/r3-ANALOGOUS behavior extended to the serialization legs, a DOCUMENTED
+    //       unit > 0xFF, the r1/r3-ANALOGOUS behavior extended to the serialization legs, a documented
     //       determination (item 209; RV-15.19.4-2): §2023:15.19.4 RV2's silence about an unrepresentable unit exists
     //       because the spec's model assumes a total serialization, and ours is partial above 0xFF.
-    //       National is UTF-16BE, one char/position (D-N1; NationalImage.Bytes is the ONE serializer).
-    //       ⛔ Source ANY = the item's RAW STORAGE byte image, emitted by the compiler's storage channel
-    //       (StorageImage.Of — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
+    //       National is UTF-16BE, one char/position (D-N1; NationalImage.Bytes is the one serializer).
+    //       Source ANY = the item's raw storage byte image, emitted by the compiler's storage channel
+    //       (StorageImage.Of, §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
     //       according to the usage"): char==byte, a sub-byte USAGE BIT source arrives PRE-PACKED high-order-
     //       first (CobolBits.Pack), never a display image. Always paired with HEX (SR8).
 
@@ -111,8 +111,8 @@ public static class ConversionFunctions
     {
         const int ANUM = 1, HEX = 2, NAT = 3, BYTE = 4;
 
-        // §2023:15.19.3 AR1: argument-1 shall not be of zero length — the RUNTIME screen.
-        // The bind-time COBOL1514 catches only the zero-length LITERAL (ISO 8.5.4's shape 8);
+        // §2023:15.19.3 AR1: argument-1 shall not be of zero length, the runtime screen.
+        // The bind-time COBOL1514 catches only the zero-length literal (ISO 8.5.4's shape 8);
         // the other runtime zero-length shapes (a DYNAMIC LENGTH item at length 0, a zero-occurrence ODO group,
         // …) are only visible here. EC-ARGUMENT-FUNCTION + the §2023:15.3 default, the Substitute shape.
         // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
@@ -120,7 +120,7 @@ public static class ConversionFunctions
         if (IntrinsicArguments.LengthViolation("CONVERT", 1, arg, 1, null, null, "§2023:15.19.3 AR1") is { } empty)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(empty);
 
-        // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX — the ONE item-33 correspondence
+        // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX, the one item-33 correspondence
         // DISPLAY-OF/NATIONAL-OF share. Under the total identity the r1/r3 substitution sentences are vacuous
         // (NOTE 1/2 name those functions as "the same facility", and they agree).
         if (!dstHex && dst != BYTE && (src == ANUM || src == NAT))
@@ -132,27 +132,27 @@ public static class ConversionFunctions
         if (src == NAT && TextFunctions.ReturnedValueOverMaximum("CONVERT", (dstHex ? 4L : 2L) * arg.Length) is { } natOver)
             return natOver;
 
-        // Bit/byte pathway — reduce argument-1 to a byte string per the source format.
+        // Bit/byte pathway: reduce argument-1 to a byte string per the source format.
         byte[] bytes = src switch
         {
-            // national → UTF-16BE through the ONE serializer (2 bytes/position, the r4 basis); every serialized
+            // national → UTF-16BE through the one serializer (2 bytes/position, the r4 basis); every serialized
             // char is ≤ 0xFF by construction, so the shared reduction below can never substitute here.
             NAT => RawBytes(NationalImage.Bytes(arg)),
             HEX => HexDigitsToBytes(arg),                            // a string of hex digits representing complete bytes (SR4)
-            // ANUM = the characters under the 1-byte serialization; ANY = the RAW STORAGE byte image the
-            // compiler emitted (char==byte — a wide char can only arrive through an alphanumeric CARRIER whose
-            // storage IS its chars, where the documented item-209 substitution applies as for ANUM).
+            // ANUM = the characters under the 1-byte serialization; ANY = the raw storage byte image the
+            // compiler emitted (char==byte, a wide char can only arrive through an alphanumeric carrier whose
+            // storage is its chars, where the documented item-209 substitution applies as for ANUM).
             _ => RawBytes(arg),
         };
 
         // Render the byte string in the destination format.
-        if (dstHex)                                                  // r2 (ANUM HEX) / r4 (NAT HEX) — same digit code points (D-N4)
+        if (dstHex)                                                  // r2 (ANUM HEX) / r4 (NAT HEX): same digit code points (D-N4)
         {
-            // §2023:15.19.4 RV2/r4 — trailing zero-BIT padding to a whole destination character. r2 (8 bits per
+            // §2023:15.19.4 RV2/r4, trailing zero-BIT padding to a whole destination character. r2 (8 bits per
             // alphanumeric character): every reduction above is byte-aligned, and a sub-byte ANY source (USAGE
             // BIT) arrives PRE-PACKED with its trailing partial byte zero-filled high-order-first
-            // (CobolBits.Pack), so the multiple-of-8 pad is already materialized — B"101" → 0xA0 → "A0".
-            // r4 (16 bits per national character, D-N1): an ODD byte count takes one trailing zero byte —
+            // (CobolBits.Pack), so the multiple-of-8 pad is already materialized, B"101" → 0xA0 → "A0".
+            // r4 (16 bits per national character, D-N1): an odd byte count takes one trailing zero byte,
             // CONVERT("A" ANUM NAT HEX) = "4100", B"101" ANY NAT HEX = "A000" (RV-15.19.4-4; example c of NOTE 3 is an
             // error of the text: docs/conformance/3/D-CONVERT-NOTE-3.md).
             if (dst == NAT && (bytes.Length & 1) != 0)
@@ -179,17 +179,17 @@ public static class ConversionFunctions
     }
 
     /// <summary>DISPLAY-OF (§2023:15.26.4): each national character of argument-1 converted to its corresponding
-    /// alphanumeric character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Under a total
+    /// alphanumeric character (rule 1, the item-33 total identity, see <see cref="Repertoire"/>). Under a total
     /// correspondence no national character lacks a correspondent, so the argument-2 substitution (rule 2) and
-    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> never replaces a
+    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous by declaration: <paramref name="sub"/> never replaces a
     /// character. It is still an argument, and §2023:15.26.3 AR2 asks it to be "one character position in length" whatever the
-    /// conversion needs (<see cref="Substituted"/>). Result length = the argument's character count (rule 4 — one display position
+    /// conversion needs (<see cref="Substituted"/>). Result length = the argument's character count (rule 4, one display position
     /// per national position).</summary>
     [GeneratedCodeCallable]
     public static string DisplayOf(string arg, string? sub = null) => Substituted("DISPLAY-OF", arg, sub, "§2023:15.26.3 AR2");
 
     /// <summary>NATIONAL-OF (§2023:15.66.4): each alphanumeric character of argument-1 converted to its corresponding
-    /// national character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Every character
+    /// national character (rule 1, the item-33 total identity, see <see cref="Repertoire"/>). Every character
     /// has a correspondent, so the argument-2 substitution character (rules 2/3) never replaces one, and
     /// §2023:15.66.3 AR2's "one character in length" is asked of it all the same (<see cref="Substituted"/>).</summary>
     [GeneratedCodeCallable]
@@ -204,23 +204,23 @@ public static class ConversionFunctions
             ? Exceptions.ExceptionState.ArgumentErrorSpaces(bad, arg.Length)
             : Repertoire(arg);
 
-    /// <summary>⛔ THE ONE alphanumeric↔national correspondence (Annex A.1 item 33 — CONFORMANCE.md §7 row 33;
+    /// <summary>The one alphanumeric↔national correspondence (Annex A.1 item 33, docs/conformance/7 row 33;
     /// CONVERT §2023:15.19.4 RV1/r3, DISPLAY-OF §2023:15.26.4 RV1, NATIONAL-OF §2023:15.66.4 RV1, MOVE §2023:14.9.25.4 GR6,
-    /// §2023:8.8.4.2.11 — one mechanism, never a second converter). Both repertoires are UTF-16, one code unit per
-    /// character position (item 188's substrate), so the correspondence is the TOTAL IDENTITY in BOTH
+    /// §2023:8.8.4.2.11, one mechanism, never a second converter). Both repertoires are UTF-16, one code unit per
+    /// character position (item 188's substrate), so the correspondence is the total identity in both
     /// directions: every character corresponds to the same code unit, no character lacks a correspondent, the
     /// r2/r3 substitution machinery of §2023:15.26.4/§2023:15.66.4 is vacuous, and EC-DATA-CONVERSION is unreachable from
-    /// any character pathway — a conforming determination (r1 grants the correspondence to the implementor),
+    /// any character pathway, a conforming determination (r1 grants the correspondence to the implementor),
     /// not a dead branch. A cut of NAT→ANUM at 0xFF ('?'+EC above it) would contradict item 188 at
     /// exactly one expression (DISPLAY-OF(N"Š") would give '?', ORD 64).</summary>
     private static string Repertoire(string arg) => arg;
 
     /// <summary>The shared char==byte reduction of the bit/byte pathway: one byte per code unit by the storage-byte
-    /// law (<see cref="StorageByte"/> — the HIGH-VALUE character U+FFFF is the byte 0xFF), and for a unit
+    /// law (<see cref="StorageByte"/>, the HIGH-VALUE character U+FFFF is the byte 0xFF), and for a unit
     /// with no byte image the documented item-209 disposition (§2023:15.19.4 RV2 carries
     /// no substitution sentence because the spec's model assumes the serialization is total, so where ours is partial
     /// the r1/r3-analogous substitution+EC is the smallest extension of the standard's own machinery): '?' and
-    /// EC-DATA-CONVERSION, visible under checking, never silent. ⚠ NOT the item-33 character correspondence (that is
+    /// EC-DATA-CONVERSION, visible under checking, never silent. Not the item-33 character correspondence (that is
     /// total, and raises nothing). The substitution is <see cref="StorageByte.ReturnedByte"/>, the one runtime
     /// storage-image reader's (<see cref="StorageByte.ImageByte"/>) for a returned value.</summary>
     private static byte[] RawBytes(string s)
@@ -233,8 +233,8 @@ public static class ConversionFunctions
     private static byte[] HexDigitsToBytes(string s)
     {
         // §2023:15.19.3 AR4: argument-1 "shall be a valid string of hexadecimal digits of display or national usage
-        // representing complete bytes". A violation is the FATAL EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), NOT the nonfatal
-        // EC-DATA-CONVERSION (which is only for an untranslatable RESULT value, §2023:15.19.4 RV1/r3). ArgumentError throws
+        // representing complete bytes". A violation is the fatal EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), NOT the nonfatal
+        // EC-DATA-CONVERSION (which is only for an untranslatable result value, §2023:15.19.4 RV1/r3). ArgumentError throws
         // when checking is on; else the documented result stands: a non-digit reads as 0 and an odd final digit is padded
         // with 0. A zero-length source never reaches here (AR1's screen at the top of Convert).
         if (ConvertHexSourceViolation(s) is { } bad)
@@ -246,15 +246,15 @@ public static class ConversionFunctions
         return b;
     }
 
-    /// <summary>⛔ THE ONE COPY OF §2023:15.19.3 AR4's VALUE HALF: "When the source-format is HEX, argument-1 shall be a valid
+    /// <summary>The one copy of §2023:15.19.3 AR4's value half: "When the source-format is HEX, argument-1 shall be a valid
     /// string of hexadecimal digits of display or national usage representing complete bytes." Null when
     /// <paramref name="source"/> obeys it; otherwise what breaks it, phrased to follow "the HEX source". The binder asks it of a
     /// literal argument-1 (<c>ConvertBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
     /// time.</summary>
-    /// <remarks><para>⛔ EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
+    /// <remarks><para>EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
     /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them
     /// (FUNCTION TRIM passes the digits alone). A leading space is no digit either.</para>
-    /// <para>⛔ THE LETTERS a–f ARE HEXADECIMAL DIGITS: AR4 uses the defined term, and a hexadecimal digit is of a set "where the
+    /// <para>the letters a-f are hexadecimal digits: AR4 uses the defined term, and a hexadecimal digit is of a set "where the
     /// letters A-F are equivalent to the letters a-f" (§2023:3.98). BASECONVERT's argument-1 has another rule, which names "the
     /// basic-letters A to F" (<see cref="BaseConvertDigitViolation"/>).</para>
     /// <para>"Representing complete bytes": two digits to the byte, so an odd count breaks the rule.</para></remarks>
@@ -283,19 +283,19 @@ public static class ConversionFunctions
         return sb.ToString();
     }
 
-    // ── FUNCTION BOOLEAN-OF-INTEGER / INTEGER-OF-BOOLEAN (§2023:15.13 / §2023:15.45) — boolean conversions ─────────────
+    // ── FUNCTION BOOLEAN-OF-INTEGER / INTEGER-OF-BOOLEAN (§2023:15.13 / §2023:15.45): boolean conversions ─────────────
 
     /// <summary>BOOLEAN-OF-INTEGER (ISO §2023:15.13.4 RV1): the boolean value whose bit configuration is the binary
-    /// representation of <paramref name="value"/> — the rightmost boolean position is the low-order binary
-    /// digit — zero-filled or TRUNCATED ON THE LEFT to exactly <paramref name="length"/> boolean positions.
+    /// representation of <paramref name="value"/> (the rightmost boolean position is the low-order binary
+    /// digit) zero-filled or truncated on the left to exactly <paramref name="length"/> boolean positions.
     /// Left truncation is NORMAL, not an error: the result is <c>value mod 2^length</c> (Annex D.10's
     /// 544→low-6-bits worked example). §2023:15.13.3: argument-2 shall be a positive nonzero integer (r2);
     /// argument-1 shall be positive (r1), which WiseOwl COBOL reads as admitting 0, all-zero bits
     /// (docs/conformance D-BOOLEAN-OF-INTEGER-ZERO states both readings), and rejects a
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
-    /// (§2023:15.4) is <see cref="TextFunctions.ReturnedValueMaximum"/>, the carrier ceiling (docs/CONFORMANCE.md row DOC-A.1-93). The
+    /// (§2023:15.4) is <see cref="TextFunctions.ReturnedValueMaximum"/>, the carrier ceiling (docs/conformance row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
-    /// <remarks>⛔ THE VALUE IS NOT LIMITED BY A CARRIER. §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a
+    /// <remarks>the VALUE IS NOT LIMITED by a carrier. §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a
     /// mathematical bit configuration (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer. This body takes a value on the
     /// <see cref="Int128"/> lane; <see cref="BooleanOfIntegerExact"/> takes any other integer.</remarks>
     [GeneratedCodeCallable]
@@ -334,14 +334,14 @@ public static class ConversionFunctions
     private static bool BooleanLengthRefused(long length, out string result)
     {
         result = "";
-        // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition. The three rejections below
-        // have different OWNERS and, because §2023:15.13.4 RV1 makes the returned LENGTH argument-2 itself, two
+        // Three different rules, three arms, never one condition. The three rejections below
+        // have different owners and, because §2023:15.13.4 RV1 makes the returned LENGTH argument-2 itself, two
         // different documented substituted results. A single `length < 1 || length > 8191` arm answering "0"
         // conflated the first two and got the answer wrong for both.
 
-        // ── §2023:15.13.3 AR2 — an ARGUMENT rule: "Argument-2 shall be a positive nonzero integer."
-        // The rejected argument IS the one the returned length derives from, so there is no length to return at
-        // all: docs/CONFORMANCE.md row DOC-A.1-90's zero-length class (§2023:15.3 AR14), the same answer its
+        // ── §2023:15.13.3 AR2: an argument rule: "Argument-2 shall be a positive nonzero integer."
+        // The rejected argument is the one the returned length derives from, so there is no length to return at
+        // all: docs/conformance row DOC-A.1-90's zero-length class (§2023:15.3 AR14), the same answer its
         // FORMATTED-DATE / FORMATTED-DATETIME / FORMATTED-TIME / BASECONVERT siblings give.
         if (length < 1)
         {
@@ -350,9 +350,9 @@ public static class ConversionFunctions
             return true;
         }
 
-        // ── §2023:15.4 — a RETURNED-VALUE-LENGTH rule, NOT an argument rule. Any length past the maximum *is* a
+        // ── §2023:15.4: a RETURNED-VALUE-LENGTH rule, not an argument rule. Any length past the maximum *is* a
         // positive nonzero integer, so §2023:15.13.3 AR2 is satisfied; what is violated is "the maximum length specified
-        // by the implementor for a returned value", docs/CONFORMANCE.md row DOC-A.1-93's ReturnedValueMaximum.
+        // by the implementor for a returned value", docs/conformance row DOC-A.1-93's ReturnedValueMaximum.
         // Row 93's documented result is likewise a zero-length value, asked through the one §2023:15.4 guard BEFORE
         // the value is allocated.
         if (TextFunctions.ReturnedValueOverMaximum("BOOLEAN-OF-INTEGER", length) is not { } over) return false;
@@ -363,9 +363,9 @@ public static class ConversionFunctions
     /// <summary>The answer for a negative argument-1.</summary>
     private static string NegativeBooleanValue(string value, long length)
     {
-        // ── §2023:15.13.3 AR1 — an ARGUMENT rule about argument-1. ⚠ THE SUBSTITUTE IS DELIBERATELY NOT ZERO
+        // ── §2023:15.13.3 AR1: an argument rule about argument-1. The SUBSTITUTE is deliberately not zero
         // LENGTH: argument-2 is valid here, so the returned length is fully determined and row DOC-A.1-90's
-        // general clause applies instead of its zero-length class — "the zero value of the type the function
+        // general clause applies instead of its zero-length class, "the zero value of the type the function
         // returns", which for the §2023:15.13.4 RV1 boolean item of argument-2 positions is that many '0' positions.
         // This arm is the discriminator the two above are measured against; do not merge it with them.
         Exceptions.ExceptionState.ArgumentError(
@@ -393,7 +393,7 @@ public static class ConversionFunctions
     /// <summary>The positions of the longest boolean value whose unsigned binary value every <see cref="Int128"/> holds: 2^127 - 1.</summary>
     public const int ScaledBooleanPositions = 127;
 
-    /// <summary>⛔ INTEGER-OF-BOOLEAN OF ANY LENGTH, UNDER NATIVE ARITHMETIC: "the unsigned binary value represented by the same bit
+    /// <summary>INTEGER-OF-BOOLEAN OF ANY LENGTH, under native arithmetic: "the unsigned binary value represented by the same bit
     /// configuration" (§2023:15.45.4 RV1b) whatever its size, since the rule sets no limit on the positions. The value is exact, as
     /// every native integer is (docs/conformance DOC-A.1-123), within the published range |value| &lt; 10^6145 (DOC-A.1-179).</summary>
     [GeneratedCodeCallable]

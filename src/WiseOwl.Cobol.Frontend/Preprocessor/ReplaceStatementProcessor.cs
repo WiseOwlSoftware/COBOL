@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>The REPLACE statement (§2023:7.2.4), step 3 of text manipulation (§2023:7.2.1): its statements found and
 /// parsed in the COPY-expanded text, the states of §2023:7.2.4.4 GR4-GR7, the scope each edition gives them, and the
-/// line map of the text it makes (DESIGN-architecture-review §8.3).</summary>
+/// line map of the text it makes.</summary>
 internal static class ReplaceStatementProcessor
 {
     /// <summary>
@@ -19,19 +19,19 @@ internal static class ReplaceStatementProcessor
     /// are applied in order, over its §2023:7.2.2.5 text-words. A REPLACE statement is recognized wherever the character-
     /// string REPLACE stands as a text-word (§2023:7.2.4.3 SR1 "A REPLACE statement may be specified anywhere in source text
     /// or in library text that a character-string or a separator, other than the closing delimiter of a literal, may
-    /// appear" — never only as the first word of a line), parsed in its §2023:7.2.4.2 general format
+    /// appear", never only as the first word of a line), parsed in its §2023:7.2.4.2 general format
     /// (format 1 <c>REPLACE [ALSO] operands… .</c>, format 2 <c>REPLACE [LAST] OFF .</c>), and fed to the
-    /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4–GR7. The text between two REPLACE statements
-    /// is replaced by the operands of the statement ACTIVE there (GR8 "begins with the text immediately following the
-    /// REPLACE statement"). MAPPED: a REPLACE statement's own text vanishes from the resultant text, the
+    /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4-GR7. The text between two REPLACE statements
+    /// is replaced by the operands of the statement active there (GR8 "begins with the text immediately following the
+    /// REPLACE statement"). Mapped: a REPLACE statement's own text vanishes from the resultant text, the
     /// kept text keeps its origins, and a replacement's lines take the origin of the line its match started on.
-    /// <para>A non-pseudo-text operand (kb/Work R39) draws COBOL1641: REPLACE's operands were never literals in any
+    /// <para>A non-pseudo-text operand draws COBOL1641: REPLACE's operands were never literals in any
     /// ISO edition (§2023:7.2.4.2; §2023:7.2.4.3 SR7). <paramref name="edition"/> gates the ALSO and LAST phrases at their introducing edition (constructs row
     /// replace-also-last-2002), a REPLACE that follows no separator period below 2002 (replace-anywhere-2002), and ends a
     /// statement's scope at the edition's own boundary (<see cref="EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram"/>);
     /// the diagnostics are reported only when <paramref name="diagnostics"/> is given (the line-map replay passes none).</para>
     /// <para><paramref name="matched"/>, when given, is told the offset in <paramref name="mapped"/> at which each replacing
-    /// action's match begins: the source listing's record of the lines REPLACE changed (DESIGN-listing.md section 4.4).</para>
+    /// action's match begins: the source listing's record of the lines REPLACE changed.</para>
     /// <para><paramref name="states"/>, when given, are the REPLACE statements in force where the text begins, and
     /// <paramref name="inForce"/>, when given, is told what each statement of the text leaves in force
     /// (<see cref="ReplacementsInForce"/>).</para>
@@ -45,7 +45,7 @@ internal static class ReplaceStatementProcessor
         states ??= new ReplaceStates();
         int pos = 0;
 
-        // The scope of a REPLACE statement: the edition's own end — the separately compiled program
+        // The scope of a REPLACE statement: the edition's own end, the separately compiled program
         // (§1985:XII.3.4 GR3) before 2002, the compilation group (§2002:7.1.3.3 GR5; §2023:7.2.4.4 GR5) from it. The ends are
         // offsets in the text, so the text between two REPLACE statements is applied in the pieces each scope leaves.
         int[] scopeEnds = edition.ReplaceScopeEndsWithSeparatelyCompiledProgram ? SeparatelyCompiledProgramEnds(text, edition) : [];
@@ -88,18 +88,18 @@ internal static class ReplaceStatementProcessor
 
             ApplyActive(pos, replaceIdx);
 
-            // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period — a
-            // period INSIDE pseudo-text is a text-word of the operand, never the statement's end.
+            // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period: a
+            // period inside pseudo-text is a text-word of the operand, never the statement's end.
             var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE",
                 edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2", y2002: "§2002:7.1.3.1", y2014: "§2014:7.2.3.1"), formats, edition);
             // §2023:7.2.4.3 SR2: "A REPLACE statement shall be preceded by a space except when it is the first statement in
-            // a compilation group" — REPLACE directly after a parenthesis, a colon, a literal or a pseudo-text delimiter.
+            // a compilation group": REPLACE directly after a parenthesis, a colon, a literal or a pseudo-text delimiter.
             if (replaceIdx > 0 && !CobolSpace.IsSeparator(text[replaceIdx - 1]))
                 statement.Error(replaceIdx, $"REPLACE is not preceded by a space (it follows '{text[replaceIdx - 1]}') — "
                     + ReplacePrecedingRule(edition));
 
             // §1985:XII.3.3 SR1: "It must be preceded by a separator period except when it is the first statement in a
-            // separately compiled program" — the rule §2002:7.1.3.2 SR1 relaxed (the constructs row replace-anywhere-2002).
+            // separately compiled program": the rule §2002:7.1.3.2 SR1 relaxed (the constructs row replace-anywhere-2002).
             if (diagnostics is not null && !ConstructRegistry.IsAvailable(edition, Constructs.ReplaceAnywhere2002)
                 && !FollowsSeparatorPeriod(text, pos, replaceIdx, edition))
                 ConstructRegistry.Check(edition, new BagSink(diagnostics, mapped.LocateAt(replaceIdx)),
@@ -171,13 +171,13 @@ internal static class ReplaceStatementProcessor
     }
 
     /// <summary>Whether the REPLACE keyword at <paramref name="replaceIdx"/> of the COPY-expanded text is the first text of
-    /// that text or follows a separator period (§1985:XII.3.3 SR1). The question is asked of the RESULTANT text's
+    /// that text or follows a separator period (§1985:XII.3.3 SR1). The question is asked of the resultant text's
     /// text-words, whatever file each came from: a COPY statement and its separator period are not part of
     /// it, so a REPLACE that begins library text follows what preceded the COPY statement (<c>DISPLAY "X" COPY LIBR.</c>
     /// puts it after <c>"X"</c>), and a comment, a comment-entry carrier or a debugging line's carrier is a space to the
     /// scan (<see cref="TextWordScanner.TryNext"/>), never the text before it. <paramref name="from"/> is where the text
     /// between statements begins: the start of the text, or just past the previous REPLACE statement, which ends with its
-    /// separator period — so no text-word between the two is a REPLACE that follows one.</summary>
+    /// separator period, so no text-word between the two is a REPLACE that follows one.</summary>
     private static bool FollowsSeparatorPeriod(string text, int from, int replaceIdx, EditionInfo edition)
     {
         bool any = false;
@@ -187,8 +187,8 @@ internal static class ReplaceStatementProcessor
         return !any || last.IsSeparatorPeriod;
     }
 
-    /// <summary>The offsets just past each <c>END PROGRAM name.</c> header that ends a SEPARATELY COMPILED program — one
-    /// not contained in another — read as text-words, so pseudo-text and literals are never
+    /// <summary>The offsets just past each <c>END PROGRAM name.</c> header that ends a separately compiled program (one
+    /// not contained in another) read as text-words, so pseudo-text and literals are never
     /// mistaken for a header. A program begins at its PROGRAM-ID paragraph and the header closes the innermost one open.</summary>
     private static int[] SeparatelyCompiledProgramEnds(string text, EditionInfo edition)
     {

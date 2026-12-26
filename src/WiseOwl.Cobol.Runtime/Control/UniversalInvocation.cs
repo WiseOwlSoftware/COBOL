@@ -5,13 +5,13 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ WHETHER A UNIVERSAL INVOCATION BINDS ONE METHOD OF ITS NAME, AND WHETHER IT THEN CONFORMS (ISO §2023:14.9.23.4 GR7b and GR7c): the one
+/// Whether a universal invocation binds one method of its name, and whether it then conforms (ISO §2023:14.9.23.4 GR7b and GR7c): the one
 /// question each case of a class's <c>__CobolInvoke</c> switch and the standard class BASE's New and FactoryObject ask.
 /// <para><b>The edition of the INVOKE decides.</b> A run unit may hold elements compiled for different editions, and each statement
 /// follows the text it is written in, so the rule is the running element's (<see cref="ExceptionEngine.Edition"/>: the invoked method's frame is not
 /// pushed yet, so it is the element that contains the INVOKE), whichever edition the object's class was compiled for.</para>
 /// <list type="bullet">
-/// <item>From COBOL-2014 the method is bound only when the invocation MATCHES it (§2014:9.3.6, §2023:9.3.6): an equal number of parameters, where a trailing OPTIONAL one
+/// <item>From COBOL-2014 the method is bound only when the invocation matches it (§2014:9.3.6, §2023:9.3.6): an equal number of parameters, where a trailing OPTIONAL one
 /// may go unsupplied, a returning item on both sides or on neither, and <see cref="ActivationMatch.Matches"/> /
 /// <see cref="ActivationMatch.ReturningMatches"/> of each pair. Otherwise the search goes on and ends in EC-OO-METHOD at
 /// <see cref="CobolObject.__CobolInvoke"/>. A bound method then owes §2023:14.8.2 and §2023:14.8.3.</item>
@@ -74,14 +74,14 @@ public static class UniversalInvocation
         if (violation is not null) Stop(enabledInMethod, $"{what}: {violation}{(byName ? ByNameRule : ByMatchRule)}");
         if (enabledInMethod && ExceptionState.IsChecked(CheckedCondition.OoUniversal) && ActiveClassViolation(args, returning, formals, returned) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why}{ByMatchRule}");
-        // GR7c bans the DESCRIPTION, so an omitted argument's formal parameter is refused too: no activation of the method is made.
+        // GR7c bans the description, so an omitted argument's formal parameter is refused too: no activation of the method is made.
         if (returned is { AnyLength: true } || Array.Exists(formals, f => f.AnyLength))
             Stop(enabledInMethod, $"{what}: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a "
                 + "universal object reference shall not have" + ByMatchRule);
         return true;
     }
 
-    /// <summary>⛔ WHETHER AN INVOCATION THAT REACHES A CLASS WITH SEVERAL MEMBERS OF ITS NAME BINDS ONE OF THEM: <see cref="Binds"/> for a universal one, and for a typed one
+    /// <summary>Whether an invocation that reaches a class with several members of its name binds one of them: <see cref="Binds"/> for a universal one, and for a typed one
     /// (<see cref="CobolObject.ResolvesApart"/>) the match alone, in the step the search is in (<see cref="ActivationMatch.Meets"/>). The conformance rules of §2023:14.9.23.3 SR5c govern
     /// a typed invocation and the method the compiler sees, and what the bound method's parameter receives is the record §2023:14.2.3 GR9 fills; an argument passed by reference shares
     /// its storage with the parameter, so one the storage cannot hold stops the invocation.</summary>
@@ -120,7 +120,7 @@ public static class UniversalInvocation
         if (ByName) Stop(enabledInMethod, detail);
     }
 
-    /// <summary>⛔ AN ACTIVE-CLASS ITEM'S CONFORMANCE FOR A UNIVERSAL INVOCATION, asked before the bound method runs. A returning item so described is sent as a
+    /// <summary>An ACTIVE-CLASS item's CONFORMANCE for a universal invocation, asked before the bound method runs. A returning item so described is sent as a
     /// universal object reference (§2023:14.8.3.3 rule 2 b) 4.), so a receiving item described with a class, an interface or
     /// ACTIVE-CLASS does not conform, whichever class the returned object has; and an ACTIVE-CLASS formal parameter is handed its argument only by an
     /// invocation §2023:14.8.2.3.2 rule 4 names, which a universal one is not. Unchecked, nothing is set and the invocation proceeds: the match required an

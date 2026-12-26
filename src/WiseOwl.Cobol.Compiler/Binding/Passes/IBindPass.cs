@@ -4,12 +4,12 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ordered MILESTONE phases of the bind pipeline (rearchitecture PHASE 05; DESIGN-data-model §2.5). A pass
+/// The ordered MILESTONE phases of the bind pipeline (rearchitecture phase 05). A pass
 /// declares the phase it <see cref="IPassInfo.Requires"/> (the high-water mark that must already be reached) and the
 /// phase it <see cref="IPassInfo.Produces"/>; <c>BindPipeline.ValidateDag</c> asserts, at startup, that the declared
-/// order is a monotone chain — no pass reads a fact before its producing pass. This structurally kills the "implicit
+/// order is a monotone chain, no pass reads a fact before its producing pass. This structurally kills the "implicit
 /// pass-ordering" smell (passes were ordered only by call sequence + comments).
-/// <para>The enum's ORDINAL order is the phase order — <c>Requires &lt;= produced-so-far</c> and
+/// <para>The enum's ordinal order is the phase order: <c>Requires &lt;= produced-so-far</c> and
 /// <c>Produces</c> non-regressing are ordinal comparisons. Several passes may share a <c>Produces</c> phase (an
 /// intermediate pass that advances no new milestone declares <c>Produces</c> equal to the running high-water mark). A pass
 /// that reads what another pass writes <c>Requires</c> the phase that pass <c>Produces</c>, so the order between them is a
@@ -17,17 +17,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// routing that reads them are separate phases).
 /// The phases up to <see cref="FileRecordImageLeavesMarked"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
 /// <c>BindPipeline.Build</c>); <see cref="ProcedureBound"/> and later are GROUP passes over the whole compilation,
-/// driven by <c>CompilationGroupBinder.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
-/// BOUND tree). ONE <c>ValidateFullChainOnce</c> covers both sections as a single declared chain.</para>
+/// driven by <c>CompilationGroupBinder.Bind</c> through <c>BindPipeline.GroupTail</c> (they need every unit's
+/// bound tree). One <c>ValidateFullChainOnce</c> covers both sections as a single declared chain.</para>
 /// </summary>
 public enum PassPhase
 {
-    /// <summary>Nothing produced yet — the pipeline entry point (the first pass requires this).</summary>
+    /// <summary>Nothing produced yet: the pipeline entry point (the first pass requires this).</summary>
     None,
     /// <summary>TYPEDEF/<c>TYPE IS</c> clones expanded into the forest (<c>ExpandTypes</c>).</summary>
     TypesExpanded,
-    /// <summary>USAGE markers + INDEX items resolved/inherited (<c>UsageInheritancePass</c> — the merged
-    /// former <c>ResolveIndexItems</c> + <c>InheritUsageClauses</c> pair, P5.11e).</summary>
+    /// <summary>USAGE markers + INDEX items resolved/inherited (<c>UsageInheritancePass</c>, the merged
+    /// former <c>ResolveIndexItems</c> + <c>InheritUsageClauses</c> pair).</summary>
     UsageResolved,
     /// <summary>Group-level SIGN clauses inherited (<c>InheritSignClauses</c>).</summary>
     SignResolved,
@@ -81,16 +81,16 @@ public enum PassPhase
     /// A group pass.</summary>
     PlacesBuilt,
     /// <summary>Every version-gated construct checked against the targeted edition (the
-    /// <c>VersionConformancePass</c> — the manifest's NAMED TERMINAL pass and the SOLE
+    /// <c>VersionConformancePass</c>, the manifest's named terminal pass and the sole
     /// <c>ConstructRegistry.Check</c> caller; PHASE-06 Step 4 / the P3 pipeline design). The driver's
-    /// <c>CheckOnly</c> verdict is settled once this phase is reached — emit never runs on an errored tree.</summary>
+    /// <c>CheckOnly</c> verdict is settled once this phase is reached: emit never runs on an errored tree.</summary>
     EditionConformanceChecked,
 }
 
-/// <summary>The declared metadata of one pipeline pass — the name + <see cref="Requires"/>/<see cref="Produces"/>
+/// <summary>The declared metadata of one pipeline pass: the name + <see cref="Requires"/>/<see cref="Produces"/>
 /// phase contract <c>BindPipeline.ValidateDag</c> checks, shared by the per-unit resolve passes
-/// (<see cref="IBindPass"/>) and the whole-group middle-end passes (<see cref="GroupBindPass"/>) so ONE validation
-/// covers the FULL chain (P6 Step 3).</summary>
+/// (<see cref="IBindPass"/>) and the whole-group middle-end passes (<see cref="GroupBindPass"/>) so one validation
+/// covers the FULL chain.</summary>
 public interface IPassInfo
 {
     /// <summary>The pass's stable identifier (used in the DAG-violation diagnostic).</summary>
@@ -112,8 +112,8 @@ public interface IPassInfo
 }
 
 /// <summary>
-/// One declared PER-UNIT resolve pass in the bind pipeline: the <see cref="IPassInfo"/> contract plus the work it
-/// runs over a single <see cref="DataBinder"/>'s forest (PHASE-05 Step 3; the manifest is <c>BindPipeline.Build</c>,
+/// One declared per-unit resolve pass in the bind pipeline: the <see cref="IPassInfo"/> contract plus the work it
+/// runs over a single <see cref="DataBinder"/>'s forest (the manifest is <c>BindPipeline.Build</c>,
 /// which lists one class per pass).
 /// </summary>
 public interface IBindPass : IPassInfo

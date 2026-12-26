@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE ONE WAY A LOWERING MEMBER MAKES A NODE (kb/Work PB6838, PB6848; DESIGN-emit-tree.md §4): a per-unit context that allocates the unit's locals, labels and closure
+/// The one way a lowering member makes a node: a per-unit context that allocates the unit's locals, labels and closure
 /// environments (unique ids) and stamps every node's <see cref="EmitNode.Origin"/> with the innermost open <see cref="Family"/> scope. Each statement visitor arm opens
 /// <c>using (b.Family(EmitFamily.Move))</c>; a renderer that makes another family's decision opens that family's scope around the nodes it builds, so cross-family use is
 /// recorded by the code that makes the decision, at the moment it makes it. A node built outside every scope is an error at once: <see cref="Current"/> throws.
@@ -65,7 +65,7 @@ public sealed class EmitBuilder
     /// <summary>The id of a new closure environment, for <see cref="DisplayClass"/>, <see cref="Lambda"/> and <see cref="Captured"/>.</summary>
     public int NewEnvironment() => Identity(ref _nextEnvironment);
 
-    /// <summary>A new local function with the next id of the unit (kb/Work PB6907), for <see cref="LocalFunctionDecl"/> and <see cref="CallLocal"/>.</summary>
+    /// <summary>A new local function with the next id of the unit, for <see cref="LocalFunctionDecl"/> and <see cref="CallLocal"/>.</summary>
     public LocalFunction NewLocalFunction(string name, EmitType returns) => new(Identity(ref _nextLocalFunction), name, returns);
 
     /// <summary>Stamp a declaration (or any other node built by its constructor) with the current family.</summary>
@@ -89,7 +89,7 @@ public sealed class EmitBuilder
     /// <summary>The location a by-reference value refers to.</summary>
     public DerefPlace DerefAt(EmitExpr byRef) => new(byRef) { Origin = Current };
 
-    /// <summary>The temporary that holds <paramref name="value"/> where an access needs its address (<see cref="ValuePlace"/>, kb/Work PB6907).</summary>
+    /// <summary>The temporary that holds <paramref name="value"/> where an access needs its address (<see cref="ValuePlace"/>).</summary>
     public ValuePlace ValueAt(EmitExpr value) => new(value) { Origin = Current };
     /// <summary>A captured variable of environment <paramref name="environment"/>.</summary>
     public CapturedPlace Captured(int environment, Local variable) => new(environment, variable) { Origin = Current };
@@ -180,9 +180,9 @@ public sealed class EmitBuilder
     public ThrowExpr ThrowExpr(EmitExpr exception, EmitType valueType) => new(exception, valueType) { Origin = Current };
     /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
     public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
-    /// <summary>⛔ A STRING CONCATENATION, ITS CONSTANT OPERANDS FOLDED ONCE: each run of adjacent string constants is one constant of their characters in order, and a
+    /// <summary>A STRING concatenation, its constant operands folded once: each run of adjacent string constants is one constant of their characters in order, and a
     /// concatenation of constants alone is that constant, so every back end prints the characters the program can know at compile time as one literal (C#'s own folding of
-    /// <c>"a" + "b"</c>, ECMA-334 12.23, which the C# printer's <c>+</c> chain left to Roslyn and the IL emitter's <c>String.Concat</c> did at every execution; kb/Work PB6864).
+    /// <c>"a" + "b"</c>, ECMA-334 12.23, which the C# printer's <c>+</c> chain left to Roslyn and the IL emitter's <c>String.Concat</c> did at every execution).
     /// A null constant is no string's characters and is not folded; a lone operand stays a concatenation of one.</summary>
     public EmitExpr Concat(params ImmutableArray<EmitExpr> parts)
     {

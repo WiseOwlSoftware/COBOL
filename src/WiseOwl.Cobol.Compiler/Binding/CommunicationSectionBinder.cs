@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>What each format of the communication description entry prints (ISO/IEC 1989:2002 A.1.2.1) and lays out (A.1.2.3 GR2, GR16, GR24):
-/// the ONE table the entry's clauses are read against and its implicit description is built from.</summary>
+/// the one table the entry's clauses are read against and its implicit description is built from.</summary>
 internal static class CommunicationFormats
 {
     /// <summary>One position of the area: its field, its size, and whether the implicit description is an unsigned integer.</summary>
@@ -116,7 +116,7 @@ internal static class CommunicationFormats
 }
 
 /// <summary>
-/// ⛔ THE COMMUNICATION SECTION (ISO/IEC 1989:2002 Annex A.1; docs/rearchitecture/DESIGN-communication-facility.md §3). Each CD
+/// The COMMUNICATION SECTION (ISO/IEC 1989:2002 Annex A.1). Each CD
 /// becomes a <see cref="CommunicationDescription"/> whose <see cref="CommunicationDescription.Area"/> is the record A.1.2.3 prints as the entry's
 /// "IMPLICIT DESCRIPTION", built here from <see cref="CommunicationFormats"/>; every record the program writes after the CD that has a character
 /// window joins one redefinition class with it (the FD's implicit record area, <see cref="RedefinitionKind.ImplicitCommunicationRecord"/>), and an
@@ -177,7 +177,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
 
     /// <summary>Each CD's records and its interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class
     /// item or a dynamic-length or variable-length one (RecordLayout.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay,
-    /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileSectionBinder.LinkRecordAreas"/>): a
+    /// as in an FD. Asked of the composed record, as the FD's linker asks it (<see cref="FileSectionBinder.LinkRecordAreas"/>): a
     /// record described through a TYPE clause (<c>01 CP TYPE PTR-T.</c>) has its category only once the composition has run, so this runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>.</summary>
     internal void LinkRecordAreas()
@@ -258,8 +258,8 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         }
         return names;
 
-        // Record the data-name a clause or a series member gives a field. A name another field already carries is refused AT
-        // THE OCCURRENCE that repeats it: the clause or the series member the cursor stands on.
+        // Record the data-name a clause or a series member gives a field. A name another field already carries is refused at
+        // the occurrence that repeats it: the clause or the series member the cursor stands on.
         void Record(CommunicationField field, string name)
         {
             if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))

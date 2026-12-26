@@ -19,22 +19,22 @@ internal sealed class FunctionSettings(EmitContext ctx)
     /// <summary>The <c>DECIMAL-POINT IS COMMA</c> argument of the NUMVAL family's scans, passed only when the program states the clause.</summary>
     internal IEnumerable<Named> CommaFlag => Flag("commaMode", ctx.Data.Configuration.DecimalPointIsComma);
 
-    /// <summary>The ANYCASE named argument (§2023:15.68.3 AR4f / §2023:15.37.4 RV4 — the ONE <see cref="BoundIntrinsicCall.Anycase"/>
+    /// <summary>The ANYCASE named argument (§2023:15.68.3 AR4f / §2023:15.37.4 RV4, the one <see cref="BoundIntrinsicCall.Anycase"/>
     /// flag), passed only when present.</summary>
     internal static IEnumerable<Named> AnycaseFlag(BoundIntrinsicCall ic) => Flag("anycase", ic.Anycase);
 
-    /// <summary>⛔ THE CLASSIFICATION AN ANYCASE FOLD READS (§2023:15.57.4 RV3). ANYCASE is DEFINED as "the rules
+    /// <summary>The classification an ANYCASE fold reads (§2023:15.57.4 RV3). ANYCASE is DEFINED as "the rules
     /// for the LOWER-CASE function without the LOCALE argument" (§2023:15.37.4 RV4, §2023:15.87.4 RV5, §2023:15.68.3 AR4f), and that
     /// function maps case through the module's CHARACTER CLASSIFICATION when it has one - so the matchers receive the
     /// same selector the UPPER-CASE / LOWER-CASE arms do (<see cref="Classification"/>, keyed on
-    /// argument-1's class), only when the module HAS a classification and an ANYCASE comparison is in play.</summary>
+    /// argument-1's class), only when the module has a classification and an ANYCASE comparison is in play.</summary>
     internal IEnumerable<Named> AnycaseClassification(BoundIntrinsicCall ic) =>
         ctx.Data.Configuration.Classification is not null
         && (ic.Anycase || (ic.SubstituteModes?.Any(m => (m & 4) != 0) ?? false))
             ? [new Named("classification", Classification(ic.Args[0]))] : [];
 
-    /// <summary>The §2023:15.93.4/§2023:15.94.4 RV1b digit-cap named argument, DERIVED FROM THE MODE
-    /// (<see cref="ArithmeticModes.NumvalDigitCap"/> — the one table, keyed on the mode the standard keys its
+    /// <summary>The §2023:15.93.4/§2023:15.94.4 RV1b digit-cap named argument, derived from the mode
+    /// (<see cref="ArithmeticModes.NumvalDigitCap"/>, the one table, keyed on the mode the standard keys its
     /// three sub-notes on), omitted when the cap is the runtime's own default.</summary>
     internal IEnumerable<Named> DigitCapFlag =>
         ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is var cap && cap != ArithmeticModes.DefaultDigitCap
@@ -58,15 +58,15 @@ internal sealed class FunctionSettings(EmitContext ctx)
         ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap ? [new Named("capacityExponent", Int(cap))] : [];
 
     /// <summary>The <c>&gt;&gt;LEAP-SECOND ON</c> argument every §2023:15.3 date/time function that reads a seconds subfield or
-    /// a standard numeric time form takes (ISO §2023:7.3.17 / §2023:15.3.3.3): the compilation group's ONE
+    /// a standard numeric time form takes (ISO §2023:7.3.17 / §2023:15.3.3.3): the compilation group's one
     /// directive fact (<c>DataBinder.LeapSecond</c>), passed as a trailing named argument only when ON.</summary>
     internal IEnumerable<Named> LeapSecondFlag => Flag("leapSecond", ctx.Data.LeapSecond);
 
     /// <summary>The weights argument of a function relative to the program collating sequence, trailing for CHAR, ORD and CHAR-NATIONAL and FIRST for the
     /// string forms of MAX, MIN, ORD-MAX and ORD-MIN (whose <c>params</c> list can take no trailing one), or none (hazard H5: the binder
-    /// set <see cref="BoundIntrinsicCall.Collate"/>/<see cref="BoundIntrinsicCall.CollateNat"/> ONLY when the
-    /// matching non-identity PCS exists — exactly when the program class emitted its <c>__COLLATE</c> /
-    /// <c>__COLLATE_NAT</c> table; the two never coexist on one call — CHAR/alphanumeric-ORD read the
+    /// set <see cref="BoundIntrinsicCall.Collate"/>/<see cref="BoundIntrinsicCall.CollateNat"/> only when the
+    /// matching non-identity PCS exists, exactly when the program class emitted its <c>__COLLATE</c> /
+    /// <c>__COLLATE_NAT</c> table; the two never coexist on one call, CHAR/alphanumeric-ORD read the
     /// alphanumeric sequence, CHAR-NATIONAL/national-ORD the national one, §2023:15.15.4/§2023:15.16.4/§2023:15.70.4).</summary>
     internal EmitExpr[] Collate(BoundIntrinsicCall ic) =>
         ic.Collate ? [Collation(national: false)] : ic.CollateNat ? [Collation(national: true)] : [];

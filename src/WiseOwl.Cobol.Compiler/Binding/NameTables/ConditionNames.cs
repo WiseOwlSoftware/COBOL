@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>The level-88 condition-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10)
-/// step 12): its own and the containers' GLOBAL ones (a multimap), each method's in its <see cref="MethodTier"/>, with the tiered
+/// <summary>The level-88 condition-names of one source element:
+/// its own and the containers' GLOBAL ones (a multimap), each method's in its <see cref="MethodTier"/>, with the tiered
 /// lookup (<see cref="TryResolveCondition"/>, the lapsed type conditions added), the candidates the written qualifiers reach and their
 /// nearest declaring tier. The element's table composes it (<see cref="SymbolTable.ConditionNames"/>); its typed funnel
 /// <see cref="SymbolTable.IdentifyConditionName"/> asks it, and the cross-class rules (the nearer declaration of another class, the

@@ -6,18 +6,18 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The reference format in effect at each physical line of ONE source file or library text — what
+/// The reference format in effect at each physical line of one source file or library text, what
 /// the §2023:6.5 logical conversion decided while it read that text: the initial format, then each change a
 /// <c>&gt;&gt;SOURCE FORMAT</c> directive (§2023:7.3.24.3 GR1) or a <c>&gt;&gt;POP</c> of the format (§2023:7.3.22) makes.
 /// <para>Its asker is the COPY statement: "The default reference format of library text is the reference format that
 /// was in effect for the COPY statement that resulted in processing of this library text" (§2023:7.3.24.3 GR3). The COPY
-/// statement's physical line — its <see cref="Common.SourceOrigin"/> — is looked up in the map of the text it was
+/// statement's physical line (its <see cref="Common.SourceOrigin"/>) is looked up in the map of the text it was
 /// written in, so a COPY inside library text asks that library text's map
 /// (<see cref="LibraryTextDefaultAt"/>).</para>
 /// </summary>
 public sealed class ReferenceFormatMap
 {
-    // (first 1-based physical line, fixed form?, was the format DETECTED rather than stated?) in ascending line order;
+    // (first 1-based physical line, fixed form?, was the format detected rather than stated?) in ascending line order;
     // element 0 starts at line 1.
     private readonly (int FromLine, bool Fixed, bool Detected)[] _changes;
 
@@ -31,7 +31,7 @@ public sealed class ReferenceFormatMap
     // no tab and no supplementary-plane character.
     private readonly ColumnMap?[] _columns;
 
-    // Per 0-based physical line: what the logical conversion decided the line is (DESIGN-listing.md section 4.4.1).
+    // Per 0-based physical line: what the logical conversion decided the line is.
     private readonly PhysicalLineKind[] _kinds;
 
     // Per 1-based physical line: where the conversion discarded the rest of its program text, and as what; null without a listing.
@@ -49,7 +49,7 @@ public sealed class ReferenceFormatMap
         var physicalText = new string[lines.Length];
         _cuts = new MarginRCut?[lines.Length];
         _columns = new ColumnMap?[lines.Length];
-        int tagShaped = 0;   // the fixed-form lines that carry ONE word of identification-area width past margin R
+        int tagShaped = 0;   // the fixed-form lines that carry one word of identification-area width past margin R
         for (int i = 0; i < lines.Length; i++)
         {
             physicalText[i] = lines[i].Text;
@@ -61,7 +61,7 @@ public sealed class ReferenceFormatMap
         }
         // A file in which such a word recurs past margin R uses those positions for identification (program name, card
         // number, a revision mark), whatever the tags spell; what it cuts is not its statements. A tag is counted on a line
-        // WITHOUT program text too (a tagged blank line), and a file that tags only some of its lines is still a file
+        // without program text too (a tagged blank line), and a file that tags only some of its lines is still a file
         // that tags.
         if (tagShaped >= MarginRCut.RecurrenceThatMakesATag)
             for (int i = 0; i < _cuts.Length; i++)
@@ -71,27 +71,27 @@ public sealed class ReferenceFormatMap
 
     /// <summary>The text of each PHYSICAL line of this file, as the line-entry stage settled it (<see cref="PhysicalLines"/>:
     /// terminators gone, tabs expanded), 0-based. The line-entry stage is the ONLY place a text becomes lines
-    /// (<c>PhysicalLinesDriftTests</c>), so a later stage that must look at the physical text of a file — the front end's
-    /// search for an END-PERFORM phrase the parse could not read — reads it HERE, never splits the file
+    /// (<c>PhysicalLinesDriftTests</c>), so a later stage that must look at the physical text of a file (the front end's
+    /// search for an END-PERFORM phrase the parse could not read) reads it here, never splits the file
     /// again.</summary>
     public IReadOnlyList<string> PhysicalText { get; }
 
-    /// <summary>The 1-based physical lines of this text that hold a WRITTEN directive the reference format answers to —
-    /// a <c>&gt;&gt;SOURCE FORMAT</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line — ascending, whether or not it
+    /// <summary>The 1-based physical lines of this text that hold a written directive the reference format answers to
+    /// (a <c>&gt;&gt;SOURCE FORMAT</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line) ascending, whether or not it
     /// changed the format. What decides whether a §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL bracket can matter to the
     /// normalizer at all: a bracket that encloses no such line restores exactly the format it saved
     /// (<see cref="ImplicitFormatOps.Place"/>).</summary>
     public IReadOnlyList<int> DirectiveLines => _directiveLines;
 
     /// <summary>Whether 1-based physical <paramref name="line"/> of this text is a written <c>&gt;&gt;SOURCE FORMAT</c>,
-    /// <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line (<see cref="DirectiveLines"/>). The conversion DISCARDS a
+    /// <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> line (<see cref="DirectiveLines"/>). The conversion discards a
     /// <c>&gt;&gt;SOURCE FORMAT</c> line (§2023:6.5 GR1) and leaves a blank one in its place, so a later stage that must ask
-    /// whether a blank line is one — the COPY or REPLACE statement a directive interrupts (§2023:7.3.3 SR8b) — asks
+    /// whether a blank line is one, the COPY or REPLACE statement a directive interrupts (§2023:7.3.3 SR8b), asks
     /// the line's origin here.</summary>
     public bool HoldsDirectiveAt(int line) => Array.BinarySearch(_directiveLines, line) >= 0;
 
-    /// <summary>A text read in <paramref name="initialFixed"/> from line 1 — <paramref name="detected"/> when no
-    /// directive or COPY statement stated it — and then in each format of <paramref name="changes"/> (a directive
+    /// <summary>A text read in <paramref name="initialFixed"/> from line 1 (<paramref name="detected"/> when no
+    /// directive or COPY statement stated it) and then in each format of <paramref name="changes"/> (a directive
     /// states each) from its 1-based physical line on (<paramref name="changes"/> ascending).
     /// <paramref name="directiveLines"/> are the lines of its written format directives (<see cref="DirectiveLines"/>) and
     /// <paramref name="lines"/> its physical lines, as the line-entry stage settled them (<see cref="PhysicalText"/>,
@@ -112,7 +112,7 @@ public sealed class ReferenceFormatMap
     /// <summary>Where the §2023:6.5 logical conversion discarded the rest of the program text of 1-based physical
     /// <paramref name="line"/>, and as what: the 0-based physical column an inline comment (§2023:6.5 GR3) or the comment-entry of
     /// the paragraph the line heads begins at. Null when it discarded none, and always when the conversion was not asked to record
-    /// it, which only a compilation producing a source listing asks (DESIGN-listing.md section 7.2). On a comment-entry candidate
+    /// it, which only a compilation producing a source listing asks. On a comment-entry candidate
     /// line (<see cref="PhysicalLineKind.CommentEntryCandidate"/>) it is where the comment-entry begins IF the line heads a
     /// comment-entry paragraph, which only the parse of each copy of the line settles: the caller asks it of a candidate the
     /// parse read as a header, and of no other candidate.</summary>
@@ -120,7 +120,7 @@ public sealed class ReferenceFormatMap
         _discarded is not null && _discarded.TryGetValue(line, out var discarded) ? discarded : null;
 
     /// <summary>What 1-based physical <paramref name="line"/> of this text is, as the §2023:6.5 logical conversion decided
-    /// when it read the line (<see cref="PhysicalLineKind"/>; DESIGN-listing.md section 4.4.1): the one reader of a line's
+    /// when it read the line (<see cref="PhysicalLineKind"/>): the one reader of a line's
     /// indicator area records its answer here, so the source listing never reads the columns again. A line that is not
     /// one of this text's is a caller's fault and throws.</summary>
     public PhysicalLineKind KindAt(int line)
@@ -130,14 +130,14 @@ public sealed class ReferenceFormatMap
     /// <summary>Whether 1-based physical <paramref name="line"/> was read in fixed form.</summary>
     public bool IsFixedAt(int line) => At(line).Fixed;
 
-    /// <summary>The 0-based index into the EXPANDED text of 1-based physical <paramref name="line"/>
+    /// <summary>The 0-based index into the expanded text of 1-based physical <paramref name="line"/>
     /// (<see cref="PhysicalText"/>, tabs expanded) of the character at 0-based PHYSICAL <paramref name="column"/>, the
     /// column a source map names (<see cref="Common.SourcePoint"/>). A line that is not one of this text's
     /// reads the column as it is.</summary>
     public int ExpandedIndexAt(int line, int column)
         => line >= 1 && line <= _columns.Length ? _columns[line - 1]?.ToExpanded(column) ?? column : column;
 
-    /// <summary>⛔ THE ONE COLUMN A LISTING RECORD NAMES (DESIGN-listing.md sections 6.3, 6.6 and 6.9): the 1-based CHARACTER position
+    /// <summary>The one column a listing record names: the 1-based CHARACTER position
     /// in the expanded text of 1-based physical <paramref name="line"/> (<see cref="PhysicalText"/>, tabs expanded) of the character at
     /// 0-based physical <paramref name="column"/>. <see cref="ExpandedIndexAt"/> counts UTF-16 code units, so a supplementary-plane
     /// character before the column (an emoji in a literal) is one character but two units; this counts it once, as the text listing's
@@ -155,7 +155,7 @@ public sealed class ReferenceFormatMap
     /// <summary>Where the areas of 1-based physical <paramref name="line"/> begin and end in its expanded text
     /// (<see cref="PhysicalText"/>), as the one reader of fixed-form columns reads them (<see cref="FixedFormLine"/>);
     /// null when the line was read in free form, which has no areas (§2023:6.4.1), or is not a line of this text. What the source
-    /// listing colours the areas of a line by (DESIGN-listing.md section 7.2): a result of the reader, not a second reader.</summary>
+    /// listing colours the areas of a line by: a result of the reader, not a second reader.</summary>
     public FixedFormRegions? RegionsAt(int line)
     {
         if (line < 1 || line > PhysicalText.Count || !At(line).Fixed) return null;
@@ -164,7 +164,7 @@ public sealed class ReferenceFormatMap
     }
 
     /// <summary>The COBOL-85 area the text at 0-based physical <paramref name="column"/> of 1-based physical
-    /// <paramref name="line"/> stands in: area A (positions 8–11) or area B (position 12 to
+    /// <paramref name="line"/> stands in: area A (positions 8-11) or area B (position 12 to
     /// margin R), tabs expanded (<see cref="ProgramTextOffsetAt"/>); <see cref="FixedFormArea.None"/> when the line was
     /// read in free form (which has no areas, §2023:6.4.1) or is not a line of this text. The column is the one a source
     /// map names (<see cref="Common.SourcePoint"/>).</summary>
@@ -175,7 +175,7 @@ public sealed class ReferenceFormatMap
     }
 
     /// <summary>The 0-based offset into the program-text area (position 8 is offset 0) of the character at 0-based physical
-    /// <paramref name="column"/> of 1-based physical <paramref name="line"/> — the offset the character stands at once every tab
+    /// <paramref name="column"/> of 1-based physical <paramref name="line"/>: the offset the character stands at once every tab
     /// is expanded (<see cref="PhysicalLines"/>), which is what area A (<see cref="FixedFormLine.IsAreaAOffset"/>) and the
     /// room before margin R are measured in, and never the file's own column, where a tab counts one.
     /// Negative before the program-text area. A line that is not one of this text's reads the column as it is.</summary>
@@ -209,13 +209,13 @@ public sealed class ReferenceFormatMap
     }
 
     /// <summary>The initial reference format of library text copied by a COPY statement at 1-based physical line
-    /// <paramref name="line"/> of this text — §2023:7.3.24.3 GR3's "reference format that was in effect for the COPY
-    /// statement" — or null when this text holds no format to hand on and the library text's own is detected.
+    /// <paramref name="line"/> of this text (§2023:7.3.24.3 GR3's "reference format that was in effect for the COPY
+    /// statement") or null when this text holds no format to hand on and the library text's own is detected.
     /// <para>A format a directive stated, or one the library text inherited, is handed on as the rule says. A
-    /// DETECTED format comes only from the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's
+    /// detected format comes only from the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's
     /// fixed-form default (text is classified by its structure): a text detected FIXED showed the fixed
-    /// column structure and hands fixed form on; a text detected FREE showed only that it is not column-bound —
-    /// seven-space indentation is legal in both formats — which says nothing of the library text, so that library text
+    /// column structure and hands fixed form on; a text detected FREE showed only that it is not column-bound
+    /// (seven-space indentation is legal in both formats) which says nothing of the library text, so that library text
     /// is classified by its own structure, exactly as the compilation group was.</para></summary>
     public bool? LibraryTextDefaultAt(int line)
     {

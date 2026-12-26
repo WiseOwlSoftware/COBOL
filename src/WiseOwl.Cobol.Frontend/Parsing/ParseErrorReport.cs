@@ -16,7 +16,7 @@ internal static class ParseErrorReport
     /// the generic COBOL0001 sentence alone.</summary>
     internal static ParseError BuildMessage(IToken token, ErrorKind kind, List<DiagnosticHint> hints)
     {
-        // ⛔ The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
+        // The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
         // Text (CobolWordsRewriter.Plan.Apply, ISO §2023:7.3.10.4 GR2, GR4), and a sentence naming SECTION where the source
         // wrote SECT names a word the programmer never wrote there.
         string written = FaultTokenFacts.Truncate(WrittenSource.Of(token), 40);

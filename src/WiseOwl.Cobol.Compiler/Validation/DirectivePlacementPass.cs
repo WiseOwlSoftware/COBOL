@@ -10,43 +10,43 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// THE POSITION PASS for the placement rules of the §2023:7.3 directives that need the PARSE TREE.
+/// The POSITION PASS for the placement rules of the §2023:7.3 directives that need the parse tree.
 /// Each rule is DATA on the directive's <c>constructs/</c> row
 /// (<see cref="ConstructDialectStatus.Placement"/>), so this pass is written once and a directive with one of these
 /// restrictions is one row field:
 /// <list type="bullet">
-/// <item><see cref="DirectivePlacementRule.BetweenClauses"/> — ISO §2023:7.3.14.3 SR1 (FLAG-02), §2023:7.3.15.3 SR1 (FLAG-14)
+/// <item><see cref="DirectivePlacementRule.BetweenClauses"/>, ISO §2023:7.3.14.3 SR1 (FLAG-02), §2023:7.3.15.3 SR1 (FLAG-14)
 /// and, for the ALL form, §2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "shall be specified only between clauses in divisions other
 /// than the procedure division and only between statements in the procedure division" (and, for ALL, only in a
-/// compilation unit). A WARNING (<c>COBOL2344</c>, §2023:4.2.2 — the D20 disposition of the sibling SR4 bans): the
+/// compilation unit). A warning (<c>COBOL2344</c>, §2023:4.2.2, the D20 disposition of the sibling SR4 bans): the
 /// directive is still processed.</item>
-/// <item><see cref="DirectivePlacementRule.OutsideCompilationUnits"/> — ISO §2023:7.3.17.3 SR1 (LEAP-SECOND) and §2023:7.3.21.3
+/// <item><see cref="DirectivePlacementRule.OutsideCompilationUnits"/>, ISO §2023:7.3.17.3 SR1 (LEAP-SECOND) and §2023:7.3.21.3
 /// SR1 (PROPAGATE): "shall not be specified within a compilation unit". An ERROR (<c>COBOL2652</c>): the
 /// directive's effect is folded per unit at the unit's first line, which a directive inside the unit leaves
-/// undefined. BETWEEN two sibling units, or before the first, or after the last END marker, is outside every unit
-/// and LEGAL.</item>
+/// undefined. Between two sibling units, or before the first, or after the last END marker, is outside every unit
+/// and legal.</item>
 /// </list>
-/// A <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> that NAMES a directive inherits that directive's rule (§2023:7.3.20.3 SR2,
-/// §2023:7.3.22.3 SR2: "shall not be specified where directive-name must not be specified") — the site carries the named
-/// row, and the rule of the NAMED row is judged at the PUSH/POP's own position. (The text-level rule,
-/// <see cref="DirectivePlacementRule.BeforeFirstCompilationUnit"/>, is judged where the text is —
+/// A <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> that names a directive inherits that directive's rule (§2023:7.3.20.3 SR2,
+/// §2023:7.3.22.3 SR2: "shall not be specified where directive-name must not be specified"), the site carries the named
+/// row, and the rule of the named row is judged at the PUSH/POP's own position. (The text-level rule,
+/// <see cref="DirectivePlacementRule.BeforeFirstCompilationUnit"/>, is judged where the text is,
 /// <see cref="DirectiveSiteProcessor"/>.)
 ///
-/// <para>A compiler directive is in no parse tree, so its position is the GAP between the last token before its
-/// line and the first token after it — the final line frame, where a directive line and a token line are the same
+/// <para>A compiler directive is in no parse tree, so its position is the gap between the last token before its
+/// line and the first token after it: the final line frame, where a directive line and a token line are the same
 /// number (<see cref="DirectiveSiteProcessor"/>). Two arms for the between-clauses rule:</para>
 /// <list type="number">
-/// <item>OUTSIDE a compilation unit — before the first unit's first token, or after a unit's END marker and before
+/// <item>outside a compilation unit, before the first unit's first token, or after a unit's END marker and before
 /// the next unit. A program with no END PROGRAM header runs on to the end of the text, so a directive after
 /// its last token is still inside it. (Only the ALL form says "in a compilation unit"; FLAG-02 / FLAG-14 say only
 /// "between clauses … between statements", which a position outside every unit satisfies vacuously.)</item>
-/// <item>INSIDE a clause or statement — the innermost clause (a <c>…Clause</c> rule) or <see
+/// <item>inside a clause or statement, the innermost clause (a <c>…Clause</c> rule) or <see
 /// cref="CobolParserCore.StatementContext"/> spanning the gap, unless the gap is itself a boundary of a nested
-/// clause or statement (the next token STARTS one, or the previous token ENDS one): <c>IF X = 1 &gt;&gt;PUSH ALL
+/// clause or statement (the next token starts one, or the previous token ends one): <c>IF X = 1 &gt;&gt;PUSH ALL
 /// DISPLAY …</c> is between statements; <c>PERFORM VARYING I FROM 1 &gt;&gt;PUSH ALL BY 1 …</c> is not.</item>
 /// </list>
 /// <para>The rule reads "between clauses", and an entry's name, a paragraph header or a division header is not a
-/// clause; those gaps are not diagnosed — the reading that cannot reject a position the rule admits.</para>
+/// clause; those gaps are not diagnosed, the reading that cannot reject a position the rule admits.</para>
 /// </summary>
 internal static class DirectivePlacementPass
 {
@@ -56,7 +56,7 @@ internal static class DirectivePlacementPass
         List<(DirectiveSite Site, ConstructDialectStatus? Named, bool BetweenClauses, DirectivePlacement? Placement)>? judged = null;
         foreach (var s in sites)
         {
-            // The row whose rule judges this site: the directive NAMED by a PUSH/POP, else the directive itself.
+            // The row whose rule judges this site: the directive named by a PUSH/POP, else the directive itself.
             var named = s.NamedRow is { } id ? ConstructRegistry.Find(id) : null;
             var subject = named ?? (s.AllForm ? null : CompilerDirectiveCatalog.Find(s.Word));
             var placement = subject?.Placement;
@@ -94,7 +94,7 @@ internal static class DirectivePlacementPass
     }
 
     /// <summary>The diagnostic's sentence: the directive, where it was found, and the rule it broke in the standard's
-    /// own words — the named directive's for a PUSH/POP that names one (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2), the ALL
+    /// own words, the named directive's for a PUSH/POP that names one (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2), the ALL
     /// form's own otherwise.</summary>
     private static DiagnosticMessage Describe(DirectiveSite site, ConstructDialectStatus? named, DirectivePlacement? placement, string where,
         EditionInfo edition)
@@ -186,7 +186,7 @@ internal static class DirectivePlacementPass
     {
         if (next is null) return null;   // after the last token: the end of the unit, not inside a construct
         int p = prev.Symbol.TokenIndex, n = next.Symbol.TokenIndex;
-        // Below the lowest common ancestor, a clause or statement that STARTS at next (or ENDS at prev) makes the
+        // Below the lowest common ancestor, a clause or statement that starts at next (or ends at prev) makes the
         // gap a boundary between two such constructs.
         for (var a = next.Parent as ParserRuleContext; a is not null; a = a.Parent as ParserRuleContext)
         {
@@ -210,8 +210,8 @@ internal static class DirectivePlacementPass
         return null;
     }
 
-    /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/>. A statement
-    /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE the procedure division: there the rule
+    /// <summary>The one boundary predicate for both walks of <see cref="InnermostContainer"/>. A statement
+    /// is a container everywhere; a <c>…Clause</c> rule is a container only outside the procedure division: there the rule
     /// admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
     /// phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) nor a phrase of the procedure division
     /// header (usingClause, returningClause, raisingClause) is a clause boundary. Elsewhere (data, environment,

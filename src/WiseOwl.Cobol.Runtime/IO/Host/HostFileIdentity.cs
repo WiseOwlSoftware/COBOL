@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// The host's answers to "which physical file is this?" (<see cref="PhysicalFileIdentity"/>) — Linux <c>statx</c> and Windows
-/// <c>GetFileInformationByHandleEx(FileIdInfo)</c> — and the one reading of <c>statx</c> in the runtime (the call is <see cref="LibC.Statx"/>), whose file type
+/// The host's answers to "which physical file is this?" (<see cref="PhysicalFileIdentity"/>) (Linux <c>statx</c> and Windows
+/// <c>GetFileInformationByHandleEx(FileIdInfo)</c>) and the one reading of <c>statx</c> in the runtime (the call is <see cref="LibC.Statx"/>), whose file type
 /// <see cref="OfdRegionLocks"/> reads as well (<see cref="IsRegularFile"/>). Every answer is null where the host cannot give one:
 /// a process shape this binding was not written for (macOS, a 32-bit or other-architecture Linux), a libc without <c>statx</c>
 /// (before glibc 2.28), a file system that keeps no file ids, or a path that names nothing; the caller then knows the file by
@@ -45,7 +45,7 @@ internal static class HostFileIdentity
         catch (DllNotFoundException) { return null; }          // no libc under this name
     }
 
-    /// <summary>Whether descriptor <paramref name="fd"/> is a REGULAR file (not a device node, a FIFO or a terminal) — the
+    /// <summary>Whether descriptor <paramref name="fd"/> is a REGULAR file (not a device node, a FIFO or a terminal): the
     /// question <see cref="OfdRegionLocks.Open"/> asks before it locks anything; false when it cannot be told.</summary>
     internal static bool IsRegularFile(int fd) =>
         Statx(fd, "", AT_EMPTY_PATH, STATX_TYPE) is { } status
@@ -88,10 +88,10 @@ internal static class HostFileIdentity
         finally { if (added) handle.DangerousRelease(); }
     }
 
-    /// <summary>The identity of the physical file <paramref name="path"/> names NOW, or null when it names none or the host
-    /// cannot tell. ⛔ It refuses no other handle and is refused by none: on Windows the open asks for NO access (a share mode
-    /// arbitrates only read, write and delete access), so a holder under <see cref="FileShare.None"/> — the connector's own
-    /// kept handle under SHARING WITH NO OTHER among them — neither refuses it nor is disturbed by it; on Linux nothing is
+    /// <summary>The identity of the physical file <paramref name="path"/> names now, or null when it names none or the host
+    /// cannot tell. It refuses no other handle and is refused by none: on Windows the open asks for no access (a share mode
+    /// arbitrates only read, write and delete access), so a holder under <see cref="FileShare.None"/> (the connector's own
+    /// kept handle under SHARING WITH NO OTHER among them) neither refuses it nor is disturbed by it; on Linux nothing is
     /// opened.</summary>
     internal static PhysicalFileIdentity? At(string path)
     {

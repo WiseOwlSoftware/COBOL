@@ -50,7 +50,7 @@ public readonly record struct SavedFormatChange(int Restored, SavedFormats Saved
 }
 
 /// <summary>
-/// The saved reference formats of ONE text while <see cref="LogicalLineConverter"/> reads it: the text's instance of the one
+/// The saved reference formats of one text while <see cref="LogicalLineConverter"/> reads it: the text's instance of the one
 /// <see cref="DirectiveStateStack"/>, begun with the formats saved before the text, and what the text did to them.
 /// </summary>
 public sealed class SavedFormatWalk
@@ -118,11 +118,11 @@ public sealed class SavedFormatWalk
 }
 
 /// <summary>
-/// ⛔ THE SAVED REFERENCE FORMATS ACROSS COPY STATEMENTS. "A 'stack' is maintained that the state of a directive may be pushed on
+/// The saved reference formats across COPY statements. "A 'stack' is maintained that the state of a directive may be pushed on
 /// to. A subsequent POP directive removes the item from the stack and restores the state of the directive to that when it was
 /// pushed" (§2023:7.3.4 GR3): one stack for the compilation group, so a POP in library text restores what a PUSH before the COPY
 /// statement saved, and a PUSH in library text saves for a POP after it (§2023:7.3.20.4 GR1). At the end of library text it is the
-/// FORMAT IN EFFECT that reverts (§2023:7.3.24.3 GR5), not what is saved.
+/// format in effect that reverts (§2023:7.3.24.3 GR5), not what is saved.
 /// <para>Each text is converted by its own walk, and the text that writes a COPY statement is converted whole before the
 /// statement is expanded. So what a run of the text stages finds is the input of the next run (<c>TextStages.Run</c>): the
 /// formats saved where an inclusion begins, for one whose text asks for them, and what each inclusion did to them, for one that

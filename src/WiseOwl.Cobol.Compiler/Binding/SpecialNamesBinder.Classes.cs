@@ -14,13 +14,13 @@ using Core = CobolParserCore;
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>
 public sealed partial class SpecialNamesBinder
 {
-    /// <summary>The symbolic character a BARE (unqualified, unsubscripted) data reference names, or null — the
+    /// <summary>The symbolic character a bare (unqualified, unsubscripted) data reference names, or null: the
     /// twin of <c>ConstantOf</c> (one shape for "a word that stands for a literal"). A resolution: the word is
     /// recorded as used as a symbolic-character (§2023:8.3.2.2).</summary>
     internal (string Value, bool National)? SymbolicNamedBy(WrittenReference reference) =>
         reference is { IsBareWord: true, Head: { } w } ? SymbolicOf(w) : null;
 
-    /// <summary>Does a BARE data reference spell a symbolic character visible here? The predicate twin of
+    /// <summary>Does a bare data reference spell a symbolic character visible here? The predicate twin of
     /// <see cref="SymbolicNamedBy"/>, recording no use.</summary>
     internal bool NamesSymbolic(WrittenReference reference) =>
         reference is { IsBareWord: true, Head: { } w } && NamesSymbolic(w.GetText());
@@ -32,7 +32,7 @@ public sealed partial class SpecialNamesBinder
         _host.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, word) && !HidesSymbolic(word);
 
     /// <summary>The symbolic character the written word <paramref name="word"/> names, or null (the FigurativeOperand ALL-form
-    /// lookup, a concatenation operand). A resolution through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, recorded as a use (§2023:8.3.2.2) — only when the
+    /// lookup, a concatenation operand). A resolution through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, recorded as a use (§2023:8.3.2.2), only when the
     /// symbolic-character is visible: one a nearer declaration of the spelling hides (<see cref="HidesSymbolic"/>) is not what
     /// the word references, so it is neither resolved nor recorded.</summary>
     internal (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) =>
@@ -48,29 +48,29 @@ public sealed partial class SpecialNamesBinder
     private bool HidesSymbolic(string word) => _host.Symbols.Configuration.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);
 
     /// <summary>One <c>CLASS class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS {literal-5 [THROUGH literal-6]}…
-    /// [IN alphabet-name-4]</c> clause (ISO §2023:12.3.7.2): expand each value item to its member characters — a
+    /// [IN alphabet-name-4]</c> clause (ISO §2023:12.3.7.2): expand each value item to its member characters, a
     /// multi-character literal lists each character; a THRU pair contributes the contiguous native-collating range
-    /// between the two single characters, ASCENDING OR DESCENDING (§2023:12.3.7.4 GR12 — NC174A's <c>"D" THROUGH "A"</c>
+    /// between the two single characters, ASCENDING OR DESCENDING (§2023:12.3.7.4 GR12, NC174A's <c>"D" THROUGH "A"</c>
     /// equals <c>"A" THRU "D"</c>).
-    /// <para>⛔ THE FOR PHRASE IS READ ONCE, HERE, AND EVERY §2023:12.3.7.3 SR17 RULE KEYS ON THAT ONE READING. Were it
-    /// ignored, the whole class-dependent half of SR17 — b1/c1 the IN alphabet's
-    /// class, b3/c3 each noninteger literal's class, b4/c4 one character under THROUGH — would go unenforced:
+    /// <para>The for phrase is READ once, here, and every §2023:12.3.7.3 SR17 rule keys on that one reading. Were it
+    /// ignored, the whole class-dependent half of SR17 (b1/c1 the IN alphabet's
+    /// class, b3/c3 each noninteger literal's class, b4/c4 one character under THROUGH) would go unenforced:
     /// <c>CLASS C IS N"0" THRU N"9"</c> and <c>CLASS C FOR NATIONAL IS 1 THRU 5 IN an-alphanumeric-alphabet</c>
-    /// would compile clean. SR17 a — "<i>When neither the ALPHANUMERIC phrase nor the NATIONAL phrase is specified, the
-    /// ALPHANUMERIC phrase is implied</i>" — is the default below. The operand rules are the ONE decoder the ALPHABET
+    /// would compile clean. SR17 a ("<i>When neither the ALPHANUMERIC phrase nor the NATIONAL phrase is specified, the
+    /// ALPHANUMERIC phrase is implied</i>") is the default below. The operand rules are the one decoder the ALPHABET
     /// clause uses (<see cref="LiteralPhraseOperand"/>), under the CLASS clause's own rule numbers
     /// (<see cref="LiteralPhraseRules.Class"/>).</para></summary>
     private void SwitchBindClass(Core.ClassDefinitionClauseContext cd)
     {
-        // CLASS … FOR ALPHANUMERIC/NATIONAL — the FOR phrase edition gate is VersionConformancePass
+        // CLASS … FOR ALPHANUMERIC/NATIONAL: the FOR phrase edition gate is VersionConformancePass
         // EnvironmentConstructGate.CheckClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
-        _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
+        _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2: the one declaration funnel
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
         // The IN phrase (ISO §2023:12.3.7.4 GR12a): a NUMERIC literal is the ordinal of a character
-        // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
-        // and an undeclared name refuse through the ONE resolver; the clause then binds no class (its references
+        // within the character set referenced by alphabet-name-4, not the native set. SR17 d (a LOCALE alphabet)
+        // and an undeclared name refuse through the one resolver; the clause then binds no class (its references
         // stay loud) rather than silently reverting to native ordinals.
         CodedCharacterSet? inSet = null;
         if (cd.cobolWord().Length > 1)
@@ -80,7 +80,7 @@ public sealed partial class SpecialNamesBinder
                 Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17 d", "§2023:12.3.7.3 SR17 d", "§2014:12.3.6.2 SR17 d")
                 + " — alphabet-name-4 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
-            // SR17 b1/c1 — "When the IN phrase is specified, alphabet-name-4 shall reference an alphabet that defines
+            // SR17 b1/c1: "When the IN phrase is specified, alphabet-name-4 shall reference an alphabet that defines
             // an alphanumeric / a national character set". The SYMBOLIC CHARACTERS clause's SR16 e1/f1 twin is the
             // same test in SwitchBindSymbolic.
             if (inSet.National != national)
@@ -102,19 +102,19 @@ public sealed partial class SpecialNamesBinder
                 .Select(o => (Antlr4.Runtime.Tree.IParseTree)o.literal() ?? o.cobolWord()).ToArray();
             if (LiteralPhraseOperand(lits[0], rules) is not { } lo) continue;
             if (lits.Length < 2) { members.Append(lo.Characters); continue; }
-            // SR17 b4/c4 — "Each alphanumeric / national literal, when a THROUGH phrase is specified, shall be one
+            // SR17 b4/c4: "Each alphanumeric / national literal, when a THROUGH phrase is specified, shall be one
             // character in length." A multi-character operand is not taken as a plain literal-5 with literal-6
             // silently dropped (`"AB" THRU "C"` would be the class {A, B}).
             if (LiteralPhraseOperand(lits[1], rules) is not { } hi
                 || !OneCharacterOperands([lo, hi], rules, through: true)) continue;
             // GR12: "the contiguous characters in the NATIVE character set beginning with … literal-5, and ending
-            // with … literal-6" — native, even under IN (GR12 a/b place each END in alphabet-name-4's set).
+            // with … literal-6": native, even under IN (GR12 a/b place each END in alphabet-name-4's set).
             char a = lo.Characters[0], b = hi.Characters[0];
             if (a > b) (a, b) = (b, a);
             for (char c = a; ; c++) { members.Append(c); if (c == b) break; }
         }
         string set = members.ToString();
-        // SR17 b5/c5 — "The number of characters specified shall not exceed the number of characters in the native
+        // SR17 b5/c5: "The number of characters specified shall not exceed the number of characters in the native
         // … character set or, when the IN phrase is specified, the number of characters in the character set
         // referenced by alphabet-name-4." A character written twice counts once: "The characters specified by the
         // values of the literals in this clause define the exclusive set of characters" (§2023:12.3.7.4 GR12), and
@@ -130,9 +130,9 @@ public sealed partial class SpecialNamesBinder
         _host.Symbols.Configuration.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }
 
-    /// <summary>⛔ THE ONE READING OF A SPECIAL-NAMES FOR PHRASE, for all three clauses that print it (ALPHABET,
-    /// CLASS, SYMBOLIC CHARACTERS — ISO §2023:12.3.7.2): NATIONAL when the phrase says so, ALPHANUMERIC otherwise
-    /// (§2023:12.3.7.3 SR13, SR16 d, SR17 a — "the ALPHANUMERIC phrase is implied"). The phrase belongs between the
+    /// <summary>The one reading of a SPECIAL-NAMES for phrase, for all three clauses that print it (ALPHABET,
+    /// CLASS, SYMBOLIC CHARACTERS, ISO §2023:12.3.7.2): NATIONAL when the phrase says so, ALPHANUMERIC otherwise
+    /// (§2023:12.3.7.3 SR13, SR16 d, SR17 a, "the ALPHANUMERIC phrase is implied"). The phrase belongs between the
     /// clause's name and IS; one written after the definition (<paramref name="misplaced"/>) has already been
     /// refused by name in ClosedFormatPass, and is read here only so the rest of the clause binds
     /// in the class the user evidently meant instead of cascading class-rule diagnostics.</summary>
@@ -140,13 +140,13 @@ public sealed partial class SpecialNamesBinder
         Core.MisplacedSpecialNamesForPhraseContext? misplaced)
         => (iso ?? misplaced?.specialNamesForPhrase())?.NATIONAL() is not null;
 
-    /// <summary>Bind one SYMBOLIC CHARACTERS clause (ISO §2023:12.3.7.2; §2023:12.3.7.3 SR16; §2023:12.3.7.4 GR11): each symbolic-character-1 defines a FIGURATIVE CONSTANT whose value
+    /// <summary>Bind one SYMBOLIC CHARACTERS clause (ISO §2023:12.3.7.2; §2023:12.3.7.3 SR16; §2023:12.3.7.4 GR11): each symbolic-character-1 defines a figurative constant whose value
     /// is the character at ordinal integer-1 in the native character set of the clause's class (ALPHANUMERIC
-    /// implied — SR16 d) or, under IN, in the coded character set of alphabet-name-3 (GR11 b/c; SR16 e1/f1 the
-    /// class of that alphabet; SR16 g / the ONE resolver refuse a LOCALE alphabet). The pairing is positional
-    /// across the WHOLE clause (SR16 b: "by position in the SYMBOLIC CHARACTERS clause"), the first name
+    /// implied, SR16 d) or, under IN, in the coded character set of alphabet-name-3 (GR11 b/c; SR16 e1/f1 the
+    /// class of that alphabet; SR16 g / the one resolver refuse a LOCALE alphabet). The pairing is positional
+    /// across the whole clause (SR16 b: "by position in the SYMBOLIC CHARACTERS clause"), the first name
     /// with the first integer, with a one-to-one correspondence (SR16 c); a name may be defined
-    /// once across ALL the paragraph's SYMBOLIC CHARACTERS clauses (SR16 a).</summary>
+    /// once across all the paragraph's SYMBOLIC CHARACTERS clauses (SR16 a).</summary>
     private void SwitchBindSymbolic(Core.SymbolicCharactersClauseContext sc)
     {
         using var _ = Edition.At(sc);
@@ -173,7 +173,7 @@ public sealed partial class SpecialNamesBinder
                 Edition.Error(DiagnosticArms.SymbolicCharactersViolation.ClauseRepeatsGroupSymbolicCharacter1);
             else
                 Edition.Error(DiagnosticArms.SymbolicCharactersViolation.SymbolicCharacterNameAgainstIntegerThere, names.Count, ords.Count);
-            // RECOVERY, so the one refusal does not cascade into a false "'SC1' is not defined" at each use: the names
+            // Recovery, so the one refusal does not cascade into a false "'SC1' is not defined" at each use: the names
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
             {
@@ -187,12 +187,12 @@ public sealed partial class SpecialNamesBinder
             string symName = names[i].GetText();
             using var atName = Edition.At(names[i]);
             _host.Words.DeclareUserWord(names[i], UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2
-            // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 SR1) — or an integer constant-name
-            // (§2023:13.10.3 SR2, read by the same reader) — so only its magnitude can be wrong. ⛔ It is not read with `int.TryParse` and a failure `continue`: an ordinal too long
-            // for an int would bind NOTHING and draw NO diagnostic, and the name would then surface as "not defined" at
-            // its first use. It is an integer-n, so it is read by THE ONE integer-n
-            // reader — the very one the ALPHABET and CLASS literal phrases read their ordinals through
-            // (LiteralPhraseOperand) — which saturates at int.MaxValue: a saturated value is out
+            // integer-1 is an INTEGERLIT, unsigned digits by the grammar (§2023:5.5 SR1), or an integer constant-name
+            // (§2023:13.10.3 SR2, read by the same reader), so only its magnitude can be wrong. It is not read with `int.TryParse` and a failure `continue`: an ordinal too long
+            // for an int would bind nothing and draw no diagnostic, and the name would then surface as "not defined" at
+            // its first use. It is an integer-n, so it is read by the one integer-n
+            // reader, the very one the ALPHABET and CLASS literal phrases read their ordinals through
+            // (LiteralPhraseOperand), which saturates at int.MaxValue: a saturated value is out
             // of range of every character set, so the SR16 check below reports it.
             var (ordText, ordValue) = ords[i];
             int ordinal = ordValue.GetValueOrDefault();
@@ -201,7 +201,7 @@ public sealed partial class SpecialNamesBinder
                 : ordinal is >= 1 and <= CollatingTable.Repertoire ? ((char)(ordinal - 1)).ToString() : null;
             if (value is null)
             {
-                // A null ordinal is a constant-name the integer-n reader REFUSED and reported; only a value that
+                // A null ordinal is a constant-name the integer-n reader refused and reported; only a value that
                 // read is out of range here.
                 // SR16 e1/e2 (alphanumeric) and f1/f2 (national), lettered alike at 2002, 2014 and 2023.
                 string item = $"{(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}";
@@ -209,9 +209,9 @@ public sealed partial class SpecialNamesBinder
                     Edition.Error(DiagnosticArms.SymbolicCharactersViolation.OrdinalPositionDoesNotExist, symName, ordText,
                         inSet is not null ? $"character set referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters)" : $"native character set ({CollatingTable.Repertoire} characters)",
                         item);
-                // RECOVERY, so one bad ordinal does not cascade: the name is DECLARED (DeclareUserWord above), and a
+                // Recovery, so one bad ordinal does not cascade: the name is declared (DeclareUserWord above), and a
                 // statement that uses it must find it defined rather than draw a second, false diagnostic ("'BIG' is
-                // not defined") for a name the program did write. The placeholder value is never observed — the
+                // not defined") for a name the program did write. The placeholder value is never observed: the
                 // clause already failed, so the compilation produces no program (the posture LiteralPhraseOperand's
                 // class-rule recovery takes for an operand of the wrong class).
                 _host.Symbols.Configuration.DeclareSymbolicCharacter(names[i].Start, "\0", national);
@@ -222,18 +222,18 @@ public sealed partial class SpecialNamesBinder
         }
     }
 
-    /// <summary>⛔ THE NAMES AND THE ORDINALS OF ONE SYMBOLIC CHARACTERS CLAUSE, each in source order across ALL the clause's
+    /// <summary>The names and the ordinals of one symbolic characters clause, each in source order across all the clause's
     /// entries (ISO §2023:12.3.7.2: <c>{symbolic-character-1}… [IS|ARE] {integer-1}…</c>, the braced group repeating;
     /// §2023:12.3.7.3 SR16 b: the pairing is "by position in the SYMBOLIC CHARACTERS clause", the first symbolic-character-1
     /// with the first integer-1; SR16 c: one to one between their occurrences). An ordinal is an
-    /// <c>integer-n</c>, so an integer CONSTANT-NAME may stand for it (§2023:13.10.3 SR2) and every ordinal is
-    /// read through THE one integer-n reader.
+    /// <c>integer-n</c>, so an integer constant-name may stand for it (§2023:13.10.3 SR2) and every ordinal is
+    /// read through the one integer-n reader.
     /// <para>The names and the ordinals are written as WORDS side by side, and a constant-name is the same kind of token
     /// as the next symbolic-character-1, so the parser cannot tell them apart (<c>symbolicCharacterEntry</c> parses an
     /// entry as literals, as <c>IS|ARE</c> then operands, or as words only, and its first alternative ends at the last
-    /// literal, so a constant-name ordinal after a literal one opens a NEW entry). The entry is therefore NOT a unit of
+    /// literal, so a constant-name ordinal after a literal one opens a NEW entry). The entry is therefore not a unit of
     /// the rule: this walk reads the entries' tokens as one stream in SOURCE ORDER whatever the parse called them and
-    /// decides each WORD by the one fact only the binder has — whether the compilation unit defines it as a constant
+    /// decides each word by the one fact only the binder has, whether the compilation unit defines it as a constant
     /// (<c>SymbolTable.Identify</c>): a literal is an ordinal; a word that names a constant is an ordinal; the first word
     /// after IS/ARE is an ordinal whatever it names (so an undefined one is reported by the reader as "not a defined
     /// constant-name"); any other word is a symbolic-character-1. An ordinal whose value is null was refused by the
@@ -245,7 +245,7 @@ public sealed partial class SpecialNamesBinder
         var names = new List<Core.CobolWordContext>();
         var ordinals = new List<(string Text, int? Value)>();
         // The repeated group is `{name}... [IS|ARE] {integer}...`: names then ordinals, each at least once, so the stream
-        // of operand kinds is (N+ O+)+ — it opens with a name and closes with an ordinal, and nothing more is needed
+        // of operand kinds is (N+ O+)+, it opens with a name and closes with an ordinal, and nothing more is needed
         // (any such stream is a concatenation of N+ O+ groups). The entry is not the unit of the rule (above), so the
         // grammar cannot enforce this and the count comparison in SwitchBindSymbolic cannot see it.
         bool? firstIsName = null;

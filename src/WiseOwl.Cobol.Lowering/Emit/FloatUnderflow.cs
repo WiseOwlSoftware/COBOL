@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE ONE RULE FOR "IS A NONZERO RESULT THE RESULTANT WOULD HOLD AS ZERO A SIZE ERROR", for a resultant with an exponent: a
+/// The one rule for "IS A NONZERO RESULT THE RESULTANT WOULD HOLD AS ZERO A SIZE ERROR", for a resultant with an exponent: a
 /// floating-point numeric-edited item or a floating-point usage. Each edition states its own:
 /// <list type="bullet">
 ///   <item>1985 and 2002: never. The size error condition exists "if the absolute value of the result of an arithmetic statement

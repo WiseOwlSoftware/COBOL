@@ -29,7 +29,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// <summary>The programs this element directly contains, whose own APPLY COMMIT clauses can name its GLOBAL items (<see cref="IsSubjectElsewhere"/>).</summary>
     private Core.NestedProgramContext[] _containedPrograms = [];
 
-    /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
+    /// <summary>The files a container's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
     /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
     internal List<FileModel> ForeignCommitFiles() =>
         [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
@@ -40,16 +40,16 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// paragraph) is <c>OoEnvironmentRules</c>'s alone.
     /// The identifier-1 operands are resolved, and SR3 and SR7-SR10 asked, by <see cref="ResolveApplyCommit"/> once the
     /// data division is bound.
-    /// <para>The operand list repeats an all-optional pair, so the symbol table is the only discriminator: a BARE word
-    /// naming a file of THIS element's FILE-CONTROL paragraph is file-name-1 (SR1; §2023:8.4.2.2.2 gives a file-name no
-    /// qualified format), anything else is identifier-1. A file of a CONTAINING element — a GLOBAL one,
+    /// <para>The operand list repeats an all-optional pair, so the symbol table is the only discriminator: a bare word
+    /// naming a file of this element's FILE-CONTROL paragraph is file-name-1 (SR1; §2023:8.4.2.2.2 gives a file-name no
+    /// qualified format), anything else is identifier-1. A file of a containing element, a GLOBAL one,
     /// which SR1 and SR11 both keep out of a contained element's clause, or one with no GLOBAL clause, which SR1 keeps
-    /// out — is therefore screened by <see cref="ResolveApplyCommit"/>, which decides by the element that declares what the word names,
+    /// out, is therefore screened by <see cref="ResolveApplyCommit"/>, which decides by the element that declares what the word names,
     /// and is refused under its own rule (<see cref="ScreenEnclosingFileOperand"/>).</para>
     /// <para>A file of any organization on a mass storage device but a sort-merge or report file is accepted (§2023:9.1.18.2:
     /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be
-    /// specified"</i>): the keyed organizations keep the transaction in their store (DESIGN-runtime-library.md 2.2.1.10)
-    /// and the sequential ones — record sequential, line sequential and the print stream — in the transaction journal
+    /// specified"</i>): the keyed organizations keep the transaction in their store
+    /// and the sequential ones, record sequential, line sequential and the print stream, in the transaction journal
     /// (2.2.2).</para></summary>
     internal void BindApplyCommitClause(Core.ApplyCommitClauseContext apply, Core.NestedProgramContext[] containedPrograms)
     {
@@ -86,7 +86,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
                 if (clause.Files.Contains(file)) continue;   // a repeated file-name adds nothing (GR1 is about the set)
                 clause.Files.Add(file);
                 file.SubjectToApplyCommit = true;
-                // §2023:12.4.5.9.3 SR1 — the LOCK MODE clause of the file control entry, bound before this paragraph.
+                // §2023:12.4.5.9.3 SR1: the LOCK MODE clause of the file control entry, bound before this paragraph.
                 ScreenApplyCommitSubject(file, file.LockMode is not null, "LOCK MODE clause",
                     "ISO §2023:12.4.5.9.3 SR1: \"This clause shall not be specified for a file that is the subject of "
                     + "an APPLY COMMIT clause for which there is an implicit LOCK MODE IS AUTOMATIC WITH LOCK ON "
@@ -131,7 +131,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
             if (!ScreenApplyCommitItem(item, $"identifier-1 '{item.DisplayName}'")) continue;
             Add(item, ClauseOccurrence.None);
         }
-        // SR9 — "the file status data items and data-items specified in the linage or record clauses of those file
+        // SR9: "the file status data items and data-items specified in the linage or record clauses of those file
         // descriptions are automatically subject to the APPLY COMMIT clause … and they shall only be specified in the
         // linkage, working-storage or local-storage sections, or in the case of the record clause also in the file section".
         // Over every file the clause names, sequential and keyed alike (§2023:9.1.18.2).
@@ -159,7 +159,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
                 if (occurrence.Arity > 0 || !clause.Items.Any(i => ReferenceEquals(i.Item, item))) Add(item, occurrence);
             }
         }
-        // SR8 — "Where there is a dependency of one data item upon another, the 01 or 77 level data items that contain or
+        // SR8: "Where there is a dependency of one data item upon another, the 01 or 77 level data items that contain or
         // refer to them shall each either or neither be specified in the list of identifiers, or have been specified in identifiers already
         // subject to the same or another APPLY COMMIT clause": the dependency the data division can state between two 01/77 items is an
         // OCCURS DEPENDING ON whose object lies in another record. Asked after SR9, whose items are subject to this clause without being listed.
@@ -203,16 +203,16 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     private const string Sr11Text = "Where a file or record area is declared with the GLOBAL clause, it may only be "
         + "specified in the APPLY COMMIT clause of the same source element.";
 
-    /// <summary>⛔ AN OPERAND OF THE CLAUSE THAT NAMES A FILE OR RECORD AREA OF A CONTAINING ELEMENT IS SR1's OR SR11's
-    /// VIOLATION, never an undefined data-name nor an SR3 item. <see cref="BindApplyCommitClause"/> takes
+    /// <summary>An operand of the clause that names a file or record area of a containing element is SR1's or SR11's
+    /// violation, never an undefined data-name nor an SR3 item. <see cref="BindApplyCommitClause"/> takes
     /// a bare word for file-name-1 only when this element's own FILE-CONTROL paragraph selects it; every other word is
     /// identifier-1. A container's GLOBAL file is not told COBOL1639 "no declaration in this source element gives the
-    /// name" — false: it is visible here (§2023:13.18.27.4 GR1) — and the clause's own rule is reported.
-    /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it:
+    /// name", false: it is visible here (§2023:13.18.27.4 GR1), and the clause's own rule is reported.
+    /// <para>The operand is decided by the element that declares what it names, never by whether a name table holds it:
     /// a container's GLOBAL record is inherited into this unit's data-name index with its depth
     /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" does not mean "declared here". The one
     /// data-name lookup (<c>SymbolTable.IdentifyDataName</c>, qualification first, then the nearest declaring element) and the
-    /// depths of the other declarations the word can name are set side by side, and the NEAREST is the referenced item
+    /// depths of the other declarations the word can name are set side by side, and the nearest is the referenced item
     /// (§2023:8.4.6.2.1 GR3a): "If the name is declared in source element B, the item in source element B is the referenced
     /// item"; b): otherwise the nearest containing element's):</para>
     /// <list type="bullet">
@@ -221,19 +221,19 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
     /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>).</item>
-    /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11 — <i>"Where a file or
+    /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11, <i>"Where a file or
     /// record area is declared with the GLOBAL clause, it may only be specified in the APPLY COMMIT clause of the same
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in
     /// the one report.</item>
     /// <item>The one data item the lookup identifies is a container's GLOBAL record area
     /// (<see cref="InheritedGlobals.RecordAreas"/>), bare or with its file-report-qualifier (§2023:8.4.2.2.2 Format 1): SR11's
     /// other noun. Two GLOBAL files' records of one name are told apart by that qualifier, as any data-name is.</item>
-    /// <item>No visible declaration, and a container's file with no GLOBAL clause of the spelling: SR1 — <i>"File-name-1
+    /// <item>No visible declaration, and a container's file with no GLOBAL clause of the spelling: SR1, <i>"File-name-1
     /// shall be specified in the FILE-CONTROL paragraph of the source element that contains this clause"</i>.</item>
     /// </list>
     /// Anything else (a container's GLOBAL working-storage item, an ambiguous or undefined reference) resolves as written
     /// (<see cref="DataNameOperands.ResolveClauseOperand"/>).</summary>
-    /// <returns>true after reporting — the operand is refused and goes no further.</returns>
+    /// <returns>true after reporting, the operand is refused and goes no further.</returns>
     private bool ScreenEnclosingFileOperand(WrittenDataName operand, Editions.DiagnosticCursor at)
     {
         var (name, quals) = operand;
@@ -296,7 +296,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
         return true;
     }
 
-    /// <summary>Whether two 01/77 items occupy any storage in common — the one 01-level way to overlap is a REDEFINES
+    /// <summary>Whether two 01/77 items occupy any storage in common: the one 01-level way to overlap is a REDEFINES
     /// (§2023:13.18.44), so the test follows each item's redefinition chain to the storage it starts.</summary>
     private static bool SharesStorage(DataItem a, DataItem b)
     {
@@ -304,11 +304,11 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
         return ReferenceEquals(Base(a), Base(b));
     }
 
-    /// <summary>⛔ THE ONE REPORT of the APPLY COMMIT clause's own syntax rules (COBOL4709; ISO §2023:12.4.6.3.3).</summary>
+    /// <summary>The one report of the APPLY COMMIT clause's own syntax rules (COBOL4709; ISO §2023:12.4.6.3.3).</summary>
     private void ApplyCommitRule(string what, string rule, string quoted) =>
         Edition.Error(DiagnosticArms.ApplyCommitClauseRule.ApplyCommit, what, rule, quoted);
 
-    /// <summary>⛔ THE ONE REPORT FOR THE APPLY COMMIT ANTECEDENT FAMILY — the syntax rules of CLAIMED
+    /// <summary>The one report for the apply COMMIT antecedent family, the syntax rules of claimed
     /// clauses and statements whose antecedent is "a file subject to an APPLY COMMIT clause": §2023:12.4.5.9.3 SR1 (the
     /// LOCK MODE clause), §2023:12.4.6.4.3 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's
     /// sharing phrase), §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2
@@ -316,7 +316,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// <see cref="FileModel.SubjectToApplyCommit"/>, recorded off this paragraph.
     /// <para>Each rule is enforced here in its own right (COBOL2974): since the APPLY COMMIT clause is
     /// accepted for the keyed organizations, so every one of these forbidden shapes is a program a user can write.
-    /// (§2023:12.4.6.4.4 GR3, the family's seventh member, is a general rule about an ACTIVE clause's sharing at run time,
+    /// (§2023:12.4.6.4.4 GR3, the family's seventh member, is a general rule about an active clause's sharing at run time,
     /// not a syntax rule.)</para></summary>
     /// <param name="file">The file the clause or statement names.</param>
     /// <param name="written">Whether the source wrote the construct the rule forbids for such a file.</param>

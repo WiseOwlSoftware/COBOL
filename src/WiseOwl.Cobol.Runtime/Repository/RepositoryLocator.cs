@@ -5,7 +5,7 @@ using System.ComponentModel;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-/// <summary>One unit a <see cref="RepositoryLocator"/> found in a repository directory (DESIGN-external-repository §7.4):
+/// <summary>One unit a <see cref="RepositoryLocator"/> found in a repository directory:
 /// the assembly that publishes it, the facts of that assembly's <see cref="CobolRepositoryAttribute"/> a caller needs before it
 /// loads anything, and the unit's own row of the <c>Units</c> index.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -72,7 +72,7 @@ public sealed class RepositoryFind
     /// <summary>The unit's entry, or null when no assembly of the directory publishes it.</summary>
     public RepositoryEntry? Entry { get; }
 
-    /// <summary>The path of a SECOND, different assembly (another module version id) that publishes the same unit, or null.
+    /// <summary>The path of a second, different assembly (another module version id) that publishes the same unit, or null.
     /// Two such assemblies are a collision (§7.4): <see cref="Entry"/> is the first, in ordinal path order, and neither is an
     /// answer a caller may use.</summary>
     public string? Collision { get; }
@@ -83,8 +83,8 @@ public sealed class RepositoryFind
     /// when <see cref="Entry"/> is set.</summary>
     public string? Reason { get; }
 
-    /// <summary>What was wrong with the file <see cref="Reason"/> names, as a typed outcome (the compiler's REPO diagnostics
-    /// classify a miss by it, DESIGN-external-repository §14): <see cref="RepositoryReadFailure.None"/> when the file was a
+    /// <summary>What was wrong with the file <see cref="Reason"/> names, as a typed outcome (the compiler's repo diagnostics
+    /// classify a miss by it): <see cref="RepositoryReadFailure.None"/> when the file was a
     /// readable entry that does not publish the unit, or when there is no reason.</summary>
     public RepositoryReadFailure Failure { get; }
 
@@ -93,7 +93,7 @@ public sealed class RepositoryFind
 }
 
 /// <summary>
-/// ⛔ THE ONE LOCATOR OF A COMPILED UNIT IN A REPOSITORY DIRECTORY (DESIGN-external-repository §7.4), over
+/// The one locator of a compiled unit in a repository directory, over
 /// <see cref="RepositoryIndex"/>: the run-time probe's way to a sibling module (<c>AppContext.BaseDirectory</c>, before it loads
 /// anything) and, from slice 7, the compiler's to a <c>--repository</c> directory.
 /// <list type="number">
@@ -141,7 +141,7 @@ public static class RepositoryLocator
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
     /// <param name="excluding">A file the lookup never answers from: the assembly the compiler is producing, whose previous
-    /// build is the information a compilation UPDATES and never resolves against (DESIGN-external-repository §9.3). Null at
+    /// build is the information a compilation updates and never resolves against. Null at
     /// run time.</param>
     public static RepositoryFind Find(string directory, RepositoryUnitKind kind, string externalizedName, string? excluding = null)
     {
@@ -156,12 +156,12 @@ public static class RepositoryLocator
         return Answer(directory, f => RowOf(f, kind, name), reason, failure, excluding);
     }
 
-    /// <summary><see cref="Find"/> over ONE named assembly file instead of a directory (the compiler's <c>--reference</c>,
-    /// DESIGN-external-repository §8.6): the file's index answers, or the miss carries why the file is no answer.</summary>
+    /// <summary><see cref="Find"/> over one named assembly file instead of a directory (the compiler's <c>--reference</c>):
+    /// the file's index answers, or the miss carries why the file is no answer.</summary>
     /// <param name="path">The assembly file.</param>
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
-    /// <param name="replacedBuild">The module version id of a build the caller has PROVED the file does not hold (it reopened
+    /// <param name="replacedBuild">The module version id of a build the caller has proved the file does not hold (it reopened
     /// the file and read another id), or null. The facts this process holds for the file are keyed on its length and last write
     /// time, and a replacement of the same length written inside one tick of the file system's clock keeps both; facts that
     /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from.</param>
@@ -228,8 +228,8 @@ public static class RepositoryLocator
     private static RepositoryEntry EntryOf(FileFacts file, RepositoryUnitRow row) =>
         new(file.Path, file.Mvid, file.SchemaVersion, file.RuntimeVersion, file.CallAbi, file.Registrar, row, file.AssemblyName, file.SignEncoding);
 
-    /// <summary>EVERY entry of <paramref name="directory"/> that carries the unit (<see cref="Find"/> answers the first and names a
-    /// collision): the same unit published by several assemblies is the case of an expansion (DESIGN-external-repository §10.5),
+    /// <summary>Every entry of <paramref name="directory"/> that carries the unit (<see cref="Find"/> answers the first and names a
+    /// collision): the same unit published by several assemblies is the case of an expansion,
     /// whose stale copy and current copy may sit side by side and are told apart by their key. In ordinal path order, the same
     /// build twice listed once.</summary>
     /// <param name="directory">The repository directory.</param>
@@ -247,7 +247,7 @@ public static class RepositoryLocator
         return all;
     }
 
-    /// <summary><see cref="FindAll"/> over ONE named assembly file (the compiler's <c>--reference</c>): the file's entry, or none.</summary>
+    /// <summary><see cref="FindAll"/> over one named assembly file (the compiler's <c>--reference</c>): the file's entry, or none.</summary>
     /// <param name="path">The assembly file.</param>
     /// <param name="kind">What the unit is.</param>
     /// <param name="externalizedName">The unit's externalized name.</param>
@@ -257,9 +257,9 @@ public static class RepositoryLocator
         return FactsOf(path) is { IsEntry: true } facts && RowOf(facts, kind, name) is { } row ? [EntryOf(facts, row)] : [];
     }
 
-    /// <summary>EVERY unit every entry of <paramref name="directory"/> publishes, one listing for them all: what a comparison of a whole
-    /// compilation group with the directory asks (DESIGN-external-repository §9.2), and the compiler's search by a unit's user-defined
-    /// WORD (<see cref="RepositoryUnitRow.Word"/>, determination D-R3), where one listing per unit would list it again for each. In ordinal path order, then the order of each file's <c>Units</c> index; the same build twice listed once.</summary>
+    /// <summary>Every unit every entry of <paramref name="directory"/> publishes, one listing for them all: what a comparison of a whole
+    /// compilation group with the directory asks, and the compiler's search by a unit's user-defined
+    /// word (<see cref="RepositoryUnitRow.Word"/>, determination D-R3), where one listing per unit would list it again for each. In ordinal path order, then the order of each file's <c>Units</c> index; the same build twice listed once.</summary>
     /// <param name="directory">The repository directory.</param>
     /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
     public static IReadOnlyList<RepositoryEntry> Entries(string directory, string? excluding = null)
@@ -272,7 +272,7 @@ public static class RepositoryLocator
         return all;
     }
 
-    /// <summary><see cref="Entries"/> over ONE named assembly file (the compiler's <c>--reference</c>): the units it publishes.</summary>
+    /// <summary><see cref="Entries"/> over one named assembly file (the compiler's <c>--reference</c>): the units it publishes.</summary>
     /// <param name="path">The assembly file.</param>
     /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
     public static IReadOnlyList<RepositoryEntry> EntriesInFile(string path, string? excluding = null) =>
@@ -307,7 +307,7 @@ public static class RepositoryLocator
         return first?.Path;
     }
 
-    /// <summary><see cref="ReferencersOf"/> over ONE named assembly file (the compiler's <c>--reference</c>).</summary>
+    /// <summary><see cref="ReferencersOf"/> over one named assembly file (the compiler's <c>--reference</c>).</summary>
     /// <param name="path">The assembly file.</param>
     /// <param name="assemblyName">The referenced assembly's simple name.</param>
     public static bool ReferencesIn(string path, string assemblyName) =>

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE LANDING OF AN EXACT VALUE IN THE <see cref="Int128"/> CARRIER: a value the carrier holds, from
+/// The one landing of an exact value in the <see cref="Int128"/> carrier: a value the carrier holds, from
 /// <see cref="Int128.MinValue"/> (the least value of a signed 16-byte binary item, §2023:13.18.60.4 GR12) to
 /// <see cref="Int128.MaxValue"/>, lands as itself; one past it raises the §2023:14.7.5 case-3
 /// size error under a checked transfer (EC-SIZE-TRUNCATION, <see cref="CobolSizeError.BeyondCarrier"/>: no fixed-point receiver
@@ -28,7 +28,7 @@ internal static class Int128Landing
     }
 
     /// <summary><see cref="Land"/> of the magnitude <paramref name="hi"/>:<paramref name="lo"/> with <paramref name="zeros"/> zero
-    /// digits appended — a value aligned UP to the receiver's scale: exact, never rounded. A magnitude past 2^128 before the zeros,
+    /// digits appended, a value aligned UP to the receiver's scale: exact, never rounded. A magnitude past 2^128 before the zeros,
     /// or 39 and more of them, is past the carrier whatever its digits, and its low-order 38 digits are formed from the
     /// magnitude's own (the zeros only shift them).</summary>
     internal static Int128 LandAppended(bool negative, UInt128 hi, UInt128 lo, int zeros, CobolRounding mode, bool checkedTransfer, string what)
@@ -44,7 +44,7 @@ internal static class Int128Landing
         return Signed(negative, LowOrder38(sh, sl));
     }
 
-    /// <summary>The 256-bit magnitude <paramref name="hi"/>:<paramref name="lo"/> modulo 10^38 — the low-order 38 decimal digits.
+    /// <summary>The 256-bit magnitude <paramref name="hi"/>:<paramref name="lo"/> modulo 10^38, the low-order 38 decimal digits.
     /// Reducing <c>hi</c> first keeps the division's quotient inside 2^128 (<see cref="CobolWide.DivRem"/>'s bound): after
     /// <c>hi %= 10^38</c> the dividend is below 10^38 × 2^128.</summary>
     internal static UInt128 LowOrder38(UInt128 hi, UInt128 lo) => CobolWide.DivRem(hi % TenTo38, lo, TenTo38).Remainder;

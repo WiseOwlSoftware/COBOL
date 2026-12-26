@@ -7,16 +7,16 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ISO §2023:13.18.40.3 SR7 — "If the symbol ',' or the symbol '.' is the last symbol of character-string-1, the
+/// ISO §2023:13.18.40.3 SR7: "If the symbol ',' or the symbol '.' is the last symbol of character-string-1, the
 /// PICTURE clause shall be the last clause of the data description entry and shall be followed immediately
 /// (without an intervening separator space) by the separator period."
-/// <para><b>WHY A TOKEN-LEVEL RULE, AND WHY HERE.</b> The PICMODE lexer rule (<c>PIC_STRING</c>) is the one place
+/// <para><b>why a token-level rule, and why here.</b> The PICMODE lexer rule (<c>PIC_STRING</c>) is the one place
 /// character-string-1 is delimited, and it already decides two §2023:8.3.5 questions at its right edge: a trailing '.'
 /// followed by a space is the separator period (rule 3) and backs up to become the entry's DOT, and a trailing
 /// ',' or ';' followed by a space is a separator (rule 2) and backs up to be skipped. After those trims the
-/// token's last symbol is ',' or '.' in exactly two situations — the separator period follows it (the legal SR7
+/// token's last symbol is ',' or '.' in exactly two situations, the separator period follows it (the legal SR7
 /// shape, NIST NC125A's <c>PIC 9,9,…,9,.</c>) or a separator comma/semicolon does (<c>PIC 999,, USAGE DISPLAY.</c>,
-/// <c>PIC 999., VALUE ZERO.</c>, <c>PIC 999,; VALUE ZERO.</c>) — and the second is the violation. The '.' arm is not
+/// <c>PIC 999., VALUE ZERO.</c>, <c>PIC 999,; VALUE ZERO.</c>), and the second is the violation. The '.' arm is not
 /// "structurally impossible": a '.' followed by ',' is an embedded
 /// symbol to the greedy match. So the rule is decided from the SOURCE CHARACTERS the lexer delimited, once per
 /// PICTURE clause, for every parent that writes one (data, report group and screen description entries): the
@@ -42,7 +42,7 @@ public static class PictureSeparatorPeriodRule
         }
     }
 
-    /// <summary>⛔ COBOL-2002 ALONE LETS SPACES PRECEDE THE SEPARATOR PERIOD. §2002:13.16.38.2 SR8 says "followed immediately
+    /// <summary>COBOL-2002 alone lets spaces precede the separator period. §2002:13.16.38.2 SR8 says "followed immediately
     /// by the separator period", and §2002:F.2 item 101 states what that allows: "When the last symbol of a PICTURE
     /// character-string is a period or a comma, one or more spaces may precede the following separator period. It was unclear
     /// in the previous standard whether a space could precede the separator period in this context." COBOL-2014 forbids it

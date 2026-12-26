@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// and the cursor of a diagnostic about it (<see cref="EditionContext.CursorOf"/>).</summary>
 internal readonly record struct CopyWord(string Word, UserWordKind Kind, DiagnosticCursor At);
 
-/// <summary>⛔ THE ONE PLACE A COPY STATEMENT'S NAMES ARE ASSIGNED TO A SOURCE PROGRAM. §1985:IV.4.2.2.1.1: "Within a
+/// <summary>The one place a COPY statement's names are assigned to a source program. §1985:IV.4.2.2.1.1: "Within a
 /// given source program, but excluding any contained program, the user-defined words are grouped into the following disjoint
-/// sets" — text-names and library-names among them — so a COPY statement's names are words of the program the statement stands
+/// sets" (text-names and library-names among them) so a COPY statement's names are words of the program the statement stands
 /// in, and a contained program's are its own. The preprocessor resolves the statement and gives each name with the physical line
 /// of the statement (<see cref="CopyNameUse"/>); this places the statement in the resultant text, where the lines it leaves behind
 /// keep its origin, and in the program unit whose text contains it: the innermost unit whose first and last tokens bracket the statement,
@@ -29,7 +29,7 @@ internal sealed class CopyNameCensus
     private CopyNameCensus(Dictionary<BoundUnit, List<CopyWord>> byUnit) => _byUnit = byUnit;
 
     /// <summary>The census of <paramref name="units"/> (every program unit of the group, in text order): <paramref name="linesOf"/>
-    /// is the RESULTANT line of a unit's first token and of its last.</summary>
+    /// is the resultant line of a unit's first token and of its last.</summary>
     public static CopyNameCensus Build(EditionContext edition, IReadOnlyList<BoundUnit> units, Func<BoundUnit, (int First, int Last)> linesOf)
     {
         if (!edition.Edition.CopyNamesAreUserDefinedWords || edition.CopyNames.Count == 0 || units.Count == 0) return None;

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Antlr4.Runtime;                // ParserRuleContext — the source-element walk
+using Antlr4.Runtime;                // ParserRuleContext: the source-element walk
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
@@ -15,16 +15,16 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) — a sibling to
+/// The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14): a sibling to
 /// <see cref="VersionConformancePass"/>, run right after it in <c>CompilationGroupBinder</c>. It emits a Warning for every
-/// construct that an active <c>&gt;&gt;FLAG-02</c>/<c>&gt;&gt;FLAG-14</c> option flags (GR1: the implementor SHALL
+/// construct that an active <c>&gt;&gt;FLAG-02</c>/<c>&gt;&gt;FLAG-14</c> option flags (GR1: the implementor shall
 /// provide the warning mechanism). It is a SEPARATE pass, not a bolt-on, because flagging is an orthogonal axis to
-/// edition gating: it fires on the user's DIRECTIVE STATE (a <c>&gt;&gt;FLAG</c> ON at the construct's line),
-/// regardless of <c>--std</c>, and is ALWAYS a Warning (never fails the compile).
+/// edition gating: it fires on the user's directive state (a <c>&gt;&gt;FLAG</c> ON at the construct's line),
+/// regardless of <c>--std</c>, and is always a Warning (never fails the compile).
 ///
-/// It is a PARSE-TREE visitor (the source-line reason, design D2): the flag fold is line-sensitive (GR2 — a flag
-/// applies to the text FOLLOWING its directive), and a bound statement carries no uniform source line, whereas
-/// every parse node has <c>ctx.Start.Line</c> — anchored to the same final-text lines as the
+/// It is a parse-tree visitor (the source-line reason): the flag fold is line-sensitive (GR2, a flag
+/// applies to the text following its directive), and a bound statement carries no uniform source line, whereas
+/// every parse node has <c>ctx.Start.Line</c>, anchored to the same final-text lines as the
 /// <see cref="FlagEvent"/>s (<see cref="FlagDirectiveProcessor"/> collects on the FINAL text). It reuses the
 /// generated ANTLR base visitor (the same traversal mechanism the <see cref="VersionConformancePass"/> parse arm uses).
 /// Syntactic options decide from the parse node directly; options needing a resolved fact read what the procedure binder
@@ -48,17 +48,17 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     /// <summary>The checking state of the statements being walked: the group's directives, and inside an exception-checking PERFORM the state its phrases
     /// were bound under (<see cref="VisitStatementBlock"/>).</summary>
     private TurnState _turn;
-    // FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): the SOURCE ELEMENTS of the compilation group (§2023:3.164 — a source
+    // FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): the source elements of the compilation group (§2023:3.164, a source
     // unit excluding any contained source units: a program, a function, a contained program, a class, an interface and
     // a method definition each), in source order, each recording whether its own text calls a function or invokes a
     // method. A >>TURN directive for an EC-PROGRAM-family exception is flagged (post-walk) when the source element it
-    // belongs to calls or invokes. _activationSites is the BINDER's record of the activations that carry no syntactic
+    // belongs to calls or invokes. _activationSites is the binder's record of the activations that carry no syntactic
     // marker (DataBindState.ActivationSites).
     private readonly List<SourceElement> _elements = [];
     private SourceElement? _currentElement;
     private readonly IReadOnlySet<object> _activationSites;
 
-    /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it —
+    /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it,
     /// the innermost element containing a line owns that line) and whether it calls or invokes.</summary>
     private sealed class SourceElement(int firstLine, int lastLine)
     {
@@ -68,7 +68,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     }
 
     /// <summary>The EC-PROGRAM-family exception-names whose <c>&gt;&gt;TURN</c> directive FLAG-02 b flags
-    /// (§2023:7.3.14.4 GR4b) — EC-ALL plus the three EC-PROGRAM level-3 names.</summary>
+    /// (§2023:7.3.14.4 GR4b): EC-ALL plus the three EC-PROGRAM level-3 names.</summary>
     private static readonly IReadOnlySet<string> EcProgramFamily =
         new HashSet<string>(CobolNames.Comparer)
         { "EC-ALL", "EC-PROGRAM", "EC-PROGRAM-ARG-OMITTED", "EC-PROGRAM-NOT-FOUND" };
@@ -88,13 +88,13 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     }
 
     /// <summary>Flag every construct an active FLAG option covers. A no-op (no walk) when no FLAG directive is
-    /// present — the zero-overhead invariant: a source with no <c>&gt;&gt;FLAG</c> line is byte-identical to a
+    /// present, the zero-overhead invariant: a source with no <c>&gt;&gt;FLAG</c> line is byte-identical to a
     /// build without this pass.</summary>
     public static void Run(GroupBindContext group, FlagState flag, EditionContext sink)
     {
         if (!flag.Any) return;
 
-        // The binder's records, read whole after the last appender (ProcedureBound) — every forest of the group, program,
+        // The binder's records, read whole after the last appender (ProcedureBound), every forest of the group, program,
         // class half and interface alike: what each operand node resolved to and each source element's procedure state
         // (DataBindState.ResolvedOperands), and the function activations and property references that look like data
         // references (DataBindState.ActivationSites).
@@ -107,10 +107,10 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         var pass = new FlagConformancePass(new FlagContext(flag, sink.Edition, sink, resolved), sink, group.Session.RefModZeroLength, group.Session.Checking,
             activationSites, entries);
         pass.VisitPositioned(group.Tree);
-        pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
+        pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS: cross-ref >>TURN lines with the source elements that call/invoke
     }
 
-    /// <summary>FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — flag EACH <c>&gt;&gt;TURN</c> directive that names an
+    /// <summary>FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): flag each <c>&gt;&gt;TURN</c> directive that names an
     /// EC-PROGRAM-family exception when the source element it belongs to calls a function or invokes a method. Runs
     /// after the walk: the directive lines come from <see cref="TurnState"/> (a frontend event, not a parse node), and
     /// the elements' call facts were collected during the walk. Each warning is positioned AT its directive's line, so
@@ -123,12 +123,12 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
                     "the >>TURN for an EC-PROGRAM-family exception in a source element that calls a function or invokes a method");
     }
 
-    /// <summary>The source element a directive written on <paramref name="line"/> belongs to: the INNERMOST element whose
-    /// span contains the line (a contained program, a method, … is its own source element — §2023:3.164 excludes it from
-    /// its container — so its call/invoke does not count for a containing element's directive, and vice versa); a
+    /// <summary>The source element a directive written on <paramref name="line"/> belongs to: the innermost element whose
+    /// span contains the line (a contained program, a method, … is its own source element, §2023:3.164 excludes it from
+    /// its container, so its call/invoke does not count for a containing element's directive, and vice versa); a
     /// directive written BEFORE an element's IDENTIFICATION DIVISION (it is in no element's span yet) belongs to the
     /// element that follows it, the one whose text it governs (§2023:7.3.25.4 GR6: a TURN governs the statements that follow
-    /// it) — the earliest-starting element after the line, the OUTERMOST when a container and its first contained
+    /// it), the earliest-starting element after the line, the outermost when a container and its first contained
     /// element start together (they are recorded outermost first). Null after the last element.</summary>
     private SourceElement? SourceElementOf(int line)
     {
@@ -147,8 +147,8 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     // ── The source-element walk (§2023:3.164). Every definition that is a source unit opens an element; a program unit
     //    (outermost, contained, or a function) and a method also enter the procedure state the binder recorded for it,
-    //    keyed by the node it recorded it for (a unit's IDENTIFICATION DIVISION — the one node a contained program shares
-    //    with the synthetic unit context its binder is built over — and a method's definition). ──
+    //    keyed by the node it recorded it for (a unit's IDENTIFICATION DIVISION, the one node a contained program shares
+    //    with the synthetic unit context its binder is built over, and a method's definition). ──
 
     public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx) => VisitElement(ctx, ctx.identificationDivision());
 
@@ -158,7 +158,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
 
     public override object? VisitInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx) => VisitElement(ctx, null);
 
-    /// <summary>A method is a source element of its own: its statements are read with ITS procedure state —
+    /// <summary>A method is a source element of its own: its statements are read with its procedure state,
     /// its own OPTIONS paragraph (§2023:11.9.4 GR1) and its own USE declaratives over its class half's files.</summary>
     public override object? VisitMethodDefinition(CobolParserCore.MethodDefinitionContext ctx) => VisitElement(ctx, ctx);
 
@@ -179,13 +179,13 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     /// <summary>GR4 d's two questions of the USE declaratives a statement of the current element can select, asked of the Format-1 ones
     /// (<see cref="BoundDeclarative.Mode"/>, null for a file-name-targeted or
     /// Format-3/4 declarative, which GR4 d does not consider): whether ANY is an open-mode declarative (USE … ON
-    /// INPUT/OUTPUT/I-O/EXTEND — the INVALID-KEY rule), and whether an INPUT or I-O one is (the AT-END rule).</summary>
+    /// INPUT/OUTPUT/I-O/EXTEND, the invalid-key rule), and whether an INPUT or I-O one is (the at-end rule).</summary>
     private bool HasModeDeclarative => _flags.Procedure?.Declaratives.Any(d => d.Mode is not null) == true;
 
     private bool HasReadModeDeclarative => _flags.Procedure?.Declaratives.Any(
         d => d.Mode is FileOpenMode.Input or FileOpenMode.IO) == true;
 
-    // ── FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — record that the current source element calls a function
+    // ── FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): record that the current source element calls a function
     //    (a FUNCTION activation, a keyword-omitted function-identifier §2023:8.4.3.2.3 SR2) or invokes a method (INVOKE,
     //    the §2023:8.4.3.4 inline method invocation, or a §2023:8.4.3.9 property reference, whose accessor is a method). The
     //    >>TURN directives are flagged post-walk (FlagEcProgramDirectives), keyed on the source element they belong to. ──
@@ -209,7 +209,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>A data reference the BINDER resolved to a keyword-omitted function-identifier or a property reference
+    /// <summary>A data reference the binder resolved to a keyword-omitted function-identifier or a property reference
     /// (<see cref="DataBindState.ActivationSites"/>): the two activations whose text looks like a data reference.</summary>
     public override object? VisitDataReference(CobolParserCore.DataReferenceContext ctx)
     {
@@ -218,7 +218,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>⛔ THE ONE DOOR FOR EVERY WRITTEN REFERENCE TO A DATA ITEM OR A FUNCTION, whichever node the parser gave it: the word
+    /// <summary>The one door for every written reference to a DATA item or a FUNCTION, whichever node the parser gave it: the word
     /// FUNCTION written, omitted (a data reference to the parser, §2002:8.4.2.2.2 SR2), or an inline method invocation. Each option
     /// that names a function or a referenced item is asked here, of what the binder resolved the node to.</summary>
     private void FlagReference(ParserRuleContext reference)
@@ -233,14 +233,14 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         if (_currentElement is not null) _currentElement.CallsOrInvokes = true;
     }
 
-    // ── FLAG-14 h READ-PREVIOUS (§2023:7.3.15.4 GR4h) — a READ … PREVIOUS (sequential or keyed; the parse rule is
+    // ── FLAG-14 h READ-PREVIOUS (§2023:7.3.15.4 GR4h): a READ … PREVIOUS (sequential or keyed; the parse rule is
     //    common). Purely syntactic. ──
     public override object? VisitReadStatement(CobolParserCore.ReadStatementContext ctx)
     {
         if (ctx.readDirection()?.PREVIOUS() is not null)
             _flags.Flag(FlagOption.Flag14ReadPrevious, ctx.Start.Line, "the READ PREVIOUS statement");
 
-        // d I-O-DECLARATIVE — a READ retrieving SEQUENTIALLY (a NEXT/PREVIOUS direction, or the file's access mode is
+        // d I-O-DECLARATIVE: a READ retrieving SEQUENTIALLY (a NEXT/PREVIOUS direction, or the file's access mode is
         // sequential) is AT-END-capable: flag it lacking AT END when an INPUT/I-O declarative is present. Otherwise
         // it is a random (keyed) read → INVALID-KEY-capable: flag it lacking INVALID KEY when any open-mode
         // declarative is present. A file that does not resolve stays unflagged (no organization ⇒ neither branch fires).
@@ -257,7 +257,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-02 c I-O-STATUS-07 (§2023:7.3.14.4 GR4c) — a CLOSE specifying WITH NO REWIND or the REEL/UNIT phrase
+    // ── FLAG-02 c I-O-STATUS-07 (§2023:7.3.14.4 GR4c): a CLOSE specifying WITH NO REWIND or the REEL/UNIT phrase
     //    (§2023:14.9.6.3 SR2 makes REEL and UNIT one phrase). Purely syntactic; one flag per CLOSE statement. ──
     public override object? VisitCloseStatement(CobolParserCore.CloseStatementContext ctx)
     {
@@ -265,7 +265,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         {
             var opt = phrase.closeOption();
             if (opt is null) continue;
-            // §2023:7.3.14.4 GR4 c names "the WITH NO REWIND phrase or the UNIT phrase" — and §2023:14.9.6.3 SR2 makes
+            // §2023:7.3.14.4 GR4 c names "the WITH NO REWIND phrase or the UNIT phrase": and §2023:14.9.6.3 SR2 makes
             // REEL the SAME phrase as UNIT ("The words REEL and UNIT are equivalent"), so a CLOSE written with
             // REEL specifies the UNIT phrase and flags identically.
             if (opt.REEL() is not null || opt.UNIT() is not null || (opt.NO() is not null && opt.REWIND() is not null))
@@ -277,11 +277,11 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-14 i REF-MOD-ZERO-LENGTH (§2023:7.3.15.4 GR4 i; E.2 item 23) — a reference modification flagged ONLY when
-    //    the >>REF-MOD-ZERO-LENGTH directive is UNSPECIFIED (neither explicit ON nor OFF) at the site AND
+    // ── FLAG-14 i REF-MOD-ZERO-LENGTH (§2023:7.3.15.4 GR4 i; E.2 item 23): a reference modification flagged only when
+    //    the >>REF-MOD-ZERO-LENGTH directive is unspecified (neither explicit ON nor OFF) at the site AND
     //    EC-BOUND-REF-MOD checking is on there (a zero-length result would then raise the exception). Every ref-mod
-    //    is ONE parse node, `refModSpec`.
-    //    GR4 i flags "a reference modification of a data-item" — the reference modification of a FUNCTION's result
+    //    is one parse node, `refModSpec`.
+    //    GR4 i flags "a reference modification of a data-item": the reference modification of a FUNCTION's result
     //    (`FUNCTION UPPER-CASE (X) (1:2)`, or the keyword-omitted form) is not one. ──
     public override object? VisitRefModSpec(CobolParserCore.RefModSpecContext ctx)
     {
@@ -289,8 +289,8 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>Whether the reference modification <paramref name="refMod"/> modifies the RESULT of a function rather
-    /// than a data item: its host — the nearest enclosing function call, or data reference — is a FUNCTION activation (an
+    /// <summary>Whether the reference modification <paramref name="refMod"/> modifies the result of a function rather
+    /// than a data item: its host (the nearest enclosing function call, or data reference) is a FUNCTION activation (an
     /// explicit <c>functionCall</c>, or a data reference the binder resolved to a keyword-omitted function,
     /// <see cref="DataBindState.ActivationSites"/>).</summary>
     private bool ModifiesAFunctionResult(ParserRuleContext refMod)
@@ -305,7 +305,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     }
 
     /// <summary>Whether the binder resolved <paramref name="dref"/> to a keyword-omitted function activation: the
-    /// reference itself, or — for one written inside a subscript, which the subscript renderer binds from its tokens —
+    /// reference itself, or (for one written inside a subscript, which the subscript renderer binds from its tokens)
     /// its head token (PositionBinder.IsFunctionBearing records that).</summary>
     private bool IsActivation(CobolParserCore.DataReferenceContext dref)
         => _activationSites.Contains(dref) || _activationSites.Contains(dref.Start);
@@ -418,7 +418,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) at the CONSTANT entry — arithmetic-expression-1
+    // ── FLAG-14 b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) at the CONSTANT entry: arithmetic-expression-1
     //    of `CONSTANT AS …` is a compile-time arithmetic expression (§2023:7.3.6.1; "may be specified in the DEFINE and
     //    EVALUATE directives, in a constant conditional expression, and in a constant entry"). The directive operands
     //    are flagged at the conditional-compilation stage; this is the one site that stage never sees. Both ask
@@ -432,11 +432,11 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-14 m WRITE-END-OF-PAGE (§2023:7.3.15.4 GR4m) — a WRITE that ALLOWS an END-OF-PAGE phrase (its file has a
+    // ── FLAG-14 m WRITE-END-OF-PAGE (§2023:7.3.15.4 GR4m): a WRITE that allows an END-OF-PAGE phrase (its file has a
     //    LINAGE clause, §2023:14.9.51) but does not specify it. "The END-OF-PAGE phrase" is the positive AT END-OF-PAGE
     //    phrase: §2023:14.9.51.3 SR19 names it and the NOT END-OF-PAGE phrase separately, so a WRITE written with only the
     //    NOT phrase does not specify it. The "allows EOP" fact is the LINAGE of the file the WRITE's operand names (the
-    //    FILE file-name, or the file whose logical record the record-name, qualified or not, names — TargetFile); anchored
+    //    FILE file-name, or the file whose logical record the record-name, qualified or not, names, TargetFile); anchored
     //    at the WRITE. ──
     public override object? VisitWriteStatement(CobolParserCore.WriteStatementContext ctx)
     {
@@ -445,12 +445,12 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
             && !Specifies(ctx.conditionalPhrases(), ConditionalPhraseFamily.EndOfPage))
             _flags.Flag(FlagOption.Flag14WriteEndOfPage, ctx.Start.Line,
                 "the WRITE without an END-OF-PAGE phrase (the file has a LINAGE clause)");
-        // d I-O-DECLARATIVE — a WRITE to a keyed file (INVALID-KEY-capable) without an INVALID KEY phrase.
+        // d I-O-DECLARATIVE: a WRITE to a keyed file (INVALID-KEY-capable) without an INVALID KEY phrase.
         IoDeclarativeInvalidKey(InvalidKeyVerb.Write, ctx.conditionalPhrases(), file, ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-14 d I-O-DECLARATIVE (§2023:7.3.15.4 GR4 d; E.2 item 19) — the remaining INVALID-KEY-capable statements
+    // ── FLAG-14 d I-O-DECLARATIVE (§2023:7.3.15.4 GR4 d; E.2 item 19): the remaining INVALID-KEY-capable statements
     //    (REWRITE / DELETE / START on a keyed file). Each is flagged, lacking its INVALID KEY phrase, when the unit
     //    has an INPUT/OUTPUT/I-O/EXTEND USE declarative (which now executes on the exception at 2023). ──
     public override object? VisitRewriteStatement(CobolParserCore.RewriteStatementContext ctx)
@@ -474,7 +474,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>Rule 1 of GR4 d — flag a statement that CAN be specified with an INVALID KEY phrase
+    /// <summary>Rule 1 of GR4 d, flag a statement that can be specified with an INVALID KEY phrase
     /// (<see cref="IoPhraseAdmission.AdmitsInvalidKey"/>: §2023:7.3.15.4 GR4d) "can be specified with an INVALID KEY
     /// phrase") but lacks it, when the unit has ANY open-mode USE declarative.</summary>
     private void IoDeclarativeInvalidKey(InvalidKeyVerb verb, CobolParserCore.ConditionalPhrasesContext? phrases, FileModel? file, int line)
@@ -501,7 +501,7 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
     private FileModel? TargetFile(CobolParserCore.FileNameContext? file, CobolParserCore.RecordNameContext? record)
         => _flags.Resolved.FileOf(file is not null ? file : record?.dataReference());
 
-    // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f) — a TERMINATE of a report whose description contains a
+    // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f): a TERMINATE of a report whose description contains a
     //    VARYING clause (§2023:13.18.64). Flagged once per TERMINATE when any named report carries a VARYING; each named
     //    report is the one the binder resolved the report-name to (its own, or a container's GLOBAL one). ──
     public override object? VisitTerminateStatement(CobolParserCore.TerminateStatementContext ctx)
@@ -516,11 +516,11 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    // ── FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4d) — a MOVE whose sending and a receiving operand are described
-    //    by the SAME data description entry (symbol identity: both resolve to the one <see cref="DataItem"/>, so
-    //    differing subscripts / ref-mod of one item still count — §2023:14.9.39 "same data description entry"), when that
-    //    DDE is (1) of category alphanumeric-edited — the category of the OPERANDS, so a reference-modified operand
-    //    (alphanumeric, §2023:8.4.3.3.4 GR6a) does not meet it — or (2) has a subordinate OCCURS…DEPENDING whose DEPENDING
+    // ── FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4d), a MOVE whose sending and a receiving operand are described
+    //    by the same data description entry (symbol identity: both resolve to the one <see cref="DataItem"/>, so
+    //    differing subscripts / ref-mod of one item still count, §2023:14.9.39 "same data description entry"), when that
+    //    DDE is (1) of category alphanumeric-edited, the category of the operands, so a reference-modified operand
+    //    (alphanumeric, §2023:8.4.3.3.4 GR6a) does not meet it, or (2) has a subordinate OCCURS…DEPENDING whose DEPENDING
     //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
@@ -538,16 +538,16 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         return base.VisitChildren(ctx);
     }
 
-    /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the OPERANDS are category alphanumeric-edited (the
-    /// ONE established test — <see cref="PicCategory.Alphanumeric"/> storage carrying an edit mask, §2023:13.18.40 — on an
+    /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the operands are category alphanumeric-edited (the
+    /// one established test, <see cref="PicCategory.Alphanumeric"/> storage carrying an edit mask, §2023:13.18.40, on an
     /// operand that is not reference-modified: for a reference-modified unique data item "the category
     /// alphanumeric-edited is considered class and category alphanumeric", §2023:8.4.3.3.4 GR6 a, so the operand's category
     /// is not the DDE's), or (2) the DDE includes a subordinate OCCURS…DEPENDING clause whose DEPENDING item is
-    /// subordinate to it (§2023:13.18.38 — a group moved to itself whose length depends on a count inside the moved region;
+    /// subordinate to it (§2023:13.18.38, a group moved to itself whose length depends on a count inside the moved region;
     /// a property of the entry, which a reference modification does not change).
-    /// <para>⛔ NATIONAL-EDITED IS DELIBERATELY ABSENT, and it is not an oversight: §2023:7.3.14.4
-    /// GR4 d) 1. names "category alphanumeric-edited" and stops, while §2023:14.9.25.4 GR6b.1 — the rule about the
-    /// same overlap — names "alphanumeric-edited or national-edited". The FLAG is narrower than the undefined
+    /// <para>National-edited is deliberately absent, and it is not an oversight: §2023:7.3.14.4
+    /// GR4 d) 1. names "category alphanumeric-edited" and stops, while §2023:14.9.25.4 GR6b.1, the rule about the
+    /// same overlap, names "alphanumeric-edited or national-edited". The FLAG is narrower than the undefined
     /// behaviour it flags, in the printed standard, so this reads <see cref="PicInfo.EditMask"/> beside the
     /// ALPHANUMERIC category rather than <c>PicInfo.IsCharacterEdited</c>. Widening it would flag conforming
     /// source under a directive whose own rule does not cover it.</para></summary>
@@ -555,13 +555,13 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
         || (RecordTree.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
 
-    // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e) — a Format-1 index-assignment (SET … TO) or Format-2
-    //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an INDEX-NAME, flagged when EC-RANGE-INDEX
+    // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e), a Format-1 index-assignment (SET … TO) or Format-2
+    //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an index-name, flagged when EC-RANGE-INDEX
     //    checking is enabled. **Only an index-NAME receiver range-checks** (§2023:14.9.39.4 Format-1 GR2a / Format-2 GR4a):
-    //    a class-index DATA item (USAGE INDEX) receiver copies its value UNCHANGED (Format-1 GR2b) and never raises
-    //    EC-RANGE-INDEX, so it is NOT flagged. A receiver is an index-name iff its base name is in the current unit's
+    //    a class-index DATA item (USAGE INDEX) receiver copies its value unchanged (Format-1 GR2b) and never raises
+    //    EC-RANGE-INDEX, so it is not flagged. A receiver is an index-name iff its base name is in the current unit's
     //    INDEXED BY registry (ForestSlice.IndexNames); a data-name / pointer / capacity / dynamic-length receiver of
-    //    the SHARED SET-TO / SET-UP/DOWN grammar (Formats 5/10/14/16) is intrinsically excluded (never an index-name). ──
+    //    the shared SET-TO / SET-UP/DOWN grammar (Formats 5/10/14/16) is intrinsically excluded (never an index-name). ──
     //    The one setToStatement rule carries every SET … TO shape; Format 1's is the one whose sender is
     //    the arithmetic arm and which spells no ADDRESS phrase (a NULL sender and Format 7's spelling are never Format 1).
     public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
@@ -589,13 +589,13 @@ internal sealed class FlagConformancePass : CursorFollowingVisitor   // the curs
         receivers.Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToArray();
 
     /// <summary>Flag the SET once (GR4 e) when a receiving operand is an index-name AND EC-RANGE-INDEX checking is enabled
-    /// at the statement line — the same <see cref="TurnState"/> read i uses for EC-BOUND-REF-MOD; the fold honours the
+    /// at the statement line: the same <see cref="TurnState"/> read i uses for EC-BOUND-REF-MOD; the fold honours the
     /// exception hierarchy, so an enabling <c>&gt;&gt;TURN EC-RANGE</c> / <c>EC-ALL</c> also counts.</summary>
     private void FlagIndexSet(IReadOnlyList<CobolParserCore.DataReferenceContext> receivers, int line)
     {
         foreach (var recv in receivers)
         {
-            // An index-name VISIBLE where the statement stands — the method's own (§2023:11.7.4 GR5) or the unit's — as the
+            // An index-name visible where the statement stands, the method's own (§2023:11.7.4 GR5) or the unit's, as the
             // binder resolved the same receiver (NameResolution.ResolveIndexName).
             if (!_flags.Resolved.IsIndexName(recv)) continue;
             if (_turn.Enabled("EC-RANGE-INDEX", null, line))

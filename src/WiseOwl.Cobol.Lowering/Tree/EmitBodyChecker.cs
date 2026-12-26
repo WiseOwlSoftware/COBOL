@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// The per-body half of <see cref="EmitTreeChecker"/> (kb/Work PB6848): types, places, branch targets and definite assignment over ONE method body, a unit's statements or a
+/// The per-body half of <see cref="EmitTreeChecker"/>: types, places, branch targets and definite assignment over one method body, a unit's statements or a
 /// lambda's body (which is its own body: a label and a local do not cross it). It is exhaustive by construction: it is a visitor over the generated statement, expression and place
 /// roots, so a node kind added to the tree fails to compile here until the checker has an arm for it. An arm states its node's rule and asks <see cref="EmitTypeRules"/> about a type
 /// or a constant, <see cref="ModuleMemberChecks"/> about a reference to a member the module declares, and <see cref="BodyFlow"/> about the point the walk has reached.
@@ -36,7 +36,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly Dictionary<int, ImmutableArray<Local>> _environments;   // the closure environments in scope, each its captured variables (shared with the lambdas inside)
     private readonly Dictionary<int, int> _capturedParameters = [];      // B21: a parameter of this body an environment in scope captured, by index, to the environment's id
 
-    // ⛔ THE LOCAL FUNCTIONS (kb/Work PB6907, rule B15): each open block's declarations, outermost first, shared by reference with the bodies of the local functions and lambdas
+    // The local functions: each open block's declarations, outermost first, shared by reference with the bodies of the local functions and lambdas
     // inside (a call may name a function an enclosing block declares, before or after the call); the function whose body this checker checks, if any; the enclosing body's
     // locals its body may read; and this body's calls, held to definite assignment of what each callee reads once every body of the declaring blocks has been checked
     private readonly List<Dictionary<int, LocalFunctionInfo>> _functionScopes;
@@ -77,7 +77,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     private static readonly IReadOnlySet<string> EmptyNames = new HashSet<string>(StringComparer.Ordinal);
 
-    /// <summary>⛔ D18 (kb/Work PB6879): check the initializer of <paramref name="field"/>, made by a checker that has no method (so no <c>this</c>, parameter or local): its value is
+    /// <summary>D18: check the initializer of <paramref name="field"/>, made by a checker that has no method (so no <c>this</c>, parameter or local): its value is
     /// the field's type at a typed target, where an implicit conversion may stand (B2), as a local's initializer.</summary>
     public void CheckInitializer(FieldDecl field, EmitExpr initializer)
     {
@@ -99,7 +99,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         CallsAssigned();
     }
 
-    /// <summary>⛔ B15 (kb/Work PB6907; C# CS0165): every local of this body a called local function reads, directly or through the local functions it calls, is definitely
+    /// <summary>B15 (C# CS0165): every local of this body a called local function reads, directly or through the local functions it calls, is definitely
     /// assigned at the call. Asked when the body is done, so every function's body, declared before or after its calls, has been read; a call inside a local function's body is
     /// an edge of the caller (<see cref="LocalFunctionInfo.Calls"/>) instead, the obligation of its own callers.</summary>
     private void CallsAssigned()
@@ -120,7 +120,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
     }
 
-    /// <summary>⛔ AN OUT PARAMETER IS ASSIGNED WHEN THE METHOD RETURNS (C# CS0177; kb/Work PB6912): each one that is not, at <paramref name="where"/>.</summary>
+    /// <summary>An out parameter is assigned when the method returns (C# CS0177): each one that is not, at <paramref name="where"/>.</summary>
     private void OutAssigned(EmitNode at, string where)
     {
         foreach (string problem in _flow.UnassignedOutParameters(where)) Report(at, problem);
@@ -153,7 +153,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         foreach (var label in block.Statements.OfType<Label>())
         {
             ReportBroken(label, _flow.DeclareLabel(label.Target));
-            // B8 (kb/Work PB6906): the C# printer writes a label by its name, so the name is an identifier
+            // B8: the C# printer writes a label by its name, so the name is an identifier
             if (!EmitDeclarationChecker.IsIdentifier(label.Target.Name)) Report(label, $"B8: the label name '{label.Target.Name}' is no C# identifier");
         }
         // a local function is in scope in the whole block that declares it, so a call may precede it (B15)
@@ -180,7 +180,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return null;
     }
 
-    /// <summary>⛔ B15 (kb/Work PB6907): a local function's body is checked as a body of its own: its parameters are the ones a <see cref="ParamPlace"/> names, its returns are
+    /// <summary>B15: a local function's body is checked as a body of its own: its parameters are the ones a <see cref="ParamPlace"/> names, its returns are
     /// of its return type, its labels are its own (a goto leaves no function, CS0159), and it reads the enclosing body's locals declared before it (CS0841 after), which
     /// count as assigned inside it: C# holds each to definite assignment at the calls (<see cref="CallsAssigned"/>). It has an instance where the enclosing body has one.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(LocalFunctionDecl n)
@@ -216,7 +216,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (_scopeIsSpace.Pop()) _spaces.Close();
     }
 
-    /// <summary>⛔ B22: declare the variable <paramref name="name"/> (a <paramref name="kind"/> of <paramref name="identity"/>) in the innermost open declaration space; a variable of
+    /// <summary>B22: declare the variable <paramref name="name"/> (a <paramref name="kind"/> of <paramref name="identity"/>) in the innermost open declaration space; a variable of
     /// that name whose scope overlaps its own is refused at <paramref name="at"/>.</summary>
     private void DeclareName(EmitNode at, string name, string identity, string kind) => ReportBroken(at, _spaces.Declare(name, identity, $"{kind} '{name}'"));
 
@@ -227,7 +227,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         DeclareName(at, local.Name, _spaces.IdentityOf(local), kind);
     }
 
-    /// <summary>⛔ B22: the variable <paramref name="name"/> of <paramref name="identity"/> is named at <paramref name="at"/>; the name in scope there is that variable's.</summary>
+    /// <summary>B22: the variable <paramref name="name"/> of <paramref name="identity"/> is named at <paramref name="at"/>; the name in scope there is that variable's.</summary>
     private void NameUse(EmitNode at, string name, string identity, string kind) => ReportBroken(at, _spaces.Name(name, identity, $"{kind} '{name}'"));
 
     Unit IEmitStmtVisitor<Unit>.Visit(Block n) { BlockBody(n); return default; }
@@ -250,7 +250,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>⛔ B11: C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
+    /// <summary>B11: C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
     /// creation (CS0201 otherwise). The tree's nodes that print as one: a <see cref="Store"/>, a <see cref="Call"/> of an ordinary method or a property's setter (a getter prints
     /// as the bare property, an operator as an operator), a <see cref="LocalFunctionCall"/>, a <see cref="New"/> and an <see cref="ObjectInit"/>.
     /// The tree has no increment, decrement or await node.</summary>
@@ -290,7 +290,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>A <c>for</c> (kb/Work PB6912): its variable is in scope in the condition, the step and the body only; what the body or the step assigns may not have run when the
+    /// <summary>A <c>for</c>: its variable is in scope in the condition, the step and the body only; what the body or the step assigns may not have run when the
     /// loop exits, which happens only where the condition fails. Its declaration is one C# declaration: at least one variable, every one of one type (C# states the type
     /// once, <c>for (long v = 1, n = …; …)</c>).</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(For n)
@@ -330,7 +330,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(Switch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.Int32), "a switch's value");
-        // B7 (kb/Work PB6906): every section is reached by a case value of its own (C# prints a section by its labels), and no value names two sections (CS0152)
+        // B7: every section is reached by a case value of its own (C# prints a section by its labels), and no value names two sections (CS0152)
         var seen = new HashSet<int>();
         foreach (var section in n.Sections)
         {
@@ -345,7 +345,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(StringSwitch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.String), "a string switch's value");
-        // B7 (kb/Work PB6906): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
+        // B7: the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
         // non-null string (CS0029; the tree's switch is by ordinal equality) and names one section (CS0152); a guard is a bool (CS0029) and no constant expression of C#
         // (ECMA-334 clause 12.23: `true`, `true && true`, `1 == 1`, `"a" == "a"`), since a guard C# folds to true takes every value and it refuses each later case as
         // unreachable (CS8120). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
@@ -507,14 +507,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(DisplayClassDecl n)
     {
         if (!_environments.TryAdd(n.Id, [.. n.Fields, .. n.Parameters.Select(p => p.Variable)])) Report(n, $"closure environment {n.Id} is declared twice");
-        // ⛔ a captured variable is a variable (kb/Work PB6912): definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
+        // A captured variable is a variable: definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
         // declares it with no initializer and Roslyn's IL stores nothing the tree does not
         foreach (var field in n.Fields)
         {
             ReportBroken(n, _flow.DeclareCaptured(field));
             DeclareName(n, field.Name, _spaces.IdentityOf(field), "captured variable");
         }
-        // ⛔ B21: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
+        // B21: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
         // is assigned there); inside the scope it is reached only through the environment
         foreach (var captured in n.Parameters)
         {
@@ -579,7 +579,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>⛔ B19: the enclosing method's parameter stands only in the body of one of its local functions (a method names its own as a <see cref="ParamPlace"/>; a lambda reaches
+    /// <summary>B19: the enclosing method's parameter stands only in the body of one of its local functions (a method names its own as a <see cref="ParamPlace"/>; a lambda reaches
     /// an outer variable through its closure environment), and is the enclosing method's parameter of that index, name and type, passed by value (CS1628: a by-reference
     /// parameter is never captured).</summary>
     EmitType IEmitPlaceVisitor<EmitType>.Visit(EnclosingParamPlace n)
@@ -640,7 +640,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ B2 (kb/Work PB6863, review round 3): <paramref name="expr"/> is the value of a TYPED TARGET (a store, a local's initializer, a method's return, an array
+    /// <summary>B2 (review round 3): <paramref name="expr"/> is the value of a typed target (a store, a local's initializer, a method's return, an array
     /// element, a member initializer), whose type the checker holds equal to the target's. There, and only there, C# applies the same implicit conversion the tree states,
     /// so the value may be an implicit <see cref="Conversion"/>, which the C# printer prints as its operand. Anywhere else (an operand, an argument, a receiver, a condition, a hole)
     /// C# would type the operand by its own type (<c>(long)x * (long)y</c> printed <c>x * y</c> multiplies ints; <c>M((double)i)</c> printed <c>M(i)</c> binds <c>M(int)</c>),
@@ -729,7 +729,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         {
             var actual = Value(receiver);
             _members.Instance(n, actual, method.DeclaringType, $"the receiver of '{method.Name}'");
-            // ⛔ B23: a receiver's address is a value type's, whose member C# reaches through its place; a reference type's member is reached through the reference, its value
+            // B23: a receiver's address is a value type's, whose member C# reaches through its place; a reference type's member is reached through the reference, its value
             if (receiver is AddressOf && EmitTypeText.Unref(actual) is var addressed && addressed is not GenericParameter && !EmitDeclarationChecker.IsValueType(_types, addressed))
                 Report(n, $"B23: the receiver of '{method.Name}' is the address of a {T(addressed)}, a reference type, whose member a call reaches through its value");
         }
@@ -737,7 +737,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>⛔ B17 (kb/Work PB7251 wave D): a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
+    /// <summary>B17: a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
     /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body or one of its local functions, which both printers make a method of the same type: in a
     /// lambda C# makes a hidden accessor method of the type for it, which no printer of the tree makes.</summary>
     private void BaseCall(Call n, MethodRef method)
@@ -753,7 +753,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(n, $"B17: the base call names the abstract method '{method.Name}' (CS0205)");
     }
 
-    /// <summary>⛔ B18 (kb/Work PB7251 wave D): a <see cref="TypeOf"/> names a type that has a runtime type object of its own: no by-reference type, no nullable annotation (CS8639)
+    /// <summary>B18: a <see cref="TypeOf"/> names a type that has a runtime type object of its own: no by-reference type, no nullable annotation (CS8639)
     /// and no generic parameter, which the node set declares on no method a typeof stands in (<c>typeof(void)</c> is <c>System.Void</c>, as C# and ldtoken both give it).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(TypeOf n)
     {
@@ -762,7 +762,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23): a constructor of the module type it names, or of a runtime class, and arguments positional
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>): a constructor of the module type it names, or of a runtime class, and arguments positional
     /// against it; this checker is the constructor's parameters' with no instance (a static shape of them), so an argument that reads <c>this</c> is refused (CS0027).</summary>
     public void CheckBaseConstructorCall(BaseConstructorCall call)
     {
@@ -832,7 +832,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>A collection expression read as a span: each element is a value of the element type (B10, kb/Work PB6912: constants of a primitive integral type in the published record's layout
+    /// <summary>A collection expression read as a span: each element is a value of the element type (B10, constants of a primitive integral type in the published record's layout
     /// arguments, whose elements the C# compiler keeps in static data; any value of the element type where the elements are computed, the intrinsic functions' variadic lists, which it keeps on the stack).</summary>
 
     EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
@@ -984,7 +984,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return whenTrue;
     }
 
-    /// <summary><c>a ?? b</c> (kb/Work PB6912): the left is a value of a reference type (as B9 holds a null test's operand: C# would lift a value type's <c>??</c> through
+    /// <summary><c>a ?? b</c>: the left is a value of a reference type (as B9 holds a null test's operand: C# would lift a value type's <c>??</c> through
     /// <c>Nullable&lt;T&gt;</c>, which the node does not state), and the right, which may not run, is of its type or a throw expression.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(Coalesce n)
     {
@@ -997,7 +997,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return left;
     }
 
-    /// <summary>The length of a one-dimensional array (kb/Work PB6912): its operand is an array.</summary>
+    /// <summary>The length of a one-dimensional array: its operand is an array.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(ArrayLength n)
     {
         var array = Value(n.Array);
@@ -1023,13 +1023,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return type;
     }
 
-    /// <summary>⛔ A PATTERN TEST (kb/Work PB6912): its subject is held to the pattern; a property pattern tests a reference (as B9 holds a null test's operand). Its designation is
+    /// <summary>A pattern test: its subject is held to the pattern; a property pattern tests a reference (as B9 holds a null test's operand). Its designation is
     /// a local declared in the enclosing scope, of the subject's type, assigned only where the test is true (<see cref="BodyFlow.WhenTrue"/>; C# CS0165 elsewhere).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsPattern n)
     {
         var subject = Value(n.Operand);
         if (n.Pattern is VarPattern && n.Designation is null) Report(n, "B16: a var pattern has no designation to capture its subject");
-        // a Nullable<T> value tested by the property pattern is C#'s `x is { } v`: its designation is the T the value holds (kb/Work PB7251, the message length of a RECEIVE)
+        // a Nullable<T> value tested by the property pattern is C#'s `x is { } v`: its designation is the T the value holds (the message length of a RECEIVE)
         var held = n.Pattern is PropertyPattern && EmitTypeRules.NullableValue(subject) is { } inner ? inner : null;
         if (n.Pattern is PropertyPattern && held is null && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
             Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
@@ -1060,7 +1060,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return Value(operand);
     }
 
-    /// <summary>⛔ A SWITCH EXPRESSION (kb/Work PB6882): its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
+    /// <summary>A switch expression: its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
     /// the type of the discard arm. Each arm runs from the flow at the switch, and the flow after it is the join of the arms, as a <see cref="Conditional"/>'s.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(SwitchExpr n)
     {
@@ -1104,7 +1104,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 Pattern(o.Right, subject);
                 break;
             case TypePattern t:
-                // B13 (kb/Work PB6909): an isinst of a reference against a reference type, the one form the exception-object selector states
+                // B13: an isinst of a reference against a reference type, the one form the exception-object selector states
                 if (!IsReference(subject)) Report(t, $"B13: a type pattern tests a value of type {T(subject)}, which is no reference");
                 if (!IsReference(t.Tested) || t.Tested is NullableType || t.Tested is ModuleType { QualifiedName: var tested } && _types.TryGetValue(tested, out var decl) && decl.Kind == TypeDeclKind.StaticClass)
                     Report(t, $"B13: a type pattern tests for the type {T(t.Tested)}, which is no reference type an object can be an instance of");
@@ -1120,7 +1120,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
     }
 
-    /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
+    /// <summary>B9: a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
     /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
     /// declaration of this module states is refused too: it may be a record struct (CS0037); an object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object
     /// class or interface, imported) is a reference. The operand is a value: not the null literal (CS8117), and no
@@ -1149,7 +1149,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
         EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)", ofLambda: true);
-        // D12: a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
+        // A parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
         foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
         // B4: the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
         // the delegate's Invoke and the lambda are compared as signature shapes: the metadata names a type by its implementation assembly, the tree by its reference assembly
@@ -1164,7 +1164,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>B5 (kb/Work PB6902, PB6977): a method group is a static method with no receiver, or an instance method of a module type with a receiver of that type (the
+    /// <summary>B5: a method group is a static method with no receiver, or an instance method of a module type with a receiver of that type (the
     /// object the delegate binds; a module type declares no virtual method, so <c>ldftn</c> binds it, and an object type the module does not declare is refused), whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module method is held to its declaration (B1).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
     {
@@ -1191,7 +1191,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>⛔ B15 (kb/Work PB6907): a call names a local function an open block declares (CS0103 otherwise), of its return type, with every argument of its parameter's
+    /// <summary>B15: a call names a local function an open block declares (CS0103 otherwise), of its return type, with every argument of its parameter's
     /// type. A call in a body is held to definite assignment of what the callee reads (<see cref="CallsAssigned"/>); a call in a local function's body is that function's
     /// edge, which its own callers answer for.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(LocalFunctionCall n)
@@ -1213,7 +1213,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>B12 (kb/Work PB6902): what is wrong with <paramref name="value"/> as the value a by-reference return hands its caller, or null. A by-reference return is
+    /// <summary>B12: what is wrong with <paramref name="value"/> as the value a by-reference return hands its caller, or null. A by-reference return is
     /// <c>ref</c> of a place that outlives the call (C#'s ref-safety rules; a managed pointer to a local or an argument is invalid once its method returns): a static field, a field of an object (an instance of a reference type), a field of a struct place that itself outlives the call, an element of
     /// an array, or the variable a by-reference call of no by-reference argument returns. A local, a parameter, <c>this</c> and a field of a struct's <c>this</c> end with the
     /// call, so the node set returns none of them (CS8168, CS8166, CS8170); a value that is no <c>ref</c> of a place is no reference at all (CS8156).</summary>

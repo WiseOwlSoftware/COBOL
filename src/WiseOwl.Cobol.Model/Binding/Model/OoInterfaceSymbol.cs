@@ -3,9 +3,9 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>One INTERFACE-ID of the compilation group (§2023:11.6 — pass-1): the PROTOTYPE roster (reusing
-/// <see cref="OoMethodSymbol"/> — headers + LINKAGE formals, no bodies), the INHERITS list (repetition
-/// SUPPORTED — C# interface lists are native; the deliberate asymmetry with the class-side single-base
+/// <summary>One INTERFACE-ID of the compilation group (§2023:11.6, pass-1): the PROTOTYPE roster (reusing
+/// <see cref="OoMethodSymbol"/>, headers + LINKAGE formals, no bodies), the INHERITS list (repetition
+/// supported, C# interface lists are native; the deliberate asymmetry with the class-side single-base
 /// restriction, SSOT §18.18), and the emitted C# interface name.</summary>
 public sealed class OoInterfaceSymbol
 {
@@ -38,20 +38,20 @@ public sealed class OoInterfaceSymbol
     /// <summary>The name externalized to the operating environment (ISO §2023:11.6.4 GR1: "literal-1, if
     /// specified, is the name of the interface that is externalized to the operating environment"), from
     /// the INTERFACE-ID <c>AS literal-1</c>; else <see cref="Name"/>. An interface-name is only ever
-    /// referenced by a user-defined WORD (§2023:8.4.6.4), so nothing in COBOL resolves against this — it is
+    /// referenced by a user-defined word (§2023:8.4.6.4), so nothing in COBOL resolves against this: it is
     /// the operating-environment identity this implementation records for the definition.</summary>
     public string ExternalizedName { get; init; }
 
-    /// <summary>The repository record an IMPORTED interface was decoded from (null for an interface of this group).</summary>
+    /// <summary>The repository record an imported interface was decoded from (null for an interface of this group).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
-    /// <summary>The CLR type name of the interface — the module's ABI, the same for every backend.</summary>
+    /// <summary>The CLR type name of the interface: the module's ABI, the same for every backend.</summary>
     public ClrTypeName ClrName { get; }
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>): <see cref="OoSymbolOrigin.Source"/> (its INTERFACE-ID
     /// definition and what made it an expansion are in the bind session's <c>SourceMap</c>), <see cref="OoSymbolOrigin.Standard"/>
     /// (ISO §2023:16.2) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
     public OoSymbolOrigin Origin { get; }
 
-    /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> interface was taken from (DESIGN-external-repository §10.6);
+    /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> interface was taken from;
     /// null for a source one. Its <see cref="ClrName"/> names that module.</summary>
     public ImportedFrom? Imported { get; init; }
 
@@ -69,12 +69,12 @@ public sealed class OoInterfaceSymbol
     /// <see cref="OoClassSymbol.LineageUndecided"/>: a prototype the interface lacks may be the refused one's.</summary>
     public bool ClosureUndecided => InheritedClosure(includeSelf: true).Any(static i => i._inheritanceRefused);
 
-    /// <summary>The emitted C# types a COBOL reference to THIS interface selects when the rule asks whether an
-    /// object IMPLEMENTS it — ISO/IEC 1989:2023 §2023:14.9.49.4 GR14b: "the exception object that was raised is
+    /// <summary>The emitted C# types a COBOL reference to this interface selects when the rule asks whether an
+    /// object IMPLEMENTS it, ISO/IEC 1989:2023 §2023:14.9.49.4 GR14b: "the exception object that was raised is
     /// described with an IMPLEMENTS clause that references interface-name-1". The twin of
     /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>, and the answer is a SET for the same reason: one
-    /// COBOL name is not one C# type by construction, it is one by MEASUREMENT. Today it measures ONE — a
-    /// COBOL INTERFACE-ID emits exactly one C# interface (<c>OoEmitter.EmitInterfaceUnit</c>), which BOTH
+    /// COBOL name is not one C# type by construction, it is one by measurement. Today it measures one: a
+    /// COBOL INTERFACE-ID emits exactly one C# interface (<c>OoEmitter.EmitInterfaceUnit</c>), which both
     /// emitted halves of an implementing class carry (the instance half from the OBJECT paragraph's IMPLEMENTS,
     /// the factory half from the FACTORY paragraph's, §2023:11.8.2), so a single <c>is</c> test covers both object
     /// kinds where a class-name needs two. If the interface ever emits a second half, this is the one line that
@@ -96,14 +96,14 @@ public sealed class OoInterfaceSymbol
         return true;
     }
 
-    /// <summary>This interface's OWN prototype of the given roster key (<see cref="OoMethodSymbol.RosterKey"/>),
+    /// <summary>This interface's own prototype of the given roster key (<see cref="OoMethodSymbol.RosterKey"/>),
     /// or null: a method-name is declared once in an interface (COBOL0822), and each interface of the closure is asked (§2023:11.7.3 SR4b, SR9).</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
-    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH: every interface this one inherits from,
-    /// directly or indirectly (§2023:9.3.10 — "the inheriting interface has all the method specifications defined for the
+    /// <summary>The one walk of an interface's INHERITS graph: every interface this one inherits from,
+    /// directly or indirectly (§2023:9.3.10, "the inheriting interface has all the method specifications defined for the
     /// inherited interface definition or definitions"), each once, preceded by this interface itself when
-    /// <paramref name="includeSelf"/>. The ONE order is nearest first: breadth-first over each INHERITS clause in the order it
+    /// <paramref name="includeSelf"/>. The one order is nearest first: breadth-first over each INHERITS clause in the order it
     /// names its interfaces, so an interface comes before every interface it inherits from unless a nearer path reaches that
     /// one first. This interface is never yielded as its own ancestor, even over a cyclic graph, which the walk terminates
     /// (§2023:11.6.3 SR3 reports the cycle). Every reader of the closure (the method surface, the IMPLEMENTS closure, the
@@ -122,18 +122,18 @@ public sealed class OoInterfaceSymbol
         }
     }
 
-    /// <summary>The prototypes this interface PRESENTS for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
+    /// <summary>The prototypes this interface presents for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
     /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
-    /// keys the choice by method-name and sets this) — each needs a C# member of its own on the emitted interface, because C#
+    /// keys the choice by method-name and sets this): each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
-    /// reference to THIS interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
+    /// reference to this interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
     /// (<c>OoEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
     /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];
 
     /// <summary>The interface whose method <paramref name="m"/> (one of <c>ObjectClassNames.AllPrototypes</c> of this interface) is, reached through a reference to this
     /// interface: the nearest of its INHERITS closure (<see cref="InheritedClosure"/>) that declares <paramref name="m"/> as its own prototype or presents it
-    /// (<see cref="PresentedInherited"/>, §2023:11.6.3 SR5: the inheriting interface has ONE method of that name).</summary>
+    /// (<see cref="PresentedInherited"/>, §2023:11.6.3 SR5: the inheriting interface has one method of that name).</summary>
     public OoInterfaceSymbol Presenting(OoMethodSymbol m) =>
         InheritedClosure(includeSelf: true).FirstOrDefault(i => i._protoList.Contains(m) || i.PresentedInherited.Contains(m))
         ?? throw new InvalidOperationException($"the method '{m.Name}' is no method of the interface '{Name}'");

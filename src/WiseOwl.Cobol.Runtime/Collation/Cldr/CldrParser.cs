@@ -10,11 +10,11 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
-/// The parser of CLDR collation data: the LDML XML file (<c>common/collation/&lt;locale&gt;.xml</c> — the
+/// The parser of CLDR collation data: the LDML XML file (<c>common/collation/&lt;locale&gt;.xml</c>, the
 /// <c>&lt;identity&gt;</c>, <c>&lt;defaultCollation&gt;</c> and every <c>&lt;collation type="…"&gt;&lt;cr&gt;</c>), its
-/// JSON mirror (<see cref="ParseJson"/>; the shape is documented in Collation/Cldr/README.md — CLDR itself publishes
-/// no JSON for collation), and the RULE SYNTAX inside them (<see cref="ParseRules"/>: UTS #35 Part 5 "Collation
-/// Tailorings" / the ICU rule syntax — resets, the five relation operators, starred relations with ranges, prefix
+/// JSON mirror (<see cref="ParseJson"/>; the shape is documented in Collation/Cldr/README.md, CLDR itself publishes
+/// no JSON for collation), and the rule syntax inside them (<see cref="ParseRules"/>: UTS #35 Part 5 "Collation
+/// Tailorings" / the ICU rule syntax, resets, the five relation operators, starred relations with ranges, prefix
 /// contexts, extensions, quoting and escapes, comments, the <c>[setting …]</c> options, logical reset positions,
 /// <c>[import …]</c>, and the UnicodeSet arguments of <c>[suppressContractions]</c> / <c>[optimize]</c>).
 /// <para>Parsing is TOTAL over CLDR release-48-2's 135 files (a drift test parses every embedded file); an unknown
@@ -64,7 +64,7 @@ public static class CldrParser
 
     /// <summary>Parse the JSON mirror of a collation file (README §"JSON form"): an object with <c>locale</c>
     /// (or <c>language</c>/<c>script</c>/<c>territory</c>/<c>variant</c>), optional <c>version</c>, and
-    /// <c>collations</c> — either an object keyed by type (<c>{"standard": {"rules": "&amp;N&lt;ñ"}, "defaultCollation":
+    /// <c>collations</c>, either an object keyed by type (<c>{"standard": {"rules": "&amp;N&lt;ñ"}, "defaultCollation":
     /// "standard"}</c>) or an array of <c>{"type": …, "rules": …}</c> objects; each collation object may carry
     /// <c>alt</c>, <c>draft</c>, <c>references</c>.</summary>
     public static CldrLocaleData ParseJson(string json, string source)
@@ -73,7 +73,7 @@ public static class CldrParser
         using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: the JSON root must be an object");
-        // ⛔ A property of the wrong JSON kind, or a string escaping a lone surrogate, is a malformed file, raised as the
+        // A property of the wrong JSON kind, or a string escaping a lone surrogate, is a malformed file, raised as the
         // parser's one contract, a FormatException naming the property: JsonElement.GetString throws
         // InvalidOperationException for both, which the one locale-data boundary (CldrLocaleLoader.ReadFile)
         // does not catch. An explicit null is absent.
@@ -159,8 +159,8 @@ public static class CldrParser
     private static bool IsSyntax(char c) => c is '&' or '<' or '=' or '/' or '|' or '[' or ']' or '\'' or '#' or '*' or '"' or '@' or '!' or '-' or '$' or '%' or '^' or '(' or ')' or '{' or '}' or ';' or ',' or '.' or ':' or '?' or '`' or '~' or '+' or '\\'
         || IsRuleWhiteSpace(c);
 
-    /// <summary>Unicode <c>Pattern_White_Space</c> — what the rule syntax skips between tokens: TAB..CR, SPACE, NEL,
-    /// LEFT-TO-RIGHT MARK, RIGHT-TO-LEFT MARK (Arabic files put them between rules), LINE SEPARATOR, PARAGRAPH SEPARATOR.</summary>
+    /// <summary>Unicode <c>Pattern_White_Space</c>: what the rule syntax skips between tokens: tab..CR, SPACE, NEL,
+    /// left-to-right mark, RIGHT-TO-LEFT mark (Arabic files put them between rules), line separator, paragraph separator.</summary>
     private static bool IsRuleWhiteSpace(char c) => c is (>= '\t' and <= '\r') or ' ' or '\u0085' or '\u200E' or '\u200F' or '\u2028' or '\u2029';
 
     /// <summary>The characters ICU requires to be quoted when they occur in a rule string, and that
@@ -284,7 +284,7 @@ public static class CldrParser
     /// <summary>The error of a reader outside a rules text (a UnicodeSet), which has no line to name.</summary>
     private static FormatException Plain(string message) => new(message);
 
-    /// <summary>The code point at <c>s[i]</c>: a BMP character or a well-formed surrogate pair. ⛔ A lone surrogate is a
+    /// <summary>The code point at <c>s[i]</c>: a BMP character or a well-formed surrogate pair. A lone surrogate is a
     /// malformed file, raised through <paramref name="error"/> as the parser's one contract, a
     /// <see cref="FormatException"/>: <see cref="char.ConvertToUtf32(string, int)"/> would throw an
     /// ArgumentException that the one locale-data boundary (<c>CldrLocaleLoader.ReadFile</c>) does not

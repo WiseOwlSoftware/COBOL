@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ A DATA ITEM DEMANDED BEFORE THE WALK OR THE PIPELINE REACHES IT: the ONE home of the state and the
+/// <summary>A data item demanded before the walk or the pipeline reaches it: the one home of the state and the
 /// steps that let a constant entry's length phrase (and a TYPE-typed formal's composition, <c>ProcedureHeaderBinder</c>) measure
 /// an item described later or not yet completed. It holds the entry walk's open descriptions, the records and entries bound out
 /// of source order, the table bounds still pending, and the subtrees completed ahead of the pipeline; the data binder's section
@@ -20,35 +20,35 @@ using Core = CobolParserCore;
 /// <para><b>The order.</b></para>
 /// The ORDER in which the data division's records bind. The binder walks each section's entries in
 /// source order, and a record's description is read once, as it is bound. A constant entry, though, may measure a data
-/// item described AFTER it — §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly
+/// item described AFTER it, §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly
 /// or indirectly, upon the value of constant-name-1") forbids only the circular case, and no clause of §2023:13.10 or §2023:8.4
-/// orders the two — and an entry BEFORE that item may need the constant's value: <c>01 A PIC X(K). 01 K CONSTANT AS
+/// orders the two, and an entry BEFORE that item may need the constant's value: <c>01 A PIC X(K). 01 K CONSTANT AS
 /// LENGTH OF W. 01 W PIC X(7).</c> describes A as X(7).
-/// <para>So the records bind in DEPENDENCY order and stand in SOURCE order. When a constant's value is demanded and
-/// its operand's record has not been reached, that record — its level-01 or level-77 entry and every entry up to the
-/// next one, its 66 and 88 entries included — is bound then, through the same <see cref="DataEntryBinder.BindEntries"/> walk, and
+/// <para>So the records bind in dependency order and stand in SOURCE order. When a constant's value is demanded and
+/// its operand's record has not been reached, that record (its level-01 or level-77 entry and every entry up to the
+/// next one, its 66 and 88 entries included) is bound then, through the same <see cref="DataEntryBinder.BindEntries"/> walk, and
 /// parked (<see cref="_preboundRecordRoots"/>). The section's own walk, on reaching it, places the parked roots
 /// exactly where it would have placed them and skips the entries, so the forest, the file's record list and every
 /// later pass see source order. An item later in a record that is still being described is bound the same way at the
 /// granularity of its own entry (<see cref="BindLaterEntriesOfOpenRecord"/>): the entry, its
 /// subordinates and each group entry between it and its nearest bound ancestor bind now, and the walk attaches them
-/// where they stand — an entry SUBORDINATE to the entry whose OCCURS bound demanded the constant included, since that
+/// where they stand, an entry subordinate to the entry whose OCCURS bound demanded the constant included, since that
 /// entry's item exists before its table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>). Measuring an item whose own
-/// description is open — the description that referenced the constant — is the SR4 cycle.</para>
+/// description is open, the description that referenced the constant, is the SR4 cycle.</para>
 /// <para><b>The completion.</b></para>
-/// ⛔ A LENGTH PHRASE MEASURES THE COMPLETED DESCRIPTION. §2023:13.10.4 GR5 / GR6 determine a constant's
+/// A length phrase measures the completed description. §2023:13.10.4 GR5 / GR6 determine a constant's
 /// BYTE-LENGTH OF / LENGTH OF value "as specified in the BYTE-LENGTH intrinsic function" / "the LENGTH intrinsic
-/// function", which measure the item AS DESCRIBED — after every clause that decides its size has applied. Four of those
+/// function", which measure the item as described, after every clause that decides its size has applied. Four of those
 /// clauses apply through the description-completion passes of <see cref="Passes.BindPipeline"/>, which run once over
 /// the whole forest after the DATA DIVISION is bound: the §2023:13.16.3 SR9 VALUE-implied PICTURE
 /// (<see cref="SynthesizeImpliedPicturesPass.Run"/>), TYPE and SAME AS composition (<see cref="ExpandTypesPass.Run"/>), group USAGE
 /// (§2023:13.18.60.4 GR1, <see cref="UsageInheritancePass.Run"/>) and group SIGN (§2023:13.18.52.4 GR1, <see cref="InheritSignClausesPass.Run"/>).
-/// A constant entry is bound when the section walk reaches it or when a reference demands its value — both BEFORE the
-/// pipeline — so an operand measured as bound would be half-described: a COMP-5 group's PIC 9(4) leaf 4 bytes where it
+/// A constant entry is bound when the section walk reaches it or when a reference demands its value, both BEFORE the
+/// pipeline, so an operand measured as bound would be half-described: a COMP-5 group's PIC 9(4) leaf 4 bytes where it
 /// occupies 2, a record holding a TYPE'd member 1 position where it is 6, a VALUE-implied picture 1 where it is 4, a
-/// group SIGN LEADING SEPARATE leaf 3 where it is 4 — and the program would compile and run on the wrong value.
+/// group SIGN LEADING SEPARATE leaf 3 where it is 4, and the program would compile and run on the wrong value.
 /// <para><see cref="CompleteDescriptionAhead"/> brings the operand's subtree to its completed description at the
-/// moment it is measured, through the SAME bodies those passes run (one rule in one place): the subtree's implied
+/// moment it is measured, through the same bodies those passes run (one rule in one place): the subtree's implied
 /// PICTUREs, its TYPE / SAME AS expansions (a type declaration or SAME AS source described later is bound on demand,
 /// as a length operand is), and the usage and SIGN walks started at the operand with what its ancestors hand down
 /// (<see cref="DescriptionInheritance.InheritedUsageAt"/>, <see cref="DescriptionInheritance.InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
@@ -57,12 +57,12 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class DescriptionDemand(DataBinder owner)
 {
-    /// <summary>The entries whose bind has begun, in or out of source order — a record whose first entry is here is
+    /// <summary>The entries whose bind has begun, in or out of source order: a record whose first entry is here is
     /// bound or being bound.</summary>
     private readonly HashSet<Core.DataDescriptionEntryContext> _entriesBound = [];
 
     /// <summary>One entry whose description is being bound right now: the entry, its walk's level stack and the level
-    /// the entry nests at. The stack items of a LOWER level are its ancestors — open groups whose subordinates are
+    /// the entry nests at. The stack items of a lower level are its ancestors: open groups whose subordinates are
     /// still being described; the stack items at or above it are complete siblings and their subordinates.</summary>
     internal sealed record OpenDescription(Core.DataDescriptionEntryContext Entry, Stack<DataItem> Stack, int Level)
     {
@@ -77,10 +77,10 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// <summary>The records bound out of source order, by their first entry: the roots the section walk places there.</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, List<DataItem>> _preboundRecordRoots = [];
 
-    /// <summary>Every entry of a record bound out of source order — the section walk skips them.</summary>
+    /// <summary>Every entry of a record bound out of source order: the section walk skips them.</summary>
     private readonly HashSet<Core.DataDescriptionEntryContext> _preboundEntries = [];
 
-    /// <summary>The item each data description entry bound to, by its entry — how an entry bound ahead of its
+    /// <summary>The item each data description entry bound to, by its entry: how an entry bound ahead of its
     /// record's walk finds the already-bound item it is subordinate to (<see cref="BindLaterEntriesOfOpenRecord"/>).</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, DataItem> _entryItems = [];
 
@@ -97,13 +97,13 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal bool IsBeingDescribed(string name) =>
         _openDescriptions.Any(d => owner.Symbols.Declared.EntryDeclares(d.Entry, name));
 
-    /// <summary>Is <paramref name="item"/>'s description still open — the item of the entry being bound, or an ancestor
+    /// <summary>Is <paramref name="item"/>'s description still open: the item of the entry being bound, or an ancestor
     /// of it, so a group whose subordinates are still being described?</summary>
     internal bool IsDescriptionOpen(DataItem item) =>
         _openDescriptions.Any(d => ReferenceEquals(d.Item, item)) || HasSubordinatesBeingDescribed(item);
 
-    /// <summary>Is <paramref name="item"/> an ANCESTOR of an entry being bound — a group whose subordinate entries are
-    /// still being described? The other half of <see cref="IsDescriptionOpen"/>: an entry's OWN item, open only while
+    /// <summary>Is <paramref name="item"/> an ancestor of an entry being bound: a group whose subordinate entries are
+    /// still being described? The other half of <see cref="IsDescriptionOpen"/>: an entry's own item, open only while
     /// its table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>), has every other clause applied already.</summary>
     private bool HasSubordinatesBeingDescribed(DataItem item) =>
         _openDescriptions.Any(d => item.Level < d.Level && d.Stack.Contains(item));
@@ -120,7 +120,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// <summary>Bind, now and out of source order, every record that declares <paramref name="name"/> and whose bind has
     /// not begun; true when one was bound. The roots are parked for the section walk to place
     /// (<see cref="TakePreboundRecord"/>). A record whose first entry has begun binding is skipped: it is bound
-    /// already, or open — and an item later in an open record cannot be measured yet.</summary>
+    /// already, or open, and an item later in an open record cannot be measured yet.</summary>
     internal bool BindLaterRecords(string name)
     {
         bool any = false;
@@ -140,20 +140,20 @@ internal sealed class DescriptionDemand(DataBinder owner)
         return any;
     }
 
-    /// <summary>⛔ PART OF AN OPEN RECORD, BOUND AHEAD OF ITS WALK. <c>01 R. 05 A PIC X(K). 05 W PIC
-    /// X(7). 01 K CONSTANT AS LENGTH OF W.</c> — A's PICTURE demands K while R is being described, and W is a later
+    /// <summary>Part of an OPEN record, bound ahead of its walk. <c>01 R. 05 A PIC X(K). 05 W PIC
+    /// X(7). 01 K CONSTANT AS LENGTH OF W.</c> - A's PICTURE demands K while R is being described, and W is a later
     /// entry of R. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly or
     /// indirectly, upon the value of constant-name-1") is not violated: W's length does not depend on K, so W can be
     /// measured before the walk reaches it.
-    /// <para>For every entry declaring <paramref name="name"/> whose bind has not begun inside a record whose walk HAS
+    /// <para>For every entry declaring <paramref name="name"/> whose bind has not begun inside a record whose walk has
     /// begun: the entry and its subordinate entries are bound now, through the same <see cref="DataEntryBinder.BindEntries"/> walk,
-    /// and so is each group entry between it and its nearest already-bound ancestor (that entry alone — its other
+    /// and so is each group entry between it and its nearest already-bound ancestor (that entry alone, its other
     /// subordinates are the walk's). Each item links to its parent at once, so qualification, the OCCURS depth and the
-    /// ancestor screens see the real chain, and the walk ATTACHES it when it reaches the entry
+    /// ancestor screens see the real chain, and the walk attaches it when it reaches the entry
     /// (<see cref="TakePreboundEntry"/>), so the parent's members keep source order. A description that does depend
-    /// on the constant meets the constant's own cycle check while it binds here — the SR4 violation, reported as such.</para>
+    /// on the constant meets the constant's own cycle check while it binds here, the SR4 violation, reported as such.</para>
     /// <para>An entry subordinate to the entry whose description is being bound right now links to that entry's item,
-    /// which exists while the entry's table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>) — the one place an entry with
+    /// which exists while the entry's table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>), the one place an entry with
     /// subordinates may demand a constant. Before the item exists only the elementary-only clauses read a constant
     /// (PICTURE, VALUE, DYNAMIC LENGTH), so there an entry with a subordinate has no ancestor to link to and its own
     /// clause rule reports the source.</para></summary>
@@ -185,14 +185,14 @@ internal sealed class DescriptionDemand(DataBinder owner)
         return any;
     }
 
-    /// <summary>The group entries bound ALONE ahead of the walk (<see cref="BindLaterEntriesOfOpenRecord"/>) whose
+    /// <summary>The group entries bound alone ahead of the walk (<see cref="BindLaterEntriesOfOpenRecord"/>) whose
     /// other subordinates are not bound yet, so whose description is not complete.</summary>
     private readonly Dictionary<DataItem, DataEntryPlace> _preboundGroups = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Complete a group bound alone ahead of the walk before it is measured: bind its subordinate entries now,
     /// under it and in source order (an entry already bound ahead attaches at its position), so its description is
     /// whole. The walk then skips those entries and attaches the group itself where it stands. A subordinate whose
-    /// description depends on the constant being evaluated meets that constant's cycle check — §2023:13.10.3 SR4, since the
+    /// description depends on the constant being evaluated meets that constant's cycle check: §2023:13.10.3 SR4, since the
     /// group's length then depends on it.</summary>
     internal void CompletePreboundGroup(DataItem group)
     {
@@ -209,7 +209,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
 
     /// <summary>The nearest already-bound item the entry at <paramref name="index"/> is subordinate to, and the indices
     /// of the entries from the outermost unbound ancestor down to the entry itself; null when an ancestor's bind has
-    /// begun but produced no item yet — the entry being described right now — or produced none at all.</summary>
+    /// begun but produced no item yet (the entry being described right now) or produced none at all.</summary>
     private (DataItem Parent, List<int> Chain)? UnboundAncestry(
         IReadOnlyList<Core.DataDescriptionEntryContext> run, int start, int index)
     {
@@ -242,7 +242,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     }
 
     /// <summary>For the section walk: whether <paramref name="entry"/> was bound ahead of the walk as part of an open
-    /// record (<see cref="BindLaterEntriesOfOpenRecord"/>) — with the item to attach at its source position, or null
+    /// record (<see cref="BindLaterEntriesOfOpenRecord"/>), with the item to attach at its source position, or null
     /// for an entry bound inside an earlier entry's subordinate run.</summary>
     internal bool TakePreboundEntry(Core.DataDescriptionEntryContext entry, out DataItem? item) =>
         _preboundEntryItems.Remove(entry, out item);
@@ -255,22 +255,22 @@ internal sealed class DescriptionDemand(DataBinder owner)
         return _preboundEntries.Contains(entry);
     }
 
-    /// <summary>The subtrees completed ahead of the pipeline — each the operand of a constant's length phrase.</summary>
+    /// <summary>The subtrees completed ahead of the pipeline: each the operand of a constant's length phrase.</summary>
     private readonly HashSet<DataItem> _completedAhead = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The PICTURE profile each entry of a subtree completed ahead had before its ancestors' USAGE and SIGN
-    /// reached it — what a clause copy of that entry reads (<see cref="DescriptionCopier.Copy"/>).</summary>
+    /// reached it: what a clause copy of that entry reads (<see cref="DescriptionCopier.Copy"/>).</summary>
     private readonly Dictionary<DataItem, PictureAsWritten> _picAsWrittenAhead = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>What the usage walk rewrites on an entry's PICTURE side: the profile, whether entry bind synthesized it for
-    /// a picture-less usage (<see cref="DataItem.PicIsUsageSynthesized"/> — the walk sheds it from a group header and
+    /// a picture-less usage (<see cref="DataItem.PicIsUsageSynthesized"/>, the walk sheds it from a group header and
     /// clears the flag with it) and the deferred NATIONAL / BIT mark. A copy of a group completed ahead needs all three
-    /// as they were: the header's profile without its provenance reads as a WRITTEN PICTURE on a group (COBOL2191), and
+    /// as they were: the header's profile without its provenance reads as a written PICTURE on a group (COBOL2191), and
     /// without it its leaves have no profile to take.</summary>
     internal readonly record struct PictureAsWritten(PicInfo? Pic, bool UsageSynthesized, PicPending Pending)
     {
         /// <summary>Hand this PICTURE side to <paramref name="receiver"/>: the profile, with its provenance, when the
-        /// receiver holds none; the deferred mark when it holds none. THE ONE hand-over — the description copy
+        /// receiver holds none; the deferred mark when it holds none. The one hand-over: the description copy
         /// (<see cref="DescriptionCopier.Copy"/>) and the §2023:13.18.49.4 GR3 transfer of a group's picture-less usage onto a
         /// SAME AS subject both end here, so neither spells the fields beside the other.</summary>
         public void GiveTo(DataItem receiver)
@@ -290,16 +290,16 @@ internal sealed class DescriptionDemand(DataBinder owner)
     internal PictureAsWritten? WrittenAhead(DataItem entry) =>
         _picAsWrittenAhead.TryGetValue(entry, out var written) ? written : null;
 
-    /// <summary><paramref name="entry"/>'s PICTURE side as WRITTEN: what a constant's length phrase recorded before the walk
+    /// <summary><paramref name="entry"/>'s PICTURE side as written: what a constant's length phrase recorded before the walk
     /// rewrote it, else what the entry holds now (the walk has not reached it). Read where a copy takes a clause from an
-    /// ANCESTOR of the entry it copies (§2023:13.18.49.4 GR3), whose profile the walk may already have shed.</summary>
+    /// ancestor of the entry it copies (§2023:13.18.49.4 GR3), whose profile the walk may already have shed.</summary>
     internal PictureAsWritten PictureAsWrittenOf(DataItem entry) =>
         _picAsWrittenAhead.TryGetValue(entry, out var written)
             ? written
             : new PictureAsWritten(entry.Pic, entry.PicIsUsageSynthesized, entry.Pending);
 
-    /// <summary>Complete <paramref name="item"/>'s description now — the subtree's SR9 implied PICTUREs, TYPE and SAME
-    /// AS expansions, and §2023:13.18.60.4 GR1 / §2023:13.18.52.4 GR1 inheritance from its ancestors — unless it, or a subtree
+    /// <summary>Complete <paramref name="item"/>'s description now (the subtree's SR9 implied PICTUREs, TYPE and SAME
+    /// AS expansions, and §2023:13.18.60.4 GR1 / §2023:13.18.52.4 GR1 inheritance from its ancestors) unless it, or a subtree
     /// holding it, is complete already. See the class remarks.</summary>
     internal void CompleteDescriptionAhead(DataItem item)
     {
@@ -314,7 +314,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         _completedAhead.Add(item);
     }
 
-    /// <summary>The COMPOSITION half of <see cref="CompleteDescriptionAhead"/>: <paramref name="item"/>'s subtree is composed by every
+    /// <summary>The composition half of <see cref="CompleteDescriptionAhead"/>: <paramref name="item"/>'s subtree is composed by every
     /// composing pass the pipeline declares (<see cref="BindPipeline.DescriptionCompletion"/>), in the pipeline's
     /// order: today its §2023:13.16.3 SR9 implied PICTUREs, then its TYPE and SAME AS expansions. Every step is idempotent (an
     /// expanded clause is marked expanded), so the pipeline passes over what this did.</summary>
@@ -324,10 +324,10 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (pass.Stage is DescriptionStage.Composition) pass.CompleteAhead(owner, item);
     }
 
-    /// <summary>⛔ A LENGTH OPERAND MAY BE A SUBORDINATE THAT A TYPE OR SAME AS CLAUSE SUPPLIES.
+    /// <summary>A length operand may be a subordinate that a TYPE or same as clause supplies.
     /// §2023:13.18.57.4 GR2a makes a TYPE'd group's subject "a group whose subordinate elements have the same names,
     /// descriptions, and hierarchy as the subordinate elements of type-name-1" (§2023:13.18.49.4 GR2a) says the same of SAME
-    /// AS), so `01 V TYPE T.` has the subordinate `M OF V` — but those subordinates exist only once the clause is
+    /// AS), so `01 V TYPE T.` has the subordinate `M OF V`, but those subordinates exist only once the clause is
     /// expanded, and the pipeline expands after the DATA DIVISION is bound, while a constant's length phrase is
     /// evaluated during it. When a length operand's name finds no item, every bound subject whose composition is still
     /// pending (outside a type declaration, which <see cref="TypeExpansion.ExpandTemplate"/> composes) is composed now
@@ -335,9 +335,9 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// <para>That includes the subject of the entry whose OCCURS bound demanded the constant: `05 V TYPE
     /// T OCCURS K.` with `01 K CONSTANT AS LENGTH OF M OF V (1).` §2023:13.18.57.4 GR1 makes the clause "as though the data
     /// description identified by type-name-1 had been coded in place of the TYPE clause", so the source is `05 V OCCURS
-    /// K. 10 M …` — a legal shape: an element's subordinate whose length does not depend on the occurrence count
+    /// K. 10 M …`, a legal shape: an element's subordinate whose length does not depend on the occurrence count
     /// (§2023:13.10.3 SR4). V's item exists with every clause but its bounds applied, so its composition is complete; only a
-    /// group whose subordinate ENTRIES are still being described is not (<see cref="HasSubordinatesBeingDescribed"/>),
+    /// group whose subordinate entries are still being described is not (<see cref="HasSubordinatesBeingDescribed"/>),
     /// and measuring V itself stays the SR4 cycle (<see cref="ConstantLengthOperand.LengthOperandItem"/>).</para></summary>
     internal bool ComposePendingSubjectsAhead()
     {
@@ -350,8 +350,8 @@ internal sealed class DescriptionDemand(DataBinder owner)
     }
 
     /// <summary>Bind, out of source order, the type declaration <paramref name="typeName"/> names when the section walk
-    /// has not reached it — a TYPE clause expanded ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>) may
-    /// name one declared later, which §2023:13.18.57 permits — and give it its §2023:13.16.3 SR9 implied PICTUREs, which it must
+    /// has not reached it, a TYPE clause expanded ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>) may
+    /// name one declared later, which §2023:13.18.57 permits, and give it its §2023:13.16.3 SR9 implied PICTUREs, which it must
     /// own before it is copied. False when nothing was bound; after the walk nothing is described later, so in the
     /// pipeline this is a no-op. <paramref name="typed"/> is the entry whose TYPE clause, <paramref name="typeName"/>, names it,
     /// resolved in the element that writes it.</summary>
@@ -375,7 +375,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// ancestor reaches an implicitly defined item.</summary>
     internal bool IsRegisterAhead(DataItem item) => _registersAhead.Contains(item);
 
-    /// <summary>⛔ A CAPACITY REGISTER ASKED FOR BEFORE <see cref="DynamicResolvePass"/> MINTS IT. data-name-3 is a data item (§2023:13.18.38.4
+    /// <summary>A CAPACITY register asked for before <see cref="DynamicResolvePass"/> mints it. data-name-3 is a data item (§2023:13.18.38.4
     /// GR15), so a length phrase may measure it (§2023:13.10.2), and a constant is evaluated while the data division binds. The registers
     /// are read off the tables bound so far (each placed entry with the subordinates a TYPE or SAME AS clause supplied), the entry being
     /// described, whose register's length depends on nothing it says, and the containers' GLOBAL records. The written qualifiers pick among
@@ -430,7 +430,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     }
 
     /// <summary><paramref name="table"/>'s register is minted: the length phrases that measured it ahead reference its entry
-    /// (the cross-reference; docs/rearchitecture/DESIGN-listing.md section 9).</summary>
+    /// (the cross-reference).</summary>
     internal void RecordRegisterReferences(DataItem table)
     {
         foreach (var (defines, entry, word) in _registersMeasured)

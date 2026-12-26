@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>Where the source writes an operand: the position a rule asked about the operand after it is bound reports at
 /// (<c>WrittenPositions</c>).
-/// <para>⛔ IT IS NO PART OF WHAT THE NODE IS. Every value equals every other, so the records that carry one keep comparing by what they
+/// <para>It is no part of what the node is. Every value equals every other, so the records that carry one keep comparing by what they
 /// denote: two references to one item are equal wherever they are written. A <c>with</c> copy keeps it, so an operand rewritten on its way
 /// to the statement node keeps the place it was written at.</para></summary>
 public readonly struct WrittenAt(DiagnosticCursor cursor) : IEquatable<WrittenAt>

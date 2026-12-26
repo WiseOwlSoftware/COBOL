@@ -4,8 +4,8 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// A non-native NATIONAL collating sequence (an <c>ALPHABET … FOR NATIONAL</c> literal phrase, ISO §2023:12.3.7.4
-/// GR7 k) over the native national character set — the 65,536 UTF-16 code units, one per national position
-/// (D-N1; §2023:8.5.1.4 makes each code element its own character position). The rule itself lives ONCE, in
+/// GR7 k) over the native national character set: the 65,536 UTF-16 code units, one per national position
+/// (D-N1; §2023:8.5.1.4 makes each code element its own character position). The rule itself lives once, in
 /// <see cref="LiteralPhraseCollation"/>, shared with the alphanumeric twin <see cref="AlphanumericCollation"/>:
 /// §2023:12.3.7.4 GR7 k governs both classes with one set of sub-rules (the b-series and the c-series of
 /// §2023:12.3.7.3 SR14 differ only in which literal class each operand shall be).

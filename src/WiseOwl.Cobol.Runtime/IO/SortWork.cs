@@ -5,15 +5,15 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RECORDS OF ONE EXECUTING SORT/MERGE STATEMENT, IN BOUNDED MEMORY — an external merge sort (
-/// DESIGN §8.2 "The sort-merge store is an EXTERNAL MERGE SORT", DESIGN-runtime-library §2.2; docs/CONFORMANCE.md
-/// §3 D-SWK). The owner's ruling on the keyed stores ("Reading the entire file into memory as a design
+/// The records of one executing SORT/MERGE statement, in bounded memory: an external merge sort (docs/conformance
+/// §3 D-SWK).
+/// The owner's ruling on the keyed stores ("Reading the entire file into memory as a design
 /// requirement is a fatal flaw") is the rule here too: this class never holds more than <see cref="SortMemory.LimitBytes"/>
 /// of records (by <see cref="ResidentBytes"/>' estimate), or one record when a single record is larger.
 /// <list type="bullet">
-/// <item><b>Release phase.</b> <see cref="Add"/> appends to ONE in-memory chunk. A record that would take the chunk past
+/// <item><b>Release phase.</b> <see cref="Add"/> appends to one in-memory chunk. A record that would take the chunk past
 /// the limit first SEALS it: a SORT sorts the chunk (<see cref="SortKeyColumns"/> decoded once per record; a tie keeps
-/// release order) and writes it as a RUN; a MERGE appends each USING stream's part of the chunk to that stream's run —
+/// release order) and writes it as a RUN; a MERGE appends each USING stream's part of the chunk to that stream's run,
 /// a USING file is already ordered (§2023:14.9.24.4 GR6). F runs of one level (<see cref="SortMemory.FanIn"/>) merge into
 /// one run of the next level, always the LAST F, so only consecutive runs are ever merged and the run list stays in
 /// release order.</item>
@@ -23,9 +23,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <item><b>Return phase.</b> <see cref="Next"/> reads a <see cref="SortMergeCursor"/> over the runs; <see cref="Rewind"/>
 /// restarts it, so each GIVING file receives the whole result (§2023:14.9.40.4 GR15, §2023:14.9.24.4 GR12).</item>
 /// </list>
-/// ⛔ ONE ORDERING RULE for every merge, in memory or on disk: the lowest key, and on equal keys the EARLIEST run. The
+/// one ordering rule for every merge, in memory or on disk: the lowest key, and on equal keys the earliest run. The
 /// runs are in release order (SORT) or input-file order (MERGE) and each is stable, so equal keys come back in the
-/// order §2023:14.9.40.4 GR3 a)/b) (DUPLICATES IN ORDER) and §2023:14.9.24.4 GR4 a)/b) require — whatever the limit.
+/// order §2023:14.9.40.4 GR3 a)/b) (DUPLICATES IN ORDER) and §2023:14.9.24.4 GR4 a)/b) require, whatever the limit.
 /// </summary>
 internal sealed class SortWork : IDisposable
 {
@@ -44,7 +44,7 @@ internal sealed class SortWork : IDisposable
     private readonly long _keyBytes;
     private readonly SortLayouts _layouts = new();
 
-    /// <summary>⛔ THE ONE IN-MEMORY RECORD LIST — bounded by <see cref="Add"/>'s seal.</summary>
+    /// <summary>The one in-memory record list: bounded by <see cref="Add"/>'s seal.</summary>
     private readonly List<StoredFrame> _chunk = [];
     private long _chunkBytes;
 
@@ -53,21 +53,21 @@ internal sealed class SortWork : IDisposable
     /// record's characters and stays resident, one small array per such record, for the statement's life.</summary>
     private readonly List<object?[]> _carried = [];
 
-    /// <summary>⛔ THE ONE OWNER of every temporary file this statement has created and not yet closed.
+    /// <summary>The one owner of every temporary file this statement has created and not yet closed.
     /// <see cref="NewRun"/> registers a file BEFORE anything is written to it and <see cref="Close"/> is
-    /// the only way one is closed early, so a work-file failure at ANY point — a run being written, a cascade's output,
-    /// a merge whose inputs have already left <see cref="_runs"/> or <see cref="_streams"/> — leaves every open file
-    /// here for <see cref="Dispose"/> (the statement's <c>finally</c>). The run lists and the cursors only REFER to
+    /// the only way one is closed early, so a work-file failure at ANY point (a run being written, a cascade's output,
+    /// a merge whose inputs have already left <see cref="_runs"/> or <see cref="_streams"/>) leaves every open file
+    /// here for <see cref="Dispose"/> (the statement's <c>finally</c>). The run lists and the cursors only refer to
     /// files; none of them closes one.</summary>
     private readonly HashSet<SortRunFile> _files = [];
 
     /// <summary>SORT: the sealed runs on disk, in release order, each with its merge level.</summary>
     private readonly List<(SortRunFile Run, int Level)> _runs = [];
 
-    /// <summary>MERGE: one entry per USING stream (file-name-2, -3, … in statement order) — empty for a SORT.</summary>
+    /// <summary>MERGE: one entry per USING stream (file-name-2, -3, … in statement order), empty for a SORT.</summary>
     private readonly List<MergeStream> _streams = [];
 
-    /// <summary>MERGE: the §2023:14.9.24.4 GR6 order check over the records as they arrive — two slots, the previous
+    /// <summary>MERGE: the §2023:14.9.24.4 GR6 order check over the records as they arrive, two slots, the previous
     /// record's and this one's, alternating.</summary>
     private SortKeyColumns? _orderCheck;
     private int _orderPrev = -1;
@@ -86,7 +86,7 @@ internal sealed class SortWork : IDisposable
         _keyBytes = SortKeyColumns.ResidentBytesPerRecord(keys, collation, national);
     }
 
-    /// <summary>The most bytes of records the chunk held at once — the measured bound (<c>SortWorkBoundTests</c>).</summary>
+    /// <summary>The most bytes of records the chunk held at once: the measured bound (<c>SortWorkBoundTests</c>).</summary>
     public long PeakResidentBytes { get; private set; }
 
     /// <summary>How many runs the statement has written to temporary files, the merges' outputs included.</summary>
@@ -108,7 +108,7 @@ internal sealed class SortWork : IDisposable
         _orderPrev = -1;
     }
 
-    /// <summary>Release one record. A release after the sequence phase — possible only with EC-FLOW-RELEASE unchecked —
+    /// <summary>Release one record. A release after the sequence phase (possible only with EC-FLOW-RELEASE unchecked)
     /// releases to no phase and is not returned (D-SWK (e)).</summary>
     public void Add(in StoredFrame frame)
     {
@@ -142,7 +142,7 @@ internal sealed class SortWork : IDisposable
     }
 
     /// <summary>The first record of each MERGE stream that is out of KEY order, as (stream ordinal, record number in the
-    /// stream), both 1-based — the §2023:14.9.24.4 GR6 findings <see cref="CobolSort.Merge"/> raises when checking is
+    /// stream), both 1-based: the §2023:14.9.24.4 GR6 findings <see cref="CobolSort.Merge"/> raises when checking is
     /// enabled.</summary>
     public IEnumerable<(int Stream, long Record)> OrderViolations()
     {
@@ -150,7 +150,7 @@ internal sealed class SortWork : IDisposable
             if (_streams[s].FirstOutOfOrder is { } r) yield return (s + 1, r);
     }
 
-    /// <summary>The next record in key order; false at end — and before the sequence phase, which only an unchecked
+    /// <summary>The next record in key order; false at end, and before the sequence phase, which only an unchecked
     /// EC-FLOW-RETURN reaches (D-SWK (e)).</summary>
     public bool Next(out StoredFrame frame)
     {
@@ -177,7 +177,7 @@ internal sealed class SortWork : IDisposable
     public void Rewind() => _output?.Restart();
 
     /// <summary>Close every temporary file the statement still holds (each deletes itself, <see cref="_files"/>) and drop
-    /// the records — after a normal end and after a failure alike.</summary>
+    /// the records, after a normal end and after a failure alike.</summary>
     public void Dispose()
     {
         _output = null;
@@ -201,7 +201,7 @@ internal sealed class SortWork : IDisposable
         _chunkBytes = 0;
     }
 
-    /// <summary>SORT: the chunk, stably sorted, as a new level-0 run — then the cascade.</summary>
+    /// <summary>SORT: the chunk, stably sorted, as a new level-0 run, then the cascade.</summary>
     private void WriteSortedChunk()
     {
         if (_chunk.Count == 0) return;
@@ -213,7 +213,7 @@ internal sealed class SortWork : IDisposable
     }
 
     /// <summary>The chunk's records in key order: an index sort over keys decoded once per record, a tie broken by
-    /// release order — the stable sort §2023:14.9.40.4 GR3 needs (and GR4's undefined order safely refined).</summary>
+    /// release order, the stable sort §2023:14.9.40.4 GR3 needs (and GR4's undefined order safely refined).</summary>
     private int[] SortedOrder()
     {
         int n = _chunk.Count;
@@ -334,7 +334,7 @@ internal sealed class SortWork : IDisposable
         foreach (var stream in _streams)
             if (stream.Run is { } run) runs.Add(run);
         _streams.Clear();   // the runs move to the merge; _files still owns them
-        // More streams than one merge reads: merge the last F, consecutive, into one — in-order streams merge exactly;
+        // More streams than one merge reads: merge the last F, consecutive, into one, in-order streams merge exactly;
         // an out-of-order one (GR6 unchecked) merges within "undefined".
         while (runs.Count > _memory.FanIn)
         {
@@ -421,9 +421,9 @@ internal sealed class SortRun
     }
 }
 
-/// <summary>⛔ THE ONE MERGE of a SORT/MERGE statement's runs — the cascade, the consolidation and the
+/// <summary>The one MERGE of a SORT/MERGE statement's runs: the cascade, the consolidation and the
 /// return phase all read through it. Each run's head record holds a slot of one <see cref="SortKeyColumns"/>, decoded
-/// once; <see cref="Next"/> takes the lowest head, and a STRICT less-than keeps an equal head from displacing an
+/// once; <see cref="Next"/> takes the lowest head, and a strict less-than keeps an equal head from displacing an
 /// earlier run's (§2023:14.9.24.4 GR4a, and §2023:14.9.40.4 GR3 for runs in release order). One run is read straight through,
 /// with no key decoded at all.</summary>
 internal sealed class SortMergeCursor
@@ -474,7 +474,7 @@ internal sealed class SortMergeCursor
         }
         int best = -1;
         for (int s = 0; s < _runs.Length; s++)
-            if (_live[s] && (best < 0 || _heads.Compare(s, best) < 0))   // STRICT: an equal head never displaces an earlier run's
+            if (_live[s] && (best < 0 || _heads.Compare(s, best) < 0))   // Strict: an equal head never displaces an earlier run's
                 best = s;
         if (best < 0)
         {

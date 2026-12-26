@@ -11,29 +11,29 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE §2023:8.4.3.11.3 OPERAND SCREEN of a data-address-identifier (<c>ADDRESS OF identifier-1</c>, ISO §2023:8.4.3.11) —
+/// The one §2023:8.4.3.11.3 operand screen of a data-address-identifier (<c>ADDRESS OF identifier-1</c>, ISO §2023:8.4.3.11):
 /// every surface that takes the identifier (the SET Format-7 sender, the CALL and INVOKE argument, the relation
-/// operand) reaches it through <c>AddressIdentifierBinder.BindDataAddress</c>, so each prohibited operand is refused ONCE, with the
+/// operand) reaches it through <c>AddressIdentifierBinder.BindDataAddress</c>, so each prohibited operand is refused once, with the
 /// rule it breaks, and a new surface cannot forget one. Before it, the binder checked only
 /// that the operand's record was cell-backed, and every one of these shapes yielded a live pointer: to an object
 /// reference, into a strongly-typed record, into a CONSTANT RECORD (a BASED view could then write the constant), to
 /// a dynamic-length string, and into an object's own working storage.
-/// <para>One arm per syntax rule, each on the RESOLVED operand — what the item IS, never how it was spelled:
+/// <para>One arm per syntax rule, each on the resolved operand, what the item IS, never how it was spelled:
 /// <list type="bullet">
-///   <item>SR1 (second sentence) — "shall not be defined in the working-storage or file section of an object or a
+///   <item>SR1 (second sentence), "shall not be defined in the working-storage or file section of an object or a
 ///         factory object" → <see cref="DiagnosticCatalog.AddressOfObjectData"/>. (Its first sentence, the four
 ///         admitted sections, is the resolver's: a SCREEN SECTION or REPORT SECTION entry, a constant-name and a
 ///         special register identify no data item here. COBOL 2002's fifth section, the communication section,
 ///         is the one the resolver cannot tell from the four, so §2002:8.4.2.11.2 SR1 is screened here →
 ///         <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.)</item>
-///   <item>SR2 — an object reference, or an elementary item subordinate to a strongly-typed group item;
-///         SR3 — a CONSTANT RECORD item or one subordinate to it; SR6 — a dynamic-length elementary item, an element
+///   <item>SR2, an object reference, or an elementary item subordinate to a strongly-typed group item;
+///         SR3, a CONSTANT RECORD item or one subordinate to it; SR6, a dynamic-length elementary item, an element
 ///         of or item under a dynamic-capacity table, an item under a group that contains a dynamic-length
 ///         elementary item → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.</item>
-///   <item>§2002:8.4.2.11.2 SR4 / §2014:8.4.2.11.2 SR5 (below 2023 only) — a strongly-typed group item shall carry its own
+///   <item>§2002:8.4.2.11.2 SR4 / §2014:8.4.2.11.2 SR5 (below 2023 only), a strongly-typed group item shall carry its own
 ///         TYPE clause referencing a STRONG declaration → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.</item>
-///   <item>SR4 (2002: SR3) — a bit item must have literal subscripts and reference-modification positions and lengths, and sit on a byte
-///         boundary → <see cref="DiagnosticCatalog.AddressOfBitAlignment"/>, through the ONE static-start walk
+///   <item>SR4 (2002: SR3), a bit item must have literal subscripts and reference-modification positions and lengths, and sit on a byte
+///         boundary → <see cref="DiagnosticCatalog.AddressOfBitAlignment"/>, through the one static-start walk
 ///         CALL, INVOKE and the function-identifier already spend (<see cref="ParameterConformance.BitStartOf"/>).</item>
 /// </list>
 /// SR5 (the identifier is never a receiving operand) is structural: the grammar offers
@@ -78,7 +78,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             ok = false;
         }
 
-        // 2002 SR4 / 2014 SR5 (no 2023 counterpart): a strongly-typed GROUP item shall be defined with its OWN TYPE clause
+        // 2002 SR4 / 2014 SR5 (no 2023 counterpart): a strongly-typed GROUP item shall be defined with its own TYPE clause
         // referencing a STRONG declaration, so a group merely subordinate to a strong record is refused. 2023 drops the
         // rule: its GR2 types such a group by position (StrongTypeModel.AddressOfRestriction).
         if (!DialectBehaviors.IsActive(DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause, ctx.Edition.DialectLevel)
@@ -106,7 +106,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             ok = false;
         }
 
-        // SR4 — a bit item. A shape the walk cannot model is accepted: the screen never rejects legal source it
+        // SR4: a bit item. A shape the walk cannot model is accepted: the screen never rejects legal source it
         // cannot prove misaligned.
         if (BitLayout.IsBitItem(item) && operand.SubscriptedPlace is { } place)
         {
@@ -138,11 +138,11 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         return ok;
     }
 
-    /// <summary>What §2023:8.4.3.11.3 SR6 calls <paramref name="item"/> when it forbids its address — a dynamic-length
+    /// <summary>What §2023:8.4.3.11.3 SR6 calls <paramref name="item"/> when it forbids its address (a dynamic-length
     /// elementary item, an element of a dynamic-capacity table, an item subordinate to one, or an item subordinate
-    /// to a group that contains a dynamic-length elementary item — or null. Read literally: the 01 group that
+    /// to a group that contains a dynamic-length elementary item) or null. Read literally: the 01 group that
     /// CONTAINS a dynamic-length item is itself none of the four (it is not subordinate to anything), and the rule
-    /// names the dynamic-length ELEMENTARY item, so a group holding only a dynamic-capacity table beside other
+    /// names the dynamic-length elementary item, so a group holding only a dynamic-capacity table beside other
     /// items does not bar those siblings.</summary>
     private static string? DynamicCapacityKind(DataItem item)
     {

@@ -12,20 +12,20 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The OBJECT-CLASS-NAMES and INTERFACE-NAMES, THE COMPILATION GROUP'S TIER of the table (docs/rearchitecture/DESIGN-listing.md
-/// section 6.7.1, "Step 6b, the OO names"; kb/Work PB5932). A class or interface definition is a source unit of the group, built
-/// before any source element binds so that a reference resolves a class defined later in the file (OO deep-dive D1), and one
+/// The OBJECT-CLASS-NAMES and interface-names, the compilation group's tier of the table.
+/// A class or interface definition is a source unit of the group, built
+/// before any source element binds so that a reference resolves a class defined later in the file, and one
 /// element's REPOSITORY paragraph names classes of other units (§2023:8.4.6.4), so the names are the group's, not one
 /// element's: one <see cref="ObjectClassNames"/> per <see cref="OoClassTable"/>, which builds the symbols and owns their order and the
 /// skeletons; the §2023:8.3.2.2 censuses and the scopes are the group's <see cref="SourceElementScopes"/>. Every table here is
 /// keyed by <see cref="CobolName"/> and private:
 /// <list type="bullet">
-/// <item>a WRITTEN object-class-name or interface-name resolves through <see cref="Resolve"/> or its non-diagnosing half
+/// <item>a written object-class-name or interface-name resolves through <see cref="Resolve"/> or its non-diagnosing half
 /// <see cref="Lookup"/>, in the referring source element's §2023:8.4.6.4 scope (<see cref="RepositoryScope"/>);</item>
 /// <item>a name a SYMBOL carries as text (an object-reference description's class) is resolved here from the
 /// carrier (<see cref="ClassOf"/> and its siblings), as slice 6 resolves a restricted program-pointer's
 /// prototype; a RAISING element carries the symbol itself (<see cref="RaisingTarget"/>);</item>
-/// <item>an identity the external repository publishes (§2023:8.13; DESIGN-external-repository §8.4) is looked up or imported
+/// <item>an identity the external repository publishes (§2023:8.13) is looked up or imported
 /// by that identity (<see cref="FindByExternalizedName"/>, <see cref="ImportClass"/>): the operating environment's name, no
 /// word of the program;</item>
 /// <item>the questions that answer no symbol (an interface's method surface by method-name, the RETURNING reference graph of
@@ -41,23 +41,23 @@ internal sealed class ObjectClassNames
     private readonly SourceElementScopes _elements;
 
     /// <summary>The classes of the group (a CLASS-ID's object-class-name; an expansion's <see cref="ExpansionNames.GroupNameOf"/>), and each
-    /// IMPORTED class under its table key (<see cref="OoClassSymbol.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
+    /// imported class under its table key (<see cref="OoClassSymbol.ImportedKey"/>). Classes and interfaces share one name namespace (§2023:8.3.2.2).</summary>
     private readonly Dictionary<CobolName, OoClassSymbol> _classes = [];
 
     /// <summary>The interfaces of the group, and each imported interface under its table key.</summary>
     private readonly Dictionary<CobolName, OoInterfaceSymbol> _interfaces = [];
 
-    /// <summary>The imported classes by their externalized identity (DESIGN-external-repository §10.1).</summary>
+    /// <summary>The imported classes by their externalized identity.</summary>
     private readonly Dictionary<CobolName, OoClassSymbol> _importedClasses = [];
 
-    /// <summary>The imported interfaces by their externalized identity (DESIGN-external-repository §10.6).</summary>
+    /// <summary>The imported interfaces by their externalized identity.</summary>
     private readonly Dictionary<CobolName, OoInterfaceSymbol> _importedInterfaces = [];
 
     /// <summary>The identities already asked of the importer (a refusal is remembered).</summary>
     private readonly HashSet<CobolName> _classImportsAsked = [];
     private readonly HashSet<CobolName> _interfaceImportsAsked = [];
 
-    /// <summary>Per interface, the prototype it PRESENTS for a method-name it inherits from several interfaces
+    /// <summary>Per interface, the prototype it presents for a method-name it inherits from several interfaces
     /// (§2023:11.6.3 SR5, <see cref="ChooseInheritedPrototype"/>), keyed by method-name as <see cref="AllPrototypes"/> is.</summary>
     private readonly Dictionary<OoInterfaceSymbol, Dictionary<ExternalizedMethodName, OoMethodSymbol>> _conformingChoice = [];
 
@@ -136,7 +136,7 @@ internal sealed class ObjectClassNames
 
     // ---- the external repository's identities ------------------------------------------------------------------------
 
-    /// <summary>The class whose EXTERNALIZED name (its CLASS-ID's <c>AS literal-1</c>, or its name) is
+    /// <summary>The class whose externalized name (its CLASS-ID's <c>AS literal-1</c>, or its name) is
     /// <paramref name="externalized"/>: what a REPOSITORY class-specifier's <c>AS literal-1</c> names (ISO §2023:12.3.8.4 GR2): the group's, else the standard class by its identity (<see cref="OoStandardClasses.BaseIdentity"/>), else one
     /// already imported.</summary>
     internal OoClassSymbol? FindByExternalizedName(string externalized)
@@ -155,8 +155,8 @@ internal sealed class ObjectClassNames
             ?? _importedInterfaces.GetValueOrDefault(key);
     }
 
-    /// <summary>⛔ THE IMPORT (DESIGN-external-repository §8.4 step 3; DESIGN-external-repository §10.1): the class whose EXTERNALIZED name is
-    /// <paramref name="identity"/> — the group's own definition, the standard class by its identity, else one already imported —
+    /// <summary>The import: the class whose externalized name is
+    /// <paramref name="identity"/> (the group's own definition, the standard class by its identity, else one already imported)
     /// and otherwise the one the external repository publishes, registered here by that identity so the whole group shares
     /// one symbol per identity. Null when nothing answers; the importer has
     /// reported a finding of its own when it refused one. Each identity is asked of the importer once (a refusal is remembered), and a table
@@ -181,7 +181,7 @@ internal sealed class ObjectClassNames
         return symbol;
     }
 
-    /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9; DESIGN-external-repository §10.6),
+    /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9),
     /// registered here by identity and BEFORE it is completed (its INHERITS list and its prototypes name other interfaces, and
     /// a prototype may name its own).</summary>
     internal OoInterfaceSymbol? ImportInterface(string identity, Core.RepositoryEntryContext? specifier = null) =>
@@ -213,7 +213,7 @@ internal sealed class ObjectClassNames
 
     // ---- a written name ------------------------------------------------------------------------------------------------
 
-    /// <summary>⛔ THE ONE STATEMENT OF WHY A PARAMETERIZED NAME IS REFUSED OUTSIDE THE REPOSITORY PARAGRAPH,
+    /// <summary>The one statement of why a parameterized NAME is refused outside the REPOSITORY paragraph,
     /// or null when <paramref name="name"/> names no parameterized definition. A parameterized definition is a skeleton, never a
     /// class or interface, so a reference to it can never resolve, and the message says which rule rather than "not defined":
     /// §2023:12.3.8.4 GR1 (class) and GR7 (interface), §2014:12.3.7.3 GR1 and GR7, confine the name to the REPOSITORY paragraph;
@@ -242,15 +242,15 @@ internal sealed class ObjectClassNames
             : cls is not null && Specified(cls).IsParameterized || ifc is not null && Specified(ifc).IsParameterized;
     }
 
-    /// <summary>WHY a written <paramref name="name"/> that <see cref="Lookup"/> did not resolve and that names no parameterized
+    /// <summary>Why a written <paramref name="name"/> that <see cref="Lookup"/> did not resolve and that names no parameterized
     /// definition (<see cref="ParameterizedGround"/>) is refused (§2023:8.4.6.4): the standard class not declared in the REPOSITORY
     /// paragraph, a definition of the group not declared there, or no definition. The one reporter,
     /// <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, words each with its caller's site, code and rule; the table reports
-    /// nothing (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    /// nothing.</summary>
     /// <summary>The interface of the compilation group named <paramref name="name"/>, whatever source element asks: the recovery of
     /// a refused INHERITS or IMPLEMENTS operand that names an interface the group defines but the element's REPOSITORY does not
     /// declare (<see cref="OoNameUnresolved.DefinedNotDeclared"/>). The refusal was reported; the definition takes the interface the
-    /// programmer wrote, so no conformance rule refuses the same mistake again at each use of the class (kb/Work PB7362).</summary>
+    /// programmer wrote, so no conformance rule refuses the same mistake again at each use of the class.</summary>
     internal OoInterfaceSymbol? DefinedInterface(string name) => InterfaceKeyed(name);
 
     internal OoNameUnresolved WhyUnresolved(string name, OoNameWant want)
@@ -264,9 +264,9 @@ internal sealed class ObjectClassNames
             ? OoNameUnresolved.StandardInterfaceNotDeclared : OoNameUnresolved.NotDefined;
     }
 
-    /// <summary>The NON-DIAGNOSING half of <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, for the sites that PARTITION on "is this word a class-name
-    /// here?" — the PROCEDURE DIVISION / METHOD-ID RAISING word that may instead be an exception-name (§2023:14.2.2 SR7 vs SR8 and
-    /// SR9), and INVOKE's receiver, which may instead be an identifier. The partition uses the SAME scoped set: a class the
+    /// <summary>The NON-DIAGNOSING half of <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, for the sites that partition on "is this word a class-name
+    /// here?": the PROCEDURE DIVISION / METHOD-ID RAISING word that may instead be an exception-name (§2023:14.2.2 SR7 vs SR8 and
+    /// SR9), and INVOKE's receiver, which may instead be an identifier. The partition uses the same scoped set: a class the
     /// source element cannot reference is not a class-name in that position. A name of several words names nothing.
     /// <para>A name that resolves is a USE of the word as that type in the referring source element, which that element's
     /// §2023:8.3.2.2 census records (<see cref="SourceElementScopes.RecordReferenceUse"/>): the one thing this half
@@ -274,7 +274,7 @@ internal sealed class ObjectClassNames
     /// definition's REPOSITORY specifier declares it (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 require that specifier), so the
     /// definition's own references to its formal agree with its declaration of it. The census records the word as written,
     /// as the declaration funnel does, so a conflict is worded in the programmer's spelling.</para>
-    /// <para>This is the compilation group tier's RECORDING POINT, the twin of <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1): only the
+    /// <para>This is the compilation group tier's recording point, the twin of <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>: only the
     /// table makes an <see cref="OoNameResult"/>, and it records the occurrence here, at <paramref name="written"/>, under the
     /// condition the census use is recorded.</para></summary>
     internal OoNameResult Lookup(RuleContext? site, ParserRuleContext written, OoNameWant want)
@@ -325,10 +325,10 @@ internal sealed class ObjectClassNames
         return default;
     }
 
-    /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER: the class a class-specifier declaring
+    /// <summary>The one WORD-TO-SYMBOL rule of a REPOSITORY specifier: the class a class-specifier declaring
     /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces): the class
     /// externalized as determination D-R3 selects (<see cref="Specified"/>), of the group, the external repository, or the standard class
-    /// BASE (<see cref="ImportClass"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4). A
+    /// BASE (<see cref="ImportClass"/>; the group's definition wins a tie with the repository). A
     /// <paramref name="specifier"/> of null is the containing definition's own name, whose own specifier "is ignored" (§2023:12.3.8.3 SR5,
     /// SR8): it is that definition's, whatever else is externalized so. Null when nothing answers, or a parameterized definition does,
     /// which is no class (§2023:12.3.8.4 GR1; <see cref="ParameterizedGround"/>). Every asker asks this, and keeps only its own
@@ -366,7 +366,7 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
-    /// scope — what <see cref="ClassSpecified"/> answers for it — without recording a use of the word (the NON-diagnosing, census-free half of
+    /// scope (what <see cref="ClassSpecified"/> answers for it) without recording a use of the word (the NON-diagnosing, census-free half of
     /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
     /// in.</summary>
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
@@ -410,7 +410,7 @@ internal sealed class ObjectClassNames
             : null;
 
     /// <summary>A class of the group or an imported one by its table key, or the standard class BASE (ISO §2023:16.1) by its own, which is no word's
-    /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the WORD means is its specifier's question (<see cref="Specified"/>).</summary>
+    /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the word means is its specifier's question (<see cref="Specified"/>).</summary>
     private OoClassSymbol? ClassKeyed(string name)
     {
         var key = NameKeys.Key(name);
@@ -422,7 +422,7 @@ internal sealed class ObjectClassNames
 
     // ---- the questions that answer no symbol ---------------------------------------------------------------------------
 
-    /// <summary>Record <paramref name="proto"/> as the prototype <paramref name="iface"/> PRESENTS for a method-name it inherits
+    /// <summary>Record <paramref name="proto"/> as the prototype <paramref name="iface"/> presents for a method-name it inherits
     /// from several interfaces: §2023:11.6.3 SR5 requires "this interface conforms to all inherited interfaces", so one
     /// inherited prototype shall conform to every other; <c>OoClassTable.ResolveInheritedPrototypes</c>, its one caller, finds it.
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/>, which the emitter reads, is the interface's chosen set.</summary>
@@ -433,11 +433,11 @@ internal sealed class ObjectClassNames
         iface.Present([.. chosen.Values]);
     }
 
-    /// <summary>The interface's FULL method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), ONE prototype per
+    /// <summary>The interface's FULL method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), one prototype per
     /// method-name, the externalized one (§2023:11.7.4 GR1b). A name the interface declares presents its own prototype, which conforms
     /// to each inherited one of the name (<c>OverrideResolver.CheckPrototypes</c>); another name
     /// inherited from several interfaces presents the prototype every other one conforms to (<see cref="ChooseInheritedPrototype"/>;
-    /// §2023:11.6.3 SR5) — before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
+    /// §2023:11.6.3 SR5), before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
     internal IReadOnlyList<OoMethodSymbol> AllPrototypes(OoInterfaceSymbol iface)
     {
         var surface = new List<OoMethodSymbol>();
@@ -463,7 +463,7 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>Does the RETURNING reference graph lead from the class or interface named <paramref name="start"/> to the one
-    /// named <paramref name="target"/> (the start itself counting — a DIRECT reference)? ISO §2023:9.3.8.2.3's closing sentence:
+    /// named <paramref name="target"/> (the start itself counting, a direct reference)? ISO §2023:9.3.8.2.3's closing sentence:
     /// a class or an interface is a node by its NAME, the key this tier resolves both by; the edges are
     /// every RETURNING item of a class's methods (instance and factory) or an interface's prototypes (inherited ones included),
     /// a class's INHERITS and both IMPLEMENTS lists, an interface's INHERITS. Breadth-first with a visited set.</summary>
@@ -495,14 +495,14 @@ internal sealed class ObjectClassNames
         return false;
     }
 
-    /// <summary>The class or interface a method's RETURNING item references — the name an object reference described with an
+    /// <summary>The class or interface a method's RETURNING item references: the name an object reference described with an
     /// object-class-name, an interface-name or ACTIVE-CLASS (whose descriptor names the containing class) carries; null for a
     /// universal reference or a returning item that is not an object reference.</summary>
     internal static string? ReturningReference(OoMethodSymbol m) =>
         m.Binding?.Returning?.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { Kind: not ObjectRefKind.Universal, Name: { } n } }
             ? n : null;
 
-    /// <summary>For each written word of <paramref name="words"/> (an INHERITS clause's operands), whether an EARLIER word of the
+    /// <summary>For each written word of <paramref name="words"/> (an INHERITS clause's operands), whether an earlier word of the
     /// list is the same name (§2023:8.3.2.2: the Annex C fold): §2023:11.3.3 SR7 and §2023:11.6.3 SR6 forbid a repeat.</summary>
     internal static bool[] RepeatsAnEarlierWord(IReadOnlyList<ParserRuleContext> words)
     {

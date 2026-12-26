@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A statement's RESERVATION (R2): its pages, taken in order; what is left at the end is recorded, never lost.</summary>
+/// <summary>A statement's reservation: its pages, taken in order; what is left at the end is recorded, never lost.</summary>
 internal sealed class Reservation(List<(uint Page, PageOrigin Origin)> pages, ulong pageCount)
 {
     private int _next;
@@ -15,7 +15,7 @@ internal sealed class Reservation(List<(uint Page, PageOrigin Origin)> pages, ul
     public const uint BeyondPage = 0;
 
     /// <summary>Take the next reserved page into <paramref name="page"/>: false (taking nothing) when it is a
-    /// <see cref="PageOrigin.Beyond"/> one — the retirement writes past the format's last page; a statement past its
+    /// <see cref="PageOrigin.Beyond"/> one, the retirement writes past the format's last page; a statement past its
     /// reservation is a caller defect.</summary>
     public bool TryTake(out uint page)
     {

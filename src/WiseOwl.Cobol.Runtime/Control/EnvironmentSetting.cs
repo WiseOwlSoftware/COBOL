@@ -5,18 +5,18 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE ANSWER TO AN IMPLEMENTOR SETTING THE RUNTIME CANNOT READ (as for the clock pin): an
+/// The one answer to an implementor setting the runtime cannot READ (as for the clock pin): an
 /// environment variable a run unit reads (<see cref="RuntimeConfig"/> lists every one) that is SET to a value outside its
-/// vocabulary STOPS THE RUN with <see cref="Unreadable"/>, naming the variable, its value and what it accepts. An input the
+/// vocabulary stops the run with <see cref="Unreadable"/>, naming the variable, its value and what it accepts. An input the
 /// runtime cannot resolve is a fault, never a "safe" default: a mistyped setting that silently kept the default ran a test or
 /// a production job under a configuration nobody asked for, with no message. An unset, empty or blank variable is the
 /// setting's default. The stop is a <see cref="CobolImplementorFatalException"/> (it raises no exception condition), so a
-/// reader must run INSIDE a run-unit activation boundary (<c>ProgramTable.RunOnThisThread</c>, <c>CallFromHost</c>), whose
+/// reader must run inside a run-unit activation boundary (<c>ProgramTable.RunOnThisThread</c>, <c>CallFromHost</c>), whose
 /// abnormal-termination surface reports it: every reader is therefore lazy (at the setting's first use) or called by a
 /// boundary, never by the <see cref="RunUnit"/> constructor, which runs before any boundary exists.
-/// <para>Each reader reads its OWN variable in its own file (<c>RuntimeConfigTests</c>' drift rule) and hands the value here.
+/// <para>Each reader reads its own variable in its own file (<c>RuntimeConfigTests</c>' drift rule) and hands the value here.
 /// The collation key cache's two variables are the one exception in form: the collation layer names no type of the root
-/// namespace (DESIGN-architecture-review §8.1), so <c>CacheConfig.FromEnvironment</c> reports a <see cref="FormatException"/>
+/// namespace, so <c>CacheConfig.FromEnvironment</c> reports a <see cref="FormatException"/>
 /// in this message's shape and its one caller, <see cref="CollationRuntime.Initialize"/>, stops the run with it.</para>
 /// </summary>
 internal static class EnvironmentSetting

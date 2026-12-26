@@ -9,20 +9,20 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 /// <summary>
-/// ⛔ THE CROSS-PHASE REPORTER OF A REFERENCE TO A REPORT SECTION ENTRY (DESIGN-architecture-review.md §8.3 (12)): the
+/// The CROSS-PHASE reporter of a reference to a report section entry: the
 /// §2023:13.8.6.2.3 and §2023:13.15.3 SR7 refusal every other section's name lookup and the procedure division ask, with the
 /// COBOL-85 sum-counter arm (§1985:XIII.3.9.3 SR10d) and its entry-format rule words. <see cref="DataBinder"/> holds it as
 /// <see cref="DataBinder.ReportReferences"/>, so no other phase names the report section binder.
 /// </summary>
 internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY:
+    /// <summary>The one ask of a data division clause's operand that no data item answers but a report entry may:
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.
     /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SumCounterOperand85"/>), returned in
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
-    /// this — <c>DataNameOperands.ResolveClauseOperand</c> and the file-control key arms.</summary>
+    /// this: <c>DataNameOperands.ResolveClauseOperand</c> and the file-control key arms.</summary>
     /// <returns>True when the reference was refused (reported); otherwise <paramref name="counter"/> is the COBOL-85 sum counter
     /// or null, and the caller's own verdict stands.</returns>
     internal bool ReportItemOperandRefused(NameCandidates<DataItem> survivors, string subject, WrittenDataName operand,
@@ -37,9 +37,9 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
         return counter is null && ReportEntryReferenceRefused(survivors, subject, operand.Name, operand.Qualifiers, inReportSection);
     }
 
-    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND: the register of the one counter
+    /// <summary>The one reporter of the COBOL-85 sum-counter operand: the register of the one counter
     /// the table answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null. The counters are the candidate
-    /// set of the ONE §2023:8.4.2.2.3 SR1 verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
+    /// set of the one §2023:8.4.2.2.3 SR1 verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
     /// edition this asks): when the operand names several its qualifiers do not tell apart, the verdict reports the ambiguity and
     /// <paramref name="ambiguityReported"/> is set, and the caller returns without asking the section rule, which would name the same
     /// operand a second time under a 2023 clause; under <c>--permissive</c> it warns and takes the first-declared counter. Asked by
@@ -54,7 +54,7 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
         return family is { Register.SubscriptArity: 0 } ? family.Register : null;
     }
 
-    /// <summary>⛔ THE ONE REFUSAL OF A REFERENCE TO A REPORT SECTION ENTRY WHERE NONE IS ADMITTED — a
+    /// <summary>The one refusal of a reference to a report section entry where none is admitted: a
     /// procedure division statement, a clause of any section of the data division other than the report section, or a
     /// report section clause whose operand §2023:13.15.3 SR7 does not list (<paramref name="inReportSection"/>). ISO §2023:13.8.6.2.3: "Report items shall not be accessed or referred to by any clauses in any other section of the
     /// data division or by any other procedure division statements, except in the following cases: 1) Sum counters may
@@ -64,12 +64,12 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
     /// clause, or as an operand in a SUM clause. A reference of those admitted shapes never reaches here (the
     /// statements name a report group through <see cref="ReportGroupResolution"/>, and a procedure division sum
     /// counter resolves before name lookup fails), so a word that reaches an unidentified-reference report AND names a
-    /// report entry is a reference the standard forbids — and saying "not defined" about a name the report section
+    /// report entry is a reference the standard forbids, and saying "not defined" about a name the report section
     /// declares is false and sends the reader hunting a declaration that is right there. Returns true having
     /// reported; false when the written reference names no report entry, or when it reaches several
     /// <paramref name="dataItems"/> (§2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
-    /// own verdict. ⛔ THE ORDER IS THE LOOKUP'S, NOT THIS METHOD'S: <c>SymbolTable.IdentifyDataName</c> leaves
-    /// no data item that a NEARER report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
+    /// own verdict. The order is the lookup's, NOT THIS METHOD'S: <c>SymbolTable.IdentifyDataName</c> leaves
+    /// no data item that a nearer report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
     /// items an arm passes are already the ones that rank with the report entries, and several of them are the ambiguity
     /// whichever report entries spell the same.</summary>
     /// <param name="dataItems">The data items the written reference reaches (<c>SymbolTable.IdentifyDataName</c>, the

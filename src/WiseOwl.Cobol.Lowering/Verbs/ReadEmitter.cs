@@ -13,8 +13,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// Emits the sequential READ (ISO §2023:14.9.30): the runtime read, the length a variable-length record stores, the INTO
-/// transfer and the landing of an out-of-line record. One of the parts <see cref="SequentialIoEmitter"/> composes
-/// (DESIGN-architecture-review §8.3).
+/// transfer and the landing of an out-of-line record. One of the parts <see cref="SequentialIoEmitter"/> composes.
 /// </summary>
 internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericStoreEmitter numericStore, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
 {
@@ -36,9 +35,9 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         internal sealed record EndTransfer(LabelRef LoopEnd) : ReadVerdict;
     }
 
-    /// <summary>⛔ THE READ RECORD-LANDING PROTOCOL, the steps that follow a successful physical retrieval, for the
+    /// <summary>The READ record-landing protocol, the steps that follow a successful physical retrieval, for the
     /// sequential READ, the keyed READ and the as-if READ of a SORT/MERGE USING transfer alike. The record lands in the
-    /// WHOLE record area (<see cref="SequentialIoEmitter.EmitRecordAreaStore"/> through the LARGEST record's view,
+    /// whole record area (<see cref="SequentialIoEmitter.EmitRecordAreaStore"/> through the largest record's view,
     /// PlaceTable.RecordArea, §2023:13.18.33.4 GR3; a shorter Records[0] window would truncate the splice, ST111A), and
     /// then §2023:9.1.13.6 GR4b judges it: an OCCURS DEPENDING ON item that makes the landed record exceed the
     /// file's maximum makes the READ unsuccessful, '34', recorded the way <paramref name="verdict"/> says. The
@@ -91,8 +90,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         return sequentialRetrieval ? [.. length, .. EmitRelativeKeyStore(file)] : length;
     }
 
-    /// <summary>After a SUCCESSFUL read of a RECORD VARYING … DEPENDING file, store the just-read record's length
-    /// into the DEPENDING item (ISO §2023:13.18.43.4 GR15; GR12 — an unsuccessful READ leaves it unchanged, so the call
+    /// <summary>After a successful read of a RECORD VARYING … DEPENDING file, store the just-read record's length
+    /// into the DEPENDING item (ISO §2023:13.18.43.4 GR15; GR12, an unsuccessful READ leaves it unchanged, so the call
     /// site sits inside the success branch).</summary>
     public ImmutableArray<EmitStmt> EmitReadLengthStore(FileModel file)
     {
@@ -119,17 +118,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
 
     /// <summary>READ file [INTO x] [AT END …][NOT AT END …] (ISO §2023:14.9.30): on success the record image is
     /// distributed into the FD record area (and, with INTO, MOVEd to the target); the AT END / NOT AT END imperative
-    /// branches on the at-end condition. After an UNSUCCESSFUL read the record area's content is spec-UNDEFINED
+    /// branches on the at-end condition. After an unsuccessful read the record area's content is spec-UNDEFINED
     /// (§2023:14.9.30.4 GR18 "unless otherwise specified…"); WiseOwl COBOL's documented refinement is that the area is
-    /// UNCHANGED — the store sits in the success branch only — extending the spec's own rule for every other
+    /// unchanged (the store sits in the success branch only) extending the spec's own rule for every other
     /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected"). The
-    /// legacy's LOW-VALUE fill there was a byte-engine artifact (ST146A's golden is re-baselined over it,
-    /// DEVLOG 570).
-    /// <para>⚠ THE ONE EXCEPTION is §2023:9.1.13.6 GR4b's '34': the READ is unsuccessful BECAUSE of what
+    /// legacy's LOW-VALUE fill there was a byte-engine artifact (ST146A's golden is re-baselined over it).
+    /// <para>The one exception is §2023:9.1.13.6 GR4b's '34': the READ is unsuccessful because of what
     /// the landed record's OCCURS DEPENDING ON item says, so the verdict is known only after the record has landed in
-    /// the area (<see cref="OdoRecordExceedsMaximum"/>) and the area then HOLDS that record. Its content after an
+    /// the area (<see cref="OdoRecordExceedsMaximum"/>) and the area then holds that record. Its content after an
     /// unsuccessful READ is undefined anyway (§2023:14.9.30.4 GR18), so this is within the standard, not a divergence; the
-    /// success-only steps — the DEPENDING length store, INTO, NOT AT END — still follow the verdict. The keyed READ
+    /// success-only steps (the DEPENDING length store, INTO, NOT AT END) still follow the verdict. The keyed READ
     /// (<c>KeyedIoEmitter.EmitRead</c>) and the SORT/MERGE USING transfer land through the same protocol,
     /// <see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, bool)"/>.</para></summary>
     public ImmutableArray<EmitStmt> EmitRead(BoundRead rd)
@@ -142,13 +140,13 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         var image = b.NewLocal(ctx.Names.Next(NameStems.ReadImage), Str);
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
         body.AddRange(io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false));
-        // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
-        // governed runtime entry — the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
+        // §2023:9.1.16 record locking on the sequential organization: EVERY READ routes through the
+        // governed runtime entry, the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
         // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional:
         // only the runtime can see an OPEN statement's own SHARING phrase (§2023:9.1.15), and it
-        // governs the retrieval for EVERY connector — §2023:9.1.16 makes a locked record inaccessible to another file
+        // governs the retrieval for every connector, §2023:9.1.16 makes a locked record inaccessible to another file
         // connector whatever that connector's own LOCK MODE clause says.
-        // §2023:14.9.30.4 GR19's read kind rides INSIDE that one call as the direction of the retrieval; GR21's
+        // §2023:14.9.30.4 GR19's read kind rides inside that one call as the direction of the retrieval; GR21's
         // sequential-file rules b)/c) then select the record NUMBER from it. With one call shape
         // there is no second place to drop it (a dropped kind would turn `READ … PREVIOUS` into a forward read).
         var read = RuntimeRefs.CobolFile.ReadShared;
@@ -157,10 +155,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         EmitExpr ReadOk() => IoStatusClass.Successful(b, b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
             FileOperands.EnumArg(b, read, 2, rd.Locks.Lock), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
             FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
-        // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
-        // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
+        // §2023:9.1.13.6 GR4b: a record that lands with an OCCURS DEPENDING ON item making it too long
+        // makes the READ unsuccessful ('34') so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
-        // The landing is the ONE protocol (EmitRecordLanding); this arm holds the verdict in a bool local.
+        // The landing is the one protocol (EmitRecordLanding); this arm holds the verdict in a bool local.
         EmitExpr cond = ReadOk();
         var tooLong = OdoRecordExceedsMaximum(rd.File);
         if (tooLong is not null)
@@ -186,24 +184,24 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
             if (tooLong is null) arm.AddRange(StoreLandedRecord(rd.File, b.Load(b.LocalAt(image))));
             arm.AddRange(EmitSuccessfulLanding(rd.File, sequentialRetrieval: true));
             if (io.EmitStoreFileStatus(rd.File) is { } statusStore) arm.Add(statusStore);
-            // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO: a '0x' status (04, 06, 09 …) is
+            // A successful READ runs the EC hook too: a '0x' status (04, 06, 09 …) is
             // EC-I-O-WARNING (§2023:9.1.13.1) and, with it enabled (§2023:7.3.25.4 GR4), a WHEN / USE handles it and the NOT
             // phrase below is not executed (§2023:14.6.13.1.4 2)/3). OPEN and the keyed verbs already did.
             arm.AddRange(io.EmitUseHook(rd.File, "READ", out var hook, atEndHandled: rd.AtEnd is not null, successArm: true));
-            // READ … INTO is READ then MOVE THE CURRENT RECORD to the target (ISO §2023:14.9.30.4 GR4b) — the
-            // move is BOUND, its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
-            // through the ONE builder the keyed READ and the sort RETURN also use.
+            // READ … INTO is READ then MOVE THE CURRENT RECORD to the target (ISO §2023:14.9.30.4 GR4b): the
+            // move is bound, its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
+            // through the one builder the keyed READ and the sort RETURN also use.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
-            // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
+            // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS.
             if (rd.IntoMove is { } intoMove) arm.AddRange(move.Emit(intoMove));
             using (debug.OweAfterAction())
             {
                 if (rd.NotAtEnd is { } not) arm.AddRange(io.EmitNotPhrase(not));
-                // §2023:14.9.30.4 GR13c — on a successful READ "control is transferred to the end of the READ statement,
+                // §2023:14.9.30.4 GR13c: on a successful READ "control is transferred to the end of the READ statement,
                 // or, if the NOT AT END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2".
-                // The phrase is never conforming source on this arm (Format 1 has no INVALID KEY bracket — the
+                // The phrase is never conforming source on this arm (Format 1 has no INVALID KEY bracket, the
                 // binder reports COBOL1720), so this renders only under --permissive, where the bind stands and
-                // the block has to MEAN something rather than vanish. There is deliberately NO invalid-key arm: a
+                // the block has to MEAN something rather than vanish. There is deliberately no invalid-key arm: a
                 // sequential-organization READ raises no '2x' status (§2023:9.1.13.5), so the condition cannot exist.
                 if (rd.InvalidKey?.NotInvalid is { } notInvalid) arm.AddRange(io.EmitNotPhrase(notInvalid));
             }
@@ -216,14 +214,14 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
             var arm = ImmutableArray.CreateBuilder<EmitStmt>();
             if (io.EmitStoreFileStatus(rd.File) is { } statusStore) arm.Add(statusStore);
             arm.AddRange(io.EmitUseHook(rd.File, "READ", out _, atEndHandled: rd.AtEnd is not null));
-            // The AT END imperative runs ONLY for the at end status class (§2023:14.9.30.4 GR24c) — "If, during the
+            // The AT END imperative runs only for the at end status class (§2023:14.9.30.4 GR24c): "If, during the
             // execution of the READ statement, the at end condition exists"); every other unsuccessful status,
-            // GR21's '46' included (a LOGIC ERROR, §2023:9.1.13.7 GR6), is §2023:14.9.30.4 GR13's "neither an at end nor an invalid
+            // GR21's '46' included (a logic error, §2023:9.1.13.7 GR6), is §2023:14.9.30.4 GR13's "neither an at end nor an invalid
             // key condition" and reaches a USE declarative through §2023:9.1.12 instead. The determination is on
-            // IoStatusClass (kb/Work PB810).
+            // IoStatusClass.
             // X3.23-1985 USE FOR DEBUGGING general rule 2 b: the file-name section runs "after the execution of any READ statement (after any
-            // other specified USE procedure) not resulting in the execution of an associated AT END or INVALID KEY imperative statement" —
-            // so after the USE hook above, on every unsuccessful READ whose AT END statement did not run (D20).
+            // other specified USE procedure) not resulting in the execution of an associated AT END or INVALID KEY imperative statement",
+            // so after the USE hook above, on every unsuccessful READ whose AT END statement did not run.
             if (rd.AtEnd is { } at)
             {
                 var atEnd = b.Block(statements.EmitStatementList(at).Statements);
@@ -236,10 +234,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         }
     }
 
-    /// <summary>Make the current record available in ONE out-of-line record (D-FRA) — the
+    /// <summary>Make the current record available in one out-of-line record (D-FRA), the
     /// receiving inverse of <see cref="RecordAreaImage.SendImage"/>'s out-of-line arms, arm for arm: a
     /// variable-length group decomposes the contiguous record (§2023:8.5.1.11.2) through its generated
-    /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4 —
+    /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4,
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
     /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried;
     /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (no statement).</summary>
@@ -254,7 +252,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         if (item.IsDynamicLength)
         {
             // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data between its length field and its delimiter, and the structure itself
-            // says where the data ends — the exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
+            // says where the data ends, the exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
             var structure = RecordLayout.StructureOf(item);
             var statements = ImmutableArray.CreateBuilder<EmitStmt>();
             EmitExpr data = currentRecord;
@@ -266,10 +264,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
             }
             var content = item.OperandPic is { Usage: Usage.National } ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, data) : data;
             // D-FRA (vi): the fixed form of a dynamic-length record fills its whole field with the content and spaces; the spaces are padding, never data (the group arm drops
-            // them member by member, in Decompose). A STRUCTURED record's data is already exact — its length field or delimiter ended it — so a trailing space of the data is
+            // them member by member, in Decompose). A structured record's data is already exact (its length field or delimiter ended it) so a trailing space of the data is
             // data, never padding.
             if (fixedForm && structure is null) content = b.Call(RuntimeRefs.String.TrimEnd_Char, content, b.Constant(new PrimitiveType(Primitive.Char), ' '));
-            statements.Add(tree.Places.Write(record, ReceivingStore.DynamicCharacters(b, item, content)));   // the ONE dynamic-length character store
+            statements.Add(tree.Places.Write(record, ReceivingStore.DynamicCharacters(b, item, content)));   // the one dynamic-length character store
             return statements.ToImmutable();
         }
         // A pointer or message-tag record decodes the 8-position token the file carried (the exact inverse of RecordAreaImage's elementary slot arm); an object-reference
@@ -281,24 +279,24 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         return [];
     }
 
-    /// <summary>⛔ THE C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
+    /// <summary>The C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
     /// or null when the rule has nothing to ask. §2023:9.1.13.6 GR4b: <i>"A READ statement is
     /// unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON clause
     /// in the record in the associated record description entry and the associated DEPENDING ON item contains a
     /// value that makes the number of bytes in the record exceed the value specified or implied by the file
-    /// description entry"</i> — '34'. The record's byte size at a count <c>n</c> is §2023:13.18.43.4 GR13c's: the fixed
+    /// description entry"</i>, '34'. The record's byte size at a count <c>n</c> is §2023:13.18.43.4 GR13c's: the fixed
     /// portion plus the table at <c>n</c> occurrences (the very arithmetic <see cref="OdoModel.WrapGroup"/> sizes a
     /// group operand by, bit-granular when the subtree holds a USAGE BIT leaf), and "the value specified or
     /// implied by the file description entry" is the file's maximum record size (<see cref="FileModel.VaryMax"/>
-    /// for a variable-length file, else <see cref="FileModel.RecordWidth"/> — which an explicit
+    /// for a variable-length file, else <see cref="FileModel.RecordWidth"/>, which an explicit
     /// <c>RECORD CONTAINS</c> raises above the largest description). The test is therefore a compile-time constant
     /// LIMIT on the count, the largest <c>n</c> whose size still fits, so the emitted code is one comparison of the
     /// DEPENDING ON item against a literal.
-    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md D-ODO2): the rule speaks of "THE record in the associated record
-    /// description entry" — one description. A file description with several record descriptions (implicit
+    /// <para>Determination (docs/conformance D-ODO2): the rule speaks of "THE record in the associated record
+    /// description entry", one description. A file description with several record descriptions (implicit
     /// redefinitions of one area, §2023:13.18.33.4 GR3) has no one description the READ is associated with, and
     /// evaluating a description's count over bytes that belong to another record type would reject every legal
-    /// record of the other types, so the rule is asked of a file with exactly ONE record description. The
+    /// record of the other types, so the rule is asked of a file with exactly one record description. The
     /// DEPENDING ON item may lie in the record or outside it; it is read AFTER the record has landed, which is the
     /// only moment a count carried in the record has a value.</para></summary>
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -307,7 +305,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
 
     private EmitExpr? OdoRecordExceedsMaximum(FileModel file)
     {
-        // ⛔ EDITION: the rule is 2023's alone — the 1985, 2002 and 2014 permanent-error lists have no such
+        // EDITION: the rule is 2023's alone, the 1985, 2002 and 2014 permanent-error lists have no such
         // condition (cite.py --find over each edition: the text is only in §2023:9.1.13.6 GR4b), and §1985:IX.4.5.4 GR18 makes a
         // READ of a record longer than the file's maximum successful. An older edition's READ is plain success.
         if (!DialectBehaviors.IsActive(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, ctx.Data.DialectLevel)) return null;
@@ -320,8 +318,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         bool bits = record.HasBitDescendant && BitLayout.StartBitOf(record, table) >= 0;
         int elem = bits ? BitLayout.StrideBits(table) : RecordLayout.PhysicalOccurrenceWidth(table);
         long fixedUnits = bits ? BitLayout.StartBitOf(record, table) : RecordLayout.PhysicalWidth(record) - RecordLayout.Product(elem, max);
-        // The record's size in BYTES at n occurrences (GR13 c) — bits round up to the byte the last one ends in (GR4). ⛔ n is a
-        // HYPOTHETICAL count, past the table's maximum while the search runs, so the size is no item's: it stays in 64 bits and is
+        // The record's size in BYTES at n occurrences (GR13 c), bits round up to the byte the last one ends in (GR4). n is a
+        // hypothetical count, past the table's maximum while the search runs, so the size is no item's: it stays in 64 bits and is
         // never narrowed (a bit + OCCURS DEPENDING record under RECORD VARYING TO 500000000 would otherwise crash).
         long BytesAt(long n) => bits
             ? BitLayout.Characters(RecordLayout.Plus(fixedUnits, BitLayout.TableBitsAtCount(table, n)))

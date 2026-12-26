@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace WiseOwl.Cobol.Runtime.Mcs;
 
 /// <summary>
-/// ⛔ THE ONE READER OF <c>mcs.json</c>, the user's definitions in the MCS directory (docs/rearchitecture/DESIGN-communication-facility.md §6 "Seeding";
+/// The one reader of <c>mcs.json</c>, the user's definitions in the MCS directory (
 /// DESIGN-message-control.md §0 Q3, Q8). Both messaging facilities read the one file through here, so the two halves of it never disagree about
 /// whether it is usable: the communication facility (<c>MessageStore.OpenAt</c>) reads its <c>queues</c>, <c>sources</c>, <c>destinations</c> and
 /// <c>terminals</c>, and the message control peer (<c>ServerDefinitions.Read</c>) its <c>servers</c>. The file's text is UTF-8 or the encoding its byte order mark

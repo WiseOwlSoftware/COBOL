@@ -10,7 +10,7 @@ using System.Text.Json.Serialization.Metadata;
 namespace WiseOwl.Cobol.Listing.Json;
 
 /// <summary>
-/// ⛔ THE ONE SERIALIZATION CONTRACT OF THE JSON LISTING (DESIGN-listing.md section 7.3). The writer
+/// The one serialization contract of the JSON LISTING. The writer
 /// (<see cref="JsonListingWriter.Write"/>), the reader (<see cref="JsonListingWriter.Read"/>) and the schema generator
 /// (<see cref="ListingJsonSchema"/>) all serialize through <see cref="Options"/>, so they see one set of properties, one
 /// required set and one spelling of every enum value. It is the source-generated <see cref="ListingJsonContext"/> plus the
@@ -19,17 +19,17 @@ namespace WiseOwl.Cobol.Listing.Json;
 /// <item>REQUIRED: a property whose value is never null is required (<see cref="IsRequired"/>), and the generator's
 /// <c>required</c> lists are read from the same flag, so the reader refuses exactly the documents the schema calls
 /// incomplete.</item>
-/// <item>NO NULL ELEMENT: a list of the model never holds null; a document whose list does is refused.</item>
-/// <item>ENUM VALUES ARE NAMES: a value is written and read as its member's name; a number is refused. A name this reader
+/// <item>no null element: a list of the model never holds null; a document whose list does is refused.</item>
+/// <item>enum values are names: a value is written and read as its member's name; a number is refused. A name this reader
 /// does not know is refused in a document of this reader's minor or an earlier one (it is invalid there), and in a document
-/// of a LATER minor, where the compatibility policy makes an added enum value a minor change, is read as
+/// of a later minor, where the compatibility policy makes an added enum value a minor change, is read as
 /// <see cref="UnknownEnumValue"/>.</item>
 /// </list>
 /// </summary>
 public static class ListingJson
 {
     /// <summary>The value an enum member of the model holds when a document of a later minor names a value this reader does
-    /// not know (DESIGN-listing.md section 7.3): no member of any model enum has it, so <c>Enum.IsDefined</c> is false for
+    /// not know: no member of any model enum has it, so <c>Enum.IsDefined</c> is false for
     /// it. Writing such a document again is refused, since the name it stood for is not known.</summary>
     public const int UnknownEnumValue = -1;
 
@@ -46,7 +46,7 @@ public static class ListingJson
 
     internal static JsonTypeInfo<ListingDocument> LaterMinorDocument { get; } = DocumentOf(LaterMinorOptions);
 
-    /// <summary>⛔ THE ONE RULE OF WHICH PROPERTIES ARE REQUIRED: a property whose value is never null. The writer leaves a
+    /// <summary>The one rule of which properties are REQUIRED: a property whose value is never null. The writer leaves a
     /// null out, so a nullable property may be absent and is not required; every other one is always written and must be
     /// present. A property added in a later minor is therefore nullable, which keeps every older document valid.</summary>
     public static bool IsRequired(JsonPropertyInfo property) => !property.IsGetNullable;
@@ -77,7 +77,7 @@ public static class ListingJson
         return options;
     }
 
-    /// <summary>The contract's REQUIRED and NO NULL ELEMENT rules, on each object type of the model.</summary>
+    /// <summary>The contract's REQUIRED and no null element rules, on each object type of the model.</summary>
     private static void ApplyRules(JsonTypeInfo type)
     {
         if (type.Kind != JsonTypeInfoKind.Object) return;
@@ -97,7 +97,7 @@ public static class ListingJson
     private static bool ElementIsReference(Type type) =>
         type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && !type.GetGenericArguments()[0].IsValueType;
 
-    /// <summary>The contract's ENUM VALUES ARE NAMES rule, for every enum type of the model.</summary>
+    /// <summary>The contract's enum values are names rule, for every enum type of the model.</summary>
     private sealed class EnumNameConverterFactory(bool laterMinor) : JsonConverterFactory
     {
         public override bool CanConvert(Type typeToConvert) =>

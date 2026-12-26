@@ -19,13 +19,13 @@ internal enum FileDescriptionFormat
 {
     None = 0,
 
-    /// <summary>Format 1 (sequential) — record sequential or line sequential organization, no REPORT clause.</summary>
+    /// <summary>Format 1 (sequential): record sequential or line sequential organization, no REPORT clause.</summary>
     Sequential = 1,
 
     /// <summary>Format 2 (relative-or-indexed).</summary>
     RelativeOrIndexed = 2,
 
-    /// <summary>Format 3 (report) — §2023:9.1.22: "A report file is an output file having sequential organization whose
+    /// <summary>Format 3 (report): §2023:9.1.22: "A report file is an output file having sequential organization whose
     /// file description entry contains a REPORT clause."</summary>
     Report = 4,
 
@@ -33,7 +33,7 @@ internal enum FileDescriptionFormat
 }
 
 /// <summary>One clause alternative of <c>fileDescriptionClause</c>: its parse-tree context, its name as a diagnostic
-/// says it, the formats that contain it, and — for a clause that belongs to ANOTHER entry — which one.</summary>
+/// says it, the formats that contain it, and (for a clause that belongs to another entry) which one.</summary>
 /// <param name="Context">The generated context type of the alternative (the table's key).</param>
 /// <param name="Name">The clause as the standard names it ("LINAGE clause").</param>
 /// <param name="Formats">The §2023:13.4.5.2 formats whose printed clause list contains it.</param>
@@ -46,7 +46,7 @@ internal enum FileDescriptionFormat
 /// in in 1985 and it is left out of the "admits only" sentence, which quotes the current §2023:13.4.5.2.</param>
 /// <param name="IntroducedIn">The edition that introduced the clause (85 unless stated): the "admits only" sentence of a COBOL-85
 /// diagnostic lists what the 1985 file description entries held, which has neither this clause nor, where it was deleted, lacks
-/// the <paramref name="DeletedAt2002"/> ones (kb/Work PB4950).</param>
+/// the <paramref name="DeletedAt2002"/> ones.</param>
 /// <param name="Formats1985">The 1985 entries that print the clause, where they differ from <paramref name="Formats"/>: ANSI
 /// X3.23-1985 states one entry per module (§1985:VII.3.2.2, VIII.3.2.2, IX.3.2.2, XIII.3.2.2, and with EXTERNAL and GLOBAL
 /// §1985:X.4.2.2's three formats), and its report-file entry prints no DATA RECORDS clause. Null: the same.</param>
@@ -62,17 +62,16 @@ internal sealed record FileDescriptionClauseRow(
     public EditionWindow Window => new(IntroducedIn, DeletedAt2002 ? 2002 : null);
 }
 
-/// <summary>⛔ THE ONE PLACE THE FILE DESCRIPTION ENTRY'S FORMAT IS DECIDED AND ITS CLAUSE ADMISSIBILITY IS ASKED
-/// (kb/Work PB865).
+/// <summary>The one place the file description ENTRY's format is decided and its clause admissibility is asked.
 /// <para>Before it, no code decided which §2023:13.4.5.2 format an FD was, so no rule keyed on the format existed:
 /// BindFileSection bound every clause against every organization. LINAGE on a relative file bound a LINAGE page no
 /// relative connector ever drives, CODE-SET on an indexed file compiled clean, LINAGE rode a report FD, and the
 /// five file-control-entry alternatives the grammar carries in the FD position (ORGANIZATION, ACCESS MODE, RECORD
-/// KEY, ALTERNATE RECORD KEY, FILE STATUS) had NO binder arm at all — <c>FD F ORGANIZATION IS RELATIVE</c> compiled
+/// KEY, ALTERNATE RECORD KEY, FILE STATUS) had no binder arm at all, <c>FD F ORGANIZATION IS RELATIVE</c> compiled
 /// to a sequential connector and <c>FD F FILE STATUS IS FS</c> left FS unwired, silently.</para>
 /// <para>The table is keyed by the parse-tree context TYPE of each <c>fileDescriptionClause</c> alternative, so it
 /// is enumerable: <c>FileDescriptionFormatDriftTests</c> reflects over the generated parser and fails when a new
-/// alternative lands with no row here — the next clause is decided by construction, never bound by default.</para>
+/// alternative lands with no row here, the next clause is decided by construction, never bound by default.</para>
 /// </summary>
 internal static class FileDescriptionFormats
 {
@@ -117,9 +116,9 @@ internal static class FileDescriptionFormats
     public static readonly FrozenDictionary<Type, FileDescriptionClauseRow> ByContext =
         Rows.ToFrozenDictionary(r => r.Context);
 
-    /// <summary>The format an FD is written in, decided ONCE from the file control entry's organization and
+    /// <summary>The format an FD is written in, decided once from the file control entry's organization and
     /// whether the entry carries a REPORT clause (ISO §2023:13.4.5.3 SR5/SR7/SR8). A relative or indexed file is
-    /// Format 2 whatever else the FD says — §2023:9.1.22 makes a report file sequential, so a REPORT clause on it is a
+    /// Format 2 whatever else the FD says: §2023:9.1.22 makes a report file sequential, so a REPORT clause on it is a
     /// Format 2 violation, not a Format 3 entry.</summary>
     public static FileDescriptionFormat Of(FileOrganization organization, bool hasReportClause) =>
         organization is FileOrganization.Relative or FileOrganization.Indexed ? FileDescriptionFormat.RelativeOrIndexed
@@ -149,7 +148,7 @@ internal static class FileDescriptionFormats
         _ => "sequential",
     };
 
-    /// <summary>⛔ HOW A DIAGNOSTIC NAMES THE FORMAT'S ENTRY in the edition in force (kb/Work PB4950): <see cref="Caption(FileDescriptionFormat)"/>
+    /// <summary>How a diagnostic names the format's ENTRY in the edition in force: <see cref="Caption(FileDescriptionFormat)"/>
     /// from COBOL-2002 on, and at COBOL-85 the form of the entry in the module that holds the file ("the relative-file form").</summary>
     public static string Caption(EditionInfo edition, FileDescriptionFormat format, FileOrganization organization) =>
         edition.Choose($"the {Kind1985(format, organization)}-file form", Caption(format));
@@ -207,7 +206,7 @@ internal static class FileDescriptionFormats
     };
 
     /// <summary>The clauses <paramref name="format"/> admits, in the printed order, for the diagnostic's "admits
-    /// only …" sentence — derived from the table, never restated. At COBOL-85 it lists the clauses the 1985 entry printed: the
+    /// only …" sentence: derived from the table, never restated. At COBOL-85 it lists the clauses the 1985 entry printed: the
     /// ones COBOL-2002 deleted, and not the ones it introduced.</summary>
     public static string Admitted(EditionInfo edition, FileDescriptionFormat format) =>
         string.Join(", ", Rows

@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name
-/// (kb/Work PB6850, plan W1-9), from compiled symbols and never from text:
+/// Emits <c>RuntimeMembers</c>, the catalogue of every runtime and base-library member a lowered CIL module may name
+/// (plan W1-9), from compiled symbols and never from text:
 /// <list type="bullet">
 /// <item>every public member (and type) of <c>WiseOwl.Cobol.Runtime</c> marked <c>[GeneratedCodeCallable]</c>, read from the
 /// referenced assembly's symbols (a property's mark covers its accessors);</item>
@@ -112,7 +112,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             AddType(field.ContainingType);
         }
 
-        // ⛔ AN INTERFACE A GENERATED CLASS IMPLEMENTS NAMES EVERY ONE OF ITS SLOTS (ECMA-334 clause 18.6.5, interface mapping; ECMA-335 II.12.2): a member the generated
+        // An interface a generated class implements names every one of its slots (ECMA-334 clause 18.6.5, interface mapping; ECMA-335 II.12.2): a member the generated
         // code never calls (a default-implemented ICobolProgram.DescribeExternals, the inherited INonfatalSelector.NonfatalDispatch) is still a slot its implementation
         // must take, so a marked interface catalogues every public instance member of itself and of each interface it inherits, and states those base interfaces.
         void AddInterfaceSlots(INamedTypeSymbol face)
@@ -341,7 +341,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// ⛔ THE NAME OF EACH MEMBER ENTRY OF ONE TYPE IS A FUNCTION OF ITS OWN SIGNATURE, NEVER OF THE ORDER OF ITS OVERLOADS (kb/Work PB6850). A lowering names an entry by its property, so a name that moved to another member would bind the wrong
+    /// The name of each member entry of one type is a function of its own signature, never of the order of its overloads. A lowering names an entry by its property, so a name that moved to another member would bind the wrong
     /// member and still compile. An overloaded member's name adds its parameter types' simple names (and its return type's, for
     /// overloads that share their parameters); when two entries still meet on a name, every one of them takes its parameter and
     /// return types' namespace-qualified names instead; a name that still meets another is a build error, never a number.

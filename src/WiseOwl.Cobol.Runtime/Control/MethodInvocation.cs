@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ WHAT A TYPED INVOCATION TELLS THE OBJECT IT RUNS ON, SO THAT THE OBJECT'S CLASS RESOLVES THE METHOD (§2023:9.3.6, §2014:9.3.6: "it is the class of
+/// What a typed invocation tells the object it runs on, so that the object's class resolves the method (§2023:9.3.6, §2014:9.3.6: "it is the class of
 /// the actual object referenced at runtime that is used in resolving a method invocation to a particular method implementation").
 /// A class with several methods of one name and different method resolution signatures presents them under one CLR member, which asks
 /// <see cref="Select"/> which of them the invocation binds; every other class's member runs its one method. The class may be compiled after the
@@ -71,7 +71,7 @@ public sealed class MethodInvocation(string elementary, string group, Activation
         return ManagedPointer<string>.OverField(() => value ??= _bound is { } kinds && kinds[parameter] == otherKind ? other : described, v => value = v);
     }
 
-    /// <summary>⛔ THE METHOD OF THE NAME THAT <paramref name="invocation"/> BINDS (§2023:9.3.6 steps 1 to 6): the position, in the order the classes are
+    /// <summary>The METHOD OF THE NAME that <paramref name="invocation"/> binds (§2023:9.3.6 steps 1 to 6): the position, in the order the classes are
     /// inspected, of the first of the <paramref name="candidates"/> methods that is an exact match, else of the first that matches; EC-OO-METHOD
     /// when none does. <paramref name="kinds"/> holds the kind of each parameter of each method, one method after another, and
     /// <paramref name="returning"/> the description of each method's returning item when the methods can describe it differently: it has to match (rules 6 and 7) and

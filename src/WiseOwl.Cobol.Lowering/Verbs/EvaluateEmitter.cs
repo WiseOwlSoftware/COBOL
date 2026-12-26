@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="EmitContext"/>).</summary>
 internal sealed class EvaluateEmitter(ConditionRenderer cond, IStatementSink statements, DebugTriggerEmitter debug, DispatchState dispatch)
 {
-    /// <summary>EVALUATE → a chained <c>if / else if / else</c> (ISO §2023:14.9.13.4 GR1–3: the WHEN arms are tested in source order, the FIRST true arm's statements run, WHEN OTHER is
-    /// the else tail; no arm matching = no statements). The matches were composed at bind time (DESIGN §5.3 — no dispatch tables, readable generated C#): each arm's phrases are OR-ed
+    /// <summary>EVALUATE → a chained <c>if / else if / else</c> (ISO §2023:14.9.13.4 GR1-3: the WHEN arms are tested in source order, the FIRST true arm's statements run, WHEN OTHER is
+    /// the else tail; no arm matching = no statements). The matches were composed at bind time (no dispatch tables, readable generated C#): each arm's phrases are OR-ed
     /// in source order, as short-circuit tests.</summary>
     public ImmutableArray<EmitStmt> Emit(BoundEvaluate ev)
     {
@@ -32,10 +32,10 @@ internal sealed class EvaluateEmitter(ConditionRenderer cond, IStatementSink sta
             tests.Add(b.Chain(LogicalOp.OrElse, terms));
             thens.Add(b.Block(statements.EmitStatementList(arm.Statements).Statements));
         }
-        // ⛔ THE "ONLY WHEN OTHER" ARM IS NOW UNREACHABLE FROM SOURCE, AND IT IS NOT WHERE THE BUG WAS. §2023:14.9.13.2's outer `{ … } …` group is unbracketed, so an EVALUATE has at least
-        // one WHEN phrase with its imperative-statement-1 and the grammar enforces it — `Whens` cannot be empty for any statement the parser produces. The arm stays because an else with no
-        // if is no statement, and it is CORRECT rather than merely tolerated: a skipped selection subject (a compile-time COBOL1639 and two fatal exception conditions) would come from the
-        // BINDER's lazy subject slot, not from this shortcut, and GR3's evaluation is a bind-time PRE-op ahead of the whole chain (EvaluateBinder.Bind).
+        // The "ONLY WHEN OTHER" arm is now unreachable from source, and it is not where the bug was. §2023:14.9.13.2's outer `{ … } …` group is unbracketed, so an EVALUATE has at least
+        // one WHEN phrase with its imperative-statement-1 and the grammar enforces it: `Whens` cannot be empty for any statement the parser produces. The arm stays because an else with no
+        // if is no statement, and it is correct rather than merely tolerated: a skipped selection subject (a compile-time COBOL1639 and two fatal exception conditions) would come from the
+        // binder's lazy subject slot, not from this shortcut, and GR3's evaluation is a bind-time PRE-op ahead of the whole chain (EvaluateBinder.Bind).
         Block? other = ev.Other is { } o ? b.Block(statements.EmitStatementList(o).Statements) : null;
         if (tests.Count == 0) return other?.Statements ?? [];
         If chain = b.If(tests[^1], thens[^1], other);

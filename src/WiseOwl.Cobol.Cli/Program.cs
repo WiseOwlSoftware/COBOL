@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// The <c>cobol</c> command-line driver: a thin shell over <see cref="CompilerDriver"/> — it parses arguments
+/// The <c>cobol</c> command-line driver: a thin shell over <see cref="CompilerDriver"/>, it parses arguments
 /// (via <c>System.CommandLine</c>, Microsoft's first-party parser), prints diagnostics, optionally runs the
 /// compiled program, and maps the compile outcome to a process exit code. All compilation logic lives in the
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Cli;
 /// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std YEAR] [--permissive]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
-/// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]</c>. Every value option accepts BOTH <c>--opt value</c> and <c>--opt=value</c>; no
+/// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]</c>. Every value option accepts both <c>--opt value</c> and <c>--opt=value</c>; no
 /// option can swallow a following flag. The generated C# is written next to the output assembly
 /// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable.
 /// </remarks>
@@ -30,7 +30,7 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        // ⛔ BEFORE ANYTHING IS WRITTEN. Diagnostics carry ISO citations — `(ISO §2023:11.10.3 SR5–6)` — and on a
+        // Before anything is written. Diagnostics carry ISO citations (`(ISO §2023:11.10.3 SR5–6)`) and on a
         // default Windows console (cp437) the section sign left this process as the single byte 0x15 and the
         // en dash as '-', in every redirected capture and every CI log, because this entry point never set an
         // encoding while WiseOwl.Cobol.Runtime's did (the two-arm dispatch with one arm fixed). One
@@ -64,7 +64,7 @@ internal static class Program
     /// compiler's code nor the COBOL source is at fault.</summary>
     internal const int DeploymentFaultExitCode = 72;
 
-    /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
+    /// <summary>The one last line of DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
     /// all start from <see cref="Main"/>, and an exception a compiler pass throws would otherwise surface as the runtime's raw unhandled-exception
     /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
     /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
@@ -120,7 +120,7 @@ internal static class Program
     /// <summary>The name of the parse-reading batch command, the other such verb.</summary>
     internal const string PointsBatchName = "points-batch";
 
-    /// <summary>⛔ THE ONE ROUTE FROM A COMMAND LINE TO ITS PARSE. The compile and the batch check are
+    /// <summary>The one route from a command line to its parse. The compile and the batch check are
     /// two verbs, not a command and its child: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so while check-batch was a subcommand of
     /// the compile root its help listed <c>&lt;source&gt;</c> and printed <c>cobol &lt;source&gt; check-batch
@@ -157,7 +157,7 @@ internal static class Program
         {
             Description = "Enable NIST CCVS placeholder preprocessing; the optional test name defaults to the "
                 + "source file's base name.",
-            Arity = ArgumentArity.ZeroOrOne,   // the name is optional — `--nist` alone is legal
+            Arity = ArgumentArity.ZeroOrOne,   // the name is optional: `--nist` alone is legal
             HelpName = "NAME",
         };
         // A STRING option whose one validator owns both the accepted spellings and the message, like every
@@ -191,8 +191,8 @@ internal static class Program
         {
             Description = "Run the compiled assembly after a successful compile.",
         };
-        // kb/Work PB803: the DISPLAY over-punch convention, Annex A.1 items 177/178.
-        // A REPRESENTATION option, orthogonal to --std/--permissive — every edition grants the same latitude
+        // The DISPLAY over-punch convention, Annex A.1 items 177/178.
+        // A representation option, orthogonal to --std/--permissive: every edition grants the same latitude
         // (ISO §2023:13.18.52.4 GR4 / GR5 b). An unknown value is refused by the parser exactly as --std's is: a CLI
         // argument error, never a COBOL#### source diagnostic (nothing about the SOURCE is wrong).
         var signEncodingOption = new Option<string?>("--sign-encoding")
@@ -207,9 +207,9 @@ internal static class Program
                 result.AddError($"--sign-encoding must be one of {string.Join(", ", ZonedSign.OptionSpellings)} (got {v}).");
         });
 
-        // kb/Work PB3467: the form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
+        // The form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
         // §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; the default follows GnuCOBOL 3.2.0 (the
-        // decimal point, a leading sign) and `digits` keeps the digit image. A REPRESENTATION option, orthogonal to
+        // decimal point, a leading sign) and `digits` keeps the digit image. A representation option, orthogonal to
         // --std/--permissive, refused by the parser when unknown exactly as --sign-encoding's value is.
         var numericDisplayOption = new Option<string?>("--numeric-display")
         {
@@ -226,7 +226,7 @@ internal static class Program
 
         // The reference format the source starts in. ISO §2023:7.3.24.3 GR2 makes FIXED form the default;
         // free form and the structural auto-detection are the implementor-defined selection mechanism §2023:4.2.10 GR3
-        // requires for a nonstandard behavior (docs/CONFORMANCE.md DOC-A.1-158). A >>SOURCE FORMAT directive in the
+        // requires for a nonstandard behavior (docs/conformance DOC-A.1-158). A >>SOURCE FORMAT directive in the
         // text switches the format whichever one it started in. An unknown value is a CLI argument error.
         var sourceFormatOption = new Option<string?>("--source-format")
         {
@@ -241,7 +241,7 @@ internal static class Program
                     + $"{string.Join(", ", InitialReferenceFormatOption.OptionSpellings)} (got {v}).");
         });
 
-        // kb/Work PB6834: the code generator a compilation uses (Backends.Create). Its spellings are BackendNames', the one set a
+        // The code generator a compilation uses (Backends.Create). Its spellings are BackendNames', the one set a
         // refusal diagnostic and the manual name; an unknown value is a CLI argument error naming every shipped back end.
         var backendOption = new Option<string?>("--backend")
         {
@@ -253,14 +253,14 @@ internal static class Program
             HelpName = string.Join("|", BackendNames.All),
         };
 
-        // kb/Work PB6855: write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
-        // back end does once it prints the emit tree (PB6838 P3); until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
+        // Write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
+        // back end does once it prints the emit tree; until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
         var emitCSharpOption = new Option<bool>("--emit-csharp")
         {
             Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
         };
 
-        // kb/Work PB6848: the emit tree the C# back end lowered (DESIGN-emit-tree.md §6), written beside the assembly as BASE.tree.txt. A debugging
+        // The emit tree the C# back end lowered, written beside the assembly as BASE.tree.txt. A debugging
         // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
         var emitTreeOption = new Option<bool>("--emit-tree")
         {
@@ -268,7 +268,7 @@ internal static class Program
             Hidden = true,
         };
 
-        // ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
+        // ISO §2023:4.2.10: "An implementation shall provide a warning mechanism that optionally may be
         // invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group."
         // This is that mechanism. It is a pure opt-in: without it a compile prints exactly what it printed before.
         var flagExtensionsOption = new Option<bool>("--flag-extensions")
@@ -295,9 +295,9 @@ internal static class Program
                     result.AddError($"--suppress: {problem}.");
         });
 
-        // ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // ISO §2023:4.2.2: the warning mechanism "shall provide a suboption for selection or suppression of
         // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
-        // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
+        // 9.3.8.2.3, Conformance between interfaces". This is that suboption:
         // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
         // defines no result for a nonconforming activation. An unknown value is a CLI argument error.
         var conformanceCheckingOption = new Option<string?>("--conformance-checking")
@@ -316,9 +316,9 @@ internal static class Program
                 + "write, listing) and each bind pass's time to standard error after the compile.",
         };
 
-        // ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
-        // update the external repository when a compilation unit is compiled." This is that mechanism
-        // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
+        // ISO §2023:8.13: "The implementor shall provide a mechanism that allows the user to specify whether to
+        // update the external repository when a compilation unit is compiled." This is that mechanism:
+        // on (the default) writes every published unit's signature into the module, off
         // writes its index and unit identities only. An unknown value is a CLI argument error.
         var repositoryUpdateOption = new Option<string?>("--repository-update")
         {
@@ -329,7 +329,7 @@ internal static class Program
         };
         repositoryUpdateOption.Validators.Add(result => ValidateOnOff(result, "--repository-update"));
 
-        // The external repository the compilation reads (DESIGN-external-repository §9.3; Annex A.1 item 66):
+        // The external repository the compilation reads (Annex A.1 item 66):
         // a REPOSITORY specifier the compilation group cannot answer is looked for in the --repository directories in the
         // order given (by default the output directory), then in the --reference assemblies in order (ISO §2023:12.3.8.4 GR10c) /
         // GR11 c)). A place that does not exist is REPO-10 (a bind diagnostic, with every other).
@@ -350,9 +350,9 @@ internal static class Program
             AllowMultipleArgumentsPerToken = false,
             HelpName = "FILE.dll",
         };
-        // ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to flag differences
+        // ISO §2023:8.13: "The implementor shall provide a mechanism that allows the user to specify whether to flag differences
         // in prototypes and definitions in the compilation group from the information in the external repository."
-        // (DESIGN-external-repository §9.2, REPO-9.)
+        // (REPO-9.)
         var repositoryCheckOption = new Option<string?>("--repository-check")
         {
             Description = "Whether the compilation flags a program or function whose signature differs from the information "
@@ -362,8 +362,8 @@ internal static class Program
         };
         repositoryCheckOption.Validators.Add(result => ValidateOnOff(result, "--repository-check"));
         // Whether a published class that is not FINAL carries its definition, so that a module compiled later can copy it into a
-        // subclass of several superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; DESIGN-external-repository §0 item 10). The
-        // definition is the publisher's source text, so it is the publisher's choice, off by default (docs/OO_DESIGN.md, "A copy of an imported class", R1).
+        // subclass of several superclasses. The
+        // definition is the publisher's source text, so it is the publisher's choice, off by default.
         var repositoryDefinitionsOption = new Option<string?>("--repository-definitions")
         {
             Description = "Whether each published class that is not FINAL carries its definition (its source text after COPY and "
@@ -372,7 +372,7 @@ internal static class Program
         };
         repositoryDefinitionsOption.Validators.Add(result => ValidateOnOff(result, "--repository-definitions"));
 
-        // The source listing (DESIGN-listing.md section 8). §1985:IV.7.1 requires "an output listing of the source
+        // The source listing. §1985:IV.7.1 requires "an output listing of the source
         // program in reference format" of each compiler, so it is ON by default at --std 85; the later editions leave it to the
         // implementor (§2023:7.3.18.3 GR1), so it is produced there on request. Every value is checked here, an argument error.
         var listingOption = new Option<string?>("--listing")
@@ -449,7 +449,7 @@ internal static class Program
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
         };
-        // Two options together (DESIGN-listing.md section 8): a listing written to standard output is written in one format.
+        // Two options together: a listing written to standard output is written in one format.
         root.Validators.Add(result =>
         {
             if (result.GetValue(listingFormatOption) is { Length: > 0 } named
@@ -459,7 +459,7 @@ internal static class Program
 
         root.Validators.Add(result =>
         {
-            // THE ONE JUDGE OF THE SELECTION (kb/Work PB6855): the option when it is given, else the variable. A name that is no back end is an error naming its
+            // The one judge of the selection: the option when it is given, else the variable. A name that is no back end is an error naming its
             // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent auto. An option with no argument is the option's own error, and the
             // variable is judged in its place.
             var named = result.GetResult(backendOption);
@@ -485,35 +485,35 @@ internal static class Program
             string? nistName = nistEnabled
                 ? parse.GetValue(nistOption) ?? Path.GetFileNameWithoutExtension(source)
                 : null;
-            // --std wins when given; else the NIST CCVS corpus is COBOL-85, otherwise the latest edition (DEVLOG 519).
-            // The validator above has already refused any other spelling, so a false here can only be the ABSENT option.
+            // --std wins when given; else the NIST CCVS corpus is COBOL-85, otherwise the latest edition.
+            // The validator above has already refused any other spelling, so a false here can only be the absent option.
             int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
                 : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
             // The composition root's one construction of the edition: validated here, carried as a value from here on.
             var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption));
 
             // The validator above has already refused any unparseable value, so a false here can only be the
-            // ABSENT option — the documented IBM default (kb/Work PB803).
+            // absent option: the documented IBM default.
             _ = ZonedSign.TryParseOption(parse.GetValue(signEncodingOption), out var signEncoding);
-            // Likewise: false can only be the absent option — the decimal form, the documented default.
+            // Likewise: false can only be the absent option, the decimal form, the documented default.
             _ = NumericDisplayFormOption.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
-            // Likewise: false can only be the absent option — fixed form, the standard default.
+            // Likewise: false can only be the absent option, fixed form, the standard default.
             _ = InitialReferenceFormatOption.TryParse(parse.GetValue(sourceFormatOption), out var sourceFormat);
-            // Likewise: false can only be the absent option — on, the documented default (DESIGN-external-repository §9.1).
+            // Likewise: false can only be the absent option, on, the documented default.
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
-            // Likewise: on, the documented default (DESIGN-external-repository §9.2).
+            // Likewise: on, the documented default.
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
-            // Likewise: off is the documented default (docs/OO_DESIGN.md, "A copy of an imported class", R1), and an absent option parses as false.
+            // Likewise: off is the documented default, and an absent option parses as false.
             bool repositoryDefinitions = TryParseOnOff(parse.GetValue(repositoryDefinitionsOption), out bool definitionsOn) && definitionsOn;
             // Likewise: on, the documented default.
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
-            // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
+            // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end): a parse it refused never reaches here.
             BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), backendVariable, out string? backendProblem)
                 ?? throw new InvalidOperationException($"the parser accepted a back end selection it cannot resolve: {backendProblem}");
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
-            // The listing (DESIGN-listing.md section 8): --listing off wins; a bare --listing, --listing on, or any other listing
+            // The listing: --listing off wins; a bare --listing, --listing on, or any other listing
             // option asks for one; otherwise the edition decides (on at 85, §1985:IV.7.1).
             string? output = parse.GetValue(listingOutputOption);
             int? pageLength = parse.GetValue(listingPageLengthOption), pageWidth = parse.GetValue(listingPageWidthOption);
@@ -542,15 +542,15 @@ internal static class Program
                 parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption), repositoryDefinitions);
         }
 
-        // The root's OWN action: a bare `cobol <source>` compiles.
+        // The root's own action: a bare `cobol <source>` compiles.
         root.SetAction(parse => RunCompile(Resolve(parse)));
 
         return (root, Resolve);
     }
 
     /// <summary>The batch-check verb's own command tree, <c>cobol check-batch &lt;manifest&gt;</c> (see <see cref="Parse"/>):
-    /// a no-emit BATCH check (the INV-1 continuity sweep fast path) that parses, edition-validates and bind-checks many
-    /// (source, edition) entries in ONE warm process, skipping the Roslyn backend and the ~2 s-per-file <c>dotnet</c>
+    /// a no-emit batch check (the INV-1 continuity sweep fast path) that parses, edition-validates and bind-checks many
+    /// (source, edition) entries in one warm process, skipping the Roslyn backend and the ~2 s-per-file <c>dotnet</c>
     /// cold start that made the sweep ~1400 cold full compiles. Its root carries no argument, so the usage line and the
     /// grammar are exactly the subcommand's.</summary>
     internal static RootCommand BuildCheckBatchParser()
@@ -662,11 +662,11 @@ internal static class Program
         "Parse + edition-validate + bind-check many (source, edition) entries in one process (no Roslyn emit).";
 
     /// <summary>Parse + edition-validate + bind-check every entry of a TSV manifest in one warm process, in
-    /// parallel (CompilerDriver.Compile is proven concurrency-safe — ConcurrentCompilationTests). Each entry
+    /// parallel (CompilerDriver.Compile is proven concurrency-safe, ConcurrentCompilationTests). Each entry
     /// uses the no-emit CheckOnly path (no Roslyn backend, no file writes), so what were ~1400 cold-`dotnet`
     /// full compiles collapse to a single parallel in-process pass. Prints one `source&lt;TAB&gt;std&lt;TAB&gt;
-    /// PASS|FAIL` line per entry and always exits 0 — the per-entry verdicts are the output the caller aggregates
-    /// (e.g. scripts/version-continuity-sweep.sh classifies SKIP85 / OK / BREAKS).</summary>
+    /// PASS|FAIL` line per entry and always exits 0: the per-entry verdicts are the output the caller aggregates
+    /// (e.g. scripts/version-continuity-sweep.sh classifies SKIP85 / OK / breaks).</summary>
     private static int RunCheckBatch(string manifestPath)
     {
         if (!File.Exists(manifestPath))
@@ -709,7 +709,7 @@ internal static class Program
     /// <summary>The edition of the NIST CCVS corpus, <c>--nist</c>'s default <c>--std</c>: the suite is COBOL-85's.</summary>
     internal const int NistEdition = 85;
 
-    /// <summary>The <c>--std</c> spellings at which the listing is on (or off) by default — <see cref="EditionInfo.RequiresSourceListing"/>
+    /// <summary>The <c>--std</c> spellings at which the listing is on (or off) by default: <see cref="EditionInfo.RequiresSourceListing"/>
     /// read over <see cref="EditionInfo.All"/>, so the help text cannot drift from the default it describes.</summary>
     private static string ListingDefault(bool on)
     {
@@ -754,7 +754,7 @@ internal static class Program
             result.AddError($"{option} must be one of {string.Join(", ", OnOffSpellings)} (got {v}).");
     }
 
-    /// <summary>The options <see cref="CompilerDriver"/> compiles with for a resolved command line: the ONE mapping from
+    /// <summary>The options <see cref="CompilerDriver"/> compiles with for a resolved command line: the one mapping from
     /// <see cref="CliOptions"/> to <see cref="CompilerDriver.Options"/>, so the conformance suite's in-process runner and its
     /// <c>run.py</c> drift test read the options the command line means from here.</summary>
     internal static CompilerDriver.Options ToDriverOptions(CliOptions options) => new(
@@ -765,10 +765,10 @@ internal static class Program
         ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
         Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions);
 
-    /// <summary>What a compile prints, and the exit code it ends with: the ONE rendering of a <see cref="CompilerDriver.Result"/> as the
+    /// <summary>What a compile prints, and the exit code it ends with: the one rendering of a <see cref="CompilerDriver.Result"/> as the
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
-    /// each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
-    /// users see them without a failing build, P2.1; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
+    /// each to the stream it names; every warning, indented, on standard error always, success or failure, so migration
+    /// users see them without a failing build; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
     /// (<see cref="ExitCode"/>). The conformance suite's replay renders the in-process compiler's result through this
     /// too, so what <c>run.py</c> reads of a replayed compile is what it reads of the command's.</summary>
     internal static int Report(CompilerDriver.Result result, TextWriter output, TextWriter error)
@@ -805,7 +805,7 @@ internal static class Program
             if (BackendLine(options.Backend, result) is { } line) Console.Error.WriteLine(line);
         }
 
-        // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
+        // `--listing-output -`: the one format requested goes to standard output, before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed
         // through Console.Out, the process's one standard output writer, whose encoding StandardStreams.EnsureUtf8 set from Main:
         // UTF-8 when redirected (the bytes the format's file would hold), the console's wide characters otherwise.
@@ -817,7 +817,7 @@ internal static class Program
 
         if (options.Run && result.Library)
         {
-            // A group with no main program is a library (DESIGN-external-repository §7.2): there is nothing to launch.
+            // A group with no main program is a library: there is nothing to launch.
             Console.Error.WriteLine($"error: --run: {result.OutputDll} is a library (the source has no program to run as "
                 + "the main program); a .NET host calls its host entries.");
             return LibraryRunExitCode;
@@ -833,7 +833,7 @@ internal static class Program
             ? $"error: backend compilation failed (generated source at {generatedSourcePath}):"
             : "error: backend compilation failed:";
 
-    /// <summary>The line that introduces a back end's refusal of a program it does not compile yet (kb/Work PB6834): the program
+    /// <summary>The line that introduces a back end's refusal of a program it does not compile yet: the program
     /// is legal and the compiler is not wrong, so the line says neither.</summary>
     internal const string BackendRefusalHeadline = "error: the selected back end does not compile this program:";
 
@@ -843,9 +843,9 @@ internal static class Program
 
     /// <summary>The process exit code of a compile outcome, POSIX sysexits: 0 success, 66 no input, 73 an output that cannot be
     /// created (a path naming no file in a directory, or a file the host refuses to write), 65 a data/format
-    /// error IN THE SOURCE (a parse error or a binding/conformance diagnostic — the program is wrong), 70 an internal
-    /// software error (the backend refused the C# this compiler generated — the compiler is wrong), 69 a service that is
-    /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet, kb/Work PB6834;
+    /// error IN THE SOURCE (a parse error or a binding/conformance diagnostic, the program is wrong), 70 an internal
+    /// software error (the backend refused the C# this compiler generated, the compiler is wrong), 69 a service that is
+    /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet;
     /// the program is legal and another back end compiles it). Every outcome
     /// is named and an unnamed one throws, never a silent 70: the binding phase's refusal of the source once fell to
     /// that default and reported a wrong program as a compiler failure.</summary>

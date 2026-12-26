@@ -24,7 +24,7 @@ internal sealed class CldrImportExpander(List<string> unsupported)
         {
             if (rule is CldrImportRule imp)
             {
-                // Exactly the named type along the imported locale's chain: a type the chain lacks is NOT
+                // Exactly the named type along the imported locale's chain: a type the chain lacks is not
                 // replaced by the locale's default collation (a misspelt [import es-u-co-tradtional] would
                 // otherwise splice es/standard in silently).
                 if (CldrLocaleLoader.FindCollation(imp.Import.LocaleTag, imp.Import.Type) is not (var found, var imported))
@@ -32,7 +32,7 @@ internal sealed class CldrImportExpander(List<string> unsupported)
                     unsupported.Add($"line {rule.Line}: {imp} — no such collation; nothing imported");
                     continue;
                 }
-                // A collation already being expanded: a rule-level problem of THIS import, listed like the missing
+                // A collation already being expanded: a rule-level problem of this import, listed like the missing
                 // type above (it must not throw NotSupportedException past Run's per-rule catch).
                 if (_importing.Contains(ImportKey(imported, found.Tag)))
                 {

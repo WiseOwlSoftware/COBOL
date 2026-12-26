@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ WHETHER A MODULE READS OR WRITES AN OPERATIONAL SIGN BY ITS <c>--sign-encoding</c> (<see cref="ModuleRepresentation"/>), asked of the
+/// Whether a module reads or writes an operational sign by its <c>--sign-encoding</c> (<see cref="ModuleRepresentation"/>), asked of the
 /// module's own tree: a <c>NumProfile</c> of a signed character-form item whose sign shares a position with a digit, whoever declares the item (the
 /// module's data, a file's record plan, a report's counter, the record of a CALL's literal, a formal of an imported method), or a call that is given the encoding. The one
 /// answer the module's repository record and its registration both state, so a data description that no code reads and code that no

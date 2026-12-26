@@ -60,14 +60,14 @@ internal readonly record struct ArgumentSender(Place? Place, BoundOperand? Value
     };
 }
 
-/// <summary>⛔ THE RECORD OF A KNOWN FORMAL PARAMETER, FILLED BY THE ACTIVATING ELEMENT (ISO §2023:14.2.3 GR9, GR10; §2023:14.8.2.3.3): the ONE decision of which statement fills it
-/// (<see cref="FillOf"/>) and the ONE value that statement gives it, for a CALL, a function reference and an INVOKE alike. The caller keeps only how its lane carries the value: a
+/// <summary>The RECORD of a known formal parameter, filled by the activating element (ISO §2023:14.2.3 GR9, GR10; §2023:14.8.2.3.3): the one decision of which statement fills it
+/// (<see cref="FillOf"/>) and the one value that statement gives it, for a CALL, a function reference and an INVOKE alike. The caller keeps only how its lane carries the value: a
 /// CALL and a function wrap it in a <c>CobolArg</c> (<c>CallArgumentRenderer</c>), an INVOKE in the typed cell or view the method's signature takes (<c>InvokeArgumentEmitter</c>).
 /// <para>What the activated unit registers for an argument its activating element could not land (<see cref="BoundaryItemNodes.RegisterFormal"/>) asks <see cref="FillOf"/> too, so the
 /// two ends of a crossing cannot disagree about a formal.</para></summary>
 internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcState ecState, MovedRecordBuilder records, PtrEmitter ptr)
 {
-    /// <summary>⛔ THE ONE TEST OF WHICH STATEMENT FILLS A FORMAL'S RECORD (<see cref="RecordFill"/>).</summary>
+    /// <summary>The one test of which statement fills a formal's RECORD (<see cref="RecordFill"/>).</summary>
     public static RecordFill FillOf(DataItem formal) =>
         formal.IsPlainGroup ? RecordFill.GroupMove
         : formal.Pic is { IsClassNumeric: true } ? RecordFill.Compute
@@ -99,9 +99,9 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         };
     }
 
-    /// <summary>⛔ THE CHARACTERS OF A LITERAL OR A FUNCTION'S VALUE AT ITS OWN LENGTH, which an ANY LENGTH formal takes: n is "the length of the corresponding argument"
+    /// <summary>The characters of a literal or a function's value at its own length, which an ANY LENGTH formal takes: n is "the length of the corresponding argument"
     /// (§2023:13.18.2.4 GR1b), never the one symbol of the formal's PICTURE, and the record "a data item of the same category, usage, and length as the argument"
-    /// (§2023:14.2.3 GR9). A numeric literal has a position for every digit written and a function's value one for every digit of its text (docs/CONFORMANCE.md DOC-A.1-92), so
+    /// (§2023:14.2.3 GR9). A numeric literal has a position for every digit written and a function's value one for every digit of its text (docs/conformance DOC-A.1-92), so
     /// a call the binder folded and the same call evaluated at run time are of one length; the sign of a negative one is over-punched
     /// (<see cref="NumericText.SignedDigits"/>).</summary>
     private EmitExpr OwnLength(BoundOperand argument)
@@ -118,9 +118,9 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         };
     }
 
-    /// <summary>The storage image <paramref name="sender"/> gives a PLAIN GROUP formal (§2023:14.9.25.4 GR4: "no conversion of data from one form of internal representation to
+    /// <summary>The storage image <paramref name="sender"/> gives a plain GROUP formal (§2023:14.9.25.4 GR4: "no conversion of data from one form of internal representation to
     /// another"), at the sender's own size, or null when the formal is no plain group or the argument's own carrier already is its image. The one codec of a MOVE to the group
-    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of an item of USAGE BIT or NATIONAL, of a literal (docs/CONFORMANCE.md D-B3, D-B4) and of the value of a
+    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of an item of USAGE BIT or NATIONAL, of a literal (docs/conformance D-B3, D-B4) and of the value of a
     /// function or of a counter register: its digits.</summary>
     /// <param name="sender">The argument.</param>
     /// <param name="formal">The formal parameter.</param>
@@ -142,7 +142,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         int? width = FillWidth(formal);
         return fill switch
         {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule LongText.Repeated states.
+            // §2023:8.3.3.6.4 GR2's repetition is the one runtime rule LongText.Repeated states.
             BoundAllLiteral all => width is { } w ? LongText.Repeated(b, all.Literal, w) : b.Constant(Text, all.Literal),
             BoundFigurative fig => b.New(RuntimeRefs.String.New_Char_Int32,
                 b.Constant(new PrimitiveType(Primitive.Char), formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal)),
@@ -155,7 +155,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     /// window (<see cref="BoundaryFacts.BoundaryImageWidth"/>, the width the callee's carrier and the INVOKE argument window use), so the fill and the window cannot disagree: an
     /// alphanumeric group's record image width, a bit / national group's as-if position count (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
     /// item"), a non-numeric elementary item's character positions.
-    /// <para>An OCCURS DEPENDING group needs no run-time extent: GR9 allocates the record at the MAXIMUM length, which is the record image width. A VARIABLE-LENGTH group
+    /// <para>An OCCURS DEPENDING group needs no run-time extent: GR9 allocates the record at the maximum length, which is the record image width. A VARIABLE-LENGTH group
     /// (§2023:8.5.1.12) has no fixed record at all, and needs none, because §2023:8.5.1.12.1 bars any move into it from an operand that is not a compatible group, which
     /// <c>ParameterConformance</c> reports at bind.</para></summary>
     private static int? FillWidth(DataItem? formal) =>
@@ -166,11 +166,11 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         : BoundaryFacts.BoundaryImageWidth(formal);
 
     /// <summary>The record filled from a BOOLEAN value: a BY CONTENT boolean-expression-1 or boolean literal-2.
-    /// <para>⛔ An ANY LENGTH formal takes the value at its own length: §2023:13.18.2.3 SR1 admits the picture symbol '1' as well as 'N' and 'X', and §2023:13.18.2.4 GR1b makes n "the
+    /// <para>An ANY LENGTH formal takes the value at its own length: §2023:13.18.2.3 SR1 admits the picture symbol '1' as well as 'N' and 'X', and §2023:13.18.2.4 GR1b makes n "the
     /// length of the corresponding argument", not the one symbol the PICTURE spells. Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE with the argument as its sending
     /// operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, of the length §2023:8.8.2 GR10 gives the expression) and the record is the MOVE's own: a BOOLEAN
     /// receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or NATIONAL one in spaces with the boolean characters moved as they are (§2023:14.9.25.4 GR6a:
-    /// "If the sending item is of class boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6: `B"10"` into PIC XBX is "1 0"),
+    /// "If the sending item is of class boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one edits them (GR6: `B"10"` into PIC XBX is "1 0"),
     /// and a JUSTIFIED one right-justifies. A plain GROUP formal takes the characters as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width,
     /// space-filled. A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
     private EmitExpr Boolean(BoundBoolExpr value, DataItem formal)
@@ -188,7 +188,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     // ── The COMPUTE ────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE RESULTANT OF THE COMPUTE that fills a numeric formal's record: an arithmetic expression sent there is evaluated for the formal's description
+    /// <summary>The resultant OF THE COMPUTE that fills a numeric formal's record: an arithmetic expression sent there is evaluated for the formal's description
     /// (<see cref="ReceiverContext.Of"/>), truncating, never receiver-less at the 6-digit working scale, so a quotient lands at the formal's fraction digits (`1 / 3` into
     /// PIC S9(5)V9(20) is not cut to 6 places). Checking is the activating element's EC-SIZE state.</summary>
     public ReceiverContext ComputeResultant(PicInfo formalPic) =>

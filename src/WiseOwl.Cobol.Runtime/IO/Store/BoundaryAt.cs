@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>When a reservation meets the format's last page (2.2.1.9): the changing statement's BOUNDARY is at its
+/// <summary>When a reservation meets the format's last page (2.2.1.9): the changing statement's boundary is at its
 /// reservation, before its claim, and a retirement (a promotion, an OPEN's fence: no '24', its claim already taken) is
 /// refused only at the page it writes past the end (<see cref="PageOrigin.Beyond"/>).</summary>
 internal enum BoundaryAt

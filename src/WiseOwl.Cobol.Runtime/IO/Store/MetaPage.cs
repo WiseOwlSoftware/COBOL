@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal enum StoreFormat
 {
     /// <summary>The file holds no bytes (or the host would not let this process read them). It records no
-    /// records and therefore no attribute, so it can misread nothing and contradicts nothing — the ONE
+    /// records and therefore no attribute, so it can misread nothing and contradicts nothing: the one
     /// tolerated shape that is not a §2023:14.9.27.4 GR10 conflict.</summary>
     Empty,
 
@@ -18,13 +18,13 @@ internal enum StoreFormat
     /// file's §2023:9.1.6 fixed file attributes.</summary>
     Described,
 
-    /// <summary>Bytes that are not a paged store this build understands — a file some other tool wrote, a plain
+    /// <summary>Bytes that are not a paged store this build understands: a file some other tool wrote, a plain
     /// sequential file opened through a keyed description, or a store of an earlier format (the whole-store image of
     /// format 5 included; no reader of it is kept, 2.2.1.3 decision 1). It is not a store this processor can interpret,
-    /// so GR10's answer is '39': LOUD, where reading it would be a silent misread.</summary>
+    /// so GR10's answer is '39': loud, where reading it would be a silent misread.</summary>
     Foreign,
 
-    /// <summary>A paged store (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4) one of whose three meta pages
+    /// <summary>A paged store one of whose three meta pages
     /// carries this format's magic but whose meta pages name no state (<see cref="MetaSlots.Basis"/>): the store's own format,
     /// damaged beyond what it can repair. It is not a fixed-attribute conflict ('39'); the adoption rule answers it with §2023:9.1.13.6 GR1's
     /// '30' (2.2.1.6 R6 step 1).</summary>
@@ -36,16 +36,16 @@ internal enum StoreFormat
     Message,
 }
 
-/// <summary>A META page of the paged keyed store (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4): pages 0 and 1
-/// are the two COMMITTED slots, written alternately by promotions, and page 2 is the WORK slot, written by every
+/// <summary>A meta page of the paged keyed store: pages 0 and 1
+/// are the two committed slots, written alternately by promotions, and page 2 is the work slot, written by every
 /// statement that changes the file (2.2.1.6, 2.2.1.15). One encoder (<see cref="Encode"/>) and one decoder
 /// (<see cref="Decode"/>); <see cref="Describes"/> is the §2023:14.9.27.4 GR10 read of the attributes the file records.
 /// <para>The layout after the 32-byte page header: the magic <c>CBNFSTR</c> and the format version, the store's
 /// <see cref="StoreKind"/> (the organization byte <c>R</c>, <c>I</c> or <c>M</c>, then a file's §2023:9.1.6 attributes: record
 /// type, minimum and maximum record size, key count; the message store writes <c>F</c>, 0, 0 and 0 there), the coherence
-/// <see cref="Generation"/>, the three mints, the page count, the five root POINTERS, the base
+/// <see cref="Generation"/>, the three mints, the page count, the five root pointers, the base
 /// (<see cref="CommittedGeneration"/>), the flags byte whose bit 0 is <see cref="Promoting"/>,
-/// <see cref="Committing"/>, and from offset 169 each key's descriptor (<see cref="WriteKeyDescriptor"/>, the ONE key
+/// <see cref="Committing"/>, and from offset 169 each key's descriptor (<see cref="WriteKeyDescriptor"/>, the one key
 /// codec), an alternate key's descriptor followed by the POINTER to its tree.</para></summary>
 internal sealed record MetaPage(
     StoreKind Kind,
@@ -64,13 +64,13 @@ internal sealed record MetaPage(
     PagePointer HoldingsRoot,
     IReadOnlyList<PagePointer> AlternateRoots)
 {
-    /// <summary>The first COMMITTED slot.</summary>
+    /// <summary>The first committed slot.</summary>
     public const uint SlotA = 0;
 
-    /// <summary>The second COMMITTED slot.</summary>
+    /// <summary>The second committed slot.</summary>
     public const uint SlotB = 1;
 
-    /// <summary>The WORK slot.</summary>
+    /// <summary>The work slot.</summary>
     public const uint WorkSlot = 2;
 
     /// <summary>The pages a newly created store holds: the three meta pages.</summary>
@@ -83,7 +83,7 @@ internal sealed record MetaPage(
     public const byte FormatVersion = 6;
 
     /// <summary>The most segments a key descriptor may declare: the decoder's bound on a count it reads before trusting
-    /// it. A key's segments are data-name-2 operands of ONE clause, each at least one byte of a record, so no declarable
+    /// it. A key's segments are data-name-2 operands of one clause, each at least one byte of a record, so no declarable
     /// key comes near it; a larger count is a descriptor this build did not write.</summary>
     private const int MaxKeySegments = 4096;
 
@@ -118,7 +118,7 @@ internal sealed record MetaPage(
     /// <summary>The flags byte's PROMOTING bit (2.2.1.6 R5).</summary>
     private const byte PromotingFlag = 0x01;
 
-    /// <summary>The empty store's meta for <paramref name="kind"/> — what creation writes to all three slots
+    /// <summary>The empty store's meta for <paramref name="kind"/>, what creation writes to all three slots
     /// (§2023:14.9.27.4 GR18: <i>"After the creation of the file, the file contains no records"</i>).</summary>
     public static MetaPage Empty(StoreKind kind) => new(
         kind, Generation: 0, ReleaseMint: 0, PageCount: MetaPages, TransactionMint: 0,
@@ -184,7 +184,7 @@ internal sealed record MetaPage(
 
     /// <summary>The meta <paramref name="page"/> holds as slot <paramref name="self"/>, or null when it does not
     /// VALIDATE (2.2.1.6 R6: its checksum, its kind, its <c>self</c>, the magic and version, and a layout this build
-    /// writes) — a torn, foreign or never-written slot.</summary>
+    /// writes), a torn, foreign or never-written slot.</summary>
     public static MetaPage? Decode(ReadOnlySpan<byte> page, uint self)
     {
         if (page.Length < PageHeader.PageSize || !PageHeader.ChecksumHolds(page)) return null;
@@ -202,7 +202,7 @@ internal sealed record MetaPage(
         int max = BinaryPrimitives.ReadInt32LittleEndian(page[MaximumOffset..]);
         if (min < 0 || max < 0) return null;
         int keyCount = BinaryPrimitives.ReadUInt16LittleEndian(page[KeyCountOffset..]);
-        // The message store records no file attributes (DESIGN-communication-facility.md §8): an M slot whose record type,
+        // The message store records no file attributes: an M slot whose record type,
         // sizes or key count say otherwise is a slot this build did not write.
         if (message && (page[RecordTypeOffset] != (byte)'F' || min != 0 || max != 0 || keyCount != 0)) return null;
         if (page[FlagsOffset] is not (0 or PromotingFlag)) return null;
@@ -240,13 +240,13 @@ internal sealed record MetaPage(
     }
 
     /// <summary>Whether <paramref name="page"/> carries this format's magic and version at the meta offset, whether or
-    /// not it validates: the test that tells a DAMAGED paged store from a foreign file.</summary>
+    /// not it validates: the test that tells a damaged paged store from a foreign file.</summary>
     public static bool CarriesMagic(ReadOnlySpan<byte> page) =>
         page.Length >= MagicOffset + Magic.Length + 1
         && page.Slice(MagicOffset, Magic.Length).SequenceEqual(Magic)
         && page[MagicOffset + Magic.Length] == FormatVersion;
 
-    /// <summary>The COMMITTED meta among the decoded slots <paramref name="a"/> (page 0) and <paramref name="b"/>
+    /// <summary>The committed meta among the decoded slots <paramref name="a"/> (page 0) and <paramref name="b"/>
     /// (page 1): the valid slot with the higher generation (2.2.1.6 R6 step 1), page 0 on a tie (creation writes both
     /// at generation 0); null when neither validates.</summary>
     public static (MetaPage Meta, uint Slot)? Committed(MetaPage? a, MetaPage? b) => (a, b) switch
@@ -257,12 +257,12 @@ internal sealed record MetaPage(
         ({ } x, { } y) => y.Generation > x.Generation ? (y, SlotB) : (x, SlotA),
     };
 
-    /// <summary>The §2023:9.1.6 fixed file attributes the paged store read through <paramref name="fs"/> records — the read half
+    /// <summary>The §2023:9.1.6 fixed file attributes the paged store read through <paramref name="fs"/> records: the read half
     /// of §2023:14.9.27.4 GR10 (<i>"The implementor defines which of the fixed-file attributes are validated during the execution
     /// of the OPEN statement"</i>). It reads the three meta pages and takes the state the adoption rule takes
     /// (<see cref="MetaSlots.Basis"/>); a file with no bytes is <see cref="StoreFormat.Empty"/>, one whose meta pages carry this
     /// format's magic but name no state is <see cref="StoreFormat.Damaged"/> (the adoption rule's '30'), a committed message store is
-    /// <see cref="StoreFormat.Message"/>, and anything else is <see cref="StoreFormat.Foreign"/> ('39') — a whole-store file of
+    /// <see cref="StoreFormat.Message"/>, and anything else is <see cref="StoreFormat.Foreign"/> ('39'): a whole-store file of
     /// format 5 included. The caller opened the stream and answers its own I/O failures (<c>FileConnector.StoreFormatAt</c>):
     /// the page layer names no host.</summary>
     public static StoreFormat Describes(Stream fs, out FixedFileAttributes? attributes)
@@ -280,7 +280,7 @@ internal sealed record MetaPage(
         if (MetaSlots.Of(pages).Basis(above => MetaSlots.HoldsWorkAbove(above, fs.Length, ReadPage), out _) is { } state)
         {
             // The message store is no file of §2023:9.1.6's organizations: a keyed OPEN of it is GR10's conflict ('39') and
-            // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread (DESIGN-communication-facility.md §8).
+            // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread.
             if (state.Kind.IsMessage) return StoreFormat.Message;
             attributes = state.Kind.RequireAttributes();
             return StoreFormat.Described;
@@ -297,12 +297,12 @@ internal sealed record MetaPage(
         return measure.Length + (long)PagePointer.Bytes * StoreKind.AlternateKeysOf(attributes);
     }
 
-    // ── The ONE key codec: a key's §2023:9.1.6 fixed attributes ──────────────────────────────────────────────────────
+    // ── The one key codec: a key's §2023:9.1.6 fixed attributes ──────────────────────────────────────────────────────
 
-    /// <summary>Write one key's descriptor — its segment count and (offset, length) windows, its DUPLICATES flag, its
-    /// SUPPRESS WHEN value and its collation fingerprint. The ONE encoder of a key's §2023:9.1.6 fixed attributes (a
+    /// <summary>Write one key's descriptor: its segment count and (offset, length) windows, its DUPLICATES flag, its
+    /// SUPPRESS WHEN value and its collation fingerprint. The one encoder of a key's §2023:9.1.6 fixed attributes (a
     /// SOURCE-phrase key is a SEQUENCE of byte windows, the concatenation of its data-name-2 operands, §2023:12.4.5.12.4 GR2
-    /// and GR3, kb/Work PB1099). <see cref="ReadKeyDescriptor"/> is its inverse.</summary>
+    /// and GR3). <see cref="ReadKeyDescriptor"/> is its inverse.</summary>
     internal static void WriteKeyDescriptor(Stream fs, FixedFileAttributes.KeyDescriptor k)
     {
         Span<byte> word = stackalloc byte[4];
@@ -318,9 +318,9 @@ internal sealed record MetaPage(
         fs.WriteByte(k.Duplicates ? (byte)1 : (byte)0);
         // §2023:12.4.5.6.4 GR6 admits ANY figurative-constant or literal SUPPRESS WHEN value, so it is written
         // with an explicit length rather than a delimiter: a value carrying a NUL or a line ending is legal.
-        // ⛔ It is written as its exact UTF-16 CODE UNITS. The meta page records what the
-        // program DECLARED, and §2023:12.4.5.3's OPEN comparison asks it back, so the encoding must be lossless over
-        // the whole repertoire (UTF-16 — the alphanumeric AND national literal both). Latin-1 turned "€€" into
+        // It is written as its exact UTF-16 code units. The meta page records what the
+        // program declared, and §2023:12.4.5.3's OPEN comparison asks it back, so the encoding must be lossless over
+        // the whole repertoire (UTF-16, the alphanumeric AND national literal both). Latin-1 turned "€€" into
         // "??", and the program could never reopen the file it had just written ('39'). An Encoding would also
         // be lossy: it replaces a lone surrogate (a legal NX"D800" national literal) with U+FFFD.
         WriteCodeUnits(fs, k.Suppress);
@@ -356,7 +356,7 @@ internal sealed record MetaPage(
     }
 
     /// <summary>Write an optional string as a little-endian Int32 code-unit count biased by one (0 = absent), then
-    /// its UTF-16 code units, each little-endian — the exact <see cref="string"/>, lone surrogates included.
+    /// its UTF-16 code units, each little-endian: the exact <see cref="string"/>, lone surrogates included.
     /// <see cref="ReadCodeUnits"/> is its inverse.</summary>
     private static void WriteCodeUnits(Stream fs, string? s)
     {

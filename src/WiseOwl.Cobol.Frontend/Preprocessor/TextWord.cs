@@ -5,20 +5,20 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>What a <see cref="TextWord"/> is — the §2023:7.2.2.5 classification the text-manipulation stage (COPY and
+/// <summary>What a <see cref="TextWord"/> is: the §2023:7.2.2.5 classification the text-manipulation stage (COPY and
 /// REPLACE) needs to parse its statements and to compare text-words.</summary>
 internal enum TextWordKind
 {
-    /// <summary>§2023:7.2.2.5 GR3: "any other character or sequence of contiguous characters … bounded by separators" —
+    /// <summary>§2023:7.2.2.5 GR3: "any other character or sequence of contiguous characters … bounded by separators":
     /// COBOL words, numeric literals, picture character-strings, operators.</summary>
     CharacterString,
 
     /// <summary>§2023:7.2.2.5 GR2: "an alphanumeric, boolean, or national literal including the opening and closing
-    /// delimiters that bound the literal" — every §2023:8.3.5 SR5) opening delimiter, prefixed (<c>X"</c>, <c>N"</c>,
+    /// delimiters that bound the literal": every §2023:8.3.5 SR5) opening delimiter, prefixed (<c>X"</c>, <c>N"</c>,
     /// <c>NX"</c>, <c>B"</c>, <c>BX"</c>) or not.</summary>
     Literal,
 
-    /// <summary>§2023:7.2.2.5 GR1): a separator that is a text-word — the colon and the parentheses (separators "in any
+    /// <summary>§2023:7.2.2.5 GR1): a separator that is a text-word, the colon and the parentheses (separators "in any
     /// context except within alphanumeric or national literals") and the separator period (§2023:8.3.5 SR3, a period
     /// followed by a space).</summary>
     Separator,
@@ -37,7 +37,7 @@ internal enum TextWordKind
     /// recognizes it), from its indicator to the end of its line. Not a text-word: "Each occurrence of a compiler
     /// directive line is treated as a single space" for matching (§2023:7.2.3.4 GR9c.5 / §2023:7.2.4.4 GR8c.5), and "A
     /// compiler directive line is not affected by the replacing action of a COPY statement or a REPLACE statement"
-    /// (§2023:7.3.4 GR1) — so nothing inside it is ever a text-word to compare, a replacement target, or a COPY
+    /// (§2023:7.3.4 GR1), so nothing inside it is ever a text-word to compare, a replacement target, or a COPY
     /// statement.</summary>
     DirectiveLine,
 }
@@ -53,7 +53,7 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
     /// <summary>The text-word's spelling as written.</summary>
     public string Value => Source[Start..End];
 
-    /// <summary>A character-string equal to <paramref name="reservedWord"/>, case-insensitively — how the statement
+    /// <summary>A character-string equal to <paramref name="reservedWord"/>, case-insensitively: how the statement
     /// parsers recognise COPY, OF, IN, SUPPRESS, PRINTING, REPLACING, LEADING, TRAILING, BY and OFF.</summary>
     public bool IsWord(string reservedWord)
         => Kind == TextWordKind.CharacterString && CobolKeywords.Same(Span, reservedWord);
@@ -73,21 +73,21 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
     /// (c) 5.). A statement's syntax steps over the same elements where a separator space may stand.</summary>
     public bool IsSpaceForMatching => Kind is TextWordKind.SeparatorCommaOrSemicolon or TextWordKind.DirectiveLine;
 
-    /// <summary>The two text-words match for COPY REPLACING (ISO §2023:7.2.3.4 GR9c) and REPLACE (§2023:7.2.4.4 GR8c — the
+    /// <summary>The two text-words match for COPY REPLACING (ISO §2023:7.2.3.4 GR9c) and REPLACE (§2023:7.2.4.4 GR8c, the
     /// same rules, one implementation):
     /// <list type="bullet">
     /// <item>3. "Except when used in the non-hexadecimal formats of alphanumeric and national literals, … each
-    /// lowercase letter is equivalent to its corresponding uppercase letter" — so a character-string compares
+    /// lowercase letter is equivalent to its corresponding uppercase letter" - so a character-string compares
     /// case-insensitively, and so do a literal's delimiter prefix and the content of its hexadecimal and boolean
     /// formats, while the content of <c>"…"</c> and <c>N"…"</c> compares case-SENSITIVELY;</item>
-    /// <item>4. a. "The two representations of the quotation symbol match" — the quote character is not
+    /// <item>4. a. "The two representations of the quotation symbol match" - the quote character is not
     /// compared;</item>
     /// <item>4. b. "two contiguous occurrences of the character used as the quotation symbol in the opening
-    /// delimiter are treated as a single occurrence" — contents compare un-doubled.</item>
+    /// delimiter are treated as a single occurrence" - contents compare un-doubled.</item>
     /// </list>
     /// The alphanumeric-to-national equivalence of rule 3 needs no code: both are UTF-16 here (the repertoire is
     /// one code set), so the same character is the same <see cref="char"/>. Rule 1 (comma and semicolon are a space)
-    /// is the callers' — they drop <see cref="TextWordKind.SeparatorCommaOrSemicolon"/> words before comparing.</summary>
+    /// is the callers': they drop <see cref="TextWordKind.SeparatorCommaOrSemicolon"/> words before comparing.</summary>
     public bool MatchesForReplacing(in TextWord other)
     {
         if ((Kind == TextWordKind.Literal) != (other.Kind == TextWordKind.Literal)) return false;
@@ -104,12 +104,12 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
 }
 
 /// <summary>A literal text-word taken apart: its opening-delimiter prefix (<c>""</c>, <c>X</c>, <c>N</c>, <c>NX</c>,
-/// <c>B</c>, <c>BX</c> — as written) and its content with doubled quotation symbols collapsed
+/// <c>B</c>, <c>BX</c>, as written) and its content with doubled quotation symbols collapsed
 /// (§2023:7.2.3.4 GR9c.4.b). <see cref="Terminated"/> is false when the line ended before the closing delimiter.</summary>
 internal readonly record struct LiteralParts(string Prefix, string Content, bool Terminated)
 {
-    /// <summary>The "non-hexadecimal formats of alphanumeric and national literals" (§2023:7.2.3.4 GR9c.3) —
-    /// <c>"…"</c> and <c>N"…"</c> — whose content keeps its letter case in matching.</summary>
+    /// <summary>The "non-hexadecimal formats of alphanumeric and national literals" (§2023:7.2.3.4 GR9c.3)
+    /// (<c>"…"</c> and <c>N"…"</c>) whose content keeps its letter case in matching.</summary>
     public bool IsNonHexadecimalAlphanumericOrNational
         => Prefix.Length == 0 || CobolKeywords.Same(Prefix, "N");
 
@@ -118,40 +118,40 @@ internal readonly record struct LiteralParts(string Prefix, string Content, bool
 }
 
 /// <summary>
-/// THE text-word scanner of the text-manipulation stage (ISO §2023:7.2.2.5 with the §2023:8.3.5 separators): COPY and REPLACE
-/// statements are parsed over its words, and COPY REPLACING / REPLACE compare its words — so what a text-word is
+/// The text-word scanner of the text-manipulation stage (ISO §2023:7.2.2.5 with the §2023:8.3.5 separators): COPY and REPLACE
+/// statements are parsed over its words, and COPY REPLACING / REPLACE compare its words, so what a text-word is
 /// is decided here and nowhere else.
 /// <list type="bullet">
 /// <item>A space separates and is not a text-word; so is a comment (§2023:7.2.3.4 GR9c.6) "Comments, if any, are
-/// treated as a single space") — a floating comment indicator <c>*&gt;</c> outside a literal runs to the end of the
+/// treated as a single space"), a floating comment indicator <c>*&gt;</c> outside a literal runs to the end of the
 /// line, as the lexer reads it.</item>
 /// <item>§2023:7.2.2.5 GR1: the colon and the parentheses are separator text-words "in any context except within
 /// alphanumeric or national literals"; a period, comma or semicolon is a separator only "when followed by a space"
-/// (§2023:8.3.5 2) / 3)) — so <c>Z,ZZ9</c> and <c>ZZ.ZZ</c> are ONE text-word each, and <c>1:5</c> is three.</item>
-/// <item>§2023:7.2.2.5 GR2: a literal is ONE text-word from its opening delimiter — including the §2023:8.3.5 SR5 prefixes
-/// <c>B" N" X" BX" NX"</c> (either quotation symbol, any letter case) — through its closing delimiter, a doubled
+/// (§2023:8.3.5 2) / 3)), so <c>Z,ZZ9</c> and <c>ZZ.ZZ</c> are one text-word each, and <c>1:5</c> is three.</item>
+/// <item>§2023:7.2.2.5 GR2: a literal is one text-word from its opening delimiter, including the §2023:8.3.5 SR5 prefixes
+/// <c>B" N" X" BX" NX"</c> (either quotation symbol, any letter case), through its closing delimiter, a doubled
 /// quotation symbol being content. An unterminated literal ends at its line's end, as the lexer ends it.</item>
-/// <item>§2023:7.2.3.4 GR9c.2: "Each operand and operator of a concatenation expression is a separate text-word" —
+/// <item>§2023:7.2.3.4 GR9c.2: "Each operand and operator of a concatenation expression is a separate text-word",
 /// <c>&amp;</c> (which no COBOL word contains) is always a text-word of its own.</item>
 /// <item>§2023:8.3.5 SR6: <c>==</c> is a pseudo-text delimiter wherever it begins outside a literal.</item>
 /// <item>A compiler directive line left in the text (the stages after text manipulation read <c>&gt;&gt;TURN</c>,
 /// <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;PAGE</c> …; library text is replaced before its own <c>&gt;&gt;DEFINE</c> /
-/// <c>&gt;&gt;IF</c> lines are processed) is ONE <see cref="TextWordKind.DirectiveLine"/> element, never scanned
+/// <c>&gt;&gt;IF</c> lines are processed) is one <see cref="TextWordKind.DirectiveLine"/> element, never scanned
 /// for text-words (§2023:7.3.4 GR1; §2023:7.2.3.4 GR9c.5).</item>
 /// </list>
 /// A fixed-form debugging line reaches this stage as <see cref="TextCarrier.DebugLine.Text"/> + its
 /// text: the carrier is skipped and the text scanned, so its text-words take part in matching as if the <c>D</c>
 /// were absent (the COBOL-85 rule the carrier exists for). A comment-entry carrier is a space. An ordinary
 /// <c>*&gt;</c> is NOT: the comment indicator is the §2023:6.5 logical conversion's to read, which removes every comment
-/// of source and library text "before the application of replacing and conditional compilation actions" — and
+/// of source and library text "before the application of replacing and conditional compilation actions", and
 /// reads none below COBOL-2002 in fixed form, where <c>*&gt;</c> is an ordinary text-word (§1985:III, "Text-word": "Any
 /// other sequence of contiguous COBOL characters except comment lines and the word 'COPY'"). What reaches this scanner
 /// is therefore text, and the scanner reads it as such at every edition.
 /// </summary>
 internal static class TextWordScanner
 {
-    // The separator space — §2023:8.3.5 SR1 "The COBOL character space is a separator", the space and the line end and nothing
-    // Unicode calls white space — is CobolSpace's: a text-word ends where the lexer's word ends.
+    // The separator space (§2023:8.3.5 SR1 "The COBOL character space is a separator", the space and the line end and nothing
+    // Unicode calls white space) is CobolSpace's: a text-word ends where the lexer's word ends.
 
     /// <summary>Every text-word of <paramref name="text"/>, in order.</summary>
     public static List<TextWord> Scan(string text, bool directiveLines)
@@ -164,7 +164,7 @@ internal static class TextWordScanner
 
     /// <summary>The text-words of <paramref name="text"/> that take part in matching: every text-word but the
     /// separator comma and semicolon, which "is considered to be a single space" (§2023:7.2.3.4 GR9c.1) /
-    /// §2023:7.2.4.4 GR8c.1), and every compiler directive line, which "is treated as a single space" (c) 5.) — so,
+    /// §2023:7.2.4.4 GR8c.1), and every compiler directive line, which "is treated as a single space" (c) 5.), so,
     /// like the spaces around them, neither is a word to compare (<see cref="TextWord.IsSpaceForMatching"/>).</summary>
     public static List<TextWord> MatchWords(string text, bool directiveLines)
     {
@@ -249,9 +249,9 @@ internal static class TextWordScanner
     }
 
     /// <summary>A period, comma or semicolon is a separator only "when followed by a space" (§2023:8.3.5 2) / 3)); the end
-    /// of a line and of the text count as one (a space is assumed at the end of a source line — §2023:7.2.4.4 NOTE 2), and
-    /// so does a closing pseudo-text delimiter: §2023:8.3.5 SR8 lets the separator space OPTIONALLY precede that separator,
-    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (⚠ determination).</summary>
+    /// of a line and of the text count as one (a space is assumed at the end of a source line, §2023:7.2.4.4 NOTE 2), and
+    /// so does a closing pseudo-text delimiter: §2023:8.3.5 SR8 lets the separator space optionally precede that separator,
+    /// so <c>==STOP RUN.==</c> and <c>==STOP RUN. ==</c> must form the same text-words (determination).</summary>
     private static bool SeparatorFollows(string text, int pos)
         => pos + 1 >= text.Length || CobolSpace.IsSeparator(text[pos + 1]) || IsPseudoTextDelimiter(text, pos + 1);
 
@@ -261,7 +261,7 @@ internal static class TextWordScanner
     /// <summary>The end of the compiler directive line whose <c>&gt;&gt;</c> indicator is at <paramref name="pos"/>
     /// (the position of its line's line feed, or of the carriage return before it), or -1 when no directive line
     /// starts there. The text reaching this stage is logically free form (§2023:7.2.1 Step 1), and "A compiler directive
-    /// shall be preceded only by zero, one, or more space characters" (§2023:7.3.3 SR2) — the ONE recognizer,
+    /// shall be preceded only by zero, one, or more space characters" (§2023:7.3.3 SR2): the one recognizer,
     /// <see cref="WiseOwl.Cobol.Editions.CompilerDirectiveLine"/>, decides the rest.</summary>
     private static int DirectiveLineEnd(string text, int pos)
     {
@@ -290,7 +290,7 @@ internal static class TextWordScanner
 
     /// <summary>The end of the literal whose opening quotation symbol is at <paramref name="quotePos"/>: just past
     /// the matching closing delimiter (<see cref="CobolSourceText.LiteralEnd"/>), or the end of the line when the
-    /// literal is unterminated there — the line bounds it, as the lexer bounds it.</summary>
+    /// literal is unterminated there, the line bounds it, as the lexer bounds it.</summary>
     private static int LiteralEnd(string text, int quotePos)
     {
         int lineEnd = text.IndexOf('\n', quotePos);
@@ -299,13 +299,13 @@ internal static class TextWordScanner
 }
 
 /// <summary>
-/// The public face of text-word EQUALITY for the later stages: whether two source texts are the same ordered sequence
-/// of §2023:7.2.2.5 text-words under the ONE text-word comparison, <see cref="TextWord.MatchesForReplacing"/> (ISO
-/// §2023:7.2.3.4 GR9c — separators collapse to a space, COBOL words compare case-insensitively, the non-hexadecimal
+/// The public face of text-word equality for the later stages: whether two source texts are the same ordered sequence
+/// of §2023:7.2.2.5 text-words under the one text-word comparison, <see cref="TextWord.MatchesForReplacing"/> (ISO
+/// §2023:7.2.3.4 GR9c, separators collapse to a space, COBOL words compare case-insensitively, the non-hexadecimal
 /// alphanumeric and national literals case-sensitively, and the two quotation symbols match).
 /// <para>Its asker is §2023:13.10.3 SR9: a duplicated constant-name's "specification of
 /// arithmetic-expression-1, literal-1, data-name-1, data-name-2, or compilation-variable-name-1 shall be the same as
-/// specified in the other constant-name" — a comparison of what was WRITTEN, which is the question this matcher
+/// specified in the other constant-name", a comparison of what was written, which is the question this matcher
 /// already answers for COPY REPLACING and REPLACE, so SR9 asks it here rather than keeping a second notion of "the
 /// same text".</para>
 /// </summary>

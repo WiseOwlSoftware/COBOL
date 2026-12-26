@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The terminal of a process whose standard output is a console (docs/rearchitecture/DESIGN-screen-facility.md sections 5.2 to
-/// 5.5). It shows the screen with control sequences through the console's writer (<see cref="VtWriter"/>), reads its keys with
+/// The terminal of a process whose standard output is a console.
+/// It shows the screen with control sequences through the console's writer (<see cref="VtWriter"/>), reads its keys with
 /// <see cref="Console.ReadKey(bool)"/>, or from the key stream of standard input when that is redirected, and takes its size from
 /// the console's window.
 /// </summary>

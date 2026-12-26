@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ ONE HOST HANDLE OF A KEYED CONNECTOR ON ITS PHYSICAL FILE, AND ALL THAT TRAVELS WITH IT: the stream that is
+/// One host handle of a keyed connector on its physical file, and all that travels with it: the stream that is
 /// the connector's §2023:9.1.15 GR3 file lock (<i>"The successful opening of a file establishes a file lock for the applicable sharing
 /// rules"</i>, its share mode being the only thing a .NET process can say to another run unit), the <see cref="SafeFileHandle"/> the
 /// store's pages are read and written through positionally, the region endpoint the store mutex, the
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// adopts it whole, and a CLOSE keeps the open one whole, so the five facts never part. A dead-owner settle takes one of its own for
 /// the length of its step (<see cref="DeadOwnerSettle.Settle"/>), so every keyed host handle is taken here.
 /// <para>The handle is taken once (<see cref="Take"/>) and given up once (<see cref="Close"/>), each rule written here next to the
-/// state it governs: the endpoint is made with the handle and disposed before it — every byte it holds unlocked while the
+/// state it governs: the endpoint is made with the handle and disposed before it, every byte it holds unlocked while the
 /// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives.</para>
 /// </summary>
 internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share)
@@ -40,9 +40,9 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
         }
     }
 
-    /// <summary>⛔ Whether the statements through this handle must be SERIALIZED against another run unit's — every one of them
-    /// COHERENT, inside the store mutex, starting from the file as it is now: every share mode that admits ANY other run unit's
-    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>; DESIGN-runtime-library.md 2.2.1.7 and 2.2.1.13, in
+    /// <summary>Whether the statements through this handle must be serialized against another run unit's, every one of them
+    /// coherent, inside the store mutex, starting from the file as it is now: every share mode that admits any other run unit's
+    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>; in
     /// docs/rearchitecture), since the engine writes at every statement and the INPUT reader §2023:9.1.15 GR2 admits
     /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
     internal bool Coherent => HostFile.AdmitsAnotherRunUnit(Share);

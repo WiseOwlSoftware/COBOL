@@ -2,21 +2,21 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE CACHE OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.13): the
+/// <summary>The page cache of one store: the
 /// most recently used pages of the physical file, each as the bytes a stamped read verified or a statement of this store
-/// wrote, evicted least recently used first. It is the run unit's one cache for the file — every connector of the run
-/// unit reads through the one <see cref="PagedFile"/> — and it is DROPPED whenever the store adopts page 2 from another
+/// wrote, evicted least recently used first. It is the run unit's one cache for the file (every connector of the run
+/// unit reads through the one <see cref="PagedFile"/>) and it is dropped whenever the store adopts page 2 from another
 /// run unit (2.2.1.7), so it never serves a page another run unit's statement may have superseded.
 /// <para>A cached page is still read through its stamped pointer (2.2.1.6 R3): a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
-/// <para>⛔ A CACHED TREE PAGE KEEPS ITS DECODED NODE. A tree walk asks for the node, not the bytes
+/// <para>A cached tree page keeps its decoded node. A tree walk asks for the node, not the bytes
 /// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
-/// page's at its generation and is never changed (<see cref="BTreeNode"/>: an edit copies it), so it leaves with its bytes —
+/// page's at its generation and is never changed (<see cref="BTreeNode"/>: an edit copies it), so it leaves with its bytes,
 /// replaced when the page is written again, evicted with it, and dropped with the whole cache at an adoption.</para>
-/// <para>Its capacity is §2023:12.4.5.14.3 GR1's floor — <i>"If the RESERVE clause is specified, the number of input-output
-/// areas allocated is equal to the value of integer-1"</i> — at least one page per input-output area of the attached
+/// <para>Its capacity is §2023:12.4.5.14.3 GR1's floor, <i>"If the RESERVE clause is specified, the number of input-output
+/// areas allocated is equal to the value of integer-1"</i>, at least one page per input-output area of the attached
 /// connectors, and never below <see cref="DefaultPages"/>, the run unit's default (1 MiB), which is above the engine's
 /// working set (the tree's depth plus three) for every tree the format can hold.</para></summary>
 internal sealed class PageCache
@@ -70,8 +70,8 @@ internal sealed class PageCache
     }
 }
 
-/// <summary>One page of a <see cref="PageCache"/>: the bytes a stamped read verified or a statement of the store wrote, and —
-/// for a tree page a walk has read — the node they decode to (<see cref="BTreeNodeCodec.Decode"/>), made at the first such
+/// <summary>One page of a <see cref="PageCache"/>: the bytes a stamped read verified or a statement of the store wrote, and
+/// (for a tree page a walk has read) the node they decode to (<see cref="BTreeNodeCodec.Decode"/>), made at the first such
 /// read and never changed.</summary>
 internal sealed class CachedPage(uint page, byte[] bytes)
 {

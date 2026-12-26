@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 public readonly record struct ListingRow(string Text, bool PageBreakBefore, string? Program);
 
 /// <summary>
-/// ⛔ THE ONE PAGINATOR of the text listing (DESIGN-listing.md section 7.1): it turns rows into pages. A page starts before a
+/// The one PAGINATOR of the text listing: it turns rows into pages. A page starts before a
 /// row marked <see cref="ListingRow.PageBreakBefore"/> (a '/' comment line, §1985:IV.7.2.4; a new outermost program) and
 /// when the page is full; each page opens with its heading; every page after the first begins with a form feed (U+000C);
 /// every line ends in LF. A page length of 0 paginates only at the marked rows.

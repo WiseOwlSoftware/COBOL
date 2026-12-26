@@ -9,27 +9,27 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// <summary>The kind of source unit a <see cref="SourceUnit"/> is.</summary>
 public enum SourceUnitKind { Program, Function, Class, Interface, Factory, Object, Method }
 
-/// <summary>One source unit of the compilation group as the parse read it (DESIGN-listing.md section 4.3).</summary>
+/// <summary>One source unit of the compilation group as the parse read it.</summary>
 /// <param name="Id">0-based, in text order (the order the parse met the units' first tokens).</param>
 /// <param name="Parent">The unit that directly contains this one, or null for an outermost unit.</param>
 /// <param name="Kind">Program, function, class, ...</param>
 /// <param name="Name">The name the unit's identification paragraph declares, as written (FACTORY and OBJECT carry their
 /// keyword).</param>
-/// <param name="FirstLine">The 1-based RESULTANT line of the unit's first token.</param>
-/// <param name="LastLine">The 1-based RESULTANT line of its last token.</param>
+/// <param name="FirstLine">The 1-based resultant line of the unit's first token.</param>
+/// <param name="LastLine">The 1-based resultant line of its last token.</param>
 public sealed record SourceUnit(int Id, int? Parent, SourceUnitKind Kind, string Name, int FirstLine, int LastLine);
 
 /// <summary>A position of the resultant text (1-based line, 0-based column), as the parser's tokens carry it.</summary>
 public readonly record struct ResultantPoint(int Line, int Column);
 
-/// <summary>One statement as the parse read it (DESIGN-listing.md section 6.8): its verb as written and where it begins.</summary>
+/// <summary>One statement as the parse read it: its verb as written and where it begins.</summary>
 /// <param name="Verb">The first word of the statement, in upper case: the verb as the programmer wrote it, never as the binder
 /// desugars it (<c>GO</c> of GO TO, <c>NEXT</c> of NEXT SENTENCE).</param>
 /// <param name="At">The position of that word.</param>
 public sealed record SourceStatement(string Verb, ResultantPoint At);
 
 /// <summary>
-/// ⛔ WHAT THE PARSE SAYS ABOUT THE SOURCE that the listing places on it (DESIGN-listing.md sections 4.3 and 11, step 1):
+/// What the parse says about the source that the listing places on it:
 /// the source units with their nesting and resultant line ranges (the page heading names the innermost
 /// program of its first line, §1985:VI.3.3.4 GR1 and §1985:X.3.1.4 GR1), the DATE-COMPILED paragraphs whose comment-entry
 /// the listing replaces (§1985:VI.3.4.4 GR1), and the head of every comment-entry paragraph (which settles a
@@ -55,7 +55,7 @@ public sealed class SourceUnitFacts
 
     /// <summary>Whether the parse recovered from a syntax error (the front end's own verdict on the pass the tree is of): the
     /// recovery may have skipped source, so a unit or statement the source holds may be missing from these facts
-    /// (DESIGN-listing.md section 6.8).</summary>
+    /// .</summary>
     public required bool Recovered { get; init; }
 
     /// <summary>Read the facts off <paramref name="tree"/>, which the parse built with recovery when <paramref name="recovered"/>.</summary>
@@ -136,7 +136,7 @@ public sealed class SourceUnitFacts
         return (null, null);
     }
 
-    /// <summary>A unit's name AS THE PROGRAMMER WROTE IT (<see cref="Common.CobolWordRule.WrittenSpelling(ParserRuleContext?, string)"/>):
+    /// <summary>A unit's name as the programmer wrote it (<see cref="Common.CobolWordRule.WrittenSpelling(ParserRuleContext?, string)"/>):
     /// the lexer's edition spelling of a word may hold a stand-in for a character the edition does not fold, and the page heading
     /// and the program map print the written word.</summary>
     private static string? Written(ParserRuleContext? name) =>

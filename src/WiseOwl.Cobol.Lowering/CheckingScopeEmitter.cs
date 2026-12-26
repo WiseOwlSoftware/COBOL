@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Lowering;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
 /// <summary>
-/// ⛔ THE AMBIENT CHECKING FLAGS HAVE ONE SAVE AND RESTORE DISCIPLINE. Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time bits of
-/// <c>CheckingFlags</c> are how a raise site deep in the runtime learns it. So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own
-/// flags, and RESTORES (<see cref="GateScope"/>); and wherever control reaches OTHER source statements while a guard's flags stand, those statements start from ALL-OFF
+/// The ambient checking flags have one save and restore discipline. Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time bits of
+/// <c>CheckingFlags</c> are how a raise site deep in the runtime learns it. So every change to them is a scope with a saved value, never a set/reset pair: a statement guard saves, sets its own
+/// flags, and restores (<see cref="GateScope"/>); and wherever control reaches OTHER source statements while a guard's flags stand, those statements start from all-off
 /// (<see cref="CheckingBaseline"/>): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE (<c>StatementEmitter.EmitProcedureRange</c>), a USE procedure or F3 handler
 /// (<c>__RunUse</c>), a method body (<see cref="MethodEmitter"/>), and a CALL / function activation (the runtime's <c>ProgramTable.CallProgram</c>). The emitter tracks statically whether any
 /// guard's flags are standing (<see cref="EcState.FlagsStanding"/>), so a statement list that no flag guard encloses (every paragraph, every EC-free program) emits nothing at all.
@@ -25,10 +25,10 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
 {
     private EmitBuilder B => ctx.NodeBuilder;
 
-    /// <summary>The flag scope of ONE statement guard around <paramref name="body"/>: save the ambient checking state, set the flags this statement's own line enables, lower the body, and
+    /// <summary>The flag scope of one statement guard around <paramref name="body"/>: save the ambient checking state, set the flags this statement's own line enables, lower the body, and
     /// return it as the <c>try</c> whose <c>finally</c> restores the saved state. An empty checking is no scope (the conditions the operands throw, EC-PROGRAM-NOT-FOUND and the EC-SIZE family, set
-    /// nothing): the body's statements come back as they are. The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement
-    /// executed while an ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
+    /// nothing): the body's statements come back as they are. The scope restores the saved value rather than clearing the flag, which would assume it had been off: a guarded statement
+    /// executed while an enclosing statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
     /// (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the exception condition will not be raised"; the converse holds for an enabled one).</summary>
     /// <param name="checking">What the statement sets.</param>
     /// <param name="body">Lowers the guarded statements.</param>
@@ -57,7 +57,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     /// EC-SIZE enablement to that code at run time: a GENERATE or TERMINATE, whose report compose runs the implicit COMPUTE of each printable item
     /// (<c>ReportClauseEmitter.UnderPresentingChecking</c>), and an ACCEPT screen, whose record's store runs the COMPUTE of each numeric field's transfer
     /// (<c>ScreenSectionEmitter</c>; §2023:14.9.1.4 GR22). One run-time bit for each size condition the statement's line enables (<see cref="EcState.SizeCheckRows"/>);
-    /// the compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is the ONE save/set/restore every statement guard opens
+    /// the compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is the one save/set/restore every statement guard opens
     /// (<see cref="GateScope"/>), so a procedure the engine runs meanwhile starts from its own baseline and the flags stand again afterwards. A statement whose line
     /// enables none of them emits the bare calls.</summary>
     internal ImmutableArray<EmitStmt> SizeCheckingScope(Func<ImmutableArray<EmitStmt>> calls)
@@ -73,8 +73,8 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     internal static EmitExpr RaiseIfEnabled(EmitBuilder b, CheckedCondition condition, EmitExpr detail) =>
         b.Call(RuntimeRefs.ExceptionState.RaiseIfEnabled, null, Condition(b, condition), detail);
 
-    /// <summary>A checking scope at the BASELINE (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
-    /// statically standing here; otherwise the run-time state already IS the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's
+    /// <summary>A checking scope at the baseline (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
+    /// statically standing here; otherwise the run-time state already is the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's
     /// enablement its own; §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL around imp-2..imp-5 is one instance of this scope, not a separate mechanism.</summary>
     internal ImmutableArray<EmitStmt> CheckingBaseline(Func<ImmutableArray<EmitStmt>> body)
     {
@@ -91,7 +91,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
         return [push, Restoring(saved, savedStanding: true, body())];
     }
 
-    /// <summary>The close of a checking scope (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>): the scope's statements as a <c>try</c> whose <c>finally</c> is the ONE
+    /// <summary>The close of a checking scope (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>): the scope's statements as a <c>try</c> whose <c>finally</c> is the one
     /// restore, and the static standing of the flags put back as it was before the scope opened.</summary>
     private Try Restoring(Local saved, bool savedStanding, ImmutableArray<EmitStmt> statements)
     {
@@ -102,7 +102,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
         return scope;
     }
 
-    /// <summary>⛔ THE OPENING OF A CHECKING BASELINE (§2023:7.3.25.4 GR6: other source text starts from every flag off): <paramref name="saved"/> declared to the flags
+    /// <summary>The opening of a checking baseline (§2023:7.3.25.4 GR6: other source text starts from every flag off): <paramref name="saved"/> declared to the flags
     /// <c>ExceptionState.PushAllCheckingOff</c> saves as it turns them off. <see cref="CheckingBaseline"/>, a USE procedure's invoker (<c>DispatchEmitter</c>) and a method's
     /// activation (<c>MethodEmitter</c>) open theirs here, and each closes it with <see cref="RestoredChecking"/>.</summary>
     internal static EmitStmt PushedBaseline(EmitBuilder b, Local saved) => b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null));
@@ -110,16 +110,16 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     /// <summary>The close of a checking baseline <see cref="PushedBaseline"/> opened: <c>ExceptionState.RestoreChecking(saved)</c>.</summary>
     internal static EmitStmt RestoredChecking(EmitBuilder b, Local saved) => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved))));
 
-    /// <summary>The EC region of a NESTED SOURCE statement list — an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
-    /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM — around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the
-    /// ONE statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source LINE), and every member of such a list is a statement of its own that went through
-    /// <c>StatementBinder.BindStatement</c> and therefore carries its own <see cref="BoundEcChecked"/> — or carries none, because nothing is enabled at ITS line. Leaving the enclosing
+    /// <summary>The EC region of a NESTED SOURCE statement list (an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
+    /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM) around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the
+    /// one statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source LINE), and every member of such a list is a statement of its own that went through
+    /// <c>StatementBinder.BindStatement</c> and therefore carries its own <see cref="BoundEcChecked"/>, or carries none, because nothing is enabled at its line. Leaving the enclosing
     /// statement's region ambient would make "none" read as the enclosing region, so the region is cleared while the body lowers and put back after it.
-    /// <para>⛔ §2023:14.9.28.4 GR14 puts imperative-statement-5 inside the implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window: the binder's GR14 floor binds the FINALLY body with EC-ALL off, and an
-    /// ADD inside it would still emit the EC-SIZE guard were the region left ambient, because that guard is decided at EMIT time from this ambient region. The boundary is here, at the ONE
+    /// <para>§2023:14.9.28.4 GR14 puts imperative-statement-5 inside the implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window: the binder's GR14 floor binds the FINALLY body with EC-ALL off, and an
+    /// ADD inside it would still emit the EC-SIZE guard were the region left ambient, because that guard is decided at emit time from this ambient region. The boundary is here, at the one
     /// funnel every nested source statement list is lowered through, so every emit-time-gated family sees the region of the statement it guards.</para>
-    /// <para>A desugar's <c>BoundSequence</c> / <c>BoundImplicitSeries</c> steps are NOT such a list: they are parts of ONE source statement, lowered through <c>EmitStatement</c> directly, and they must
-    /// keep the region their statement's wrapper opened. The same boundary holds for the RUN-TIME flags: the list stands in a <see cref="CheckingBaseline"/> scope, so a nested statement that
+    /// <para>A desugar's <c>BoundSequence</c> / <c>BoundImplicitSeries</c> steps are not such a list: they are parts of one source statement, lowered through <c>EmitStatement</c> directly, and they must
+    /// keep the region their statement's wrapper opened. The same boundary holds for the run-time flags: the list stands in a <see cref="CheckingBaseline"/> scope, so a nested statement that
     /// enables nothing does not inherit the enclosing statement's standing flags (§2023:7.3.25.4 GR5).</para></summary>
     public Lowered NestedStatements(Func<Lowered> body)
     {

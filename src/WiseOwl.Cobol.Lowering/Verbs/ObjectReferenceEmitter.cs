@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modules)
 {
-    /// <summary>INVOKE NULL: identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets EC-OO-NULL and terminates the statement. It is raised by the ONE
-    /// null-receiver guard every instance dispatch goes through (<c>CobolObject.RequireNonNull</c>) — the same checking-gated raise an INVOKE through a data item holding NULL takes,
+    /// <summary>INVOKE NULL: identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets EC-OO-NULL and terminates the statement. It is raised by the one
+    /// null-receiver guard every instance dispatch goes through (<c>CobolObject.RequireNonNull</c>): the same checking-gated raise an INVOKE through a data item holding NULL takes,
     /// inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a USE declarative on EC-OO-NULL receives it exactly as it does
     /// that one.</summary>
     public ImmutableArray<EmitStmt> EmitNullInvoke(BoundInvokeNull n)
@@ -26,7 +26,7 @@ internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modul
                 "INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)")];
     }
 
-    /// <summary>SET Format 5 (D-U7; §2023:14.9.39.4 GR9/GR10): copy the ONE sender reference into each target in
+    /// <summary>SET Format 5 (D-U7; §2023:14.9.39.4 GR9/GR10): copy the one sender reference into each target in
     /// order. The cast renders total: conformance was bind-checked (0867), and C# reference conversions
     /// cover the widening directions (typed→universal, subclass→base, null, this).</summary>
     public ImmutableArray<EmitStmt> EmitSetObjectRef(BoundSetObjectRef s)
@@ -43,7 +43,7 @@ internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modul
                 body.Add(b.Commented(tree.Places.Write(tp, ObjectNodes.AsObjectOf(b, b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null), tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
             return body.ToImmutable();
         }
-        // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is
+        // §2023:14.9.39.4 GR9: the reference is stored in each receiver "in the order specified", so the sender is
         // evaluated once. NULL / SELF / a factory singleton are constants; only a data-item read
         // (which may be subscripted, and which a prior receiver may alias) needs the local (§2023:14.9.39.4 GR16).
         Func<Place, EmitExpr> sender;
@@ -67,9 +67,9 @@ internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modul
     }
 
     /// <summary>An object-view's pre-op (ISO §2023:8.4.3.5.4): store identifier-1's reference into the
-    /// view's temporary under the AS phrase's description. GR7's UNIVERSAL view checks nothing — every object is a
+    /// view's temporary under the AS phrase's description. GR7's UNIVERSAL view checks nothing: every object is a
     /// <c>CobolObject</c>, so the reference converts up; every other description takes the run-time conformance
-    /// check (GR2–GR6, EC-OO-CONFORMANCE).</summary>
+    /// check (GR2-GR6, EC-OO-CONFORMANCE).</summary>
     public ImmutableArray<EmitStmt> EmitObjectView(BoundObjectView v)
     {
         var b = ObjectNodes.Open(ctx, out var tree, out var family);

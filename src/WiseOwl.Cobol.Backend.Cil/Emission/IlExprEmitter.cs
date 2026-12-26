@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
-/// <summary>⛔ THE EXPRESSIONS OF ONE BODY, PRINTED AS IL: an arm per expression node of the tree, each leaving its value on the stack. An expression holds no statement (a lambda's body
+/// <summary>The expressions of one body, printed as IL: an arm per expression node of the tree, each leaving its value on the stack. An expression holds no statement (a lambda's body
 /// is a method of its own, <see cref="IlLambdaHost"/>), so the statements' emitter (<see cref="IlBodyEmitter"/>) calls this one and never the reverse; what an expression reads
 /// or writes is a place's (<see cref="IlPlaceEmitter"/>, which this class owns). The rule it carries beside the arms' own:
 /// <list type="bullet">
@@ -194,7 +194,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
             else
             {
                 Push(receiver);
-                // C# calls a method of its own class through `this` directly unless the method is a virtual slot an override may replace (rule D23); any other instance
+                // C# calls a method of its own class through `this` directly unless the method is a virtual slot an override may replace; any other instance
                 // call is callvirt, which also tests the receiver for null.
                 viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType && !_refs.IsOverridable(n.Target);
             }
@@ -241,7 +241,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return default;
     }
 
-    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23), in its prologue: <c>this</c>, the arguments positionally against the base's
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>), in its prologue: <c>this</c>, the arguments positionally against the base's
     /// constructor, then <c>call</c> of it (ECMA-335 II.10.5.1).</summary>
     public void BaseConstructor(BaseConstructorCall call)
     {
@@ -402,7 +402,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     /// <summary>The name C# gives a record class's copy method, the clone method a <c>with</c> expression calls (the C# records feature specification, "Copy and Clone members").</summary>
     private const string CloneMethodName = "<Clone>$";
 
-    /// <summary>A conversion (the plan's section 2.1: the lowering inserts every one; ECMA-335 III.3.27 to III.3.29 and III.4.1 to III.4.33).</summary>
+    /// <summary>A conversion (the lowering inserts every one; ECMA-335 III.3.27 to III.3.29 and III.4.1 to III.4.33).</summary>
     public Unit Visit(Conversion n)
     {
         Push(n.Operand);
@@ -684,7 +684,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return default;
     }
 
-    /// <summary>⛔ A PATTERN TEST, <c>x is pattern d</c>, as C# compiles it (ECMA-334 12.12.12, 11): the subject is evaluated once, into a temporary, and tested by
+    /// <summary>A pattern test, <c>x is pattern d</c>, as C# compiles it (ECMA-334 12.12.12, 11): the subject is evaluated once, into a temporary, and tested by
     /// <see cref="Test"/>; on a match the designation receives it (a <c>Nullable&lt;T&gt;</c>'s, tested by <c>{ }</c>, receives the <c>T</c> it holds, through
     /// <c>GetValueOrDefault</c>) and the test is <c>true</c>, else <c>false</c>. A designation is definitely assigned only where the test is true (CS0165), so assigning it only
     /// on the match is the same program as Roslyn's assigning it before the test. A var pattern matches always: the subject is stored into its designation (rule B16).</summary>
@@ -718,7 +718,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return default;
     }
 
-    /// <summary>⛔ A SWITCH EXPRESSION as C# compiles it (ECMA-334 12.11): the subject is evaluated once, into a temporary; each arm's pattern is tested in the order written
+    /// <summary>A switch expression as C# compiles it (ECMA-334 12.11): the subject is evaluated once, into a temporary; each arm's pattern is tested in the order written
     /// (<see cref="Test"/>), and the first that matches gives the value; when none does, the discard arm's <see cref="SwitchExpr.Default"/> does. The node's discard arm makes the
     /// switch total, so no subject reaches the <c>SwitchExpressionException</c> Roslyn throws from a switch that is not exhaustive. Roslyn may test the arms' constants in
     /// another order (its decision DAG), which no program observes: a pattern over an integer subject (the checker's rule for the node) reads only the subject.</summary>
@@ -749,7 +749,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         return temporary;
     }
 
-    /// <summary>⛔ THE ONE PATTERN TEST (<see cref="IlPatternTest"/>; ECMA-334 11, the C# 9 patterns the tree holds, <see cref="EmitPattern"/>): falls through when the value <paramref name="subject"/> holds, of
+    /// <summary>The one pattern test (<see cref="IlPatternTest"/>; ECMA-334 11, the C# 9 patterns the tree holds, <see cref="EmitPattern"/>): falls through when the value <paramref name="subject"/> holds, of
     /// <paramref name="type"/>, matches <paramref name="pattern"/>, and jumps to <paramref name="fail"/> when it does not. Nothing it tests has an effect but a property pattern's
     /// getter, called once per subpattern in the order written, after the subject's null test, as C# calls it.</summary>
     private void Test(EmitPattern pattern, IlLocal subject, EmitType type, IlLabel fail) => pattern.Accept(new IlPatternTest(_frame, this, subject, type, fail));

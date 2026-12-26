@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>⛔ When a statement's NOT phrase runs (<see cref="ConditionalPhrase.Pair"/>): three facts, each a boolean expression: <paramref name="Success"/> (null when reaching the NOT phrase is the success), whether it <paramref name="ComplementsPhrase"/>, and the
+/// <summary>When a statement's NOT phrase runs (<see cref="ConditionalPhrase.Pair"/>): three facts, each a boolean expression: <paramref name="Success"/> (null when reaching the NOT phrase is the success), whether it <paramref name="ComplementsPhrase"/>, and the
 /// verb's own <paramref name="Gate"/>, a CALL's propagated condition (§2023:14.9.4.4 GR3 i)); the gate of §2023:14.6.13.1.4 3) is added by <see cref="ConditionalPhrase"/>.</summary>
 internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool ComplementsPhrase, EmitExpr? Gate)
 {
@@ -21,7 +21,7 @@ internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool Complemen
 }
 
 /// <summary>
-/// ⛔ THE ONE RENDERING OF A STATEMENT'S CONDITIONAL PHRASE AND ITS NOT PHRASE.
+/// The one rendering of a statement's conditional phrase and its not phrase.
 /// ON SIZE ERROR, ON OVERFLOW, INVALID KEY, AT END, ON EXCEPTION and their NOT twins all follow one rule: the conditional
 /// phrase's imperative runs when the statement's condition holds, the NOT phrase's when the statement completes
 /// successfully AND no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3). No verb emitter writes the
@@ -33,7 +33,7 @@ internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool Complemen
 internal static class ConditionalPhrase
 {
 
-    /// <summary>⛔ THE PAIR AS NODES (the one an arithmetic statement's ON SIZE ERROR uses): <paramref name="phrase"/> under
+    /// <summary>The pair as nodes (the one an arithmetic statement's ON SIZE ERROR uses): <paramref name="phrase"/> under
     /// <paramref name="phraseCond"/>, then <paramref name="notPhrase"/> under <paramref name="not"/>, an <c>else</c> when the NOT test is the bare complement of the phrase test
     /// and an <c>else if</c> otherwise. The imperative statements are the ones the statement sink lowers.</summary>
     public static ImmutableArray<EmitStmt> Pair(EmitBuilder b, IStatementSink statements, EmitExpr phraseCond,
@@ -56,7 +56,7 @@ internal static class ConditionalPhrase
             ? Imperative(statements, notPhrase)
             : [b.If(test, b.Block(Imperative(statements, notPhrase)))];
 
-    /// <summary>⛔ §2023:14.6.13.1.4 3) FOR EVERY STATEMENT: <paramref name="not"/> behind the test that no nonfatal condition of the statement, of an operand it evaluated or of
+    /// <summary>§2023:14.6.13.1.4 3) FOR EVERY STATEMENT: <paramref name="not"/> behind the test that no nonfatal condition of the statement, of an operand it evaluated or of
     /// its own operation, has been handled by a procedure (<see cref="IStatementSink.NothingHandled"/>). Added here, where every NOT phrase is rendered, so no verb can omit it.</summary>
     private static NotPhraseNodes Gated(EmitBuilder b, IStatementSink statements, NotPhraseNodes not) =>
         statements.NothingHandled() is not { } nothingHandled ? not
@@ -64,7 +64,7 @@ internal static class ConditionalPhrase
 
     private static ImmutableArray<EmitStmt> Imperative(IStatementSink statements, IReadOnlyList<BoundStatement> list) => statements.EmitStatementList(list).Statements;
 
-    /// <summary>⛔ THE PAIR AS NODES, for a statement whose NOT phrase runs exactly when its conditional phrase does not (STRING and UNSTRING ON OVERFLOW,
+    /// <summary>The pair as nodes, for a statement whose NOT phrase runs exactly when its conditional phrase does not (STRING and UNSTRING ON OVERFLOW,
     /// <see cref="NotPhraseNodes.ComplementsPhrase"/>): <see cref="Pair"/> with the complement of <paramref name="flag"/> as the NOT phrase's test. <paramref name="b"/> stands in
     /// a family scope.</summary>
     public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, IStatementSink statements, Func<EmitExpr> flag,

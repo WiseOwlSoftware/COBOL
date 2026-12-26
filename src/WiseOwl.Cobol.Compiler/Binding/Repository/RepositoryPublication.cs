@@ -8,17 +8,17 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ WHAT A COMPILATION PUBLISHES TO THE EXTERNAL REPOSITORY, DECIDED AT BIND TIME (ISO §2023:8.13; DESIGN-external-repository §7.2,
+/// What a compilation publishes to the external repository, decided at bind time (ISO §2023:8.13;
 /// §2023:9.1). Which units publish a host entry (<see cref="EntryUnitsOf"/>), and, when the compilation updates the
 /// repository, each published unit's record, written by the one encoder (<see cref="RepositoryCodec"/>) over the bound data
 /// once <c>CompilationGroupBinder.Bind</c> has finished everything else. The bound compilation carries the records as model data
 /// (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a
-/// backend transcribes a value and never runs the encoder (DESIGN-codegen-backend §2.2; DESIGN-backend-abstraction §1.3).
+/// backend transcribes a value and never runs the encoder.
 /// </summary>
 internal static class RepositoryPublication
 {
     /// <summary>The units that publish a host entry: every outermost unit, except a prototype whose definition the same
-    /// group compiles (that definition's entry is the one class for the name — DESIGN-external-repository §7.2). The pairing
+    /// group compiles (that definition's entry is the one class for the name). The pairing
     /// is by the Annex C fold (<see cref="ExternalizedNames.Same"/>, the one mapping rule, ISO §2023:8.3.2.2 2)): a prototype
     /// <c>psub</c> beside a definition <c>PSUB</c> is one externalized name. Nothing else is withheld: every
     /// outermost unit publishes its entry, and so its repository record (§2023:7.2); a group item the published-record emitter

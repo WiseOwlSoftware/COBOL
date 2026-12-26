@@ -6,15 +6,15 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// Structured diagnostic hint with a COBOL-level code and its rank (<see cref="HintRank"/>); a lower rank sorts first.
-/// <para>A hint is STRUCTURAL (<see cref="HintRank.Structural"/> or above it) when it names the cause from the parser
-/// state or the ATN, and a GUESS when it infers one from a token's kind or its neighbours. A guess that a structural
+/// <para>A hint is structural (<see cref="HintRank.Structural"/> or above it) when it names the cause from the parser
+/// state or the ATN, and a guess when it infers one from a token's kind or its neighbours. A guess that a structural
 /// diagnosis would contradict or restate is an arm that yields to a structural hint (<c>ParseErrorDiagnoses</c>, <c>YieldsToAStructuralHint</c>:
 /// <c>GO TO DEPENDING ON X.</c> read "at least one procedure-name is required. A period may be missing");
 /// one that adds to it does not (the OCCURS KEY phrase after INDEXED BY, hint 8, completes the closed-format refusal of 0g).</para>
-/// <para><paramref name="Subject"/>: the token the refusal is ABOUT where that is not the offending token, because the
+/// <para><paramref name="Subject"/>: the token the refusal is about where that is not the offending token, because the
 /// fault was written earlier and the offending token only ended it (the opening word of a foreign word run a reserved
 /// word ended); the report stands there and names it.</para>
-/// <para><paramref name="LeavesNoTail"/>: the refusal says an element is INCOMPLETE and the offending token opens the
+/// <para><paramref name="LeavesNoTail"/>: the refusal says an element is incomplete and the offending token opens the
 /// next one (a reserved word where an operand is due), so the recovery has no operand's tail to discard
 /// (<c>CobolErrorStrategy.OrphansItsTail</c>).</para>
 /// <para><paramref name="Args"/>: the arguments of the descriptor's message template. The hint's sentence is the

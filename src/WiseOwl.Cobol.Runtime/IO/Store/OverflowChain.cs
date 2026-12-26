@@ -4,8 +4,8 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A value too large for a leaf, stored as a CHAIN of <see cref="PageKind.Overflow"/> pages
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4, the OVERFLOW layout): each page's body begins with the next
+/// <summary>A value too large for a leaf, stored as a chain of <see cref="PageKind.Overflow"/> pages
+/// (the OVERFLOW layout): each page's body begins with the next
 /// page's generation (8 bytes), so the chain is stamped like every other pointer (2.2.1.6 R3), then up to
 /// <see cref="PayloadBytes"/> payload bytes; the header's <c>entries</c> is the page's payload byte count, its <c>next</c>
 /// the next page, and flags bit 0 marks the last. The leaf holds the chain's head POINTER and the value's total length,

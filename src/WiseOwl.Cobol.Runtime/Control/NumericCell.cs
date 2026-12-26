@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Runtime;
 internal static class NumericCell
 {
     /// <summary>Read any NATIVE NUMERIC carrier cell as its Int128-lane unscaled value, or null when the cell is
-    /// not a native numeric (kb/Work R12 — the carrier set is the four <c>PicInfo.Carrier</c> integer carriers;
-    /// a <c>UInt128</c> value beyond <see cref="Int128.MaxValue"/> passes as its container BITS, the same
+    /// not a native numeric (the carrier set is the four <c>PicInfo.Carrier</c> integer carriers;
+    /// a <c>UInt128</c> value beyond <see cref="Int128.MaxValue"/> passes as its container bits, the same
     /// contract the R10 store path uses, so the typed write below reinterprets it exactly).</summary>
     internal static Int128? ReadUnscaled(ManagedPointer p) => p switch
     {
@@ -33,12 +33,12 @@ internal static class NumericCell
         }
     }
 
-    /// <summary>Read any NATIVE FLOATING-POINT carrier cell as its binary64 value, or null when the cell is not
+    /// <summary>Read any native floating-point carrier cell as its binary64 value, or null when the cell is not
     /// one (the float lane is in this ABI's carrier vocabulary because a BY VALUE argument
-    /// is not narrowed to the exact <c>Int128</c> lane at the CALLER; §2023:14.2.3 GR10 makes the crossing
+    /// is not narrowed to the exact <c>Int128</c> lane at the caller; §2023:14.2.3 GR10 makes the crossing
     /// "a COMPUTE statement without the ROUNDED phrase", and a caller-side integer cast would perform a truncation
-    /// the callee's own COMPUTE is supposed to perform at the FORMAL's scale — <c>1.5</c> would reach a
-    /// <c>PIC S9(3)V99</c> formal as <c>1.00</c>). It is a SECOND lane rather than a widening of
+    /// the callee's own COMPUTE is supposed to perform at the formal's scale, <c>1.5</c> would reach a
+    /// <c>PIC S9(3)V99</c> formal as <c>1.00</c>). It is a second lane rather than a widening of
     /// <see cref="ReadUnscaled"/>: no <c>Int128</c> holds a fractional binary64 value, so the conversion has
     /// to happen where the destination scale is known.</summary>
     internal static double? ReadReal(ManagedPointer p) => p switch
@@ -59,9 +59,9 @@ internal static class NumericCell
         }
     }
 
-    /// <summary>The CHARACTER IMAGE of a native numeric cell under the description <paramref name="d"/> it
-    /// carries — the bytes the storage holds (§2023:14.2.3 GR8: the formal "occupies the same storage area as the
-    /// argument"), through THE record-image codec, so the operational sign, its position and the usage's byte
+    /// <summary>The character image of a native numeric cell under the description <paramref name="d"/> it
+    /// carries, the bytes the storage holds (§2023:14.2.3 GR8: the formal "occupies the same storage area as the
+    /// argument"), through the record-image codec, so the operational sign, its position and the usage's byte
     /// form all appear exactly as they do in storage. Null when the cell is not of the lane
     /// <paramref name="d"/> describes.</summary>
     internal static string? Image(ManagedPointer cell, in NumProfile d) => d.ByteForm switch
@@ -72,7 +72,7 @@ internal static class NumericCell
         _ => ReadUnscaled(cell) is { } n ? NumericImage.FormatImage(n, d) : null,
     };
 
-    /// <summary>The write half of <see cref="Image"/>: decode <paramref name="image"/> through the SAME
+    /// <summary>The write half of <see cref="Image"/>: decode <paramref name="image"/> through the same
     /// description and store the value into the cell.</summary>
     internal static void WriteImage(ManagedPointer cell, string image, in NumProfile d)
     {

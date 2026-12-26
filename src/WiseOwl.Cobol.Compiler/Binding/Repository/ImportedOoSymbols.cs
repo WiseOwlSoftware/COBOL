@@ -11,8 +11,8 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE CLASS AND INTERFACE IMPORT FROM THE EXTERNAL REPOSITORY (ISO §2023:12.3.8.3 SR6, SR9, §2023:12.3.8.4 GR6, GR9;
-/// DESIGN-external-repository §8.4 step 3 and DESIGN-external-repository §10.6): the group's <see cref="IOoImporter"/>. It builds the imported class, interface and
+/// The class and interface import from the external repository (ISO §2023:12.3.8.3 SR6, SR9, §2023:12.3.8.4 GR6, GR9):
+/// the group's <see cref="IOoImporter"/>. It builds the imported class, interface and
 /// method symbols from the records the search (<see cref="RepositoryIndexCache"/>) answers, and decodes a class's record only when
 /// the class is completed, once the class it names can be named.
 /// </summary>
@@ -20,13 +20,13 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
 {
     private readonly RepositoryIndexCache _cache = cache;
 
-    /// <summary>⛔ THE CLASS IMPORT (ISO §2023:12.3.8.3 SR6, §2023:12.3.8.4 GR6; DESIGN-external-repository §8.4 step 3, §2023:10.1): the class
+    /// <summary>The class import (ISO §2023:12.3.8.3 SR6, §2023:12.3.8.4 GR6; §2023:10.1): the class
     /// the first entry of the search space publishes under <paramref name="identity"/> (§2023:8.6), as a symbol of
-    /// <see cref="OoSymbolOrigin.Imported"/> — <see cref="OoClassSymbol.ClrName"/> the TypeDef's full name under <c>global::</c> in the
+    /// <see cref="OoSymbolOrigin.Imported"/>, <see cref="OoClassSymbol.ClrName"/> the TypeDef's full name under <c>global::</c> in the
     /// module's namespace (§2023:4.5), the superclass resolved by identity through the table (transitively; the standard class BASE
     /// is the table's; one nothing answers is REPO-11), one <see cref="OoMethodSymbol"/> per recorded method over the decoded
-    /// <see cref="DataItem"/>s, <see cref="OoMethodSymbol.OverrideOf"/> re-linked. Downstream — INVOKE binding,
-    /// <c>ItemDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks — reads the
+    /// <see cref="DataItem"/>s, <see cref="OoMethodSymbol.OverrideOf"/> re-linked. Downstream (INVOKE binding,
+    /// <c>ItemDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks) reads the
     /// symbol as a source one. Null when nothing answers, or the entry cannot (REPO-3/-4/-5/-7/-8, REPO-6: its module's namespace
     /// is another imported module's or this compilation's own).</summary>
     public ImportedClass? Class(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier)
@@ -83,8 +83,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         return new ImportedSkeleton(skeleton, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
     }
 
-    /// <summary>⛔ THE INTERFACE IMPORT (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9; DESIGN-external-repository §10.6): the twin of
-    /// <see cref="Class"/> — <c>[CobolUnit(Kind = Interface)]</c> on the public CLR interface, its INHERITS list resolved by identity
+    /// <summary>The interface import (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9): the twin of
+    /// <see cref="Class"/>, <c>[CobolUnit(Kind = Interface)]</c> on the public CLR interface, its INHERITS list resolved by identity
     /// (transitively), one prototype per recorded method over the decoded forest.</summary>
     public ImportedInterface? Interface(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier)
     {
@@ -107,8 +107,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     }
 
     /// <summary>The first entry of the search space publishing the class or interface <paramref name="identity"/> (§2023:8.6) and the
-    /// namespace its types live in (the registrar type's, §2023:4.5): null — with the finding reported and the question remembered as
-    /// refused — when nothing answers, the entry names no registrar (REPO-4), or its namespace is another needed module's or this
+    /// namespace its types live in (the registrar type's, §2023:4.5): null (with the finding reported and the question remembered as
+    /// refused) when nothing answers, the entry names no registrar (REPO-4), or its namespace is another needed module's or this
     /// compilation's own (REPO-6).</summary>
     private (RepositoryIndexCache.Hit Hit, ModuleNamespace Module)? Locate(RepositoryFamily family, string identity, OoClassTable table)
     {
@@ -211,8 +211,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     }
 
     /// <summary>One recorded method as a symbol of the importing group (§2023:10.1): its signature is the decoded forest's, exactly the
-    /// shape <c>OoStandardClasses</c> gives the standard class's methods, so every consumer that reads a method's signature —
-    /// override conformance, the activation descriptions, the universal dispatch — reads it as it reads a method written in COBOL.
+    /// shape <c>OoStandardClasses</c> gives the standard class's methods, so every consumer that reads a method's signature
+    /// (override conformance, the activation descriptions, the universal dispatch) reads it as it reads a method written in COBOL.
     /// An accessor is rostered under the pinned name its record carries (§2023:11.7.4 GR1a); its externalized name is its property's.</summary>
     private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, string what)
     {

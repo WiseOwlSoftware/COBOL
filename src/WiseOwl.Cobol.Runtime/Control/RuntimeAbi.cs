@@ -3,14 +3,14 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The two versions a compiled COBOL module and the runtime it runs on must agree on
-/// (docs/rearchitecture/DESIGN-external-repository.md §15.4). Each side of the activation boundary is
+/// The two versions a compiled COBOL module and the runtime it runs on must agree on.
+/// Each side of the activation boundary is
 /// guarded by its own recorded version:
 /// <list type="bullet">
-///   <item><see cref="Version"/> — the RUNTIME side: this assembly's <c>AssemblyVersion</c> (the package version,
-///     <c>Directory.Build.props</c>). Its MAJOR changes exactly when the public surface (<c>PublicAPI.Shipped.txt</c>)
+///   <item><see cref="Version"/>, the runtime side: this assembly's <c>AssemblyVersion</c> (the package version,
+///     <c>Directory.Build.props</c>). Its major changes exactly when the public surface (<c>PublicAPI.Shipped.txt</c>)
 ///     or a codec's image layout changes incompatibly.</item>
-///   <item><see cref="CallAbi"/> — the COMPILER side: the boundary layout the runtime adopts — each boundary item's
+///   <item><see cref="CallAbi"/> (the compiler side: the boundary layout the runtime adopts) each boundary item's
 ///     crossing arm and carrier type, the profile and width a unit registers for it, and the BY VALUE landing. A
 ///     compiler-only change there keeps the runtime's major and still makes a new caller and an old callee disagree,
 ///     so it is its own integer.</item>
@@ -44,7 +44,7 @@ public static class RuntimeAbi
     public static int CallAbi { get; } = 10;
 
     /// <summary>Why a module compiled against <paramref name="runtimeVersion"/> and <paramref name="callAbi"/> cannot
-    /// run on this runtime, or null when it can: the runtime MAJOR must equal this runtime's (a different major is a
+    /// run on this runtime, or null when it can: the runtime major must equal this runtime's (a different major is a
     /// changed public surface or image layout, met later as a <c>MissingMethodException</c> inside the callee or as
     /// argument images the two sides lay out differently) and the call ABI must equal <see cref="CallAbi"/>. A minor,
     /// build or revision difference is compatible by the .NET versioning rule.</summary>

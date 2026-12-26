@@ -11,27 +11,27 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The ONE compile-time expression evaluator (ISO/IEC 1989:2023 §2023:7.3.6 arithmetic; §2023:7.3.7/§2023:8.8.2 boolean is added
+/// The one compile-time expression evaluator (ISO/IEC 1989:2023 §2023:7.3.6 arithmetic; §2023:7.3.7/§2023:8.8.2 boolean is added
 /// with the frontend directive rewire). It walks a parsed <c>arithmeticExpression</c> and returns its value,
-/// reachable by BOTH consumers of a compile-time expression (the singular-pattern requirement, ledger C2): the
+/// reachable by both consumers of a compile-time expression (the singular-pattern requirement, ledger C2): the
 /// frontend conditional-compilation stage (which fragment-parses a directive operand) and the CONSTANT-entry
-/// binder (§2023:13.10.4 GR4, which already has the parse tree). It reads NO consumer state — everything specific is
+/// binder (§2023:13.10.4 GR4, which already has the parse tree). It reads no consumer state, everything specific is
 /// injected: how a name resolves to a numeric value, where diagnostics go (code-preserving), the per-consumer
 /// operand wording/citation, and the DECIMAL-POINT IS COMMA mode.
 ///
 /// The §2023:7.3.11.4 GR5 reclassification (a single numeric literal stays a literal, keeping its fractional value) and
-/// the §2023:7.3.6.3 GR3 truncation (an arithmetic EXPRESSION's final result is truncated to its integer part) are
-/// applied HERE, at the public <see cref="EvaluateArithmeticOperand"/> boundary — the raw-value recursion stays
+/// the §2023:7.3.6.3 GR3 truncation (an arithmetic expression's final result is truncated to its integer part) are
+/// applied here, at the public <see cref="EvaluateArithmeticOperand"/> boundary: the raw-value recursion stays
 /// private so intermediate results are correctly un-truncated (§2023:7.3.6.3 GR1), and no consumer re-implements the
 /// probe/truncate rule.
 ///
 /// The MODE of arithmetic (§2023:7.3.6.3 GR2) is the edition's: the constructor selects it through
-/// <see cref="CompileTimeArithmetic.For"/> — standard arithmetic at 2002 (32 digits, every result truncated), standard-decimal at
+/// <see cref="CompileTimeArithmetic.For"/>, standard arithmetic at 2002 (32 digits, every result truncated), standard-decimal at
 /// 2014, where Annex E.2 6) says the previous standards prescribed it, and the documented System.Decimal mode from 2023.
 /// Values travel in the
 /// mode-independent <see cref="CtNumeric"/> carrier, so a consumer never sees which mode produced one.
 ///
-/// A non-numeric literal operand ARRIVES SCREENED: a directive fragment is lexed apart from the unit, and the
+/// A non-numeric literal operand arrives screened: a directive fragment is lexed apart from the unit, and the
 /// conditional-compilation stage's fragment funnels ask <see cref="T:WiseOwl.Cobol.Frontend.Parsing.LiteralScreen"/> its
 /// §2023:8.3.3 rules before any evaluation, so the decoders here never see a literal that has no value.
 /// </summary>
@@ -46,20 +46,20 @@ public sealed class CompileTimeExpressionEvaluator
     private readonly EditionInfo _edition;
     private readonly int _literalDigits;
 
-    /// <param name="edition">The targeted edition — it selects the §2023:7.3.6.3 GR2 arithmetic mode
+    /// <param name="edition">The targeted edition: it selects the §2023:7.3.6.3 GR2 arithmetic mode
     /// (<see cref="CompileTimeArithmetic.For"/>) and the §2023:8.3.3.3.2 fixed-point literal capacity
     /// (<see cref="EditionInfo.MaxDigits"/>) every literal operand and every §2023:7.3.6.3 GR3 result is held to.</param>
     /// <param name="resolveName">A bare (unqualified, unsubscripted) name → its bound <see cref="CtValue"/> if it is
     /// a currently-defined constant/compilation-variable, else <see langword="null"/>. An arithmetic operand uses
-    /// only the NUMERIC case (§2023:7.3.6.2 SR1b — a non-numeric or undefined name is rejected); a boolean operand uses
+    /// only the NUMERIC case (§2023:7.3.6.2 SR1b, a non-numeric or undefined name is rejected); a boolean operand uses
     /// the BOOLEAN case (§2023:7.3.7 substitution); a defined-condition uses mere presence (§2023:7.3.8.4.4).</param>
     /// <param name="diag">The code-preserving diagnostic sink (§2023:5.2 of the design).</param>
     /// <param name="vocab">Per-consumer operand wording + citation.</param>
     /// <param name="decimalPointIsComma">The active §2023:12.3.7.4 GR14a mode (binder: the real SPECIAL-NAMES setting;
-    /// frontend: false — a directive operand is processed before SPECIAL-NAMES is bound, so it is dot-decimal).</param>
-    /// <param name="isRefusedName">Optional. A name that resolves to nothing BECAUSE its own definition was refused
+    /// frontend: false, a directive operand is processed before SPECIAL-NAMES is bound, so it is dot-decimal).</param>
+    /// <param name="isRefusedName">Optional. A name that resolves to nothing because its own definition was refused
     /// (a malformed or unevaluable <c>&gt;&gt;DEFINE</c>, already reported at that directive): an operand that names
-    /// it fails silently, so one bad definition reports ONCE and does not cascade into "not a previously-defined
+    /// it fails silently, so one bad definition reports once and does not cascade into "not a previously-defined
     /// compilation variable" at every later use. Absent for a consumer whose names are never
     /// defined by a directive that can be refused (the CONSTANT-entry binder keeps its own recovery value).</param>
     public CompileTimeExpressionEvaluator(
@@ -76,7 +76,7 @@ public sealed class CompileTimeExpressionEvaluator
         _decimalPointIsComma = decimalPointIsComma;
     }
 
-    /// <summary>⛔ THE OPERANDS OF A DIRECTIVE THAT CONDITIONAL COMPILATION LEAVES OUT. "Compiler directives" shall be "syntactically
+    /// <summary>The operands of a directive that conditional compilation leaves out. "Compiler directives" shall be "syntactically
     /// correct in the initial source text and library text" (§2023:7.2.1; §2014:7.2; §2002:7.1), so such an operand is asked every rule
     /// of its written form by the evaluator a selected one is asked by. No name is resolved: the DEFINE that would give it a
     /// value may be left out too, so an operand holding one has no value (<see cref="CtValue.Unread"/>) and no rule about the value
@@ -85,9 +85,9 @@ public sealed class CompileTimeExpressionEvaluator
     public bool ReadsNoNames { get; init; }
 
     /// <summary>The final value of one compile-time arithmetic operand (§2023:7.3.6). A single numeric literal is
-    /// treated as a literal and NOT truncated (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
-    /// <paramref name="Literal"/> is the literal the operand STANDS FOR, as source text — the substitution form a
-    /// consumer stores: a single literal EXACTLY AS WRITTEN (its sign and its decimal separator included — §2023:13.10.4
+    /// treated as a literal and not truncated (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
+    /// <paramref name="Literal"/> is the literal the operand stands for, as source text, the substitution form a
+    /// consumer stores: a single literal exactly as written (its sign and its decimal separator included, §2023:13.10.4
     /// GR1, "as if literal-1 … were written where constant-name-1 is written"), or an expression's
     /// §2023:7.3.6.3 GR3 integer literal. It is never a normalized form: a consumer that needs the value reads
     /// <paramref name="Value"/>, and one that re-binds the literal takes it through its own literal chokepoint in the
@@ -119,22 +119,22 @@ public sealed class CompileTimeExpressionEvaluator
     /// <see langword="null"/> (already reported) on any §2023:7.3.6.2 violation.</summary>
     public CtNumber? EvaluateArithmeticOperand(Core.ArithmeticExpressionContext expr, string where)
     {
-        // ⛔ THE §2023:8.8.1.2 TABLE 3 FORMATION SCREEN RUNS FIRST, BEFORE THE SINGLE-LITERAL PROBE BELOW — and that
+        // The §2023:8.8.1.2 TABLE 3 formation screen runs first, before the single-literal probe below, and that
         // ORDER matters. The screen and the probe below share
-        // ONE contiguity test — ArithmeticFormationRules.SignIsPartOfLiteral — so `- - 5` is neither a
+        // one contiguity test (ArithmeticFormationRules.SignIsPartOfLiteral) so `- - 5` is neither a
         // permissible (unary, literal) pair nor a single literal; what the ORDER buys is that the violation is
         // reported here instead of falling silently through to EvalArith. This method's recursion, the
         // compiler's ArithmeticExpressionBinder and that probe are three evaluating arms of one rule, which is exactly why
         // the rule is one shared frontend screen invoked per tree rather than a gate copied into each walker.
         if (FormationViolation(expr, where)) return null;
-        // §2023:7.3.11.4 GR5 / §2023:13.10.3 SR1 — a single (possibly signed) numeric literal is a LITERAL, not an
-        // expression, so it keeps its value (AS 0.25 stays 0.25) and is NOT truncated. As a literal it may be of
-        // ANY numeric class, so a floating-point (E-form) literal is valid here — unlike a §2023:7.3.6.2 SR1b
+        // §2023:7.3.11.4 GR5 / §2023:13.10.3 SR1: a single (possibly signed) numeric literal is a literal, not an
+        // expression, so it keeps its value (AS 0.25 stays 0.25) and is not truncated. As a literal it may be of
+        // ANY numeric class, so a floating-point (E-form) literal is valid here, unlike a §2023:7.3.6.2 SR1b
         // arithmetic-EXPRESSION operand, which must be fixed-point (see ParseLiteral). No arithmetic mode applies to
         // it: the carrier holds every valid literal exactly, so the only limits are the literal's
-        // own — its fixed-point digit capacity (§2023:8.3.3.3.2) and the decimal128 exponent range this compiler gives a
-        // floating-point literal in every arithmetic mode (§2023:8.3.3.3.3 SR3) — each rejected LOUDLY (never a silent
-        // null — the boundary's "null means already reported" contract).
+        // own, its fixed-point digit capacity (§2023:8.3.3.3.2) and the decimal128 exponent range this compiler gives a
+        // floating-point literal in every arithmetic mode (§2023:8.3.3.3.3 SR3), each rejected loudly (never a silent
+        // null, the boundary's "null means already reported" contract).
         if (SoleNumericLiteral(expr) is { } lit)
         {
             string text = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(lit, _decimalPointIsComma, out var issue);
@@ -149,10 +149,10 @@ public sealed class CompileTimeExpressionEvaluator
                 + "" + _edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + "; " + _edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return null;
         }
-        // An arithmetic EXPRESSION: evaluate the raw value in the edition's mode (intermediates un-truncated,
+        // An arithmetic expression: evaluate the raw value in the edition's mode (intermediates un-truncated,
         // §2023:7.3.6.3 GR1), then truncate the FINAL result to its integer part (§2023:7.3.6.3 GR3 / INTEGER-PART §2023:15.49).
         // GR3 also makes that value "an integer numeric literal", so it is held to the literal's digit capacity
-        // (§2023:8.3.3.3.2) — reachable only under standard arithmetic, whose 32- or 34-digit intermediates can carry a
+        // (§2023:8.3.3.3.2): reachable only under standard arithmetic, whose 32- or 34-digit intermediates can carry a
         // product of two 31-digit operands that no literal of this edition can spell.
         if (EvalArith(expr, where) is not { } result) return null;
         if (result.IsUnread) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
@@ -170,7 +170,7 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>The §2023:8.3.3.3.2 fixed-point literal capacity (<see cref="EditionInfo.MaxDigits"/>), counted the way
-    /// every other literal screen counts it — digit positions — reported through the evaluator's sink, except of text that is left
+    /// every other literal screen counts it (digit positions) reported through the evaluator's sink, except of text that is left
     /// out (<see cref="ReadsNoNames"/>).</summary>
     private bool WithinLiteralCapacity(string canonicalText, string written, string where)
     {
@@ -246,10 +246,10 @@ public sealed class CompileTimeExpressionEvaluator
             case Core.PrimaryExpressionContext pe:
             {
                 if (pe.numericLiteral() is { } num) return ParseLiteral(num.GetText(), where);
-                // ⛔ The figurative ZERO (the ZERO_ARITH token ZeroTokenRewriter mints next to an arithmetic operator)
-                // is NOT a numeric literal: §2023:7.3.6.2 SR1b admits only fixed-point numeric literals, and §2023:13.10.3 SR6
+                // The figurative ZERO (the ZERO_ARITH token ZeroTokenRewriter mints next to an arithmetic operator)
+                // is not a numeric literal: §2023:7.3.6.2 SR1b admits only fixed-point numeric literals, and §2023:13.10.3 SR6
                 // adds that none of the literals of arithmetic-expression-1 shall be a figurative constant (an arm that returned 0 would let
-                // `AS ZERO + 1` compile). The rule lives HERE, in the one
+                // `AS ZERO + 1` compile). The rule lives here, in the one
                 // raw-value recursion, so every consumer of an arithmetic operand inherits it; the directive entry's
                 // earlier §2023:7.3.3 SR10 scan states that master constraint under its own code and stays in front.
                 if (pe.ZERO_ARITH() is not null)
@@ -262,7 +262,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (pe.arithmeticExpression() is { } paren) return EvalArith(paren, where);
                 if (pe.dataReference() is { } dref)
                 {
-                    // A name operand substitutes its literal (§2023:7.3.6.2 SR1b) — only a BARE (unqualified,
+                    // A name operand substitutes its literal (§2023:7.3.6.2 SR1b), only a bare (unqualified,
                     // unsubscripted) NUMERIC constant/compilation-variable is a valid operand, and its value
                     // enters the expression through the edition's mode like any literal operand.
                     if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
@@ -289,9 +289,9 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>Parse one fixed-point numeric literal operand (§2023:7.3.6.2 SR1b): dot-decimal after the §2023:12.3.7.4 GR14a
-    /// normalization; a floating-point (E-form) literal is NOT fixed-point and rejects; a literal past the
+    /// normalization; a floating-point (E-form) literal is not fixed-point and rejects; a literal past the
     /// §2023:8.3.3.3.2 digit capacity rejects; the value then enters the edition's mode (<see cref="EnterOperand"/>),
-    /// whose range is the §2023:7.3.6.2 SR2 limit — a separate rule from SR1b, reported as such.</summary>
+    /// whose range is the §2023:7.3.6.2 SR2 limit, a separate rule from SR1b, reported as such.</summary>
     private Intermediate? ParseLiteral(string text, string where)
     {
         string norm = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(text, _decimalPointIsComma, out var issue);
@@ -335,17 +335,17 @@ public sealed class CompileTimeExpressionEvaluator
         }
     }
 
-    /// <summary>The single (possibly signed) numeric literal an arithmetic expression consists of, AS WRITTEN, or
-    /// null — the §2023:13.10.3 SR1 / §2023:7.3.11.4 GR5 re-classification probe ("if the operand consists of a single numeric
+    /// <summary>The single (possibly signed) numeric literal an arithmetic expression consists of, as written, or
+    /// null: the §2023:13.10.3 SR1 / §2023:7.3.11.4 GR5 re-classification probe ("if the operand consists of a single numeric
     /// literal, that operand is treated as a literal, not as an arithmetic-expression").
-    /// <para>⛔ THE LITERAL IS RETURNED AS WRITTEN — its '+' is NOT dropped. Canonicalizing
+    /// <para>The literal is returned as written: its '+' is not dropped. Canonicalizing
     /// <c>+5</c> to <c>5</c> here made <c>CONSTANT AS +5</c> substitute <c>5</c>, so the constant DISPLAYed '5' where
-    /// the literal +5 displays '+5' — not §2023:13.10.4 GR1's "as if literal-1 … were written". Equal values are
+    /// the literal +5 displays '+5', not §2023:13.10.4 GR1's "as if literal-1 … were written". Equal values are
     /// <see cref="CtNumber.Value"/>'s question, never the text's.</para>
-    /// <para>⛔ THE DESCENT IS <see cref="SoleOperand.NumericLiteral"/>, NOT A LOCAL COPY. This
-    /// does not walk its own spine and TOGGLE the sign through a stacked unary chain, which would reclassify
-    /// <c>- -5</c> — an operand that does not CONSIST OF a single literal — as the literal 5. The shared descent
-    /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
+    /// <para>the descent is <see cref="SoleOperand.NumericLiteral"/>, not a local copy. This
+    /// does not walk its own spine and toggle the sign through a stacked unary chain, which would reclassify
+    /// <c>- -5</c> (an operand that does not CONSIST OF a single literal) as the literal 5. The shared descent
+    /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one adjacent sign is part of the literal
     /// and everything else is an arithmetic-expression operand (and is therefore §2023:7.3.6.3 GR3-truncated, which
     /// a toggling walk would silently skip).</para></summary>
     private static string? SoleNumericLiteral(Core.ArithmeticExpressionContext expr) => SoleOperand.NumericLiteral(expr);
@@ -354,8 +354,8 @@ public sealed class CompileTimeExpressionEvaluator
 
     /// <summary>Evaluate one compile-time operand (a <c>&gt;&gt;DEFINE</c> value / <c>&gt;&gt;EVALUATE</c> subject /
     /// <c>&gt;&gt;WHEN</c> object) to a category-tagged <see cref="CtValue"/> (ISO §2023:7.3). Enforces the §2023:7.3.3 SR10
-    /// master constraint — no floating-point literal, no figurative constant, no concatenation expression in a
-    /// compiler directive — which is why a directive numeric operand is NOT the same as a CONSTANT data-entry
+    /// master constraint (no floating-point literal, no figurative constant, no concatenation expression in a
+    /// compiler directive) which is why a directive numeric operand is not the same as a CONSTANT data-entry
     /// operand (§2023:13.10.3 admits a floating-point literal; a directive does not). <see langword="null"/> (already
     /// reported) on any violation.</summary>
     public CtValue? EvaluateOperand(Core.CompileTimeOperandContext op, string where)
@@ -365,8 +365,8 @@ public sealed class CompileTimeExpressionEvaluator
                 : b.Value is { } known ? CtValue.Boolean(known) : CtValue.Unread(CtCategory.Boolean);
         if (op.arithmeticExpression() is { } ae)
         {
-            // A bare (unqualified, unsubscripted) NAME substitutes its stored value — of ANY category (numeric /
-            // alphanumeric / national / boolean; §2023:7.3.11.4 GR6-GR8). Only a genuine arithmetic EXPRESSION (or a
+            // A bare (unqualified, unsubscripted) NAME substitutes its stored value: of ANY category (numeric /
+            // alphanumeric / national / boolean; §2023:7.3.11.4 GR6-GR8). Only a genuine arithmetic expression (or a
             // numeric literal) runs through the §2023:7.3.6 numeric core.
             if (SoleOperand.DataRef(ae) is { } dref && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
             {
@@ -395,7 +395,7 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>A directive arithmetic operand: the §2023:7.3.3 SR10 float/figurative bar applied BEFORE the shared
-    /// §2023:7.3.6 arithmetic core (which stays consumer-agnostic — the CONSTANT binder keeps float acceptance).</summary>
+    /// §2023:7.3.6 arithmetic core (which stays consumer-agnostic, the CONSTANT binder keeps float acceptance).</summary>
     private CtNumber? EvaluateDirectiveArithmetic(Core.ArithmeticExpressionContext expr, string where)
     {
         if (ContainsToken(expr, Core.FLOATLIT) || ContainsToken(expr, Core.COMMA_FLOATLIT))
@@ -417,24 +417,24 @@ public sealed class CompileTimeExpressionEvaluator
             {
                 LiteralClass.National => CtValue.National(literal.Value),
                 LiteralClass.Boolean => CtValue.Boolean(BitString.Of(literal.Value)),
-                _ => CtValue.Alphanumeric(literal.Value),   // X"…" too — the alphanumeric literal's hexadecimal format
+                _ => CtValue.Alphanumeric(literal.Value),   // X"…" too: the alphanumeric literal's hexadecimal format
             }) with { WrittenLiteral = literal.Written };
         ReportDirective(where, $"'{WrittenSource.Of(nn)}' is not a supported compile-time literal operand");
         return null;
     }
 
-    // ══ Boolean fold (§2023:7.3.7 → §2023:8.8.2) via the ONE shared BooleanExpressionResolver ═════════════════════════════
+    // ══ Boolean fold (§2023:7.3.7 → §2023:8.8.2) via the one shared BooleanExpressionResolver ═════════════════════════════
 
-    /// <summary>Evaluate one compile-time boolean operand (ISO §2023:7.3.7 → §2023:8.8.2) to its bit string via the ONE
-    /// shared <see cref="BooleanExpressionResolver"/> — the same precedence/grouping the runtime binder uses,
+    /// <summary>Evaluate one compile-time boolean operand (ISO §2023:7.3.7 → §2023:8.8.2) to its bit string via the one
+    /// shared <see cref="BooleanExpressionResolver"/>: the same precedence/grouping the runtime binder uses,
     /// including the context-inherited rule-7b shift precedence a context-free grammar cannot express. Compile-time
-    /// operands are boolean LITERALS (§2023:7.3.7.2 SR1) and previously-defined boolean compilation-variable
+    /// operands are boolean literals (§2023:7.3.7.2 SR1) and previously-defined boolean compilation-variable
     /// substitutions; §2023:7.3.3 SR10 bars the figurative constants (<c>ZERO</c> / <c>ALL "literal"</c>) that the
     /// runtime §2023:8.8.2 admits. <see langword="null"/> (already reported) on any violation, propagated through the
     /// fold so an errored sub-expression never yields a value.</summary>
     private Bits? FoldBoolean(Core.BooleanExpressionContext expr, string where) =>
-        // §2023:8.8.2 Table 4's (B-NOT, B-NOT) cell — the boolean twin of the arithmetic screen above, from the same
-        // shared rule so the two tables are enforced by ONE mechanism.
+        // §2023:8.8.2 Table 4's (B-NOT, B-NOT) cell: the boolean twin of the arithmetic screen above, from the same
+        // shared rule so the two tables are enforced by one mechanism.
         FormationViolation(expr, where) ? null
         : BooleanExpressionResolver.Resolve<Bits?>(
             expr,
@@ -446,7 +446,7 @@ public sealed class CompileTimeExpressionEvaluator
             shift: (b, suf) => BooleanShift(b, suf, where));
 
     /// <summary>Resolve a boolean-expression leaf operand (§2023:8.8.2 operand list) to its bit string. §2023:7.3.7.2 SR1
-    /// admits ONLY a boolean literal (or a substituted previously-defined boolean compilation variable); §2023:7.3.3
+    /// admits only a boolean literal (or a substituted previously-defined boolean compilation variable); §2023:7.3.3
     /// SR10 bars a figurative constant / concatenation; a non-boolean literal is not a boolean operand.</summary>
     private Bits? BooleanLeaf(Core.ValueOperandContext vo, string where)
     {
@@ -460,7 +460,7 @@ public sealed class CompileTimeExpressionEvaluator
             ReportDirective(where, $"'{WrittenSource.Of(nn)}' is not a boolean operand — a compile-time boolean expression admits boolean literals only (ISO " + _edition.CiteFrom2002("§2002:7.2.6.1 SR1", "§2023:7.3.7.2 SR1", y2014: "§2014:7.3.6.1 SR1") + " / " + _edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");
             return null;
         }
-        // A bare data-name substitutes a previously-defined BOOLEAN compilation variable (§2023:7.3.7 — its value is a
+        // A bare data-name substitutes a previously-defined BOOLEAN compilation variable (§2023:7.3.7, its value is a
         // boolean literal). Any other arithmetic operand is not a boolean operand.
         if (vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
             && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
@@ -476,12 +476,12 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>, §2023:8.8.2 GR8). The second
-    /// operand is an INTEGER operand (rule 5). Its SHAPE — a single identifier or literal (Table 4) — was already
+    /// operand is an INTEGER operand (rule 5). Its shape, a single identifier or literal (Table 4), was already
     /// screened by <see cref="FormationViolation"/> through the shared <see cref="ArithmeticFormationRules"/>, so it
     /// is one literal or one compilation-variable name here. Either way the operand the rule sees
-    /// is a LITERAL (a name is used "where a literal of the category associated with the name is permitted",
-    /// §2023:7.3.11.4 GR1, and stands for its value), and §2023:5.5 SR2a requires an INTEGER literal —
-    /// a FORM test (<see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm"/>), so <c>1.0</c> is refused
+    /// is a literal (a name is used "where a literal of the category associated with the name is permitted",
+    /// §2023:7.3.11.4 GR1, and stands for its value), and §2023:5.5 SR2a requires an INTEGER literal:
+    /// a form test (<see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm"/>), so <c>1.0</c> is refused
     /// though its value is integral, and a name holding 1.5 is refused rather than truncated. A negative count is
     /// rejected (the spec defines only counts ≥ 1). Result length = the first operand's length.</summary>
     private Bits? BooleanShift(Bits? shifted, Core.BooleanShiftSuffixContext suf, string where)
@@ -501,9 +501,9 @@ public sealed class CompileTimeExpressionEvaluator
         { ReportDirective(where, "a boolean shift count shall not be negative (ISO §2023:8.8.2 rule 8)"); return null; }
         if (count.IsUnread || first.Value is not { } operand) return new Bits(null, first.LeastLength);   // as long as its first operand
         // Reduce the count to a small equivalent BEFORE the (long) cast so an astronomically large literal count
-        // cannot overflow the cast: a LOGICAL shift by ≥ the length is all boolean zeros (cap at the length), and a
-        // CIRCULAR shift is periodic in the length (mod). A zero-length operand shifts to itself. The count is an
-        // integer of at most the edition's literal capacity (31 digits — the boundary above enforced it), so it
+        // cannot overflow the cast: a logical shift by ≥ the length is all boolean zeros (cap at the length), and a
+        // circular shift is periodic in the length (mod). A zero-length operand shifts to itself. The count is an
+        // integer of at most the edition's literal capacity (31 digits, the boundary above enforced it), so it
         // fits an Int128.
         int n = operand.Length;
         Int128 c = CtNumeric.ToInt128(count.Value);
@@ -514,10 +514,10 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>The literal a well-formed shift count stands for: a numeric literal as written, or the value of a
-    /// previously-defined NUMERIC compilation variable (§2023:7.3.11.4 GR1 — the name stands for its literal, whose
+    /// previously-defined NUMERIC compilation variable (§2023:7.3.11.4 GR1, the name stands for its literal, whose
     /// text <see cref="CtValue.Text"/> keeps; an expression-valued variable's text is its §2023:7.3.6.3 GR3 integer), its
-    /// <see cref="CtNumber.IsInteger"/> the ONE integer-literal form test over that text. <see langword="null"/>
-    /// (reported) otherwise — a name is never GR3-truncated here, which is what let a variable holding 1.5 shift
+    /// <see cref="CtNumber.IsInteger"/> the one integer-literal form test over that text. <see langword="null"/>
+    /// (reported) otherwise: a name is never GR3-truncated here, which is what let a variable holding 1.5 shift
     /// by 1.</summary>
     private CtNumber? ShiftCount(Core.ArithmeticExpressionContext count, string where)
     {
@@ -538,9 +538,9 @@ public sealed class CompileTimeExpressionEvaluator
 
     // ══ Constant-conditional-expression (§2023:7.3.8) over the ANTLR tree ═════════════════════════════════════════════
 
-    /// <summary>Evaluate a constant-conditional-expression (ISO §2023:7.3.8) — true/false, or <see langword="null"/>
+    /// <summary>Evaluate a constant-conditional-expression (ISO §2023:7.3.8): true/false, or <see langword="null"/>
     /// when a formation rule is violated (already reported). Per §2023:8.8.4.13 the VALUE may short-circuit, but a
-    /// FORMATION error is reportable regardless of branch, so every AND/XOR/OR operand is evaluated; the frontend
+    /// formation error is reportable regardless of branch, so every AND/XOR/OR operand is evaluated; the frontend
     /// treats a null result as false for line selection.</summary>
     public bool? EvaluateCce(Core.ConstantConditionalExpressionContext cce, string where) => EvalCceOr(cce.cceOr(), where);
 
@@ -555,8 +555,8 @@ public sealed class CompileTimeExpressionEvaluator
         return ok ? result : (bool?)null;
     }
 
-    /// <summary>The exclusive-or tier (§2023:8.8.4.9 — "true if one but not both of the included conditions is true";
-    /// precedence between AND and OR, §2023:8.8.4.11.3). Both operands are always evaluated, as for AND and OR — and XOR
+    /// <summary>The exclusive-or tier (§2023:8.8.4.9, "true if one but not both of the included conditions is true";
+    /// precedence between AND and OR, §2023:8.8.4.11.3). Both operands are always evaluated, as for AND and OR, and XOR
     /// has no short circuit to take in any case. Its 2023 introduction gate is the conditional-compilation stage's
     /// (<see cref="LogicalOperatorGate"/>), asked of the whole fragment before it is evaluated.</summary>
     private bool? EvalCceXor(Core.CceXorContext x, string where)
@@ -581,7 +581,7 @@ public sealed class CompileTimeExpressionEvaluator
         return ok ? result : (bool?)null;
     }
 
-    /// <summary>§2023:8.8.4.10's negation — one NOT at most (Table 5: 'NOT NOT' is not permissible; the grammar's
+    /// <summary>§2023:8.8.4.10's negation: one not at most (Table 5: 'NOT NOT' is not permissible; the grammar's
     /// <c>NOT? ccePrimary</c> makes a second one a malformed fragment).</summary>
     private bool? EvalCceNot(Core.CceNotContext n, string where) =>
         EvalCcePrimary(n.ccePrimary(), where) is { } v ? (n.NOT() is not null ? !v : v) : (bool?)null;
@@ -593,13 +593,13 @@ public sealed class CompileTimeExpressionEvaluator
         return EvalRelationOrBoolean(p.cceRelationOrBoolean(), where);
     }
 
-    /// <summary>A defined-condition (§2023:7.3.8.4.4): <c>name IS [NOT] DEFINED</c> — true iff the compilation variable
+    /// <summary>A defined-condition (§2023:7.3.8.4.4): <c>name IS [NOT] DEFINED</c>, true iff the compilation variable
     /// is currently defined (a name in scope resolves to a non-null value), negated by NOT.</summary>
     private bool EvalDefined(Core.DefinedConditionContext d, string where)
     {
         string name = d.cobolWord().GetText();
         // §2023:7.3.8.4.3 SR1: "Compilation-variable-name-1 shall not be the same as a compiler-directive
-        // word" — the same screen as the DEFINE's own name slot, asked of the ONE §2023:8.12 representation.
+        // word": the same screen as the DEFINE's own name slot, asked of the one §2023:8.12 representation.
         if (WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.IsReserved(name, _edition.Year))
         {
             _diag.Report(CtDiagCode.DirectiveWordAsName, $"{where}: '{name}' is a compiler-directive word ("
@@ -614,13 +614,13 @@ public sealed class CompileTimeExpressionEvaluator
 
     private bool? EvalRelationOrBoolean(Core.CceRelationOrBooleanContext r, string where)
     {
-        // The bare simple-boolean-condition alt (§2023:8.8.4.3) — a genuine boolean expression used as a condition.
+        // The bare simple-boolean-condition alt (§2023:8.8.4.3): a genuine boolean expression used as a condition.
         if (r.booleanExpression() is { } be) return SimpleBoolean(FoldBoolean(be, where), where);
         var operands = r.compileTimeOperand();
         var left = EvaluateOperand(operands[0], where);
         if (r.comparisonOperator() is not { } opCtx)
         {
-            // A bare operand as a cce primary — only a BOOLEAN operand (a length-1 boolean literal) is a valid
+            // A bare operand as a cce primary, only a BOOLEAN operand (a length-1 boolean literal) is a valid
             // simple boolean condition (§2023:8.8.4.3); any other bare operand is not a condition.
             if (left is null) return null;
             if (left.Category == CtCategory.Unread) return null;
@@ -633,7 +633,7 @@ public sealed class CompileTimeExpressionEvaluator
         return CceRelation(left, right, opCtx, where);
     }
 
-    /// <summary>A simple boolean condition (§2023:8.8.4.3): SR1 — the value shall be of length 1; GR1 — true iff the
+    /// <summary>A simple boolean condition (§2023:8.8.4.3): SR1 (the value shall be of length 1; GR1) true iff the
     /// bit is 1.</summary>
     private bool? SimpleBoolean(Bits? bits, string where)
     {
@@ -678,7 +678,7 @@ public sealed class CompileTimeExpressionEvaluator
                 _ => throw new ArgumentOutOfRangeException(nameof(opCtx), op, "not a relational operator"),
             };
         }
-        // §2023:7.3.8.3 GR2 — Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8 — Boolean right-zero-extends
+        // §2023:7.3.8.3 GR2 (Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8) Boolean right-zero-extends
         // the shorter operand (GR2's length-sensitivity is for operands "not numeric or boolean").
         bool eq = left.RelationalEquals(right);
         return op == RelationalOperator.Equal ? eq : !eq;
@@ -691,8 +691,8 @@ public sealed class CompileTimeExpressionEvaluator
     private void ReportDirective(string where, string message, string about = "") =>
         _diag.Report(CtDiagCode.DirectiveRule, $"{where}: {message}", about);
 
-    /// <summary>The frontend's invocation of the SHARED expression-formation rule (ISO §2023:8.8.1.2 Table 3 /
-    /// §2023:8.8.2 Table 4) — <see cref="ArithmeticFormationRules"/>, the same rule the compiler's
+    /// <summary>The frontend's invocation of the shared expression-formation rule (ISO §2023:8.8.1.2 Table 3 /
+    /// §2023:8.8.2 Table 4): <see cref="ArithmeticFormationRules"/>, the same rule the compiler's
     /// <c>ExpressionFormationPass</c> applies to a whole parse tree. Routed to
     /// <see cref="CtDiagCode.ArithmeticRule"/>, the kind this consumer already owns for §2023:7.3.6 formation
     /// violations. Returns true when at least one violation was reported, so the caller returns its
@@ -713,7 +713,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// wrong-category name, so the cascade is cut at the one place a name is read.</summary>
     private bool IsRefusedName(Core.CobolWordContext name) => _isRefusedName?.Invoke(name.GetText()) == true && _resolveName(name) is null;
 
-    /// <summary>True when the subtree contains a terminal of the given token <paramref name="type"/> — the §2023:7.3.3
+    /// <summary>True when the subtree contains a terminal of the given token <paramref name="type"/>: the §2023:7.3.3
     /// SR10 float/figurative scan over a directive arithmetic operand.</summary>
     private static bool ContainsToken(IParseTree t, int type)
     {

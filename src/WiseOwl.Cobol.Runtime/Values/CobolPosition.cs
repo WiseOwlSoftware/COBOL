@@ -35,7 +35,7 @@ public static class PositionUse
     /// <summary>A reference-modifier leftmost-position or length (§2023:8.4.3.3.4 GR5, EC-BOUND-REF-MOD). A fractional
     /// position is the same violation as an out-of-range one and takes the same outcome
     /// (<see cref="ExceptionState.RefModViolation"/>: raised when checking is on, the run unit's termination when it is
-    /// off, kb/Work R60).</summary>
+    /// off).</summary>
     [GeneratedCodeCallable]
     public readonly struct RefMod : IPositionUse
     {
@@ -46,7 +46,7 @@ public static class PositionUse
     }
 }
 
-/// <summary>A NON-NUMERIC position operand's value, whatever the position's use — the two carriers only a
+/// <summary>A non-numeric position operand's value, whatever the position's use, the two carriers only a
 /// <c>--permissive</c> position operand has: an index DATA item (an <c>IndexCell</c> is a <c>long</c>) and an
 /// alphanumeric / national / boolean item whose digit characters the documented COBOL0844 leniency decodes as an
 /// unsigned integer. A NUMERIC position operand never comes here: it reads through
@@ -58,7 +58,7 @@ public static class CobolPosition
     [GeneratedCodeCallable]
     public static long Digits(long value) => value;
 
-    /// <summary>The digit decode of a non-numeric item's characters — <see cref="NumericText.DigitMagnitude"/>, the
+    /// <summary>The digit decode of a non-numeric item's characters: <see cref="NumericText.DigitMagnitude"/>, the
     /// extension COBOL0844's <c>--permissive</c> message promises. Not a rule 2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
     [GeneratedCodeCallable]
@@ -66,30 +66,30 @@ public static class CobolPosition
 }
 
 /// <summary>
-/// ⛔ THE ONE NUMERIC POSITION READ: a numeric data item or an arithmetic expression used as an
+/// The one NUMERIC position READ: a numeric data item or an arithmetic expression used as an
 /// ordinal position, for every use <typeparamref name="TUse"/> names. It was written twice, as
 /// <c>CobolTable.Occ</c>/<c>OccValue*</c> and <c>CobolString.RefModPosition</c>/<c>RefModValue*</c>, eight-overload
 /// twins that differed only in the condition they raised and that a drift test held together.
-/// <para><b>The item read</b> (<see cref="Read(long, in NumProfile)"/>) decodes the item through its OWN profile. One
+/// <para><b>The item read</b> (<see cref="Read(long, in NumProfile)"/>) decodes the item through its own profile. One
 /// arity for every storage form: the emitted text names the field and C# overload resolution picks the carrier
 /// (native <c>long</c>, the character image the post-bind whole-group analysis may select, the <see cref="Int128"/>
 /// wide tier, or the unsigned <c>ulong</c> / <see cref="UInt128"/> BINARY-CAPACITY containers of §2023:13.18.60.4
 /// GR12) at backend-compile time's carrier set, which <c>PositionCarrierOverloadDriftTests</c> holds
 /// to the compiler's list. The profile carries both rules the read owes. (1) §2023:14.6.13.2 GR2: a position operand
 /// is item identification, which rule 1 names as checked even inside a class condition, so the
-/// character-image arm is <see cref="NumericImage.ParseImageSending"/>, THE checked fixed-point sending read; the native
+/// character-image arm is <see cref="NumericImage.ParseImageSending"/>, the checked fixed-point sending read; the native
 /// arms cannot hold invalid content and pay nothing. (2) The integrality of §2023:8.4.2.3.4 GR1b and §2023:8.4.3.3.4
 /// GR5: the item's scale is <see cref="NumProfile.FractionDigits"/>, so a scaled item needs no second arity, and its
 /// VALUE, never its unscaled storage, is the ordinal.</para>
-/// <para>Narrowing SATURATES (<see cref="CobolNum.Position(Int128)"/>): a position past <c>long.MaxValue</c> must stay
+/// <para>Narrowing saturates (<see cref="CobolNum.Position(Int128)"/>): a position past <c>long.MaxValue</c> must stay
 /// out of range, or the range condition is lost to a wrap. The result is an <see cref="Occurrence"/>: the saturated
 /// <c>long</c> every accessor positions by, with the item's exact value riding along so the diagnostic names what the
-/// program holds. The FLOAT carriers are deliberately absent: a float position routes to
+/// program holds. The float carriers are deliberately absent: a float position routes to
 /// the D18 §2023:15.4 temp, where the integrality rule is applied once, to the result.</para>
 /// <para><b>The expression intake</b> (<see cref="Value(Int128, int)"/>) is the statement pre-operation's, asked on
-/// the carrier the expression evaluated on, so the test reads the EXACT intermediate, never a copy
+/// the carrier the expression evaluated on, so the test reads the exact intermediate, never a copy
 /// stored at a fixed fraction width (which made <c>T(IX + 0.0000000001)</c> an integer). Three carriers, three names
-/// (an integer literal converts to both <c>Int128</c> and <c>double</c>). The result is the EXACT integer the
+/// (an integer literal converts to both <c>Int128</c> and <c>double</c>). The result is the exact integer the
 /// 38-digit position temporary then holds (<see cref="CobolNum.PositionOfWide(Int128, int)"/>), not a <c>long</c>:
 /// the item read narrows it, and only that narrowing saturates.</para>
 /// </summary>
@@ -116,8 +116,8 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     public static Occurrence Read(ulong unscaled, in NumProfile item) => Scaled(unscaled, item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
-    /// <remarks>Read as the UNSIGNED-WIDE value it is — never narrowed through <see cref="Int128"/> first, which a
-    /// value at or above 2^127 does not fit — so the integrality test and the position both see the value itself (a
+    /// <remarks>Read as the unsigned-wide value it is (never narrowed through <see cref="Int128"/> first, which a
+    /// value at or above 2^127 does not fit) so the integrality test and the position both see the value itself (a
     /// scale that divides it back inside <c>long</c>'s range makes it a valid position).</remarks>
     [GeneratedCodeCallable]
     public static Occurrence Read(UInt128 unscaled, in NumProfile item)

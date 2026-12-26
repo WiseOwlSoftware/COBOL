@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE LEAF VECTOR OF A STRONGLY-TYPED GROUP, AS NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4). §2023:14.8.2.2 makes the two sides of an activation crossing and of a
+/// The leaf vector of a strongly-typed group, as nodes. §2023:14.8.2.2 makes the two sides of an activation crossing and of a
 /// same-type MOVE "of the same type", and the vector (<c>object?[]</c>, one entry a member) is the neutral carrier between their storage forms. A record struct answers it through its
 /// generated <c>AsLeaves()</c> and takes it back through <c>WithLeaves</c> (<see cref="RecordStructMembers"/>). A group in a storage cell (a parameter that "operates as if the
 /// formal parameter occupies the same storage area as the argument", §2023:14.6.4) is a class whose members are windows over the cell's image and its managed slots, so its vector is

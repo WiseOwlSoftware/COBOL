@@ -4,15 +4,15 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
-/// <summary>One report VARYING counter (ISO §2023:13.18.64) — the temporary integer data item an ENTRY containing a
+/// <summary>One report VARYING counter (ISO §2023:13.18.64): the temporary integer data item an ENTRY containing a
 /// VARYING clause establishes (GR1). It is declared by its ENTRY, not by the printable leaf that happens to sit
 /// under it, so a group entry's counter exists and a subordinate entry can name it (§2023:13.18.64.3 SR2: "This
 /// definition of data-name-1 may be referenced only within the current entry or a subordinate entry"; SR3 lets a
-/// subordinate entry's FROM and BY name it too). One instance is made per WRITTEN entry per enclosing repetition,
+/// subordinate entry's FROM and BY name it too). One instance is made per written entry per enclosing repetition,
 /// because GR3's "first occurrence" restarts with every occurrence of an enclosing repeating entry:
-/// its occurrences are the repetitions of the declaring entry within ONE enclosing occurrence.
+/// its occurrences are the repetitions of the declaring entry within one enclosing occurrence.
 /// <para>The counter name, and the FROM/BY expressions (<c>ClauseSyntax.VaryingCounters</c>, bound to <see cref="From"/>/
-/// <see cref="By"/> in the procedure phase through the ONE expression binder, with <see cref="Enclosing"/> and
+/// <see cref="By"/> in the procedure phase through the one expression binder, with <see cref="Enclosing"/> and
 /// <see cref="Group"/> in scope; null = the GR3 default 1).</para></summary>
 public sealed class ReportVaryingModel : VaryingCounterModel
 {
@@ -27,15 +27,15 @@ public sealed class ReportVaryingModel : VaryingCounterModel
     /// <summary>The report group description entry whose VARYING clause declares the counter.</summary>
     public required ReportEntry Entry { get; init; }
 
-    /// <summary>Every counter of the declaring entry, in clause order (§2023:13.18.64.2 — one clause names several).</summary>
+    /// <summary>Every counter of the declaring entry, in clause order (§2023:13.18.64.2, one clause names several).</summary>
     public IReadOnlyList<ReportVaryingModel> Group { get; set; } = [];
 
-    /// <summary>The counters of the entries ENCLOSING the declaring entry, outermost first — the names §2023:13.18.64.3 SR3
+    /// <summary>The counters of the entries enclosing the declaring entry, outermost first: the names §2023:13.18.64.3 SR3
     /// lets this counter's FROM and BY reference ("arithmetic-expression-1 or arithmetic-expression-2 of a VARYING
     /// clause in a subordinate entry").</summary>
     public IReadOnlyList<ReportVaryingModel> Enclosing { get; init; } = [];
 
-    /// <summary>The BY expression names a counter of the SAME entry (§2023:13.18.64.3 SR3: "may be referenced in
+    /// <summary>The BY expression names a counter of the same entry (§2023:13.18.64.3 SR3: "may be referenced in
     /// arithmetic-expression-2 of the same VARYING clause"), so occurrence n is not FROM + n × BY: each step adds a
     /// BY evaluated against the counters as the previous step left them (GR3 b), a running recurrence.</summary>
     public bool Recurrent { get; init; }

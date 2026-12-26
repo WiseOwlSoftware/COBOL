@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The record-type layouts one SORT/MERGE statement's run files refer to, interned by identity.
-/// <see cref="RecordExtents.Layout"/> is an object — the fixed form of a GIVING file of fixed-length records
-/// is asked of it (<see cref="CobolSort.FillTo"/>) — so a run file records the layout's index here and the record
+/// <see cref="RecordExtents.Layout"/> is an object, the fixed form of a GIVING file of fixed-length records
+/// is asked of it (<see cref="CobolSort.FillTo"/>), so a run file records the layout's index here and the record
 /// comes back with the very object it was released with. A statement has as many layouts as its SD has record
 /// types, so the table stays small.</summary>
 internal sealed class SortLayouts
@@ -31,8 +31,8 @@ internal sealed class SortLayouts
 }
 
 /// <summary>
-/// ⛔ ONE TEMPORARY RUN of a SORT/MERGE statement (docs/CONFORMANCE.md §3 D-SWK): records appended in
-/// run order, then read back in that order, through ONE handle (<see cref="HostFile.CreateSortWork"/>), which deletes
+/// One temporary run of a SORT/MERGE statement (docs/conformance/3 D-SWK): records appended in
+/// run order, then read back in that order, through one handle (<see cref="HostFile.CreateSortWork"/>), which deletes
 /// the file when it closes. The file is private to this process and this statement, so its record format is this
 /// class's alone and no file coded character set applies:
 /// <code>
@@ -43,7 +43,7 @@ internal sealed class SortLayouts
 ///   int32   the managed-slot ticket (<see cref="StoredFrame.Carried"/>)    — only when n's sign bit is set
 ///   2n      the image's UTF-16 code units, unconverted
 /// </code>
-/// The code units are copied as they are, so an image round-trips exactly — HIGH-VALUE U+FFFF, a national item's
+/// The code units are copied as they are, so an image round-trips exactly, HIGH-VALUE U+FFFF, a national item's
 /// byte pairs and a lone surrogate included, which no <see cref="System.Text.Encoding"/> would keep.
 /// <para>An I-O failure (the work directory missing or not writable, the volume full, a short read) is an
 /// implementor-defined fatal stop, <see cref="CobolImplementorFatalException"/>, naming the directory and the host's
@@ -171,7 +171,7 @@ internal sealed class SortRunFile : IDisposable
 
     /// <summary>Close the handle, which deletes the file (<see cref="HostFile.CreateSortWork"/>). A run being written
     /// when its statement ended still holds unflushed bytes; the close discards the run, so a failure to flush them (a
-    /// full volume — the very failure that may have ended the statement) loses nothing and must not replace the
+    /// full volume, the very failure that may have ended the statement) loses nothing and must not replace the
     /// exception the statement is ending with. The handle is released either way.</summary>
     public void Dispose()
     {
@@ -179,7 +179,7 @@ internal sealed class SortRunFile : IDisposable
         catch (IOException) { }   // the run's bytes are being discarded with the file: nothing is lost
     }
 
-    /// <summary>The host failures a work file can meet — every one becomes <see cref="Failure"/>.</summary>
+    /// <summary>The host failures a work file can meet: every one becomes <see cref="Failure"/>.</summary>
     private static bool IsHostFailure(Exception e) =>
         e is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException;
 

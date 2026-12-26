@@ -2,24 +2,24 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE LINE SEQUENTIAL FILE ENCODING — UTF-8 (owner decision kb/Work R51 item 3; design
-/// <c>FILES_DESIGN.md</c> D29): a LINE SEQUENTIAL file with no CODE-SET clause is TEXT,
-/// and its characters travel as UTF-8, so every character a record area can hold — Latin-1, the rest of the BMP, a
-/// surrogate pair — round-trips exactly. §2023:12.4.5.10.3 GR2 leaves "the range of allowable characters in a line
+/// <summary>The line sequential file encoding, UTF-8:
+/// a LINE SEQUENTIAL file with no CODE-SET clause is TEXT,
+/// and its characters travel as UTF-8, so every character a record area can hold, Latin-1, the rest of the BMP, a
+/// surrogate pair, round-trips exactly. §2023:12.4.5.10.3 GR2 leaves "the range of allowable characters in a line
 /// sequential file" to the implementor, and §2023:8.1.2 the encoding (DOC-A.1-31 / DOC-A.1-115). A fixed-record file keeps
 /// one byte per position (<see cref="FileCharacterSet"/>), because a variable-width encoding would break its record
 /// arithmetic; a line has no fixed width.
 /// <para><b>The channel.</b> Like every other medium encoding here, this one maps between the NATIVE record image and
-/// the byte CHANNEL the connector streams — one char per medium byte (U+0000–U+00FF) — so the line framing, the
+/// the byte channel the connector streams, one char per medium byte (U+0000-U+00FF), so the line framing, the
 /// delimiter scan and the physical byte anchors a REWRITE and a START use stay byte-exact and encoding-blind: the
 /// delimiter LF (0x0A) and CR (0x0D) never occur inside a UTF-8 multi-byte sequence.</para>
 /// <para><b>A national record area</b> reaches the channel as its UTF-16BE pair image (one char per byte, D-N1); its
 /// CHARACTERS are what the text line holds, so it is decoded to characters before encoding and re-paired after
 /// decoding. A national space is U+0020, one UTF-8 byte.</para>
 /// <para><b>Bytes that are not UTF-8</b> (a legacy 8-bit file, a torn sequence) decode, byte for byte, to the lone
-/// surrogates U+DC80–U+DCFF (the "surrogate escape" of Python's PEP 383). A lone surrogate is not a character, so it
+/// surrogates U+DC80-U+DCFF (the "surrogate escape" of Python's PEP 383). A lone surrogate is not a character, so it
 /// is outside the line sequential character set (<see cref="LineSequentialCharacterSet"/>): the READ is successful
-/// with I-O status '09' (§2023:14.9.30.4 GR16 — the ONE predicate, no second test here), the record area keeps every
+/// with I-O status '09' (§2023:14.9.30.4 GR16, the one predicate, no second test here), the record area keeps every
 /// byte's identity, and a WRITE or REWRITE of such a record area is refused '71' (§2023:14.9.51.4 GR23). ⚖ The status is
 /// the standard's; what the record area holds for a non-character is the implementor's, and preserving the byte is
 /// the GnuCOBOL behavior (a line sequential READ there transfers bytes unchanged).</para>
@@ -27,15 +27,15 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// data; a WRITE never writes one (<see cref="Bom"/>, <see cref="LineRecordCodec.ReadPhysicalRecord"/>).</para></summary>
 internal static class LineSequentialEncoding
 {
-    /// <summary>The UTF-8 byte-order mark as channel characters — skipped at the start of a file, never written.</summary>
+    /// <summary>The UTF-8 byte-order mark as channel characters: skipped at the start of a file, never written.</summary>
     public const string Bom = "ï»¿";
 
     /// <summary>The first lone surrogate of the byte escape: a non-UTF-8 byte b decodes to <c>EscapeBase + b</c>.</summary>
     private const int EscapeBase = 0xDC00;
 
     /// <summary>The native record image about to be written, as channel characters (one per UTF-8 byte). The
-    /// statement's '71' screen has already refused a record area holding a non-member — every lone surrogate among
-    /// them — so a lone surrogate here is a write path that skipped the screen, and it fails loudly.</summary>
+    /// statement's '71' screen has already refused a record area holding a non-member (every lone surrogate among
+    /// them) so a lone surrogate here is a write path that skipped the screen, and it fails loudly.</summary>
     public static string ToChannel(string native, bool nationalArea)
     {
         string text = Characters(native, nationalArea);
@@ -51,7 +51,7 @@ internal static class LineSequentialEncoding
         return sb.ToString();
     }
 
-    /// <summary>⛔ THE NUMBER OF MEDIUM BYTES a record image occupies — <see cref="ToChannel"/>'s length, but TOTAL:
+    /// <summary>The number of medium bytes a record image occupies, <see cref="ToChannel"/>'s length, but TOTAL:
     /// it answers for a record holding a lone surrogate, which has no UTF-8 form and so no byte image (the
     /// character §2023:14.9.35.4 GR17d refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
     /// set, in the rules' own order: a character with no image is counted at the fewest bytes ANY
@@ -134,7 +134,7 @@ internal static class LineSequentialEncoding
     }
 
     /// <summary>The number of bytes in the UTF-8 form of the scalar value <paramref name="cp"/> (Unicode 15 Table 3-6):
-    /// the ONE statement of the length thresholds, shared by <see cref="ChannelLength"/> and <see cref="Put"/>, so the
+    /// the one statement of the length thresholds, shared by <see cref="ChannelLength"/> and <see cref="Put"/>, so the
     /// size REWRITE measures and the bytes WRITE emits cannot drift apart.</summary>
     private static int Utf8Length(int cp) => cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
 

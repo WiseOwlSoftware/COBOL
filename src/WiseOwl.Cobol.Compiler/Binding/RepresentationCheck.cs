@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE COMPILE-TIME HALF OF <see cref="ModuleRepresentation"/> (DESIGN-external-repository §15.4): a unit of the external repository whose module
+/// The compile-time half of <see cref="ModuleRepresentation"/>: a unit of the external repository whose module
 /// stores the sign of its items by the other <c>--sign-encoding</c> cannot run with a group that holds such items too, so the
 /// REPOSITORY entry that names it is refused here (REPO-14) and not first when the run unit registers the module. So is an expansion
 /// of a parameterized class another compilation published, which is compiled under the state its definition was published with (§10.5).

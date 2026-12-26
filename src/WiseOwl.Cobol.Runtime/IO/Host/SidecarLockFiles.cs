@@ -6,8 +6,8 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ THE LOCK-FILE PRIMITIVE OF EVERY HOST THAT HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all:
-/// ONE LOCK FILE PER HOLDER, in a lock directory BESIDE the physical file, published atomically and probed
+/// The lock-file primitive of every host that has no open-file-description locks, macOS above all:
+/// one lock file per holder, in a lock directory beside the physical file, published atomically and probed
 /// without excluding any other prober. <see cref="SidecarColumnLockHost"/> (the §2023:9.1.15 file lock) and
 /// <see cref="SidecarRegionLocks"/> (the §2023:9.1.16 record locks and the store mutex) are two POLICIES over this one
 /// mechanism, so the rules that make it race-free are written here and nowhere else.
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// (<see cref="HostFile.OpenLockHolder"/>), so a second user who may use the physical file's directory can publish into
 /// it and read the first user's files.</para>
 /// <para><b>A holder is a file whose lock is held.</b> The file is held open through a <see cref="FileStream"/> that
-/// takes an exclusive advisory lock (<see cref="HostFile.OpenLockHolder"/>); a prober asks for a SHARED one
+/// takes an exclusive advisory lock (<see cref="HostFile.OpenLockHolder"/>); a prober asks for a shared one
 /// (<see cref="HostFile.ProbeLockFile"/>), refused exactly while the holder lives. The kernel drops the lock with the
 /// descriptor, so a run unit that is killed holds nothing and its file reads <see cref="HostFile.LockFileState.Dead"/>.
 /// No native call is made: <c>fcntl</c> is variadic, which Apple's arm64 ABI passes differently from a fixed signature,
@@ -29,54 +29,54 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// deletes it, which keeps a crashed run unit's litter from growing. A pending file it can open freely it deletes too;
 /// a publisher that loses that race publishes again.</para>
 /// <para><b>Probing never excludes a prober</b>: holders are exclusive and probes are shared, so two
-/// run units sweeping one dead file at the same instant both open it, and neither reads the other as a holder — the
+/// run units sweeping one dead file at the same instant both open it, and neither reads the other as a holder, the
 /// reverse (exclusive probes) refused a request '61' for a connector that did not exist.</para>
 /// <para><b>Capability is measured, not assumed.</b> The lock .NET takes is advisory, absent on a network
 /// file system and switched off by <c>DOTNET_SYSTEM_IO_DISABLEFILELOCKING</c>; right after creating its file a holder
-/// probes it and, if the probe is NOT refused, the host cannot hold the lock here and <see cref="Publish"/> answers
-/// <see cref="RegionLockResult.Unavailable"/> — as it throws for a directory the process may not write. The caller maps both to
+/// probes it and, if the probe is not refused, the host cannot hold the lock here and <see cref="Publish"/> answers
+/// <see cref="RegionLockResult.Unavailable"/>, as it throws for a directory the process may not write. The caller maps both to
 /// <see cref="RunUnitFileLock.Outcome.Unavailable"/> (or its region equivalent).</para>
 /// <para><b>No name a prober reads is ever deleted in place</b> (<see cref="Retire"/>): where share modes are mandatory
 /// (Windows), a file deleted while another handle has it open stays listed, DELETE-PENDING, and every open of it is
-/// "access denied" — the very answer an unobservable holder gives — until the last handle closes. So a lock file there
-/// is first RENAMED to <c>gone-&lt;guid&gt;</c>, a name no tester probes, and only then deleted: a tester that listed the
+/// "access denied" (the very answer an unobservable holder gives) until the last handle closes. So a lock file there
+/// is first renamed to <c>gone-&lt;guid&gt;</c>, a name no tester probes, and only then deleted: a tester that listed the
 /// old name reads <see cref="HostFile.LockFileState.Gone"/>, and "access denied" stays a decisive answer
 /// (<see cref="HostFile.ProbeLockFile"/>). A Unix file is gone the instant it is unlinked, so there it is deleted.</para>
 /// <para><b>The CLOSE.</b> The holder's file loses its name BEFORE its descriptor closes (a <c>fork</c> for
 /// <c>CALL "SYSTEM"</c> holds a copy of the description until its <c>exec</c>, and a name nobody can see cannot refuse a
 /// successor for those milliseconds, the window <see cref="OfdRegionLocks.Release"/> closes on Linux), and the directory
-/// goes with its last file — by the same rule as the files: <b>the lock directory is never deleted in place either</b>
+/// goes with its last file, by the same rule as the files: <b>the lock directory is never deleted in place either</b>
 /// (<see cref="RetireDirectory"/>). Where share modes are mandatory it passes through DELETE-PENDING under
 /// its own name for as long as any other handle on it is open, and a publisher's <c>CreateNew</c> inside it and a tester's
-/// listing of it are then "access denied" — read as a directory this user may not write, so a waiting hold answered
+/// listing of it are then "access denied": read as a directory this user may not write, so a waiting hold answered
 /// <see cref="RunUnitFileLock.Outcome.Unavailable"/> and an OPEN a spurious '61'. So it is renamed away first.
-/// <b>What it is NOT:</b> a lock on the file's inode — two spellings that reach one file through
+/// <b>What it is NOT:</b> a lock on the file's inode, two spellings that reach one file through
 /// a symbolic or hard link name two lock directories, the identity every table here uses
 /// (<see cref="HostFile.PhysicalFileComparer"/>); and a program that takes no part in the protocol is not seen.</para>
 /// </summary>
 internal static class SidecarLockFiles
 {
-    /// <summary>⛔ A WIRE VALUE: the lock directory is <c>.wolk-</c> + 16 hex digits of the SHA-256 of the physical
+    /// <summary>A WIRE VALUE: the lock directory is <c>.wolk-</c> + 16 hex digits of the SHA-256 of the physical
     /// file's name key, so two runtime versions find each other.</summary>
     private const string DirectoryPrefix = ".wolk-";
 
-    /// <summary>⛔ A WIRE VALUE: a holder's file before publication. A tester reaps one it can open freely.</summary>
+    /// <summary>A WIRE VALUE: a holder's file before publication. A tester reaps one it can open freely.</summary>
     private const string PendingPrefix = "pending-";
 
-    /// <summary>⛔ A WIRE VALUE: a lock file renamed away before its deletion (<see cref="Retire"/>). No tester probes
+    /// <summary>A WIRE VALUE: a lock file renamed away before its deletion (<see cref="Retire"/>). No tester probes
     /// one; a tester that lists the whole directory deletes one a crash left behind. After <see cref="DirectoryPrefix"/> it
-    /// also names a lock DIRECTORY renamed away before its deletion (<see cref="RetireDirectory"/>).</summary>
+    /// also names a lock directory renamed away before its deletion (<see cref="RetireDirectory"/>).</summary>
     private const string RetiredPrefix = "gone-";
 
     /// <summary>How often a publication tries when a tester or a closing sibling removed what it was standing on, paced
     /// by <see cref="RetryPauseCeiling"/>. Exhausting them is a host that cannot be trusted, not a refusal.</summary>
     internal const int PublishAttempts = 12;
 
-    /// <summary>⛔ THE LONGEST PAUSE, in milliseconds, BEFORE RETRY NUMBER <paramref name="retry"/> (1 is the first retry)
-    /// OF A PUBLICATION: the schedule is TIME, not a count of immediate tries. The first retry is
+    /// <summary>The longest pause, in milliseconds, BEFORE RETRY NUMBER <paramref name="retry"/> (1 is the first retry)
+    /// of a publication: the schedule is TIME, not a count of immediate tries. The first retry is
     /// immediate (<see cref="Thread.Yield"/>): a tester that reaped the pending file, or a sibling that retired the
     /// directory, is a race lost once. Every later retry sleeps a jittered span of up to twice the longest one before it,
-    /// to a cap, because a lost race that repeats has not FINISHED. On Linux a directory in the middle of its
+    /// to a cap, because a lost race that repeats has not finished. On Linux a directory in the middle of its
     /// <c>rmdir</c> still answers <c>stat</c> and an empty listing while every creation inside it answers <c>ENOENT</c>
     /// (the kernel marks the inode dead, and the name stays resolvable until the remover, preempted under load, finishes
     /// unlinking it); measured at up to 17 ms and 240 consecutive refusals with 8 processes beside 24 CPU burners. Eight
@@ -106,13 +106,13 @@ internal static class SidecarLockFiles
     /// by <see cref="RetryPauseCeiling"/> because a directory mid-<c>rmdir</c> refuses creation for milliseconds.
     /// Throws what a file operation throws for a directory the process may not write; the caller
     /// maps it.
-    /// <para>⛔ <b>THE RESULT TELLS THE TWO WAYS TO FAIL APART</b>, because a caller answers them
+    /// <para><b>The result tells the two ways to fail apart</b>, because a caller answers them
     /// differently and a bare null covered both. <see cref="RegionLockResult.Ok"/>: published, in
     /// <paramref name="holder"/>. <see cref="RegionLockResult.Unavailable"/>: the host takes no lock here (a filesystem
     /// that does not hold the advisory lock, or no directory beside which to hold one), so it cannot see a holder either.
     /// <see cref="RegionLockResult.Held"/>: every one of the <see cref="PublishAttempts"/> tries lost its race, as when
     /// a closing sibling removed the lock directory, or a tester reaped the pending file, or held it as it was locked or
-    /// renamed; a failure to publish and not a finding about the host, so the holders already published ARE there to be seen and a request
+    /// renamed; a failure to publish and not a finding about the host, so the holders already published are there to be seen and a request
     /// one of them refuses is refused (<see cref="SidecarColumnLockHost.Establish"/>, <see cref="SidecarRegionLocks.Hold"/>);
     /// the same vocabulary as <see cref="HandleColumnLockHost"/>'s publication loop. <paramref name="holder"/> is null
     /// unless <c>Ok</c>.</para></summary>
@@ -162,13 +162,13 @@ internal static class SidecarLockFiles
         else Thread.Sleep(Random.Shared.Next(1, ceiling + 1));
     }
 
-    /// <summary>Test seam: when set, the pause before retry N of <see cref="Publish"/> is REPORTED (N, 1 for the first retry)
-    /// instead of performed, so a test asserts THAT a publication that keeps losing its race waits, and on which retries,
+    /// <summary>Test seam: when set, the pause before retry N of <see cref="Publish"/> is reported (N, 1 for the first retry)
+    /// instead of performed, so a test asserts that a publication that keeps losing its race waits, and on which retries,
     /// without timing a sleep (the precedent of <c>RetryDiscipline.PauseObserver</c>). An
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> PauseObserver = new();
 
-    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> (0 for the first) is LOST when the function answers
+    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> (0 for the first) is lost when the function answers
     /// true, as a sibling's removal of the directory loses it (nothing is published and the next attempt is paced), so a
     /// test drives the publication every try of which is lost without a host that holds a directory mid-<c>rmdir</c> on
     /// demand. An <see cref="AsyncLocal{T}"/>, as <see cref="PauseObserver"/> is: only the calling
@@ -213,7 +213,7 @@ internal static class SidecarLockFiles
         catch (UnauthorizedAccessException) { }    // not ours to delete: left for its owner's CLOSE
     }
 
-    /// <summary>Remove the EMPTY lock directory <paramref name="directory"/> so that no publisher or tester ever meets
+    /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
     /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
     /// deleted, an unlink being atomic. A directory with any entry is another holder's and is left standing, and so is
@@ -248,7 +248,7 @@ internal static class SidecarLockFiles
         /// a rename (<see cref="ToggleLockFile"/>).</summary>
         internal bool Toggles { get; } = toggles;
 
-        /// <summary>⛔ GIVE THE HOLD BACK WITHOUT TOUCHING THE FILE'S NAME OR METADATA (a toggling holder): one byte-range
+        /// <summary>Give the hold back without touching the file's name or metadata (a toggling holder): one byte-range
         /// unlock on the open handle, after which a prober reads the file as <see cref="HostFile.LockFileState.Idle"/>. False
         /// for a holder that does not toggle or is closed.</summary>
         internal bool Idle() => OperatingSystem.IsWindows() && Toggles && _stream is { } held && ToggleLockFile.Release(held.SafeFileHandle);
@@ -262,11 +262,11 @@ internal static class SidecarLockFiles
         /// <summary>The file's current full path: <see cref="Rename"/> moves it.</summary>
         private string _path = path;
 
-        /// <summary>The file's published name — what a tester skips when it asks for holders other than itself.</summary>
+        /// <summary>The file's published name: what a tester skips when it asks for holders other than itself.</summary>
         internal string Name { get; private set; } = Path.GetFileName(path);
 
-        /// <summary>⛔ RENAME THE HOLDER'S FILE IN PLACE, KEEPING ITS LOCK: a rename keeps the open file description,
-        /// hence the lock, exactly as <see cref="Publish"/>'s own publication does, so a holder that is to be NAMED a holder again and
+        /// <summary>Rename the holder's file in place, keeping its lock: a rename keeps the open file description,
+        /// hence the lock, exactly as <see cref="Publish"/>'s own publication does, so a holder that is to be named a holder again and
         /// again (<see cref="SidecarRegionLocks"/>'s parked entry mutex) costs one rename each way, not a publication and a
         /// retirement each time. False, the holder unchanged in name, when the host refused the rename or the file is gone (a
         /// tester retired it, or the directory went): the caller disposes the holder and publishes a new one.</summary>
@@ -291,8 +291,8 @@ internal static class SidecarLockFiles
             RetireDirectory(directory);
         }
 
-        /// <summary>⛔ A DEATH, FOR A WITNESS (DESIGN-runtime-library.md 2.2.2.12): the descriptor closes as the
-        /// operating environment closes a killed process's, so the lock goes and the NAME STAYS, for the next tester to find
+        /// <summary>A death, for a witness: the descriptor closes as the
+        /// operating environment closes a killed process's, so the lock goes and the name stays, for the next tester to find
         /// <see cref="HostFile.LockFileState.Dead"/> and sweep.</summary>
         internal void DropAsADeathDoes()
         {

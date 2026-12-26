@@ -11,11 +11,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE PARSE TREES THE BINDERS STILL READ OF A CLAUSE WHOSE MODEL OBJECT IS MADE, keyed by that object. The report section's
+/// The parse trees the binders still READ of a clause whose model object is made, keyed by that object. The report section's
 /// descriptions and a VARYING clause's counters are made in the data phase, and their operands bind in the procedure phase through
 /// the one expression, condition and identifier binders, which read what was written. The model object holds the facts every later
 /// phase asks (a position, the words written, whether a phrase is there) and no parse tree, so a back end that reads the model
-/// needs no parser (docs/rearchitecture/DESIGN-backend-abstraction.md §1.1); the tree stands here, where only a binder reaches it.
+/// needs no parser; the tree stands here, where only a binder reaches it.
 /// <para>One per compilation group (<see cref="SourceElementScopes.ClauseSyntax"/>), because a contained program names its
 /// container's GLOBAL reports and their entries.</para>
 /// </summary>
@@ -119,7 +119,7 @@ internal sealed class ClauseSyntax
         new(ReferenceEqualityComparer.Instance);
 
     /// <summary>A SUM addend: the operand, an arithmetic expression whose degenerate case is the bare identifier form, and the bare
-    /// <c>dataReference</c> it IS when it is written as data-name-1 or identifier-1 (ISO §2023:13.18.54.3 SR1's first two addend forms).</summary>
+    /// <c>dataReference</c> it is when it is written as data-name-1 or identifier-1 (ISO §2023:13.18.54.3 SR1's first two addend forms).</summary>
     public Dictionary<ReportSumAddend, (Core.ReportValueOperandContext Operand, Core.DataReferenceContext? Reference)> SumAddends { get; } =
         new(ReferenceEqualityComparer.Instance);
 

@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// ⛔ THE ONE IMMUTABLE OPTIONS RECORD OF THE FRONT END (docs/rearchitecture/DESIGN-architecture-review.md §8.3): what a compilation
-/// asks of every stage of <see cref="FrontendDriver"/>, set once at construction and read by each stage it hands them to — the text stages,
-/// the group parse — so no stage holds a setting of its own and none can see another value of it.
+/// The one immutable options record of the front end: what a compilation
+/// asks of every stage of <see cref="FrontendDriver"/>, set once at construction and read by each stage it hands them to (the text stages,
+/// the group parse) so no stage holds a setting of its own and none can see another value of it.
 /// </summary>
 public sealed record FrontendOptions
 {
@@ -29,20 +29,20 @@ public sealed record FrontendOptions
     public int DialectLevel { get; init; } = 85;
 
     /// <summary>The strict/permissive severity axis (the P2.7 flip) as it applies to PREPROCESSOR-level
-    /// removal gates (the W3 VCR 2/4/94 threading, DEVLOG 598): removed = error strict / warning permissive.
+    /// removal gates (the W3 VCR 2/4/94 threading): removed = error strict / warning permissive.
     /// Defaults strict, matching <c>EditionContext</c>.</summary>
     public bool Permissive { get; init; }
 
-    /// <summary>The reference format the compilation group starts in (the CLI's <c>--source-format</c>) — fixed form unless selected otherwise, ISO §2023:7.3.24.3 GR2 "The default reference format of a compilation
+    /// <summary>The reference format the compilation group starts in (the CLI's <c>--source-format</c>): fixed form unless selected otherwise, ISO §2023:7.3.24.3 GR2 "The default reference format of a compilation
     /// group is fixed form". See <see cref="Preprocessor.InitialReferenceFormat"/>.</summary>
     public Preprocessor.InitialReferenceFormat InitialFormat { get; init; } = Preprocessor.InitialReferenceFormat.Fixed;
 
-    /// <summary>The compilation's AMBIENT-INPUT record: the source read, every copybook probe and
+    /// <summary>The compilation's ambient-input record: the source read, every copybook probe and
     /// read, every environment variable a directive consulted. A driver that must record reads it makes BEFORE the
     /// front end (the source-existence probe, the NIST copy library) passes its own instance here.</summary>
     public CompilationInputs Inputs { get; init; } = new();
 
-    /// <summary>Whether the compilation asks for a source listing (DESIGN-listing.md sections 4.4 and 9): only then does each run
+    /// <summary>Whether the compilation asks for a source listing: only then does each run
     /// of the text stages record a <see cref="Preprocessor.TextStageTrace"/> and does the parse collect its
     /// <see cref="SourceUnitFacts"/>. False (the default) does no listing work at all.</summary>
     public bool RecordsListing { get; init; }

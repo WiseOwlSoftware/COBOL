@@ -11,7 +11,7 @@ internal static class FileConnectorKeys
 {
     /// <summary>State the run-unit keys of each program's file connectors and communication descriptions, under its registry key (<see cref="FileConnectorKey"/>:
     /// a program's file is internal to it, §2023:8.6.3; an EXTERNAL file is one connector per run unit, §2023:13.18.22.4 GR4a). Each
-    /// <see cref="FileModel"/> lives in exactly ONE unit's Files list (a container's GLOBAL file is reached through the contained unit's
+    /// <see cref="FileModel"/> lives in exactly one unit's Files list (a container's GLOBAL file is reached through the contained unit's
     /// VisibleFiles only), so no model is keyed twice.</summary>
     internal static void QualifyPrograms(IReadOnlyList<BoundUnit> units)
     {

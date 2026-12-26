@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
-/// The PROGRAM-PROTOTYPE-NAMES (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 6"; kb/Work PB5932): the
+/// The PROGRAM-PROTOTYPE-NAMES: the
 /// REPOSITORY paragraph's program-specifiers as written (ISO §2023:12.3.8.2), the program prototypes they resolve to through
 /// §2023:12.3.8.4 GR10 with §2023:8.4.6.8's containing program definitions, and the §2023:12.3.8.3 SR1 memory of every name the
 /// paragraph specifies. Each table is keyed by <see cref="CobolName"/> and private: a program-prototype-name a statement writes is
@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <see cref="NameClass.ProgramPrototype"/>, and a prototype-name a SYMBOL carries as text (a restricted program-pointer's USAGE
 /// TO phrase, a program-address-identifier's prototype) is resolved here from the symbol, so no caller turns a name into a
 /// prototype.
-/// <para>The element's table composes it (<see cref="SymbolTable.Prototypes"/>, docs/rearchitecture/DESIGN-architecture-review.md
-/// section 8.3 (10) step 9), with the FUNCTION-PROTOTYPE-NAMES (section 6.7.1, "Step 6b, slice 7"): the user-defined-function
+/// <para>The element's table composes it (<see cref="SymbolTable.Prototypes"/>),
+/// with the FUNCTION-PROTOTYPE-NAMES (section 6.7.1): the user-defined-function
 /// specifiers as written, the ones whose <c>AS literal-5</c> was refused, and the user-defined functions the element may name,
 /// resolved through §2023:12.3.8.4 GR11 with §2023:8.4.6.6's containing function definition
 /// (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>); a function-prototype-name a statement writes is <c>Identify</c> of
@@ -33,7 +33,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// division").</summary>
     private readonly Dictionary<CobolName, ProgramSpecifier> _programSpecifiers = [];
 
-    /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, why, and the specifier's REPOSITORY
+    /// <summary>The program-prototype-names a specifier declares that register no prototype, why, and the specifier's REPOSITORY
     /// entry (the declaration a reference answers through on the refusal ledger).</summary>
     private readonly Dictionary<CobolName, (ProgramSpecifierRefusal Why, ParserRuleContext Entry)> _refusedProgramSpecifiers = [];
 
@@ -41,11 +41,11 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// the group's REPOSITORY can be searched; empty before.</summary>
     private Dictionary<CobolName, ProgramPrototype> _programPrototypes = [];
 
-    /// <summary>The §2023:12.3.8.3 SR1 memory of THIS element's REPOSITORY paragraph: each specified name's first specification
+    /// <summary>The §2023:12.3.8.3 SR1 memory of this element's REPOSITORY paragraph: each specified name's first specification
     /// and the externalized name it gave.</summary>
     private readonly Dictionary<CobolName, (RepositorySpecification Spec, string Externalized)> _repositorySpecified = [];
 
-    /// <summary>The names of the definitions CONTAINING this source element (<see cref="BoundUnit.SelfAndContainers"/>): its own
+    /// <summary>The names of the definitions containing this source element (<see cref="BoundUnit.SelfAndContainers"/>): its own
     /// and, for a contained program, every program containing it, all of the unit's own kind (<see cref="_containingAreFunctions"/>).
     /// They are the no-specifier leg of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the
     /// containing function definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program
@@ -80,8 +80,8 @@ internal sealed class PrototypeNames(ElementEntries entries)
         if (endMarker is not null && NameKeys.WordOf(endMarker) == OwnUnitName?.Word) entries.Record(id, endMarker, report: true);
     }
 
-    /// <summary>⛔ THE OCCURRENCE OF A PROGRAM A CALL OR CANCEL LITERAL NAMES (DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
-    /// literal"): <paramref name="written"/> is literal-1 (§2023:14.9.4.3 SR2; §1985:X.5.2.3 SR1), at which the occurrence stands, and
+    /// <summary>The occurrence of a PROGRAM a CALL or CANCEL literal names:
+    /// <paramref name="written"/> is literal-1 (§2023:14.9.4.3 SR2; §1985:X.5.2.3 SR1), at which the occurrence stands, and
     /// <paramref name="target"/> answers the program of the compilation group it names, or null when the group defines none, so the call reaches a
     /// program compiled elsewhere and the occurrence is of the group's one external-program entry of that name. Nothing when no listing
     /// records references.</summary>
@@ -134,15 +134,15 @@ internal sealed class PrototypeNames(ElementEntries entries)
         foreach (var (key, refusal) in container._refusedProgramSpecifiers) _refusedProgramSpecifiers.TryAdd(key, refusal);
     }
 
-    /// <summary>⛔ THE §2023:12.3.8.3 SR1 COMPARISON, OVER THE WHOLE SPECIFICATION: "If any object-class-name-1,
+    /// <summary>The §2023:12.3.8.3 SR1 comparison, over the whole specification: "If any object-class-name-1,
     /// interface-name-2, program-prototype-name-1, function-prototype-name-1, intrinsic-function-name-1 or property-name-1 is
     /// specified more than once in the REPOSITORY paragraph, all the specifications for that name shall be identical." Keyed on
-    /// THE NAME, not on (kind, name), and comparing everything <paramref name="specification"/> says. When <paramref name="name"/>
+    /// the NAME, not on (kind, name), and comparing everything <paramref name="specification"/> says. When <paramref name="name"/>
     /// repeats, answers the FIRST specification's externalized name and, when this one differs from it, the first as written
     /// (<see cref="RepositorySpecification.ToString"/>); null when the name is new, which records <paramref name="specification"/>
     /// with <paramref name="externalized"/> as its first. The one reporter of a difference is the data binder's
-    /// (<see cref="RepositorySpecifierBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
-    /// 8.3 (10) step 7).</summary>
+    /// (<see cref="RepositorySpecifierBinder.RepeatedRepositorySpecification"/>): the table reports nothing.
+    /// </summary>
     internal (string Externalized, string? DifferentFirst)? RepeatOfRepositorySpecification(string name,
         RepositorySpecification specification, string externalized)
     {
@@ -162,13 +162,13 @@ internal sealed class PrototypeNames(ElementEntries entries)
         foreach (var (key, specifier) in _programSpecifiers) yield return (key.Word, specifier);
     }
 
-    /// <summary>Whether <paramref name="word"/> is the name of a definition CONTAINING this source element of the kind
+    /// <summary>Whether <paramref name="word"/> is the name of a definition containing this source element of the kind
     /// <paramref name="function"/> asks (<see cref="DeclareContainingDefinitions"/>): a REPOSITORY specifier of that name is ignored
     /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier), and the definition is the name's prototype.</summary>
     internal bool NamesContainingDefinition(string word, bool function) =>
         _containingAreFunctions == function && _containingDefinitions.ContainsKey(NameKeys.Key(word));
 
-    /// <summary>The ONE write of a program-prototype resolution (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>): each
+    /// <summary>The one write of a program-prototype resolution (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>): each
     /// resolved prototype by the word that names it, with the declaration whose entry it joins (the specifier, or a containing
     /// program definition), keyed in the order given, so a later pair of one word replaces an earlier one (the self entry is
     /// given last). It replaces the element's program prototypes (§2023:8.4.6.8).</summary>
@@ -183,7 +183,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// <summary>The program prototype one word names here, or null (<see cref="NameClass.ProgramPrototype"/>).</summary>
     internal ProgramPrototype? ProgramPrototypeNamed(CobolName key) => _programPrototypes.GetValueOrDefault(key);
 
-    /// <summary>The prototype a restricted PROGRAM-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR25), resolved in THIS
+    /// <summary>The prototype a restricted PROGRAM-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR25), resolved in this
     /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this element's
     /// table does not hold.</summary>
     internal RestrictedPrototype? RestrictedProgramPrototypeOf(DataItem pointer) =>
@@ -193,7 +193,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
     /// phrase: the prototype resolved where the item was declared (<see cref="DataItem.RestrictedPrototype"/>, which the temporary of a returned
-    /// item has of the activated element), else read in THIS element's table (§2023:8.4.6.8). THE ONE reader every
+    /// item has of the activated element), else read in this element's table (§2023:8.4.6.8). The one reader every
     /// signature comparison of a restricted program-pointer asks (the SET program-pointer pairs, the address-identifier argument, a
     /// restricted program-pointer's CALL). Null for an unrestricted item and for a name the table does not hold,
     /// which was refused where it was declared; a comparison with such a side has no second fault to report
@@ -243,10 +243,10 @@ internal sealed class PrototypeNames(ElementEntries entries)
             ? DeclaresFunction(NameKeys.Key(name))
             : (!_containingAreFunctions && _containingDefinitions.ContainsKey(NameKeys.Key(name))) || DeclaresProgramSpecifier(name);
 
-    /// <summary>Whether <paramref name="word"/> is the program-name of a CONTAINED program whose subtree holds <paramref name="node"/>:
+    /// <summary>Whether <paramref name="word"/> is the program-name of a contained program whose subtree holds <paramref name="node"/>:
     /// the program written around it and every contained program between it and the outermost one, each a containing program
     /// definition of the source element that writes <paramref name="node"/>, so a program-prototype-name there (§2023:8.4.6.8). The
-    /// parse-tree half of <see cref="DeclaresPrototypeName"/>'s containing-definition leg, for a CONTAINER asking about its contained
+    /// parse-tree half of <see cref="DeclaresPrototypeName"/>'s containing-definition leg, for a container asking about its contained
     /// programs' statements before they bind (<c>StorageClaimScan</c>): the container's own table holds
     /// only itself and the programs containing it.</summary>
     internal static bool NamesContainedProgramHolding(Antlr4.Runtime.Tree.IParseTree node, string word)
@@ -261,15 +261,15 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The REPOSITORY entry of the PROGRAM specifier declaring <paramref name="name"/> whose <c>AS literal-3</c> was refused
     /// (§2023:12.3.8.3 SR2) or whose word several programs declare (COBOL1508), or null: a reference to the word is that refusal's cascade, and its binder, not the table, asks
-    /// <see cref="EditionContext.NoteCauseReportedAtEntry(object)"/> with this entry to answer for the refusal it builds
-    /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.Specifier"/>.</summary>
+    /// <see cref="EditionContext.NoteCauseReportedAtEntry(object)"/> with this entry to answer for the refusal it builds.
+    /// The twin of <see cref="FunctionPrototypeReference.Specifier"/>.</summary>
     internal ParserRuleContext? RefusedProgramSpecifier(string name) =>
         _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
             ? refusal.Entry : null;
 
-    /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallTargetResolver.ResolvePrototype</c>
+    /// <summary>Why <paramref name="name"/> is no program prototype here, the one sentence <c>CallTargetResolver.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
-    /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
+    /// specifier declares is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
     /// (<see cref="RefusedProgramSpecifier"/>):
     /// <list type="number">
@@ -295,7 +295,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
                + $"program-name of a containing program definition ({edition.CiteFrom2002("§2002:8.4.5.7", "§2023:8.4.6.8", y2014: "§2014:8.4.5.7")})";
     }
 
-    /// <summary>The function-prototype-names the REPOSITORY paragraph in scope DECLARES (every user-defined-function specifier,
+    /// <summary>The function-prototype-names the REPOSITORY paragraph in scope declares (every user-defined-function specifier,
     /// a refused one included), the container's first.</summary>
     private readonly Dictionary<CobolName, SymbolId> _functionWords = [];
 
@@ -347,7 +347,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         foreach (var (key, specifier) in _functionSpecifiers) yield return (key.Word, specifier);
     }
 
-    /// <summary>The ONE write of a user-defined-function resolution (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>): the
+    /// <summary>The one write of a user-defined-function resolution (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>): the
     /// table starts from <paramref name="groupFunctions"/> (the group's functions visible at the element, each word's first), then
     /// applies each of <paramref name="resolved"/> in the order given, keyed by its word: a signature replaces the word's, and a null
     /// one (a specifier no provider answers) removes the word (§2023:12.3.8.4 GR11). It replaces the element's user-defined
@@ -400,7 +400,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         : _functionWords.GetValueOrDefault(key);
 
     /// <summary>The function prototype a restricted FUNCTION-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR26), resolved in
-    /// THIS element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this
+    /// this element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this
     /// element's table does not hold.</summary>
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
@@ -410,7 +410,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The function-prototype-name a function-pointer <paramref name="pointer"/> is restricted to by its USAGE TO phrase
     /// (§2023:8.4.3.2.4 GR4: "the function prototype specified in the TO phrase of the USAGE clause in the definition of
-    /// function-pointer-name-1 is used to determine the characteristics of the activated element"), read in THIS element's table;
+    /// function-pointer-name-1 is used to determine the characteristics of the activated element"), read in this element's table;
     /// null for an unrestricted pointer. The TO phrase was screened against §2023:8.4.6.6 where it is declared, so the reference
     /// answers whether or not the word is still declared here, as the activation always asked.</summary>
     internal FunctionPrototypeReference? FunctionPrototypeOf(DataItem pointer) =>
@@ -419,7 +419,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
             : null;
 
     /// <summary>The signature of the function-prototype a restricted function-pointer <paramref name="pointer"/> names in its USAGE TO
-    /// phrase, resolved as <see cref="ProgramSignatureOf(DataItem)"/> resolves its twin's (§2023:8.4.6.6): THE ONE reader every signature comparison of a restricted
+    /// phrase, resolved as <see cref="ProgramSignatureOf(DataItem)"/> resolves its twin's (§2023:8.4.6.6): the one reader every signature comparison of a restricted
     /// function-pointer asks (the SET function-pointer pairs, §2023:14.9.39.3 SR20, and GR14's run-time granularity). Null for an
     /// unrestricted item and for a name the table does not hold, which was refused where it was declared; a comparison with such a
     /// side has no second fault to report (<see cref="PrototypeSignatures.Differ"/>).</summary>
@@ -444,9 +444,9 @@ internal sealed class PrototypeNames(ElementEntries entries)
         [.. _programSpecifiers.Select(e => _programPrototypes.GetValueOrDefault(e.Key)?.ExternalizedName ?? e.Value.ExternalizedName)];
 }
 
-/// <summary>ONE REPOSITORY specification of a name, as §2023:12.3.8.3 SR1 compares it: the specifier KIND (class,
+/// <summary>One REPOSITORY specification of a name, as §2023:12.3.8.3 SR1 compares it: the specifier KIND (class,
 /// interface, program, property, user-defined function, or intrinsic function), the value of its
-/// <c>[ AS literal-n ]</c> (null when absent — the name is then externalized by the implementor's mapping of the
+/// <c>[ AS literal-n ]</c> (null when absent, the name is then externalized by the implementor's mapping of the
 /// user-defined word, §2023:8.3.2.2, so two case spellings of one word are one specification), and the canonical
 /// text of its <c>[ EXPANDS … USING … ]</c> phrase (null when absent). Every part of the written specification
 /// that carries a meaning is a component, so "identical" is record equality.</summary>

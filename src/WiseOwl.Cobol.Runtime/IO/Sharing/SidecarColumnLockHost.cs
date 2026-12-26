@@ -5,29 +5,29 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE HOST OF <see cref="RunUnitFileLock"/> WHERE THE KERNEL HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all.
+/// The host of <see cref="RunUnitFileLock"/> where the kernel has no open-file-description locks: macOS above all.
 /// ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
-/// file through file connectors other than this one, to input mode"</i> binds other RUN UNITS too, and on such a host
+/// file through file connectors other than this one, to input mode"</i> binds other run units too, and on such a host
 /// the only thing a connector met was .NET's one advisory <c>flock</c> (<c>LOCK_EX</c> for
 /// <see cref="FileShare.None"/>, <c>LOCK_SH</c> for everything else), which says rule 1 and nothing of rules 2 and 3.
-/// <para><b>The mechanism: one lock FILE per holder</b> (<see cref="SidecarLockFiles"/> — the directory, the atomic
+/// <para><b>The mechanism: one lock FILE per holder</b> (<see cref="SidecarLockFiles"/>, the directory, the atomic
 /// publication, the probe, the CLOSE). An OPEN publishes <c>&lt;column&gt;-&lt;guid&gt;</c>
 /// (<see cref="RunUnitFileLock.WireNumber"/> is the column) and then looks for a holder of a column its request row
 /// refuses, other than itself.</para>
 /// <para><b>Why one file per holder and not one per column.</b> The protocol publishes first and then asks "does any
 /// OTHER holder have a column my row refuses", and a request row can refuse its own column (SHARING WITH READ ONLY
 /// beside a READ ONLY connector that writes; every OUTPUT). A <c>flock</c> cannot answer "anybody but me" about a file
-/// the asker itself holds, but it can answer it about a file the asker does NOT hold — so every holder owns a file of
+/// the asker itself holds, but it can answer it about a file the asker does not hold, so every holder owns a file of
 /// its own and a tester skips only its own. That keeps Linux's property, with no mutex: two OPENs at the same instant
 /// cannot both pass, because whichever completes its publication second enumerates the directory and finds the first
-/// (both may be refused — each saw the other — which is a refused OPEN, not a violated lock).</para>
+/// (both may be refused, each saw the other, which is a refused OPEN, not a violated lock).</para>
 /// <para><b>A holder this process cannot observe is a holder.</b> A column file the process may not
-/// open — another user's, under a umask that gave this user no read access, or an entry that is not a file — is neither
+/// open, another user's, under a umask that gave this user no read access, or an entry that is not a file, is neither
 /// free nor swept: <see cref="HostFile.LockFileState.Unobservable"/> refuses a request row that refuses its column, as a
 /// live holder does. The alternative, to read "may not open" as "nobody holds it", sweeps another user's live holder and
 /// grants the OPEN §2023:9.1.15 requires refused. The price is a leftover this process can neither read nor remove (a killed
 /// run unit's file in a sticky directory, owned by someone else) refusing OPENs until its owner or an administrator
-/// deletes the <c>.wolk-*</c> directory; a refusal is loud and a silent grant is not (docs/CONFORMANCE.md DOC-A.1-75).
+/// deletes the <c>.wolk-*</c> directory; a refusal is loud and a silent grant is not (docs/conformance DOC-A.1-75).
 /// A user who may not WRITE the lock directory cannot publish, but can still look: a live or unobservable conflicting
 /// holder refuses, and with none the OPEN has no file lock of its own beyond the share mode (<see cref="RunUnitFileLock.Outcome.Unavailable"/>).
 /// <b>A publication every try of which lost its race is the same case</b>: the OPEN cannot publish, but the holders already
@@ -103,8 +103,8 @@ internal sealed class SidecarColumnLockHost : ColumnLockProtocol
     /// <summary>Test every column in <paramref name="refused"/> for a holder other than the files in
     /// <paramref name="ownNames"/> (empty: this process published nothing):
     /// <see cref="RunUnitFileLock.Outcome.Held"/> when there is none (the caller keeps its lock),
-    /// <see cref="RunUnitFileLock.Outcome.Refused"/> when one lives or cannot be observed. ⛔ A LOCK DIRECTORY THIS USER
-    /// MAY ENTER BUT NOT LIST hides every holder in it, so it is unobservable as a whole and refuses a request row that
+    /// <see cref="RunUnitFileLock.Outcome.Refused"/> when one lives or cannot be observed. A lock directory this user
+    /// may enter but not LIST hides every holder in it, so it is unobservable as a whole and refuses a request row that
     /// refuses any column (the train 1056b review: a <c>0711</c> parent, whose mode the lock directory copies, made the
     /// listing throw, which read as a lock this host cannot hold and granted the OPEN §2023:9.1.15 GR2 refuses).</summary>
     private static RunUnitFileLock.Outcome TestOthers(string directory, IReadOnlyList<string> ownNames,

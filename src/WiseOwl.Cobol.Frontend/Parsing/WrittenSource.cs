@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE "a parse node AS THE PROGRAMMER WROTE IT" reader, for both assemblies. <c>GetText()</c>
+/// <summary>The one "a parse node AS THE PROGRAMMER WROTE IT" reader, for both assemblies. <c>GetText()</c>
 /// concatenates tokens with no separators (<c>LINAGE-COUNTEROFLPF</c>, <c>FUNCTIONSQRT(4)</c>), which is unreadable
-/// in a diagnostic about the spelling itself. It lives in the FRONTEND because a frontend rule
+/// in a diagnostic about the spelling itself. It lives in the frontend because a frontend rule
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
 /// quotes source too, and every binder of the compiler quotes source back at the programmer through it,
 /// so there is one definition. No message is built from <c>GetText</c>.</summary>
@@ -14,9 +14,9 @@ public static partial class WrittenSource
     private static partial System.Text.RegularExpressions.Regex LineBreakRun();
 
     /// <summary>The source extent of <paramref name="ctx"/> as written. A node continued across source lines keeps
-    /// ONE space per separator run, and a node with no complete source extent (an error-recovered one) falls back
+    /// one space per separator run, and a node with no complete source extent (an error-recovered one) falls back
     /// to its token text rather than throwing inside a diagnostic.
-    /// <para>A COMMENT-ENTRY PARAGRAPH (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
+    /// <para>A comment-entry paragraph (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
     /// the logical text holds the header and an implied terminating period the reference-format conversion writes for the
     /// discarded entry (<c>AUTHOR. .</c>, LogicalLineConverter.ConvertCommentEntryCandidate), so the extent after the
     /// header's own period is not what the programmer wrote.</para></summary>
@@ -45,7 +45,7 @@ public static partial class WrittenSource
     public static string Of(Antlr4.Runtime.ParserRuleContext? ctx, string absent) => ctx is null ? absent : Of(ctx);
 
     /// <summary>The source extent of <paramref name="token"/> as written, or its text where it has none (a synthesized
-    /// token). <see cref="Antlr4.Runtime.IToken.Text"/> is NOT what the programmer wrote after a <c>&gt;&gt;COBOL-WORDS</c>
+    /// token). <see cref="Antlr4.Runtime.IToken.Text"/> is not what the programmer wrote after a <c>&gt;&gt;COBOL-WORDS</c>
     /// retype, which spells the token as its original word (<c>CobolWordsRewriter.Plan.Apply</c>, ISO §2023:7.3.10.4 GR2, GR4):
     /// a diagnostic that names the word asks the source.</summary>
     public static string Of(Antlr4.Runtime.IToken token)

@@ -9,15 +9,15 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-/// <summary>⛔ AN INTEGER CONSTANT-NAME WHERE A FORMAT SPECIFIES AN INTEGER (ISO §2023:13.10.3 SR2, one job of the
+/// <summary>An INTEGER constant-name where a format specifies an INTEGER (ISO §2023:13.10.3 SR2, one job of the
 /// constant-entry binder): every <c>integer-n</c> position the <c>integerOperand</c> grammar rule prints, the bare data reference
 /// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), and the repetition count of a PICTURE
 /// character-string (SR2's second sentence). Each reads the constant through the symbol table and holds the substituted
 /// value to the limits the written literal meets.</summary>
 internal sealed partial class IntegerOperandConstants(EditionContext edition, SymbolTable symbols)
 {
-    /// <summary>The constants' substituted <c>integer-n</c> values, by operand node — so an operand the report binder
-    /// reads once per REPETITION of its entry (§2023:13.18.38.4 GR10 replays the subtree) is judged, and reported, once.
+    /// <summary>The constants' substituted <c>integer-n</c> values, by operand node, so an operand the report binder
+    /// reads once per repetition of its entry (§2023:13.18.38.4 GR10 replays the subtree) is judged, and reported, once.
     /// A null value is a refusal already reported.</summary>
     private readonly Dictionary<Antlr4.Runtime.ParserRuleContext, string?> _integerOperandTexts = new(ReferenceEqualityComparer.Instance);
 
@@ -27,12 +27,12 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// by then; the value reaches no output.</summary>
     internal const int RecoveredIntegerOperand = 1;
 
-    /// <summary>⛔ THE ONE READER OF AN <c>integer-n</c> POSITION THAT ADMITS A CONSTANT-NAME (the <c>integerOperand</c>
+    /// <summary>The one reader of an <c>integer-n</c> position that admits a constant-name (the <c>integerOperand</c>
     /// grammar rule): the integer as
-    /// written, or an INTEGER constant-name substituting it (ISO §2023:13.10.3 SR2 — "constant-name-1 may be used anywhere
-    /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3 — "as if
+    /// written, or an INTEGER constant-name substituting it (ISO §2023:13.10.3 SR2, "constant-name-1 may be used anywhere
+    /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3, "as if
     /// literal-1 … were written where constant-name-1 is written"). Because the constant stands for the literal, the
-    /// substituted value meets what the WRITTEN literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
+    /// substituted value meets what the written literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
     /// specified in the associated rules" (the clause's own exception, <see cref="IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
     /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
@@ -52,8 +52,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             : IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
             : il.Digits();
 
-    /// <summary>The value of a BARE <c>dataReference</c> that names a constant (<see cref="ConstantEntryBinder.ConstantOf"/>) where the
-    /// format prints "data-name-1 or integer-1" (LINAGE, ISO §2023:13.18.34.2) — the grammar cannot tell the constant-name
+    /// <summary>The value of a bare <c>dataReference</c> that names a constant (<see cref="ConstantEntryBinder.ConstantOf"/>) where the
+    /// format prints "data-name-1 or integer-1" (LINAGE, ISO §2023:13.18.34.2): the grammar cannot tell the constant-name
     /// from a data-name, so it parsed the word as the data-name arm and the binder, which knows the constant table,
     /// reads it as the integer it substitutes (§2023:13.10.3 SR2, §2023:13.10.4 GR1) by the same reader as every
     /// <c>integerOperand</c>. Null when refused (and reported).</summary>
@@ -61,8 +61,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         ConstantIntegerText(dref, dref.cobolWord(), where) is { } text
             ? IntegerOperandRules.HostValue(text) : null;
 
-    /// <summary>⛔ A CONSTANT-NAME THAT STANDS FOR AN <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node
-    /// — the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
+    /// <summary>A constant-name that stands for an <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node:
+    /// the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
     /// "data-name-1 or integer-1" (LINAGE) parsed the word as. <paramref name="operand"/> is the node the diagnostic
     /// anchors and the owning clause is read from; <paramref name="word"/> is the constant-name as written.</summary>
     internal string? ConstantIntegerText(Antlr4.Runtime.ParserRuleContext operand, Core.CobolWordContext word, string where)
@@ -84,24 +84,24 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         }
         if (symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k)
         {
-            // THE ONE integer-literal reader: an integer constant beyond the host range is still an
-            // INTEGER constant-name — a TryParse here refused it as "not an INTEGER constant-name". Substituted for
+            // The one integer-literal reader: an integer constant beyond the host range is still an
+            // INTEGER constant-name, a TryParse here refused it as "not an INTEGER constant-name". Substituted for
             // integer-n (§2023:13.10.4 GR1), it meets the limit the written literal meets: IntegerOperandPass screens a
-            // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
-            // — never a saturated bound handed to the layout, which then tried to allocate it.
+            // literal pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here,
+            // never a saturated bound handed to the layout, which then tried to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
                 && HostIntegers.TryHostValue(it, out int kv, out bool beyondLimit))
             {
-                // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
+                // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass: the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
                 if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
                 {
                     edition.Error(IntegerOperandRules.BeyondLimit(where, $"{what} '{word}', the integer {it},", edition.Edition));
                     return null;
                 }
-                // §2023:5.5 SR1 — "unsigned": a signed literal is not an integer-n, so a constant that is one is not the
-                // literal this position names, +5 as little as -5; "nonzero unless otherwise specified in the associated rules" — the
-                // clause's own exception is the ONE table IntegerOperandPass asks of a written literal.
+                // §2023:5.5 SR1 ("unsigned": a signed literal is not an integer-n, so a constant that is one is not the
+                // literal this position names, +5 as little as -5; "nonzero unless otherwise specified in the associated rules") the
+                // clause's own exception is the one table IntegerOperandPass asks of a written literal.
                 if (k.IsSigned)
                 {
                     edition.Error(DiagnosticArms.ConstantEntryRule.StandsSignedLiteralIntegerNUnsigned, where, what, word, k.Text);
@@ -131,8 +131,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     }
 
     /// <summary>Expand integer constant-name repetition counts inside a PICTURE character-string (ISO
-    /// §2023:13.10.3 SR2 second sentence — "if constant-name-1 is an integer, it may also be used to specify
-    /// repetition in a picture character-string, as specified in 13.18.40"): each parenthesized WORD (a
+    /// §2023:13.10.3 SR2 second sentence, "if constant-name-1 is an integer, it may also be used to specify
+    /// repetition in a picture character-string, as specified in 13.18.40"): each parenthesized word (a
     /// repetition position is otherwise an unsigned nonzero integer, §2023:13.18.40.3 SR6) is replaced by its constant's
     /// value. Called only when the unit defines constants, so a constant-free program's PICTURE pipeline is
     /// byte-identical to before.</summary>
@@ -159,7 +159,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + (k.IsSigned ? k.Text : it) + ")";
                     if (diagnose)
                         edition.Error(DiagnosticArms.ConstantEntryRule.PictureRepetitionPositionIntegerConstantName, where, word);
-                    return "(1)";   // recovery shape — the compile has already failed
+                    return "(1)";   // recovery shape: the compile has already failed
                 }
                 if (diagnose && !symbols.Constants.IsFailedConstant(repetition))
                     edition.Error(ConstantEntryBinder.ConstantNamesExist(edition)

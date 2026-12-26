@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE WALK IS ANTLR'S OWN FULL-CONTEXT SIMULATION, NOT A COPY OF IT. The re-simulation
+/// <summary>The walk is ANTLR'S own full-context simulation, not a copy of it. The re-simulation
 /// runs on the runtime's <see cref="ParserATNSimulator"/>: its <c>Closure</c> in full-context mode, its
 /// graph-structured call stacks (<see cref="PredictionContext"/>, seeded from the parser's real invocation stack by
 /// <see cref="PredictionContext.FromRuleContext"/>) and its merge of the configurations reaching one state. The walk
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// C(FUNCTION SUBSTRING(X FROM 1 FOR 4))))</c> would never finish. Merged, the work grows with the nesting, never
 /// exponentially in it.
 /// <para>Why not the failed prediction's own <c>NoViableAltException.DeadEndConfigs</c>: the parse predicts in SLL
-/// mode first, and an SLL closure that leaves the decision's rule follows the links to EVERY caller of that rule
+/// mode first, and an SLL closure that leaves the decision's rule follows the links to every caller of that rule
 /// (the outer context is a wildcard), so those configurations cannot say which list a word stands in. And not the
 /// runtime's <c>ComputeReachSet</c>: once a single alternative remains it returns the moved configurations without
 /// closing them, which serves prediction and defeats a walk with one alternative. So the token step is the loop of
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// with a token edge, each with its whole stack. <see cref="Probe"/> reads the closed-format residue there (a call of
 /// the error production is a frame of some stack, and a period in the parser's own context is a period edge whose
 /// stack is one of the parser's own, <see cref="_own"/>); <see cref="Expected"/> and <see cref="EmptyBlockOwner"/>
-/// read the position of the offending token itself for the hints, which must not read the PARSER's position: a
+/// read the position of the offending token itself for the hints, which must not read the parser's position: a
 /// failed prediction leaves it at the decision's first token, not at the token it reports.</para></summary>
 internal sealed class ResimulationWalk : ParserATNSimulator
 {
@@ -65,8 +65,8 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     public static ResimulationWalk AtTheStartOf(Parser recognizer, int rule)
         => new(recognizer, [new ATNConfig(recognizer.Atn.ruleToStartState[rule], 1, EmptyPredictionContext.Instance)]);
 
-    /// <summary>⛔ TAKES THE PHRASE THAT BEGINS AT TOKEN <paramref name="first"/>, AND THE IMPERATIVE BLOCK THAT FOLLOWS ITS
-    /// WORDS AS ONE STATEMENT. The words are the tokens from <paramref name="first"/> up to where a
+    /// <summary>Takes the phrase that begins at token <paramref name="first"/>, and the imperative block that follows its
+    /// words as one statement. The words are the tokens from <paramref name="first"/> up to where a
     /// statement may begin (<c>ELSE</c>; <c>WHEN OTHER</c>; <c>WHEN</c> and its selection objects; <c>NOT ON SIZE
     /// ERROR</c>): the walk takes them one at a time, and the first position that takes a statement (CONTINUE, the
     /// no-operation statement, ISO §2023:14.9.9.1, as <see cref="EmptyBlockOwner"/> uses it) is the block's, which one CONTINUE
@@ -104,7 +104,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         }
     }
 
-    /// <summary>⛔ WHAT THE PARSE ADMITS AT <paramref name="token"/>, EVERY PREDICATE ON THE WAY EVALUATED.
+    /// <summary>What the parse admits at <paramref name="token"/>, every predicate on the way evaluated.
     /// The walks of <see cref="To"/> and <see cref="Over"/> evaluate no predicate, so a path a text predicate
     /// cuts stays open: an IDENTIFIER edge a predicate guards (<c>(CHARACTERS | {memoryUnitAhead()}?
     /// IDENTIFIER)</c>, MEMORY SIZE's unit) is in their expected set whatever word was written, and a clause whose
@@ -139,7 +139,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             EveryWordStandsForALiteral(recognizer.Atn, configs), walk.TakenOnlyAt, whateverTheWordIs);
     }
 
-    /// <summary>⛔ DOES THE GENERAL FORMAT PERMIT THE KEYWORD <paramref name="word"/> SPELLS AT ITS POSITION? The question of
+    /// <summary>Does the general format permit the keyword <paramref name="word"/> spells at its position? The question of
     /// ISO §2023:8.10: "If a context-sensitive word is used where the context-sensitive word is permitted in the general format,
     /// the word is treated as a keyword; otherwise it is treated as a user-defined word". The walk re-runs
     /// <paramref name="construct"/>, the statement, entry or paragraph that holds the word, from its first token to the word, every
@@ -188,7 +188,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>The tokens the position takes at <paramref name="places"/> alone: every configuration that takes the token stands at
-    /// one of them (kb/Work PB7773). A syntax diagnostic does not name them as expected where the edition prints nothing at
+    /// one of them. A syntax diagnostic does not name them as expected where the edition prints nothing at
     /// those places.</summary>
     private IntervalSet TakenOnlyAt(EditionPlace[] places)
     {
@@ -239,7 +239,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return true;
     }
 
-    /// <summary>⛔ THE RULES WHOSE USER-DEFINED WORD STANDS WHERE A FORMAT SPECIFIES A LITERAL. ISO
+    /// <summary>The rules whose user-defined word stands where a format specifies a literal. ISO
     /// §2023:13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal of the class and category
     /// of constant-name-1". The parse cannot tell a constant-name from another word, so these positions are a literal
     /// OR <c>cobolWord</c>, and the binder substitutes the constant: <c>integerOperand</c>, every <c>integer-n</c> a
@@ -278,7 +278,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return true;
     }
 
-    /// <summary>⛔ DOES THE WORD <paramref name="type"/> CHANGE NOTHING ABOUT WHAT THE PARSE ADMITS NEXT?
+    /// <summary>Does the word <paramref name="type"/> change nothing about what the parse admits next?
     /// The optional word of ISO §2023:8.3.2.4.3 ("Within each format, uppercase words that are not underlined
     /// are called optional words and may be specified at the user's option with no effect on the semantics of the
     /// format") is the one whose presence leaves the parse admitting exactly what it admitted without it: after
@@ -297,7 +297,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>A walk over <paramref name="closed"/>, a construct the parser has completed, re-run from its rule's
-    /// start in its real context over its own tokens, so every path the parser's prediction did NOT take in it is
+    /// start in its real context over its own tokens, so every path the parser's prediction did not take in it is
     /// open again; null when the walk cannot take them, or they cross a separator period (a construct closed by its
     /// period is no candidate: the period is where it ended).</summary>
     public static ResimulationWalk? Over(Parser recognizer, ParserRuleContext closed, bool throughItsPeriods = false)
@@ -379,13 +379,13 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// and of every frame on its stack, over all of its paths, where that invocation can still take a token of its
     /// own (<see cref="Continues"/>). The rule invocation stack AT the offending token, for the hints that ask
     /// whether a construct is open there.
-    /// <para>⛔ Never the closed configurations at the position, and never a complete invocation.
-    /// The closure at the position enters every rule that may BEGIN there, the rule of every statement
+    /// <para>Never the closed configurations at the position, and never a complete invocation.
+    /// The closure at the position enters every rule that may begin there, the rule of every statement
     /// where a statement may begin among them, and none of those has taken a token; and the statement whose
     /// terminator was the token before stands complete at its rule's end. Counted as open, either put an
     /// <c>ifStatement</c> on the stack of a stray END-IF (after a complete MOVE; after <c>IF … IF … END-IF END-IF</c>),
     /// which then found its IF and lost hint 13's COBOL0306: an explicit scope terminator pairs only with an
-    /// UNTERMINATED statement (ISO §2023:14.5.3.2). The parser's own stack, read where it stands at the token, holds
+    /// unterminated statement (ISO §2023:14.5.3.2). The parser's own stack, read where it stands at the token, holds
     /// neither: it enters the one rule its prediction chose, and a rule it completes it returns from.</para></summary>
     public string[] OpenRuleNames()
     {
@@ -448,16 +448,16 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return next.Count > (next.Contains(TokenConstants.EPSILON) ? 1 : 0);
     }
 
-    /// <summary>⛔ THE EMPTY-BLOCK TEST ASKS THE PARSE, NOT THE EXPECTED SET. The statement whose
-    /// required imperative-statement is EMPTY at the walk's position, named for the message (<c>IF</c>,
+    /// <summary>The EMPTY-BLOCK test asks the parse, not the expected set. The statement whose
+    /// required imperative-statement is empty at the walk's position, named for the message (<c>IF</c>,
     /// <c>SEARCH ALL</c>), or null when no block is empty there.
-    /// <para>A block is empty exactly when ONE statement written here would let <paramref name="offending"/> follow:
+    /// <para>A block is empty exactly when one statement written here would let <paramref name="offending"/> follow:
     /// the walk steps each configuration that can begin a statement over a CONTINUE (the no-operation statement,
     /// §2023:14.9.9.1, whose general format §2023:14.9.9.2 is the one word) and asks whether the closed result takes the offending token. A block that already holds
     /// a statement could end where it stands, so a token that may follow one more statement may follow it now and
     /// would not have failed; a token that may follow no statement at all (<c>OF</c> in <c>IF LENGTH OF X</c>, the
     /// NOT of <c>IF A NOT &lt;&gt; B</c>) is a fault of what was written, not a missing statement. The test it
-    /// replaces — the expected set holds every statement start and the token is none — is true of both, and of the
+    /// replaces (the expected set holds every statement start and the token is none) is true of both, and of the
     /// position after a complete statement too.</para>
     /// <para>The name is read off the stack of the configuration that passes: the frame that returns from
     /// <c>statementBlock</c> into its caller, then the first enclosing rule named <c>…Statement</c>, so an ON SIZE
@@ -500,7 +500,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>The paths of a CONTINUE configuration's <paramref name="stack"/> on which the CONTINUE would begin a
-    /// statement DIRECTLY in a <c>statementBlock</c> (frames <c>statement</c>, then <c>statementBlock</c>), each as
+    /// statement directly in a <c>statementBlock</c> (frames <c>statement</c>, then <c>statementBlock</c>), each as
     /// the single-path stack down to the frame of the statement that owns the block, above the merged remainder,
     /// with that statement's name. <paramref name="above"/> holds the return states walked so far, innermost
     /// first; a path at a sentence or any other statement list is not a block and yields nothing.</summary>
@@ -626,7 +626,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>What the closed configurations show at the refused token: every call of the error production on a
-    /// stack (the list rule that made it, at that list's depth — the parser's own call included),
+    /// stack (the list rule that made it, at that list's depth, the parser's own call included),
     /// and, at every period edge in the parser's own context, the tokens that may follow the period.</summary>
     public ResidueProbe Probe()
     {

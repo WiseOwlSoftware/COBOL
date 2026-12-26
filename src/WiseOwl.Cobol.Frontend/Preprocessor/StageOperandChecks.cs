@@ -28,12 +28,12 @@ public sealed class OmittedDirectives(EditionInfo edition, Func<string, bool> is
 }
 
 /// <summary>
-/// ⛔ THE SYNTAX-ONLY OPERAND CHECK OF EVERY DIRECTIVE WHOSE OPERAND A DOWNSTREAM STAGE PARSES.
+/// The SYNTAX-ONLY operand check of every directive whose operand a downstream stage parses.
 /// ISO §2023:7.2.1 requires compiler directives to be "syntactically correct in the initial source text and library text",
 /// and the false path of a <c>&gt;&gt;IF</c> or <c>&gt;&gt;EVALUATE</c> is part of that text. The conditional-compilation
-/// driver therefore asks every directive line's operand in an OMITTED branch too — the closed-word rows through
-/// <see cref="CompilerDirectiveCatalog.CheckOperand"/>, the directives the driver itself evaluates through its own arms —
-/// and for the directives a LATER stage owns (a row whose <see cref="DirectiveOperandSyntax.Form"/> is
+/// driver therefore asks every directive line's operand in an OMITTED branch too (the closed-word rows through
+/// <see cref="CompilerDirectiveCatalog.CheckOperand"/>, the directives the driver itself evaluates through its own arms)
+/// and for the directives a later stage owns (a row whose <see cref="DirectiveOperandSyntax.Form"/> is
 /// <see cref="DirectiveOperandForm.Stage"/> and whose <see cref="DirectiveOperandSyntax.Owner"/> is not the driver) it
 /// asks the owning stage's check-only entry, registered here. Before this, the driver consumed such a line unseen in an
 /// omitted branch, the stage that would have parsed it never ran, and <c>&gt;&gt;TURN GARBAGE ON</c> compiled clean there.

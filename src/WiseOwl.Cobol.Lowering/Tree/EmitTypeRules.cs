@@ -94,7 +94,7 @@ internal static class EmitTypeRules
     public static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
     /// <summary>A runtime enum, by the runtime's metadata: its <c>==</c> and <c>!=</c> compare the underlying integers in C# (ECMA-334 clause 12.12.6, the enumeration comparison
-    /// operators) and are <c>ceq</c> of them in the CLI (ECMA-335 III.1.5: an enum is its underlying type on the stack), so the two back ends agree (kb/Work PB6906: the debug
+    /// operators) and are <c>ceq</c> of them in the CLI (ECMA-335 III.1.5: an enum is its underlying type on the stack), so the two back ends agree (the debug
     /// runner's <c>__dbgCause == DebugCause.StartProgram</c>).</summary>
     public static bool IsRuntimeEnum(EmitType type) => type is RuntimeType r && RuntimeInterfaceMembers.IsEnum(r.Type);
 

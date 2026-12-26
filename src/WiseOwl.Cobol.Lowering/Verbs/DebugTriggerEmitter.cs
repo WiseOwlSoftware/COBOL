@@ -10,16 +10,16 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE BACKEND HALF OF THE X3.23-1985 DATA-NAME, ALL REFERENCES OF, FILE-NAME AND CD-NAME USE FOR DEBUGGING TRIGGERS (general rules 2, 5-8, 11, 14,
-/// 15, 23, 24; docs/CONTROL_FLOW_DESIGN.md D20). The binder decided every <see cref="DebugFire"/> (<c>DebugTriggerPlanner</c>); this
-/// places them. Each fire renders ONE guarded call, <c>if (__DebugReady) __RunDebugRef(line, name, contents, section, occurrences…)</c>:
+/// The backend half of the X3.23-1985 data-name, all references of, file-name and cd-name use for debugging triggers (general rules 2, 5-8, 11, 14,
+/// 15, 23, 24). The binder decided every <see cref="DebugFire"/> (<c>DebugTriggerPlanner</c>); this
+/// places them. Each fire renders one guarded call, <c>if (__DebugReady) __RunDebugRef(line, name, contents, section, occurrences…)</c>:
 /// the register is space-filled and set (<c>DebugItem.PopulateReference</c>) and the debugging section runs over its pc range. The guard
 /// comes first, so a program run with the object-time switch off evaluates no operand it would not otherwise read.
-/// <para>WHERE A FIRE LANDS is its <see cref="DebugWhen"/>. <see cref="DebugWhen.Before"/> and <see cref="DebugWhen.After"/> bracket the
+/// <para>Where a fire lands is its <see cref="DebugWhen"/>. <see cref="DebugWhen.Before"/> and <see cref="DebugWhen.After"/> bracket the
 /// statement here. <see cref="DebugWhen.BeforeIo"/> (WRITE, REWRITE: after the FROM move) and <see cref="DebugWhen.AfterAction"/> (a RECEIVE that
-/// took its data, a READ that delivered a record, the I-O of a DELETE or START) are interior to a verb, so the wrapper only HOLDS them and the verb's emitter lands them at its own point
+/// took its data, a READ that delivered a record, the I-O of a DELETE or START) are interior to a verb, so the wrapper only holds them and the verb's emitter lands them at its own point
 /// (<see cref="LandBeforeIo"/>, <see cref="LandAfterAction"/>); the loop phases are held for the PERFORM emitter the same way
-/// (<see cref="TakeLoopFires"/>). A fire the verb never landed is an internal error raised at the wrapper — never a trigger that silently
+/// (<see cref="TakeLoopFires"/>). A fire the verb never landed is an internal error raised at the wrapper, never a trigger that silently
 /// did not run.</para>
 /// <para>DEBUG-CONTENTS is the item's storage image (rule 24 c: "the content of the data item referenced by identifier-1 at the time that
 /// control passes to the debugging section"; rule 11: no conversion), a counter register's storage image (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER: no place stands for it), the CD's record-area image for a cd-name (rule 23 e), the file's record area for a READ and spaces for every other file-name fire (rule 23 c, d); DEBUG-SUB-n are the occurrence numbers of
@@ -163,7 +163,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         return (flags, stored);
     }
 
-    /// <summary>⛔ The statement emitter places these statements immediately before a statement that transfers control away
+    /// <summary>The statement emitter places these statements immediately before a statement that transfers control away
     /// (<see cref="IBoundTransfersControl"/>) from inside the statements now being emitted: a statement that triggers an after-statement
     /// debugging section and holds the transfer in one of its imperative phrases (<c>IF D = 1 GO TO P</c>, <c>ADD 1 TO E NOT ON SIZE ERROR
     /// GO TO P</c>) has finished its own action when the nested statement runs (rule 7: the nested statement is another statement), and
@@ -187,13 +187,13 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         _identified.TryGetValue(receiver, out var identification) ? identification.AtStore : receiver;
 
     /// <summary>Emits the identification of <paramref name="written"/> again, into the locals a debugging section of the statement now being emitted
-    /// reads, where an implicit statement of its own begins — the INITIALIZE of one identifier-1 (§2023:14.9.20.4 GR3: "the same as if a separate
+    /// reads, where an implicit statement of its own begins, the INITIALIZE of one identifier-1 (§2023:14.9.20.4 GR3: "the same as if a separate
     /// INITIALIZE statement had been written for each identifier-1 in the same order"), whose elementary stores are places of the expansion and never
     /// the written reference <see cref="IdentifiedAtStore"/> keys on. Returns nothing when no section describes it.</summary>
     public ImmutableArray<EmitStmt> IdentifyAgain(Place written)
     {
         if (!_identified.TryGetValue(written, out var identification)) return [];
-        return PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again);   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)
+        return PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again);   // identifier-1 identified where its implicit statement begins
     }
 
     /// <summary>The flag that records whether the statement now being emitted stored into <paramref name="receiver"/>'s item, when a fire of the item alone
@@ -337,7 +337,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     }
 
     /// <summary>DEBUG-CONTENTS of <paramref name="fire"/>: a counter register's storage image (rule 24 c: the register has no place), spaces (rule 23 d: the register is space-filled and nothing
-    /// is moved into it), the file's WHOLE record area for a READ (rule 23 c: "the entire record read", never cut to its widest record's OCCURS DEPENDING extent), the CD's record-area image for
+    /// is moved into it), the file's whole record area for a READ (rule 23 c: "the entire record read", never cut to its widest record's OCCURS DEPENDING extent), the CD's record-area image for
     /// a cd-name (rule 23 e), or the referenced item's storage image.</summary>
     private EmitExpr Contents(EmitBuilder b, DebugFire fire) => fire.Contents switch
     {
@@ -348,12 +348,12 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         _ => DataItemImage(fire.Referenced!),
     };
 
-    /// <summary>⛔ DEBUG-CONTENTS of a data-name target: "the content of the data item referenced by identifier-1" (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 24 c) — the WHOLE item, never the window a reference-modified statement used (syntax rule 12 bars
+    /// <summary>DEBUG-CONTENTS of a data-name target: "the content of the data item referenced by identifier-1" (X3.23-1985 USE FOR
+    /// DEBUGGING general rule 24 c), the whole item, never the window a reference-modified statement used (syntax rule 12 bars
     /// reference modification of identifier-1, and the item is what the rule moves), and moved "exactly as if it was an alphanumeric to
     /// alphanumeric elementary move with no conversion of data from one form of internal representation to another" (general rule 11):
     /// its storage image, the one channel (<see cref="StorageImage.Of"/>) a binary, packed or float item's bytes travel in.
-    /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys)
+    /// <para>A whole table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys)
     /// is every current occurrence of the item, so its content is their storage images
     /// in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</para></summary>
     private EmitExpr DataItemImage(Place referenced)

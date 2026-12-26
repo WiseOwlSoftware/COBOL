@@ -5,7 +5,7 @@ using System.ComponentModel;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ ONE RUN UNIT STORES DATA IN ONE REPRESENTATION (docs/rearchitecture/DESIGN-external-repository.md §15.4). The standard leaves some
+/// One run unit stores data in one representation. The standard leaves some
 /// representations to the implementor, and a compile option may choose between two. An activated element "operates as if the formal parameter
 /// occupies the same storage area as the argument" (ISO §2023:14.2.3 GR8), and an EXTERNAL record or file record area is one storage area for every
 /// element that describes it, so two modules of a run unit read each other's characters. A group carries them under a description that only one

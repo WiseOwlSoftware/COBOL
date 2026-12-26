@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The object-code map and the object code of the text listing (DESIGN-listing.md section 6.9): read from the model alone,
+/// <summary>The object-code map and the object code of the text listing: read from the model alone,
 /// which read them from the assembly and its PDB.</summary>
 public static class ObjectCodeText
 {
@@ -76,7 +76,7 @@ public static class ObjectCodeText
     /// <summary>The columns each level of exception-handling nesting indents a line of the object code by.</summary>
     public const int RegionIndent = 2;
 
-    /// <summary>⛔ THE ONE MERGE of a stretch's instructions and its exception-handling lines, which both renderers print:
+    /// <summary>The one MERGE of a stretch's instructions and its exception-handling lines, which both renderers print:
     /// each region line before the first instruction at or after its offset (after the last instruction when none is), each line at the
     /// depth the builder gave it (<see cref="ListingRegionMark.Depth"/>), and each instruction at the depth the lines before it leave,
     /// from the stretch's own <see cref="ListingObjectRange.Depth"/>: one deeper after an opening line, the closing line's own depth
@@ -161,7 +161,7 @@ public static class ObjectCodeText
 /// <param name="Mark">The region line, or null for an instruction.</param>
 public readonly record struct ObjectCodeLine(int Depth, ListingInstruction? Instruction, ListingRegionMark? Mark);
 
-/// <summary>⛔ THE ONE SPELLING OF AN IL OFFSET, <c>IL_</c> and four or more hexadecimal digits, as a value that formats itself into a
+/// <summary>The one spelling of an IL OFFSET, <c>IL_</c> and four or more hexadecimal digits, as a value that formats itself into a
 /// row or a page without a string of its own (the object code prints one per IL instruction).</summary>
 /// <param name="Offset">The offset in its method's IL body.</param>
 public readonly record struct IlOffset(int Offset) : ISpanFormattable

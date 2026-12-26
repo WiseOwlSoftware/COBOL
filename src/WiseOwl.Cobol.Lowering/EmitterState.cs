@@ -12,10 +12,10 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  The emitter's mutable state model (P7 Step 9b; the phase doc's AS-BUILT PLAN). The emitters' shared
+//  The emitter's mutable state model (the phase doc's AS-BUILT plan). The emitters' shared
 //  mutable fields are cohesive objects, so the collaborator
-//  emitters receive their shared state EXPLICITLY (ctor-threaded), never through a god class's private fields. The two
-//  here are RUN-UNIT lifetime (fields of ProgramEmitter since Step 9n, like NameAllocator) and hold only what is
+//  emitters receive their shared state explicitly (ctor-threaded), never through a god class's private fields. The two
+//  here are run-unit lifetime (fields of ProgramEmitter since Step 9n, like NameAllocator) and hold only what is
 //  written while an element's code is emitted (the pc, the transfer scope, the statement's checking state); the facts of
 //  the source element itself are one immutable ElementEmissionScope per element, the root of its unit's EmitContext
 //  or a method's scope pushed over it, so no fact of one element is left over for the next.
@@ -24,20 +24,20 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>The lexical region governing what an <c>EXIT PERFORM</c> compiles to (ISO §2023:14.9.14.4 GR4/GR5 /
 /// §2023:14.9.28.4 GR16). For a Format-3 (exception-checking) PERFORM: a plain <c>goto</c> to the PERFORM's
 /// implicit-CONTINUE-before-FINALLY label in imperative-statement-1 (<see cref="Imp1"/>), a thrown
-/// <see cref="Runtime.Exceptions.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/> — imp-2/3/4,
+/// <see cref="Runtime.Exceptions.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/>, imp-2/3/4,
 /// which runs in a nested dispatcher a goto cannot leave), or a <c>goto</c> to the end label in FINALLY
-/// (<see cref="Finally"/> — imp-5). For an ORDINARY inline PERFORM (<see cref="Inline"/>): a <c>goto</c> to the
+/// (<see cref="Finally"/>, imp-5). For an ordinary inline PERFORM (<see cref="Inline"/>): a <c>goto</c> to the
 /// per-PERFORM <c>__pexit</c> label just past the loop (EXIT PERFORM) or the <c>__pcont</c> label at the
-/// loop-control boundary (EXIT PERFORM CYCLE) — a bare C# <c>break</c>/<c>continue</c> cannot express GR5a/GR6
+/// loop-control boundary (EXIT PERFORM CYCLE), a bare C# <c>break</c>/<c>continue</c> cannot express GR5a/GR6
 /// when a multi-level VARYING is emitted as nested loops (it would leave/cycle only the innermost). Every inline
-/// PERFORM sets its OWN <see cref="Inline"/> region with a fresh id, so a nested inline PERFORM's EXIT PERFORM
+/// PERFORM sets its own <see cref="Inline"/> region with a fresh id, so a nested inline PERFORM's EXIT PERFORM
 /// targets the innermost loop (§2023:14.9.14.4 GR5a "the most closely preceding, and as yet unterminated, inline PERFORM").
 /// <see cref="None"/> is a defensive fallback the binder never reaches for a valid EXIT PERFORM (SR8 permits it
 /// only inside an inline/F3 PERFORM).</summary>
 internal enum F3Region { None, Imp1, Handler, Finally, Inline }
 
-/// <summary>The PC-dispatcher state the statement emitters cooperate over (DESIGN §5): which paragraph
-/// is being emitted, the NEXT SENTENCE label, the dispatch-method name, the ONE way a statement leaves the
+/// <summary>The PC-dispatcher state the statement emitters cooperate over: which paragraph
+/// is being emitted, the NEXT SENTENCE label, the dispatch-method name, the one way a statement leaves the
 /// current paragraph body (<see cref="TransferOutNodes"/>), and the USE-declaratives hooks.</summary>
 internal sealed partial class DispatchState
 {
@@ -52,7 +52,7 @@ internal sealed partial class DispatchState
     /// case by the dispatch-method emission, beside <see cref="CurrentPc"/>.</summary>
     public int? HandlerOwner { get; set; }
 
-    /// <summary>The current Format-3 PERFORM region + its <c>PerformId</c> (see <see cref="F3Region"/>) — read by
+    /// <summary>The current Format-3 PERFORM region + its <c>PerformId</c> (see <see cref="F3Region"/>): read by
     /// <c>BoundExitPerform</c>'s emit. Default <see cref="F3Region.None"/> (an ordinary loop EXIT PERFORM). Set by
     /// <c>EmitExceptionPerform</c> (Imp1/Finally), by the dispatcher around a handler <c>case</c> (Handler), and
     /// reset to None around a nested inline/out-of-line PERFORM body.</summary>
@@ -94,7 +94,7 @@ internal sealed partial class DispatchState
     /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>MethodEmitter</c> write and the tree's parameter place names.</summary>
     public const int DirectParamIndex = 2;
 
-    /// <summary>⛔ THE SAME RETURN AS EMIT-TREE NODES (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
+    /// <summary>The SAME RETURN AS EMIT-TREE nodes (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
     /// (<c>MethodReturn</c> in a method, <paramref name="inMethod"/>), and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell's text declares, so the
     /// tree names it by index and name; <c>ElementReturn.Returned</c> is a <c>const</c>, a constant of the tree, commented with its name. <paramref name="comment"/> is the
     /// throw's trailing citation. The text twin above keeps the callers no family has converted.</summary>
@@ -109,28 +109,28 @@ internal sealed partial class DispatchState
         return [b.If(direct, b.Block(returned)), signal];
     }
 
-    /// <summary>The invocation of ONE selected declarative's use procedure — the single place a
+    /// <summary>The invocation of one selected declarative's use procedure: the single place a
     /// <see cref="BoundDeclarative"/> becomes a <c>__RunUse(id, start, end)</c> expression, for every selection
     /// path there is (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>, <c>__EcObjDispatch</c>,
     /// <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook). The pair handed to
-    /// <c>__RunUse</c> is the DECLARATIVE SECTION'S OWN RANGE and nothing else: ISO §2023:14.9.49.3 SR1 makes the use
+    /// <c>__RunUse</c> is the declarative section's own range and nothing else: ISO §2023:14.9.49.3 SR1 makes the use
     /// procedure "the remainder of the section", and §2023:14.9.14.4 GR7's NOTE puts the USE return mechanism after
     /// that section's last paragraph. Deriving a shorter end from paragraph shape ran the selected declarative
-    /// only in part, and the way that stayed invisible was that SIX call sites each spelled the
-    /// pair out themselves — so the pair is spelled ONCE, here.
+    /// only in part, and the way that stayed invisible was that six call sites each spelled the
+    /// pair out themselves, so the pair is spelled once, here.
     /// <para>The exception-checking (Format-3) PERFORM's <c>imp-2</c>/<c>imp-3</c>/<c>imp-4</c> handlers
-    /// (<c>DeclarativeDispatchEmitter.EmitEcPerformMember</c>) also go through the generated <c>__RunUse</c>, and they do NOT
-    /// come through here — deliberately. They are not declaratives: they are single-pc SYNTHETIC ranges appended
+    /// (<c>DeclarativeDispatchEmitter.EmitEcPerformMember</c>) also go through the generated <c>__RunUse</c>, and they do not
+    /// come through here: deliberately. They are not declaratives: they are single-pc synthetic ranges appended
     /// above the pc space (<see cref="F3HandlerBasePc"/>) and selected by §2023:14.9.28.4 GR17, not §2023:14.9.49.4 GR3, and
     /// their pcs are runtime values of the interceptor rather than a bound node's. What this renderer owns is the
     /// question "what is a DECLARATIVE's range".</para>
-    /// <para>⛔ An EMPTY range cannot reach here. A declarative section with zero paragraphs is legal
-    /// (§2023:14.4.2 / §2023:14.9.49.3 SR1 "zero, one, or more procedural paragraphs"), but the binder gives it ONE no-op
-    /// pc precisely so the bounded dispatch has a range to run — because the selector must still STOP at it
+    /// <para>An empty range cannot reach here. A declarative section with zero paragraphs is legal
+    /// (§2023:14.4.2 / §2023:14.9.49.3 SR1 "zero, one, or more procedural paragraphs"), but the binder gives it one no-op
+    /// pc precisely so the bounded dispatch has a range to run, because the selector must still STOP at it
     /// (§2023:14.9.49.4 GR3: "The first declarative that satisfies the selection criteria is executed and no other
     /// declaratives are executed"), which is not the same thing as emitting nothing the way
-    /// <see cref="DispatchCallNodes"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
-    /// renderer — are what must learn to say "selected, ran nothing".</para></summary>
+    /// <see cref="DispatchCallNodes"/>'s callers must. If that invariant is ever relaxed, the selector arms (not this
+    /// renderer) are what must learn to say "selected, ran nothing".</para></summary>
     public EmitExpr RunUseNode(EmitBuilder b, ModuleType unitClass, int id, PcRange range, bool returnsAction)
     {
         var @int = new PrimitiveType(Primitive.Int32);
@@ -149,7 +149,7 @@ internal sealed partial class DispatchState
         return new MethodUseScope(this);
     }
 
-    /// <summary>⛔ THE ONE READ OF THE ELEMENT'S USE RE-ENTRANCY GUARDS (<see cref="UseActiveField"/>): the local of an object-oriented method that selects its own USE procedures
+    /// <summary>The one READ of the element's USE re-entrancy guards (<see cref="UseActiveField"/>): the local of an object-oriented method that selects its own USE procedures
     /// (<see cref="MethodUseFunctions.Slot"/>), else the field of the program class <paramref name="unitClass"/>.</summary>
     public EmitExpr UseGuards(EmitBuilder b, ModuleType unitClass) => MethodUse is { } method
         ? b.Load(b.LocalAt(method.Slot(UseActiveField)))
@@ -160,7 +160,7 @@ internal sealed partial class DispatchState
         public void Dispose() => state.MethodUse = null;
     }
 
-    /// <summary>⛔ THE CALL OF A MEMBER OF THE USE MACHINERY (the selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the invoker
+    /// <summary>The CALL of a member of the USE machinery (the selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the invoker
     /// <c>__RunUse</c>, the input-output checks <c>__IoCheck</c> and <c>__IoCheckEc</c>): the local function of that name of the object-oriented method being emitted when it declares
     /// one, else the member of the unit's class <paramref name="unitClass"/> (a program class, or the class half whose funnels serve the methods that select nothing of their own).
     /// A method's own declaratives and Format-3 PERFORM make its selection its own (§2023:14.9.49.4 GR4 a): the source element containing the statement); the one answer every
@@ -177,27 +177,27 @@ internal sealed partial class DispatchState
                 + "always carries at least one pc so its bounded dispatch can run (ISO §2023:14.9.49.3 SR1)")
             : range;
 
-    // ── Leaving the paragraph body: ONE idiom, one label ────────────────────────────────
-    //  ⛔ A transfer of control OUT of the current paragraph is spelled `__pc = <target>; goto <TransferLabel>;`
-    //  and NOWHERE spelled as a bare C# `break;`. C# binds `break` to the innermost enclosing breakable
-    //  statement, and the emitter lowers COBOL containers to real C# breakables — an inline PERFORM is a
-    //  for/while/do (ControlFlowEmitter.EmitPerformLoop), GO TO … DEPENDING is a switch — so a `break` written
-    //  for the dispatcher's `switch (__pc)` was CAPTURED by any such container the statement happened to sit in:
+    // ── Leaving the paragraph body: one idiom, one label ────────────────────────────────
+    //  A transfer of control out of the current paragraph is spelled `__pc = <target>; goto <TransferLabel>;`
+    //  and nowhere spelled as a bare C# `break;`. C# binds `break` to the innermost enclosing breakable
+    //  statement, and the emitter lowers COBOL containers to real C# breakables, an inline PERFORM is a
+    //  for/while/do (ControlFlowEmitter.EmitPerformLoop), GO TO … DEPENDING is a switch, so a `break` written
+    //  for the dispatcher's `switch (__pc)` was captured by any such container the statement happened to sit in:
     //  the transfer was silently discarded and the paragraph's fall-through epilogue then overwrote the target
     //  (§2023:14.9.14.4 GR6/GR7 and §2023:14.9.19.4 GR4/GR6 all measured wrong that way). A `goto` cannot be captured, so
     //  the NEXT container the emitter learns to lower is correct by construction rather than by review.
     //  The same reasoning already governed EXIT PERFORM, which has
-    //  used planted __pexit/__pcont labels since CA31/CA32 — this is that reasoning applied to the statements
-    //  that leave the DISPATCHER instead of a PERFORM.
+    //  used planted __pexit/__pcont labels since CA31/CA32: this is that reasoning applied to the statements
+    //  that leave the dispatcher instead of a PERFORM.
 
     /// <summary>The label planted immediately after the dispatcher's <c>switch (__pc)</c> (before the at-exit
-    /// return test) — the ONE landing point for every transfer of control out of a paragraph body. Scoped per
+    /// return test): the one landing point for every transfer of control out of a paragraph body. Scoped per
     /// dispatch method by <see cref="BeginTransferScope"/> so a program's <c>__Dispatch</c> and an OO method's
     /// local-function <c>__MDispatch</c> each own theirs.</summary>
     public string TransferLabel { get; private set; } = "__xfer";
 
     /// <summary>Whether the dispatch method currently being emitted rendered at least one
-    /// transfer (<see cref="MarkTransfer"/>) — the label is planted only then, so a program with no transfers
+    /// transfer (<see cref="MarkTransfer"/>): the label is planted only then, so a program with no transfers
     /// emits no unreferenced label (and its generated source is unchanged).</summary>
     public bool TransferUsed { get; private set; }
 
@@ -214,7 +214,7 @@ internal sealed partial class DispatchState
     /// <summary>What <see cref="BeginTransferScope"/> saves: the scope of the dispatch method being left, restored by <see cref="EndTransferScope"/>.</summary>
     internal readonly record struct TransferScope(string Label, bool Used, DispatchFrame? Frame);
 
-    /// <summary>⛔ THE NODES A DISPATCH METHOD'S STATEMENTS NAME (kb/Work PB6838 package 2-7): the builder that made the method's body, its two locals
+    /// <summary>The nodes a dispatch method's statements NAME (kb/Work PB6838 package 2-7): the builder that made the method's body, its two locals
     /// <c>__pc</c> and <c>__atExit</c>, and the labels the paragraph bodies jump to (<see cref="TransferTarget"/>, the sentence ends, the PERFORMs'). A statement that is
     /// nodes states a transfer as stores to those locals and a <see cref="Goto"/> of those labels, so the dispatcher, which declares them, and the statement agree on one
     /// declaration instead of a spelling.</summary>
@@ -265,9 +265,9 @@ internal sealed partial class DispatchState
     /// <summary>Close a scope opened by <see cref="BeginTransferScope"/>.</summary>
     internal void EndTransferScope(TransferScope saved) => (TransferLabel, TransferUsed, _frame) = (saved.Label, saved.Used, saved.Frame);
 
-    /// <summary>⛔ The ONE bounded dispatch for a resolved procedure range (out-of-line PERFORM, SORT/MERGE INPUT/OUTPUT PROCEDURE; an EMPTY range, a zero-paragraph
+    /// <summary>The one bounded dispatch for a resolved procedure range (out-of-line PERFORM, SORT/MERGE INPUT/OUTPUT PROCEDURE; an empty range, a zero-paragraph
     /// section, has no first statement to transfer to and is refused, §2023:14.9.28.4 GR4/GR5): the bounded dispatch that runs <paramref name="range"/> from a statement of the dispatch method being emitted, as nodes
-    /// — <c>if (__Dispatch(start, end, __direct[, flag]) == ElementReturn.Returned) return ElementReturn.Returned;</c> and, with <paramref name="lastUsed"/>, <c>flag = true;</c> —
+    /// (<c>if (__Dispatch(start, end, __direct[, flag]) == ElementReturn.Returned) return ElementReturn.Returned;</c> and, with <paramref name="lastUsed"/>, <c>flag = true;</c>)
     /// the caller's open family stamping them. An empty range is refused as it is there.</summary>
     public ImmutableArray<EmitStmt> DispatchCallNodes(ElementEmissionScope element, ModuleType? self, PcRange range, string comment = "", Local? lastUsed = null)
     {
@@ -294,7 +294,7 @@ internal sealed partial class DispatchState
         return list.ToImmutable();
     }
 
-    /// <summary><see cref="ResumeLandingNode"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/> — when it is a transfer
+    /// <summary><see cref="ResumeLandingNode"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/>, when it is a transfer
     /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3).</summary>
     public EmitStmt ResumeTransferNode(EmitExpr result, ImmutableArray<EmitStmt> owed)
     {
@@ -327,7 +327,7 @@ internal sealed partial class DispatchState
     /// <summary>Mark a transfer out of the paragraph body (<see cref="TransferUsed"/>), refused inside an operand-evaluation step.</summary>
     internal void MarkTransfer()
     {
-        // ⛔ AN OPERAND-EVALUATION STEP NEVER LEAVES BY `goto`: it may be running inside a per-evaluation window's lambda, where C# forbids the jump (CS0159 — the backend
+        // An operand-evaluation step never leaves by `goto`: it may be running inside a per-evaluation window's lambda, where C# forbids the jump (CS0159, the backend
         // rejected legal COBOL), and hoisted before its statement the jump would be right only by accident. Its only transfer is the RESUME landing, which
         // ResumeLandingNode unwinds; anything else reaching here is an emitter bug, reported as one rather than as a C# compile error against a generated path.
         if (InOperandEvaluation)
@@ -349,7 +349,7 @@ internal sealed partial class DispatchState
         return [b.Do(b.Store(b.LocalAt(Frame.AtExit), b.Constant(new PrimitiveType(Primitive.Boolean), false))), TransferJumpNode()];
     }
 
-    /// <summary>⛔ AN EXPLICIT TRANSFER (GO TO, its alterable and DEPENDING forms, EXIT SECTION, a RESUME AT landing) is not a paragraph falling off its end: <c>__pc = pc; __atExit = false;
+    /// <summary>An explicit transfer (GO TO, its alterable and DEPENDING forms, EXIT SECTION, a RESUME AT landing) is not a paragraph falling off its end: <c>__pc = pc; __atExit = false;
     /// goto __xfer;</c>. The dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the §2023:14.6.3 GR1 implied return "from the last statement in the
     /// procedure", so it fires only for control that leaves the exit paragraph by completing it; a GO TO whose target physically follows the exit paragraph is an explicit
     /// transfer out of the range (§2023:14.9.28.4 GR5), so this clears <c>__atExit</c> before the jump.</summary>
@@ -363,7 +363,7 @@ internal sealed partial class DispatchState
     /// <summary>The statements that run the owed sections, as nodes.</summary>
     public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];
 
-    /// <summary>⛔ THE ONE RESUME LANDING, over a result expression: inside an operand-evaluation step the landing unwinds
+    /// <summary>The one RESUME landing, over a result expression: inside an operand-evaluation step the landing unwinds
     /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
     /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.
     /// <para><paramref name="b"/> is the builder of the member the raise site stands in. An operand-evaluation step needs no dispatch method around it: a report clause's runs in
@@ -377,7 +377,7 @@ internal sealed partial class DispatchState
     }
 
     /// <summary>True while the statement emitter is emitting an operand-evaluation step
-    /// (<see cref="Binding.Bound.BoundStatement.OperandEvaluation"/>) — opened by
+    /// (<see cref="Binding.Bound.BoundStatement.OperandEvaluation"/>): opened by
     /// <c>StatementEmitter.EmitStatement</c>, the one place every step (hoisted, lambda-captured or
     /// per-operation) is emitted through.</summary>
     public bool InOperandEvaluation { get; private set; }
@@ -403,19 +403,19 @@ internal sealed partial class DispatchState
     public void ExitOperandEvaluation(bool saved) => InOperandEvaluation = saved;
 
     /// <summary>The reports whose GENERATE / TERMINATE statements in the unit being emitted pass a USE BEFORE
-    /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8) — the reports the unit emitted a selector
+    /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8): the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
     /// of the unit is emitted; cleared by the OO class-unit emission.</summary>
     public HashSet<WiseOwl.Cobol.Compiler.Binding.Bound.Reports.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>True when the program's dispatcher returns an independent segment's ALTERed GO TOs to their initial state on
-    /// entry from another segment (§1985:XVI.1.4.3; CONTROL_FLOW_DESIGN D4): the program has an
+    /// entry from another segment (§1985:XVI.1.4.3): the program has an
     /// independent segment holding an alterable GO TO, which only COBOL-85 can write. Gates the <c>__seg</c> scaffolding,
     /// so every other program's generated source is unchanged. Set per unit by the dispatcher emission
     /// (<see cref="AlterSwitchEmitter.EmitSegmentState"/>).</summary>
     public bool SegmentEntry { get; set; }
 
-    /// <summary>⛔ THE SAME ASSIGNMENTS AS EMIT-TREE NODES (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
+    /// <summary>The same assignments as EMIT-TREE nodes (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
     /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings), in the order the text writes them. None
     /// when the debug facility is not active.</summary>
     public ImmutableArray<EmitStmt> DebugCauseNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, string cause, int causingLine = 0, PcRange? performed = null)
@@ -436,7 +436,7 @@ internal sealed partial class DispatchState
     /// <summary>The program class's field that says the statement last begun lies in a debugging section (recorded with <see cref="DebugLineField"/> where a debugging section monitors a USE procedure).</summary>
     public const string DebugRaisedInSectionField = "__dbgRaisedInSection";
 
-    /// <summary>§1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run — <c>__dbgLine = line; __dbgRaisedInSection = …;</c>, the
+    /// <summary>§1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run, <c>__dbgLine = line; __dbgRaisedInSection = …;</c>, the
     /// two fields of the program class the dispatcher declares, as nodes.</summary>
     public ImmutableArray<EmitStmt> DebugLineNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, int line)
     {
@@ -477,7 +477,7 @@ internal sealed partial class DispatchState
     public bool InDebugSection(ElementEmissionScope element) => element.DebugSectionRanges.Any(r => CurrentPc >= r.Start && CurrentPc <= r.End);
 }
 
-/// <summary>⛔ THE I-O STATUSES ONE STATEMENT SETS, each file once. A condition that leaves the statement passes the FILE STATUS store the statement
+/// <summary>The I-O statuses one statement sets, each file once. A condition that leaves the statement passes the FILE STATUS store the statement
 /// would have made, and ISO §2023:9.1.13.1 (§2002:9.1.12; §2014:9.1.12) sets the I-O status before any applicable exception processing, so the raise
 /// site that selects the condition's procedure makes the store first (<c>ConditionRaiseEmitter.PendingStatusStores</c>). <c>EcCheckingEmitter.WithStatusStores</c> opens the
 /// frame and names the file of an input-output statement; the one FILE STATUS store adds the files of the as-if statements of a SORT or
@@ -546,7 +546,7 @@ internal sealed class EcState
             _ => [],
         }).Distinct()];
 
-    /// <summary>The wrapper context of the statement being emitted (else null) — statement-scoped, saved/restored
+    /// <summary>The wrapper context of the statement being emitted (else null): statement-scoped, saved/restored
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
 
@@ -558,8 +558,8 @@ internal sealed class EcState
     /// count before and after it, and catches <c>DispatchResult.NoValue</c> only where one was lowered.</summary>
     public int ArgumentEvaluations { get; set; }
 
-    /// <summary>⛔ THE ONE QUESTION OF A STATEMENT'S CHECKING (§2023:7.3.25.4 GR6, as folded at bind time into the <c>BoundEcChecked</c> wrapper): does the statement being emitted check the
-    /// exception condition <paramref name="condition"/>? Every emission that is written only where checking is enabled asks it, a raise site and a rule whose SHAPE depends on checking
+    /// <summary>The one question of a statement's CHECKING (§2023:7.3.25.4 GR6, as folded at bind time into the <c>BoundEcChecked</c> wrapper): does the statement being emitted check the
+    /// exception condition <paramref name="condition"/>? Every emission that is written only where checking is enabled asks it, a raise site and a rule whose shape depends on checking
     /// (§2023:14.7.6's CORRESPONDING deferral region) alike, so the checking-off output stays as it is.</summary>
     public bool Checks(string condition) => Info?.Enabled.Any(e => e.Ec == condition) == true;
 
@@ -569,7 +569,7 @@ internal sealed class EcState
 
     /// <summary>The EC-I-O checking of the statement being emitted for <paramref name="file"/>, as masks of <c>ExceptionCatalog.IoBit</c> bits;
     /// <see cref="IoChecks.None"/> when there is none (the caller then emits the plain F1 hook). A null <paramref name="file"/> asks for the pairs
-    /// declared with no file — enabled only by a directive that names no file (<c>TurnState.Fold</c>) — the checking of
+    /// declared with no file, enabled only by a directive that names no file (<c>TurnState.Fold</c>), the checking of
     /// a file this element does not describe (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
     public IoChecks IoChecksFor(FileModel? file)
     {
@@ -602,33 +602,33 @@ internal sealed class EcState
     /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>ConditionRaiseEmitter.Select</c>).</summary>
     public StatusStores? StatusStores { get; set; }
 
-    /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
+    /// <summary>True while the code being emitted runs with some statement's run-time checking state standing, a
     /// guard's flags (inside an <c>CheckingScopeEmitter.GateScope</c> scope) or its ambient statement context (inside
-    /// <c>EcCheckingEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>CheckingScopeEmitter.CheckingBaseline</c> one. Read only by
+    /// <c>EcCheckingEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries), and not yet re-based by an <c>CheckingScopeEmitter.CheckingBaseline</c> one. Read only by
     /// <c>CheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
     /// statement's checking state could leak into them, and a statement list no such statement encloses emits
     /// nothing.</summary>
     public bool FlagsStanding { get; set; }
 
-    /// <summary>The two-phase shape (§2023:14.7.5) the arithmetic statement being built stands in, else null — statement scratch: the arithmetic statement's
+    /// <summary>The two-phase shape (§2023:14.7.5) the arithmetic statement being built stands in, else null, statement scratch: the arithmetic statement's
     /// size-error scope sets it around the statement's stores and clears it around every statement another emitter lowers inside them (an ON SIZE ERROR phrase's
     /// statements, a receiver's object-property accessors, the EC-SIZE handling), and <see cref="NumericStoreEmitter"/> reads it to choose the checked landing.</summary>
     public SizeScope? SizeScope { get; set; }
 
     /// <summary>The size error conditions whose checking is enabled at the statement being emitted:
     /// §2023:14.6.13.1.1 raises a condition only "if checking for an exception condition is enabled", which is per
-    /// level-3 NAME, never per family. The receiver-less numeric renders inside the statement — a relation operand, a
-    /// function argument, a subscript, a SET amount — take the CHECKED operators for exactly these (the scaled sum's range,
+    /// level-3 NAME, never per family. The receiver-less numeric renders inside the statement (a relation operand, a
+    /// function argument, a subscript, a SET amount) take the checked operators for exactly these (the scaled sum's range,
     /// the binary64 operators, the checked NUMVAL landing), so an intermediate that leaves its range raises the CobolSizeError of an
-    /// ENABLED name for the ambient EC-SIZE guard to dispatch (§2023:14.7.5 no-phrase rule 3 + §2023:14.6.13.1.3) and takes the
+    /// enabled name for the ambient EC-SIZE guard to dispatch (§2023:14.7.5 no-phrase rule 3 + §2023:14.6.13.1.3) and takes the
     /// not-enabled disposition (DOC-A.1-70: the unchecked value, execution continuing) for every other name. A name with
-    /// no <see cref="SizeChecks"/> bit (EC-SIZE-ZERO-DIVIDE, -EXPONENTIATION) is raised by every kernel and dispatched or
+    /// no <see cref="SizeChecks"/> bit (EC-SIZE-ZERO-DIVIDE, -exponentiation) is raised by every kernel and dispatched or
     /// terminated by the statement's guard.
-    /// <para>The report compose has no statement of its own (<see cref="Info"/> is null there): its CHECKED twin
-    /// (<see cref="ComposeSizeChecking"/>) takes the PRESENTING statement's enablement at run time instead.</para></summary>
+    /// <para>The report compose has no statement of its own (<see cref="Info"/> is null there): its checked twin
+    /// (<see cref="ComposeSizeChecking"/>) takes the presenting statement's enablement at run time instead.</para></summary>
     public SizeChecks EnabledChecks => Info is null ? SizeChecks.None : ChecksOf(Info.Enabled.Select(p => p.Ec));
 
-    /// <summary>The rows of the ONE table that says which size error conditions have a per-name check: the Table 13 name,
+    /// <summary>The rows of the one table that says which size error conditions have a per-name check: the Table 13 name,
     /// its <see cref="SizeChecks"/> bit, and the condition the presenting GENERATE or TERMINATE enables for
     /// the report compose. <c>SizeChecksDriftTests</c> holds the table against the enum and the
     /// runtime flags, so a fourth name joins by construction.</summary>
@@ -650,7 +650,7 @@ internal sealed class EcState
         return checks;
     }
 
-    /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders:
+    /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its checked twin of one of its numeric renders:
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
     /// enablement (<c>ReportClauseEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
@@ -659,11 +659,11 @@ internal sealed class EcState
     public Scoped<bool> ComposeSizeChecking { get; } = new();
 
     /// <summary>True while the statement being emitted has EC-SIZE-TRUNCATION specifically enabled (ISO
-    /// §2023:7.3.25's TURN directive; §2023:14.6.13.1.1 — "if checking for an exception condition is enabled", which is
-    /// per level-3 NAME, not per family). One bit of <see cref="EnabledChecks"/>, read by the ONE
-    /// store shape that has no arithmetic statement to latch a flag in and therefore RAISES instead: the
+    /// §2023:7.3.25's TURN directive; §2023:14.6.13.1.1, "if checking for an exception condition is enabled", which is
+    /// per level-3 NAME, not per family). One bit of <see cref="EnabledChecks"/>, read by the one
+    /// store shape that has no arithmetic statement to latch a flag in and therefore raises instead: the
     /// §2023:14.2.3 GR9/GR10 argument crossing performed by the ACTIVATING element, on both the CALL lane
-    /// (<c>CallArgumentRenderer.LandedForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
+    /// (<c>CallArgumentRenderer.LandedForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>'s BY CONTENT arms). It lives here rather than in either emitter because those two lanes are one rule, and a
     /// per-emitter copy of the enablement test is how they would come to disagree.</summary>
     public bool SizeTruncationChecking => (EnabledChecks & SizeChecks.Truncation) != 0;
 }
@@ -671,7 +671,7 @@ internal sealed class EcState
 /// <summary>How an element compiled under <c>&gt;&gt;PROPAGATE ON</c> performs the "as if a GOBACK statement with the
 /// RAISING LAST EXCEPTION phrase were executed" of ISO §2023:14.6.13.1.3 GR6 / §2023:14.6.13.1.5.</summary>
 /// <param name="InMethod">The element is a METHOD: GOBACK returns through <c>MethodReturn</c> and there is always an
-/// activator. Otherwise a program or function: <c>ProgramReturn</c>, and only while <c>__asCalled</c> — §2023:7.3.21.1
+/// activator. Otherwise a program or function: <c>ProgramReturn</c>, and only while <c>__asCalled</c>, §2023:7.3.21.1
 /// propagates "to the activating runtime element", and a run unit's main program has none (§2023:14.9.18.4 GR3 makes
 /// its GOBACK a STOP that ignores RAISING), so there the §2023:14.6.13.1.3 GR7 termination stands.</param>
 internal sealed record AutomaticPropagation(bool InMethod)

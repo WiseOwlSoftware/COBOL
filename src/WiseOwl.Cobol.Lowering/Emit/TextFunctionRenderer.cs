@@ -24,7 +24,7 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>UPPER-CASE / LOWER-CASE (§2023:15.97 / §2023:15.57), length-preserving: with a LOCALE phrase, the named locale's LC_CTYPE
     /// (r2); else, when this module has a CHARACTER CLASSIFICATION, the classification's LC_CTYPE for the
-    /// operand's class (r3 — __CLASSIFY, resolved at activation); else the implementor's correspondence (r4 —
+    /// operand's class (r3, __classify, resolved at activation); else the implementor's correspondence (r4,
     /// the invariant map the function always used).</summary>
     internal EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, RuntimeBody invariant) =>
         ic.Locale.Tag is { } tag ? LocaleB(ofLocale, texts.Str(ic.Args[0]), Txt(tag))
@@ -42,9 +42,9 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
             : Body(IntrinsicBody.Trim, [texts.Str(ic.Args[0]), Int(ic.TrimMode), .. ic.Args.Skip(1).Select(texts.Str)]);
     }
 
-    /// <summary>STANDARD-COMPARE (§2023:15.85) — the cultural-ordering comparison over the derived CLDR/UCA engine.</summary>
+    /// <summary>STANDARD-COMPARE (§2023:15.85): the cultural-ordering comparison over the derived CLDR/UCA engine.</summary>
     /// <remarks>The ordering TABLE travels as its bind-time-resolved name (literal-9, or the default table of the edition in
-    /// force, §2023:15.85.3 AR5); the ordering LEVEL travels as 0 when argument-4 is omitted, which §2023:15.85.4 RV1
+    /// force, §2023:15.85.3 AR5); the ordering level travels as 0 when argument-4 is omitted, which §2023:15.85.4 RV1
     /// defines as "the highest level defined in the ordering table". Both are complete on the bound node,
     /// so the backend never consults the SPECIAL-NAMES model.</remarks>
     internal EmitExpr StandardCompare(BoundIntrinsicCall ic) =>
@@ -53,7 +53,7 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>BOOLEAN-OF-INTEGER (§2023:15.13.4 RV1): the bits of argument-1, an integer of any size (§2023:15.13.3 AR1), on the
     /// Int128 lane where it is on it and as its exact value elsewhere.</summary>
-    /// <remarks>INTAKE(INTEGRAL) — the STRING channel's integer on its own carrier (<see cref="FunctionIntegerIntake.AtIntegerPosition"/>).</remarks>
+    /// <remarks>INTAKE(integral), the STRING channel's integer on its own carrier (<see cref="FunctionIntegerIntake.AtIntegerPosition"/>).</remarks>
     internal EmitExpr BooleanOfInteger(BoundIntrinsicCall ic)
     {
         NumX operand = numbers.StandardArgument(ic, num.AsNum(ic.Args[0], ReceiverContext.None, keepWide: true));
@@ -63,16 +63,16 @@ internal sealed class TextFunctionRenderer(EmitContext ctx, NumericRenderer num,
             : Body(IntrinsicBody.BooleanOfInteger, FunctionIntegerIntake.AsIntWide(value), numbers.ArgInt(ic.Args[1]));
     }
 
-    /// <summary>FORMATTED-TIME (§2023:15.41): seconds as (unscaled, scale) via <see cref="FunctionNumericArguments.SecondsArg"/> — NOT the
-    /// truncating ArgInt, so the fractional seconds survive — plus the optional offset-minutes (a3).</summary>
+    /// <summary>FORMATTED-TIME (§2023:15.41): seconds as (unscaled, scale) via <see cref="FunctionNumericArguments.SecondsArg"/> (not the
+    /// truncating ArgInt, so the fractional seconds survive) plus the optional offset-minutes (a3).</summary>
     internal EmitExpr RenderFormattedTime(BoundIntrinsicCall ic)
     {
         var (secExpr, secScale) = FunctionNumericArguments.SecondsArg(numbers.ArgNum(ic.Args[1]));
         return DateN(DateBody.FormattedTime, [texts.Str(ic.Args[0]), secExpr, Int(secScale), numbers.OffsetMinutesArg(ic, 2)], settings.LeapSecondFlag);
     }
 
-    /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): the seconds argument through the ONE <see cref="FunctionNumericArguments.SecondsArg"/> pair
-    /// (fraction-preserving — the nanosecond note of Annex D.31.4.5), the locale tag, the LEAP-SECOND flag.</summary>
+    /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): the seconds argument through the one <see cref="FunctionNumericArguments.SecondsArg"/> pair
+    /// (fraction-preserving, the nanosecond note of Annex D.31.4.5), the locale tag, the LEAP-SECOND flag.</summary>
     internal EmitExpr RenderLocaleTimeFromSeconds(BoundIntrinsicCall ic)
     {
         var (secExpr, secScale) = FunctionNumericArguments.SecondsArg(numbers.ArgNum(ic.Args[0]));

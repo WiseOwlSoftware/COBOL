@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// THE BIND PHASE: binds a whole compilation group to an immutable <see cref="BoundCompilation"/>, which a back end consumes. It is the
+/// The bind phase: binds a whole compilation group to an immutable <see cref="BoundCompilation"/>, which a back end consumes. It is the
 /// composition root of the bind and holds the ORDER of its phases; each phase's work and rules are the types it calls:
 /// <list type="number">
 /// <item>the pre-bind syntax screens (<see cref="ValidationSchedule.Screen"/>);</item>
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Compiler;
 internal sealed class CompilationGroupBinder
 {
     /// <summary>The whole-group passes in their order: the bind pipeline's own (<see cref="BindPipeline.GroupTail"/>), then the edition gate
-    /// (<see cref="ValidationSchedule.EditionGate"/>), the SOLE one. The chain, with the per-unit prefix before it, is checked when the type is
+    /// (<see cref="ValidationSchedule.EditionGate"/>), the sole one. The chain, with the per-unit prefix before it, is checked when the type is
     /// first used.</summary>
     internal static IReadOnlyList<GroupBindPass> GroupTail { get; } = CheckedGroupTail();
 
@@ -55,22 +55,22 @@ internal sealed class CompilationGroupBinder
         ?? throw new InvalidOperationException("CompilationGroupBinder.Session was read before Bind made it");
     private BindSession? _session;
 
-    /// <summary>The finished symbol table of the bind (docs/rearchitecture/DESIGN-listing.md section 6.7.1), made once the data
+    /// <summary>The finished symbol table of the bind, made once the data
     /// binding is frozen when <see cref="EditionContext.RecordsSymbols"/> asks for it; null otherwise. The listing's collector
     /// takes it; nothing else reads it.</summary>
     internal global::WiseOwl.Cobol.Compiler.Symbols.SymbolTableSnapshot? Symbols { get; private set; }
 
-    /// <summary>Bind the WHOLE compilation group in <paramref name="tree"/> under the targeted EDITION
-    /// (<paramref name="edition"/> — bind-time rejection diagnostics accumulate there; the driver fails the
+    /// <summary>Bind the whole compilation group in <paramref name="tree"/> under the targeted EDITION
+    /// (<paramref name="edition"/>, bind-time rejection diagnostics accumulate there; the driver fails the
     /// compile when any exist, BEFORE emit). <paramref name="directives"/> holds the frontend's <c>&gt;&gt;TURN</c>
-    /// directive events (ISO §2023:7.3.25) — they build the group's compile-time TurnState (EC deep-dive D10);
+    /// directive events (ISO §2023:7.3.25): they build the group's compile-time TurnState (EC deep-dive D10);
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
-    /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c); DESIGN-external-repository §8.6, §9.3); none when null.</param>
+    /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
     public BoundCompilation Bind(CobolParserCore.CompilationUnitContext tree, EditionContext edition,
         DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
     {
-        // The frontend's directive outputs travel as ONE record; absent ⇒ every directive's default.
+        // The frontend's directive outputs travel as one record; absent ⇒ every directive's default.
         // §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL around every exception-checking PERFORM's handlers are
         // already replayed into every event timeline: the front end places them, because the conditional-compilation
         // driver's state needs them too (Frontend.Parse).
@@ -88,18 +88,18 @@ internal sealed class CompilationGroupBinder
 
         var oo = new OoDriver(session);
         BindClassData(oo, forest, session);
-        // TWO-PHASE binding (M2-UDF-1 key enabler): EVERY unit's DATA division binds before ANY procedure body
-        // binds — a class's method bodies (below) as well as a program unit's (the ProcedureBinding group pass) —
+        // Two-phase binding (M2-UDF-1 key enabler): every unit's DATA division binds before ANY procedure body
+        // binds, a class's method bodies (below) as well as a program unit's (the ProcedureBinding group pass),
         // so a function-identifier reference resolves the callee's RETURNING / USING signatures from a unit whose
-        // DATA is bound, wherever in the group that unit sits (§2023:8.4.3.2.4 GR1 — the caller-side temporary takes the
+        // DATA is bound, wherever in the group that unit sits (§2023:8.4.3.2.4 GR1, the caller-side temporary takes the
         // callee's RETURNING description; the same forward-reference discipline OoClassTable D1 gives typed object
-        // references). WHICH unit a REPOSITORY entry may take its details from is §2023:12.3.8.4 GR10 / GR11's order
-        // rule, not this phase's: a definition that FOLLOWS the element is not "specified previously" and a
+        // references). Which unit a REPOSITORY entry may take its details from is §2023:12.3.8.4 GR10 / GR11's order
+        // rule, not this phase's: a definition that follows the element is not "specified previously" and a
         // prototype ahead of it stands in (GroupRepositoryProvider).
         foreach (var unit in units) UnitDataBinder.Bind(unit, session);
         CompilationGroupRules.CheckPropertySpecifiers(session.RepositoryAnswers, edition);
         // The group's REPOSITORY resolution tables (§2023:12.3.8.4 GR10 / GR11), built once every DATA division is
-        // bound and BEFORE the first body: a CLASS definition's REPOSITORY reaches its methods (§2023:12.3.4 GR1 — "apply
+        // bound and BEFORE the first body: a CLASS definition's REPOSITORY reaches its methods (§2023:12.3.4 GR1, "apply
         // to each directly or indirectly contained source unit"), so every user-function reference in a method finds its table.
         session.Repository = BuildRepositoryResolver(units, classes, session);
         // The unexpanded parameterized definitions' forests are resolved with the rest: their method
@@ -109,17 +109,17 @@ internal sealed class CompilationGroupBinder
         var ooAdapters = CheckClassSignatures(table, forest.Sources, edition);
         foreach (var cls in classes) oo.BindClassBody(cls, units);
         if (table.Classes.Any()) table.ResolveSuperCalls(edition.Edition);   // every SUPER reaches its method, an unqualified one the runtime class's
-        // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
-        // class's (OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
+        // The method bodies of a parameterized definition nothing expands bind as themselves too, after every emitted
+        // class's: every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
         // them; the edition pass walks them (VersionConformancePass.Run).
         foreach (var skeleton in oo.SkeletonClasses) oo.BindClassBody(skeleton, units);
 
-        // The whole-group middle-end (P6 Steps 3–4): the DECLARED manifest — ProcedureBinding →
-        // UsageCollectionPass → StorageFormPass → VersionConformancePass (the NAMED terminal pass, the SOLE
+        // The whole-group middle-end (P6 Steps 3-4): the declared manifest, ProcedureBinding →
+        // UsageCollectionPass → StorageFormPass → VersionConformancePass (the named terminal pass, the sole
         // edition gate; each pass's doc lives with its body; the ORDER lives in GroupTail,
         // DAG-validated against the resolve prefix above). Once the tail completes, the edition sink carries
-        // EVERY edition diagnostic — the driver's CheckOnly verdict needs nothing beyond this Bind.
+        // every edition diagnostic: the driver's CheckOnly verdict needs nothing beyond this Bind.
         var ctx = new GroupBindContext(tree, forest.Texts, units, classes, session.Binders.Interfaces, oo.SkeletonClasses, oo.SkeletonInterfaceData, session);
         RunGroupTail(ctx);
 
@@ -132,9 +132,9 @@ internal sealed class CompilationGroupBinder
 
         ValidationSchedule.Run(ctx, directives.FlagEvents);
 
-        // The data binding is done (DESIGN-architecture-review §8.3 (1), step 11): the group tail has run, so the
+        // The data binding is done: the group tail has run, so the
         // procedure binders' two late doors (a compiler temporary's root, a function result temporary's cell) are shut and every
-        // fact set is complete. Each element's DataBindResult — what a backend reads in place of the binder — is made here, once;
+        // fact set is complete. Each element's DataBindResult (what a backend reads in place of the binder) is made here, once;
         // everything below reads the bound model, and the binders stay with the session.
         var interfaceData = session.Binders.Freeze(units, classes);
 
@@ -144,9 +144,9 @@ internal sealed class CompilationGroupBinder
         edition.WithdrawReportsBehindAGate(forest.Texts);   // every report of the group is made: a gate's message stands alone
         // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
         foreach (var cls in classes) FileConnectorKeys.QualifyClass(cls);
-        // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
+        // The finished symbol table, once every file connector has its run-unit name.
         // A copy source's text is its own module's, whose compilation reported every warning of it: the group answers for its errors only
-        // (a definition that does not bind here), never again for a warning (docs/OO_DESIGN.md, "A copy of an imported class").
+        // (a definition that does not bind here), never again for a warning.
         foreach (var region in table.CopyRegions) edition.WithdrawWarningsOf(region);
         // The group's own classes, without the copy sources (OoClassTable.CopySources): only those are listed, placed, published and emitted as types.
         List<OoClassUnit> groupClasses = [.. classes.Where(c => c.Symbol.CopyOf is null)];
@@ -155,13 +155,13 @@ internal sealed class CompilationGroupBinder
         CheckNoSilentRefusal(ctx, edition);
 
         // ISO §2023:8.13's "flag differences in prototypes and definitions in the compilation group from the information in
-        // the external repository" (--repository-check, REPO-9 / REPO-12; DESIGN-external-repository §9.2) — over the finished
+        // the external repository" (--repository-check, REPO-9 / REPO-12): over the finished
         // bind, which holds every fact a record states (a program's RAISING phrase is its procedure binding's).
         RepositoryCheck.Run(units, groupClasses, table, forest.Sources, session);
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, forest.Elements, forest.Sources, groupClasses, session.Binders, session.External, edition, compileInputs, publishAs);
         RepresentationCheck.Run(units, groupClasses, expansions, forest.Sources, session.External, edition);
-        // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1): the entry units always, and
+        // What the module publishes (ISO §2023:8.13): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver
         // stops at its diagnostics), so it publishes nothing and the encoder never reads a tree the binder did not accept.
@@ -183,24 +183,24 @@ internal sealed class CompilationGroupBinder
     private static (BindSession Session, SourceUnitForest Forest, CompileInputs Inputs) OpenSession(CobolParserCore.CompilationUnitContext tree,
         EditionContext edition, DirectiveResults directives, WhenPhraseNames whenNames, RepositorySearchSpace searchSpace, bool expansionAssembly)
     {
-        // The group's compile-time TurnState (ISO §2023:7.3.25; deep-dive D10) — built BEFORE binding so every unit's
+        // The group's compile-time TurnState (ISO §2023:7.3.25), built BEFORE binding so every unit's
         // statement binder folds the same source-ordered directive events (GR6: checking spans the compilation
         // group). Name/edition validation happens here (SR2 + the 2023-only families).
         var turn = TurnState.Build(directives.TurnEvents, edition);
-        // The group's compile-time REF-MOD-ZERO-LENGTH resolution (ISO §2023:7.3.23) — the per-line zero-length
+        // The group's compile-time REF-MOD-ZERO-LENGTH resolution (ISO §2023:7.3.23): the per-line zero-length
         // allowance fold every ReferenceResolver queries when building a ref-mod Place (§2023:8.4.3.3.4 GR5c).
         var refModZl = OnOffDirectiveState.Build(directives.RefModZeroLengthEvents);
-        // The group's compile-time >>PROPAGATE resolution (ISO §2023:7.3.21) — folded once per source
+        // The group's compile-time >>PROPAGATE resolution (ISO §2023:7.3.21): folded once per source
         // element below (program units in UnitDataBinder, methods in the roster loop).
         var propagate = OnOffDirectiveState.Build(directives.PropagateEvents);
 
         // The external repository's provider exists BEFORE the class table: the table asks it for a class a REPOSITORY specifier
-        // names that no definition of the group claims (ISO §2023:12.3.8.3 SR6 b; DESIGN-external-repository §8.4 step 3), while it
+        // names that no definition of the group claims (ISO §2023:12.3.8.3 SR6 b), while it
         // resolves INHERITS and IMPLEMENTS in pass 1. Zero cost when unused: nothing is listed or opened until a question.
         var external = new RepositoryIndexCache(searchSpace, edition);
         var words = directives.CobolWordsMap;
         var leapSecond = OnOffDirectiveState.Build(directives.LeapSecondEvents);
-        // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
+        // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState).
         var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
         var forest = SourceUnitForest.Collect(tree, edition, compileInputs, new ImportedOoSymbols(external), expansionAssembly);
@@ -233,19 +233,19 @@ internal sealed class CompilationGroupBinder
         var (table, classes) = (forest.Table, forest.Classes);
         foreach (var iface in table.Interfaces) oo.BindInterfaceData(iface);   // prototype formals (§2023:10.6.2 SR4)
         foreach (var cls in classes) oo.BindClassData(cls);   // ALL signatures before ANY body (D1 pass-1)
-        // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
+        // The parameterized definitions nothing expands bind as themselves, for their own rules, after every emitted
         // class (their uid bands follow) and outside every later pass that produces code: nothing emits a skeleton (OO
         // deep-dive D12). An expanded one is bound through its expansions only (ExpansionNames.IsExpanded).
         // They bind BEFORE the override resolution: a skeleton's PROPERTY clause accessors are a fact of its bound data, and
         // OVERRIDE / FINAL are asked of it like any class definition.
         foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
         foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
-        // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
+        // OVERRIDE / FINAL over complete rosters: a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2), and every signature comparison below reads the marking.
         if (table.ClassDefinitions.Any()) OverrideResolver.ResolveOverrides(table, forest.Sources, session.Edition);
         // The checking slices of every class half and every method (CheckingFold), folded once every method
-        // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
-        // DIVISION HEADER (TurnState.EnabledAtHeader), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
+        // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's procedure
+        // division header (TurnState.EnabledAtHeader), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
         // §2023:7.3.21.4's automatic propagation; and the group-level gates of a class half.
         foreach (var cls in table.Classes.Concat(table.CopySources))
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
@@ -261,34 +261,34 @@ internal sealed class CompilationGroupBinder
     /// <c>OoConformance.ValidateImplements</c> returns.</summary>
     private static IReadOnlyList<AdapterPair> CheckClassSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        // The checks over the group's class and interface DEFINITIONS are entered only when it has some: each is a loop over those
-        // rosters, and entering one costs the JIT of its whole body. Each step is gated on the rosters it READS:
+        // The checks over the group's class and interface definitions are entered only when it has some: each is a loop over those
+        // rosters, and entering one costs the JIT of its whole body. Each step is gated on the rosters it reads:
         // ResolveOverrides marks the class rosters, and NameMethodSlots names every method slot, an interface prototype's included
         // (CS0542), so an interface-only group enters that one too.
         bool hasClassDefinitions = table.ClassDefinitions.Any();
         bool hasInterfaceDefinitions = table.InterfaceDefinitions.Any();
-        // ⛔ EVERY SIGNATURE COMPARISON RUNS AFTER THE POINTER RESTRICTIONS ARE RESOLVED: a formal or
-        // returning item that is a restricted program- or function-pointer is described by the EXTERNALIZED name of the
+        // Every signature comparison runs after the pointer restrictions are resolved: a formal or
+        // returning item that is a restricted program- or function-pointer is described by the externalized name of the
         // prototype its TO phrase names (ISO §2023:13.18.60.4 GR25 / GR26), which
-        // PointerRestrictionResolver.Resolve has just attached. A check that runs before it reads the word as WRITTEN, and refuses
-        // an override, an implementation or a prototype / definition pair whose two units name ONE prototype by two words
-        // (a REPOSITORY specifier's AS phrase, §2023:12.3.8.2). Running after the DATA phase is NOT enough, so
+        // PointerRestrictionResolver.Resolve has just attached. A check that runs before it reads the word as written, and refuses
+        // an override, an implementation or a prototype / definition pair whose two units name one prototype by two words
+        // (a REPOSITORY specifier's AS phrase, §2023:12.3.8.2). Running after the DATA phase is not enough, so
         // Bind asks these checks after that call. CheckPrototypeSignaturePairs also reads the RAISING
         // phrases, so it runs after the group tail, which binds the procedure divisions.
-        // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
+        // §2023:11.6.3 SR5's presented prototype is a resolution fact: the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
         // the validation after it only reports what it could not choose.
         if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.NameMethodSlots(table);   // a method's C# name states its parameters
-        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.DescribeSignatures(table, edition);   // §2023:9.3.5.3 — what §2023:9.3.6 tells two methods of one name apart by
+        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.DescribeSignatures(table, edition);   // §2023:9.3.5.3: what §2023:9.3.6 tells two methods of one name apart by
         table.DescribeImports(edition);   // the same two facts of an imported type, which a group with no class or interface of its own reads as well
-        if (hasInterfaceDefinitions) OverrideResolver.CheckPrototypes(table, sources, edition);   // §2023:11.7.3 SR4 b), SR9 — a prototype of a name its interface inherits
+        if (hasInterfaceDefinitions) OverrideResolver.CheckPrototypes(table, sources, edition);   // §2023:11.7.3 SR4 b), SR9: a prototype of a name its interface inherits
         if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes(edition.Edition);
-        if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits
-        if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
-        if (hasClassDefinitions) OverrideResolver.CheckSignatures(table, sources, edition);   // §2023:11.7.3 SR3, SR4 a) — an OVERRIDE has the signature of what it overrides
+        if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5: an inheriting interface conforms to all it inherits
+        if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2: after all formals resolve (slice 3a)
+        if (hasClassDefinitions) OverrideResolver.CheckSignatures(table, sources, edition);   // §2023:11.7.3 SR3, SR4 a): an OVERRIDE has the signature of what it overrides
         if (hasClassDefinitions) OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7
-        if (hasClassDefinitions) OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
-        return hasClassDefinitions ? OoConformance.ValidateImplements(table, sources, edition) : [];   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
+        if (hasClassDefinitions) OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7: get RETURNING = set USING, over the formals just resolved
+        return hasClassDefinitions ? OoConformance.ValidateImplements(table, sources, edition) : [];   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1, the binder is the authority; returns the covariant adapters)
     }
 
     /// <summary>Run <see cref="GroupTail"/> over the group, each pass once the phase it requires has run on every binder.</summary>
@@ -296,7 +296,7 @@ internal sealed class CompilationGroupBinder
     {
         foreach (var pass in GroupTail)
         {
-            RequireAll(ctx, pass);      // watermark gate: the prerequisite RAN on every binder (P6 Step 6)
+            RequireAll(ctx, pass);      // watermark gate: the prerequisite ran on every binder
             // The one span of a group pass; the edition gate is the Validate phase, the rest Bind.
             using (PhaseTimings.Begin(pass.Produces == PassPhase.EditionConformanceChecked ? CompilePhase.Validate : CompilePhase.Bind))
             using (PhaseTimings.BeginPass(pass.Name))
@@ -305,9 +305,9 @@ internal sealed class CompilationGroupBinder
         }
     }
 
-    /// <summary>ALWAYS-ON (P6 Step 6): assert <paramref name="pass"/>'s declared prerequisite phase has been
-    /// PRODUCED on every binder of the group before it runs (a per-pass integer compare per binder — immaterial;
-    /// was Debug-only until CI's Release leg exposed the divergence, DEVLOG 774).</summary>
+    /// <summary>ALWAYS-ON: assert <paramref name="pass"/>'s declared prerequisite phase has been
+    /// produced on every binder of the group before it runs (a per-pass integer compare per binder, immaterial;
+    /// was Debug-only until CI's Release leg exposed the divergence).</summary>
     private static void RequireAll(GroupBindContext ctx, GroupBindPass pass)
     {
         foreach (var d in ctx.AllBinders()) d.State.Require(pass.Requires, pass.Name);
@@ -333,7 +333,7 @@ internal sealed class CompilationGroupBinder
     {
         // The group EC gate: ANY use of the EC model (an enabling TURN, a RAISE/RESUME/F3/RAISING, an
         // EXCEPTION-* function, automatic propagation) turns the machinery on; otherwise the generated source is byte-identical to a
-        // pre-EC build (the zero-scaffolding invariant, SSOT §18.16). ⛔ Each term is something an element of the group DOES with a condition,
+        // pre-EC build (the zero-scaffolding invariant, SSOT §18.16). Each term is something an element of the group does with a condition,
         // never whether one can reach it: the element an activation returns from can be another compilation group's, and an exception object
         // it propagates needs no TURN here. An element under >>PROPAGATE ON passes that object on (§2014:14.6.12.1.4) in a group that raises nothing itself.
         return checking.CanEnableAny || units.Any(u => u.Bound.Ec is { Any: true } || u.Data.UnitChecking.AutomaticPropagation)
@@ -345,11 +345,11 @@ internal sealed class CompilationGroupBinder
     private static bool UsesFiles(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes)
     {
         // Declaratives emit the __IoCheck/__RunUse machinery, which reads CobolFile even when the unit declares
-        // NO files (IC401M: mode-scoped USE procedures in a file-less flagging program) — the IO using must
-        // cover both. A class-only file program (M2-OO-1i — an OBJECT/FACTORY file with no program-unit file)
+        // no files (IC401M: mode-scoped USE procedures in a file-less flagging program), the IO using must
+        // cover both. A class-only file program (M2-OO-1i, an OBJECT/FACTORY file with no program-unit file)
         // needs it too, or the generated <c>CobolFile.Register</c>/OPEN in the class body has no WiseOwl.Cobol.Runtime.IO
         // import (CS0103). So does a file-less unit whose statements carry EC-I-O checking: its __IoCheckEc reads
-        // CobolFile too, and a COMMIT or ROLLBACK raises EC-I-O-PERMANENT-ERROR for a refused file of ANOTHER element's
+        // CobolFile too, and a COMMIT or ROLLBACK raises EC-I-O-PERMANENT-ERROR for a refused file of another element's
         // APPLY COMMIT clause in an element that describes no file.
         return units.Any(u => u.Data.Files.Declared.Count > 0)
             || units.Any(u => u.Bound.Declaratives is { Count: > 0 })
@@ -362,8 +362,8 @@ internal sealed class CompilationGroupBinder
     /// <summary>The internal-error net over refusals: an accepted group holds no node a refusal left behind unreported.</summary>
     private static void CheckNoSilentRefusal(GroupBindContext ctx, EditionContext edition)
     {
-        // ⛔ THE DESCRIPTION FACE'S NET (DESIGN-data-model.md §2.7): a refused description (PicInfo.IsRecovery) makes every rule that
-        // would judge it stand down, which is sound only because its refusal was REPORTED where it is written. A group that recorded
+        // The description face's NET: a refused description (PicInfo.IsRecovery) makes every rule that
+        // would judge it stand down, which is sound only because its refusal was reported where it is written. A group that recorded
         // no error and still holds one would compile a placeholder as if the program had declared it, so the compile fails under the
         // internal-error net COBOL2362 instead, as a refusal node bound with no report does (EditionContext.NoteRefusal).
         if (!edition.HasErrors
@@ -373,22 +373,22 @@ internal sealed class CompilationGroupBinder
             edition.Error(DiagnosticArms.UnreportedRefusal.StatementOverRefusedClauseRefusedWithout);
     }
 
-    /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11 — <see cref="RepositoryResolver"/>
-    /// over <see cref="GroupRepositoryProvider"/> and <see cref="RepositoryIndexCache"/>, in that search order) —
+    /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11, <see cref="RepositoryResolver"/>
+    /// over <see cref="GroupRepositoryProvider"/> and <see cref="RepositoryIndexCache"/>, in that search order),
     /// once, between the DATA phase and the first procedure body.</summary>
     private static RepositoryResolver BuildRepositoryResolver(IReadOnlyList<BoundUnit> units,
                                                               IReadOnlyList<OoClassUnit> classes, BindSession session)
     {
-        // BEFORE the repository is read: a compilation group that DEFINES one name twice
+        // BEFORE the repository is read: a compilation group that defines one name twice
         // is nonconforming source, and the search silently keeps the first definition and drops the
-        // second — the shape §2023:8.3.2.2 exists to forbid.
+        // second, the shape §2023:8.3.2.2 exists to forbid.
         CompilationGroupRules.CheckDefinitionNameUniqueness(units, classes, session);
-        // The group tier's program and function units by word (§2023:12.3.8.3 SR10, SR14), the symbol table's (docs/rearchitecture/DESIGN-listing.md
-        // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
+        // The group tier's program and function units by word (§2023:12.3.8.3 SR10, SR14), the symbol table's:
+        // the same-word screen and the repository's word search both ask it.
         var unitNames = new ProcedureUnitNames(units);
         CompilationGroupRules.CheckFunctionUnits(units, session.Sources, session.Edition, session.Binders);
         // The compilation group's program and function units, the search space
-        // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
+        // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it as of its own position.
         // c) is the external repository's: it reads nothing until a specifier the group cannot answer.
         return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders), session.External);
     }}

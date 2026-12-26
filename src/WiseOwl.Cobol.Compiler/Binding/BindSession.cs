@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The shared state of ONE group bind (rearch PHASE-06 Step 2): built by <see cref="CompilationGroupBinder.Bind"/>
+/// <summary>The shared state of one group bind (rearch PHASE-06 Step 2): built by <see cref="CompilationGroupBinder.Bind"/>
 /// and handed to the <see cref="Compiler.Oo.OoDriver"/> + the per-unit binds so both sides of the driver's per-unit binds draw
-/// from the SAME uid-band sequence and fold the SAME compile-time TurnState — exactly as the fused
+/// from the same uid-band sequence and fold the same compile-time TurnState, exactly as the fused
 /// <c>CallBindRunUnit</c> did with instance fields.</summary>
 internal sealed class BindSession
 {
@@ -18,7 +18,7 @@ internal sealed class BindSession
 
     /// <summary>The group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4, §2023:7.3.25.3 SR5):
     /// where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line frame. Every unit's
-    /// EC bind state receives it, so the ONE lexical-containment predicate
+    /// EC bind state receives it, so the one lexical-containment predicate
     /// can decide all three bans. Empty when the source carries none of the three.</summary>
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; init; } = [];
     public required OoClassTable OoClasses { get; init; }
@@ -35,17 +35,17 @@ internal sealed class BindSession
     public CopyNameCensus CopyNames { get; init; } = CopyNameCensus.None;
     public required EditionContext Edition { get; init; }
 
-    /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — the per-line
+    /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23): the per-line
     /// zero-length allowance fold every unit's <see cref="ReferenceResolver"/> queries when building a ref-mod
     /// Place. Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default, no directive).</summary>
     public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
-    /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21) — folded
+    /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21), folded
     /// once per source element (<c>CompilationGroupBinder</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
     public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
-    /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the per-compilation-group
+    /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10): the per-compilation-group
     /// reserved/context/intrinsic word-table modification. <see cref="VersionConformancePass"/> composes the
     /// effective <c>ReservedWordSet</c> from it (RESERVE/UNDEFINE/SUBSTITUTE), and the intrinsic binder resolves
     /// function-name synonyms through it. Defaults to <see cref="CobolWordsMap.Empty"/> (no directive).</summary>
@@ -62,20 +62,20 @@ internal sealed class BindSession
     public Frontend.Parsing.DebuggingModeUnits DebuggingMode { get; init; } = Frontend.Parsing.DebuggingModeUnits.None;
 
     /// <summary>The group's <c>&gt;&gt;LEAP-SECOND</c> resolution (ISO §2023:7.3.17): folded per
-    /// compilation unit at its first line — ON means a formatted-time argument's seconds subfield may be 60
+    /// compilation unit at its first line, ON means a formatted-time argument's seconds subfield may be 60
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's
     /// <see cref="DataBinder.LeapSecond"/> carries the answer to the intrinsic renderer. Defaults to the §2023:7.3.17.4
     /// GR1 OFF.</summary>
     public OnOffDirectiveState LeapSecond { get; init; } = OnOffDirectiveState.Empty;
 
-    /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1) — what
+    /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1): what
     /// a constant entry's FROM phrase reads, as of the entry's own line. Every unit's
     /// <see cref="DataBinder.CompilationVariables"/> carries it. Empty when the group defines no variable.</summary>
     public Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent> CompilationVariables { get; init; } =
         Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent>.Empty;
 
-    /// <summary>The compilation group's REPOSITORY specifier resolver (<see cref="RepositoryResolver"/>), built ONCE by
-    /// <c>CompilationGroupBinder.Bind</c> after every DATA division has bound and before the FIRST procedure body binds —
+    /// <summary>The compilation group's REPOSITORY specifier resolver (<see cref="RepositoryResolver"/>), built once by
+    /// <c>CompilationGroupBinder.Bind</c> after every DATA division has bound and before the FIRST procedure body binds:
     /// a CLASS's method bodies as well as a program unit's. Reading it earlier is a driver-order
     /// defect, so the getter throws rather than answering from an empty table.</summary>
     public RepositoryResolver Repository
@@ -87,7 +87,7 @@ internal sealed class BindSession
     }
     private RepositoryResolver? _repository;
 
-    /// <summary>The external repository this compilation reads (DESIGN-external-repository §8.6, §9.3): what
+    /// <summary>The external repository this compilation reads: what
     /// <see cref="RepositoryResolver"/>'s metadata provider searches and what <c>RepositoryCheck</c> compares against.</summary>
     public RepositorySearchSpace SearchSpace { get; init; } = RepositorySearchSpace.None;
 
@@ -96,7 +96,7 @@ internal sealed class BindSession
     /// here.</summary>
     public required SourceMap Sources { get; init; }
 
-    /// <summary>The provider that reads <see cref="SearchSpace"/> (DESIGN-external-repository §8.0): the resolver's second
+    /// <summary>The provider that reads <see cref="SearchSpace"/>: the resolver's second
     /// provider and the class table's importer (<see cref="Compiler.Oo.IOoImporter"/>). Built by <c>CompilationGroupBinder.Bind</c>
     /// BEFORE the class table, which asks it for a class a specifier names that the group does not define (§2023:8.4 step 3).</summary>
     internal required RepositoryIndexCache External { get; init; }
@@ -106,7 +106,7 @@ internal sealed class BindSession
     /// program it contains. Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
     public StorageClaimScan ClaimScans { get; } = new();
 
-    /// <summary>⛔ THE ONE SEEDING OF A SOURCE ELEMENT'S <see cref="DataBinder"/> WITH THE SESSION'S FACTS: the class
+    /// <summary>The one seeding of a SOURCE element's <see cref="DataBinder"/> with the session's facts: the class
     /// table, the element's own §2023:8.3.2.2 census (<paramref name="censusElement"/>, the node its class-name references record
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
     /// walk, &gt;&gt;LEAP-SECOND at the element's first line (<paramref name="firstLine"/>) and the &gt;&gt;DEFINE timeline. A program unit
@@ -124,7 +124,7 @@ internal sealed class BindSession
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
         Retypes = Retypes,         // the fragment re-parses read words as the tree does
         ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element
-        LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at THIS element (§2023:7.3.17, §2023:7.3.4 GR5)
+        LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at this element (§2023:7.3.17, §2023:7.3.4 GR5)
         // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1): the group's, except for the text of a skeleton read
         // from the repository, which reads the table recorded at its definition
         CompilationVariables = element.Expansion?.Variables ?? CompilationVariableScope.OfGroup(CompilationVariables),
@@ -143,7 +143,7 @@ internal sealed class BindSession
     private int _uidBand;
 
     /// <summary>Take the next disjoint 100k uid band (one per DataBinder, so nested-class struct/profile names
-    /// never shadow a container's — the band discipline of the fused pipeline's <c>_callUidBand</c>).</summary>
+    /// never shadow a container's, the band discipline of the fused pipeline's <c>_callUidBand</c>).</summary>
     public int TakeUidBand()
     {
         int band = _uidBand;

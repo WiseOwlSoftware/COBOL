@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ <see cref="IPeerTransport"/> OVER AF_UNIX STREAM SOCKETS AND THE SOCKET DIRECTORY (docs/rearchitecture/DESIGN-message-control.md §5.1, §5.4.1, §5.5, §9 S2b).
+/// <see cref="IPeerTransport"/> Over AF_UNIX stream sockets and the socket directory (§9 S2b).
 /// A run unit's endpoints are files under <c>&lt;S&gt;</c>: a server's listener <c>s/&lt;N&gt;/&lt;r&gt;</c> and a requestor's pending bell <c>p/&lt;N&gt;/&lt;r&gt;</c>.
 /// <para><b>Publishing.</b> .NET's <c>Bind</c> and <c>Listen</c> are separate calls, and a connect that lands between them finds a socket that is not
 /// listening (refused on Linux and Windows, witnessed by <c>PlatformAssumptionTests</c>). So a listener is bound at <c>t/&lt;r&gt;</c>, listens, and only then

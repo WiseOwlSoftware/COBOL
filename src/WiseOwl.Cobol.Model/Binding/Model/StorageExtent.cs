@@ -2,20 +2,20 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE COMPILE-TIME STORAGE EXTENT OF AN OPERAND — which storage area it lies in, where it starts and how
-/// many bytes it spans — and the ONE answer to "do these two operands STATICALLY overlap?" (kb/Work PB1907;
-/// docs/CONFORMANCE.md §3 D-OVL1).
+/// <summary>The compile-time storage extent of an operand (which storage area it lies in, where it starts and how
+/// many bytes it spans) and the one answer to "do these two operands STATICALLY overlap?" (
+/// docs/conformance/3 D-OVL1).
 /// <para>ISO §2023:14.6.10 GR1: "if the operands … are not described by the same data description entry … and the
 /// storage areas overlap, the result of the statement is undefined" (Annex A.2 item 36). The standard leaves the
 /// result open, so WiseOwl COBOL documents what it does, and a rule that depends on overlap needs the overlap
-/// to be a FACT the binder can read, not a guess the emitter makes. This is that fact. It is known only where the
-/// compiler can prove it: both operands live in ONE storage area (a REDEFINES class, §2023:13.18.44, or one record) and
+/// to be a fact the binder can read, not a guess the emitter makes. This is that fact. It is known only where the
+/// compiler can prove it: both operands live in one storage area (a REDEFINES class, §2023:13.18.44, or one record) and
 /// every offset and length is a constant. A dynamic or variable-length item, a USAGE NATIONAL or BIT operand, or a
-/// reference modification with a run-time bound answers <see langword="null"/>, and a null is "not provably overlapping" —
-/// never "disjoint". An operand under OCCURS has no ONE extent (<see cref="OfItem"/> answers null); the storage of all its
+/// reference modification with a run-time bound answers <see langword="null"/>, and a null is "not provably overlapping",
+/// never "disjoint". An operand under OCCURS has no one extent (<see cref="OfItem"/> answers null); the storage of all its
 /// occurrences is <see cref="OfEveryOccurrence"/>.</para>
-/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord"/>'s — the ONE offset walk the SORT/MERGE key
-/// windows already ride — so the answer cannot disagree with the emitted record layout.</para></summary>
+/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord"/>'s (the one offset walk the SORT/MERGE key
+/// windows already ride) so the answer cannot disagree with the emitted record layout.</para></summary>
 /// <param name="Area">The storage area's identity: the REDEFINES class's canonical item when the record belongs to
 /// one (a secondary 01 that redefines the first shares its area), otherwise the 01 record itself.</param>
 /// <param name="Start">The 0-based byte offset of the operand in the area.</param>
@@ -40,7 +40,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
     }
 
-    /// <summary>⛔ THE EXACT ANSWER FOR A RULE THAT REFUSES: do the storage areas two references name CERTAINLY share a byte, whatever
+    /// <summary>The exact answer for a rule that refuses: do the storage areas two references name certainly share a byte, whatever
     /// value a run-time subscript or bound takes? <see cref="SameStorageLine"/> answers "may a store alter it", so it calls a store
     /// through a variable subscript or into an unprovable extent overlapping; a rule that refuses legal source on that answer refuses
     /// what the standard admits (<c>VALIDATE ENT(2)</c> with <c>DESTINATION B OF ENT(1)</c>). Each reference
@@ -60,7 +60,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         }
     }
 
-    /// <summary>⛔ THE RUN-TIME ANSWER TO "DOES THIS REFERENCE LIE IN THAT OPERAND": the tests that are all true exactly when
+    /// <summary>The run-time answer to "DOES THIS REFERENCE LIE IN THAT OPERAND": the tests that are all true exactly when
     /// <paramref name="reference"/>, an item declared within the item <paramref name="operand"/> names, names storage inside the occurrence
     /// <paramref name="operand"/> names, whatever value a run-time subscript takes. <see cref="CertainlyOverlap"/> and <see cref="OfStore"/>
     /// answer at compile time where every subscript is a literal; this answers for the rest, from what each storage form keeps:
@@ -113,7 +113,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
             _ => null,
         }).OfType<Position>()];
 
-    /// <summary>True when the two extents lie in ONE area and share at least one byte.</summary>
+    /// <summary>True when the two extents lie in one area and share at least one byte.</summary>
     public bool Overlaps(StorageExtent other) =>
         ReferenceEquals(Area, other.Area) && Start < other.Start + other.Length && other.Start < Start + Length;
 
@@ -122,10 +122,10 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// the image decorators keep their inner item's extent.</summary>
     public static StorageExtent? Of(Place place) => Of(place, OfItem);
 
-    /// <summary>⛔ THE STORAGE A REFERENCE NAMES, for a rule that forbids two references to "the same storage area" whatever
+    /// <summary>The storage a reference names, for a rule that forbids two references to "the same storage area" whatever
     /// form either is written in (§1985:VII.4.7.3 SR1: "Record-name-1 and identifier-1 must not reference the
     /// same storage area"): <see cref="Of"/>, and also the two forms whose storage is fixed though <see cref="Of"/> does not
-    /// place them — a table element whose every OCCURS level has ONE occurrence (any subscript a valid reference can write
+    /// place them, a table element whose every OCCURS level has one occurrence (any subscript a valid reference can write
     /// names that occurrence, <see cref="OfOnlyOccurrence"/>) and a level-66 THROUGH alias (the span it renames,
     /// §2023:13.18.45.4 GR2). Null when not provable: a reference whose extent is a run-time quantity (a variable reference
     /// modifier, a subscript into a table of several occurrences) is outside a syntax rule.</summary>
@@ -162,9 +162,9 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         return new StorageExtent(inner.Area, inner.Start + start - 1, len);
     }
 
-    /// <summary>⛔ THE BYTES A STORE THROUGH <paramref name="place"/> CAN ALTER, for a rule about what a statement writes
+    /// <summary>The bytes a store through <paramref name="place"/> can ALTER, for a rule about what a statement writes
     /// (§2023:14.9.49.3 SR11): <see cref="OfReference"/>, and also the occurrence a table element names when
-    /// every subscript is a literal inside its OCCURS bound — and a reference modification narrows that by its literal bounds.
+    /// every subscript is a literal inside its OCCURS bound, and a reference modification narrows that by its literal bounds.
     /// Null when the extent is a run-time quantity (a variable subscript or bound) or not provable: the caller then asks
     /// the whole item, every occurrence, since the store may reach any of it.</summary>
     public static StorageExtent? OfStore(Place place) => place switch
@@ -217,7 +217,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
             : null;
     }
 
-    /// <summary>The storage of EVERY occurrence of <paramref name="item"/>: <see cref="OfItem"/> for an item no OCCURS clause
+    /// <summary>The storage of every occurrence of <paramref name="item"/>: <see cref="OfItem"/> for an item no OCCURS clause
     /// governs, and for a table element (the item or an ancestor carries OCCURS) its occurrence with every subscript 1 and
     /// the stride and count of each OCCURS level, so a rule that asks whether ANY occurrence shares storage with another
     /// extent (a redefinition "of any part" of an item, §1985:XIII.3.20.3 SR5c) has an exact answer. Null when not
@@ -226,7 +226,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     {
         if (!item.IsTableElement) return OfItem(item) is { } single ? new OccurrenceExtents(single, []) : null;
         if (!IsProvable(item)) return null;
-        // The occurrence strides, outermost first, and the outermost table's parent, which has ONE position.
+        // The occurrence strides, outermost first, and the outermost table's parent, which has one position.
         var levels = new List<OccurrenceLevel>();
         DataItem? outerParent = null;
         for (DataItem? x = item; x is not null; x = x.Parent)

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// Evaluates a <see cref="ConstantNode"/> by CALLING THE RUNTIME (kb/Work PB6898; <see cref="ConstantFold"/> says why that is the whole
+/// Evaluates a <see cref="ConstantNode"/> by calling the runtime (<see cref="ConstantFold"/> says why that is the whole
 /// point): a static call resolves to a public static member of one of <see cref="Scope"/>'s runtime types by the C# overload rule's
 /// essentials (an exact match beats a widening, a widening beats a user-defined implicit conversion, a tie is not a decision), and runs.
 /// Whatever it cannot resolve unambiguously, or cannot prove is the call the C# compiler would bind, it declines (<see cref="FoldDeclined"/>) and
@@ -248,7 +248,7 @@ internal static class ConstantEvaluator
         {
             var rt = method.ReturnType;
             if (rt == typeof(void)) throw new FoldDeclined("a procedure has no value");
-            // IEC 60559 fixes the bits of its basic operations on every platform; the platform math library (sin, log, exp, pow) does not (kb/Work PB6898 decision 5).
+            // IEC 60559 fixes the bits of its basic operations on every platform; the platform math library (sin, log, exp, pow) does not.
             if ((rt == typeof(double) || rt == typeof(float)) && method.GetCustomAttribute<CorrectlyRoundedAttribute>() is null)
                 throw new FoldDeclined($"{display} returns binary64 and is not marked correctly rounded: it reaches the platform math library or a path the drift test cannot show free of it (RANDOM is one)");
             return new Typed(Call(method, instance, bestArgs!), rt);

@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE WORDS A DIRECTIVE'S GENERAL FORMAT WRITES BESIDE ITS OPERANDS — <c>OTHER</c>, <c>THROUGH</c> and <c>THRU</c> of
-/// <c>&gt;&gt;WHEN</c> (§2023:7.3.13.2), <c>AS</c>, <c>OFF</c>, <c>PARAMETER</c> and <c>OVERRIDE</c> of <c>&gt;&gt;DEFINE</c> (§2023:7.3.11.2) — found
+/// The words a directive's general format writes beside its operands, <c>OTHER</c>, <c>THROUGH</c> and <c>THRU</c> of
+/// <c>&gt;&gt;WHEN</c> (§2023:7.3.13.2), <c>AS</c>, <c>OFF</c>, <c>PARAMETER</c> and <c>OVERRIDE</c> of <c>&gt;&gt;DEFINE</c> (§2023:7.3.11.2), found
 /// among the text-words of the operand. A space is one separator of several: the parentheses are separators too, and the space
 /// beside one is optional (§2023:8.3.5 SR4, SR8, SR9), so <c>&gt;&gt;WHEN (1)THRU(5)</c> writes the words
 /// <c>&gt;&gt;WHEN (1) THRU (5)</c> writes. What separates two words is therefore asked of the one text-word scanner

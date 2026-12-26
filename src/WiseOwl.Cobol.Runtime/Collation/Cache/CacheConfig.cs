@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 /// <summary>How a <see cref="CollationKeyCache"/> makes room when it is full.</summary>
 public enum CacheEvictionStrategy
 {
-    /// <summary>Evict the entries used least recently (by last-access time) — the default; a SORT or an index that
+    /// <summary>Evict the entries used least recently (by last-access time): the default; a SORT or an index that
     /// revisits the same key values keeps them.</summary>
     LeastRecentlyUsed = 0,
-    /// <summary>Evict the OLDEST entries (by insertion time) — first in, first out: cheaper bookkeeping (no access
+    /// <summary>Evict the oldest entries (by insertion time), first in, first out: cheaper bookkeeping (no access
     /// stamp on hits), right for a stream of mostly-new values.</summary>
     FirstInFirstOut = 1,
 }
@@ -22,9 +22,9 @@ public enum CacheEvictionStrategy
 /// otherwise.
 /// </summary>
 /// <param name="Enabled">False turns every cache into a pass-through (<c>GetOrBuild</c> builds, stores nothing).</param>
-/// <param name="MaxEntries">The number of keys a cache holds before it evicts (per cache — one per collator).</param>
+/// <param name="MaxEntries">The number of keys a cache holds before it evicts (per cache, one per collator).</param>
 /// <param name="Eviction">The eviction strategy.</param>
-/// <param name="MaxTextLength">Texts longer than this (in UTF-16 code units) are built but never stored — a single
+/// <param name="MaxTextLength">Texts longer than this (in UTF-16 code units) are built but never stored, a single
 /// multi-megabyte key must not displace thousands of useful ones.</param>
 /// <param name="EvictionFraction">When full, the fraction of <see cref="MaxEntries"/> evicted at once (amortizes the
 /// eviction scan; 0.25 = evict down to three quarters).</param>
@@ -48,11 +48,11 @@ public sealed record CacheConfig(
     public static CacheConfig Default { get; } = new();
 
     /// <summary>The configuration the environment asks for (see <see cref="SizeVariable"/>, <see cref="EvictionVariable"/>),
-    /// over <see cref="Default"/>. ⛔ A variable SET to a value outside its vocabulary throws a <see cref="FormatException"/>
+    /// over <see cref="Default"/>. A variable SET to a value outside its vocabulary throws a <see cref="FormatException"/>
     /// naming the variable, its value and what it accepts: it is an input the runtime cannot resolve, and
     /// keeping the default for it ran the program under a cache nobody asked for, with no message. Its one caller, the
     /// run-unit start-up hook <c>CollationRuntime.Initialize</c>, stops the run with that message: this layer names no
-    /// run-unit type (DESIGN-architecture-review §8.1), so the stop is the hook's.</summary>
+    /// run-unit type, so the stop is the hook's.</summary>
     public static CacheConfig FromEnvironment() =>
         Parse(Environment.GetEnvironmentVariable(SizeVariable), Environment.GetEnvironmentVariable(EvictionVariable));
 

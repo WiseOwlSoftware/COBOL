@@ -18,7 +18,7 @@ public readonly record struct PlacedField(int Item, int Occurrence1, int Occurre
     bool Participates, ScreenConditions Conditions);
 
 /// <summary>The conditions of one screen statement in the order detected: every one, and the first
-/// (docs/rearchitecture/DESIGN-screen-facility.md row U7).</summary>
+/// .</summary>
 public struct ScreenConditionLog
 {
     /// <summary>Every condition detected.</summary>
@@ -37,7 +37,7 @@ public struct ScreenConditionLog
 }
 
 /// <summary>
-/// The position rules of a screen record (docs/rearchitecture/DESIGN-screen-facility.md sections 2.4 and 2.6). Pure: it reads a layout,
+/// The position rules of a screen record. Pure: it reads a layout,
 /// the record's start, the values of the identifier operands and the terminal's size, and performs no input or output. The engine
 /// calls it at the start of each statement; the compiler calls it for a record whose positions are all constants, to warn of an
 /// overlap. It is public because the runtime grants the compiler no <c>InternalsVisibleTo</c>; it is the compiler's and the engine's

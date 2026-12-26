@@ -35,17 +35,17 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
             + $"processor-dependent, ISO {info.CiteFrom2002("§2002:B.3 item 25", "§2023:A.3 item 39", y2014: "§2014:A.3 item 33")})");
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF ISO §2023:14.9.30.3 SR6 — "None of the phrases ADVANCING, AT END, NEXT,
+    /// <summary>The one ENFORCEMENT OF ISO §2023:14.9.30.3 SR6, "None of the phrases ADVANCING, AT END, NEXT,
     /// NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM is specified in the file control entry
-    /// for file-name-1." Both READ binder arms call THIS: the rule is about the file control entry's access
+    /// for file-name-1." Both READ binder arms call this: the rule is about the file control entry's access
     /// mode, which every organization has, and a copy per arm is how §2023:14.9.30.3's other phrase rules came to be
-    /// enforced on one arm only. ⚠ On the SEQUENTIAL-organization arm it is
-    /// DEFENCE IN DEPTH, not the only guard: §2023:12.4.5.5.2 SR2 ("The DYNAMIC and RANDOM phrases shall not be
+    /// enforced on one arm only. On the SEQUENTIAL-organization arm it is
+    /// DEFENCE in depth, not the only guard: §2023:12.4.5.5.2 SR2 ("The DYNAMIC and RANDOM phrases shall not be
     /// specified for a sequential file") is screened at the FILE CONTROL ENTRY
     /// (<c>FileControlKeyScreen</c>, COBOL1858), so <c>IsSequential &amp;&amp; AccessMode is Random</c>
     /// does not reach a statement at all. It stays because it is the STATEMENT's own rule and costs a
-    /// field test — never because the entry rule might be missing.
-    /// <para>The message names EVERY phrase the statement actually wrote — the at-end bracket carries choice
+    /// field test, never because the entry rule might be missing.
+    /// <para>The message names EVERY phrase the statement actually wrote: the at-end bracket carries choice
     /// indicators (§2023:5.2.6.4), so AT END and NOT AT END can both be present and both are named.</para></summary>
     public bool CheckReadRandomAccessPhrases(FileModel file, bool advancing, bool atEnd, bool notAtEnd,
         bool next, bool previous)
@@ -60,8 +60,8 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return false;
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF COBOL-85's "THE NEXT PHRASE MUST BE SPECIFIED FOR FILES IN DYNAMIC ACCESS MODE, WHEN
-    /// RECORDS ARE TO BE RETRIEVED SEQUENTIALLY" — §1985:VIII.4.5.3 SR3 (relative) and §1985:IX.4.5.3 SR5
+    /// <summary>The one ENFORCEMENT OF COBOL-85's "THE NEXT PHRASE MUST BE SPECIFIED FOR FILES IN DYNAMIC ACCESS MODE, WHEN
+    /// RECORDS ARE TO BE RETRIEVED SEQUENTIALLY": §1985:VIII.4.5.3 SR3 (relative) and §1985:IX.4.5.3 SR5
     /// (indexed). The 1985 READ of both organizations prints AT END and NOT AT END in format 1 only, and format 1 is the
     /// sequential retrieval (format 2, the random one, carries INVALID KEY), so a READ of a dynamic-access file that writes
     /// either phrase is a sequential read and must write NEXT. COBOL-2002 and later imply the NEXT phrase from those
@@ -82,11 +82,11 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return false;
     }
 
-    /// <summary>The phrases ISO §2023:14.9.30.3 SR6 lists, which only a sequential (Format 1) READ prints —
-    /// "ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS" — as the statement wrote them, joined with " / ", or
-    /// null when it wrote none. ⛔ THE ONE LIST: <see cref="CheckReadRandomAccessPhrases"/> (SR6 itself) and
+    /// <summary>The phrases ISO §2023:14.9.30.3 SR6 lists, which only a sequential (Format 1) READ prints
+    /// ("ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS") as the statement wrote them, joined with " / ", or
+    /// null when it wrote none. The one list: <see cref="CheckReadRandomAccessPhrases"/> (SR6 itself) and
     /// <see cref="CheckReadKeyFormat"/> (the same phrases beside a KEY phrase) both name what the statement
-    /// ACTUALLY wrote from it, so the two diagnostics cannot disagree about which words make a READ sequential.</summary>
+    /// actually wrote from it, so the two diagnostics cannot disagree about which words make a READ sequential.</summary>
     private static string? WrittenSequentialReadPhrases(bool advancing, bool atEnd, bool notAtEnd, bool next,
         bool previous)
     {
@@ -99,7 +99,7 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return present.Count == 0 ? null : string.Join(" / ", present);
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF "A READ WITH A KEY PHRASE IS A FORMAT 2 (RANDOM) READ",
+    /// <summary>The one ENFORCEMENT OF "A READ WITH A KEY PHRASE IS A FORMAT 2 (RANDOM) READ",
     /// asked of an INDEXED file after <see cref="CheckReadKeyOrganization"/> (SR10) has passed. ISO §2023:14.9.30.2
     /// prints the KEY phrase in Format 2 only, and Format 2 prints none of the phrases ADVANCING, AT END, NEXT,
     /// NOT AT END or PREVIOUS; §2023:14.9.30.4 GR19: "An implicit or explicit NEXT phrase or a PREVIOUS phrase results
@@ -109,8 +109,8 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
     /// <item><b>It writes a sequential-read phrase beside the KEY phrase</b> (<c>READ f NEXT KEY IS k</c>): the
     /// message names every such phrase the statement wrote, from the list SR6 itself names.</item>
     /// <item><b>It writes none and the file's access mode is SEQUENTIAL</b> (written, or assumed when the ACCESS
-    /// MODE clause is absent, §2023:12.4.5.5.3 GR1): ⛔ <b>THE READING IS THE ONE THE BINDER AND ITS SIBLING SCREEN
-    /// ALREADY USE.</b> §2023:14.9.30.3 SR8 ("If neither the NEXT phrase nor the PREVIOUS phrase is specified and ACCESS
+    /// MODE clause is absent, §2023:12.4.5.5.3 GR1): <b>the reading is the one the binder and its sibling screen
+    /// already use.</b> §2023:14.9.30.3 SR8 ("If neither the NEXT phrase nor the PREVIOUS phrase is specified and ACCESS
     /// MODE SEQUENTIAL is specified in the file control entry for file-name-1, the NEXT phrase is implied")
     /// supplies the NEXT phrase, GR19 makes a statement with an implicit NEXT a sequential read, and a sequential
     /// read has no KEY phrase to bind. That is how <c>KeyedIoBinder.BindRead</c> chooses <see cref="ReadKind.Next"/>
@@ -150,22 +150,22 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return false;
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF ISO §2023:13.4.5.3 SR3c — "When no record description entries are specified:
+    /// <summary>The one ENFORCEMENT OF ISO §2023:13.4.5.3 SR3c: "When no record description entries are specified:
     /// … c) an INTO phrase shall be specified on all READ statements associated with the file." The
-    /// rule is about the FILE DESCRIPTION ENTRY, which every organization has, so <c>SequentialIoBinder.BindRead</c>
+    /// rule is about the FILE description entry, which every organization has, so <c>SequentialIoBinder.BindRead</c>
     /// asks it BEFORE its organization reroute and the relative arm (<c>KeyedIoBinder.BindRead</c>) is under it too
     /// (feedback_two_arm_dispatch). The record area such a READ fills is §2023:14.9.30.4 GR6's implied entry, which has no
     /// record-name, so without INTO the program could never see what it read.
-    /// <para>SR3 b) — the WRITE/REWRITE half — has no screen of its own because none can be reached: the
+    /// <para>SR3 b), the WRITE/REWRITE half, has no screen of its own because none can be reached: the
     /// record-name-1 alternative names "a logical record in the file section" (§2023:14.9.51.3 SR5, §2023:14.9.35.3 SR1), which
     /// a record-less entry does not have, so the <c>FILE file-name-1</c> alternative (Annex A.4.13) is the only
     /// WRITE and REWRITE such a file can bind.</para>
     /// <para>A hard error at every edition: the source states a READ the standard gives no meaning, so there is no
     /// lenient corpus to protect and nothing for <c>--permissive</c> to keep. Returns true when the statement
     /// conforms; the caller still binds it, the compile having already failed.</para>
-    /// <para>⛔ NOT ASKED OVER A REFUSED ENTRY. SR3 speaks of an entry it PERMITS to omit its record descriptions; where the
-    /// entry itself was refused for omitting them (COBOL1837 — every such entry at COBOL-85, an indexed one at every edition),
-    /// the READ is that error's consequence, and a second report under this rule would be a cascade (kb/Work PB7397). So the
+    /// <para>not asked over a refused entry. SR3 speaks of an entry it permits to omit its record descriptions; where the
+    /// entry itself was refused for omitting them (COBOL1837, every such entry at COBOL-85, an indexed one at every edition),
+    /// the READ is that error's consequence, and a second report under this rule would be a cascade. So the
     /// rule is reached at COBOL-2002 and later only, and cites those editions.</para></summary>
     public bool CheckReadIntoOnRecordLessFile(FileModel file, bool intoWritten)
     {
@@ -174,11 +174,11 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return false;
     }
 
-    /// <summary>⛔ THE ONE ENFORCEMENT OF ISO §2023:14.9.30.3 SR10 — "The KEY phrase may be specified only if
+    /// <summary>The one ENFORCEMENT OF ISO §2023:14.9.30.3 SR10, "The KEY phrase may be specified only if
     /// ORGANIZATION IS INDEXED is specified in the file control entry for file-name-1." The rule names an
     /// ORGANIZATION, so it cannot live on one organization's binder arm: it was enforced only in
-    /// <c>KeyedIoBinder.BindRead</c> (which reaches RELATIVE) while <c>SequentialIoBinder.BindRead</c> — the arm
-    /// every SEQUENTIAL and LINE SEQUENTIAL file takes — never called <c>readKey()</c> at all, so the phrase was
+    /// <c>KeyedIoBinder.BindRead</c> (which reaches RELATIVE) while <c>SequentialIoBinder.BindRead</c>, the arm
+    /// every SEQUENTIAL and LINE SEQUENTIAL file takes, never called <c>readKey()</c> at all, so the phrase was
     /// parsed and dropped without a word. Returns true when the organization admits the
     /// phrase.</summary>
     public bool CheckReadKeyOrganization(FileModel file)

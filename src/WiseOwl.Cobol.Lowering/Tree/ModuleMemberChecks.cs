@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// The checks of a reference to a member of a type the module declares, as one body states it: a field, method, property or constructor reference resolves to a declared member of that
 /// shape (B1), an instance is a value of the member's declaring type, a readonly field is written only by its own type's constructor, and a readonly method writes nothing and calls no
-/// mutating member through <c>this</c> (D20). It holds no flow state. A reference into a type the module does not declare is the back ends' to resolve.
+/// mutating member through <c>this</c>. It holds no flow state. A reference into a type the module does not declare is the back ends' to resolve.
 /// </summary>
 /// <param name="types">The module's declarations, as the body names them.</param>
 /// <param name="selfType">The key of the type the body stands in, or null when the body has no instance.</param>
@@ -19,7 +19,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
     public TypeDecl? DeclarationOf(EmitType declaring) =>
         declaring is ModuleType m && types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
 
-    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
+    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c>: the one store to a
     /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
     public bool OwnConstructorStore(FieldPlace field) =>
         enclosing is { Name: ConstructorDecl.MetadataName } && !isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
@@ -42,7 +42,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
     public void Method(EmitNode at, MethodRef method)
     {
         if (DeclarationOf(method.DeclaringType) is not { } decl) return;
-        // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
+        // an explicit implementation is no member a body can name: it is reached through its interface
         bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter))
             .Concat(decl.AutoProperties.SelectMany(EmitDeclarationChecker.Accessors)).Any(m => m.Name == method.Name
             && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
@@ -58,7 +58,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
         if (DeclarationOf(property.DeclaringType) is not { } decl) return;
         if (decl.AutoProperties.FirstOrDefault(p => p.Name == property.Name) is { } auto)
         {
-            // an auto-implemented property (kb/Work PB6912): its getter and, when the reference states one, its setter, never an init accessor
+            // an auto-implemented property: its getter and, when the reference states one, its setter, never an init accessor
             bool Accessor(MethodRef? accessor, MethodDecl declared) => accessor is null || (accessor.Name == declared.Name && EmitTypeText.Same(accessor.DeclaringType, property.DeclaringType)
                 && accessor.ParameterTypes.Length == declared.Parameters.Length && accessor.ParameterTypes.Zip(declared.Parameters).All(x => EmitTypeText.Same(x.First, x.Second.Type))
                 && EmitTypeText.Same(accessor.ReturnType, declared.Return) && accessor.IsStatic == declared.IsStatic && accessor.GenericArity == 0);
@@ -75,7 +75,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
             report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{EmitTypeText.Format(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
     }
 
-    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) <c>this</c> itself,
+    /// <summary>D20, the body half: a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) <c>this</c> itself,
     /// or an instance field reached from <c>this</c> through instance fields of value type (<c>this.a.b</c> with <c>a</c> a struct), is CS1604 (its address, CS1605); C# reads the
     /// struct's <c>this</c> there as a readonly reference, and a field of a value-typed field is part of that same storage. A field of a reference-typed field is another object's.</summary>
     public void ReadOnlyThisWrite(EmitNode at, EmitPlace place, string what)
@@ -108,7 +108,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
     }
 
     /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
-    /// a sealed class or a record struct; a static class has none (kb/Work PB6902).</summary>
+    /// a sealed class or a record struct; a static class has none.</summary>
     public void Ctor(EmitNode at, CtorRef ctor)
     {
         if (DeclarationOf(ctor.DeclaringType) is not { } decl) return;
@@ -127,7 +127,7 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
     {
         // an array is a System.Array (ECMA-335 I.8.9.1): its Clone, Length and the like are the base class's
         if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
-        // a module class's instance is an instance of each class it derives from and each interface it implements (kb/Work PB7251 wave D: an OO class half calls the
+        // a module class's instance is an instance of each class it derives from and each interface it implements (an OO class half calls the
         // members it inherits, ECMA-335 III.4.2 callvirt on an object of a derived type); a class the module only names is Roslyn's to read
         if (EmitTypeText.Unref(actual) is ModuleType && EmitDeclarationChecker.ConvertsByReference(types, EmitTypeText.Unref(actual), declaring) != false) return;
         if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) report(at, $"{what} is {EmitTypeText.Format(actual)}, expected {EmitTypeText.Format(declaring)}");

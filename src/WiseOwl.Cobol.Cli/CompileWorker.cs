@@ -9,33 +9,33 @@ using System.Text.Json.Serialization;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// ⛔ THE WARM COMPILE WORKER, <c>cobol serve</c> (docs/rearchitecture/DESIGN-test-build-ci.md §3.20): ONE .NET process that
+/// The warm compile worker, <c>cobol serve</c>: one .NET process that
 /// answers many compile requests one after another, so a harness that compiles hundreds of programs pays the process's cold cost (the JIT of
 /// Roslyn, ANTLR and this compiler: 1.8 s of CPU after ReadyToRun, 0.45 s once warm) once instead of once per program.
 /// </summary>
 /// <remarks>
-/// <para><b>THE PROTOCOL.</b> One request per line on standard input, one answer per line on standard output, both UTF-8 JSON, strictly in
+/// <para><b>The protocol.</b> One request per line on standard input, one answer per line on standard output, both UTF-8 JSON, strictly in
 /// lockstep (the worker reads the next request only after it has written the answer to the last):
 /// request <c>{"args": [...], "cwd": "...", "env": {...}}</c> and answer <c>{"exit": N, "stdout": "&lt;base64&gt;", "stderr": "&lt;base64&gt;"}</c>.
 /// The two output streams travel as bytes, so what the harness reads is exactly what a cold <c>cobol</c> process writes to its redirected
 /// pipes. A line that is not a request is answered with exit status <see cref="UsageExitCode"/> and a message on standard error; the worker
 /// ends at the end of its standard input.</para>
-/// <para><b>WHAT ONE REQUEST IS.</b> <c>args</c> are the arguments a cold <c>cobol</c> process would get, after its program name, and are parsed
+/// <para><b>what one request is.</b> <c>args</c> are the arguments a cold <c>cobol</c> process would get, after its program name, and are parsed
 /// by <see cref="Program.Parse"/>, the one route of every verb: the exit status and both streams are those of <c>cobol &lt;args&gt;</c> started in
 /// <c>cwd</c> with exactly <c>env</c> as its environment (absent: the environment this worker was started with). The two process-global inputs
 /// the compiler reads, the working directory and the environment, are set for the request and restored after it
 /// (<see cref="Isolation"/>); the compiler reads them through <c>CompilationInputs</c> and nowhere else. Requests run serially, so one request's
 /// state is never visible to another; parallelism is more workers, never more threads in one.</para>
-/// <para><b>WHAT A REQUEST CANNOT CHANGE.</b> The .NET runtime reads some variables once, when the process starts, and caches what it read:
+/// <para><b>what a request cannot change.</b> The .NET runtime reads some variables once, when the process starts, and caches what it read:
 /// <c>TZ</c> (<c>TimeZoneInfo.Local</c> on Linux), <c>LANG</c> and the other locale variables (the initial culture), and the <c>DOTNET_*</c>
 /// settings (<c>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT</c>). A request's <c>env</c> sets them for its compile's own reads but cannot change what the
-/// runtime cached, so a request whose values of these differ from the worker's start environment is NOT the cold command's. run.py starts its
+/// runtime cached, so a request whose values of these differ from the worker's start environment is not the cold command's. run.py starts its
 /// workers in, and sends every request, one base environment (its own, plus the adapter's <c>WISEOWL_COBOL_*</c> and per-file names), so the
 /// two agree there.</para>
-/// <para><b>WHAT IS NOT SERVED.</b> <c>--run</c> (the compiled program would inherit the worker's protocol pipes: the harness runs a compiled program
+/// <para><b>what is not served.</b> <c>--run</c> (the compiled program would inherit the worker's protocol pipes: the harness runs a compiled program
 /// as its own process) and a nested <c>serve</c>; each is answered with <see cref="UsageExitCode"/>, never run.</para>
-/// <para><b>CRASH AND HANG.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
-/// hang guard fire, replaces the worker and reports that one compile as having crashed or hung (run.py: NO VERDICT, exactly the verdict a cold
+/// <para><b>crash and hang.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
+/// hang guard fire, replaces the worker and reports that one compile as having crashed or hung (run.py: no verdict, exactly the verdict a cold
 /// crash or hang gets). A fault the compiler can report (an exception of a compiler pass) is caught by <see cref="Program.RunGuarded"/> as in
 /// every verb and answered with exit status <see cref="Program.InternalErrorExitCode"/>.</para>
 /// </remarks>
@@ -58,7 +58,7 @@ internal static class CompileWorker
         [property: JsonPropertyName("env")] Dictionary<string, string>? Env,
         [property: JsonPropertyName("limit")] long? Limit = null);
 
-    /// <summary>One answer line. <c>Refused</c> names why the request was NOT served (and <c>Exit</c> is <see cref="UsageExitCode"/>): a refusal is
+    /// <summary>One answer line. <c>Refused</c> names why the request was not served (and <c>Exit</c> is <see cref="UsageExitCode"/>): a refusal is
     /// not a compile's verdict, so the harness must never read it as one. <c>Overflowed</c> is a request whose output passed its <c>limit</c> and was
     /// ended there, as the harness ends a cold process that prints without end.</summary>
     internal sealed record Answer(

@@ -11,37 +11,37 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 internal static class IntegerArgumentRules
 {
     /// <summary>
-    /// ⛔ THE ONE PRIMITIVE behind every §2023:15.3 type 6 screen: the reason this ITEM's DESCRIPTION admits a value
+    /// The one primitive behind every §2023:15.3 type 6 screen: the reason this item's description admits a value
     /// that is not an integer, or <see langword="null"/> when the description admits only integers.
-    /// Every §2023:15.3 type-6 site reads THIS — the bare-operand arm of <see cref="IntegerViolation"/>, and the item atoms of
+    /// Every §2023:15.3 type-6 site reads this, the bare-operand arm of <see cref="IntegerViolation"/>, and the item atoms of
     /// the type 6 classifier through <see cref="PicInfo.IsIntegerDescription"/>, the predicate it states (an item admitting a
-    /// non-integral value is a scaled integer atom or a real atom there, <see cref="TypeSixClassifier.Build"/>) — so no type-6 site can see an item
+    /// non-integral value is a scaled integer atom or a real atom there, <see cref="TypeSixClassifier.Build"/>), so no type-6 site can see an item
     /// shape the others do not.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// ⛔ THE GOVERNING TEXT IS §2023:15.3 TYPE 6 ITSELF, and the scale arm's argument applies to the arm the scale primitive cannot see. Type 6 admits exactly two things: "an arithmetic expression that will ALWAYS
+    /// The governing text is §2023:15.3 TYPE 6 itself, and the scale arm's argument applies to the arm the scale primitive cannot see. Type 6 admits exactly two things: "an arithmetic expression that will ALWAYS
     /// result in an integer value <b>or</b> an integer data item" (--check verified). A floating-point item is
     /// neither. It is not an always-integral arithmetic expression because §2023:14.6.8.3 sets a floating-point
-    /// item's content to "the algebraic value of the sending operand" (--check verified) — its DECLARED value
+    /// item's content to "the algebraic value of the sending operand" (--check verified): its declared value
     /// set contains non-integers, so no reference to it is provably integral. That a particular run happens to
     /// store 7.0 in it is the same irrelevance as a <c>PIC 9V9</c> happening to hold 7.0, which the scale arm
-    /// below rejects. IT IS A TYPE TEST, NOT A VALUE TEST — both arms, for the same reason.
+    /// below rejects. It is a TYPE test, NOT A VALUE TEST, both arms, for the same reason.
     /// </para>
     /// <para>
-    /// ⚠ §2023:5.5 2)b)2. CORROBORATES AND DOES NOT GOVERN — the distinction matters, because the tempting move is
+    /// §2023:5.5 2)b)2. CORROBORATES and does not govern: the distinction matters, because the tempting move is
     /// to lead with it. It defines the term for an identifier operand as "a <b>fixed-point</b> numeric data
     /// item, other than an intrinsic function, whose description does not include any digit positions to the
     /// right of the radix point" (--check verified), which is exactly this arm plus the scale arm in one
-    /// sentence — but §2023:5.5 SR2 scopes itself to "a syntax rule", and §2023:5.3.1 says "Except for intrinsic
+    /// sentence, but §2023:5.5 SR2 scopes itself to "a syntax rule", and §2023:5.3.1 says "Except for intrinsic
     /// functions, rules are categorized as syntax rules and general rules. Intrinsic functions have argument
-    /// rules and returned value rules INSTEAD". §2023:15.15.3 AR1 ("Argument-1 shall be an integer") is an ARGUMENT
+    /// rules and returned value rules INSTEAD". §2023:15.15.3 AR1 ("Argument-1 shall be an integer") is an argument
     /// rule, so §2023:5.5 reaches it only as the standard's own usage of the word, never as its definition here.
     /// </para>
     /// <para>
-    /// ⛔ WHY THE OMISSION WAS INVISIBLE BY CONSTRUCTION. A floating-point item — §2023:14.6.8.3, "a data item
+    /// Why the omission was invisible by construction. A floating-point item, §2023:14.6.8.3, "a data item
     /// described with the FLOAT-SHORT usage, the FLOAT-LONG usage, the FLOAT-EXTENDED usage, or any standard
-    /// floating-point usage" (--check verified), plus this implementation's COMP-1/COMP-2 synonyms — is
+    /// floating-point usage" (--check verified), plus this implementation's COMP-1/COMP-2 synonyms, is
     /// PICTURE-less, so <see cref="PicInfo.FloatItem"/> builds it with <c>Scale: 0</c>. It therefore passed
     /// <c>Admissible(ArgClass.Integer) = [Table2Class.Numeric]</c> AND missed a scale-only arm, and
     /// <c>FUNCTION TEST-DATE-YYYYMMDD(F)</c> over 20240229.9 truncated at the runtime seam and answered
@@ -49,9 +49,9 @@ internal static class IntegerArgumentRules
     /// </para>
     /// </remarks>
     internal static string? NonIntegralItemReason(PicInfo? pic, EditionInfo edition) =>
-        // ⛔ THE PREDICATE IS PicInfo.IsIntegerDescription, NOT A SECOND COPY OF IT. This method adds only the
-        // PROSE; the decision is §2023:5.5 2)b)2.'s conjunction, written down once. Usage INDEX cannot reach here
-        // anyway (class index, §2023:13.18.60 — the Integer class screen rejects it first), and the primitive excludes it.
+        // The predicate is PicInfo.IsIntegerDescription, not a second copy of it. This method adds only the
+        // prose; the decision is §2023:5.5 2)b)2.'s conjunction, written down once. Usage INDEX cannot reach here
+        // anyway (class index, §2023:13.18.60, the Integer class screen rejects it first), and the primitive excludes it.
         pic is not { Category: PicCategory.Numeric, Usage: not Usage.Index } || pic.IsIntegerDescription ? null
         : pic.IsFloat
             // Each edition's own text: where the item is defined (none at COBOL-85, IntrinsicCitations.FloatingPointItem) and
@@ -59,12 +59,12 @@ internal static class IntegerArgumentRules
             ? $"is a floating-point numeric data item ({IntrinsicCitations.FloatingPointItem(edition)}), which {EditionInfo.Designated(IntrinsicCitations.IntegerType(edition))} does not admit — "
               + $"it requires {IntrinsicCitations.IntegerTypeAdmits(edition)}, and a "
               + "floating-point item's declared value set contains non-integers whatever this reference holds"
-            // §2023:15.3 type 6 — "an integer data item". A numeric item with digits to the right of the decimal
+            // §2023:15.3 type 6: "an integer data item". A numeric item with digits to the right of the decimal
             // point is not one, and as an arithmetic expression it does not always result in an integer either.
             : $"is a numeric data item with digits to the right of the decimal point, which {EditionInfo.Designated(IntrinsicCitations.IntegerType(edition))} does "
               + $"not admit — it requires {IntrinsicCitations.IntegerTypeAdmits(edition)}";
 
-    /// <summary>Does this item's DESCRIPTION admit a non-integral value? The boolean face of
+    /// <summary>Does this item's description admit a non-integral value? The boolean face of
     /// <see cref="NonIntegralItemReason"/>, for the expression walks that need the predicate without the prose.</summary>
     internal static bool AdmitsNonIntegralValue(PicInfo? pic) => NonIntegralItemReason(pic, EditionInfo.Latest) is not null;
 
@@ -76,37 +76,37 @@ internal static class IntegerArgumentRules
     /// §2023:15.3 AR6: "An arithmetic expression that will always result in an integer value or an integer data item shall be
     /// specified"; §1989:A.2.2 AR4 at COBOL-85: "An arithmetic expression which will always result in an integer value must be
     /// specified" (both cite.py --check OK). Four operand shapes: a nested numeric function, a data item, a numeric literal and an
-    /// arithmetic expression. The expression arm REFUSES ONLY ON A COUNTEREXAMPLE (kb/Work PB5889, <see cref="TypeSixClassifier.ClassifyTypeSix"/>):
+    /// arithmetic expression. The expression arm refuses only on A COUNTEREXAMPLE:
     /// <c>FUNCTION CHAR(W-I + 1)</c> over an unscaled item is proven, <c>FUNCTION FACTORIAL(N / 2)</c> is refused (at N = 1 it is 0.5),
     /// and <c>FUNCTION FACTORIAL(FUNCTION ORD(A) / 2)</c> is undecided, accepted and checked at run time.
     /// </para>
     /// <para>
-    /// ⛔ <b>THE FUNCTION ARM IS NOT A VALUE JUDGEMENT.</b> §2023:8.4.3.2.3 SR11: "A numeric function shall not be specified where an
+    /// <b>The function arm is not a VALUE JUDGEMENT.</b> §2023:8.4.3.2.3 SR11: "A numeric function shall not be specified where an
     /// integer operand is required, even though a particular reference of the numeric function might yield an integer value." The
     /// standard settles it on the function's TYPE, and the expression arm judges a function TERM the same way.
     /// </para>
     /// </remarks>
     public static string? IntegerViolation(BoundOperand op, ArithmeticMode arithmetic, EditionInfo edition) => op switch
     {
-        // §2023:8.4.3.2.3 SR11 (§2002:8.4.2.2.2 SR9) — a NUMERIC function, whatever this reference would evaluate to, in every
-        // tree a function-identifier reaches this position in (NumericFunctionResult): a value the binder FOLDED (HIGHEST-ALGEBRAIC
-        // of a PIC Z9 item is the literal 99, kb/Work PB7653) is judged by its function's type, never by the folded text.
+        // §2023:8.4.3.2.3 SR11 (§2002:8.4.2.2.2 SR9), a NUMERIC function, whatever this reference would evaluate to, in every
+        // tree a function-identifier reaches this position in (NumericFunctionResult): a value the binder folded (HIGHEST-ALGEBRAIC
+        // of a PIC Z9 item is the literal 99) is judged by its function's type, never by the folded text.
         _ when NumericFunctionResult(op) is (_, var name, IntrinsicType.Numeric) =>
             $"is FUNCTION {name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
             + "operand position even though a particular reference might yield an integer value",
-        // §2023:15.3 type 6 — "an integer data item". The item shapes that are NOT one live in the ONE primitive
+        // §2023:15.3 type 6: "an integer data item". The item shapes that are not one live in the one primitive
         // (§2023:5.5 2)b)2.'s two conditions: FIXED-POINT, and no digit positions right of the radix point).
         BoundFieldOperand { Place.DescribedItem: { IsGroup: false } item }
             when NonIntegralItemReason(item.Pic, edition) is { } why => why,
-        // A numeric LITERAL whose VALUE is not an integer (the floating form):
-        // neither an integer literal (§2023:5.5 2)a) — "an integer literal, as defined in 8.3.3.3.2, Fixed-point
+        // A numeric literal whose VALUE is not an integer (the floating form):
+        // neither an integer literal (§2023:5.5 2)a), "an integer literal, as defined in 8.3.3.3.2, Fixed-point
         // numeric literals", which no §2023:8.3.3.3.3 floating-point literal is) nor an arithmetic expression that
-        // always results in an integer value. "1.0" and "1.0E2" are left alone — their VALUES are integral and
+        // always results in an integer value. "1.0" and "1.0E2" are left alone: their VALUES are integral and
         // type 6's expression alternative admits them.
         BoundNumericLiteral lit when IntegralExpression.HasNonIntegralValue(lit.Text) =>
             $"is the numeric literal {lit.Text}, whose value is not an integer — {EditionInfo.Designated(IntrinsicCitations.IntegerType(edition))} requires "
             + IntrinsicCitations.IntegerTypeAdmits(edition),
-        // §2023:15.3 AR6's EXPRESSION alternative (kb/Work PB5889): refused only when ClassifyTypeSix REFUTES it, naming a value of the
+        // §2023:15.3 AR6's expression alternative: refused only when ClassifyTypeSix refutes it, naming a value of the
         // operands at which it is not an integer; a proven one is accepted, and an undecided one is accepted and checked at run time
         // (NeedsRunTimeIntegerCheck). Its doc states what each outcome covers.
         BoundComputedOperand { Expr: { } expr } when TypeSixClassifier.ClassifyTypeSix(expr, arithmetic) is { Outcome: TypeSixClassifier.TypeSixOutcome.Refuted, Refutation: { } why } =>
@@ -116,18 +116,18 @@ internal static class IntegerArgumentRules
     };
 
     /// <summary>
-    /// ⛔ §2023:8.4.3.2.3 SR12 — the function half of an UNSIGNED-INTEGER position: "An integer
+    /// §2023:8.4.3.2.3 SR12: the function half of an unsigned-integer position: "An integer
     /// function other than the integer form of the ABS function shall not be specified where an unsigned integer is
     /// required" (cite.py --check 8.4.3.2.3 OK, rule 12). A nested intrinsic is judged by its TYPE, never by the
-    /// value this reference would yield — the same standard-set choice SR11 makes for an integer position — so an
-    /// integer function (INTEGER, INTEGER-PART, MOD, ORD …) is barred outright and the ONE exempt shape is the
+    /// value this reference would yield (the same standard-set choice SR11 makes for an integer position) so an
+    /// integer function (INTEGER, INTEGER-PART, MOD, ORD …) is barred outright and the one exempt shape is the
     /// integer form of ABS, whose value is never negative (§2023:15.7.4 RV1: the argument itself when zero or positive,
     /// its negation otherwise). A NUMERIC function is not an integer at all,
     /// so SR11 bars it from this position as it does from any integer operand; the two arms are one screen
     /// because every position that requires an unsigned integer requires an integer first.
-    /// <para>The positions that ASK it are the intrinsic argument rules that say "unsigned integer" and admit a
-    /// function-identifier — CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1's below-base-11 half
-    /// (<c>IntrinsicCallTail.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>) — and the LINE and COLUMN operands of the screen
+    /// <para>The positions that ask it are the intrinsic argument rules that say "unsigned integer" and admit a
+    /// function-identifier, CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1's below-base-11 half
+    /// (<c>IntrinsicCallTail.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>), and the LINE and COLUMN operands of the screen
     /// formats of ACCEPT and DISPLAY (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3; <c>ScreenStatementBinder</c>). An operand
     /// "described in the file, working-storage, local-storage, or linkage section" (the clauses of a screen description
     /// entry) is no function-identifier at all, and its own rule refuses it.</para>
@@ -146,7 +146,7 @@ internal static class IntegerArgumentRules
         };
 
     /// <summary>
-    /// "An unsigned integer data item or literal" — §2023:15.12.3 AR1's condition on BASECONVERT argument-1 when the base in
+    /// "An unsigned integer data item or literal" - §2023:15.12.3 AR1's condition on BASECONVERT argument-1 when the base in
     /// argument-2 is less than 11. Null when <paramref name="op"/> is one; otherwise why not, for the diagnostic.
     /// <para>The rule names a KIND of operand, not a string of digits. An integer literal "is a fixed-point numeric literal
     /// that contains no decimal point" (§2023:8.3.3.3.2), and an unsigned one is written without a sign (SR2), so an
@@ -196,13 +196,13 @@ internal static class IntegerArgumentRules
         return null;
     }
 
-    /// <summary>⛔ THE ONE READER OF "THIS OPERAND IS A NUMERIC FUNCTION-IDENTIFIER, AND OF WHAT §2023:15.2 TYPE": a
-    /// function-identifier reaches an operand position in THREE trees, and a screen that read one let the others through. The
+    /// <summary>The one reader of "THIS OPERAND IS A NUMERIC FUNCTION-IDENTIFIER, AND OF WHAT §2023:15.2 TYPE": a
+    /// function-identifier reaches an operand position in three trees, and a screen that read one let the others through. The
     /// unfolded call is a <see cref="BoundComputedOperand"/> over a <see cref="BoundIntrinsicCall"/> (its resolved type);
     /// a result the binder folded (<c>FUNCTION LENGTH</c> of a fixed item or a literal) is a <see cref="BoundNumericLiteral"/>
     /// carrying <see cref="BoundNumericLiteral.FunctionType"/> and its function; and the run-time <c>LENGTH</c> /
     /// <c>BYTE-LENGTH</c> of a variable-length group is the binder's <see cref="BoundBinary"/> sum marked
-    /// <see cref="BoundComputedOperand.FunctionValue"/> (an INTEGER function's value, §2023:15.50.4 / §2023:15.14.4 — the same reading
+    /// <see cref="BoundComputedOperand.FunctionValue"/> (an INTEGER function's value, §2023:15.50.4 / §2023:15.14.4, the same reading
     /// <c>IsIntegerOperand</c> makes). Null for every other operand, and for a function of a string class.</summary>
     public static (IntrinsicFunction? Function, string Name, IntrinsicType Type)? NumericFunctionResult(BoundOperand op) => op switch
     {

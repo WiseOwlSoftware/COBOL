@@ -10,7 +10,7 @@ internal readonly record struct PeerLinkId(int Value)
     public override string ToString() => $"link {Value}";
 }
 
-/// <summary>What an endpoint of the socket directory is (docs/rearchitecture/DESIGN-message-control.md design 5.1).</summary>
+/// <summary>What an endpoint of the socket directory is.</summary>
 internal enum PeerEndpointKind
 {
     /// <summary>A server's listener, <c>s/&lt;N&gt;/&lt;r&gt;</c>.</summary>
@@ -43,8 +43,8 @@ internal closed record TransportEvent;
 /// <summary>A whole frame arrived on <paramref name="Link"/>.</summary>
 internal sealed record FrameReceived(PeerLinkId Link, McsFrameKind Kind, byte[] Payload) : TransportEvent;
 
-/// <summary>The link ended: the peer closed it, the process holding the other end was killed, or the stream carried a malformed frame
-/// (docs/rearchitecture/DESIGN-message-control.md design 5.5). Nothing follows on it.</summary>
+/// <summary>The link ended: the peer closed it, the process holding the other end was killed, or the stream carried a malformed frame.
+/// Nothing follows on it.</summary>
 internal sealed record LinkLost(PeerLinkId Link) : TransportEvent;
 
 /// <summary>A connection arrived at this run unit's published listener.</summary>
@@ -54,7 +54,7 @@ internal sealed record LinkAccepted(PeerLinkId Link) : TransportEvent;
 internal sealed record BellRung(string Spelling) : TransportEvent;
 
 /// <summary>
-/// ⛔ THE SEAM BETWEEN THE PROTOCOL AND ITS MEDIUM (docs/rearchitecture/DESIGN-message-control.md design 5.4, §9 S2a): what <see cref="MessagingProtocol"/>'s
+/// The seam between the protocol and its medium (§9 S2a): what <see cref="MessagingProtocol"/>'s
 /// actions are executed on. <c>SocketTransport</c> (slice S2b) answers it with AF_UNIX sockets and the socket directory, the unit tests
 /// with a shared in-process network they script; the protocol runs identically over both because it sees only frames, links and
 /// endpoints. One run unit owns one transport and drives it from one thread: every member is called from that thread, and the events arrive

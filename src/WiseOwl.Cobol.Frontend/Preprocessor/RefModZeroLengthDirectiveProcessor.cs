@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// The WiseOwl COBOL <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive stage (ISO §2023:7.3.23): parses each surviving
 /// <c>&gt;&gt;REF-MOD-ZERO-LENGTH {ON | OFF}</c> line of the FINAL preprocessed text into an
 /// <see cref="OnOffDirectiveEvent"/> and blanks the line (line-count preserving, so every later token line number is
-/// stable — the <c>&gt;&gt;TURN</c> H3 discipline). The binder's <c>OnOffDirectiveState</c> folds the timeline per
-/// reference-modification site to decide whether a zero-length result is ALLOWED there (§2023:8.4.3.3.4 GR5c); OFF,
+/// stable, the <c>&gt;&gt;TURN</c> H3 discipline). The binder's <c>OnOffDirectiveState</c> folds the timeline per
+/// reference-modification site to decide whether a zero-length result is allowed there (§2023:8.4.3.3.4 GR5c); OFF,
 /// the §2023:7.3.23.3 GR1 default, raises EC-BOUND-REF-MOD. The introduction gate (§2023:7.3.23 is a COBOL-2023
 /// addition, Annex E.3.3 item 23) is the <see cref="ConstructRegistry"/> row's, asked at the directive-recognition
 /// point, so the message is single-sourced and the construct enters the version matrix.
@@ -19,9 +19,9 @@ public static class RefModZeroLengthDirectiveProcessor
     private const string Keyword = "REF-MOD-ZERO-LENGTH";   // 19 characters
 
     /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
-    /// ⛔ It takes NO diagnostic channel. The introduction gate (COBOL0900) and the OPERAND
-    /// check (COBOL1911) both fire at the ONE directive-recognition point, from the same
-    /// registry row, so this stage has nothing left to report — no stage takes a dialect parameter
+    /// It takes no diagnostic channel. The introduction gate (COBOL0900) and the operand
+    /// check (COBOL1911) both fire at the one directive-recognition point, from the same
+    /// registry row, so this stage has nothing left to report, no stage takes a dialect parameter
     /// for it. <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over
     /// the toggles (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.</summary>
     public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>

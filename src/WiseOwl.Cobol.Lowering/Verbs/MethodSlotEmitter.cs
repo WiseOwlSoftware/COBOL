@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE SLOTS OF ONE EMITTED TYPE OF A CLASS'S DERIVATION (D7; ISO §2023:9.3.6): which slot each method has in the type, the class's own search among several methods of one name,
+/// The slots of one emitted type of a class's derivation (D7; ISO §2023:9.3.6): which slot each method has in the type, the class's own search among several methods of one name,
 /// and the members that present a method whose body stands under another name: the SUPER entries and targets (§2023:8.4.3.8.4 GR3/GR4) and the selectors. One instance per type.
 /// </summary>
 internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, MethodCallNodes calls, MethodResolutionTable resolution)
@@ -37,7 +37,7 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
     public ImmutableArray<EmitStmt> Matched(EmitBuilder b, OoMethodSymbol m, Func<EmitExpr> invocation) =>
         m.TakesInvocation ? [b.Commented(b.Do(Selected(b, [m], invocation())), "§2023:9.3.6 — the method the class of the object binds")] : [];
 
-    /// <summary>⛔ THE OBJECT'S SEARCH (§2023:9.3.6): which of <paramref name="methods"/>, the class's methods of one name in the order it inspects them, the invocation
+    /// <summary>The OBJECT'S SEARCH (§2023:9.3.6): which of <paramref name="methods"/>, the class's methods of one name in the order it inspects them, the invocation
     /// <paramref name="invocation"/> binds, by its position. No method raises EC-OO-METHOD.</summary>
     private Call Selected(EmitBuilder b, IReadOnlyList<OoMethodSymbol> methods, EmitExpr invocation)
     {
@@ -48,7 +48,7 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
             b.Constant(Str, string.Concat(methods.Select(m => m.ParameterKinds))), b.Constant(Int, methods.Count), returning);
     }
 
-    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of the class whose definitions it renders
+    /// <summary>The SUPER entries of the type being rendered: the virtual entry of each unqualified SUPER search of the class whose definitions it renders
     /// (<see cref="OoClassSymbol.SuperEntries"/>), whose body selects among the methods the class's superclass has of the name, and, in a class's own type, an override of each entry
     /// of its lineage where the class, as the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the signature of
     /// the first method the superclass has of the name and passes its parameters through, as a covariant adapter does.</summary>
@@ -104,7 +104,7 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
         return b.Block(body.ToImmutable());
     }
 
-    /// <summary>⛔ THE CLR MEMBER OF A NAME FOR WHICH THE CLASS HAS SEVERAL METHODS (<see cref="OoClassSymbol.UniversalSearches"/>), in the class's own type: every typed invocation of the
+    /// <summary>The CLR member of a name for which the class has several methods (<see cref="OoClassSymbol.UniversalSearches"/>), in the class's own type: every typed invocation of the
     /// name on an object of the class arrives here, whatever class or interface its receiver is described with and whenever that was compiled, and
     /// the member makes §2023:9.3.6's search. It is the first method's slot when the class declares that method, whose body stands under its SUPER target, else an override of the
     /// member the class's derivation reaches.</summary>
@@ -121,8 +121,8 @@ internal sealed class MethodSlotEmitter(DerivationFrame frame, ModuleType self, 
             with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {first.Name}: {methods.Count} methods of the name (ISO §2023:9.3.6)", CommentPlacement.OwnLine))] }, record);
     }
 
-    /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="MethodEmitter.EmitMethod"/>): the slot's modifiers and repository record, its body a call of the
-    /// target with the slot's own parameters, so the method has one body however it is reached (kb/Work PB5580).</summary>
+    /// <summary>The method slot of a method its type renders as a SUPER target (<see cref="MethodEmitter.EmitMethod"/>): the slot's modifiers and repository record, its body a call of the
+    /// target with the slot's own parameters, so the method has one body however it is reached.</summary>
     public MethodDecl SuperTargetSlot(EmitBuilder b, OoMethodSymbol m, string target, MethodRecord? record)
     {
         var parameters = OoSignatureNodes.Parameters(b, m, record);

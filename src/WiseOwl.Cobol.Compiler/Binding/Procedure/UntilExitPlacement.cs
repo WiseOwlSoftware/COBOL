@@ -8,17 +8,17 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// The OUT-OF-LINE half of ISO §2023:14.9.28.3 SR8 — "The UNTIL EXIT phrase shall not be specified in a PERFORM
+/// The out-of-line half of ISO §2023:14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified in a PERFORM
 /// statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER
 /// phrase".
 ///
-/// <para>The "with" arm and the LEXICAL "under" arm are decided where the PERFORM binds
+/// <para>The "with" arm and the lexical "under" arm are decided where the PERFORM binds
 /// (<c>PerformBinder.CheckUntilExitPlacement</c>, asking <see cref="EnclosingContext.UnderVaryingOrTestPerform"/>).
 /// What no bind position can see is a PERFORM UNTIL EXIT written in a paragraph that a VARYING or TEST PERFORM
 /// elsewhere performs: §2023:14.9.28.4 GR1 puts that paragraph in the PERFORM's range, and whether any such PERFORM
-/// exists is known only once every procedure of the source element is bound. So the binder RECORDS here — each
+/// exists is known only once every procedure of the source element is bound. So the binder RECORDS here, each
 /// UNTIL EXIT statement no frame refused (its paragraph pc and position), and the ranges each VARYING or TEST
-/// PERFORM executes — and <see cref="Report"/> answers the question once, over <see cref="ProcedureReach"/>.</para>
+/// PERFORM executes, and <see cref="Report"/> answers the question once, over <see cref="ProcedureReach"/>.</para>
 /// </summary>
 internal sealed class UntilExitPlacement
 {
@@ -38,7 +38,7 @@ internal sealed class UntilExitPlacement
     }
 
     /// <summary>Refuse every recorded UNTIL EXIT statement whose paragraph lies in the range of a recorded VARYING
-    /// or TEST PERFORM — called once per source element, after its procedures (and their exception-checking
+    /// or TEST PERFORM: called once per source element, after its procedures (and their exception-checking
     /// handler paragraphs) are bound, because <paramref name="paragraphs"/> is the pc space the ranges index.</summary>
     public void Report(IReadOnlyList<BoundParagraph> paragraphs, EditionContext edition)
     {

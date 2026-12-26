@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ ONE RULE WITH ITS CITATION IN EACH EDITION, passed as DATA to a screen shared by several statements:
+/// One rule with its citation in each edition, passed as DATA to a screen shared by several statements:
 /// the caller names the rule of every edition, 1985, 2002, 2014 and 2023, and the screen renders the edition in force through
 /// <see cref="EditionInfo.Cite"/>. A shared screen takes this instead of a pre-rendered <c>string clause</c>, and every arm is a
 /// required argument, so a statement that asks the screen cannot leave an edition citing another edition's clause.

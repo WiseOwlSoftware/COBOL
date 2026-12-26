@@ -5,24 +5,24 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The ONE home for every OO C# / file-key naming convention (P9 R8 — kills the four scattered
+/// The one home for every OO C# / file-key naming convention (P9 R8, kills the four scattered
 /// <c>__GET_</c>/<c>__SET_</c> accessor-name builders and the loose <c>__FACTORY</c>/band strings).
 /// A LEADING <c>__</c> cannot begin a COBOL-derived name (§2023:8.3.2.1: "The hyphen or underscore shall not appear as the
 /// first or last character in such words", so <see cref="CsNames.Sanitize"/> never yields a leading <c>__</c>), so a
-/// name that BEGINS with one of these tags never collides with a user name — the §2023:8.4.5/§2023:11.7.4 GR1a
-/// implementor-defined externalized-name license. ⛔ A <c>__</c> INSIDE or AT THE END of a name is no such guarantee:
+/// name that begins with one of these tags never collides with a user name, the §2023:8.4.5/§2023:11.7.4 GR1a
+/// implementor-defined externalized-name license. A <c>__</c> inside or AT THE END of a name is no such guarantee:
 /// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
-/// Every name synthesized from a user word is therefore a PREFIX family, never a suffix.
+/// Every name synthesized from a user word is therefore a prefix family, never a suffix.
 /// The file-connector key bands are not here: the runtime reads them back, so they are declared once in the runtime
 /// (<see cref="Runtime.IO.FileRegistryKey"/>) and qualified by <see cref="FileConnectorKey"/>.
 /// </summary>
 public static class NamingConvention
 {
-    /// <summary>The factory singleton class of the class whose C# name is <paramref name="classClrName"/> (brief D11 —
-    /// <c>__FACTORY_FOO</c>, a REAL sibling class; the runtime's standard class BASE is <c>__FACTORY_BASE</c>). A
+    /// <summary>The factory singleton class of the class whose C# name is <paramref name="classClrName"/> (<c>__FACTORY_FOO</c>, a real sibling class; the runtime's standard class BASE is <c>__FACTORY_BASE</c>).
+    /// A
     /// prefix family, so no class-name can spell it: the suffix form <c>FOO__FACTORY</c> it replaced was also the
     /// spelling of the legal class-name <c>FOO--FACTORY</c>.
-    /// <para>The factory of a class of another module is its sibling in the SAME namespace (<see cref="ClrTypeName.Sibling"/>; DESIGN-external-repository §10.1).</para></summary>
+    /// <para>The factory of a class of another module is its sibling in the same namespace (<see cref="ClrTypeName.Sibling"/>).</para></summary>
     public static ClrTypeName FactoryClassName(ClrTypeName classClrName) => classClrName.Sibling(FactoryClassPrefix);
 
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
@@ -58,11 +58,11 @@ public static class NamingConvention
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
     public const string CopyClassPrefix = "__COPY_";
 
-    /// <summary>The non-virtual C# name under which a type of a class's emitted derivation renders a SUPER TARGET, the method a
+    /// <summary>The non-virtual C# name under which a type of a class's emitted derivation renders a SUPER target, the method a
     /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>), and the name under which
     /// a class whose module publishes its repository record renders every method, so a module that imports it reaches the body
-    /// too: <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. Part of the SUPER contract
-    /// (DESIGN-external-repository §6.2): a module that imports <paramref name="owner"/> spells the name as the owner's module did,
+    /// too: <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. Part of the SUPER contract:
+    /// a module that imports <paramref name="owner"/> spells the name as the owner's module did,
     /// so it is formed from what both modules know of the class alike, its externalized name (<see cref="SuperClassKey"/>).</summary>
     public static string SuperTargetName(OoClassSymbol owner, string methodClrName) => SuperName(SuperTargetPrefix, owner, methodClrName);
 
@@ -70,7 +70,7 @@ public static class NamingConvention
     public const string SuperTargetPrefix = "__SUPER_";
 
     /// <summary>The C# name of a class's SUPER ENTRY for one method-name (<c>OoClassSymbol.SuperEntries</c>): the
-    /// virtual member through which an UNQUALIFIED SUPER in the class's method bodies dispatches on the runtime class
+    /// virtual member through which an unqualified SUPER in the class's method bodies dispatches on the runtime class
     /// (§2023:8.4.3.8.4 GR3), <c>__SUPERCALL_3_FOO_M1</c> for <c>SUPER "M1"</c> in class <c>FOO</c>, where <c>M1</c> is the C#
     /// name of the method the class's superclass resolves the name to (<c>OoMethodSymbol.ClrName</c>). A module that imports the
     /// class overrides it by this name, so the class is named by its externalized name (<see cref="SuperClassKey"/>), as in
@@ -81,7 +81,7 @@ public static class NamingConvention
     /// the entry name's words after a space, which no method's dispatch key begins with.</summary>
     public static string SuperSearchKey(OoClassSymbol containing, string dispatchKey) => " " + SuperName(SuperEntryPrefix, containing, dispatchKey);
 
-    /// <summary>The word of a SUPER target or entry name that names its class: the class's EXTERNALIZED name in its one upper-case
+    /// <summary>The word of a SUPER target or entry name that names its class: the class's externalized name in its one upper-case
     /// spelling (<see cref="CobolNames.UpperFold"/>, the fold <c>ExternalizedNames.Same</c> compares by, edition-independent), written
     /// by the injective <see cref="CsNames.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one
     /// (<c>QX AS "QX-ONE"</c> and <c>QX AS "QX-TWO"</c>, each <c>QX</c> in its own namespace), and when both are on one lineage a
@@ -102,25 +102,25 @@ public static class NamingConvention
     /// ends in an underscore where this one has a C).</summary>
     public const string SuperEntryPrefix = "__SUPERCALL_";
 
-    /// <summary>The C# name of a method SLOT spelled like a type that declares one of its members — the class of the
+    /// <summary>The C# name of a method slot spelled like a type that declares one of its members, the class of the
     /// method, of an override of it, or the interface of a prototype it implements (a C# member may not be named like
     /// its enclosing type, CS0542; the method-name and the class-name sit in different source elements, so the COBOL is
-    /// legal — <c>OverrideResolver.NameMethodSlots</c>). A prefix family: a <c>_M</c> suffix would also be the
+    /// legal, <c>OverrideResolver.NameMethodSlots</c>). A prefix family: a <c>_M</c> suffix would also be the
     /// spelling of the method-name <c>FOO-M</c> beside it (CS0111).</summary>
     public static string ClassNamedMethodName(string methodClrName) => ClassNamedMethodPrefix + methodClrName;
 
     /// <summary>The <see cref="ClassNamedMethodName"/> family's tag.</summary>
     public const string ClassNamedMethodPrefix = "__method_";
 
-    /// <summary>⛔ THE C# NAME OF A METHOD THAT HAS A PARAMETER OR A RETURNING ITEM: its name and the digest of their descriptions (<c>MethodSignatureKey.Digest</c>), <c>SHOW_s1a2b3c4d5e6f7081</c>. A module compiled against
+    /// <summary>The C# name of a method that has a parameter or a returning item: its name and the digest of their descriptions (<c>MethodSignatureKey.Digest</c>), <c>SHOW_s1a2b3c4d5e6f7081</c>. A module compiled against
     /// another description names another method, so the CLR does not find it and the invocation answers as §2023:9.3.6 6) does, where the CLR signature alone would be the same for <c>PIC 9(4)</c>
-    /// and <c>PIC 9(2)V99</c> (DESIGN-external-repository §15.4). No name of a user-defined word ends so: those are in upper case.</summary>
+    /// and <c>PIC 9(2)V99</c>. No name of a user-defined word ends so: those are in upper case.</summary>
     public static string DescribedMethodName(string methodClrName, string digest) => digest.Length == 0 ? methodClrName : $"{methodClrName}_s{digest}";
 
-    /// <summary>The factory singleton field (§2023:9.3.14.2 — "created before it is first referenced").</summary>
+    /// <summary>The factory singleton field (§2023:9.3.14.2, "created before it is first referenced").</summary>
     public const string FactoryInstanceField = "__Instance";
 
-    /// <summary>The pinned accessor-roster name of a property GET method (§2023:11.7.4 GR1a —
+    /// <summary>The pinned accessor-roster name of a property GET method (§2023:11.7.4 GR1a,
     /// <c>__GET_&lt;P&gt;</c>; override/0829/implements machinery applies to accessors unchanged).</summary>
     public static string GetAccessorName(string propertyName) =>
         "__GET_" + AccessorSuffix(propertyName);
@@ -130,16 +130,16 @@ public static class NamingConvention
         "__SET_" + AccessorSuffix(propertyName);
 
     /// <summary><c>&lt;P&gt;</c> of an accessor name: the property-name's one upper-case spelling
-    /// (<see cref="CobolNames.UpperFold"/>, the Annex C fold) written by <see cref="CsNames.IdentifierCharacters"/> ALONE. The
+    /// (<see cref="CobolNames.UpperFold"/>, the Annex C fold) written by <see cref="CsNames.IdentifierCharacters"/> alone. The
     /// prefix already keeps the name off every C# keyword and every leading digit, so <see cref="CsNames.Sanitize"/>'s two
     /// guards (the underscore of a digit-leading word, the verbatim <c>@</c> of a keyword) have nothing to guard here, and
-    /// they made the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/CONFORMANCE.md DOC-A.1-121,
+    /// they made the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/conformance DOC-A.1-121,
     /// <c>__GET_1LONG</c>) for a property-name that starts with a digit.</summary>
     private static string AccessorSuffix(string propertyName) =>
         CsNames.IdentifierCharacters(CobolNames.UpperFold(propertyName));
 
-    /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable LOCAL
-    /// named <see cref="DataItem.ClrName"/>, and a C# local may not shadow a parameter — CS0136).</summary>
+    /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable local
+    /// named <see cref="DataItem.ClrName"/>, and a C# local may not shadow a parameter, CS0136).</summary>
     public const string FormalParameterPrefix = "__formal_";
     /// <summary>A BASED record's address carrier field (ALLOCATE / SET ADDRESS OF).</summary>
     public const string AddressCarrierPrefix = "__addr_";
@@ -156,7 +156,7 @@ public static class NamingConvention
     public static string FormalParameterName(string cobolWord) =>
         FormalParameterPrefix + CsNames.WordIdentifier(cobolWord);
 
-    /// <summary>A BASED record's address-carrier field name, spelled from the root's CLR name — the unit-unique STEM
+    /// <summary>A BASED record's address-carrier field name, spelled from the root's CLR name, the unit-unique stem
     /// (<c>LinkageBinder.InheritedMemberNamesOf</c>), never its COBOL word: a contained program's own BASED <c>B</c>
     /// and a container's GLOBAL BASED <c>B</c> (bridged into the same class) are one word but two stems (<c>B</c>,
     /// <c>B_2</c>), and a word-keyed name made them one member (CS0102; wave 69 Z). An allocated stem is never a C#

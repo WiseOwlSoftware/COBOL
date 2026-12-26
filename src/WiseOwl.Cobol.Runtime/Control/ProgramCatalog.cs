@@ -5,22 +5,22 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE RUN UNIT'S PROGRAM CATALOG (DESIGN-external-repository §11.2): every registered program and
-/// function unit by its path, the OUTERMOST ones by their externalized names, and the set of modules registered, filled only
+/// <summary>The run unit's program catalog: every registered program and
+/// function unit by its path, the outermost ones by their externalized names, and the set of modules registered, filled only
 /// by <see cref="RegisterModule"/> (a module whole, or not at all) and read by <see cref="ProgramTable"/>'s activation, CANCEL
 /// and pointer entries. <see cref="ProgramTable.Register"/> and <see cref="ProgramTable.RegisterModule"/> are the run unit's
 /// public entries for it.</summary>
 internal sealed class ProgramCatalog(RunUnit owner)
 {
     private readonly Dictionary<string, ProgramNode> _byPath = new(ExternalizedNames.Comparer);
-    /// <summary>The run unit's OUTERMOST programs and functions by <see cref="ProgramNode.CallName"/> (§2023:8.4.6.3 SR3, the
+    /// <summary>The run unit's outermost programs and functions by <see cref="ProgramNode.CallName"/> (§2023:8.4.6.3 SR3, the
     /// outermost-program rule; one dictionary per kind: a program-name is not a function-name, §2023:8.4.6.3's first paragraph),
-    /// filled where <see cref="RegisterModule"/> commits a module's nodes and never otherwise (DESIGN-external-repository §11.2).
+    /// filled where <see cref="RegisterModule"/> commits a module's nodes and never otherwise.
     /// The outermost lookup, <see cref="ProgramTable.EntryOf"/> and <see cref="ProgramTable.FunctionAddressOf"/> are lookups,
     /// not scans of every registered unit.</summary>
     private readonly Dictionary<string, ProgramNode> _programs = new(ExternalizedNames.Comparer);
     private readonly Dictionary<string, ProgramNode> _functions = new(ExternalizedNames.Comparer);
-    /// <summary>The run unit's ONE module-registration set (DESIGN-external-repository §11.2): the registrar full
+    /// <summary>The run unit's one module-registration set: the registrar full
     /// name of every module registered into it, by whatever route (the emitted <c>Main</c>, the sibling-module probe,
     /// a host). <see cref="RegisterModule"/> is its only writer.</summary>
     private readonly HashSet<string> _modules = new(StringComparer.Ordinal);
@@ -48,7 +48,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// registered so far: committed together, or not at all.</summary>
     private (string Module, List<ProgramNode> Nodes, Dictionary<string, ProgramNode> ByPath)? _staging;
 
-    /// <summary>The OUTERMOST program (<paramref name="function"/> false) or function named <paramref name="callName"/>, as
+    /// <summary>The outermost program (<paramref name="function"/> false) or function named <paramref name="callName"/>, as
     /// its externalized name is folded, or null.</summary>
     public ProgramNode? Outermost(string callName, bool function) =>
         (function ? _functions : _programs).GetValueOrDefault(callName);
@@ -66,7 +66,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
     public ProgramNode? ParentOf(ProgramNode n) => Find(n.ParentPath);
 
     /// <summary>The outermost (top-level) program-id name of a node's compilation-unit containment chain
-    /// (ISO §2023:15.65.4 RV7 — MODULE-NAME CURRENT). Equals the node's own name for a top-level program.</summary>
+    /// (ISO §2023:15.65.4 RV7, MODULE-NAME CURRENT). Equals the node's own name for a top-level program.</summary>
     public string OutermostName(ProgramNode n)
     {
         var top = n;
@@ -82,7 +82,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         Action? staticReset, int formalCount, int requiredCount, bool argMismatchChecking,
         bool isFunction, string? externalizedName, BoundaryItem? returning, BoundaryItem[]? formals)
     {
-        // RegisterModule is the only writer of the registration set (DESIGN-external-repository §11.2): a unit is
+        // RegisterModule is the only writer of the registration set: a unit is
         // registered only by its module's registrar, inside the module's staging, so a module is registered whole or
         // not at all, and never twice.
         var (module, staged, stagedByPath) = _staging
@@ -99,15 +99,15 @@ internal sealed class ProgramCatalog(RunUnit owner)
             StaticReset = staticReset, IsFunction = isFunction,
         };
         // A path is one unit's (OutermostPath / ContainedPath are injective), so a second unit under a path the module
-        // already staged is a compiler defect: LOUD, never a silent replacement.
+        // already staged is a compiler defect: loud, never a silent replacement.
         if (stagedByPath.ContainsKey(path))
             throw new InvalidOperationException(
                 $"program {name} registered under the path '{path}', which module {module} already registered (kb/Work PB2843)");
         if (parentPath is not null)
         {
-            // A containee whose container is unregistered would SILENTLY drop out of the GR4 cancel cascade
-            // and the ParentInstance chain — the registrar emits containers first, so this is a compiler
-            // defect and LOUD. A container is in its containee's own module (one source element).
+            // A containee whose container is unregistered would silently drop out of the GR4 cancel cascade
+            // and the ParentInstance chain: the registrar emits containers first, so this is a compiler
+            // defect and loud. A container is in its containee's own module (one source element).
             if (!stagedByPath.TryGetValue(parentPath, out var parent))
                 throw new InvalidOperationException(
                     $"program {name} registered before its container {parentPath} — the registrar emits containers first (kb/Work PB154)");
@@ -139,7 +139,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         finally { _admitting = null; }
         // A module that is not deployed, or whose file is damaged, has no version to refuse, and only a statement that executes one of its methods needs it
         // (ISO §2023:14.9.23.4 GR7b): from here on the CLR finds its stand-in. An application that composes its run unit itself
-        // was linked with every module it names (DESIGN-external-repository §15.5), and the switch removes this code from it.
+        // was linked with every module it names, and the switch removes this code from it.
         if (RuntimeFeatures.DynamicProbe)
         {
             string? problem = walk.Missing.Count > 0 ? ModuleStandIns.Supply(walk.Missing) : null;
@@ -153,10 +153,10 @@ internal sealed class ProgramCatalog(RunUnit owner)
             throw new InvalidOperationException(
                 $"module {registrar} registered while module {busy.Module} is registering: a registrar registers only its own units");
         try { Commit(registrar, Stage(registrar, register)); }
-        // EVERY registrar fault is the CALL's own condition (DESIGN-external-repository §11.2): "If the program cannot be
+        // Every registrar fault is the CALL's own condition: "If the program cannot be
         // located" (ISO §2023:14.9.4.4 GR3b) sets EC-PROGRAM-NOT-FOUND, and a program is located when it is registered in the run
-        // unit (docs/CONFORMANCE.md DOC-A.1-14 / -89), which a faulting registrar never achieves: Commit registers nothing of
-        // a module whose registrar failed. The classification is made HERE, once, so the probe, the emitted Main and a host
+        // unit (docs/conformance DOC-A.1-14 / -89), which a faulting registrar never achieves: Commit registers nothing of
+        // a module whose registrar failed. The classification is made here, once, so the probe, the emitted Main and a host
         // entry (which has no catch of its own) all see it.
         catch (Exception e) when (e is not CobolCallException)
         {
@@ -171,7 +171,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
 
     /// <summary>Accept the version and the data representation of a module and of every module its code names a type of, whatever it names there (a class, a
     /// factory, an interface, a method, an exception object): the CLR binds such a reference with no run-unit step of its own, so
-    /// a module compiled for another layout would run unchecked (DESIGN-external-repository §15.4). Each of
+    /// a module compiled for another layout would run unchecked. Each of
     /// <paramref name="references"/> is that module's own registration member, which states the versions and the options it was compiled with
     /// and, while the walk runs, registers nothing.</summary>
     private void Admit(AdmissionWalk walk, string registrar, string runtimeVersion, int callAbi, System.Reflection.Assembly module, Action[] references, SignEncoding? signEncoding)
@@ -237,7 +237,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         // environment shall identify the same kind of entity or item", and two source elements naming one externalized
         // name "refer to the same instance". A second module defining an outermost program or function under a name
         // another module already registered (as a program or as a function) is a second definition of that one
-        // instance, so the module is refused WHOLE: never a second node the outermost lookup would shadow, nor a
+        // instance, so the module is refused whole: never a second node the outermost lookup would shadow, nor a
         // half-registered module.
         var names = new HashSet<string>(ExternalizedNames.Comparer);
         foreach (var n in staged)
@@ -255,7 +255,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
                     $"module {registrar} registers the externalized name '{n.CallName}' twice: one name identifies one instance in a run unit (ISO §2023:8.3.2.2 GRL2.2");
         }
         // Once no outermost name repeats, no path does (OutermostPath roots each at its unique externalized name), so a
-        // repeated path is a module whose registrar did not form its paths through OutermostPath / ContainedPath: LOUD,
+        // repeated path is a module whose registrar did not form its paths through OutermostPath / ContainedPath: loud,
         // because committing it would replace another module's node.
         foreach (var n in staged)
             if (_byPath.TryGetValue(n.Path, out var other))
@@ -263,7 +263,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
                     $"module {registrar} registers the path '{n.Path}' module {other.Module} already registered: a path "
                     + "is formed by ProgramTable.OutermostPath / ContainedPath (kb/Work PB2843)");
         // Run-unit start = initial state for the unit's static data (§2023:14.6.2.3.2 case 1), and run-unit termination
-        // releases it (§2023:14.6.11 3/4/6) — both through the run unit's ONE static-storage adoption. A reset
+        // releases it (§2023:14.6.11 3/4/6), both through the run unit's one static-storage adoption. A reset
         // runs as it is adopted and may throw, so every unit's is adopted BEFORE any node is registered: a module whose
         // static reset fails has registered nothing.
         foreach (var n in staged)

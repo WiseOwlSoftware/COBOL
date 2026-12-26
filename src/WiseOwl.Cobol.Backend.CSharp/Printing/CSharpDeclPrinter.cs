@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S DECLARATIONS (kb/Work PB6838, PB6879; DESIGN-emit-tree.md sections 2 and 6): a <see cref="TypeDecl"/> as the C# type it states, member by member, each in the
+/// The C# printer's declarations: a <see cref="TypeDecl"/> as the C# type it states, member by member, each in the
 /// order the declaration holds them (<see cref="TypeDecl.Members"/>: declaration order, which C# reads; a run of members still written as text replays in place). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
 /// initializer); this class states how C# spells it: an access keyword, <c>static</c>, <c>readonly</c> and <c>sealed</c> by the member's own state, an explicit implementation as
 /// <c>Interface.Member</c> with no access, a nullable annotation as <c>?</c>, a get-only property as <c>{ get { … } }</c>, a constructor by its type's simple name. A record struct prints as <c>record struct</c>, whose
-/// <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c> and equality operators the C# compiler synthesizes (rule D8). A body prints through
+/// <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c> and equality operators the C# compiler synthesizes. A body prints through
 /// <see cref="CSharpStmtPrinter"/>, a field's initializer and an attribute's constants through <see cref="CSharpExprPrinter"/>.
 /// </summary>
 internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitMemberVisitor<bool>
@@ -21,7 +21,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(PropertyDecl n) { Property(n); return true; }
 
-    /// <summary>An auto-implemented property, <c>{ get; set; }</c> (kb/Work PB6912): C# makes its backing field and its two accessors.</summary>
+    /// <summary>An auto-implemented property, <c>{ get; set; }</c>: C# makes its backing field and its two accessors.</summary>
     bool IEmitMemberVisitor<bool>.Visit(AutoPropertyDecl n)
     {
         writer.Line($"{Access(n.Visibility)} {(n.IsStatic ? "static " : "")}{TypeText(n.Type, n.Nullability)} {n.Name} {{ get; set; }}");
@@ -32,7 +32,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
 
-    /// <summary>A type initializer (rule D24): <c>static C()</c> and its body.</summary>
+    /// <summary>A type initializer: <c>static C()</c> and its body.</summary>
     bool IEmitMemberVisitor<bool>.Visit(StaticConstructorDecl n)
     {
         writer.Line($"static {_typeNames.Peek()}()");
@@ -83,7 +83,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Line($"{Access(type.Visibility)} {kind} {type.Name}{bases}");
         writer.Line("{");
         writer.Indent();
-        // in declaration order, never by kind (kb/Work PB6902): C# numbers the members it synthesizes by their declaring member's position
+        // in declaration order, never by kind: C# numbers the members it synthesizes by their declaring member's position
         _typeNames.Push(type.Name);
         _kinds.Push(type.Kind);
         foreach (var member in type.Members) Member(member);
@@ -102,7 +102,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     private void Property(PropertyDecl p)
     {
-        // a by-reference return (kb/Work PB6902) writes its ref before the variable's type, which CSharpTypeText spells without one
+        // a by-reference return writes its ref before the variable's type, which CSharpTypeText spells without one
         string type = (p.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + TypeText(p.Type, p.Nullability);
         string head = p.ExplicitInterface is { } via
             ? $"{type} {expressions.InterfaceSpecifier(via)}.{p.Name}"
@@ -137,13 +137,13 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     private void Constructor(ConstructorDecl c)
     {
-        // a base call (rule D23) follows the parameter list, its arguments each at its parameter's typed target
+        // a base call follows the parameter list, its arguments each at its parameter's typed target
         string chained = c.Base is { } call ? $" : base({string.Join(", ", call.Args.Select(expressions.Target))})" : "";
         writer.Line($"{Access(c.Visibility)} {_typeNames.Peek()}({string.Join(", ", c.Parameters.Select(Parameter))}){chained}");
         CSharpStmtPrinter.Print(c.Body, writer, expressions);
     }
 
-    /// <summary>The C# modifier of a class member's virtual slot (rule D23), with its trailing space, or none for a direct member.</summary>
+    /// <summary>The C# modifier of a class member's virtual slot, with its trailing space, or none for a direct member.</summary>
     private static string SlotModifier(MethodSlot slot) => slot switch
     {
         MethodSlot.Direct => "",
@@ -153,10 +153,10 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         _ => throw new InvalidOperationException($"the C# printer prints the slot {slot} only as an interface's contract"),
     };
 
-    /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c>, <c>ref</c> or <c>out</c>, its type and name, and its default.</summary>
+    /// <summary>A parameter: its attributes (<c>[A]</c> before it), <c>params</c>, <c>ref</c> or <c>out</c>, its type and name, and its default.</summary>
     private string Parameter(ParameterDecl p) => Parameter(p, expressions);
 
-    /// <summary>A parameter as <see cref="Parameter(ParameterDecl)"/> prints it, for a declaration printed outside a type (a local function, kb/Work PB6907).</summary>
+    /// <summary>A parameter as <see cref="Parameter(ParameterDecl)"/> prints it, for a declaration printed outside a type (a local function).</summary>
     internal static string Parameter(ParameterDecl p, CSharpExprPrinter expressions) =>
         string.Concat(p.Attributes.Select(a => Attribute(a, expressions, ""))) + (p.Attributes.IsEmpty ? "" : " ")
         + (p.IsParams ? "params " : "") + p.RefKind switch { EmitRefKind.Ref => "ref ", EmitRefKind.Out => "out ", _ => "" } + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");

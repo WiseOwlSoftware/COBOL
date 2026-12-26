@@ -11,16 +11,16 @@ using Core = CobolParserCore;
 /// reference to its result is read.</summary>
 internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext host)
 {
-    // ── THE DIAGNOSTIC-FREE PROBE OF THE METHODS AN INVOCATION ACTIVATES ─────────────────────
+    // ── The diagnostic-free probe of the methods an invocation activates ─────────────────────
 
-    /// <summary>⛔ THE METHODS AN INLINE METHOD INVOCATION ACTIVATES, SELECTED WITHOUT BINDING OR REPORTING ANYTHING, so a
+    /// <summary>The methods an inline method invocation activates, selected without binding or reporting anything, so a
     /// statement-level question may ask it (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>) as
     /// <see cref="IntrinsicBinder.SignatureOf(Core.FunctionCallContext)"/> answers it for a function. One method per segment,
     /// in order: each segment's identifier-1 is the previous segment's temporary (§2023:8.4.3.1.3 SR1), whose description is
     /// the RETURNING item of the method that segment invoked (§2023:8.4.3.4.4 GR1b), and the first segment's is the written
     /// receiver's (<see cref="ProbedRoster(Core.ObjectReferenceAtomContext)"/>). The list stops at the first segment whose
-    /// roster or method the probe cannot select — a universal receiver (dynamic, and SR2's refusal inline), a description
-    /// through a parameter-name (each expansion's), a method name that is no literal, a method the roster lacks — and the
+    /// roster or method the probe cannot select, a universal receiver (dynamic, and SR2's refusal inline), a description
+    /// through a parameter-name (each expansion's), a method name that is no literal, a method the roster lacks, and the
     /// binder's own refusals speak when the invocation is bound.</summary>
     internal IReadOnlyList<OoMethodSymbol> InvokedMethodsOf(Core.InlineMethodInvocationContext imi)
     {
@@ -39,8 +39,8 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>The method an INVOKE statement activates, selected as <see cref="InvokedMethodsOf"/> selects an inline
-    /// segment's — the same receiver, the same roster, the same externalized name (§2023:8.4.3.4.4 GR1 defines the inline form
-    /// as this statement) — or null where the probe cannot select it, identifier-2 included (SR7: a universal receiver's
+    /// segment's, the same receiver, the same roster, the same externalized name (§2023:8.4.3.4.4 GR1 defines the inline form
+    /// as this statement), or null where the probe cannot select it, identifier-2 included (SR7: a universal receiver's
     /// method is chosen at run time).</summary>
     internal OoMethodSymbol? InvokedMethodOf(Core.InvokeStatementContext inv)
     {
@@ -53,7 +53,7 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
             : null;
     }
 
-    /// <summary>The roster an inline invocation's RESULT selects when it is itself a receiver (<c>INVOKE A :: "M" "N"</c>):
+    /// <summary>The roster an inline invocation's result selects when it is itself a receiver (<c>INVOKE A :: "M" "N"</c>):
     /// its last method's RETURNING item's (§2023:8.4.3.4.4 GR1b), only when every segment was selected.</summary>
     private MethodRoster? ProbedResultRoster(Core.InlineMethodInvocationContext imi) =>
         InvocationResultOf(imi) is { } returned ? ProbedRoster(returned) : null;
@@ -67,8 +67,8 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
 
     /// <summary>The roster a written receiver selects, read without binding it, in <see cref="InvokeBinder.OoBindByReceiver"/>'s order:
     /// an object-view's last AS phrase (<see cref="ViewRoster"/>); SELF, SUPER and <c>object-class-name-1 OF SUPER</c> through
-    /// the ONE search root (<see cref="PredefinedObjectRules.OoPredefinedSearchRoot"/>, not reporting) over the containing method's factory or
-    /// instance interface (§2023:14.9.23.3 SR4 f)–i)); a function-identifier's RETURNING item (§2023:8.4.3.2.4 GR1); a data
+    /// the one search root (<see cref="PredefinedObjectRules.OoPredefinedSearchRoot"/>, not reporting) over the containing method's factory or
+    /// instance interface (§2023:14.9.23.3 SR4 f)-i)); a function-identifier's RETURNING item (§2023:8.4.3.2.4 GR1); a data
     /// item's description; and a class-name, whose factory interface it invokes (§2023:14.9.23.4 GR2). Null for NULL and for
     /// a receiver no roster answers.</summary>
     private MethodRoster? ProbedRoster(Core.ObjectReferenceAtomContext atom)
@@ -94,7 +94,7 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
             ? MethodRoster.Of(root, host.OoInFactory)
             : null;
 
-    /// <summary>The roster an object reference described as <paramref name="item"/> selects (§2023:14.9.23.3 SR4 a)–e)):
+    /// <summary>The roster an object reference described as <paramref name="item"/> selects (§2023:14.9.23.3 SR4 a)-e)):
     /// an interface's prototype closure, or a class's (or ACTIVE-CLASS's) factory or instance interface by its FACTORY phrase.
     /// Null for a universal reference, one described through a parameter-name, and any item that is no object reference.</summary>
     private MethodRoster? ProbedRoster(DataItem item)
@@ -129,8 +129,8 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
             : (found.Class, null, last.FACTORY() is not null);
     }
 
-    /// <summary>literal-1 of an invocation as the probe reads it — the written literal, or the constant-name spelling it
-    /// (§2023:13.10.3 SR2) — FORMED as the binder forms it (DOC-A.1-68), or null for a word that spells no literal and for a
+    /// <summary>literal-1 of an invocation as the probe reads it, the written literal, or the constant-name spelling it
+    /// (§2023:13.10.3 SR2), formed as the binder forms it (DOC-A.1-68), or null for a word that spells no literal and for a
     /// zero-length name. A concatenation is folded by <see cref="ConcatFolder.Peek"/>, which reports nothing.</summary>
     private string? ProbedMethodName(LiteralOperandBinder.LiteralAlias? alias, Core.LiteralContext? literal) =>
         (alias is { } spelled ? host.InvokeOperand.OoMethodNameOf(spelled) : host.InvokeOperand.OoMethodNameOf(literal, probe: true)) is { Length: > 0 } name

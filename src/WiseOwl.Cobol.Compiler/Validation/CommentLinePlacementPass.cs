@@ -12,19 +12,19 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE PLACE COBOL-85'S PLACEMENT OF COMMENT LINES IS ASKED. "A comment line can appear as any line in a source program
+/// The one place COBOL-85'S placement of comment lines is asked. "A comment line can appear as any line in a source program
 /// after the Identification Division header and as any line in library text of a COBOL library" (§1985:IV.7.2.4 p1), so a
 /// comment line written in the source before a program's header is outside the 1985 reference format, while a blank line "can
 /// appear anywhere in the source program" (§1985:IV.7.2.3 p1). COBOL-2002 lifted the restriction: "A comment line may be written
 /// as any line of a compilation group" (§2002:6.2.6.1 p1), as 2014 and 2023 do.
-/// <para>WiseOwl COBOL ACCEPTS such a line at 85, as every other COBOL-85 compiler does, and that acceptance is a nonstandard
+/// <para>WiseOwl COBOL accepts such a line at 85, as every other COBOL-85 compiler does, and that acceptance is a nonstandard
 /// extension (§1985:I.1.5.2.5.2: "An implementation that includes language elements in addition to [those] for which support is
 /// claimed meets the requirements of Standard COBOL"), the register row <see cref="ExtensionIds.CommentLineBeforeIdentificationHeader"/>
-/// (docs/CONFORMANCE.md §3.2). The same paragraph requires "a warning mechanism, which optionally may be invoked by the user at
+/// (docs/conformance §3.2). The same paragraph requires "a warning mechanism, which optionally may be invoked by the user at
 /// compile time", and that is <c>--flag-extensions</c>: this pass names each run of such lines through
 /// <see cref="EditionContext.Extension(string, string)"/>, once per program, at the run's first line. From COBOL-2002 the row is no
 /// extension (<see cref="NonstandardExtension.StandardFrom"/>) and the pass asks nothing.</para>
-/// <para>WHERE THE HEADER IS. A program's header is the first token of its IDENTIFICATION DIVISION (a 1985 program has the header:
+/// <para>where the header is. A program's header is the first token of its IDENTIFICATION DIVISION (a 1985 program has the header:
 /// its absence is the 2002 relaxation <c>identification-header-optional-2002</c>, refused at 85). The lines judged are those of the
 /// main source file after the previous program of the compilation group ends (or from the file's first line) and before the
 /// header. A header that a COPY statement brings in from library text stands, in the source, at the COPY statement: the comment
@@ -52,7 +52,7 @@ internal static class CommentLinePlacementPass
         }
     }
 
-    /// <summary>The main source file's line at or before RESULTANT line <paramref name="resultantLine"/>: the header's own line when
+    /// <summary>The main source file's line at or before resultant line <paramref name="resultantLine"/>: the header's own line when
     /// it is written in the source, else the line of the COPY statement whose library text brought it in.</summary>
     private static SourceOrigin? SourceLineAtOrBefore(EditionContext edition, int resultantLine)
     {

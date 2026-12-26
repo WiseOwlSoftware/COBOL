@@ -8,14 +8,14 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE INVALID PAIRS OF THE THREE COMBINATION TABLES THAT THE EXPRESSION TIERS REFUSE, NAMED. ISO §2023:8.8.1.2
+/// <summary>The invalid pairs of the three combination tables that the expression tiers refuse, named. ISO §2023:8.8.1.2
 /// Table 3 (arithmetic expressions), §2023:8.8.2 Table 4 (boolean expressions) and §2023:8.8.4.11.3 Table 5 (conditions)
 /// each state which symbol may immediately follow which. The grammar's tiers refuse an operator or a right parenthesis
 /// written where a table gives '—', so those cells arrive as syntax errors at the second symbol of the pair; this names the pair
 /// and the table of the edition compiled at (COBOL1719, the code of the cells the tiers admit, which
 /// <see cref="ArithmeticFormationRules"/> screens). One rule over the tokens for the three tables, because the cells are the same:
 /// after a binary operator, a unary operator or a left parenthesis neither a binary operator nor a right parenthesis may stand.
-/// <para>A binary operator that BEGINS an expression (<c>COMPUTE B = B-AND A</c>, <c>IF OR A = 1</c>) breaks the rule beside the
+/// <para>A binary operator that begins an expression (<c>COMPUTE B = B-AND A</c>, <c>IF OR A = 1</c>) breaks the rule beside the
 /// table: §2023:8.8.1.2 GR5 for arithmetic, §2023:8.8.2 SR1 for boolean, and for conditions the table's own column "May element be
 /// first?". It is named after a word or symbol that an expression always follows.</para>
 /// <para>The remaining '—' cells (an operand or a unary operator after an operand or a right parenthesis) end the statement

@@ -12,23 +12,23 @@ using static WiseOwl.Cobol.Lowering.PublishedRecordShape;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE PUBLISHED RECORD STRUCT (DESIGN-external-repository §4.3, the host-type table's group rows): the
-/// .NET type a host entry presents for a GROUP formal or RETURNING item, rendered from the formal's DESCRIPTION. One
+/// The published record struct (the host-type table's group rows): the
+/// .NET type a host entry presents for a GROUP formal or RETURNING item, rendered from the formal's description. One
 /// property per named subordinate in its host type (<see cref="HostSurface.TypeOf"/>), a nested record struct per
 /// subordinate group, an array for OCCURS; a REDEFINES subordinate is not a member (the record is the first description;
 /// its other views are the image's), and FILLER is no member either.
-/// <para>⛔ <b>THE GEOMETRY IS THE STORAGE LAYOUT'S, NEVER RE-DERIVED.</b> Every member's place in the record image is
-/// <see cref="BitLayout.ChildStarts"/>, the one §2023:8.5.1.6.3 placement walk — in BITS, so a USAGE BIT member that shares a
-/// byte is placed exactly as the program places it, and a REDEFINES view starts at its target — which is also the walk
-/// the binder's class offsets (a group FORMAL is an area, read through windows) and the record-struct image codec (a
+/// <para><b>The geometry is the storage layout's, never re-derived.</b> Every member's place in the record image is
+/// <see cref="BitLayout.ChildStarts"/>, the one §2023:8.5.1.6.3 placement walk (in bits, so a USAGE BIT member that shares a
+/// byte is placed exactly as the program places it, and a REDEFINES view starts at its target) which is also the walk
+/// the binder's class offsets (a group formal is an area, read through windows) and the record-struct image codec (a
 /// RETURNING group is a record struct) are laid out by; an occurrence's stride is <see cref="BitLayout.StrideBits"/>, the
 /// one subscript stride. A group formal has no internal record struct whose member walk the published struct could
-/// share, so it is rendered here, from the description, over that geometry (DESIGN-external-repository §4.3).</para>
-/// <para>⛔ <b>ITS DOOR RULES ARE THE ENTRY'S.</b> Composing the image lands every member through <c>HostLanding</c> exactly
+/// share, so it is rendered here, from the description, over that geometry.</para>
+/// <para><b>its door rules are the entry's.</b> Composing the image lands every member through <c>HostLanding</c> exactly
 /// as an elementary formal is landed (loss refused with the member named, null refused, an array of the wrong length
 /// refused); decoding runs the one validity rule (<c>HostLanding.TryDecode</c>, the class test NUMERIC) on every numeric
-/// member, and a record any member of which fails it is not decoded at all. Positions no member covers — FILLER, the tail
-/// of a REDEFINES view longer than the first description — keep the content <c>FromImage</c> (or the entry's write-back)
+/// member, and a record any member of which fails it is not decoded at all. Positions no member covers (FILLER, the tail
+/// of a REDEFINES view longer than the first description) keep the content <c>FromImage</c> (or the entry's write-back)
 /// read, so an image round-trips; a record the host constructs holds spaces there (the content of a group MOVE SPACES).</para>
 /// </summary>
 /// <param name="b">The host entry's builder: the record is a <see cref="TypeDecl"/> nested in the entry class.</param>
@@ -62,7 +62,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         public bool Holds => HoldsComponents(Item);
     }
 
-    // ── the record as emit-tree nodes (kb/Work PB6912 step 3: a TypeDecl record struct, nested in the host entry class) ─────────────────────────────────────
+    // ── the record as emit-tree nodes (a TypeDecl record struct, nested in the host entry class) ─────────────────────────────────────
 
     private static readonly PrimitiveType Long = new(Primitive.Int64), Char = new(Primitive.Char);
     private static readonly ArrayType StrArray = new(Str);
@@ -232,12 +232,12 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         return b.Stamp(new MethodDecl("__TryGet", p.Declared, Bool, Nullability.Oblivious, true, Visibility.Internal, b.Block([.. body]), []));
     }
 
-    /// <summary>⛔ THE CELL AREA OF A PUBLISHED RECORD HOLDING REFERENCES (DESIGN-external-repository §4.3's last host-type row): the storage the CALL
+    /// <summary>The cell area of a published record holding references (DESIGN-external-repository §4.3's last host-type row): the storage the CALL
     /// lane passes a group whose pointers and object references ride managed slots, and the one the activated program's formal is laid over (ISO §2023:14.2.3 GR8): "operates
-    /// as if the formal parameter occupies the same storage area as the argument"). <c>__Area</c> builds it and <c>__TryGetArea</c> reads it back, at the published ROOT only.
+    /// as if the formal parameter occupies the same storage area as the argument"). <c>__Area</c> builds it and <c>__TryGetArea</c> reads it back, at the published root only.
     /// <para>A record with no variable-length component is the landed image with each reference in its slot (<c>__PutSlots</c>). A VARIABLE-LENGTH record also holds its
     /// components in the cell's component slots (<c>StorageCell.DynAt</c> / <c>DynTableAt</c>, numbered from zero in the scope), and these are composed, never re-derived: the
-    /// cell starts as the DESCRIPTION'S fresh cell (<c>__fresh</c>, the factory <c>DataEmitter.FreshArea</c> states for the formal — its dynamic-capacity tables present at
+    /// cell starts as the description's fresh cell (<c>__fresh</c>, the factory <c>DataEmitter.FreshArea</c> states for the formal, its dynamic-capacity tables present at
     /// their FROM capacity with the element recipe a later statement creates occurrences from, §2023:8.5.1.9.5), the record's carrier (<c>__Var</c>, the one landing of
     /// every component) is distributed into it (<c>StorageCell.StoreVarGroupAt</c>, the store a formal's copy-in makes), and the references are set on top
     /// (<c>__PutSlots</c>), a dynamic-capacity table's element cells included, because a reference is no part of the carrier. Reading is the inverse walk: the cell's
@@ -280,7 +280,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// <summary>The element shapes of a table of variable-length elements (<c>CellGroupShape?[]</c>), or null when no component has one.</summary>
     private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) => CellLayoutNodes.Shapes(b, shapes);
 
-    /// <summary>The image of a record the host constructed, before its members are landed: spaces, the content a group MOVE SPACES leaves — as national spaces in a
+    /// <summary>The image of a record the host constructed, before its members are landed: spaces, the content a group MOVE SPACES leaves, as national spaces in a
     /// national group, and zero bits in a bit group.</summary>
     private EmitExpr BlankImage(DataItem group, int width) => group.GroupUsage switch
     {
@@ -342,15 +342,15 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private EmitExpr Characters(DataItem leaf, EmitExpr storage) =>
         NationalWindow.PositionsOf(leaf) is { } positions ? b.Call(RuntimeRefs.NationalImage.ReadWindow, null, storage, I(0), I(positions)) : storage;
 
-    /// <summary>⛔ THE CARRIER OF A VARIABLE-LENGTH RECORD (ISO §2023:8.5.1.12; DESIGN-external-repository §4.3): a group with dynamic-length items or dynamic-capacity tables
+    /// <summary>The carrier of a VARIABLE-LENGTH record (ISO §2023:8.5.1.12): a group with dynamic-length items or dynamic-capacity tables
     /// crosses as the CALL lane's carrier of its description (<c>CobolVarGroup</c>), never as an image, because those components have none: "all
     /// dynamic-length elementary items are considered to be of zero length" in its byte accounting (§2023:8.5.1.12.3). The record composes the carrier in the description's
     /// own shape, so the activated program's formal takes it as a COBOL argument of the same description (<c>CobolArgAdapt.VarGroup</c>): its FIXED RUN is the landed image
     /// with each table's reservation cut out (<c>VarGroupRunCodec.RunOf</c>, the one fixed-run rule a cell-backed group's carrier is built by too), and its components, in the
     /// order <see cref="CellComponents"/> numbers them, are each dynamic-length item's landed content (<c>HostLanding.LandVariable</c>, up to its maximum size) and each
-    /// dynamic-capacity table's occurrences — their images concatenated, or, for a table whose elements are themselves variable-length groups, the occurrences' own
-    /// carriers (<c>VarComponent.Elements</c>). A table's array is its current capacity (<c>HostLanding.RequireCapacity</c>). A SCOPE root — the
-    /// published record, or one element of a dynamic-capacity table, whose element is a scope of its own — has <c>__Var</c> and the carrier's <c>__TryGet</c>; every
+    /// dynamic-capacity table's occurrences, their images concatenated, or, for a table whose elements are themselves variable-length groups, the occurrences' own
+    /// carriers (<c>VarComponent.Elements</c>). A table's array is its current capacity (<c>HostLanding.RequireCapacity</c>). A scope root (the
+    /// published record, or one element of a dynamic-capacity table, whose element is a scope of its own) has <c>__Var</c> and the carrier's <c>__TryGet</c>; every
     /// record that holds components has <c>__PutDyn</c> and <c>__TryGetDyn</c> over its sub-range of its scope's components.</summary>
     private IEnumerable<MethodDecl> EmitVar(PublishedRecordMethods r, ModuleType self, DataItem group, List<Member> members, List<(DataItem Item, int At)> components,
         bool scopeRoot, int width)
@@ -403,7 +403,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         var me = This(self);
         if (m.Item is { IsElementary: true, IsDynamicLength: true })
         {
-            // The carrier's component is the item's IMAGE (GroupImageCodec.CurrentMemberImage): a NATIONAL item's landed text rides it as its UTF-16BE bytes, the form
+            // The carrier's component is the item's image (GroupImageCodec.CurrentMemberImage): a NATIONAL item's landed text rides it as its UTF-16BE bytes, the form
             // its cell's slot holds.
             EmitExpr landed = b.Call(RuntimeRefs.HostLanding.LandVariable, null, Get(r, m, me), I(m.Item.DynMaxSize), Flag(m.Item.Pic!.Category is PicCategory.Boolean),
                 p["__parameter"], Name(path));
@@ -480,7 +480,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                     : b.Call(RuntimeRefs.CobolVarGroup.Occurrences, null, b.Call(RuntimeRefs.CobolVarGroup.Dyn, p["__v"], At()), I(m.Item.ByteWidth))),
                 Set(r, m, result, b.NewArray(m.ArrayElement, b.ArrayLength(Ld(o)))),
             };
-            // An element holding references is read from its ELEMENT CELL (a scope of its own): the carrier holds no reference.
+            // An element holding references is read from its element cell (a scope of its own): the carrier holds no reference.
             bool cells = HoldsSlots(m.Item);
             Local? ec = null;
             if (cells)
@@ -540,7 +540,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         }
         if (m.Item.IsDynamicTable)
         {
-            // A dynamic-capacity table whose elements hold references: each ELEMENT CELL is a scope of its own (its slots are numbered and offset from zero), and holds the
+            // A dynamic-capacity table whose elements hold references: each element cell is a scope of its own (its slots are numbered and offset from zero), and holds the
             // element's references. The table is the one the carrier's store formed (__Area), at the array's length.
             var t = b.NewLocal("__t", CellSpan);
             EmitExpr ElementCell(Local i) => b.Load(b.DerefAt(b.Call(RuntimeRefs.Span_1.get_Item.On(Cell), b.AddressOf(b.LocalAt(t)), Ld(i))));
@@ -603,7 +603,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>One elementary member's landing into the image buffer <paramref name="buffer"/> at bit position <paramref name="at"/>: the landing an elementary formal of its
-    /// description gets (<c>HostLanding</c>), written in the member's storage form — a numeric item's record image under its profile, a national item's UTF-16BE bytes, a bit
+    /// description gets (<c>HostLanding</c>), written in the member's storage form, a numeric item's record image under its profile, a national item's UTF-16BE bytes, a bit
     /// item's boolean positions spliced into a shared byte.</summary>
     private EmitStmt PutLeaf(DataItem leaf, HostType type, EmitExpr value, EmitExpr at, EmitExpr member, EmitExpr buffer, EmitExpr parameter)
     {

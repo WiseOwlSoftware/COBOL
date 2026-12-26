@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// The writer seam over System.Reflection.Metadata's <c>MetadataBuilder</c> and <c>ManagedPEBuilder</c> (kb/Work PB6834;
-/// DESIGN-backend-abstraction section 3.5). It writes exactly what the <see cref="IlFinishedModule"/> states:
+/// The writer seam over System.Reflection.Metadata's <c>MetadataBuilder</c> and <c>ManagedPEBuilder</c>.
+/// It writes exactly what the <see cref="IlFinishedModule"/> states:
 /// <list type="number">
 /// <item>the rows are planned first (<see cref="SrmRowPlan"/>), from the seam's order;</item>
 /// <item>the Module and Assembly rows, the assembly references in the seam's order, then <c>&lt;Module&gt;</c> and every
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// (<see cref="IlAttributeBlob"/>, the one encoding both writers store); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
 /// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it
 /// <see cref="IlFinishedModule.PdbFileName"/> (CodeView, PDB checksum and Reproducible entries);</item>
-/// <item>the identity is DETERMINISTIC: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
+/// <item>the identity is deterministic: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
 /// module's MVID is the PE content id's GUID, so one module gives the same bytes on every run.</item>
 /// </list>
 /// The module was checked once, by <see cref="IlModule.Finish"/> (<see cref="IlModuleValidator"/>), so every datum has an

@@ -6,17 +6,17 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ A LOCK FILE THAT IS HELD AND GIVEN BACK IN PLACE, for a holder that takes and gives back one byte once per statement
+/// A lock file that is held and given back in place, for a holder that takes and gives back one byte once per statement
 /// (<see cref="SidecarRegionLocks.ParkingForPath"/>) on a host whose share modes are mandatory (Windows,
 /// <see cref="HostFile.ShareModesAreMandatory"/>). A parked plain holder costs two renames of its file per statement, and a rename
 /// is a journaled metadata operation under the volume's lock and every filter on the path: SQ214A's 4,000 WRITEs made about
 /// 8,000 of them, and in a gate that saturates the volume each took long enough that the program was killed after 120 s
 /// (five captured stacks of the killed programs, every one inside the rename). This holder renames nothing after its publication.
-/// <para><b>Two bytes, both locked EXCLUSIVELY through the holder's own handle, which is opened with every share mode.</b> Byte 0
-/// is the holder's LIFE: locked from before publication until the handle closes, so the kernel drops it with a killed process
-/// and a prober reads a file whose byte 0 is free as <see cref="HostFile.LockFileState.Dead"/>, to be swept. Byte 1 is the HOLD:
+/// <para><b>Two bytes, both locked exclusively through the holder's own handle, which is opened with every share mode.</b> Byte 0
+/// is the holder's life: locked from before publication until the handle closes, so the kernel drops it with a killed process
+/// and a prober reads a file whose byte 0 is free as <see cref="HostFile.LockFileState.Dead"/>, to be swept. Byte 1 is the hold:
 /// locked while the byte it stands for is held, unlocked (<see cref="Release"/>) when it is given back and locked again
-/// (<see cref="Hold"/>) when it is taken. A prober opens the file with every share mode and READS the two bytes
+/// (<see cref="Hold"/>) when it is taken. A prober opens the file with every share mode and reads the two bytes
 /// (<see cref="Read"/>): a lock a handle holds is mandatory, so a read of a locked byte through another handle is refused with
 /// ERROR_LOCK_VIOLATION, and the probe takes no lock of its own that could make a holder's lock attempt lose. Byte 0 readable:
 /// Dead. Byte 0 refused and byte 1 refused: Live, a holder. Byte 0 refused and byte 1 readable: Idle, alive and holding nothing.</para>

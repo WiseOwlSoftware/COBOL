@@ -22,20 +22,20 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
     private readonly EntryClauseReader _reader = new(host);
 
     /// <summary>Bind a run of data-description entries (a WORKING-STORAGE section or one FD's records) into the
-    /// storage forest. Returns the new top-level (01/77) items, in order — the
+    /// storage forest. Returns the new top-level (01/77) items, in order: the
     /// caller (an FD) needs them to model the shared record area. <paramref name="section"/> names the DATA DIVISION
-    /// section the run belongs to — consumed by the section-scoped placement rules (CONSTANT RECORD §2023:13.18.15.3 SR1).</summary>
+    /// section the run belongs to: consumed by the section-scoped placement rules (CONSTANT RECORD §2023:13.18.15.3 SR1).</summary>
     internal List<DataItem> BindEntries(IReadOnlyList<Core.DataDescriptionEntryContext> entries, CsNameScope rootNames,
         EntrySection section = EntrySection.WorkingStorage) =>
         new EntryRunWalk(_d, entries, rootNames, section).Walk();
 
     /// <summary>Bind <paramref name="record"/> now, out of source order (<see cref="DescriptionDemand.BindLaterRecords"/>), in the unit's root
-    /// name scope: ONE record bound ahead of its section's walk because a constant's value needed its length. Its roots are returned but not
+    /// name scope: one record bound ahead of its section's walk because a constant's value needed its length. Its roots are returned but not
     /// yet added to the forest; the section walk places them at their source position (<see cref="DescriptionDemand.TakePreboundRecord"/>).</summary>
     internal List<DataItem> BindRecordOutOfOrder(IReadOnlyList<Core.DataDescriptionEntryContext> record, EntrySection section) =>
         new EntryRunWalk(_d, record, _d.RootNames, section) { OutOfOrder = true }.Walk();
 
-    /// <summary>Bind ONE entry and its subordinates, of a record whose walk is in progress, ahead of that walk under <paramref name="parent"/>
+    /// <summary>Bind one entry and its subordinates, of a record whose walk is in progress, ahead of that walk under <paramref name="parent"/>
     /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>): the run's first item links to that parent, and the walk attaches it at
     /// its source position (<see cref="DescriptionDemand.TakePreboundEntry"/>).</summary>
     internal void BindEntriesAheadOfWalk(IReadOnlyList<Core.DataDescriptionEntryContext> entries, EntrySection section, DataItem parent) =>
@@ -66,15 +66,15 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
         if (clauses.PictureText is not null && Symbols.Constants.UnitHasConstants)
             clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where);
-        // The WRITTEN character-string, kept for the rules that cannot run until the forest is complete
-        // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText), before the SR8 recovery clears it.
+        // The written character-string, kept for the rules that cannot run until the forest is complete
+        // (§2023:13.18.60.4 GR1's inherited usage, DataItem.PictureText), before the SR8 recovery clears it.
         string? writtenPicture = clauses.PictureText;
         bool descriptionRefused = _d.UsageClauses.ScreenPictureless(clauses, usage);
 
-        // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
-        // resolves to a class or an interface — in the REFERRING SOURCE ELEMENT's scope (§2023:8.4.6.4), through
-        // the one funnel OoNameResolution.Resolve — whether FACTORY/ONLY are admissible on that
-        // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream ASKS this
+        // The §2023:13.18.60.2 description, adjudicated once: which alternative was written, whether the name
+        // resolves to a class or an interface, in the referring source element's scope (§2023:8.4.6.4), through
+        // the one funnel OoNameResolution.Resolve, whether FACTORY/ONLY are admissible on that
+        // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream asks this
         // descriptor.
         if (usage.Usage is Usage.ObjectReference)
             usage.ObjectReference = _d.Oo.BindObjectRefDescriptor(usage.Clause?.usageKeyword()?.objectReferenceUsage(), clauses.Where, section);
@@ -85,16 +85,16 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         var pic = clauses.PictureText is not null ? AnalyzePicture(clauses, usage, usageOfGroup) : _d.UsageClauses.PictureOfUsage(usage);
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
-        // THE VALUE-CLAUSE LITERAL SCREEN — one funnel, every format (see ScreenValueLiteral). The format-2
-        // (table) literals ride the SAME call from ScreenTableValueLiterals, per occurrence, and the
-        // SUBJECT the SR4/SR5/SR10 sentences are written against travels with the literal —
-        // here an ELEMENTARY item, whose size is null for a DYNAMIC LENGTH / ANY LENGTH subject (its PICTURE
+        // The VALUE-CLAUSE literal SCREEN: one funnel, every format (see ScreenValueLiteral). The format-2
+        // (table) literals ride the same call from ScreenTableValueLiterals, per occurrence, and the
+        // subject the SR4/SR5/SR10 sentences are written against travels with the literal,
+        // here an elementary item, whose size is null for a DYNAMIC LENGTH / ANY LENGTH subject (its PICTURE
         // indicates a class and no size).
         if (clauses.RawValue is { } raw && pic is not null)
             clauses.RawValue = _d.ValueLiterals.ScreenValueLiteral(pic, raw, clauses.Where,
                 ValueSubject.ForElementary(pic, clauses.IsDynamicLength, clauses.IsAnyLength, implicitPicture: false));
         _d.EntryPlacement.ScreenConstantRecord(clauses);
-        // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2) — read by the ONE reading the file
+        // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2): read by the one reading the file
         // description entry shares (ExternalizedName.AsLiteralOf), screened by §2023:13.18.22.3 SR3. A
         // violation clears the name rather than failing the entry: §2023:13.18.22.4 GR5's second sentence then
         // externalizes the record under its own data-name.
@@ -121,25 +121,25 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
     /// <summary>The rules of the entry's description once it is known: the digit positions of the PICTURE, the edition of the usage, and the
     /// SIGN clause beside a LOCALE phrase. Returns the description the entry keeps.
     /// <para>USAGE … WITH NO SIGN is not asked here: its effect and its §2023:13.18.40.3 SR31 screen are written against the item the phrase
-    /// APPLIES TO, and §2023:13.18.60.4 GR1 makes that "each elementary item in the group" whenever the clause is written at a
+    /// applies to, and §2023:13.18.60.4 GR1 makes that "each elementary item in the group" whenever the clause is written at a
     /// group level, which is known once the forest is complete (UsageInheritancePass → ApplyEffectiveNoSign; the phrase travels there on
     /// <see cref="DataItem.OwnNoSign"/>). The SIGN clause's subject (§2023:13.18.52.3 SR1/SR2) is CheckSignClauses', post-forest.</para></summary>
     private PicInfo? ScreenPicture(EntryClauses clauses, EntryUsage usage, PicInfo? pic)
     {
-        // §2023:13.18.40.3 SR14: the 1–31 (18 at COBOL-85) cap is measured against DIGIT POSITIONS, not just the '9' count —
+        // §2023:13.18.40.3 SR14: the 1-31 (18 at COBOL-85) cap is measured against digit positions, not just the '9' count,
         // a numeric-edited Z(11)9(8) is 19 positions and Z(35) is 35 (Digits=0).
         // SR14 reaches category numeric and FIXED-POINT numeric-edited items; the floating-point form's
         // capacity is SR15's 1..36 significand digits, checked by the analyzer (DigitPositions is 0 there).
-        // A refused count leaves the entry a recovery profile, so no later rule refuses the same mistake again (kb/Work PB7360).
+        // A refused count leaves the entry a recovery profile, so no later rule refuses the same mistake again.
         if (clauses.PictureText is not null && pic is not null
             && _d.ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{clauses.Name}' (PICTURE {clauses.PictureText})"))
             pic = PicInfo.Recovery(pic.Length);
         // A picture-less usage the edition lacks binds as a refused description, as Analyze binds a PICTURE the edition lacks.
         if (pic is not null)
             pic = DataDescriptionGates.RefuseIfUnavailable(pic, usage.Keyword is not null ? usage.Usage : null, Edition);
-        // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
+        // §2023:13.16.3 SR19: the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
         // representation is the LOCALE's (§2023:13.18.40.5 GR13). The SCREEN description twin (§2023:13.17.3 SR9) rides the
-        // screen arm; a REPORT GROUP entry carries NO such rule (§2023:13.15.3) and the pair is legal there.
+        // screen arm; a REPORT GROUP entry carries no such rule (§2023:13.15.3) and the pair is legal there.
         if (pic is { LocaleEdit: not null } && clauses.OwnSign is not null)
             Edition.Error(DiagnosticArms.SignClauseWithLocalePicture.SignClauseNotSpecifiedWhenLocale, clauses.Where);
         return pic;
@@ -157,7 +157,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             WrittenName = clauses.IsFiller ? null : clauses.Name,
             ClrName = clauses.ClrName,
             Pic = pic,
-            // The profile above came from the USAGE, not from a PICTURE character-string — §2023:13.18.60.4 GR1 gives
+            // The profile above came from the USAGE, not from a PICTURE character-string: §2023:13.18.60.4 GR1 gives
             // it to the elementary items under this entry rather than to the entry itself when the entry turns
             // out to be a group, which UsageInheritancePass decides once the forest is complete.
             PicIsUsageSynthesized = clauses.PictureText is null && pic is not null,
@@ -165,7 +165,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             Pending = pending,
             OwnSign = clauses.OwnSign,
             OwnUsage = usage.Keyword is not null ? usage.Usage : null,
-            // The WITH NO SIGN phrase of that clause (§2023:13.18.60.2) rides WITH it — §2023:13.18.60.4 GR1 applies the
+            // The WITH NO SIGN phrase of that clause (§2023:13.18.60.2) rides WITH it: §2023:13.18.60.4 GR1 applies the
             // clause, phrase included, to each elementary item in the group. ScreenUsagePhrases
             // keeps it only when the usage admits it, so a refused phrase never goes on to change a width.
             OwnNoSign = usage.Phrases.NoSign,
@@ -175,14 +175,14 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             RedefinesTargetWritten = clauses.RedefinesTargetName is not null && clauses.RedefinesWritten?.cobolWord() is { } targetWord
                 ? CobolWordRule.WrittenSpelling(targetWord, clauses.RedefinesTargetName)
                 : null,
-            GroupUsage = pic is null ? clauses.GroupUsage : GroupUsage.None,   // §2023:13.18.29 (D20); never on an elementary item
-            DeclaredAt = Edition.Cursor,   // the entry cursor — where post-build passes report
+            GroupUsage = pic is null ? clauses.GroupUsage : GroupUsage.None,   // §2023:13.18.29; never on an elementary item
+            DeclaredAt = Edition.Cursor,   // the entry cursor: where post-build passes report
             Justified = clauses.Justified,
             BlankWhenZero = clauses.BlankWhenZero,
             Synchronized = clauses.Synchronized,
             IsTypedef = clauses.IsTypedef,
             TypedefStrong = clauses.TypedefStrong,
-            IsExternalTypedef = clauses.IsTypedef && clauses.External is not null,   // §2023:13.18.22.3 SR1 / §2023:13.18.58.3 SR3 (P10 Step 16)
+            IsExternalTypedef = clauses.IsTypedef && clauses.External is not null,   // §2023:13.18.22.3 SR1 / §2023:13.18.58.3 SR3
             ExternalizedAs = externalizedAs,                // §2023:13.18.22.4 GR5's literal-1
             IsConstantRecord = clauses.IsConstantRecord,
             TypeRefName = clauses.TypeRefName,
@@ -199,17 +199,17 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             _d.Demand.DeferTableBounds(item, occurs);
         }
         // The Format 2 (table) VALUE's ALL-FORMATS literal screen (§2023:13.18.63.3 SR2/SR3 + SR16's pull-in). The
-        // clause's GEOMETRY (SR18–SR23) and its §2023:13.18.63.4 GR12–GR16 resolution are the post-forest
-        // ResolveTableValues pass — they read the entry's OCCURS ANCESTORS, which do not exist yet here.
+        // clause's geometry (SR18-SR23) and its §2023:13.18.63.4 GR12-GR16 resolution are the post-forest
+        // ResolveTableValues pass: they read the entry's OCCURS ancestors, which do not exist yet here.
         _d.ValueLiterals.ScreenTableValueLiterals(item, clauses.Where);
         if (clauses.RedefinesTargetName is not null && clauses.RedefinesWritten is { } redefined) Symbols.NoteRedefinesWritten(item, redefined);
         _d.EntryPlacement.ScreenBasedRedefines(clauses);
         if (clauses.SameAs is not null) _d.ClauseSyntax.SameAsOperands.Add(item, clauses.SameAsWritten!);
         item.IsBased = clauses.IsBased;
         item.Property = clauses.Property;
-        // ALIGNED (ISO §2023:13.18.1). Recorded here, ADJUDICATED in CheckAlignedClauses — §2023:13.18.1.3
+        // ALIGNED (ISO §2023:13.18.1). Recorded here, adjudicated in CheckAlignedClauses: §2023:13.18.1.3
         // SR1's subject test asks whether this is "a bit group item or an elementary bit data item", and a group
-        // becomes a bit group by INHERITANCE too (§2023:13.16.4 GR1), which is not settled until UsageInheritancePass
+        // becomes a bit group by inheritance too (§2023:13.16.4 GR1), which is not settled until UsageInheritancePass
         // has run.
         item.IsAligned = clauses.IsAligned;
         if (clauses.SelectWhen is not null) BindSelectWhen(item, clauses.SelectWhen, clauses.Section);
@@ -218,20 +218,20 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         _d.LengthClauses.ApplyAnyLength(item, clauses);
         _d.LengthClauses.ApplyDynamicLength(item, clauses);
 
-        // The INDEXED BY index-names ride the entry; each is DECLARED — with its own cell, in the scope being
-        // bound — when the item is registered (RegisterIndexes), never here: a TYPEDEF template's
+        // The INDEXED BY index-names ride the entry; each is declared (with its own cell, in the scope being
+        // bound) when the item is registered (RegisterIndexes), never here: a TYPEDEF template's
         // entries are never registered, and each of its clones declares its own.
         foreach (var (idxName, idxWord) in clauses.IndexNames.Zip(clauses.Occurs?.indexNameList()?.cobolWord() ?? []))
         {
-            _d.Words.DeclareUserWord(idxWord, UserWordKind.IndexName);   // §2023:8.3.2.2 — the one declaration funnel
+            _d.Words.DeclareUserWord(idxWord, UserWordKind.IndexName);   // §2023:8.3.2.2: the one declaration funnel
             item.IndexNames.Add(idxName);
         }
         item.IndexNamesWritten.AddRange(clauses.IndexNamesWritten);
     }
 
     /// <summary>Record the SELECT WHEN clause of one data description entry (ISO §2023:13.18.51; ISO/IEC 1989:2002 §13.16.49) on the item.
-    /// SR1 — <i>"A SELECT WHEN clause may be specified only at the 01 level of a record description entry in the file, linkage,
-    /// local-storage, or working-storage section."</i> — is the only rule an entry can answer alone; a clause that breaks it, by its level or
+    /// SR1 (<i>"A SELECT WHEN clause may be specified only at the 01 level of a record description entry in the file, linkage,
+    /// local-storage, or working-storage section."</i>) is the only rule an entry can answer alone; a clause that breaks it, by its level or
     /// by its section, is refused and dropped, so the entry binds as though it had not been written under an already-failed compile.
     /// SR2 - SR6 ask about the file's other records and the level-88 entries beneath them (<c>ResolveRecordFormatPass</c>). The report and
     /// screen sections have entries of their own, whose formats have no such clause.</summary>

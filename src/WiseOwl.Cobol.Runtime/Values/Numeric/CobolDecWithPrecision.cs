@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ AN SDIDI VALUE WITH THE FRACTION DIGITS ITS OPERANDS CARRY, WHEN ONLY THE RUN TIME KNOWS THEM (numeric design D2;
-/// CONFORMANCE.md DOC-A.1-123). A NESTED native quotient is truncated at the
-/// working scale <see cref="CobolNum.NestedQuotientScale"/> derives from its operands' PRECISION, and the compiler knows that
+/// An SDIDI value with the fraction digits its operands carry, when only the run time knows them (
+/// docs/conformance DOC-A.1-123). A NESTED native quotient is truncated at the
+/// working scale <see cref="CobolNum.NestedQuotientScale"/> derives from its operands' precision, and the compiler knows that
 /// precision for every operand except an SDIDI value whose fraction digits are a run-time fact: a NUMVAL value, a power
-/// formed on the SDIDI, a function's returned value. Such a value's precision is the places it is HELD at
+/// formed on the SDIDI, a function's returned value. Such a value's precision is the places it is held at
 /// (<see cref="Own"/>, <see cref="CobolDec.FractionDigits"/>): a NUMVAL value's written places (`NUMVAL ("2.50")` has 2, as
-/// `2.50` does), a computed value's as its operation formed it — never a count of the value's significant digits, which
+/// `2.50` does), a computed value's as its operation formed it, never a count of the value's significant digits, which
 /// dropped the trailing zero. This pair carries it through the sums, differences,
 /// products, negations and quotients above it by the same rules the compiler applies to a known precision (the larger for
 /// a sum, difference or quotient, the sum for a product), so a quotient's precision is never its guard digits and the

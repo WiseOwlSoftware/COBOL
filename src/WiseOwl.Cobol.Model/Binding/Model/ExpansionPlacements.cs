@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Where an expansion lives (DESIGN-external-repository §10.5).</summary>
+/// <summary>Where an expansion lives.</summary>
 internal enum ExpansionWhere
 {
     /// <summary>In the group's assembly: it is made here and emitted here, with its identity and key published (placement (b)).</summary>
@@ -61,10 +61,10 @@ internal sealed record ExpansionToWrite(string Text, CompileState State, Expansi
 /// <param name="Skeletons">The group's skeletons, in source order.</param>
 internal sealed record ExpansionPlacements(IReadOnlyDictionary<ClrTypeName, ExpansionPlacement> ByName, IReadOnlyList<PublishedSkeleton> Skeletons)
 {
-    /// <summary>A group with no parameterized definition and no expansion — nearly every group.</summary>
+    /// <summary>A group with no parameterized definition and no expansion: nearly every group.</summary>
     public static readonly ExpansionPlacements None = new(new Dictionary<ClrTypeName, ExpansionPlacement>(), []);
 
-    /// <summary>The expansions to be written to assemblies of their own (placement (a)), in dependency order — an expansion before any
+    /// <summary>The expansions to be written to assemblies of their own (placement (a)), in dependency order: an expansion before any
     /// expansion that names it.</summary>
     public IReadOnlyList<ExpansionToWrite> ToWrite { get; init; } = [];
 

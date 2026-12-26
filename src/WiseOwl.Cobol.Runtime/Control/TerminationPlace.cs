@@ -9,12 +9,12 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ WHERE IN THE COBOL SOURCE A RUN UNIT ENDED ABNORMALLY (kb/Work PB9226; ISO §2023:14.6.12): the statement at fault, its
+/// Where in the COBOL SOURCE a run unit ended abnormally (ISO §2023:14.6.12): the statement at fault, its
 /// source file, line and column, and the program, function or method that holds it, then the statement that activated each
 /// source element above it. <see cref="ProgramTable"/>'s abnormal-termination report ends with it.
 /// <para><b>Read at termination and nowhere else.</b> A .NET exception carries the stack it was thrown from, and every back end
 /// writes a portable PDB beside the assembly with one sequence point for each COBOL statement at the place it is written, a copybook's
-/// statements in the copybook (DESIGN-listing.md section 6.9). A run that does not end abnormally pays nothing for this.</para>
+/// statements in the copybook. A run that does not end abnormally pays nothing for this.</para>
 /// <para><b>Never a second error.</b> Without a PDB, or when anything fails while the stack is read, there is no place to name, and the
 /// report is the condition's alone.</para>
 /// </summary>

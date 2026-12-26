@@ -8,19 +8,19 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE PROCEDURE PHASE OF A CLAUSE OPERAND'S RUN-TIME SUBSCRIPTS. A COBOL-2002 data-name-n is a user-defined word "including
+/// The procedure phase of a clause operand's run-time subscripts. A COBOL-2002 data-name-n is a user-defined word "including
 /// qualification and subscription if needed" (§2002:5.1.3), and a subscript is any arithmetic expression (§2002:8.4.1.2.1). Where the
 /// clause identifies its operand at run time (FILE STATUS and RELATIVE KEY when a statement references them, §2002:14.5.4; a LINAGE operand at
 /// each page; a CONTROL at each control break; an OCCURS DEPENDING ON object at each reference to its table), the subscript is evaluated
 /// then, and that is no statement the subscript was written in.
 /// <para>The data phase reads each such subscript (<c>DataNameOccurrences.ResolveClauseOccurrence</c>), which screens it and lets the clause's own
 /// rules ask its arity. It cannot finish two forms: one the direct walk cannot read (a function, a division, a power, which bind
-/// through the ONE expression binder into the §2023:15.4 temporary, <see cref="StatementSite"/>), and one that reads an item whose
+/// through the one expression binder into the §2023:15.4 temporary, <see cref="StatementSite"/>), and one that reads an item whose
 /// record a later data-phase pass moved into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). Both need
-/// the statement site (<see cref="StatementSite"/>); so every run-time occurrence is read here again, by the ONE subscript reader, with that
+/// the statement site (<see cref="StatementSite"/>); so every run-time occurrence is read here again, by the one subscript reader, with that
 /// site as its materializer, before any statement or place reads it.</para>
 /// <para>Each occurrence is read inside its own window (<see cref="OperandEvaluationWindow.DrainPerEvaluation"/>, the report CODE
-/// clause's precedent), and the steps it drained — the temporary's store and any activation it needs — are kept beside the position
+/// clause's precedent), and the steps it drained (the temporary's store and any activation it needs) are kept beside the position
 /// that reads the temporary (<see cref="PositionEvaluated"/>), so they run each time the clause evaluates the position, as
 /// operand evaluations of the statement that does (§2023:14.9.33.4 GR2 a)). That statement takes its activation site at three
 /// chokepoints: an input-output statement's file operand (<c>FileOperandResolution.ResolveFile</c>), a GENERATE or TERMINATE
@@ -63,7 +63,7 @@ internal sealed class ClauseOccurrenceBinder(BinderContext ctx, StatementBindCon
         }
     }
 
-    /// <summary>⛔ EACH STEP GOES WITH THE POSITION IT COMPUTES. The subscripts are read in written order, and a position the direct walk
+    /// <summary>Each step goes with the position it computes. The subscripts are read in written order, and a position the direct walk
     /// cannot read is, as a whole, the read of its own §2023:15.4 temporary (<see cref="StatementSite"/>), whose store is the LAST
     /// step that position registered (an inner function's temporary and any activation precede it). So the steps split after each store
     /// into a temporary one of <paramref name="positions"/> reads, and each run belongs to that position: a clause that reads its positions

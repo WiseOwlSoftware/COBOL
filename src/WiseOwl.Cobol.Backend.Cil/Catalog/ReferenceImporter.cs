@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
-/// ⛔ THE ONE WAY A LOWERED MODULE NAMES A TYPE OR MEMBER IT DOES NOT DEFINE (kb/Work PB6834): from an entry of the
+/// The one way a lowered module names a type or member it does not define: from an entry of the
 /// generated catalogue <see cref="RuntimeMembers"/>, by its canonical signature text (<see cref="SignatureReader"/>). No
 /// reflection object is read: a lowering holds <see cref="TypeEntry"/> and <see cref="MemberEntry"/> values, a runtime member's
 /// entry exists only when the runtime marks it <c>[GeneratedCodeCallable]</c> (so a member removed or re-shaped there stops the
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 /// <para><b>Assembly identity.</b> A reference names the REFERENCE assembly the compiled program binds against
 /// (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>, and the runtime at <see cref="AssemblyPackager.RuntimePath"/>) by the
 /// simple name its entry states (the generator compiled against the same reference assemblies). An assembly of the external repository
-/// (<c>BackendOptions.RepositoryReferences</c>, DESIGN-external-repository §10.2) is named at the identity its own file states, as Roslyn
+/// (<c>BackendOptions.RepositoryReferences</c>) is named at the identity its own file states, as Roslyn
 /// references it. An assembly with no path is refused loudly.</para>
 /// </summary>
 internal sealed class ReferenceImporter
@@ -29,7 +29,7 @@ internal sealed class ReferenceImporter
     private readonly Dictionary<string, IlType> _types = [];
 
     /// <summary>Each member's shape, read once from its signature text: a program names the same few members thousands of times, and the shape is a function of the
-    /// text and this module (every reference it holds is the module's interned one), so a second reading would only make the same references again (kb/Work PB7254).</summary>
+    /// text and this module (every reference it holds is the module's interned one), so a second reading would only make the same references again.</summary>
     private readonly Dictionary<string, SignatureReader.MemberShape> _members = new(StringComparer.Ordinal);
 
     /// <summary>An importer into <paramref name="module"/>; it names the module's core library. <paramref name="repositoryAssemblies"/> are the external repository's
@@ -113,10 +113,10 @@ internal sealed class ReferenceImporter
         return definition;
     }
 
-    /// <summary>⛔ <paramref name="definition"/> over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
+    /// <summary><paramref name="definition"/> Over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
     /// text states (the <c>`n</c> suffixes of the type and of every type that encloses it; none for a non-generic type). A short or
     /// missing list would make a reference whose parent is the open definition, which the module validator cannot tell from a
-    /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran (kb/Work PB6850).</summary>
+    /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran.</summary>
     private IlType Instantiate(IlType definition, ImmutableArray<IlType> arguments, string entry)
     {
         int given = arguments.IsDefault ? 0 : arguments.Length;

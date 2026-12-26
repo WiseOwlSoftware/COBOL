@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>⛔ THE LAYOUT ARGUMENTS OF A VARIABLE-LENGTH GROUP'S RUNTIME HELPERS, as emit-tree nodes: the OCCURS DEPENDING tail (<c>OdoTail</c>), a layout's integers, and the
+/// <summary>The layout arguments of a VARIABLE-LENGTH group's runtime helpers, as emit-tree nodes: the OCCURS DEPENDING tail (<c>OdoTail</c>), a layout's integers, and the
 /// window shapes of the elements of a dynamic-capacity table of variable-length elements (<c>CellGroupShape</c>). The record struct's generated members
 /// (<c>GroupVarMembers</c>), a published host record (<c>PublishedRecordEmitter</c>) and a storage cell's group window (<c>PlaceTree</c>) state them here, once.</summary>
 internal static class CellLayoutNodes

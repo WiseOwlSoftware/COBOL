@@ -12,30 +12,30 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>CompilationGroupBinder.Bind</c> asks each once, at the phase that has the facts it reads.</summary>
 internal static class CompilationGroupRules
 {
-    /// <summary>⛔ THE ONE UNIQUENESS CHECK OVER A COMPILATION GROUP'S DEFINITION NAMES, in
+    /// <summary>The one uniqueness check over a compilation group's definition names, in
     /// the two scopes the standard gives them.
     /// <list type="number">
-    /// <item><b>The EXTERNALIZED scope — the whole group</b> (§2023:8.3.2.2, COBOL2213): <see cref="ExternalizedNamespace"/>.
-    /// Programs and functions are ONE namespace there, not two, which is why <see cref="CheckFunctionUnits"/> carries no
+    /// <item><b>The externalized scope: the whole group</b> (§2023:8.3.2.2, COBOL2213): <see cref="ExternalizedNamespace"/>.
+    /// Programs and functions are one namespace there, not two, which is why <see cref="CheckFunctionUnits"/> carries no
     /// duplicate report of its own.</item>
-    /// <item><b>The CONTAINED scope — one outermost program</b> (§2023:8.4.6.3, COBOL2214): <i>"The names
+    /// <item><b>The contained scope, one outermost program</b> (§2023:8.4.6.3, COBOL2214): <i>"The names
     /// assigned to programs that are contained directly or indirectly within the same outermost program shall
     /// be unique within that outermost program."</i> A containee's name is not externalized at all, so its
     /// scope is its outermost program and two different outermost programs may each contain an <c>X</c>.</item>
     /// </list>
-    /// <para>MEASURED BEFORE WRITING, because the note claimed the contained half was already enforced:
-    /// NEITHER half was. Two outermost <c>PROGRAM-ID. P3DND.</c> definitions compiled and ran the SECOND; the
-    /// same pair under one <c>AS "P3DUPX"</c> ran the FIRST; two same-named CONTAINED programs ran the first;
+    /// <para>measured before writing, because the note claimed the contained half was already enforced:
+    /// neither half was. Two outermost <c>PROGRAM-ID. P3DND.</c> definitions compiled and ran the second; the
+    /// same pair under one <c>AS "P3DUPX"</c> ran the FIRST; two same-named contained programs ran the first;
     /// and a program and a function sharing one name both registered and both ran. The registrar emitted
-    /// <c>ProgramRegistry.Register("P3DND", …)</c> twice under one path — order-dependent, and silent.</para></summary>
+    /// <c>ProgramRegistry.Register("P3DND", …)</c> twice under one path: order-dependent, and silent.</para></summary>
     internal static void CheckDefinitionNameUniqueness(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, BindSession session)
     {
         var (sources, edition) = (session.Sources, session.Edition);
-        // (1) The group-wide EXTERNALIZED namespace.
+        // (1) The group-wide externalized namespace.
         new ExternalizedNamespace(session).Check(units, classes);
 
         // (2) The per-OUTERMOST-PROGRAM contained namespace (§2023:8.4.6.3). "Directly or indirectly", so the
-        //     walk is each outermost program's whole containment subtree, flattened onto ONE set per root.
+        //     walk is each outermost program's whole containment subtree, flattened onto one set per root.
         foreach (var root in units)
         {
             if (root.Parent is not null || root.IsFunction) continue;
@@ -49,7 +49,7 @@ internal static class CompilationGroupRules
                 }
         }
 
-        // Every program contained directly or indirectly in `root` — §2023:8.4.6.3's own scope words.
+        // Every program contained directly or indirectly in `root`: §2023:8.4.6.3's own scope words.
         static IEnumerable<BoundUnit> Containees(BoundUnit root)
         {
             foreach (var child in root.Children)
@@ -60,9 +60,9 @@ internal static class CompilationGroupRules
         }
     }
 
-    /// <summary>§2023:10.6.2 SR2 and SR3 — the SAME sentence written once per kind: "If a compilation group contains
+    /// <summary>§2023:10.6.2 SR2 and SR3: the same sentence written once per kind: "If a compilation group contains
     /// both a program definition and a program prototype definition with the same externalized name, the
-    /// signatures of these two compilation units shall be the same" (SR2), and its function twin (SR3). ONE check
+    /// signatures of these two compilation units shall be the same" (SR2), and its function twin (SR3). One check
     /// for both, over the two halves of what §2023:8.13 calls the signature: the formals and the returning item
     /// (<see cref="PrototypeSignatures.FirstDifference"/>), and the unit's other facts (<see cref="UnitSignatureFacts"/>). Two prototypes of
     /// one externalized name without a definition "refer to the same instance" (§2023:8.3.2.2), which has one signature, so they are
@@ -98,7 +98,7 @@ internal static class CompilationGroupRules
     /// <summary>The per-unit screens of the group's FUNCTION-ID units, run once before any source element searches the
     /// group (<see cref="GroupRepositoryProvider"/> is the search, and
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
-    /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
+    /// shall be specified in a function definition" (:23666) is checked here, once per unit, even an uncalled
     /// function without RETURNING is ill-formed. Two functions of one name are legal: a REPOSITORY entry of the name that cannot tell
     /// them apart is refused (<see cref="RepositoryNameRule"/>, COBOL1508), and two definitions of one externalized name are
     /// <see cref="CheckDefinitionNameUniqueness"/>'s.</summary>

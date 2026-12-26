@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
-/// <summary>THE LENGTH OF / BYTE-LENGTH OF OPERAND OF A CONSTANT ENTRY (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
+/// <summary>The LENGTH OF / BYTE-LENGTH of operand of a constant entry (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
 /// one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it
 /// is described (later in the section, in a record not yet bound, in the REPORT SECTION) and measured as described. The entry's
 /// declaration, order and cycles are <see cref="ConstantEntryBinder"/>'s, which constructs this reader. It reads the data
@@ -22,20 +22,20 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// whose home is the data binder's.</summary>
 internal sealed class ConstantLengthOperand(DataBinder owner)
 {
-    /// <summary>Is the token <paramref name="name"/> an INTEGER constant-name — the shape §2023:13.10.3 SR2 admits where a format
+    /// <summary>Is the token <paramref name="name"/> an INTEGER constant-name: the shape §2023:13.10.3 SR2 admits where a format
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
     private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
         owner.Symbols.Identify(WrittenWord.Of(name), NameClasses.Constant, report: true)?.Symbol
             is { Category: PicCategory.Numeric, IntegerText: not null };
 
-    /// <summary>The two length phrases of the constant entry, ONE binder: <b>AS LENGTH OF
-    /// data-name-2</b> (§2023:13.10.4 GR6 — the value of the §2023:15.50 LENGTH function: <see cref="ItemLength.Positions"/>, THE
-    /// §2023:15.50.4 RV1/r2/r3 fold the FUNCTION LENGTH binder reads) and <b>AS BYTE-LENGTH OF data-name-1</b> (GR5 — the value
+    /// <summary>The two length phrases of the constant entry, one binder: <b>AS LENGTH OF
+    /// data-name-2</b> (§2023:13.10.4 GR6, the value of the §2023:15.50 LENGTH function: <see cref="ItemLength.Positions"/>, the
+    /// §2023:15.50.4 RV1/r2/r3 fold the FUNCTION LENGTH binder reads) and <b>AS BYTE-LENGTH OF data-name-1</b> (GR5, the value
     /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
-    /// fixed item). Both are maximum-allocation based, so each rule's occurs-depending-group exception — "the maximum
-    /// size of the data item is used" — holds by construction. Every syntax rule of §2023:13.10.3 names data-name-1 and
-    /// data-name-2 TOGETHER, so the two operands take the same screens: SR3 all subscripts shall be literals; §2023:8.4.2.3.3
+    /// fixed item). Both are maximum-allocation based, so each rule's occurs-depending-group exception ("the maximum
+    /// size of the data item is used") holds by construction. Every syntax rule of §2023:13.10.3 names data-name-1 and
+    /// data-name-2 together, so the two operands take the same screens: SR3 all subscripts shall be literals; §2023:8.4.2.3.3
     /// SR2/SR3/SR5 the subscript count against the item's OCCURS depth, through
     /// <see cref="SubscriptBinder.ScreenSubscriptArity"/>; SR10 no ANY LENGTH operand; SR12 no
     /// dynamic-length elementary item or variable-length group operand, through
@@ -57,8 +57,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         string phrase = bytes ? "BYTE-LENGTH OF" : "LENGTH OF";
         string operand = bytes ? "data-name-1" : "data-name-2";
         string written = WrittenSource.Of(dref);
-        // ⛔ THE ONE DECOMPOSITION (ReferenceResolver.ReadWritten). Walking the suffix
-        // list here and looking only at a suffix's OWN subscript part would leave a subscript hung off a qualification
+        // The one decomposition (ReferenceResolver.ReadWritten). Walking the suffix
+        // list here and looking only at a suffix's own subscript part would leave a subscript hung off a qualification
         // (`CELL OF ROWX (3 2)`) neither SR3-checked nor counted, and a separately parsed refModPart dropped unread.
         var w = ReferenceResolver.ReadWritten(dref);
         if (w.IsReferenceModified)
@@ -67,7 +67,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return null;
         }
         var resolver = new ReferenceResolver(owner, site: null);
-        int subscripts = 0;   // the subscripts as written — §2023:8.4.2.3.3 SR2/SR3/SR5's operand, screened below
+        int subscripts = 0;   // the subscripts as written: §2023:8.4.2.3.3 SR2/SR3/SR5's operand, screened below
         if (w.SubscriptGroup is { } sub)
         {
             if (SubscriptBinder.IsEmptyGroup(sub))
@@ -77,17 +77,17 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 return null;
             }
             // §2023:13.10.3 SR3: all subscripts of data-name-1 and data-name-2 shall be literals. (A subscript never
-            // changes the length — every occurrence has the same description — so the tokens are only validated.)
+            // changes the length, every occurrence has the same description, so the tokens are only validated.)
             // A subscript is an integer position, and SR2 lets an INTEGER constant-name stand "anywhere that a format
-            // specifies a literal of the class and category of constant-name-1" — GR1/GR3 make it that integer
-            // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (the
+            // specifies a literal of the class and category of constant-name-1" (GR1/GR3 make it that integer
+            // literal) so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (the
             // procedure-division twin is PositionBinder.ResolveSubscriptName's constant arm).
             // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
-            // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the FORM screen does not apply
+            // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the form screen does not apply
             // (DialectBehavior.ConstantLengthSubscriptsAreLiterals).
             var toks = new List<Antlr4.Runtime.IToken>();
             WrittenListReader.CollectLeafTokens(sub, toks);
-            // GROUPING-PAREN-ONLY beside the list's own REF_ parens: a nested paren inside the list is a group (no
+            // GROUPING-PAREN-ONLY beside the list's own ref_ parens: a nested paren inside the list is a group (no
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
             if (LiteralSubscriptsRequired
                 && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
@@ -102,8 +102,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (LengthOperandItem(resolver, dref, baseName, w.Qualifiers, name, phrase, written, where, demanded, out waits)
             is not { } item)
             return null;
-        // ⛔ §2023:8.4.2.3.3 SR2/SR3/SR5 — THE SUBSCRIPTS AGAINST THE ITEM'S DIMENSIONS, through the ONE screen every
-        // procedure-division reference takes. §2023:13.10.3 SR3 above constrains only the FORM of a
+        // §2023:8.4.2.3.3 SR2/SR3/SR5: the subscripts against the item's dimensions, through the one screen every
+        // procedure-division reference takes. §2023:13.10.3 SR3 above constrains only the form of a
         // subscript ("All subscripts of data-name-1 and data-name-2 shall be literals"); whether one may be
         // written at all, and how many, is §2023:8.4.2.3.3's, and a constant entry is not among SR5's seven
         // exemptions. `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item compiled and yielded 7.
@@ -120,7 +120,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         {
             // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
             // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
-            // subscript as an arithmetic expression with no literal rule, GR1b makes a non-integer value a RUN-TIME condition,
+            // subscript as an arithmetic expression with no literal rule, GR1b makes a non-integer value a run-time condition,
             // and the length never depends on the value (§2002:13.9.3 GR5/GR6), so it is accepted and only its count is read.
             if (unread.Outcome is not RefOutcome.Deferred) return null;
             // Every written name must still answer: an undefined one is reported here, inside a function argument too (nothing binds
@@ -130,7 +130,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             var written2 = new List<Antlr4.Runtime.IToken>();
             WrittenListReader.CollectLeafTokens(w.SubscriptGroup, written2);
             // The category test holds the operands outside a function argument list; a name inside one is tested by the called
-            // function's OWN argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
+            // function's own argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
             // requires class numeric for INTEGER), and a function whose result is not numeric is no subscript operand
             // (§2002:8.8.1). `frames` is the paren nesting: a function's argument list (with the argument ordinal), a
             // reference-subscript list, or a grouping paren, which takes its enclosing frame's meaning.
@@ -165,7 +165,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
                 if (!WrittenListReader.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
                 var head = new WrittenQualifiedName(t, []);
-                // A subscript naming no entry of this element may name a container's GLOBAL item (§2023:8.4.6.2.1 p2; kb/Work PB7498).
+                // A subscript naming no entry of this element may name a container's GLOBAL item (§2023:8.4.6.2.1 p2).
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count == 0 && !owner.Demand.IsDescribedLater(t.Text))
                     owner.InheritContainerGlobalDataAhead();
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
@@ -194,8 +194,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             }
             if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
         }
-        // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
-        // and group SIGN applied — and the pipeline that applies them has not run yet: the operand's
+        // §2023:13.10.4 GR5/GR6 measure the item as described (its implied PICTURE, TYPE / SAME AS composition, group USAGE
+        // and group SIGN applied) and the pipeline that applies them has not run yet: the operand's
         // description is completed now, by the same passes, before anything below reads it.
         if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
         if (item.IsAnyLength)
@@ -203,8 +203,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.OperandNotDescribedAnyLengthClause, where, phrase);
             return null;
         }
-        // §2023:13.10.3 SR12 — "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
-        // variable-length groups", through the ONE screen of that pair, so a group made variable-length by a DYNAMIC LENGTH leaf and a DYNAMIC LENGTH operand itself are both
+        // §2023:13.10.3 SR12: "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
+        // variable-length groups", through the one screen of that pair, so a group made variable-length by a DYNAMIC LENGTH leaf and a DYNAMIC LENGTH operand itself are both
         // refused here, never measured as a fixed part or left to the GR6 "not computable" arm.
         if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, owner.Edition.Edition) is { } variableShape)
         {
@@ -212,9 +212,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 variableShape, operand);
             return null;
         }
-        // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the
+        // §2023:13.10.4 GR6, "determined as specified in the LENGTH intrinsic function": the §2023:15.50.4 RV1/r2/r3 fold, the
         // one FUNCTION LENGTH takes (not DataItem.ImageWidth, a drifted second copy).
-        // §2023:13.10.4 GR5 — "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
+        // §2023:13.10.4 GR5, "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
         // FUNCTION BYTE-LENGTH folds a fixed item to (LengthBinder.BindLengthFold in bytes).
         // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so
         // an item past the limit has its true length here and is refused by CheckStorageLimitsPass.
@@ -222,7 +222,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (width <= 0)
         {
             // The description is complete (CompleteDescriptionAhead), so a zero width is an operand whose own
-            // composition failed and was reported (an unresolved TYPE, a refused PICTURE) — loud, never a wrong 0.
+            // composition failed and was reported (an unresolved TYPE, a refused PICTURE): loud, never a wrong 0.
             owner.Edition.Error(bytes
                 ? DiagnosticArms.ConstantEntryRule.LengthNotComputableDescriptionDescribesNo
                 : DiagnosticArms.ConstantEntryRule.LengthNotComputableDescriptionDescribesNoData, where, written);
@@ -250,11 +250,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         && sig.Type is IntrinsicType.Alphanumeric or IntrinsicType.National or IntrinsicType.Boolean;
 
     /// <summary>The data item a length phrase's operand names. No clause of §2023:13.10 orders a constant
-    /// entry after the item it measures, and §2023:13.10.3 SR4 — "The length of data-name-1 or data-name-2 shall not be
-    /// dependent, directly or indirectly, upon the value of constant-name-1" — could not be broken if it had to, so
+    /// entry after the item it measures, and §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be
+    /// dependent, directly or indirectly, upon the value of constant-name-1") could not be broken if it had to, so
     /// the operand may be described later:
     /// <list type="bullet">
-    /// <item>already bound and COMPLETE → it. An item whose description is still open (a group whose subordinates are
+    /// <item>already bound and complete → it. An item whose description is still open (a group whose subordinates are
     /// being described, <see cref="DescriptionDemand.IsDescriptionOpen"/>) is measured only through its own description, which is what
     /// referenced this constant: the SR4 cycle.</item>
     /// <item>described later, entry reached in order → <paramref name="waits"/>: nothing needs the value yet.</item>
@@ -307,7 +307,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.NamesCapacityRegistersMoreThanOne, where, phrase, written, baseName);
             return null;
         }
-        // A group an earlier constant bound ahead ALONE is completed before it is measured.
+        // A group an earlier constant bound ahead alone is completed before it is measured.
         if (item is not null) owner.Demand.CompletePreboundGroup(item);
         if ((item is not null && owner.Demand.IsDescriptionOpen(item)) || (item is null && owner.Demand.IsBeingDescribed(baseName)))
         {
@@ -318,7 +318,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // Still described later: its entry is subordinate to an entry that has no item to measure it under.
         // The entry being described has one while its OCCURS bounds bind (BindTableBounds); before that, only a
         // PICTURE, VALUE or DYNAMIC LENGTH clause reads a constant, and none of them may describe a group (§2023:13.18.40.3
-        // SR1, §2023:13.18.63.3 SR13, §2023:13.18.19.3 SR1) — or the ancestor's own entry was refused. That entry's diagnostic
+        // SR1, §2023:13.18.63.3 SR13, §2023:13.18.19.3 SR1), or the ancestor's own entry was refused. That entry's diagnostic
         // names the rule; this one says why the constant has no value.
         if (laterWord is not null)
         {
@@ -327,7 +327,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             return null;
         }
         // Named by no entry of this element, written or still to come: a container's GLOBAL item it may reference
-        // (§2023:8.4.6.2.1 p2), made visible ahead of the end of the declaration half (kb/Work PB7498).
+        // (§2023:8.4.6.2.1 p2), made visible ahead of the end of the declaration half.
         if (item is null && owner.InheritContainerGlobalDataAhead()) item = FindComposed();
         if (item is null)
         {
@@ -338,13 +338,13 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     }
 
     /// <summary>A length phrase's operand that names a REPORT SECTION entry. §2023:13.10.3 SR11: "Data-name-1
-    /// and data-name-2, if defined in the report section, shall reference elementary report items" — so a report
+    /// and data-name-2, if defined in the report section, shall reference elementary report items", so a report
     /// group (an entry with subordinates) is refused by that rule, and an elementary report item is measured as its
     /// printable item's description (§2023:15.50 / §2023:15.14 over its PICTURE). A report entry is not a <see cref="DataItem"/>
     /// <see cref="NameResolution.DataItemNamed"/> sees; the symbol table resolves it (<see cref="NameClass.ReportEntry"/>), and more than
     /// one candidate is §2023:8.4.2.2.3 SR1's ambiguity. The item's description is read from its entry
     /// (<see cref="DataBinder.DescribeReportItem"/>), never from the report walk, so it is measured the same
-    /// wherever the constant is evaluated — before the REPORT SECTION binds, or in a group, or an entry, that the walk
+    /// wherever the constant is evaluated, before the REPORT SECTION binds, or in a group, or an entry, that the walk
     /// has not finished.</summary>
     private DataItem? ReportLengthOperand(
         IReadOnlyList<DataBinder.ReportEntryLocation> candidates, string baseName, string phrase, string written, string where)
@@ -366,11 +366,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         using (owner.Edition.At(entry.Entry)) pic = owner.ReportPrintablePicture(described, entry.ReportWritten, baseName);
         if (pic is null)
         {
-            // No PICTURE written and none implied (§2023:13.15.3 SR12/SR14 — reported at the entry by the report walk).
+            // No PICTURE written and none implied (§2023:13.15.3 SR12/SR14, reported at the entry by the report walk).
             owner.Edition.Error(DiagnosticArms.ConstantEntryRule.LengthNotComputableElementaryReportItem, where, written);
             return null;
         }
-        // The item as the printable item is SIZED (§2023:13.18.14) — what §2023:15.50 LENGTH and §2023:15.14 BYTE-LENGTH measure: its
+        // The item as the printable item is sized (§2023:13.18.14), what §2023:15.50 LENGTH and §2023:15.14 BYTE-LENGTH measure: its
         // PICTURE and its SIGN clause (a SEPARATE sign is a character position). JUSTIFIED and BLANK WHEN ZERO place
         // and blank characters but occupy none, so this item is not a copy of the description and carries neither;
         // the walk's printable item is built from the same DescribeReportItem / ReportPrintablePicture pair.

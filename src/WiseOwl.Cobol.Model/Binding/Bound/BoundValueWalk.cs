@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ THE ONE WALK OVER EVERY OPERAND POSITION OF A VALUE TREE. A consumer that asks
+/// <summary>The one walk over every operand position of a value tree. A consumer that asks
 /// "does any operand under this part carry X" (EC-ARGUMENT-FUNCTION's intrinsic call, EC-PROGRAM-NOT-FOUND's program
 /// address) enumerates <see cref="SelfAndDescendants"/> and tests each node; it keeps no hand-written switch over the
 /// condition, expression, operand and boolean hierarchies, whose `_ => false` default made a class condition, a

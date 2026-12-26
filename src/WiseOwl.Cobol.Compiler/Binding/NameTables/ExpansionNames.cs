@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 using Core = CobolParserCore;
 
 /// <summary>
-/// THE PARAMETERIZED EXPANSION'S NAMES (§2023:9.3.12, §2023:12.3.8.4 GR5 and GR8; <see cref="OoExpansion"/>): THE COMPILATION
-/// GROUP'S TIER of the table, before its class table exists (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
-/// remainder slice 5", which records the tier decided). A parameterized class or interface definition and every expansion a
+/// The parameterized expansion's names (§2023:9.3.12, §2023:12.3.8.4 GR5 and GR8; <see cref="OoExpansion"/>): the compilation
+/// GROUP's tier of the table, before its class table exists (which records the tier decided).
+/// A parameterized class or interface definition and every expansion a
 /// REPOSITORY specifier asks for are class and interface definitions of the GROUP: their names share the group's one namespace of
-/// object-class-names and interface-names (§2023:8.4.6.4, §2023:8.3.2.2), and an expansion's EXTERNALIZED name is its identity
+/// object-class-names and interface-names (§2023:8.4.6.4, §2023:8.3.2.2), and an expansion's externalized name is its identity
 /// (§2023:9.3.12): the word its specifier declares belongs to that specifier's REPOSITORY paragraph, so the group holds the expansion under
 /// a name of its own (<see cref="GroupNameOf"/>). The expansion runs before <see cref="ObjectClassNames"/> is built, because it makes the definitions that table is
 /// built from, so its names are a table of their own here, made by <see cref="OoExpansion.Expand"/>, handed to
@@ -76,7 +76,7 @@ internal sealed class ExpansionNames
     /// is a parameterized definition, which only an EXPANDS phrase of the REPOSITORY paragraph may use (§2023:12.3.8.4 GR1, GR7).</summary>
     internal sealed record SpecifiedClass(SpecifiedUnit Unit, bool IsParameterized);
 
-    /// <summary>⛔ WHICH CLASS OR INTERFACE A REPOSITORY SPECIFIER NAMES, ANSWERED ONCE for the EXPANDS phrases (<see cref="OoExpansion"/>) and
+    /// <summary>Which CLASS or INTERFACE a REPOSITORY specifier names, answered once for the EXPANDS phrases (<see cref="OoExpansion"/>) and
     /// for every reference (<see cref="ObjectClassNames"/>): determination D-R3 (<see cref="RepositoryNameRule.Select"/>) for the class-specifier
     /// or interface-specifier <paramref name="entry"/> of <paramref name="word"/>, writing the literal <paramref name="literal"/> or none, over
     /// the definitions of the group, parameterized and not, the expansions it asks for and the external repository
@@ -152,7 +152,7 @@ internal sealed class ExpansionNames
     internal OoExpansion.Expansion? DeclareExpansion(OoExpansion.Expansion expansion) =>
         _expansions.TryAdd(NameKeys.Key(expansion.Identity), expansion) ? null : _expansions[NameKeys.Key(expansion.Identity)];
 
-    /// <summary>⛔ THE NAME THE CLASS TABLE HOLDS <paramref name="expansion"/> UNDER: its word when that is its externalized name too and no
+    /// <summary>The name the CLASS table holds <paramref name="expansion"/> under: its word when that is its externalized name too and no
     /// written definition of the group has the word for another externalized name; else a key made of the externalized name, which no
     /// word spells (<see cref="OoClassSymbol.ImportedKey"/>). So a specifier that writes only a word finds the class of that externalized name,
     /// and never an expansion another source element gave the word to.</summary>
@@ -177,7 +177,7 @@ internal sealed class ExpansionNames
 
     // ---- questions of a definition's own words, asked of the parse tree --------------------------------------------------------
 
-    /// <summary>The class-specifier or interface-specifier of <paramref name="entries"/> (one REPOSITORY paragraph's) that DECLARES
+    /// <summary>The class-specifier or interface-specifier of <paramref name="entries"/> (one REPOSITORY paragraph's) that declares
     /// <paramref name="word"/> (object-class-name-1 or interface-name-2), the first in the order written, or null.
     /// <paramref name="specifierOnly"/> skips an entry with an EXPANDS phrase (an expansion, not a specifier of a written class);
     /// <paramref name="isInterface"/>, when set, admits only an entry of that kind.</summary>
@@ -193,7 +193,7 @@ internal sealed class ExpansionNames
         return null;
     }
 
-    /// <summary>The word a CLASS or INTERFACE specifier DECLARES (object-class-name-1, interface-name-2), as the parser read it;
+    /// <summary>The word a CLASS or INTERFACE specifier declares (object-class-name-1, interface-name-2), as the parser read it;
     /// null for every other specifier.</summary>
     internal static ParserRuleContext? DeclaredWord(Core.RepositoryEntryContext r) =>
         (ParserRuleContext?)r.className() ?? r.interfaceName();

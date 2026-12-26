@@ -4,13 +4,13 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE IDENTITY OF ONE EXTERNAL DATA ITEM AS A VALUE WHOSE PARTS STAY APART: the
+/// <summary>The identity of one external data item as a value whose parts stay apart: the
 /// external record it lies in (<see cref="Record"/>, the record's externalized name, which an <c>AS literal-1</c> makes ANY
-/// character-string, periods included), and the storage it occupies in the record (<see cref="Offset"/>, <see cref="Width"/>). ⛔ NO OCCURRENCE IS PART OF IT:
+/// character-string, periods included), and the storage it occupies in the record (<see cref="Offset"/>, <see cref="Width"/>). No occurrence is part of it:
 /// the offset already places the occurrence a COBOL-2002 integer-literal subscript selects, so the item <c>FS-T(2)</c> and
 /// a plain <c>FS2</c> at the same characters are one external data item, as the storage identity says, and a part that restated the
 /// subscript would only make them compare unequal. Two items are the same corresponding
-/// external data item iff these values are equal, part by part (record equality). ⛔ NO NAME BELOW THE RECORD IS PART OF IT:
+/// external data item iff these values are equal, part by part (record equality). No name below the record is part of it:
 /// "References to an external object from different programs using separate descriptions of the object are
 /// always to the same object" (§1985:II.6.2.2.2) and the entries under an external record agree only in the record-name and the size
 /// (§1985:X.4.5.4 GR2), so an item another program calls by another name, or reaches through a REDEFINES of the record, is the same

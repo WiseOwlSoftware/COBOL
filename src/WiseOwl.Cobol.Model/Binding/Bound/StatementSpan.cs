@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ WHERE A STATEMENT IS WRITTEN IN THE FILE THE USER EDITS (DESIGN-listing.md section 6.9): the physical file, and the 1-based line
+/// Where a statement is written in the file the user edits: the physical file, and the 1-based line
 /// and column of its first character and of the position after its last, as a debugger and the source listing count them (a
 /// character of the line is one column). Every backend places the statement's sequence point here, so a .NET debugger steps
 /// through COBOL source and the listing's object-code map reads each statement's code back from the PDB at this position.
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// the statement, from its later ones, which span the verb.</param>
 public sealed record StatementSpan(string File, int Line, int Column, int EndLine, int EndColumn, int VerbEndColumn)
 {
-    /// <summary>The end of the statement's sequence point, the ONE rule every back end reads: the span's end, never before its start, and on the start's
+    /// <summary>The end of the statement's sequence point, the one rule every back end reads: the span's end, never before its start, and on the start's
     /// line at least one column past it, since the portable PDB records no empty span (Portable PDB v1.0, SequencePoints: a non-hidden point's end follows its start).</summary>
     public (int Line, int Column) PointEnd
     {
@@ -36,7 +36,7 @@ public sealed record StatementSpan(string File, int Line, int Column, int EndLin
         }
     }
 
-    /// <summary>The end of each of the statement's later sequence points (the code it compiles after a statement nested in it), the ONE rule every back end reads: the
+    /// <summary>The end of each of the statement's later sequence points (the code it compiles after a statement nested in it), the one rule every back end reads: the
     /// verb's end on the statement's first line, at least one column past its start (see <see cref="PointEnd"/>), so a later point is told from the first.</summary>
     public (int Line, int Column) ResumedPointEnd => (Line, Math.Max(VerbEndColumn, Column + 1));
 

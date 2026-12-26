@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>Error-presence flag for BOTH recognizers — the parser's token errors and the lexer's character errors — of a
+/// <summary>Error-presence flag for both recognizers (the parser's token errors and the lexer's character errors) of a
 /// reading that only asks whether its text read cleanly (<see cref="FragmentParse"/>, <c>CobolKeywordTokens.LexProbe</c>).
 /// The one copy: the fragment parsers each had their own, and the keyword probe a counting twin.</summary>
 internal sealed class SyntaxErrorFlag : BaseErrorListener, IAntlrErrorListener<int>

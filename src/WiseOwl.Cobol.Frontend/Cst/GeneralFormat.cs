@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
-/// ⛔ ONE GENERAL FORMAT OF THE STANDARD AS A DIAGNOSTIC NAMES IT: its ISO/IEC 1989:2023 subclause, the
+/// One general format of the standard as a diagnostic names it: its ISO/IEC 1989:2023 subclause, the
 /// subclauses of ANSI X3.23-1985 that print the same format, the construct it describes and what its list is a list of.
 /// The three tables that screen a closed format each read one part of what the format prints:
 /// <see cref="ClauseCardinalities.ByClauseContext"/> how often and in what order its elements are written,
@@ -44,7 +44,7 @@ public sealed class GeneralFormat
     public string Clause2023 { get; }
 
     /// <summary>The general format's subclause in ISO/IEC 1989:2002 (<c>§2002:13.14.1</c>), which a diagnostic at COBOL-2002
-    /// cites (kb/Work PB7377: it cited the 2023 subclause).</summary>
+    /// cites (it cited the 2023 subclause).</summary>
     public string Clause2002 { get; }
 
     /// <summary>The general format's subclause in ISO/IEC 1989:2014 (<c>§2014:13.16.1</c>).</summary>
@@ -55,7 +55,7 @@ public sealed class GeneralFormat
     public string Subject { get; }
 
     /// <summary>"clause" or "paragraph": what the format's list is a list OF. The §2023:12.3.2 and §2023:11.2.1 formats list
-    /// PARAGRAPHS, and a diagnostic that called a paragraph a "clause" would send the reader to the wrong subclause.</summary>
+    /// paragraphs, and a diagnostic that called a paragraph a "clause" would send the reader to the wrong subclause.</summary>
     public string Noun { get; }
 
     /// <summary>"Format 1 " where the subclause prints several formats and only one carries the list; the empty string
@@ -73,7 +73,7 @@ public sealed class GeneralFormat
     /// <summary><see cref="Clauses1985"/> as one citation (<c>§1985:VII.3.2.2, §1985:VIII.3.2.2 and §1985:IX.3.2.2</c>), or null.</summary>
     private string? Joined1985 { get; }
 
-    /// <summary>⛔ THE ONE CITATION OF THE FORMAT, in the edition in force (kb/Work PB4950): <c>§1985:VI.5.3.2</c> at
+    /// <summary>The one citation of the format, in the edition in force: <c>§1985:VI.5.3.2</c> at
     /// COBOL-85 (several joined as <c>§1985:VII.3.2.2, §1985:VIII.3.2.2 and §1985:IX.3.2.2</c>), <c>ISO §2002:13.14.1</c> at
     /// COBOL-2002, <c>ISO §2014:13.16.1</c> at COBOL-2014, <c>ISO §2023:13.16.2</c> at COBOL-2023, designated as a message prints it (<see cref="EditionInfo.Designated"/>).</summary>
     public string CitationIn(EditionInfo edition) => edition.CiteRule(Joined1985 ?? Clause2023, Clause2023, Clause2002, Clause2014);

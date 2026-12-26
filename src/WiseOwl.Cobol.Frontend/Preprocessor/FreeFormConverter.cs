@@ -4,13 +4,13 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>The free-form CLASSIFIER of the ISO §2023:6.5 logical conversion — a whole text, one SOURCE FORMAT segment of
+/// <summary>The free-form classifier of the ISO §2023:6.5 logical conversion: a whole text, one SOURCE FORMAT segment of
 /// it, or a copybook. A free-form line is "copied to the resultant compilation group" (§2023:6.5 GR7) once its comment is
 /// removed (§2023:6.5 GR2, §2023:6.5 GR3); the only line that is not copied as a new logical line is the continuation line of a
 /// literal continued with a floating literal continuation indicator (§2023:6.5 GR8), which the
 /// <see cref="LogicalLineBuilder"/> joins to its latest logical line. A discarded or joined line keeps its slot as an
 /// empty line only when discarded; each resultant line's origin is the physical line and column it was read from.
-/// <para>⛔ A COMMENT-ENTRY IS COMMENTARY IN FREE FORM TOO (docs/CONFORMANCE.md D-CE1). A comment-entry is arbitrary
+/// <para>A comment-entry is commentary in free form too (docs/conformance D-CE1). A comment-entry is arbitrary
 /// text (an apostrophe in a name, an unclosed quotation mark, a comma with no space after it), so in neither format
 /// does it reach the lexer as program text: inside an IDENTIFICATION DIVISION, a line whose first word is a
 /// comment-entry paragraph's word is written as the paragraph's header (<c>AUTHOR. .</c>, exactly as the fixed-form
@@ -24,11 +24,11 @@ internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string
 {
     private readonly LogicalLineBuilder _builder = new(file, gates, fixedForm: false, kinds);
 
-    /// <summary>Which division the text read so far is in: the ONE rule (<see cref="DivisionCursor"/>), as in the
+    /// <summary>Which division the text read so far is in: the one rule (<see cref="DivisionCursor"/>), as in the
     /// fixed-form converter, because a comment-entry paragraph exists only in an IDENTIFICATION DIVISION.</summary>
     private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it
 
-    /// <summary>Whether the text read so far ends in an IDENTIFICATION DIVISION (null: not known) — the state the next
+    /// <summary>Whether the text read so far ends in an IDENTIFICATION DIVISION (null: not known), the state the next
     /// SOURCE FORMAT segment of the same text starts in.</summary>
     public bool? InIdentificationDivision => _division.InIdentificationDivision;
 
@@ -42,14 +42,14 @@ internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string
             _builder.Classify(site, PhysicalLineKind.Source);   // the builder refines it (blank, comment, directive)
             // A comment line (§2023:6.5 GR2) is neither a header nor words of a division, as in fixed form.
             var entry = _builder.TryFirstText(line.Text, out int first) ? BeginsCommentEntry(line.Text, first, line.Number) : CommentEntryText.None;
-            // The 255-position gate is asked of EVERY physical line, here and once: this conversion runs before conditional
+            // The 255-position gate is asked of every physical line, here and once: this conversion runs before conditional
             // compilation, so a line of an omitted branch is gated as any other (§2023:6.1 SR3a), a carried candidate's too, and
             // CommentEntryResolver, which converts the candidate later, never asks it again.
             if (gatesLineLength) LogicalLineConverter.ReportLineLength(gates, file, line);
             if (entry != CommentEntryText.None)
             {
-                // The division is not known (DivisionCursor) for a candidate: the line is CARRIED for CommentEntryResolver
-                // to decide on the text every stage between has finished with (docs/CONFORMANCE.md D-CE2).
+                // The division is not known (DivisionCursor) for a candidate: the line is carried for CommentEntryResolver
+                // to decide on the text every stage between has finished with (docs/conformance D-CE2).
                 if (entry == CommentEntryText.Header)
                 {
                     _builder.Emit(LogicalLineConverter.CommentEntryHeader(line.Text, site, file, gates, periodRequired: false), site);
@@ -72,7 +72,7 @@ internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string
             }
             _builder.Add(line.Text, site, fixedContinuation: false);
         }
-        _builder.ReadInto(_division);   // the division the text ENDS in is the next segment's start
+        _builder.ReadInto(_division);   // the division the text ends in is the next segment's start
         return _builder.Result;
     }
 

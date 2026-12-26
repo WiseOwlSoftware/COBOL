@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE METHODS OF OTHER MODULES THAT THE DEPLOYED ONES DO NOT HAVE (DESIGN-external-repository §15.4; ISO §2023:14.9.23.4 GR7b). A module calls each method of another
+/// <summary>The methods of other modules that the deployed ones do not have (ISO §2023:14.9.23.4 GR7b). A module calls each method of another
 /// module through a link, a method of its own that does nothing else, so the CLR resolves the method there, when the link is first called, and not with the statements around it. When the CLR reports that it does
 /// not find what code names, the filter of the call asks this class whether it is the link that names it. A complete deployment asks nothing.</summary>
 [GeneratedCodeCallable]

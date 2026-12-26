@@ -7,15 +7,15 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// The WiseOwl COBOL front-end: source text → preprocessed free-form text → ANTLR parse tree. The composition only: it holds the
-/// compilation's <see cref="FrontendOptions"/> and runs the stages over them — <see cref="TextStages"/> (source to preprocessed text),
+/// compilation's <see cref="FrontendOptions"/> and runs the stages over them, <see cref="TextStages"/> (source to preprocessed text),
 /// <see cref="GroupParse"/> (text to tree, with <see cref="DebuggingLineSyntax"/>'s COBOL-85 rules), inside the §2023:14.9.28.4 GR14 loop
-/// of <see cref="ImplicitOpFixedPoint"/> — and returns the ONE immutable <see cref="FrontendResult"/>.
+/// of <see cref="ImplicitOpFixedPoint"/>, and returns the one immutable <see cref="FrontendResult"/>.
 /// </summary>
 /// <remarks>
 /// This is the WiseOwl COBOL front-end (assembly <c>WiseOwl.Cobol.Frontend</c>): the source preprocessor
 /// (reference-format normalization, conditional compilation, COPY expansion, NIST placeholder substitution) and
 /// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationUnitContext"/>) is a
-/// pure syntactic artifact — no semantic analysis, storage layout, or emission is involved. It is consumed,
+/// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
 /// unchanged, by the WiseOwl COBOL pipeline.
 /// <para>
 /// The pipeline carries the proven preprocessing (incl. the SLL→LL two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c>
@@ -25,9 +25,9 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 public sealed class FrontendDriver(FrontendOptions options)
 {
     /// <summary>
-    /// Preprocess and parse a COBOL source file. Returns the ONE immutable <see cref="FrontendResult"/> of the parse — its tree
+    /// Preprocess and parse a COBOL source file. Returns the one immutable <see cref="FrontendResult"/> of the parse, its tree
     /// (<see langword="null"/> if a fatal syntax error was reported, collected into <paramref name="diagnostics"/>) and every
-    /// fact of the pass beside it — from every exit: an arm cannot set half of it.
+    /// fact of the pass beside it, from every exit: an arm cannot set half of it.
     /// </summary>
     public FrontendResult Parse(string sourcePath, DiagnosticBag diagnostics)
     {

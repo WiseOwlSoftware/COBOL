@@ -12,14 +12,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class FloatEditedPicture
 {
     /// <summary>The floating-point numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b; data-model design D21):
-    /// <c>significand E exponent</c>. Validated per string (§2023:13.18.40.6 — Table 10 applies to the two strings
+    /// <c>significand E exponent</c>. Validated per string (§2023:13.18.40.6, Table 10 applies to the two strings
     /// separately): the exponent is exactly <c>+9</c>…<c>+9999</c>; the significand an optional leading fixed
     /// sign (SR23 + NOTE 3 sanction the significand's <c>−</c> beside the exponent's <c>+</c>) and then only the
-    /// symbols Table 10 row E admits before E — <c>9 B 0 /</c>, the grouping separator and the decimal point (<c>, .</c>, or
+    /// symbols Table 10 row E admits before E, <c>9 B 0 /</c>, the grouping separator and the decimal point (<c>, .</c>, or
 /// <c>. ,</c> under DECIMAL-POINT IS COMMA, SR13) (no floating insertion, no zero suppression with
     /// replacement, no S/V/P/CR/DB/currency; an IS-form EDITING character-1 is simple insertion and admitted, a FOR-form
-    /// one is barred by SR12's FOR-phrase rules) — with one point at most (SR12 b)
-    /// and 1..36 digit positions (SR15 — SR14's 31 does not apply; at COBOL-2002 significand plus exponent digits total 1..31 and the exponent has at most three, §2002:13.16.38.2 SR6 and §2002:13.16.38.3 GR12, <c>DialectBehavior.FloatEditedPictureWideBounds</c>). Every symbol of both parts is a character position
+    /// one is barred by SR12's FOR-phrase rules), with one point at most (SR12 b)
+    /// and 1..36 digit positions (SR15, SR14's 31 does not apply; at COBOL-2002 significand plus exponent digits total 1..31 and the exponent has at most three, §2002:13.16.38.2 SR6 and §2002:13.16.38.3 GR12, <c>DialectBehavior.FloatEditedPictureWideBounds</c>). Every symbol of both parts is a character position
     /// (GR14: E, the point, the insertion symbols and the signs are all counted). Returns a numeric-edited PicInfo
     /// with <see cref="PicInfo.IsFloatEdited"/>; Scale and DigitPositions are 0 (a floating-point item's scale is a
     /// runtime property of its value); the recovery shape on a violation (the compile has failed).</summary>
@@ -30,8 +30,8 @@ internal static class FloatEditedPicture
         // SR13: under DECIMAL-POINT IS COMMA the COMMA is "the symbol period" of SR12 b (the point, once) and the
         // period is the grouping insertion symbol; the runtime renderer already swaps them
         // (FloatEdit.FloatMask commaMode), so this is the compile-time half of the same rule.
-        // ⛔ THE GATE FIRST AND ALONE (kb/Work PB7430). Below COBOL-2002 the floating-point form is no PICTURE of the
-        // edition — §1985:VI.5.9.3 SR2's symbols have no E — so none of its rules is asked: the description is refused
+        // The gate first and alone. Below COBOL-2002 the floating-point form is no PICTURE of the
+        // edition (§1985:VI.5.9.3 SR2's symbols have no E) so none of its rules is asked: the description is refused
         // by its introduction gate (COBOL0900, pic-external-float-2002), which reads the gate this profile names.
         if (edition.GateRefuses(Constructs.PicExternalFloat2002))
             return PicInfo.RefusedByGate(expanded.Length, Constructs.PicExternalFloat2002);
@@ -41,11 +41,11 @@ internal static class FloatEditedPicture
             why);
         int eCount = expanded.Count(c => c == 'E');
         if (eCount > 1) { Bad("the symbol E may appear only once (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR10", "§2023:13.18.40.3 SR12 b", y2014: "§2014:13.18.40.2 SR9") + ")"); return PicInfo.Recovery(expanded.Length); }
-        // ⛔ §2023:13.18.40.3 SR12 bars only the FOR form here: "Extended editing sign control symbols shall not be
+        // §2023:13.18.40.3 SR12 bars only the FOR form here: "Extended editing sign control symbols shall not be
         // specified for a floating-point edited item" is a rule of SR12's FOR-phrase list (printed as that list's
-        // SECOND 'a)', after 'c)' — the standard's own lettering, p.442). An IS-form character-1 is
-        // a SIMPLE INSERTION symbol (§2023:13.18.40.5 GR3), and Table 7 gives this category "Simple insertion, special
-        // insertion, and fixed insertion for the significand part" — so it is admitted in the significand below.
+        // second 'a)', after 'c)', the standard's own lettering, p.442). An IS-form character-1 is
+        // a simple insertion symbol (§2023:13.18.40.5 GR3), and Table 7 gives this category "Simple insertion, special
+        // insertion, and fixed insertion for the significand part", so it is admitted in the significand below.
         if (char1Extended.Count > 0)
         {
             Bad($"EDITING {char1Extended.First()} FOR … makes character-1 an extended editing sign control symbol, and "
@@ -63,7 +63,7 @@ internal static class FloatEditedPicture
                 + "editing (ISO §2023:13.18.40.5 Table 7: \"None for the exponent part\")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // ⛔ The bounds are one register row: four exponent digits and 36 significand digits from COBOL-2014, three and 31 at 2002
+        // The bounds are one register row: four exponent digits and 36 significand digits from COBOL-2014, three and 31 at 2002
         // (below 2002 the gate refused the form above).
         bool wideBounds = DialectBehaviors.IsActive(DialectBehavior.FloatEditedPictureWideBounds, edition.DialectLevel);
         int maxExponent = wideBounds ? 4 : 3;
@@ -128,14 +128,14 @@ internal static class FloatEditedPicture
                 + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. Carrying an SR12 half of
-        // its own here — a hand-written staging of the national form — and NOTHING else would let
+        // The §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the one function. Carrying an SR12 half of
+        // its own here (a hand-written staging of the national form) and nothing else would let
         // a floating-point edited picture under USAGE BINARY/COMP/PACKED slip past SR3 entirely.
         if (UsagePictureScreen.ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where) is not { } floatEditedUsage)
             return PicInfo.Recovery(expanded.Length);
         usage = floatEditedUsage;
-        // GR4 through the ONE count. The loop above has already refused 'S', 'V' and 'P' in the
-        // significand and the exponent is '+' and '9's, so nothing is excluded here — asking the one function is
+        // GR4 through the one count. The loop above has already refused 'S', 'V' and 'P' in the
+        // significand and the exponent is '+' and '9's, so nothing is excluded here: asking the one function is
         // what keeps that agreement from becoming a fourth reading of GR4 that nobody re-derives.
         // GR14 'es': an IS-form character-1 counts literal-1's size at every occurrence (EditingPositions).
         return new PicInfo(PicCategory.NumericEdited, usage, Length: PictureCharacterString.CharacterPositions(expanded, editingExtra: editingExtra),

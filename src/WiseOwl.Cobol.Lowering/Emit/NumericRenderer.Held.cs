@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 internal sealed partial class NumericRenderer
 {
-    /// <summary>⛔ A VALUE HELD FOR THE STATEMENT (<see cref="BoundHoldValue"/>): the expression rendered once, unsettled, in the context of no receiver at
+    /// <summary>A value held for the statement (<see cref="BoundHoldValue"/>): the expression rendered once, unsettled, in the context of no receiver at
     /// the hold's working scale (<see cref="BoundHeldValue.WorkingScale"/>), keeping significance where a floating-point receiver takes it, into a local of the type of the carrier it was computed on. The local's facts
     /// (scale, digit bound, precision, whether it is an approximation) are the value's own, so every read of it is that value. A step that evaluates the operands alone
     /// (<see cref="HoldPart.Operands"/>) puts every one of them into a local, whether or not it can raise a condition: what stands between it and the operators can change an item.</summary>

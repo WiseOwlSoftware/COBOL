@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>The paragraph-names and section-names ONE source element's procedure division writes in its headers, each with its section
+/// <summary>The paragraph-names and section-names one source element's procedure division writes in its headers, each with its section
 /// and its line: the names' half of the name set (<see cref="NameSet"/>), read before the data division binds, because a clause there
 /// already refers to names (§2023:8.4.6.2.1 GR1 takes "all names that are defined in source element B", wherever B defines them). It says
 /// only that the element declares the word; which procedure a reference names is <see cref="ProcedureNames"/>', whose table the procedure

@@ -7,11 +7,11 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.Interop;
 
 /// <summary>
-/// ⛔ THE RUNTIME'S ONE BINDING OF THE WINDOWS KERNEL: every <c>kernel32</c> function the runtime
+/// The runtime's one binding of the windows kernel: every <c>kernel32</c> function the runtime
 /// calls is declared here once, source-generated (<see cref="LibraryImportAttribute"/>), loaded from System32 only
 /// (<see cref="DllImportSearchPath.System32"/>: never a <c>kernel32.dll</c> beside the application), with its <c>BOOL</c>
 /// returns and its string marshalling (UTF-16) stated in the declaration. These are the host's WORDS only; what an answer
-/// MEANS is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>, <c>WindowsFileSizeLimit</c>.
+/// means is decided by the class that asks: <c>WindowsByteRangeLocks</c>, <c>HostFileIdentity</c>, <c>WindowsFileSizeLimit</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class Kernel32

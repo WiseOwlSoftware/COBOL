@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ THE 2023 MESSAGE CONTROL PROTOCOL AS A STATE MACHINE (docs/rearchitecture/DESIGN-message-control.md design 5.2 to design 5.6; ISO §2023:14.9.38.4 SEND, §2023:14.9.31.4
+/// The 2023 message control protocol as a state machine (docs/rearchitecture/DESIGN-message-control.md design 5.2 to design 5.6; ISO §2023:14.9.38.4 SEND, §2023:14.9.31.4
 /// RECEIVE, §2023:14.6.11 GR7). It takes the current statement (<see cref="BeginSend"/>, <see cref="BeginSendResponse"/>, <see cref="BeginReceive"/>) and
 /// the events of <see cref="ProtocolEvent"/> (<see cref="Handle"/>), and answers each with the <see cref="ProtocolAction"/>s its peer executes on an
 /// <see cref="IPeerTransport"/>. It calls nothing, owns no thread and reads no clock, so one scripted scheduler can drive every interleaving the
@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// <para><b>State, in memory only</b> (design 5.2). A requestor holds <c>Pending</c> (<see cref="SendState"/>, its one SEND in flight), <c>Sent</c> (messages whose
 /// reply is still due) and <c>Replies</c> (per serial: a reply, or "server ended"); a server holds <c>Offers</c> (per link, oldest first) and <c>Active</c>
 /// (per message taken: requestor, serial, receiving size). A run unit may be both. Links are kept per server across SENDs.</para>
-/// <para><b>Rounds.</b> A requestor numbers the offers it makes: a link is offered the current round once it is ready, the first CLAIM of that round gets
+/// <para><b>Rounds.</b> A requestor numbers the offers it makes: a link is offered the current round once it is ready, the first claim of that round gets
 /// the GRANT and every other offered link a WITHDRAW, so every link offered a round receives one GRANT or WITHDRAW for it before the SEND returns, or ends
 /// (design 5.4.1's invariant). A granted link that ends before ACK means no program saw the message, since a server writes ACK before its RECEIVE returns, so a new
 /// round starts on the links that remain.</para>
-/// <para><b>Frames that cannot be.</b> A frame a role never receives, or one out of order (an OFFER before HELLO), closes the link (design 6: "A reader that meets a kind
+/// <para><b>Frames that cannot be.</b> A frame a role never receives, or one out of order (an offer before HELLO), closes the link (design 6: "A reader that meets a kind
 /// it does not expect closes the link"); the protocol treats the link as ended.</para>
 /// </summary>
 internal sealed class MessagingProtocol
@@ -298,7 +298,7 @@ internal sealed class MessagingProtocol
         }
         _inByLink[link] = new InLink(link);
         _actions.Add(new Write(link, Hello(_served)));
-        if (_send is { Phase: not SendPhase.Activating } send) Scan(send);     // design 5.4.1 step 7: "On BellRang or LinkOpened, repeat step 3"
+        if (_send is { Phase: not SendPhase.Activating } send) Scan(send);     // Design 5.4.1 step 7"On BellRang or LinkOpened, repeat step 3"
     }
 
     private void OnBell()
@@ -501,7 +501,7 @@ internal sealed class MessagingProtocol
                 if (send is not null && send.Name == link.Name && send.Granted is null) OfferTo(send, link);
                 break;
             case ClaimFrame claim when link.Phase != OutPhase.AwaitHello:
-                // The round's first CLAIM is granted; every other offered link has a WITHDRAW, so a CLAIM that crossed it, or is of a past round, is
+                // The round's first claim is granted; every other offered link has a WITHDRAW, so a claim that crossed it, or is of a past round, is
                 // ignored: it is no violation, the server has not yet read the WITHDRAW.
                 if (send is null || link.Phase != OutPhase.Offered || send.Granted is not null
                     || claim.Serial != send.Serial || claim.Round != send.Round) break;
@@ -547,7 +547,7 @@ internal sealed class MessagingProtocol
         }
     }
 
-    /// <summary>A requestor's link is over. A granted link that ends before ACK starts a new round on the links that remain (design 5.4.1 step 9).</summary>
+    /// <summary>A requestor's link is over. A granted link that ends before ACK starts a new round on the links that remain.</summary>
     private void EndOut(OutLink link, bool closeIt)
     {
         if (closeIt) _actions.Add(new CloseLink(link.Id));
@@ -668,7 +668,7 @@ internal sealed class MessagingProtocol
     // ---------------------------------------------------------------- receive
 
     /// <summary>Moves the current RECEIVE as far as the state allows: claim the oldest eligible offer; deliver a held reply; or, once the deadline has
-    /// passed with nothing in flight, complete empty (design 5.4.4: at the deadline the holder of the message decides, and a server with a CLAIM in flight waits).</summary>
+    /// passed with nothing in flight, complete empty (design 5.4.4: at the deadline the holder of the message decides, and a server with a claim in flight waits).</summary>
     private void AdvanceReceive(ReceiveState receive)
     {
         if (!ReferenceEquals(_receive, receive)) return;
@@ -714,12 +714,12 @@ internal sealed class MessagingProtocol
 
     /// <summary>Ends <paramref name="receive"/> with <paramref name="result"/>. A message taken (<paramref name="taken"/>) owes its ACK first: the RECEIVE completes
     /// only when that write was performed (<see cref="Deliver"/>), so a requestor that never saw its ACK is not left to send again a message a program holds
-    /// (design 5.4.1 step 9: "a server writes ACK before its RECEIVE returns").</summary>
+    /// .</summary>
     private void CompleteReceive(ReceiveState receive, StatementResult result, Offer? taken = null)
     {
         if (!ReferenceEquals(_receive, receive)) return;
         _receive = null;
-        // A RECEIVE that ends with a CLAIM in flight (Take and EndIn have cleared theirs) will never read the GRANT, and an unanswered GRANT leaves the requestor
+        // A RECEIVE that ends with a claim in flight (Take and EndIn have cleared theirs) will never read the GRANT, and an unanswered GRANT leaves the requestor
         // granted forever. design 5.4.1's invariant allows the link to end instead: the requestor, still holding the message, goes on to a new round (step 9).
         // A link on which this server still owes a reply is not ended (the requestor would mark that reply "server ended"): the offer stays claimed for the next RECEIVE.
         if (receive.Claim is { } claimed)

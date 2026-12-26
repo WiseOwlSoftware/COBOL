@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal sealed record SubscriptAdmission(bool Admits, string Rule);
 
 /// <summary>
-/// ⛔ WHETHER A data-name-n CLAUSE OPERAND MAY BE WRITTEN SUBSCRIPTED IS A FACT OF ITS CLAUSE IN EACH EDITION, NOT OF THE EDITION
-/// (kb/Work PB6984; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
+/// Whether a data-name-n clause operand may be written subscripted is a fact of its clause in each edition, not of the edition
+/// (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md). Every edition from COBOL-2002 on defines the data-name-n
 /// operand as a user-defined word including qualification and subscripting if needed (§2002:5.1.3, §2023:5.2.4), and §2014:E.2
 /// item 25 states the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or
 /// both", restricted only by "Syntax rules ... added to specific syntactic structures". So each clause's own rule decides, per
@@ -26,7 +26,7 @@ internal sealed record SubscriptAdmission(bool Admits, string Rule);
 /// </summary>
 internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, SubscriptAdmission Y2014, SubscriptAdmission Y2023)
 {
-    /// <summary>⛔ WHETHER THE CLAUSE'S ITEM IS IDENTIFIED WHEN A STATEMENT REFERENCES IT, so an admitted subscript is evaluated then:
+    /// <summary>Whether the clause's item is identified when a statement references it, so an admitted subscript is evaluated then:
     /// "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that
     /// identifier" (§2002:14.5.4), and the clause's own general rule says when the statement references the item. True for FILE STATUS
     /// ("the data item referenced by data-name-1 is updated ... when the I-O status associated with that file connector is updated as a
@@ -38,7 +38,7 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// literal (COBOL7354).</summary>
     public bool IdentifiedAtReference { get; init; }
 
-    /// <summary>⛔ WHETHER THE OPERAND NAMES ONLY A DESCRIPTION, so its subscript is never evaluated: SAME AS copies "the data description
+    /// <summary>Whether the operand names only a description, so its subscript is never evaluated: SAME AS copies "the data description
     /// identified by data-name-1" (§2002:13.16.47.3 GR1), and every occurrence of a table element has the one description, so any subscript
     /// form the operand admits is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.</summary>
     public bool DescribesOnly { get; init; }

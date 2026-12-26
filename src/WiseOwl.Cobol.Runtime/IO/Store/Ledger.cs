@@ -4,32 +4,32 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The state of a page the LEDGER lists (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R2).</summary>
+/// <summary>The state of a page the ledger lists.</summary>
 internal enum LedgerState : byte
 {
     /// <summary>Allocated since the committed generation and referenced by the work tree.</summary>
     Fresh = 1,
 
-    /// <summary>Allocated since the committed generation and unreferenced: reusable by any LATER statement
+    /// <summary>Allocated since the committed generation and unreferenced: reusable by any later statement
     /// than the one that released it.</summary>
     Released = 2,
 
     /// <summary>A committed page released since the committed generation: QUARANTINED until the promotion that makes
-    /// its freeing durable (R4), because the committed slot still references it.</summary>
+    /// its freeing durable, because the committed slot still references it.</summary>
     Freed = 3,
 }
 
 /// <summary>One page's ledger entry: the generation of its last write and its state.</summary>
 internal readonly record struct LedgerEntry(ulong Generation, LedgerState State);
 
-/// <summary>⛔ THE GENERATION LEDGER (2.2.1.6 R2): every page allocated since the committed generation (the work meta's
+/// <summary>The generation ledger (2.2.1.6 R2): every page allocated since the committed generation (the work meta's
 /// base), with the generation of its last write and its <see cref="LedgerState"/>, plus the committed pages released
-/// since (<see cref="LedgerState.Freed"/>) — held as a <see cref="ResidentTree"/> of the engine (page number, 4 bytes
+/// since (<see cref="LedgerState.Freed"/>), held as a <see cref="ResidentTree"/> of the engine (page number, 4 bytes
 /// big-endian → generation (8) and state (1)), path-copied by every statement like every tree, its root in the work meta.
 /// <para><b>It does not list its own pages</b>: they are verified through their stamped pointers when it is read. So the
-/// pages its own write takes and supersedes change what it holds, and <see cref="Write"/> SETTLES that before it writes a
+/// pages its own write takes and supersedes change what it holds, and <see cref="Write"/> settles that before it writes a
 /// page: the pages it supersedes are <c>released</c> (they were allocated since the base), a reserved page it takes for
-/// itself leaves the list, and a reserved FREE page nobody took is <c>released</c>, never lost — repeated until nothing
+/// itself leaves the list, and a reserved FREE page nobody took is <c>released</c>, never lost, repeated until nothing
 /// moves, with the tree's rebalancing off so that its page count only grows and the settling ends (the
 /// interim chain would rewrite the whole list at every statement).</para></summary>
 internal sealed class Ledger
@@ -58,7 +58,7 @@ internal sealed class Ledger
     /// <summary>The number of pages listed (R5's checkpoint compares it with <see cref="PagedFile.LedgerCheckpoint"/>).</summary>
     public int Count => _entries.Count;
 
-    /// <summary>The ledger tree's own pages as its last write (or load) left them — referenced by the meta that names its
+    /// <summary>The ledger tree's own pages as its last write (or load) left them: referenced by the meta that names its
     /// root, so R1 protects them and, after a promotion, R4 quarantines them.</summary>
     public List<PagePointer> OwnPages => _tree.Pages();
 
@@ -83,7 +83,7 @@ internal sealed class Ledger
     /// <summary>An upper bound of the pages <see cref="Write"/> takes when the statement reserves
     /// <paramref name="reservedPages"/> pages (each a ledger change at most twice: written or left over, and its
     /// settling) and stops referencing <paramref name="releases"/> pages (each one change: <c>released</c> or
-    /// <c>freed</c> — a dropped overflow chain of thousands of pages is thousands of entries): every page of
+    /// <c>freed</c>, a dropped overflow chain of thousands of pages is thousands of entries): every page of
     /// the tree copied and one split per copied node; for the entries the write adds, one new leaf per hundred (a split
     /// leaf keeps more than a hundred 19-byte entries) and above them one new internal node per hundred children (an
     /// internal entry is at most 18 bytes), level by level, each level able to raise a new root.</summary>
@@ -97,7 +97,7 @@ internal sealed class Ledger
     }
 
     /// <summary>Read the ledger tree at <paramref name="root"/>, every page verified through its stamp:
-    /// <see cref="PageCheck.Whole"/>; <see cref="PageCheck.Unreadable"/> when the medium REFUSED a read (no verdict on
+    /// <see cref="PageCheck.Whole"/>; <see cref="PageCheck.Unreadable"/> when the medium refused a read (no verdict on
     /// the page); the failed check of a torn page, and <see cref="PageCheck.ChecksumFails"/> for a body that is not a
     /// ledger's (the OPEN's adoption rule tells a refusal from damage, 2.2.1.6 R6 step 3).</summary>
     public static PageCheck Load(PagedFile file, PagePointer root, out Ledger? ledger)
@@ -117,8 +117,8 @@ internal sealed class Ledger
     }
 
     /// <summary>Write the ledger LAST among statement <paramref name="statement"/>'s pages (R2: nothing is allocated while
-    /// it is being written — every page it takes is the next of the reservation), path-copied from the tree the previous
-    /// statement wrote, and SETTLED first (the type's remarks); the new root.</summary>
+    /// it is being written, every page it takes is the next of the reservation), path-copied from the tree the previous
+    /// statement wrote, and settled first (the type's remarks); the new root.</summary>
     internal StoreStatus Write(PageStatement statement, out PagePointer root)
     {
         root = PagePointer.None;
@@ -193,7 +193,7 @@ internal sealed class Ledger
         return value;
     }
 
-    /// <summary>The ledger's own pages: written from the reservation and NOT listed (R2); the pages its tree supersedes
+    /// <summary>The ledger's own pages: written from the reservation and not listed; the pages its tree supersedes
     /// were settled as <c>released</c> before the write, so a release here records nothing.</summary>
     private sealed class OwnPageSink(PageStatement statement) : IPageSink
     {

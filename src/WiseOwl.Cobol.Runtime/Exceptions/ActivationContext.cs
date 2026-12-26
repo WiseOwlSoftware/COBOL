@@ -3,18 +3,18 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION: carried by the activation's own frame of the run unit's one
+/// The facts that belong to one activation: carried by the activation's own frame of the run unit's one
 /// activation record (<c>ModuleStack</c>, through <see cref="IActivationIdentity.Running"/>), so an activation boundary
-/// pushes ONE value with the frame it already pushes and the frame's pop restores the activator's. Before, each fact was a
+/// pushes one value with the frame it already pushes and the frame's pop restores the activator's. Before, each fact was a
 /// settable property of <see cref="ExceptionEngine"/> that every boundary saved and restored by hand, and the boundaries
 /// carried different subsets; a fact added here reaches every boundary at once.
 /// <list type="bullet">
 /// <item><see cref="Selector"/>: the runtime element whose declaratives §2023:14.6.13.1.4 #3 selects over for a nonfatal
-/// condition raised at a RUNTIME site (§2023:14.9.49.4 GR3, GR4a: "the source element that contains the statement that
+/// condition raised at a runtime site (§2023:14.9.49.4 GR3, GR4a: "the source element that contains the statement that
 /// caused the condition"). A program's activation installs the program; a method's prologue
 /// installs its own selection where it is in scope (<c>ModuleStack.InstallSelector</c>); null outside every activation. A
 /// runtime raise site (a CONVERT substitution, a dynamic table's growth) knows no statement of its own, only the activation it
-/// runs in, so any selector fixed elsewhere would let a callee's raise run the ACTIVATOR's declaratives. A generated element
+/// runs in, so any selector fixed elsewhere would let a callee's raise run the activator's declaratives. A generated element
 /// overrides <see cref="INonfatalSelector.NonfatalDispatch"/> only when it has Format-3 selection machinery; every other one
 /// answers <see cref="DispatchResult.NoHandler"/> by the interface default, so installing it unconditionally is correct.</item>
 /// <item><see cref="Edition"/>: the edition the activated element, a program, a function or a method, was compiled for, so a run-time answer that differs by edition

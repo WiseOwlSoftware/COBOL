@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ISO §2023:14.5.1's classification of a written statement as CONDITIONAL or IMPERATIVE: "An imperative
+/// ISO §2023:14.5.1's classification of a written statement as conditional or imperative: "An imperative
 /// statement specifies an unconditional action to be taken by the runtime element or is a conditional statement that
 /// is delimited by its explicit scope terminator, as specified in Table 12, Procedural statements" and "Any statement
 /// with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement."
 ///
-/// <para>⛔ BOTH HALVES ARE READ OFF THE PARSE, NEVER OFF A VERB LIST. A conditional phrase of Table 12 (AT END, INVALID
+/// <para>both halves are READ off the parse, never off a verb list. A conditional phrase of Table 12 (AT END, INVALID
 /// KEY, ON SIZE ERROR, ON OVERFLOW, ON EXCEPTION, AT END-OF-PAGE, THEN / ELSE, WHEN) always carries an
-/// imperative-statement (or IF's statement-n) operand, which the grammar spells <c>statementBlock</c> — so "a conditional
+/// imperative-statement (or IF's statement-n) operand, which the grammar spells <c>statementBlock</c>, so "a conditional
 /// phrase is written" is "the statement's own syntax holds a <c>statementBlock</c>" (nested statements are inside the
 /// block and are not this statement's syntax). The explicit scope terminator is Table 12's third column, which for
 /// every row that has one is <c>END-</c> followed by the statement name; <see cref="Table12StatementNames"/> already
@@ -42,15 +42,15 @@ internal static class ConditionalStatements
     }
 
     /// <summary>The explicit scope terminator token type Table 12 gives the statement named <paramref name="table12Name"/>,
-    /// or null when the vocabulary has none (internal so the drift test asks the SAME lookup the pass uses).</summary>
+    /// or null when the vocabulary has none (internal so the drift test asks the same lookup the pass uses).</summary>
     internal static int? TerminatorFor(string table12Name) =>
         Terminators.TryGetValue(table12Name, out int t) ? t : null;
 
-    /// <summary>§2023:14.5.1: whether <paramref name="s"/> is a CONDITIONAL statement — a conditional phrase is written and
+    /// <summary>§2023:14.5.1: whether <paramref name="s"/> is a conditional statement, a conditional phrase is written and
     /// the statement's explicit scope terminator is not.</summary>
     public static bool IsConditional(Core.StatementContext s)
     {
-        // NameOf asserts the one-rule-per-alternative shape LOUDLY, so it is asked first: a restructured `statement`
+        // NameOf asserts the one-rule-per-alternative shape loudly, so it is asked first: a restructured `statement`
         // rule fails there instead of classifying every statement as imperative in silence.
         int? terminator = TerminatorFor(Table12StatementNames.NameOf(s));
         bool phrase = false, terminated = false;
@@ -58,8 +58,8 @@ internal static class ConditionalStatements
         return phrase && !terminated;
     }
 
-    /// <summary>Walk the statement's OWN syntax: a <c>statementBlock</c> is a conditional phrase's operand and is not
-    /// descended into (the statements inside it are other statements, whose terminators are theirs — §2023:14.5.3.2 GR1).</summary>
+    /// <summary>Walk the statement's own syntax: a <c>statementBlock</c> is a conditional phrase's operand and is not
+    /// descended into (the statements inside it are other statements, whose terminators are theirs, §2023:14.5.3.2 GR1).</summary>
     private static void Scan(IParseTree node, int? terminator, ref bool phrase, ref bool terminated)
     {
         for (int i = 0; i < node.ChildCount; i++)

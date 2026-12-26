@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE BUILDER OF A LINE'S SPANS (DESIGN-listing.md section 7.2): what the compiler read each stretch of a
+/// The one builder of a line's spans: what the compiler read each stretch of a
 /// listed line as, made once, here, so the HTML page colours the text and the JSON carries the classes and neither renderer
 /// decides one. Two inputs, both the front end's own answers and neither a pattern over the text:
 /// <list type="bullet">
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 ///     <see cref="ReferenceFormatMap.DiscardedAt"/>): the sequence number area, the indicator, the text past margin R, the whole
 ///     program text of a comment line, a comment-entry line or a directive line, and the inline comment or comment-entry the
 ///     conversion discarded from a line, which no token reads;</item>
-///   <item>the LEXER'S TOKENS and inline comments of the listed pass, classified at the edition in force
+///   <item>the lexer's tokens and inline comments of the listed pass, classified at the edition in force
 ///     (<see cref="FrontendFacts.TextClasses"/>), each placed on the physical lines it came from through the line map's origin
 ///     spans and the one index (<see cref="ListingLineIndex.Of(int, SourceOrigin)"/>), so a token in the second copy of a
 ///     copybook colours the second block, and a literal continued onto the next line colours both lines.</item>
@@ -102,7 +102,7 @@ internal static class SyntaxSpanBuilder
         }
 
         // The resultant columns [from, to) of resultant line `line`, placed on each physical line their origin spans name. The
-        // resultant columns are UTF-16 indexes, the spans' source columns CHARACTER POSITIONS (a tab one, a supplementary-plane
+        // resultant columns are UTF-16 indexes, the spans' source columns CHARACTER positions (a tab one, a supplementary-plane
         // character one), and the line's text, the expanded text, UTF-16 again: each stretch is placed from the expanded index
         // of its first unit (StretchStart) one unit for one, which within one origin span is exact, and the stretches one
         // token's text makes on one line (a surrogate pair begins a span at each of its units) are one piece.
@@ -135,7 +135,7 @@ internal static class SyntaxSpanBuilder
 
     /// <summary>The 0-based index into the expanded text of its physical line of the first unit of origin span
     /// <paramref name="k"/> of <paramref name="spans"/>. Its source column names a character position, whose expanded text begins
-    /// at <see cref="ReferenceFormatMap.ExpandedIndexAt"/>; a span that begins INSIDE that text (the second unit of a surrogate
+    /// at <see cref="ReferenceFormatMap.ExpandedIndexAt"/>; a span that begins inside that text (the second unit of a surrogate
     /// pair, a space after the first of a tab's expansion: the reference format splits a span at each) begins as
     /// many units further on as the units before it, of the same line, that map to the same position.</summary>
     private static int StretchStart(ReadOnlySpan<OriginSpan> spans, int k, ReferenceFormatMap map)
@@ -181,8 +181,8 @@ internal static class SyntaxSpanBuilder
 }
 
 /// <summary>
-/// ⛔ THE ONE MAP from the front end's <see cref="SourceTextClass"/> to the model's <see cref="ListingSpanClass"/>
-/// (DESIGN-listing.md section 7.2): the Listing assembly references nothing, so it declares its own enum, and this switch is total;
+/// The one map from the front end's <see cref="SourceTextClass"/> to the model's <see cref="ListingSpanClass"/>:
+/// the Listing assembly references nothing, so it declares its own enum, and this switch is total;
 /// <c>SourceTextClassDriftTests.TheSpanClassMap_IsTotal_BothWays</c> holds every member of either enum to it.
 /// </summary>
 internal static class ListingSpanClasses

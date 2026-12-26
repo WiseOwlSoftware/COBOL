@@ -3,11 +3,11 @@
 
 // The communication facility (ISO/IEC 1989:2002 Annex A; COBOL-85's communication module; deleted at 2014): the
 // communication section, its communication description entries and the statements over them. The design is
-// docs/rearchitecture/DESIGN-communication-facility.md (kb/Work PB4677). Each general format below was measured on the
+// docs/rearchitecture/DESIGN-communication-facility.md. Each general format below was measured on the
 // printed page of the 2002 text (folios 666-667, 677-679, 680, 681, 683): SYMBOLIC, IS, FOR, the MESSAGE of MESSAGE COUNT,
 // TIMES, BY, WITH, ADVANCING and the LINE of REPLACING LINE carry no underline, so each is an optional word (§2023:5.2.3).
 // Every rule parses at every edition (the union grammar); VersionConformancePass gates the facility on recognition.
-// Imported by CobolParserCore.g4 — no options block beyond the vocabulary.
+// Imported by CobolParserCore.g4: no options block beyond the vocabulary.
 
 parser grammar CobolCommunication;
 
@@ -86,7 +86,7 @@ communicationPath
 
 // §1985:XIV.3.2.2 / §1985:XIV.3.3.2: `WITH KEY {identifier-1 | literal-1}`, a sending operand, so the one sendingOperand rule: an
 // alphanumeric function-identifier "may be specified anywhere in the general formats that an identifier is permitted"
-// (§1985:IV.4.3.8.3.3 SR3, Amendment 1; kb/Work PB5240). CommunicationBinder asks SR4's alphanumeric rule of it.
+// (§1985:IV.4.3.8.3.3 SR3, Amendment 1). CommunicationBinder asks SR4's alphanumeric rule of it.
 communicationKeyPhrase
     : WITH? KEY sendingOperand
     ;
@@ -118,7 +118,7 @@ communicationSendStatement
     | SEND refCobolWord2=cobolWord (FROM sendingIdentifier)? sendIndicator sendAdvancingPhrase? sendReplacingPhrase?
     ;
 
-// ⛔ IDENTIFIER-1, IDENTIFIER-2 AND IDENTIFIER-3 ARE IDENTIFIERS (§2002:8.4.2.1.1), so each is the one sendingIdentifier. The class
+// IDENTIFIER-1, IDENTIFIER-2 AND IDENTIFIER-3 are identifiers (§2002:8.4.2.1.1), so each is the one sendingIdentifier. The class
 // and integer rules (A.2.6.2 SR2, SR3, SR4, SR7) are CommunicationBinder's, asked of the bound operand; COBOL-85's placement
 // rule on a numeric function is the one function door's (IntrinsicBinder).
 sendIndicator

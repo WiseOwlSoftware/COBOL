@@ -9,9 +9,9 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// The C# printer's DIRECTIVE HALF (kb/Work PB6839): an indentation-aware writer of readable C# source text that adds the line directives
+/// The C# printer's directive half: an indentation-aware writer of readable C# source text that adds the line directives
 /// of DESIGN-listing.md section 6.9. <see cref="CSharpPrinter"/> prints the emit tree into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
-/// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable — a deliberate design choice (the output is
+/// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable: a deliberate design choice (the output is
 /// meant to read like hand-written .NET).
 /// </summary>
 internal sealed class CSharpDirectiveWriter
@@ -20,7 +20,7 @@ internal sealed class CSharpDirectiveWriter
     private int _indent;
     private bool _atLineStart = true;
 
-    // DESIGN-listing.md section 6.9: the statements being emitted, innermost last, each with whether its sequence point is written.
+    // The statements being emitted, innermost last, each with whether its sequence point is written.
     private readonly List<StatementMapping> _mappings = [];
     private bool _mapsStatements;   // HideUnmappedLines was called: every line is hidden but a statement's sequence point
     private string? _documentRoot;   // the directory a directive names its file relative to; null: the full path
@@ -55,7 +55,7 @@ internal sealed class CSharpDirectiveWriter
         _atLineStart = true;
     }
 
-    /// <summary>⛔ THE ROSLYN BACKEND'S SEQUENCE POINTS (DESIGN-listing.md section 6.9; behind the backend seam): from here on, every line
+    /// <summary>The roslyn backend's sequence points (behind the backend seam): from here on, every line
     /// written outside a statement is hidden from a debugger (<c>#line hidden</c>), so the only sequence points of the program are the
     /// statements' own. The program emitter records it once, after the file's header. Each directive names its file relative to
     /// <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>), or by its full path when it is null.</summary>
@@ -94,7 +94,7 @@ internal sealed class CSharpDirectiveWriter
     /// <c>#line hidden</c> (once). A line whose code an optimized build may drop (a local declared with a constant, which the build drops
     /// when the code never reads the local) takes the span and leaves the point unwritten: Roslyn keeps one sequence point per IL offset,
     /// the last, so the next line that certainly carries one takes the span again, and the statement keeps its point whether the build
-    /// dropped that code or not (DESIGN-listing.md section 6.9). Returns the index in <paramref name="text"/> after that first code when
+    /// dropped that code or not. Returns the index in <paramref name="text"/> after that first code when
     /// more code follows it on the line, which <see cref="Line"/> then writes hidden on a line of its own (a debugger stops once per
     /// statement, and the PDB holds no sequence point at a column the statement does not begin at); null otherwise.</summary>
     private int? MapLine(string text, (int Start, int End)? closing)
@@ -134,7 +134,7 @@ internal sealed class CSharpDirectiveWriter
         return null;
     }
 
-    /// <summary>The brace structure of the lines written (DESIGN-listing.md section 6.9): the reading of a line alone cannot tell what a
+    /// <summary>The brace structure of the lines written: the reading of a line alone cannot tell what a
     /// closing brace closes, and an optimized build gives the brace that ends a try, catch, finally, lock or using block a sequence point
     /// of its own (the leave from the block, the release of the lock, the dispose), which is code of the statement that wrote the block.
     /// Each block a line opens at its end is pushed (whether its end is such a point), each brace a line begins with pops one, and the
@@ -363,7 +363,7 @@ internal sealed class CSharpDirectiveWriter
         public (int At, int Length)? Confirmation { get; set; }
     }
 
-    /// <summary>Settle a statement's droppable stretch at its end (DESIGN-listing.md section 6.9). When the build certainly keeps the store
+    /// <summary>Settle a statement's droppable stretch at its end. When the build certainly keeps the store
     /// of one of its locals (<see cref="Kept"/>), the stretch's first point stands and the confirming directive becomes <c>#line hidden</c>,
     /// so a debugger stops once; else both stay, and the PDB holds the point the build kept, or both (two stops on the statement, at its
     /// span, rather than the statement's first code in the range of the statement before it).</summary>

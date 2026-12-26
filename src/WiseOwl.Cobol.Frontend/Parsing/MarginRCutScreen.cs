@@ -10,12 +10,12 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// A TOKEN THE MARGIN CUT IN TWO IS NAMED WHETHER OR NOT THE PARSE FAILS (ISO §2023:6.3.1 "Margin R is
-/// immediately to the right of the rightmost character position of the program-text area", Annex A.1 item 158). Text past
+/// A token the margin cut in two is named whether or not the parse fails (ISO §2023:6.3.1 "Margin R is
+/// immediately to the right of the rightmost character position of the program-text area", Annex a.1 item 158). Text past
 /// margin R is not program text and the reference format drops it, so a word, a literal or a number that runs across the
 /// margin is read SHORT. When the shortened token still parses, nothing is wrong to the grammar and the program means
 /// something else: <c>Y ** 0.7</c> with its <c>7</c> at position 73 reads <c>Y ** 0.</c>. <see cref="CobolErrorListener"/>'s
-/// note (COBOL5788) is given only BESIDE a syntax error, so this screen is the other arm of the one question "was this line's
+/// note (COBOL5788) is given only beside a syntax error, so this screen is the other arm of the one question "was this line's
 /// program text cut where it may have been program text?": it asks it of every token of the compiled text, through the same
 /// <see cref="IMarginRCutLocator"/> and the same <see cref="LocatedMarginRCut.EndsAtMarginR"/> decision (the token's last
 /// character stands at position 72 and the cut text begins at position 73 with no space between them), never a second scan.

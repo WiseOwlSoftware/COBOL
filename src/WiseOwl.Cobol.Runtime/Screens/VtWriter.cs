@@ -6,8 +6,8 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// Makes a device that reads ECMA-48 control sequences show a <see cref="VirtualScreen"/>
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 5.3). It keeps a copy of what the device shows and writes only what
+/// Makes a device that reads ECMA-48 control sequences show a <see cref="VirtualScreen"/>.
+/// It keeps a copy of what the device shows and writes only what
 /// differs, on the lines the screen records as changed: cursor position (CUP) before everything it draws, select graphic
 /// rendition (SGR) when the rendition changes, erase in display (ED) when it begins, when the size changes and when every line
 /// of the screen is changed (<see cref="VirtualScreen.Invalidate"/>: the device may show anything), a line feed in the last

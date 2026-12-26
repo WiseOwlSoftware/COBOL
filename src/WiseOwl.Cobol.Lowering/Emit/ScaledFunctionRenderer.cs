@@ -47,7 +47,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         NumX whole = a.Carrier is UnsignedWideCarrier
             ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), new UnsignedWideCarrier(0))
             : new NumX(Body(body, a.Node, Int(a.Scale)), 0);
-        // ⛔ THE RETURNED VALUE IS CONTAINED IN THE INTERMEDIATE, THE ARGUMENT IS NOT: INTEGER has no equivalent arithmetic expression
+        // The returned VALUE is contained in the intermediate, the argument is not: INTEGER has no equivalent arithmetic expression
         // (§2023:15.44.4 RV1), so its argument is taken whole, and under a standard mode the greatest integer it gives is held in the mode's
         // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderDec's.)
         return num.StandardDecimal && num.LiftRounds(a.Carrier) ? new NumX(num.DecOperandNode(whole), new SdidiCarrier()) : whole;
@@ -78,30 +78,30 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
 
     /// <summary>MAX and MIN of numbers.</summary>
     /// <remarks>
-    /// MAX/MIN are pure SELECTION (§2023:15.59.4/§2023:15.63.4: the returned value is the CONTENT of an argument)
-    /// — no alignment at all: the §2023:8.8.4.2 comparison is CobolNum.Compare's exact
-    /// non-widening compare over each argument AT ITS OWN SCALE, and only the ONE selected value
+    /// MAX/MIN are pure selection (§2023:15.59.4/§2023:15.63.4: the returned value is the CONTENT of an argument),
+    /// no alignment at all: the §2023:8.8.4.2 comparison is CobolNum.Compare's exact
+    /// non-widening compare over each argument at its own scale, and only the one selected value
     /// rescales (escape-checked) to the common scale. The aligned forms wrapped silently at 39 aligned
-    /// digits — MIN of two positive arguments returned a NEGATIVE value, the content of NO argument.
+    /// digits: MIN of two positive arguments returned a NEGATIVE value, the content of no argument.
     /// </remarks>
     internal NumX SelectionScaled(BoundIntrinsicCall ic, RuntimeBody body)
     {
         var (vals, scales, s) = numbers.RawArgPairs(ic);
-        // ⛔ THE SELECTED VALUE REACHES A RECEIVER WITH EVERY DIGIT IT HAS. The result scale
+        // The selected VALUE reaches a receiver with every digit it has. The result scale
         // is the common argument scale s, widened to the receiver's own scale and capped at the receiver's
-        // Int128 headroom (ReceiverContext.WorkingScale), NEVER the receiver's scale alone: landing the
+        // Int128 headroom (ReceiverContext.WorkingScale), never the receiver's scale alone: landing the
         // selected value at a coarser receiver scale truncated it there first and the receiver's ROUNDED
         // phrase then rounded the truncation, so MAX(0.12345 0.1) into PIC 9V99 ROUNDED MODE
         // AWAY-FROM-ZERO stored 0.12 where §2023:14.7.4.3 GR3 owes the one rounding of 0.12345, 0.13 - the same
         // reference giving a different value to a different receiver, which §2023:15.59.4 RV1 ("the content of the
         // argument-1 having the greatest value") does not allow. The receiver-bound result keeps the
         // store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity finishing
-        // the job). A selection whose common scale s EXCEEDS the receiver's headroom never reaches this arm:
+        // the job). A selection whose common scale s exceeds the receiver's headroom never reaches this arm:
         // the carrier law routes it to the exact values, so the cap below never cuts a digit of
         // the selected value (the cap would truncate it before the receiver's ROUNDED phrase), and neither does a
         // list whose common scale may take the selected value past the Int128 carrier. A
         // receiverless/float context keeps the common scale, where a capped value inside a comparison would silently
-        // compare the wrong number (a receiver-blind scale is wrong in both directions). A FLOATING-POINT edited receiver is the
+        // compare the wrong number (a receiver-blind scale is wrong in both directions). A floating-point edited receiver is the
         // float context too: its Scale is only the mask's hint (ReceiverContext.RoundsAtItsScale).
         bool store = num.Receiver.RoundsAtItsScale;
         int to = store ? num.Receiver.WorkingScale(s) : s;
@@ -113,7 +113,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     internal NumX OrdinalScaled(BoundIntrinsicCall ic, RuntimeBody body, RuntimeBody ofStrings)
     {
         if (ic.ComparesStrings) return new NumX(Body(ofStrings, [.. settings.Collate(ic), .. texts.StrArgList(ic)]), 0);
-        // Pure selection with NO result rescale — every legal argument list has its defined ordinal
+        // Pure selection with no result rescale: every legal argument list has its defined ordinal
         // (the aligned form wrapped at 39 aligned digits and picked the wrong argument).
         var (vals, scales, _) = numbers.RawArgPairs(ic);
         return new NumX(Body(body, vals, scales), 0);
@@ -160,14 +160,14 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         new(BodyN(IntrinsicBody.TestNumvalF, [texts.Str(ic.Args[0])], settings.CommaFlag, settings.DigitCapFlag, settings.ExponentRulesFlags, settings.CapacityExponentFlag), 0);
 
     /// <summary>FIND-STRING (§2023:15.37): the 1-based position of argument-2 in argument-1.</summary>
-    /// <remarks>Argument-3 takes the WIDE intake: §2023:15.37.3 AR3 places no value constraint and §2023:15.37.4 RV2/r3 answer for every integer:
+    /// <remarks>Argument-3 takes the wide intake: §2023:15.37.3 AR3 places no value constraint and §2023:15.37.4 RV2/r3 answer for every integer:
     /// ignore that many matches, else 0. Past every match the answer is 0 however large the count, so a binary64 past the carrier is
     /// clamped.</remarks>
     internal NumX FindString(BoundIntrinsicCall ic) =>
         new(BodyN(IntrinsicBody.FindString, [texts.StrBeside(ic, ic.Args[0]), texts.StrBeside(ic, ic.Args[1]), Flg(ic.FindLast),
             ic.Args.Count > 2 ? numbers.IntArgWideSaturating(ic, 2, refused: long.MaxValue) : K.W(Int(0)), Flg(ic.Anycase)], settings.AnycaseClassification(ic)), 0);
 
-    /// <summary>LENGTH and BYTE-LENGTH over a variable-length group's CURRENT-EXTENT IMAGE (§2023:15.50.4 RV7, §2023:15.14.4 RV6): the same string
+    /// <summary>LENGTH and BYTE-LENGTH over a variable-length group's current-extent image (§2023:15.50.4 RV7, §2023:15.14.4 RV6): the same string
     /// DISPLAY shows (A.1 item 57), whose storage characters are bytes; null for another argument.</summary>
     private NumX? LengthOfCurrentImage(BoundIntrinsicCall ic) => ic.OverCurrentImage && ic.Args[0] is BoundFieldOperand { Place: { } group }
         ? new NumX(Body(IntrinsicBody.ByteLength, ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.CurrentImage(group, transfer: true, $"FUNCTION {ic.Sig.Name} of")), 0)
@@ -177,10 +177,10 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     internal NumX Length(BoundIntrinsicCall ic)
     {
         if (LengthOfCurrentImage(ic) is { } image) return image;
-        // (A group with a runtime length — an OCCURS DEPENDING table, dynamic-length items or
-        // dynamic-capacity tables beneath it — never arrives here: the binder's VariableLengthGroupSum
+        // (A group with a runtime length, an OCCURS DEPENDING table, dynamic-length items or
+        // dynamic-capacity tables beneath it, never arrives here: the binder's VariableLengthGroupSum
         // builds the §2023:15.50.4 RV4b/r7 expression, whose ODO part is a BoundOdoExtent.)
-        // r6 — a national DYNAMIC LENGTH item's CURRENT length in bytes (the storage image); every other
+        // r6, a national DYNAMIC LENGTH item's CURRENT length in bytes (the storage image); every other
         // runtime shape (a ref-mod view, an ANY LENGTH / dynamic-length alphanumeric item, a nested
         // string-function result) is the character-position count over the string image.
         if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
@@ -209,17 +209,17 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
 
     /// <summary>TEST-DATE-YYYYMMDD and TEST-DAY-YYYYDDD (§2023:15.90, §2023:15.91): the verdict chain year, month, day, at scale 0.</summary>
     /// <remarks>
-    /// ⛔ THE WIDE INTAKE, because the two functions are TOTAL (see IntArgWide):
-    /// §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and r1a is a CATCH-ALL — which is also
+    /// the wide intake, because the two functions are TOTAL (see IntArgWide):
+    /// §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and r1a is a catch-all, which is also
     /// why a binary64 past the Int128 carrier may be clamped here: the verdict past the window never varies.
     /// </remarks>
     internal NumX TestDate(BoundIntrinsicCall ic, RuntimeBody body) => new(DateB(body, numbers.IntArgWideSaturating(ic, 0)), 0);
 
     /// <summary>The date conversions (§2023:15.22, §2023:15.24, §2023:15.46, §2023:15.47).</summary>
     /// <remarks>
-    /// Date/time conversions (§2023:15.22/24/46/47; integer date form §2023:15.5.2). These four keep the NARROW
-    /// §2023:15.3 landing: §2023:15.5.2 BOUNDS the integer date form (1601-01-01 onward), so an argument the body
-    /// cannot represent really is an incorrect value and EC-ARGUMENT-FUNCTION is the standard's answer —
+    /// Date/time conversions (§2023:15.22/24/46/47; integer date form §2023:15.5.2). These four keep the narrow
+    /// §2023:15.3 landing: §2023:15.5.2 bounds the integer date form (1601-01-01 onward), so an argument the body
+    /// cannot represent really is an incorrect value and EC-ARGUMENT-FUNCTION is the standard's answer,
     /// the exact opposite of the TEST- validators above.
     /// The 1989 module's form has no upper bound on the year (BoundIntrinsicCall.IntegerDateFormUnbounded).
     /// </remarks>
@@ -228,7 +228,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
 
     /// <summary>The windowed years (§2023:15.23, §2023:15.25, §2023:15.100): integer results.</summary>
     /// <remarks>
-    /// The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — integer results; the optional trailing
+    /// The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100), integer results; the optional trailing
     /// argument-2 (a SIGNED offset) / argument-3 are the runtime's to supply when omitted, one overload per count of
     /// arguments (50 / the execution-time year), so only the present arguments render.
     /// </remarks>
@@ -238,13 +238,13 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     /// <summary>COMBINED-DATETIME (§2023:15.17): argument-1 + argument-2 / 100000.</summary>
     internal NumX CombinedDatetime(BoundIntrinsicCall ic)
     {
-        // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED. §2023:15.17.3 AR2 requires only
-        // "standard numeric time form", which §2023:15.5.5 defines by MAGNITUDE — no fraction-digit limit —
+        // ARGUMENT-2 is taken exactly, never landed. §2023:15.17.3 AR2 requires only
+        // "standard numeric time form", which §2023:15.5.5 defines by magnitude (no fraction-digit limit)
         // so a receiver-derived working scale has nothing to round to. A Dec/float argument-2 never reaches here at all: it
-        // is claimed by RenderDec's own arm, which is what lets this arm consume the operand at its OWN scale. A
+        // is claimed by RenderDec's own arm, which is what lets this arm consume the operand at its own scale. A
         // standard mode never does either: there the value is the §2023:15.17.4 RV1 expression evaluated in the intermediate
         // (§2023:15.4.1 RV1), whose addition rounds a date beside more than 27 fraction digits (ValueShape.Other).
-        // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
+        // The unsigned-wide lane enters the Int128 runtime parameter through the one funnel: a 16-byte unsigned
         // COMP-5 argument-2 is a `UnsignedWideCarrier` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
         // §2023:15.17.3 AR2 admits (it constrains the VALUE, never the USAGE). SecondsArg takes FORMATTED-TIME's seconds the same way.
         NumX t = NumericRenderer.DeU(numbers.RawArg(ic, 1));
@@ -265,7 +265,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     {
         if (ic.Args[0] is not BoundStringLiteral fmt)
             return new NumX(K.Loud(NumNodes.Long, "FUNCTION SECONDS-FROM-FORMATTED-TIME requires a literal time format (§2023:15.79.3 AR1)"), 0);
-        int fsc = DateTimeFunctions.FormatFractionDigits(fmt.Value);       // compile-time — the ONE format analyzer
+        int fsc = DateTimeFunctions.FormatFractionDigits(fmt.Value);       // compile-time: the one format analyzer
         return new NumX(DateN(DateBody.SecondsFromFormattedTime, [texts.Str(ic.Args[0]), texts.Str(ic.Args[1]), Int(fsc)], settings.LeapSecondFlag), fsc);
     }
 }

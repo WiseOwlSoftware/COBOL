@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>What one <c>integer-n</c> operand position of a general format admits.</summary>
 internal enum IntegerSlotKind
 {
-    /// <summary>§2023:5.5 SR1's default — "unsigned and nonzero". The unsigned half is the grammar's own shape
+    /// <summary>§2023:5.5 SR1's default: "unsigned and nonzero". The unsigned half is the grammar's own shape
     /// (<c>integerLiteral : INTEGERLIT</c>); the nonzero half is this pass.</summary>
     NonZero,
 
@@ -16,7 +16,7 @@ internal enum IntegerSlotKind
     ZeroPermitted,
 
     /// <summary>The grammar spells the operand with <c>integerLiteral</c>, but the standard does not print it as
-    /// an <c>integer-n</c> of an ISO general format this pass governs — its range is its own rule, owned elsewhere
+    /// an <c>integer-n</c> of an ISO general format this pass governs: its range is its own rule, owned elsewhere
     /// (<see cref="IntegerSlot.Basis"/> says which and where).</summary>
     NotGoverned,
 }

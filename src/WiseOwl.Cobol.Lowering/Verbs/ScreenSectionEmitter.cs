@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Runtime.Screens;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// The SCREEN SECTION (ISO/IEC 1989:2023 §2023:13.9, §2023:13.17; docs/rearchitecture/DESIGN-screen-facility.md section 3.4) as emit-tree nodes of the family
+/// The SCREEN SECTION (ISO/IEC 1989:2023 §2023:13.9, §2023:13.17) as emit-tree nodes of the family
 /// <see cref="EmitFamily.ReportScreenCommunicationSections"/>. A screen record is a description, not storage, so it becomes one engine and five methods of the class of
 /// the program that declares it:
 /// <list type="bullet">

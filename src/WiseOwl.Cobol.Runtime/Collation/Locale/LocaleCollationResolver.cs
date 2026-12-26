@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 
 /// <summary>
 /// What a locale tag or an <c>ORDER TABLE</c> name means to the collation subsystem: the tag's CLDR
-/// collation (its file along the parent chain, its <c>-u-co-</c> type and <c>-u-</c> settings — <see cref="CldrLocaleLoader"/>,
+/// collation (its file along the parent chain, its <c>-u-co-</c> type and <c>-u-</c> settings, <see cref="CldrLocaleLoader"/>,
 /// <see cref="CldrTailoringBuilder"/>) over the root table, then the site's numeric <see cref="TailoringRules"/>
-/// (<c>.tailor</c>) layered on top, resolved once per canonical tag and cached; the ONE known-locale rule
+/// (<c>.tailor</c>) layered on top, resolved once per canonical tag and cached; the one known-locale rule
 /// (<see cref="IsKnownLocale"/>); and the resolution of an <c>ORDER TABLE … IS literal</c> name
-/// (<see cref="TryGetOrderingTable"/>). It sits ABOVE the table and collator core: it asks
+/// (<see cref="TryGetOrderingTable"/>). It sits above the table and collator core: it asks
 /// <see cref="CollationEngine.For"/> for a collator, and the core names neither the CLDR loader nor this resolver.
 /// </summary>
 public static class LocaleCollationResolver
@@ -44,8 +44,8 @@ public static class LocaleCollationResolver
         localeTag is not null && s_locales.TryGetValue(localeTag, out var resolved) ? resolved
             : s_locales.GetOrAdd(LocaleTag.Parse(localeTag).Canonical, static t => Resolve(t));
 
-    /// <summary>⛔ THE ONE CATCH OF THE RESOLUTION PATH. Every data problem below it — the CLDR loader,
-    /// the tailoring builder, the <c>.tailor</c> reader, <see cref="CollationTable.WithTailoring"/> — raises
+    /// <summary>The one catch of the resolution path. Every data problem below it (the CLDR loader,
+    /// the tailoring builder, the <c>.tailor</c> reader, <see cref="CollationTable.WithTailoring"/>) raises
     /// <see cref="LocaleCollationException"/>, and this records it (cached like any resolution, so a broken file is
     /// read once) instead of letting a compile, a run unit's start-up or a comparison die of it.</summary>
     private static ResolvedLocaleCollation Resolve(string tag)
@@ -65,7 +65,7 @@ public static class LocaleCollationResolver
         }
         catch (LocaleCollationException failure)
         {
-            // A locale whose resolution failed is not available, WHICHEVER source would otherwise make it known: its own
+            // A locale whose resolution failed is not available, whichever source would otherwise make it known: its own
             // CLDR file can be sound while the site's .tailor layered over it is stale or malformed, and answering
             // available then would compare in the root order this failed resolution carries, silently.
             var rootOrder = new CldrCollationSelection(CldrLocaleTag.Parse(tag), null, null, "standard", []);
@@ -75,7 +75,7 @@ public static class LocaleCollationResolver
     }
 
     /// <summary>The known-locale rule over a resolution that succeeded, for a well-formed tag (<see cref="LocaleTag.IsWellFormed"/>:
-    /// "es-ES@foo" — an <c>@modifier</c> that is no collation type, L1 — names no locale even though its language has a
+    /// "es-ES@foo", an <c>@modifier</c> that is no collation type, L1, names no locale even though its language has a
     /// <c>.tailor</c>; see <see cref="IsKnownLocale"/>): the root; a <c>.tailor</c> for the tag or its language
     /// (<paramref name="rules"/>, which the resolution already found); a CLDR collation file of the base tag's own (never
     /// the parent chain alone); a culture .NET recognizes.</summary>
@@ -99,9 +99,9 @@ public static class LocaleCollationResolver
 
     /// <summary>Resolve an <c>ORDER TABLE ordering-name IS literal</c> name (§2023:12.3.7 / §2023:15.85): the name an edition
     /// gives its default table (→ that edition's <see cref="DefaultOrderingTable"/>, whichever edition the program is compiled
-    /// at), or a locale tag — one with CLDR collation data (its file, or a parent's;
+    /// at), or a locale tag, one with CLDR collation data (its file, or a parent's;
     /// a <c>-u-co-</c> type is honored), one with a site <c>.tailor</c>, or one .NET recognizes whose order is the root
-    /// order. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2) —
+    /// order. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2),
     /// and so is a locale whose site collation data cannot be used, whose reason is
     /// <c>ResolveLocale(name).</c><see cref="ResolvedLocaleCollation.Failure"/>.</summary>
     public static bool TryGetOrderingTable(string? name, out CollationTable table)
@@ -122,15 +122,15 @@ public static class LocaleCollationResolver
         return resolved.IsAvailable ? resolved.Table : null;
     }
 
-    /// <summary>Is <paramref name="localeTag"/> a locale this implementation KNOWS — one with a CLDR collation file of
+    /// <summary>Is <paramref name="localeTag"/> a locale this implementation knows: one with a CLDR collation file of
     /// its own (or of its region-less form, since a site may pass "de-AT" where CLDR has "de_AT" and .NET agrees), a
-    /// <c>.tailor</c> for the tag or its language, or a culture .NET recognizes? The CLDR parent CHAIN alone does not
+    /// <c>.tailor</c> for the tag or its language, or a culture .NET recognizes? The CLDR parent chain alone does not
     /// make a tag known: "NO SUCH TABLE" parses as the tag <c>no-Such-TABLE</c>, whose chain reaches Norwegian's
-    /// file — an <c>ORDER TABLE</c> literal or a LOCALE name that names nothing must stay unknown
-    /// (EC-ORDER-NOT-SUPPORTED; an unselectable locale). The ONE rule <see cref="TryGetOrderingTable"/>,
+    /// file, an <c>ORDER TABLE</c> literal or a LOCALE name that names nothing must stay unknown
+    /// (EC-ORDER-NOT-SUPPORTED; an unselectable locale). The one rule <see cref="TryGetOrderingTable"/>,
     /// <see cref="LocaleIdentification.IsAvailable"/> and <see cref="Locale.LocaleManager"/> share, decided once per
     /// locale by its resolution (<see cref="ResolvedLocaleCollation.IsAvailable"/>); a <c>-u-</c> extension is ignored
     /// for the test and honored by the resolution. Null/empty/"root" is known (the root order). A locale whose own site
-    /// data cannot be read is NOT known — it is not available in this operating environment.</summary>
+    /// data cannot be read is not known: it is not available in this operating environment.</summary>
     public static bool IsKnownLocale(string? localeTag) => ResolveLocale(localeTag).IsAvailable;
 }
