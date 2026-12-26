@@ -3,7 +3,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
-using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.Communication;

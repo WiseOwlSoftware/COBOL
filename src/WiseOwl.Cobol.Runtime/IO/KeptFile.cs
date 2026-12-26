@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -100,7 +101,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     {
         try
         {
-            if (Physical is { } physical) PhysicalFileTable.ReleaseAllForConnector(physical, LockOwner);
+            if (Physical is { } physical) physical.Locks.ReleaseAll(LockOwner);
             if (Handle is { } handle && !Adopted) GiveBack(Store, handle);
         }
         finally

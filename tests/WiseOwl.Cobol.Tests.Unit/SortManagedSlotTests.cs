@@ -127,20 +127,20 @@ public sealed class SortManagedSlotTests : IDisposable
             CobolSort.Init(sd, AlnumKey);
             try
             {
-                ExceptionState.FlowReleaseChecking = true;
+                ExceptionState.SetChecking(CheckedCondition.FlowRelease, true);
                 // The store's phase is None here (no input procedure is executing), so GR1 raises.
                 Assert.Equal("EC-FLOW-RELEASE",
                     Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, a, 0, a.Length, slots: SlotsOf(1))).EcName);
                 CobolSort.EnterProcedure(sd, output: false);
                 // §2023:13.18.43.4 GR14b: a size outside the record range is EC-SORT-MERGE-RELEASE, and it releases nothing.
-                ExceptionState.SortMergeReleaseChecking = true;
+                ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, true);
                 Assert.Equal("EC-SORT-MERGE-RELEASE",
                     Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, a, 0, a.Length - 1, slots: SlotsOf(1))).EcName);
             }
             finally
             {
-                ExceptionState.FlowReleaseChecking = false;
-                ExceptionState.SortMergeReleaseChecking = false;
+                ExceptionState.SetChecking(CheckedCondition.FlowRelease, false);
+                ExceptionState.SetChecking(CheckedCondition.SortMergeRelease, false);
             }
             Assert.True(CobolSort.ReleaseStatement(sd, b, 0, b.Length, slots: SlotsOf(2)));
             CobolSort.Sort(sd, duplicatesInOrder: true);

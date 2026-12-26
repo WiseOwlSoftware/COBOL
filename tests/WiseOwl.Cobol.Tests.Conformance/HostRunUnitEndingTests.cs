@@ -270,7 +270,7 @@ public sealed class HostRunUnitEndingTests
             Assert.Equal("COMIT", File.ReadAllText(data).TrimEnd());
             // A transaction that stands leaves its journal and holder files in the physical file's lock directory; a
             // committed one (and a rolled-back one) removes them.
-            string locks = WiseOwl.Cobol.Runtime.IO.SidecarLockFiles.LockDirectoryOf(data);
+            string locks = WiseOwl.Cobol.Runtime.IO.Host.SidecarLockFiles.LockDirectoryOf(data);
             var left = Directory.Exists(locks) ? Directory.GetFiles(locks) : [];
             Assert.True(left.Length == 0, "the exit left the transaction standing: " + string.Join(", ", left));
         }

@@ -28,8 +28,8 @@ public static class SetIndexTableRange
     public static bool WithinTable(long occurrence, long highest, string detail)
     {
         if (CobolTable.Permissible(occurrence, highest)) return true;
-        ExceptionState.SubscriptError(OutsideTableDetail(occurrence, highest, detail, "§2002:14.8.35.3 GR2a.1"));
-        return !ExceptionState.BoundSubscriptChecking;
+        ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(occurrence, highest, detail, "§2002:14.8.35.3 GR2a.1"));
+        return !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
     }
 
     /// <summary>The COBOL-2002 table-range arm of SET Format 2: the index incremented (UP BY) or decremented
@@ -42,9 +42,9 @@ public static class SetIndexTableRange
     public static long AugmentWithinTable(long index, Int128 amount, bool down, long highest, string detail)
     {
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
-        if (ExceptionState.BoundSubscriptChecking && (r < 1 || r > highest))
+        if (ExceptionState.IsChecked(CheckedCondition.BoundSubscript) && (r < 1 || r > highest))
         {
-            ExceptionState.SubscriptError(OutsideTableDetail(r, highest, detail, "§2002:14.8.35.3 GR3b"));
+            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(r, highest, detail, "§2002:14.8.35.3 GR3b"));
             return index;
         }
         return CobolIndex.Augment(index, amount, down, detail);

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.29.3-8",
  "rule-digest": "9d7eacccff73",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#GovernedRead",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#Read",
  "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-8-2",
- "notes": "§2002:14.8.29.3 GR8: a READ of a record locked by another file connector is unsuccessful with I-O status 51, unless the RETRY phrase obtains it (§2002:14.6.8). pb346_read_retry_record_conflict_2014 (accept widened to 2002 after it MATCHed at --std 2002) shows 51 without RETRY and with every RETRY form that runs out, and a successful READ after UNLOCK with the file position unmoved. FileRegistry.GovernedRead makes the conflict check and the RETRY loop (inventory-2002 w1). retired-witness: conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014 (the case cites 2023-only rules (GR-14.9.30.4-9, band 2014,2023), so it cannot be accepted at 2002; its 2002 copy 2002-GR-14_8_29_3-8-2 witnesses the row)"
+ "notes": "§2002:14.8.29.3 GR8: a READ of a record locked by another file connector is unsuccessful with I-O status 51, unless the RETRY phrase obtains it (§2002:14.6.8). pb346_read_retry_record_conflict_2014 (accept widened to 2002 after it MATCHed at --std 2002) shows 51 without RETRY and with every RETRY form that runs out, and a successful READ after UNLOCK with the file position unmoved. GovernedStatement.Read makes the conflict check and the RETRY loop (inventory-2002 w1). retired-witness: conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014 (the case cites 2023-only rules (GR-14.9.30.4-9, band 2014,2023), so it cannot be accepted at 2002; its 2002 copy 2002-GR-14_8_29_3-8-2 witnesses the row) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#GovernedRead (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

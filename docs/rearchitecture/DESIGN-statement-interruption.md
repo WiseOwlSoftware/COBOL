@@ -132,7 +132,7 @@ is a lower bound and says so.
 | A fatal condition the run time detects | `ExceptionEngine.FatalIfEnabled` (48 callers in `Runtime/Exceptions/ExceptionState.cs`) throws `CobolFatalException`; the guard's catch selects and applies the default | shared |
 | A nonfatal condition the run time detects | `ExceptionEngine.NonfatalIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `EcEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
-| Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the private enum `AfterProcedure` (4 members, passed by 5 raise helpers), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
+| Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the enum `AfterProcedure` (4 members, a column of the catalog, `EcInfo.After`), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
 | The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase`; `ArgumentOutcomeOf` and `ArgumentObjectOutcomeOf` for a step of an argument of a function or an inline method invocation (`BoundStatement.ArgumentEvaluation`), known where the pickup is emitted; the count `ArgumentDepth` for EC-DATA-CONVERSION of a content an argument reads, kept by `ArgumentConditions` | the same function; the flag and the count are a fourth and a fifth route to it |
 | What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportSectionEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
@@ -150,7 +150,7 @@ The statement layer is 110 `Visit` methods in `StatementEmitter` over a closed `
 - The disposition after a nonfatal procedure is forced by construction for every raise that goes through
   `NonfatalIfEnabled` or `EcEmitter.Select`: both call `NonfatalOutcome`.
 - The fatal default is forced by construction: `Select` is the one place it is written.
-- Fatality and the checking flag of each run-time raise helper are forced by `ExceptionRaiseHelperDriftTests`.
+- Fatality and the checking bit of each run-time raise are the condition's catalog row (`CheckedConditionTests`).
 - The NOT-phrase gate is forced by nothing but the conformance case that executes nine statements twice. A statement
   with a NOT phrase whose emitter does not go through `ConditionalPhrase` is not caught.
 - The order of identification is forced by nothing. The binder's staging, the lowering's `SenderFirst` and the place
@@ -431,7 +431,7 @@ emitter for an interruption question.
 
 ### 7.6 Deleted
 
-`AfterProcedure` as a private enum; `NonfatalGoesOnChecking`; `EcEmitter.GoesOnAfterNonfatal`;
+`AfterProcedure` as a column of its own; `NonfatalGoesOnChecking`; `EcEmitter.GoesOnAfterNonfatal`;
 `IdentificationEndsStatement`; the `is IArithmeticStatement` and
 statement-name tests in the guard; at S5 and S6, for each migrated family, its `PlaceIdentification.SenderFirst` calls,
 its binder `Hoist` calls for operands of declared slots, and `BoundStatement.OperandEvaluation`.
@@ -530,7 +530,7 @@ One chunk branch. Each step is separately landable and behavior-neutral unless i
 
 | Step | What | Proof | Size | Model |
 |---|---|---|---|---|
-| S1 | The disposition function of section 7.2: `ConditionCompletion` in the catalog, `StatementCompletion` and `StatementPhase` in the statement context, in place of `AfterProcedure`, `NonfatalGoesOnChecking` and `IdentificationEndsStatement` | the PB8012, PB8013 and PB8201 conformance cases at each edition, `ExceptionRaiseHelperDriftTests` | 8 files, about 250 lines | Opus |
+| S1 | The disposition function of section 7.2: `ConditionCompletion` in the catalog, `StatementCompletion` and `StatementPhase` in the statement context, in place of `AfterProcedure`, `NonfatalGoesOnChecking` and `IdentificationEndsStatement` | the PB8012, PB8013 and PB8201 conformance cases at each edition, `CheckedConditionTests` | 8 files, about 250 lines | Opus |
 | S2 | The interruption matrix: a table of statement forms with tracing operands, a generator, a small interpreter that cuts a form's step list at the interruption to give the expected trace, run at 2002, 2014, 2023 on three back ends (section 4.1). The step lists live in the test project at this step. Rows at 1985 for the phrases and USE AFTER ERROR are not part of it | the test itself; the prototype's 28 forms must reproduce `probes/p1.cmp.txt` | 6 files, about 1,000 lines for 120 forms | Sonnet for the forms, Opus for the interpreter |
 | | **Smallest prefix worth doing alone: S1 and S2.** | | | |
 | S3 | `InterruptionProfile` as the required member of `BoundStatement`; the phrases and completion parts are read by the guard (the name list and the flags of section 7.6 go); the step lists move from the test project to the binders, and the matrix reads them from the bound tree | emitted C# byte-identical for the conformance population except the removed flag writes; the matrix | about 30 files, about 700 lines | Opus |

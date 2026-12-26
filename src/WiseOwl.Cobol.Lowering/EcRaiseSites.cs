@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Frozen;
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
@@ -193,7 +191,7 @@ internal sealed partial class EcEmitter
     {
         var b = B;
         if (ctx.Element.PdRaisingObjectCsTypes.Count == 0) return b.Constant(BoolT, false);
-        EmitPattern pattern = ctx.Element.PdRaisingObjectCsTypes.Select(name => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(new ClassRef(name)))).Aggregate(b.OrPattern);
+        EmitPattern pattern = ctx.Element.PdRaisingObjectCsTypes.Select(c => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(c))).Aggregate(b.OrPattern);
         return b.IsPattern(obj, pattern);
     }
 
@@ -258,8 +256,8 @@ internal sealed partial class EcEmitter
         // What an activation propagates is no name the statement declares, so the statement may have no guard: its own facts for such a condition are set here.
         bool goesOn = UnitHasDispatchFunnel && !ecState.GoesOnStanding && GoesOnAfterNonfatal(site.Inner);
         if (!ecState.Active || site.CheckingProfile.IsEmpty || !(site.EvaluatesClauses || goesOn)) return EmitActivationLanding(site);
-        return Lowered.Through(GateScope(goesOn ? [nameof(ExceptionState.NonfatalGoesOnChecking)] : [], () => EmitActivationLanding(site).Statements,
-            site.EvaluatesClauses ? site.CheckingProfile : null));
+        return Lowered.Through(GateScope(new StatementChecking([], GoesOnAfterNonfatal: goesOn, Clauses: site.EvaluatesClauses ? site.CheckingProfile : null),
+            () => EmitActivationLanding(site).Statements));
     }
 
     /// <summary>The statement of <see cref="EmitActivationSite"/> inside the landing of a RESUME.</summary>
@@ -450,19 +448,18 @@ internal sealed partial class EcEmitter
     /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
-        List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
+        ImmutableArray<CheckedCondition> conditions = [.. Gates.Where(g => !g.IsFatal && g.Gate is not null && ec.Info.Enabled.Any(p => p.Ec == g.Name)).Select(g => g.Gate!.Value)];
         // A statement with that rule of its own ends where a condition of its operands' identification was processed (EcStatementInfo.Identification): the same scope and landing.
         // A group with no EC feature raises nothing: its activations have no pickup either.
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
-        if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
-        bool raises = flags.Count > 0;
+        bool raises = conditions.Length > 0 || ends;
         bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
-        if (goesOn) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
-        if (flags.Count == 0) return EmitArgOrPlain(ec);
+        var checking = new StatementChecking(conditions, EndsAtIdentification: ends, GoesOnAfterNonfatal: goesOn);
+        if (checking.IsEmpty) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
         // save / set / RESTORE — never reset. Through, conservatively: the inner dispatch may itself resume past a transfer.
-        return Lowered.Through(GateScope(flags, () =>
+        return Lowered.Through(GateScope(checking, () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
             bool enclosing = ecState.GoesOnStanding;
@@ -490,16 +487,16 @@ internal sealed partial class EcEmitter
         // The fatal ambient gates enabled at this statement: intrinsic calls / ref-mod render inline inside arbitrary expressions, so the guard wraps the STATEMENT and the runtime error sites
         // consult the flag(s). An ARITHMETIC statement owns its EC-SIZE family (EmitArith), so those gates skip it.
         bool arithmetic = ec.Inner is IArithmeticStatement;
-        var gates = FatalAmbientGates
-            .Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec) && !(arithmetic && g.Ec.StartsWith("EC-SIZE-", StringComparison.Ordinal)))
+        var gates = Gates
+            .Where(g => g.IsFatal && ec.Info.Enabled.Any(p => p.Ec == g.Name) && !(arithmetic && g.Name.StartsWith("EC-SIZE-", StringComparison.Ordinal)))
             .ToList();
         if (gates.Count == 0)
             return statements.EmitStatement(ec.Inner);
 
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
-        // save / set / RESTORE — never reset; the null-flag gates set nothing, so they open no scope. Through, conservatively: the catch can resume past an inner transfer.
-        return Lowered.Through(GateScope([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)], () =>
+        // save / set / RESTORE — never reset; a condition the operands throw sets nothing, so it opens no scope. Through, conservatively: the catch can resume past an inner transfer.
+        return Lowered.Through(GateScope(new StatementChecking([.. gates.Where(g => !g.ThrownByOperand).Select(g => g.Gate!.Value)]), () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
             var inner = statements.EmitStatement(ec.Inner).Statements;
@@ -507,10 +504,10 @@ internal sealed partial class EcEmitter
             EmitExpr Raised() => b.Load(b.LocalAt(raised));
             EmitExpr RaisedName() => b.Call(RuntimeRefs.CobolFatalException.get_EcName, Raised());
             // One gate: the raised name is the literal; two or more: the actual __af.EcName drives the status/dispatch.
-            Func<EmitExpr> ecExpr = gates.Count == 1 ? () => b.Constant(StrT, gates[0].Ec) : RaisedName;
+            Func<EmitExpr> ecExpr = gates.Count == 1 ? () => b.Constant(StrT, gates[0].Name) : RaisedName;
             // `!Dispatched`: a condition an INNER statement's guard already processed passes through to the boundary (§2023:14.6.13.1.3 #7): one dispatch per raise, not one per nesting level.
             var filter = b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_Dispatched, Raised())),
-                b.Chain(LogicalOp.OrElse, [.. gates.Select(g => UseTierEmitter.Equal(b, RaisedName(), b.Constant(StrT, g.Ec)))]));
+                b.Chain(LogicalOp.OrElse, [.. gates.Select(g => UseTierEmitter.Equal(b, RaisedName(), b.Constant(StrT, g.Name)))]));
             ImmutableArray<EmitStmt> Handler()
             {
                 // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set … the last exception status is set to indicate that exception
@@ -621,7 +618,7 @@ internal sealed partial class EcEmitter
 
     // ── The ambient checking flags: ONE save/restore discipline ───────────────────────────────────────────
     //
-    // Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time `ExceptionState.<Flag>` bits are how a raise site deep in the runtime learns it.
+    // Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time bits of `CheckingFlags` are how a raise site deep in the runtime learns it.
     // So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own flags, and RESTORES (GateScope); and wherever control reaches OTHER
     // source statements while a guard's flags stand, those statements start from ALL-OFF (CheckingBaseline): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE
     // (StatementEmitter.EmitProcedureRange), a USE procedure or F3 handler (__RunUse), a method body (OoEmitter), and a CALL / function activation (the runtime's ProgramTable.CallProgram).
@@ -629,16 +626,15 @@ internal sealed partial class EcEmitter
     // emits nothing at all.
 
     /// <summary>The flag scope of ONE statement guard around <paramref name="body"/>: save the ambient checking state, set the flags this statement's own line enables, lower the body, and
-    /// return it as the <c>try</c> whose <c>finally</c> restores the saved state. An empty flag list is no scope (the null-flag gates, EC-PROGRAM-NOT-FOUND and the EC-SIZE family, set
+    /// return it as the <c>try</c> whose <c>finally</c> restores the saved state. An empty checking is no scope (the conditions the operands throw, EC-PROGRAM-NOT-FOUND and the EC-SIZE family, set
     /// nothing): the body's statements come back as they are. The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement
     /// executed while an ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
     /// (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the exception condition will not be raised"; the converse holds for an enabled one).</summary>
-    /// <param name="flags">The flags to set.</param>
+    /// <param name="checking">What the statement sets.</param>
     /// <param name="body">Lowers the guarded statements.</param>
-    /// <param name="clauses">The checking state the statement hands the activations its clauses make (<c>ExceptionState.ClauseChecking</c>), or null.</param>
-    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body, EcCheckingProfile? clauses = null)
+    internal ImmutableArray<EmitStmt> GateScope(StatementChecking checking, Func<ImmutableArray<EmitStmt>> body)
     {
-        if (flags.Count == 0 && clauses is null) return body();
+        if (checking.IsEmpty) return body();
         var b = B;
         var opening = ImmutableArray.CreateBuilder<EmitStmt>();
         Local saved;
@@ -646,8 +642,11 @@ internal sealed partial class EcEmitter
         {
             saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
             opening.Add(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
-            foreach (var f in flags) opening.Add(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
-            if (clauses is not null) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.ClauseChecking.Setter!, null, b.Constant(StrT, clauses.Encoded))));
+            foreach (var condition in checking.Conditions)
+                opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.SetChecking, null, Condition(b, condition), b.Constant(BoolT, true))));
+            if (checking.EndsAtIdentification) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, b.Constant(BoolT, true))));
+            if (checking.GoesOnAfterNonfatal) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.NonfatalGoesOnChecking.Setter!, null, b.Constant(BoolT, true))));
+            if (checking.Clauses is { } clauses) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.ClauseChecking.Setter!, null, b.Constant(StrT, clauses.Encoded))));
         }
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
@@ -657,26 +656,22 @@ internal sealed partial class EcEmitter
     /// <summary>The engine call(s) of a statement whose implicit arithmetic is compiled outside every statement, inside the checking scope that carries the statement's
     /// EC-SIZE enablement to that code at run time: a GENERATE or TERMINATE, whose report compose runs the implicit COMPUTE of each printable item
     /// (<c>ReportSectionEmitter.UnderPresentingChecking</c>), and an ACCEPT screen, whose record's store runs the COMPUTE of each numeric field's transfer
-    /// (<c>ScreenSectionEmitter</c>; §2023:14.9.1.4 GR22). One run-time flag for each size condition the statement's line enables (<see cref="EcState.SizeCheckRows"/>);
+    /// (<c>ScreenSectionEmitter</c>; §2023:14.9.1.4 GR22). One run-time bit for each size condition the statement's line enables (<see cref="EcState.SizeCheckRows"/>);
     /// the compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is the ONE save/set/restore every statement guard opens
     /// (<see cref="GateScope"/>), so a procedure the engine runs meanwhile starts from its own baseline and the flags stand again afterwards. A statement whose line
     /// enables none of them emits the bare calls.</summary>
     internal ImmutableArray<EmitStmt> SizeCheckingScope(Func<ImmutableArray<EmitStmt>> calls)
     {
         var enabled = ecState.EnabledChecks;
-        return enabled == SizeChecks.None ? calls() : GateScope([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)], calls);
+        return enabled == SizeChecks.None ? calls() : GateScope(new StatementChecking([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Gate)]), calls);
     }
 
-    /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
-    private static MethodRef GateSetter(string flag) => GateSetters.TryGetValue(flag, out var setter)
-        ? setter
-        : throw new InvalidOperationException($"'{flag}' is no ambient checking flag of ExceptionState (EcEmitter.NonfatalAmbientGates, FatalAmbientGates)");
+    /// <summary><paramref name="condition"/> as an operand of <c>ExceptionState.SetChecking</c>, <c>IsChecked</c> and <c>RaiseIfEnabled</c>.</summary>
+    internal static EmitExpr Condition(EmitBuilder b, CheckedCondition condition) => b.Constant(RuntimeRefs.Types.CheckedCondition, (int)condition);
 
-    /// <summary>The settable properties of <c>ExceptionState</c>, by name. Read once: every flag of every checked statement asks for one.</summary>
-    private static readonly FrozenDictionary<string, MethodRef> GateSetters = RuntimeRefs.All
-        .Select(entry => entry.Reference).OfType<PropertyRef>()
-        .Where(property => property.Setter is not null && property.DeclaringType.Equals(RuntimeRefs.Types.ExceptionState))
-        .ToFrozenDictionary(property => property.Name, property => property.Setter!, StringComparer.Ordinal);
+    /// <summary><c>ExceptionState.RaiseIfEnabled(condition, detail)</c>: the raise of a condition a rule states for the generated code itself.</summary>
+    internal static EmitExpr RaiseIfEnabled(EmitBuilder b, CheckedCondition condition, EmitExpr detail) =>
+        b.Call(RuntimeRefs.ExceptionState.RaiseIfEnabled, null, Condition(b, condition), detail);
 
     /// <summary>A checking scope at the BASELINE (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
     /// statically standing here; otherwise the run-time state already IS the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's

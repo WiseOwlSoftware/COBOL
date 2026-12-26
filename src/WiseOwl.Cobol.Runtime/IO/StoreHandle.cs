@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -41,10 +42,10 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
 
     /// <summary>⛔ Whether the statements through this handle must be SERIALIZED against another run unit's — every one of them
     /// COHERENT, inside the store mutex, starting from the file as it is now: every share mode that admits ANY other run unit's
-    /// connector (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>; DESIGN-runtime-library.md 2.2.1.7 and 2.2.1.13, in
+    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>; DESIGN-runtime-library.md 2.2.1.7 and 2.2.1.13, in
     /// docs/rearchitecture), since the engine writes at every statement and the INPUT reader §2023:9.1.15 GR2 admits
     /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
-    internal bool Coherent => FileLockPosture.AdmitsAnotherRunUnit(Share);
+    internal bool Coherent => HostFile.AdmitsAnotherRunUnit(Share);
 
     /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open,
     /// then the handle, closed whatever the endpoint's disposal throws.</summary>

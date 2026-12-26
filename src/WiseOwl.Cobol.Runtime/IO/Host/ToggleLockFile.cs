@@ -3,7 +3,7 @@
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// ⛔ A LOCK FILE THAT IS HELD AND GIVEN BACK IN PLACE, for a holder that takes and gives back one byte once per statement

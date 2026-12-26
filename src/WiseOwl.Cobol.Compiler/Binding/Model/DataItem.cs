@@ -1775,13 +1775,13 @@ public sealed class DataItem
     public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
     /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
-    /// name, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table
+    /// name, an object reference's class, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table
     /// of dynamic capacity the COBOL fact, a dynamic table of that type, never the runtime's generic class that holds it (the map's OCCURS DYNAMIC phrases say the rest).</summary>
     public string ListedFieldType
     {
         get
         {
-            string element = IsGroup ? StructName : Carrier.KeyText;
+            string element = IsGroup ? StructName : Carrier.Kind is CarrierKind.ObjectReference ? Carrier.Class.TypeName + "?" : Carrier.KeyText;
             return IsDynamicTable ? $"dynamic table of {element}" : Occurs is not null ? element + "[]" : element;
         }
     }

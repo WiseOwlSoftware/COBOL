@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-56",
  "rule-digest": "b3c556ebe7d3",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-56; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#OfSharingMode; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#IsHeldByAnother",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-56; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#OfSharingMode; src/WiseOwl.Cobol.Runtime/IO/Host/HostFile.cs#IsHeldByAnother",
  "test-ref": "unit:SharingFacilityEditionTests.AnOutsiderHoldingTheFile_RefusesWith30AtCobol85And61From2002",
- "notes": "§2002:9.1.14 (the interaction of other facilities with COBOL file sharing is implementor-defined). The test registers its connector at edition 2002 and holds the file from an outside host handle: OPEN answers 61, the host-lock interaction the entry documents."
+ "notes": "§2002:9.1.14 (the interaction of other facilities with COBOL file sharing is implementor-defined). The test registers its connector at edition 2002 and holds the file from an outside host handle: OPEN answers 61, the host-lock interaction the entry documents. retired-witness: src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#IsHeldByAnother (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

@@ -314,18 +314,19 @@ is LEGAL SOURCE that GR1/GR2/GR4a define at run time; rejecting it would be a `r
 
 **Where it lives.** `FileRegistry.RetryLoop` gates on `IsConflict` (§2023:9.1.13.1's own first-digit classification) and
 routes every landing through the private `ExhaustionStatus` — the ONE place the rule is written. Its call
-sites (`DeleteFile`, `OpenCore`, `ConflictOnLockedRecord` and `RecordLockCeiling`) inherit it rather than each
+sites (`DeleteFile`, `OpenCore`, `ConflictOnLockedRecord` and `LockCeilingRefusal`) inherit it rather than each
 judging for themselves, and that is every RETRY-bearing verb: the two READ formats, REWRITE and DELETE do NOT call it
 separately, they reach `ConflictOnLockedRecord`, which is the one §2023:14.9.30.4 GR9 / §2023:14.9.35.4 GR11 / §2023:14.9.10.4 GR6
 check. WRITE has no `ConflictOnLockedRecord` leg, and the ground is NOT §2023:14.9.51.4 GR16 alone: GR16
 says only that RETRY controls WRITE "for the case where resources needed to write a record are locked by another
 run unit", which cannot arise in a single-run-unit model. What rules WRITE out of §2023:9.1.13.8 GR1 is that its '51'
 is "an attempt to ACCESS a record" and the WRITE general rules define no '51' leg (GR33/GR42 state the invalid-key
-checks ignore record locks).
+checks ignore record locks). A WRITE WITH LOCK can still be refused the lock it sets (GR11, §2023:12.4.5.9.4 GR8): that is '51' and
+the RETRY phrase applies (GR16), as for a REWRITE (`FileConnector.RecordHold`).
 The §2023:12.4.5.9.4 GR7 lock-CEILING statuses '53'/'54' are the one conflict a statement that REQUESTS a new lock (READ,
 WRITE and REWRITE with a lock phrase) can meet. They are record operation conflict conditions on §2023:9.1.13.8's own
-heading, so §2023:14.7.9.3 GR4 engages on them, and `FileRegistry.RecordLockCeiling` — the one place
-`PhysicalFileTable.PreflightNewLock` is asked — lands them through `RetryLoop` as an in-run-unit attempt.
+heading, so §2023:14.7.9.3 GR4 engages on them, and `GovernedStatement.LockCeilingRefusal` — the one place
+`RecordLockTable.Preflight` is asked — lands them through `RetryLoop` as an in-run-unit attempt.
 No re-attempt within one run unit can clear a ceiling (the count is the connector's and the run unit's own) and
 `ExhaustionStatus` returns a non-'51' conflict unchanged under every form, so the loop is the rule's one home and
 changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class theory.
@@ -333,7 +334,7 @@ changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class t
 **No site upstream of `RetryLoop` may restate its outcome.** Splitting the SECONDS arm off the FOREVER arm was a
 one-line change to the code and a change to NOTHING ELSE, and five descriptions of the old arm survived it — in
 `StatementBinder.BindRetry`, `FileLockBinder.BindVerbRetry`, `BoundTree.RetryKind`, `BoundKeyedIo.Retry` and
-`FileRegistry.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
+`GovernedStatement.ConflictOnLockedRecord` — plus `constructs/`'s `retry-phrase-2002` row, which is the SOURCE of
 a generated registry. Each of those now POINTS here instead of naming a status, so the next change to the retry
 rules cannot leave a description behind it.
 
@@ -1186,7 +1187,7 @@ START to reposition with — would be unrecoverable.
 operation conflict condition: GR9 defines that condition as *"the record identified for access is locked by
 ANOTHER file connector"*, where '53'/'54' are this connector's own lock COUNT. GR10 does not reach it, GR18
 applies in full, and the next sequential READ is `'46'`. That is why the ceiling is a PRE-FLIGHT
-(`FileRegistry.PreflightReadLock`, the shape WRITE and REWRITE already used) and why the denial calls
+(`GovernedStatement.PreflightReadLock`, the shape WRITE and REWRITE already used) and why the denial calls
 `FileConnector.ApplyUnsuccessfulReadPosition()`: refusing after the physical step left a successfully advanced
 position wearing a failure status.
 
@@ -1598,7 +1599,7 @@ statement with the IGNORING LOCK phrase."* §2023:12.4.5.9.4 GR1 a) and b) 1. ar
 GR2 is the clause that disables the CHECK, for a processor that does not support record locking at all.
 
 **The shape.** `FileRegistry.ShareOf` is the ONE reader of the opt-in map: a miss yields
-`ImplementorDefaultShare`, the §2023:12.4.5.9.4 GR1b.2 posture (`FileLockMode.None` — the *"specify that the
+`ConnectorShare.ImplementorDefault`, the §2023:12.4.5.9.4 GR1b.2 posture (`FileLockMode.None` — the *"specify that the
 default is no record locking"* option the rule itself offers), and the governed body runs unchanged. Setting is
 still gated on `LocksEffective`, so a clause-less connector acquires nothing even from an explicit LOCK phrase;
 checking is gated on nothing. **Two questions, two gates, one body** — where before one gate answered both.
@@ -1624,7 +1625,7 @@ FILES** rules, and §2023:14.9.51.2 Format 1 prints the ADVANCING phrase, the `r
 `WITH LOCK / WITH NO LOCK` bracket together, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` is one
 legal statement — whose lock and RETRY phrases the two print-control entries, having no such parameters, dropped
 on the floor. The ADVANCING phrase now travels INTO `WriteShared` as a `WriteAdvance` descriptor
-(`WriteAdvanceKind` × lines) and `WriteAnyOrg` dispatches the physical shape inside the governed body.
+(`WriteAdvanceKind` × lines) and `SequentialConnector.WriteOperation` chooses the physical shape inside the governed body.
 `SequentialConnector.WriteAdvancing` counts the record it releases (§2023:14.9.51.4 GR12) so GR11 has an identity to
 lock, exactly as the plain arm does.
 
@@ -1643,7 +1644,7 @@ and the runtime has exactly the two presentation shapes the standard has.** The 
 `PositionOnLogicalPage` call would erase cannot arise: there is one call.
 
 **Why this is the shape that makes the next case automatic.** Adding a WRITE shape now means adding a
-`WriteAdvanceKind` member and one arm to `WriteAnyOrg`'s sequential dispatch inside the governed body (two
+`WriteAdvanceKind` member and one arm to `SequentialConnector.WriteOperation` inside the governed body (two
 presentation shapes today, so that dispatch is a conditional rather than a switch); it cannot produce a new
 ungoverned path,
 because there is no ungoverned entry to reach. The other half: every phrase a bound I-O node declares is READ by its
@@ -2348,7 +2349,7 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    GR29 b)'s highest permitted RRN is `RelativeConnector.HighestRelativeRecordNumber`; above it (or below 1) is '34' from 2014 (§2014:14.9.47.3 GR26b is the first text with the sentence), and '24' below 2014 (`DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError`).
 3. **Does the host medium take it?** A sequential file's boundary is the host medium's capacity (§2023:9.1.13.6
    item 3; Annex A.1 item 108). `HostFaultClassifier.IsMediumBoundary` is the one classification of the host's refusal and
-   `HostFaultClassifier.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
+   `HostFaultStatus.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
    `Rewrite` are the only three entry points a record reaches the medium through, and each wraps its body in
    that one catch. Windows refuses a write past the largest file of a volume with the code of any wrong request, so the
    catch says where the refused write ended and `WindowsFileSizeLimit` compares it with the volume's largest file. A keyed store meets the host only at the CLOSE, whose failure is '30'. The READ side has the
@@ -2459,7 +2460,7 @@ names a condition:
   SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
   written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
   status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
-  the record lock it took before the retrieval (`FileRegistry.GovernedRead`). The other callbacks of a statement are not program text that can set a condition: the
+  the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
   site of a function or method activated for an operand. `EcEmitter.Select`, the one selection, first asks `CobolFile.EndAtCondition` whether the

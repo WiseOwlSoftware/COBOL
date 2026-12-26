@@ -63,7 +63,7 @@ internal enum EmittedElementKind
 /// <param name="UnitHasF4">The element has Format-4 (EXCEPTION OBJECT) declaratives, so <c>__EcObjDispatch</c> exists.</param>
 /// <param name="Propagation">The element runs under AUTOMATIC PROPAGATION (§2023:7.3.21.4 GR1), else null.</param>
 /// <param name="PdRaisingObjectCsTypes">⛔ THE ONE CENSUS of "an applicable class or interface … specified in the RAISING phrase of
-/// the procedure division header" (§2023:14.6.13.1.5 EXIT/GOBACK items 1 and 3): the C# types an exception
+/// the procedure division header" (§2023:14.6.13.1.5 EXIT/GOBACK items 1 and 3): the types an exception
 /// object must be an instance of for this element, built by <see cref="EcState.RaisingObjectCsTypes"/>.</param>
 /// <param name="SelfPath">The element's qualified program path, the CALL/CANCEL calling-path argument (§2023:8.4.6.3);
 /// <see cref="NoProgramPath"/> outside a program.</param>
@@ -91,7 +91,7 @@ internal sealed record ElementEmissionScope(
     bool UnitHasF3Perform,
     bool UnitHasF4,
     AutomaticPropagation? Propagation,
-    IReadOnlyList<string> PdRaisingObjectCsTypes,
+    IReadOnlyList<ClassRef> PdRaisingObjectCsTypes,
     string SelfPath,
     Place? ReturningPlace,
     IReadOnlyList<LinkageFormal> Formals,

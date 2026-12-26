@@ -12,7 +12,7 @@
   {"id": "operands-equal-size-accepted-reference", "text": "operands of equal size are accepted, a reference-modified one by its own length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "inspect-format-3-second-pair-sizes", "test-digest": "6b4174f7ef1d45f9", "shows": ["literal-3", "literal-1", "format-3-literal-3-of-another-size-than-literal", "later-pair-format-3"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-second-pair-sizes", "test-digest": "19b5e3c614b59962", "shows": ["literal-3", "literal-1", "format-3-literal-3-of-another-size-than-literal", "later-pair-format-3"], "how": "read", "reader": "opus"},
   {"test": "inspect-format-3-second-pair-sizes-control", "test-digest": "9eb6c68be0283c61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-format-3-shorter-literal-3", "test-digest": "89faa0cbdf857762", "shows": ["literal-3", "literal-1", "format-3-literal-3-of-another-size-than-literal"], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-by-longer-item", "test-digest": "637fc023b3170c73", "shows": ["identifier-5", "literal-1"], "how": "read", "reader": "opus"},

@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-IX.4.9.4-11",
  "rule-digest": "cd8ecc0e1df7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Host/HostFile.cs#AdmitsAnotherRunUnit",
  "test-ref": "conformance:cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07",
- "notes": "§1985:IX.4.9.4 GR11: a written record is found by each of its keys. The code location is that of the linked rule (GR-14.9.51.4-34, GR-14.9.51.4-12).",
+ "notes": "§1985:IX.4.9.4 GR11: a written record is found by each of its keys. The code location is that of the linked rule (GR-14.9.51.4-34, GR-14.9.51.4-12). retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

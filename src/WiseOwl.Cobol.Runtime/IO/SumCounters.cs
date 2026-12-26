@@ -215,7 +215,7 @@ internal sealed class SumCounters(CobolReport report)
         // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (Presentable;
         // DialectBehavior.SumSizeErrorRaisedAtAddition).
         if (!_sums[sumId].Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
-            ExceptionState.ReportSumSizeError($"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
                 + "error (ISO §2023:13.18.54.4 GR3)");
     }
 
@@ -308,7 +308,7 @@ internal sealed class SumCounters(CobolReport report)
         // and nothing is raised (DialectBehavior.SumSizeErrorBlanksPrintableItem).
         if (!_sums[id].SizeError
             || !DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorBlanksPrintableItem, _report.Edition)) return true;
-        ExceptionState.ReportSumSizeError($"report {_report.Name}: sum counter {id + 1} is presented with its size error "
+        ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: sum counter {id + 1} is presented with its size error "
             + "indicator set (ISO §2023:13.18.54.4 GR4)");
         return false;
     }

@@ -6,7 +6,7 @@
   {"id": "permitted", "text": "an indexed file-name-3 with an ASCENDING first key at the character positions of the prime record key is accepted", "observable": "yes", "restricts": "no"},
   {"id": "not-indexed", "text": "if file-name-3 references an indexed file: with a file-name-3 that is not indexed the first key may be DESCENDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-14_9_36_2-9-2", "test-digest": "27d43ade38489947", "shows": ["location"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-9-2", "test-digest": "069b5a30243406dd", "shows": ["location"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_36_2-9-2-control", "test-digest": "de935e247cb79f7e", "shows": ["later-descending", "permitted"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-descending-first-key", "test-digest": "4a6390247f4791d2", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-descending-first-key-control", "test-digest": "f18fa2148e228c2d", "shows": ["permitted"], "how": "read", "reader": "opus"},

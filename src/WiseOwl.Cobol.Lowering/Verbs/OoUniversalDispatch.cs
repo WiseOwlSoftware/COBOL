@@ -219,7 +219,7 @@ internal sealed partial class OoEmitter
             // argument"): it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage area), the fixed-image carrier a smaller
             // group formal takes. A §2023:9.3.6 match hands it an argument of its own length, which the same carrier sees whole.
             bool? carried = OoUnivGroupCarried(fi) ?? (AcceptsGroupArgumentByName(fi) ? false : null);
-            var (written, received) = ViewParameters(b, crossing);
+            var (written, received) = CarrierView.Parameters(b, crossing);
             EmitExpr unbox, rebox;
             if (carried is { } variable)
             {
@@ -237,7 +237,7 @@ internal sealed partial class OoEmitter
             var store = b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Arg(i), rebox));
             var carrier = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [crossing]);
             var view = b.NewLocal($"__p{i}", carrier);
-            var overArgument = CarrierView(b, crossing, unbox, store, overStorage: carried is not null);
+            var overArgument = CarrierView.Over(b, crossing, unbox, store, overStorage: carried is not null);
             if (several)
                 overArgument = b.Conditional(b.Call(RuntimeRefs.CobolInvokeArg.get_IsSent, u.Arg(i)),
                     b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, ActivationCrossing.LeafCarried(fi) ? unbox

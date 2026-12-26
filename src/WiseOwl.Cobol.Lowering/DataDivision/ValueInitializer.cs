@@ -208,11 +208,11 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // the zero encoding of its own pinned byte form (a WINDOWED FLOAT member its IEEE zero; owner decision R53).
         if (effRaw is not { } raw)
             return NoValueSeed(b, item, pic, recipe)
-                ?? (!item.StoreAsImage ? SeedNodes.DefaultOf(b, pic, item.Carrier)
+                ?? (!item.StoreAsImage ? SeedNodes.DefaultOf(b, pic.InitialState)
                     : pic.IsFloat ? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, "0", pic.IsSingle), item, pic.IsSingle)
                     : SeedNodes.FormatImage(ctx, b, b.Constant(SeedNodes.LongType, 0L), item));
 
-        return ElementaryValueSeed(b, item, pic, raw, numericAsImage: item.StoreAsImage) ?? SeedNodes.DefaultOf(b, pic, item.Carrier);
+        return ElementaryValueSeed(b, item, pic, raw, numericAsImage: item.StoreAsImage) ?? SeedNodes.DefaultOf(b, pic.InitialState);
     }
 
     /// <summary>⛔ THE ONE §2023:13.18.63 VALUE RECIPE PER CATEGORY: the initial content an item with the VALUE
@@ -363,7 +363,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     public EmitExpr? FigurativeInitializer(EmitBuilder b, string raw, PicInfo pic)
     {
         if (FigurativeFill(raw, pic) is not { } fill) return null;
-        return pic.Category is PicCategory.Numeric ? SeedNodes.NumericZero(b, pic) : SeedNodes.FillRun(b, fill, pic.Length);
+        return pic.Category is PicCategory.Numeric ? SeedNodes.NumericZero(b, pic.Carrier) : SeedNodes.FillRun(b, fill, pic.Length);
     }
 
     /// <summary>The fill character of a figurative VALUE (null when <paramref name="raw"/> is not one), by the CLASS of the item's picture: the one fill rule.</summary>

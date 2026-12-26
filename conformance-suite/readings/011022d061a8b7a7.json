@@ -14,5 +14,5 @@
   {"test": "unstring-fixed-group-refusal-control", "test-digest": "17b3b712b4abba06", "shows": ["group-fixed-length-accepted-as"], "how": "read", "reader": "opus"},
   {"test": "unstring-group-with-a-dynamic-table", "test-digest": "68f84a0ba012b96f", "shows": ["identifier-1", "dynamic-capacity-table"], "how": "read", "reader": "opus"},
   {"test": "unstring-variable-group-delimiter", "test-digest": "058ae862f9f3b44a", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
-  {"test": "unstring-variable-group-delimiter-in", "test-digest": "2d3ebd59a95d8b76", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "unstring-variable-group-delimiter-in", "test-digest": "5aceb865a2028513", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-variable-group-second-delimiter", "test-digest": "bce83dfe85861f87", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

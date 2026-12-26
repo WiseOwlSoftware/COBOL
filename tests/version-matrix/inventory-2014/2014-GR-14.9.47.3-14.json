@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.47.3-14",
  "rule-digest": "2080e795a38d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteRecord; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteKeyed",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteRecord; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#WriteOperation",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb5125_relative_write_key_range; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-13",
- "notes": "Arms: the operation does not take place (pb5125 READ walk finds only record 3); record area unaffected (ZERO line, KEEP-THIS); status set (34, 48); transfer by USE (DECL)."
+ "notes": "Arms: the operation does not take place (pb5125 READ walk finds only record 3); record area unaffected (ZERO line, KEEP-THIS); status set (34, 48); transfer by USE (DECL). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteKeyed (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

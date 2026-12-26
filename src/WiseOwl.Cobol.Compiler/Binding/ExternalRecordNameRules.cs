@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -34,15 +33,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class ExternalRecordNameRules
 {
-    /// <summary>One source element's data: the program it is when it is one (the containment relation is the programs'),
-    /// null for a class's object or factory half, which has no container.</summary>
-    internal readonly record struct Element(BoundUnit? Unit, DataBindResult Data, SymbolTable Symbols);
-
-    public static void Check(IReadOnlyList<Element> elements, EditionContext edition)
+    public static void Check(ExternalDescribers describers, EditionContext edition)
     {
         // The external records (root entries) of every element, by name. Most groups declare none, and then there is nothing to compare.
         Dictionary<string, List<Record>>? records = null;
-        foreach (var e in elements)
+        foreach (var e in describers.Elements)
             foreach (var root in e.Data.Forest.Roots)
                 if (root.CobolName is { } n && IsExternalItemOf(e, root))
                 {
@@ -53,7 +48,7 @@ internal static class ExternalRecordNameRules
         if (records is null) return;
 
         bool runUnit = edition.Edition.ExternalRecordNameIsUniqueInRunUnit;
-        foreach (var e in elements)
+        foreach (var e in describers.Elements)
             foreach (var (name, items) in e.Symbols.DataNames.DataNameDeclarations())
             {
                 if (!records.TryGetValue(name, out var owners)) continue;
@@ -85,12 +80,12 @@ internal static class ExternalRecordNameRules
     }
 
     /// <summary>One external record's description: the source element that writes it and its record description entry.</summary>
-    private readonly record struct Record(Element Element, DataItem Item);
+    private readonly record struct Record(ExternalDescriber Element, DataItem Item);
 
     /// <summary>Whether <paramref name="item"/> is an external data item <paramref name="e"/> itself describes: an inherited GLOBAL
     /// item is its container's own, and a type declaration's entries describe no item (an external type's record is the one written
     /// with the TYPE clause, §2023:13.18.22.4 GR3).</summary>
-    private static bool IsExternalItemOf(Element e, DataItem item) =>
+    private static bool IsExternalItemOf(ExternalDescriber e, DataItem item) =>
         item.HasExternalAttribute && !item.Root.IsTypedef && e.Data.Forest.DeclaringDepth(item) == 0;
 
     /// <summary>Whether two record description entries of one data-name describe one external record: in different source elements,

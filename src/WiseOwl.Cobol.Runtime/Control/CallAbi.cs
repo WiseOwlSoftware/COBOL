@@ -520,7 +520,7 @@ public static class CobolArgAdapt
     public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
         OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
 
-    private static bool OwnArea(long position) => position < 0 && !ExceptionState.BoundSubscriptChecking;
+    private static bool OwnArea(long position) => position < 0 && !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
 
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
@@ -1484,7 +1484,7 @@ public static class CobolArgAdapt
     /// is the <see cref="ManagedPointer.Null"/> carrier, never a CLR null a later dereference would trip on;
     /// <see cref="ProgramPointer"/> and <see cref="FunctionPointer"/> are readonly structs whose <c>default</c> IS their
     /// null address; an object reference's CLR null IS its null reference. The compiler's twin is each managed
-    /// item's <c>PicInfo.DefaultInitializer</c>, which the INVOKE lane and INITIALIZE's implicit SET TO NULL render.</summary>
+    /// item's <c>PicInfo.InitialState</c>, which the INVOKE lane and INITIALIZE's implicit SET TO NULL render.</summary>
     internal static T PredefinedNull<T>() =>
         typeof(T) == typeof(ManagedPointer) ? (T)(object)ManagedPointer.Null : default!;
 

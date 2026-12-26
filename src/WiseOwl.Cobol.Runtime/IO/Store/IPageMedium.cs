@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>The medium a keyed store's pages live on (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12): read

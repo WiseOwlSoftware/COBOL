@@ -303,7 +303,7 @@ public static partial class CobolNum
     /// (ISO §2023:14.6.13.2 GR2): return the decoded value, but when EC-DATA-INCOMPATIBLE checking is enabled and
     /// the content "would evaluate to false in a numeric class condition" — <see cref="IsNumericImage"/>, the ONE
     /// §2023:8.8.4.4.4 GR3 n)1 predicate — raise the fatal EC-DATA-INCOMPATIBLE (via
-    /// <see cref="ExceptionState.DataIncompatibleError"/>). The twin of <see cref="CobolFloat.Sending(double)"/>,
+    /// <see cref="CheckedCondition.DataIncompatible"/>). The twin of <see cref="CobolFloat.Sending(double)"/>,
     /// emitted at the same two sending-read chokepoints (the numeric-value read and the string-image read).
     /// <para>Rule 2's exemption list is EXACTLY TWO entries — "a sending item is referenced in a class condition"
     /// and "a sending item is processed in a VALIDATE statement" — where rule 3's is four (it adds a sign
@@ -315,8 +315,8 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 ParseImageSending(string image, in NumProfile item)
     {
-        if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
-            ExceptionState.DataIncompatibleError(Rule2Detail);
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return ParseImage(image, item);
     }
 
@@ -325,7 +325,7 @@ public static partial class CobolNum
     /// control passes to the next statement". Such content therefore reads as zero, which selects no procedure-name, and never as the digits it happens to hold ("1A" is not 1).</summary>
     [GeneratedCodeCallable]
     public static Int128 ParseImageSelector(string image, in NumProfile item) =>
-        ExceptionState.DataIncompatibleChecking || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
+        ExceptionState.IsChecked(CheckedCondition.DataIncompatible) || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
 
     /// <summary>The one wording for rule 2's condition detail — both checked reads report the same thing, and
     /// two copies of it would be two things to keep in step for no reason.</summary>
@@ -348,8 +348,8 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static string SendingImage(string image, in NumProfile item)
     {
-        if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
-            ExceptionState.DataIncompatibleError(Rule2Detail);
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return image;
     }
 
@@ -371,8 +371,8 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static string DeSignImageSending(string image, in NumProfile item, int digits)
     {
-        if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
-            ExceptionState.DataIncompatibleError(Rule2Detail);
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return DeSignImage(image, item, digits);
     }
 

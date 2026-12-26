@@ -53,19 +53,19 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
 
     [Fact]
     public void RefModViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(RefMod, e => e.BoundRefModChecking = true, e => e.RefModViolation("reference modification (0:1) out of range"));
+        AssertTheTwoArms(RefMod, e => e.SetChecking(CheckedCondition.BoundRefMod, true), e => e.RefModViolation("reference modification (0:1) out of range"));
 
     [Fact]
     public void DataPtrNullViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(DataPtrNull, e => e.DataPtrNullChecking = true, e => throw e.DataPtrNullViolation("NULL dereference"));
+        AssertTheTwoArms(DataPtrNull, e => e.SetChecking(CheckedCondition.DataPtrNull, true), e => throw e.Violation(CheckedCondition.DataPtrNull, "NULL dereference"));
 
     [Fact]
     public void BoundPtrViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(BoundPtr, e => e.BoundPtrChecking = true, e => throw e.BoundPtrViolation("invalid address"));
+        AssertTheTwoArms(BoundPtr, e => e.SetChecking(CheckedCondition.BoundPtr, true), e => throw e.Violation(CheckedCondition.BoundPtr, "invalid address"));
 
     [Fact]
     public void ArgumentFunctionViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
-        AssertTheTwoArms(ArgumentFunction, e => e.ArgumentFunctionChecking = true,
+        AssertTheTwoArms(ArgumentFunction, e => e.SetChecking(CheckedCondition.ArgumentFunction, true),
             e => throw e.ArgumentFunctionViolation("empty argument list"));
 
     /// <summary>The three callers of the shared path outside the engine, through the ambient run unit: the reference-modification
@@ -79,14 +79,14 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).Message);
         Assert.Null(ExceptionState.LastName);
 
-        ExceptionState.ArgumentFunctionChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).EcName);
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).EcName);
             Assert.Equal(ArgumentFunction, ExceptionState.LastName);
         }
-        finally { ExceptionState.ArgumentFunctionChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
     }
 
     /// <summary>Every runtime site that constructs a <see cref="CobolFatalException"/> directly, by file, with the number of sites and
@@ -97,7 +97,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
     private static readonly Dictionary<string, (int Count, string Why)> AllowedRaiseSites = new()
     {
         ["Exceptions/ExceptionState.cs"] = (1, "ExceptionEngine.FatalIfEnabled: the one raise, taken only when the checking flag is on"),
-        ["Control/CobolObject.cs"] = (3, "EC-OO-UNIVERSAL x3, each behind OoUniversalChecking / the both-elements gate (§2023:14.9.23.4 GR7c)"),
+        ["Control/CobolObject.cs"] = (3, "EC-OO-UNIVERSAL x3, each behind CheckedCondition.OoUniversal / the both-elements gate (§2023:14.9.23.4 GR7c)"),
         ["Control/ProgramRegistry.cs"] = (1, "EC-PROGRAM-NOT-FOUND of a program-address operand, behind the carrying statement's checkNotFound"),
         ["Control/ExternalStore.cs"] = (1, "re-throws a CobolCallException's own condition name at a method activation"),
         ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),

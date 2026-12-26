@@ -53,7 +53,7 @@ public sealed class SortFileRunUnitScopeTests
         var b = Task.Run(() => RunUnit.Run(unit =>
         {
             aInInput.Wait();
-            ExceptionState.SortMergeActiveChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
             try
             {
                 CobolSort.Init(sd, OneCharKey);                               // would be -ACTIVE if A's phase were visible
@@ -89,8 +89,8 @@ public sealed class SortFileRunUnitScopeTests
         });
         RunUnit.Run(unit =>
         {
-            ExceptionState.SortMergeActiveChecking = true;
-            ExceptionState.FlowReleaseChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
+            ExceptionState.SetChecking(CheckedCondition.FlowRelease, true);
             CobolSort.Init("PB1570-OTHER", OneCharKey);                       // no -ACTIVE: the first run unit's phase is gone
             CobolSort.Close("PB1570-OTHER");
             Assert.Equal("EC-FLOW-RELEASE",

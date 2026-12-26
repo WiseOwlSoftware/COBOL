@@ -33,7 +33,7 @@ public sealed class NationalBlankRecordAreaTests
         if (national) reg.RegisterNationalArea("X");
         reg.OpenStatic("X", FileOpenMode.Output);
         reg.SetRelativeKey("X", 1);
-        Assert.Equal("00", reg.WriteKeyed("X", "ABCDEFGH", -1));
+        Assert.Equal("00", reg.WriteShared("X", "ABCDEFGH", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("X");
         reg.OpenStatic("X", FileOpenMode.IO);
         return (reg, host);
@@ -62,7 +62,7 @@ public sealed class NationalBlankRecordAreaTests
         try
         {
             reg.SetRelativeKey("X", 2);
-            Assert.Equal("23", reg.ReadKeyed("X", -1, "", out string image));
+            Assert.Equal("23", reg.ReadKeyedShared("X", -1, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
             Assert.Equal(expected, image);
         }
         finally { reg.Close("X"); FileHarness.TryDelete(host); }
@@ -76,9 +76,9 @@ public sealed class NationalBlankRecordAreaTests
         var (reg, host) = Relative(national);
         try
         {
-            Assert.Equal("00", reg.ReadKeyedNext("X", out string first));
+            Assert.Equal("00", reg.ReadShared("X", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string first));
             Assert.Equal("ABCDEFGH", first);
-            Assert.Equal("10", reg.ReadKeyedNext("X", out string image));   // past the only record: §2023:14.9.30.4 GR24
+            Assert.Equal("10", reg.ReadShared("X", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string image));   // past the only record: §2023:14.9.30.4 GR24
             Assert.Equal(expected, image);
         }
         finally { reg.Close("X"); FileHarness.TryDelete(host); }

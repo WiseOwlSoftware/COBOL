@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.3.4.8.3-4",
  "rule-digest": "0f78b2aaed64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/ConnectorShare.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#LocksEffective",
  "test-ref": "conformance:cases/12.3.4.8@2002-LOCK-MODE-clause/2002-GR-12_3_4_8_3-4",
- "notes": "§2002:12.3.4.8.3 GR4. The citing case uses one connector and shows only 'A 00'. ReadSetsRecordLock sets the lock for a plain READ under AUTOMATIC, effective under ALL OTHER. MATCH at --std 2002."
+ "notes": "§2002:12.3.4.8.3 GR4. The citing case uses one connector and shows only 'A 00'. ReadSetsRecordLock sets the lock for a plain READ under AUTOMATIC, effective under ALL OTHER. MATCH at --std 2002. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

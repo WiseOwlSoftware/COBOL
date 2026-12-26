@@ -12,8 +12,8 @@
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["alphabetic", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "unstring-later-operands-85-control", "test-digest": "c8a517b7c879b62c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "unstring-receiver-computational-85", "test-digest": "7aeaf4c0de05d0e0", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "unstring-receiver-edited-85", "test-digest": "535fd08d7a86794c", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "unstring-receiver-with-p-85", "test-digest": "a8868a54425b8856", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "unstring-receiver-computational-85", "test-digest": "da136a1302ffdfd1", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "unstring-receiver-edited-85", "test-digest": "3a0ea11db6e1c17a", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "unstring-receiver-with-p-85", "test-digest": "deb2c230b84c1770", "shows": ["no-p"], "how": "read", "reader": "opus"},
   {"test": "unstring-second-receiver-edited-85", "test-digest": "9e8d1980ab5c23a4", "shows": ["category", "later-category"], "how": "read", "reader": "opus"},
   {"test": "unstring_receiver_of_explicit_usage_display_85", "test-digest": "b74320e6fb627967", "shows": ["alphabetic", "alphanumeric", "numeric", "explicit-usage"], "how": "read", "reader": "opus"}]}
