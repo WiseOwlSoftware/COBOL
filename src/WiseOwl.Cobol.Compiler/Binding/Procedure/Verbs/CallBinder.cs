@@ -1256,7 +1256,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <para>⚠ An operand whose class is not statically decidable (a recovery profile for an entry whose PICTURE was
     /// already refused) is admitted, exactly as every class screen over the lattice fails open.</para></summary>
     private string? NameTargetRefusal(Place target) =>
-        IntrinsicArgumentRules.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
+        OperandClass.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
             ? null
             : ItemCategory.Face(target, ctx.Edition.Edition);
 

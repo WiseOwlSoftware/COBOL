@@ -207,7 +207,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     private static bool IsMessageTag(Place place) => place.DenotedItem is not null && ItemCategory.IsMessageTag(place.Item);
 
     /// <summary>RECEIVE SR3's test, "an integer data item of the class numeric", through the ONE integer classifier.</summary>
-    private static bool IsIntegerNumeric(Place place) => IntrinsicResultType.IsIntegerOperand(new BoundFieldOperand(place));
+    private static bool IsIntegerNumeric(Place place) => OperandClass.IsIntegerOperand(new BoundFieldOperand(place));
 
     /// <summary>Report an operand that is not of the class its syntax rule requires (COBOL6265), quoting the rule's text.</summary>
     private BoundStatement RefuseOperandClass(Core.DataReferenceContext operand, string face, string required, Place actual, string rule, string sentence)

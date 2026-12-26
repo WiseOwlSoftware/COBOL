@@ -66,7 +66,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>) to <paramref name="operand"/>
     /// (ISO §2023:8.8.2 GR8, COBOL-2023). Rule 5 has two halves: the first operand shall not be the figurative ALL
     /// literal (COBOL1511, the boolean-constraint band), and "The second operand shall be an integer operand"
-    /// (COBOL2513) — asked through the ONE integer classifier (<see cref="IntrinsicResultType.IsIntegerOperand(BoundExpr)"/>:
+    /// (COBOL2513) — asked through the ONE integer classifier (<see cref="OperandClass.IsIntegerOperand(BoundExpr)"/>:
     /// §2023:5.5 SR2's integer literal, integer data item, or integer-type function; a numeric function is refused even
     /// when its value is integral, §2023:8.4.3.2.3 SR11). The count's SHAPE — Table 4's single identifier or literal —
     /// is <see cref="ArithmeticFormationRules.ShiftCountNotSoleOperand"/>'s, reported by ExpressionFormationPass
@@ -86,7 +86,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
                 + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
         using var second = ctx.Edition.At(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
-            && !IntrinsicResultType.IsIntegerOperand(count))
+            && !OperandClass.IsIntegerOperand(count))
             ctx.Edition.Error(DiagnosticCatalog.BooleanShiftCountNotInteger, $"the second operand of a boolean shift operation shall be an integer "
                 + $"operand (ISO §2023:8.8.2 SR5) — '{WrittenSource.Of(suf.arithmeticExpression())}' is not: an integer operand "
                 + "is an integer literal (no decimal point, §2023:8.3.3.3.2), an integer data item, or an integer-type "

@@ -282,10 +282,10 @@ internal static class OperandClassScreen
 
     /// <summary>The enumerable classes of the temporary item an intrinsic function-identifier (or a counter
     /// register, "a temporary unsigned integer data item", §2023:8.4.3.15.4 GR1) references: the ONE integer classifier
-    /// (§2023:15.2 type 5, <see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>) and the ONE operand
+    /// (§2023:15.2 type 5, <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>) and the ONE operand
     /// category reader. A temporary item is never of class index.</summary>
     private static OperandClasses FunctionResultClasses(BoundOperand op) =>
-        IntrinsicResultType.IsIntegerOperand(op) ? OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem
+        OperandClass.IsIntegerOperand(op) ? OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem
         : OperandClass.OperandCategory(op) is PicCategory.Numeric ? OperandClasses.NumericElementaryItem
         : OperandClasses.None;
 

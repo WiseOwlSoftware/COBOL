@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.27.3-1",
  "rule-digest": "e291d783a8ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#TableTwoClass; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#TableTwoClass; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
  "test-ref": "conformance:cases/A.2.27@1985-MIN-FUNCTION/g85_f33_03",
  "notes": "§1989:A.2.27.3 AR1 \"If more than one argument-1 is specified, all arguments must be of the same ...\" Numeric with alphanumeric or group refused in both orders (COBOL1627); alphabetic, alphanumeric, edited and group mixed accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

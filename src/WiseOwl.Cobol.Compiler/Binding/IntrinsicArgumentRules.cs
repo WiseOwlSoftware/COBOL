@@ -63,29 +63,6 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </remarks>
 internal static partial class IntrinsicArgumentRules
 {
-    internal static CobolClass? ClassOfPlace(Place p)
-    {
-        // ISO §2023:8.4.3.3.4 GR6 — the unique data item reference modification creates has the SAME class and
-        // category as identifier-1 except for the three lettered rewrites. This said "class alphanumeric,
-        // always", on the authority of a clause number that DOES NOT EXIST (the old text cited "8.4.2.4";
-        // cite.py --check reports no such clause). The rule now lives in ONE
-        // place; a ref-modified boolean item is class BOOLEAN and a ref-modified national item class NATIONAL.
-        // ⛔ A table(ALL) ARGUMENT IS ITS ELEMENT AS A STATIC CLASSIFIER SEES IT (TableAllPlace's own contract):
-        // `N-EL (ALL) (1:1)` is a TableAllPlace OVER the reference-modified element, and testing only `p is RefModPlace`
-        // fell to the decorator's Item, the numeric element, where §1985:IV.4.3.8.4.4 GR3a applies the reference-modifier
-        // to each implicitly specified element and GR5 makes each class and category alphanumeric (§2023:8.4.3.3.4 GR6
-        // the same). OperandClass.OperandCategory already peels it, so the two readers of one class now agree.
-        if (p is TableAllPlace all)
-            return ClassOfPlace(all.Element);
-        // A ref-modded GROUP is an elementary alphanumeric item (GR6). A ref-modded ALPHABETIC item stays class
-        // alphabetic (GR6 rewrites only the edited and numeric categories; §1985:IV.4.3.8.4.4 GR5 the same): the storage model
-        // folds PIC A into PicCategory.Alphanumeric, so the category alone cannot answer and the ONE place classifier's
-        // alphabetic rider does, as ClassOfPic reads IsAlphabetic for the whole item.
-        if (p is RefModPlace rmp)
-            return Table16Operand.Of(rmp).IsAlphabetic ? CobolClass.Alphabetic : OperandClass.ClassOfCategory(rmp.Category);
-        return OperandClass.ClassOfItem(p.Item);
-    }
-
     /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="OperandClass.ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
     /// which is what preserves the owner decision by construction.</summary>
@@ -628,7 +605,7 @@ internal static partial class IntrinsicArgumentRules
     /// <para>It is also what <see cref="IntegralForm"/> reads to know a form is already at scale 0. Whether an expression is an integer
     /// ARGUMENT is <see cref="IsAlwaysIntegral"/>'s question, for the screen and for the result-type rows alike.</para>
     /// <para>A COUNTER REGISTER is an unsigned integer data item (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so it answers true as
-    /// <c>IntrinsicResultType.IsIntegerOperand</c> does.</para></summary>
+    /// <c>OperandClass.IsIntegerOperand</c> does.</para></summary>
     internal static bool ProvablyIntegral(BoundExpr e) => e switch
     {
         // ⛔ AN INTEGRAL FOLD IS PROOF ONLY WHEN THE ARITHMETIC REPRODUCES IT. The fold is the ALGEBRAIC value, and the

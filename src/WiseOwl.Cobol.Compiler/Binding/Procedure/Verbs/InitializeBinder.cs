@@ -238,7 +238,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         if (!ctx.Validation.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
         // ISO §2023:14.9.20.3 SR1 — the class screen, asked of the ONE §2023:8.5.2.1 Table-2 classifier. See
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
-        if (IntrinsicArgumentRules.ClassOfPlace(place) is CobolClass.Index)
+        if (OperandClass.ClassOfPlace(place) is CobolClass.Index)
         {
             ctx.Edition.Error(DiagnosticCatalog.InitializeTargetClass,
                 $"INITIALIZE '{WrittenSource.Of(dref)}' — identifier-1 is " + ctx.Edition.Edition.Cite(

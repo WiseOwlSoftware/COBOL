@@ -128,7 +128,7 @@ internal static class OperandClass
         BoundStringLiteral { IsRefused: true } => null,   // a literal its edition gate refuses (kb/Work PB7431)
         BoundStringLiteral sl => ClassOfCategory(sl.Category) ?? CobolClass.Alphanumeric,
         BoundNumericLiteral => CobolClass.Numeric,
-        BoundFieldOperand f => IntrinsicArgumentRules.ClassOfPlace(f.Place),
+        BoundFieldOperand f => ClassOfPlace(f.Place),
         // An arithmetic expression IS a numeric argument (§2023:15.3 types 6 and 10 admit one outright); a nested
         // intrinsic contributes the class of ITS result category — resolved through the SAME
         // type the binder gave the call (BoundIntrinsicCall.ResultType): §2023:15.2 GR6
@@ -149,7 +149,7 @@ internal static class OperandClass
     };
 
     /// <summary>The ISO §2023:8.5.2.1 class of a place SPELLED for a diagnostic that names why an operand was refused —
-    /// <see cref="IntrinsicArgumentRules.ClassOfPlace"/>'s answer through <see cref="Name"/>, so a message never states a class of its own.
+    /// <see cref="ClassOfPlace"/>'s answer through <see cref="Name"/>, so a message never states a class of its own.
     /// <para>⛔ ONE RULE, ONE PLACE. <c>ExpressionBinder.NonNumericOperandKind</c> spelled the class
     /// itself — <c>"group item … (class alphanumeric, ISO §2023:8.5)"</c> for EVERY group and <c>"class alphanumeric"</c>
     /// for every reference-modified operand — so a <c>GROUP-USAGE BIT</c> group (class boolean, §2023:8.5.2.5 GR3), a
@@ -168,7 +168,7 @@ internal static class OperandClass
     /// "alphanumeric" for a strongly-typed group outside a function argument (<c>ClassSpellingDriftTests</c>).</para></summary>
     internal static string ClassNameOf(Place p) =>
         (p.DenotedItem is not null ? StrongGroupClassName(p.Item) : null)
-            ?? (IntrinsicArgumentRules.ClassOfPlace(p) is { } cls ? Name(cls) : "unknown");
+            ?? (ClassOfPlace(p) is { } cls ? Name(cls) : "unknown");
 
     /// <summary><see cref="ClassNameOf(Place)"/> for a caller holding only the resolved data item.</summary>
     internal static string ClassNameOf(DataItem item) =>
@@ -230,7 +230,7 @@ internal static class OperandClass
             ? $"{typeName}, the type-name of a strongly-typed group item"
             : null;
 
-    /// <summary>The ISO §2023:8.5.2.1 Table-2 class of a DATA ITEM — the half of <see cref="IntrinsicArgumentRules.ClassOfPlace"/> that does
+    /// <summary>The ISO §2023:8.5.2.1 Table-2 class of a DATA ITEM — the half of <see cref="ClassOfPlace"/> that does
     /// not need a <see cref="Place"/>, so a caller holding only the resolved item asks the SAME table.
     /// <para>⛔ IT IS A SPLIT, NOT A SECOND CLASSIFIER. <c>ReferenceResolver</c> resolves a
     /// subscript / reference-modification operand to a <see cref="DataItem"/> and renders its position read
@@ -500,5 +500,97 @@ internal static class OperandClass
         // program-pointer — the category §2023:8.8.4.2.3 SR5's same-category test reads.
         BoundAddressOperand ao => ao.Category,
         _ => null,
+    };
+
+    internal static CobolClass? ClassOfPlace(Place p)
+    {
+        // ISO §2023:8.4.3.3.4 GR6 — the unique data item reference modification creates has the SAME class and
+        // category as identifier-1 except for the three lettered rewrites. This said "class alphanumeric,
+        // always", on the authority of a clause number that DOES NOT EXIST (the old text cited "8.4.2.4";
+        // cite.py --check reports no such clause). The rule now lives in ONE
+        // place; a ref-modified boolean item is class BOOLEAN and a ref-modified national item class NATIONAL.
+        // ⛔ A table(ALL) ARGUMENT IS ITS ELEMENT AS A STATIC CLASSIFIER SEES IT (TableAllPlace's own contract):
+        // `N-EL (ALL) (1:1)` is a TableAllPlace OVER the reference-modified element, and testing only `p is RefModPlace`
+        // fell to the decorator's Item, the numeric element, where §1985:IV.4.3.8.4.4 GR3a applies the reference-modifier
+        // to each implicitly specified element and GR5 makes each class and category alphanumeric (§2023:8.4.3.3.4 GR6
+        // the same). OperandCategory already peels it, so the two readers of one class now agree.
+        if (p is TableAllPlace all)
+            return ClassOfPlace(all.Element);
+        // A ref-modded GROUP is an elementary alphanumeric item (GR6). A ref-modded ALPHABETIC item stays class
+        // alphabetic (GR6 rewrites only the edited and numeric categories; §1985:IV.4.3.8.4.4 GR5 the same): the storage model
+        // folds PIC A into PicCategory.Alphanumeric, so the category alone cannot answer and the ONE place classifier's
+        // alphabetic rider does, as ClassOfPic reads IsAlphabetic for the whole item.
+        if (p is RefModPlace rmp)
+            return Table16Operand.Of(rmp).IsAlphabetic ? CobolClass.Alphabetic : ClassOfCategory(rmp.Category);
+        return ClassOfItem(p.Item);
+    }
+
+    /// <summary>The ONE "is this operand an integer" classifier (§2023:15.2 type 5 for a function result; a scale-0
+    /// numeric elementary item for a data item; a literal without a decimal point) — the §15.x integer-argument
+    /// rows ask it, and so does every statement rule that says "shall be an integer" (§2023:14.9.28.3 SR2 for the
+    /// PERFORM … TIMES count).</summary>
+    public static bool IsIntegerOperand(BoundOperand op) => op switch
+    {
+        // §2023:8.3.3.3.2's closing sentence IS this test: "An integer literal is a fixed-point numeric literal that
+        // contains no decimal point" (--check verified). ⚠ It is deliberately the FORM, not the value: `1.0` is
+        // not an integer literal though its value is integral, and no §2023:8.3.3.3.3 floating-point literal can be
+        // one either — r2 requires its significand to "include a decimal point", so the test excludes the whole
+        // floating form without naming it.
+        // A FOLDED function value answers by its function's §2023:15.2 type, never by its text's form: §2023:8.4.3.2.3 SR11
+        // refuses a numeric function where an integer is required "even though a particular reference … might
+        // yield an integer value" (HIGHEST-ALGEBRAIC of a numeric-edited item folds to 999).
+        BoundNumericLiteral { FunctionType: { } ft } => ft is IntrinsicType.Integer,
+        BoundNumericLiteral n => WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(n.Text),
+        // ⛔ THE ONE §2023:5.5 2)b)2. PRIMITIVE. This arm read the SCALE alone —
+        // `{ Category: Numeric, Scale: <= 0, Usage: not Index }` — and a floating-point item is PICTURE-less, so
+        // PicInfo.FloatItem gives it Scale 0 and it answered TRUE: `PERFORM … F TIMES` over a COMP-2 holding 3.7
+        // iterated three times with no diagnostic (§2023:14.9.28.3 SR2), and every all-integer-arguments result row
+        // selected INTEGER for a floating-point argument. The missing "fixed-point" conjunct now lives in
+        // PicInfo.IsIntegerDescription, which the §2023:15.3 type-6 argument screen reads as its complement.
+        // ⛔ A REFERENCE-MODIFIED operand is never one: the unique data item it creates takes "class and
+        // category national if the usage is national; otherwise ... alphanumeric" for a numeric base (§2023:8.4.3.3.4 GR6;
+        // RefModPlace.CategoryOf rewrites numeric away in both directions), so reading the base item's PICTURE through
+        // the reference modification let `PERFORM N2 (1:1) TIMES` and SEND's `WITH I9 (1:1)` pass as integer items.
+        BoundFieldOperand { Place: RefModPlace } => false,
+        BoundFieldOperand { Place.Item: { IsGroup: false } item } =>
+            item.Pic is { IsIntegerDescription: true },
+        // ⚠ A NESTED CALL IS ASKED FOR ITS RESOLVED TYPE, NOT ITS DECLARED ONE. Reading `ic.Sig.Type` here would
+        // answer NUMERIC for `FUNCTION SUM(FUNCTION ABS(I) J)` — ABS's row DECLARES Numeric and resolves to
+        // Integer only against its own argument — so the outer "all arguments integer" row would never be
+        // selected through a nested integer function. The recursion is bounded by expression nesting depth.
+        BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
+            ic.ResultType is IntrinsicType.Integer,
+        // The run-time LENGTH / BYTE-LENGTH of a variable-length group is the binder's BoundBinary sum marked
+        // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV1 and §2023:15.14.4: the returned value is an integer).
+        BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => true,
+        BoundComputedOperand { Expr: BoundHeldValue held } computed => IsIntegerOperand(computed with { Expr = held.Source }),
+        // A COUNTER REGISTER is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) that
+        // the binder carries as a computed operand, and §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER / LINE-COUNTER "in any
+        // context where an integer data item may appear" — `PERFORM PAGE-COUNTER TIMES` among them, which this
+        // classifier accepts.
+        BoundComputedOperand { Expr: var register } when AlgebraicRanges.IsCounterRegister(register) => true,
+        // The figurative ZERO read numerically IS the integer 0 (§2023:8.3.3.6.4 GR4 — "the numeric value '0'";
+        // §2023:8.8.1.1 admits it as an arithmetic operand). It reaches here only in an all-numeric list, because any
+        // argument with a character category makes AllIntegerArgs fail on that argument first.
+        BoundFigurative { Kind: 'Z' } => true,
+        _ => false,
+    };
+
+    /// <summary>The EXPRESSION-side entry to the ONE integer classifier above (§2023:14.9.28.3 SR4a
+    /// "shall reference an integer data item", SR4 c) / SR5 c) "shall be a … integer"). The varying-phrase's
+    /// FROM/BY operands are bound as <see cref="BoundExpr"/>, so this REDUCES the shapes that slot can hold to
+    /// their <see cref="BoundOperand"/> twins and asks <see cref="IsIntegerOperand(BoundOperand)"/> — it does not
+    /// restate the test. ⛔ A hand-written second copy is how one of two arms rots (feedback two_arm_dispatch):
+    /// the §2023:5.5 2)b) primitive stays in exactly one place. A leading sign is part of the numeric literal for this
+    /// purpose (§2023:8.3.3.3.2 SR2), so <see cref="BoundNegate"/> asks its operand.</summary>
+    public static bool IsIntegerOperand(BoundExpr e) => e switch
+    {
+        BoundNumLiteral l => IsIntegerOperand(l.AsOperand()),
+        BoundNumRef r => IsIntegerOperand(r.AsOperand()),
+        BoundIntrinsicCall c => IsIntegerOperand(new BoundComputedOperand(c)),
+        BoundNegate n => IsIntegerOperand(n.Operand),
+        BoundHeldValue h => IsIntegerOperand(h.Source),
+        _ when AlgebraicRanges.IsCounterRegister(e) => IsIntegerOperand(new BoundComputedOperand(e)),
+        _ => false,
     };
 }

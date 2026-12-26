@@ -427,7 +427,7 @@ public static class MoveClassifier
 
     /// <summary>The same for a store into a place: a reference-modified slice reads its own class.</summary>
     public static PicCategory CharacterContext(Place receiver) =>
-        OperandClass.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver));
+        OperandClass.CharacterContext(OperandClass.ClassOfPlace(receiver));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader
