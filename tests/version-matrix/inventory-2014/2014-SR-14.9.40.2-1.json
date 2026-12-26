@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.40.2-1",
  "rule-digest": "f732739deeed",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/ArithmeticCompositeRule.cs#CheckComposite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding",
  "test-ref": "conformance:cases/14.9.40@2014-SUBTRACT-statement/2014-SR-14_9_40_2-1; conformance:cases/14.9.44-SUBTRACT/pb228_subtract_standard_decimal_order; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-SR-14_8_40_2-1-2; conformance:cases/14.9.2-ADD/ca4_giving_composite; conformance:cases/14.9.40@2014-SUBTRACT-statement/2014-SR-14_9_40_2-1-legal",
  "notes": "§2014:14.9.40.2 SR1. a) literal and identifier class: 2002-SR-14_8_40_2-1-2; b) exclusion of GIVING receivers: ca4_giving_composite; c) composite over 31 digits: 2002-SR-14_8_40_2-1, and identifier-2 counted in format 2 (refusal draft, COBOL0805); two pairs each within 31 digits but jointly over are accepted (accept draft); native arithmetic only: pb228_subtract_standard_decimal_order (35 digits under standard-decimal)."
 }

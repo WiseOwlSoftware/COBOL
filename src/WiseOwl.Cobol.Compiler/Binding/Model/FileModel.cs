@@ -910,7 +910,7 @@ public sealed class FileModel
     /// <para>⛔ It is also THE FACT THAT THE FILE IS UNDER COMMIT CONTROL AT RUN TIME, for every organization §2023:9.1.18.2
     /// admits: §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
     /// EC-FLOW-ROLLBACK declaration (<c>StatementRaiseDeclarations.NodeKindRaises</c>) and the syntax rules that key on subject-hood
-    /// (§2023:14.9.27.3 SR8's leading conjunct, read at <c>StatementValidation.CheckOpenSharingAllOther</c>)
+    /// (§2023:14.9.27.3 SR8's leading conjunct, read at <c>OpenRules.CheckOpenSharingAllOther</c>)
     /// read it.</para></summary>
     public bool SubjectToApplyCommit { get; set; }
 
@@ -923,7 +923,7 @@ public sealed class FileModel
     /// <summary>⛔ THE ONE RULE OF WHETHER A FILE CAN BE OPENED EXTEND, as the causes that say it cannot: only a file
     /// in the sequential access mode (§1985:VIII.4.4.3 SR1, §1985:IX.4.4.3 SR1), with no LINAGE clause (§1985:VII.4.3.3 SR3), that
     /// does not reside on a multiple file reel (§1985:VII.4.3.3 SR2; a report file's OPEN is the Report Writer's, which restates
-    /// only GR20 d) is ever opened EXTEND. <c>StatementValidation.CheckOpenModeForFile</c> draws one diagnostic per flag set and
+    /// only GR20 d) is ever opened EXTEND. <c>OpenRules.CheckOpenModeForFile</c> draws one diagnostic per flag set and
     /// <see cref="CanOpenExtend"/> is "none set", so the refusal and the applicability of a USE ... ON EXTEND procedure cannot
     /// disagree about a file (<c>FileModelTests.ExtendRefusals_*</c> walks the attribute combinations).</summary>
     public ExtendRefusal ExtendRefusals =>
@@ -938,7 +938,7 @@ public sealed class FileModel
 
     /// <summary>The occurrences this file's own clauses name (<see cref="ClauseOccurrence"/>): FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD
     /// VARYING DEPENDING ON, each LINAGE operand and PADDING CHARACTER. Every input-output statement on the file identifies those it reads
-    /// (<c>StatementValidation.ScreenEvaluatedClauseOccurrences</c>).</summary>
+    /// (<c>FileOperandResolution.ScreenEvaluatedClauseOccurrences</c>).</summary>
     public IEnumerable<ClauseOccurrence> ClauseOccurrences
     {
         get

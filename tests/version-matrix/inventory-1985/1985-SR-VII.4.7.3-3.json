@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VII.4.7.3-3",
  "rule-digest": "2c860b21b556",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckWriteAdvancingMnemonic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/WriteRules.cs#CheckWriteAdvancingMnemonic",
  "test-ref": "conformance:cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_03",
  "notes": "§1985:VII.4.7.3 SR3: \"The ADVANCING mnemonic-name-1 phrase cannot be specified when writing a record to a file ...\" Observed at --std 85: ADVANCING mnemonic-name is refused for a LINAGE file and accepted otherwise. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.51.3-13).",
  "next": {

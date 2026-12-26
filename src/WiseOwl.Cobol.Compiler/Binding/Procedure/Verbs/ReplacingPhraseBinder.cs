@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -16,6 +17,8 @@ using Core = CobolParserCore;
 /// item belongs to are <see cref="InitializeCategories"/>' rows.</summary>
 internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder host)
 {
+    private readonly InitializeRules _rules = new(ctx.Edition);
+
     /// <summary>Bind the REPLACING phrase: one <see cref="InitializeReplacingItem"/> per item whose category-name names a
     /// category not already named (an item whose every word repeats is reported and dropped).</summary>
     public IReadOnlyList<InitializeReplacingItem> Bind(Core.InitializeReplacingPhraseContext replacing)
@@ -48,7 +51,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
-                ctx.Validation.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
+                _rules.CheckInitializeReplacingSetCategoryIdentifier(cats, lit.GetText());
             else
                 CheckSetFormCategoryAgreement(cats, value, senderText);
             // ISO §2023:14.9.20.3 SR4's SECOND paragraph — the MOVE half, for every category-name that is not one
@@ -88,7 +91,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
                 _ => null,
             };
             if (senderCat != cat)
-                ctx.Validation.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
+                _rules.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
         }
     }
 
@@ -170,7 +173,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var name in cat.initializeCategoryName())
         {
             var one = InitializeCategoryOf(name);
-            if (!ctx.Validation.CheckInitializeCategoryUnique(namedSoFar, one)) continue;
+            if (!_rules.CheckInitializeCategoryUnique(namedSoFar, one)) continue;
             set = set.With(one);
             namedSoFar = namedSoFar.With(one);
         }

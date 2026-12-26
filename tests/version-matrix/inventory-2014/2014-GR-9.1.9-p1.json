@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.9-p1",
  "rule-digest": "2f5762e45a43",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile",
  "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1-2; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1-3",
  "notes": "§2014:9.1.9 p1. Arms: REEL and UNIT synonymous (07 for both); only sequential files (UNIT on relative and indexed, REEL on indexed refused, COBOL1693); treated as a single-device file (writes continue after CLOSE REEL with 00). The 2002 refusal case holding four violations is replaced by one-violation cases."
 }

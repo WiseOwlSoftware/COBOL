@@ -255,7 +255,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // literal belongs — a relation condition (§2023:8.8.4.2.1 constrains only that not BOTH operands be
         // literals, so a literal on one side is admitted; there is no "§8.8.4.1.1" in the standard
         // (cite.py --check); the both-literals half is
-        // StatementValidation.CheckRelationHasNonLiteralOperand's), MOVE, STRING, an
+        // RelationConditionRules.CheckRelationHasNonLiteralOperand's), MOVE, STRING, an
         // intrinsic argument. CobolLiteral.DecodeHex is the ONE hex codec (landed by DA1 for the §2023:12.3.7 ALPHABET
         // path); the one QuotedLiteral reader decodes through it.
         // National N"…" (§2023:8.3.3.5) / boolean B"…" (§2023:8.3.3.4) literals — LIVE (Phase 4a): the introduction

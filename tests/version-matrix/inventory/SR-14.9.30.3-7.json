@@ -2,10 +2,10 @@
  "rule-id": "SR-14.9.30.3-7",
  "rule-digest": "c5a0aff8b811",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReadPreviousOrganization",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/ReadRules.cs#CheckReadPreviousOrganization",
  "test-ref": "conformance:cases/14.9.30-READ/pb334-read-previous-line-sequential; conformance:cases/14.9.30-READ/SR-14_9_30_3-7; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb7783-read-previous-line-delimited-refused",
  "editions": "2023",
- "notes": "kb/Work PB334, PB7783. SequentialIoBinder.BindRead, the one arm every line sequential file takes, asks StatementValidation.CheckReadPreviousOrganization, which refuses PREVIOUS on such a file: COBOL1720 quoting SR7, an error, and a warning under --permissive with the bind unchanged, where the READ then reports '30'. The rule is COBOL-2023's alone, as the LINE SEQUENTIAL organization is: §2002:14.8.29.2 and §2014:14.9.29.2 have no such rule. There a file whose records end at a line delimiter has RECORD DELIMITER IS LINE-SEQUENTIAL, and READ PREVIOUS of it is refused as this implementation's documented limit (DOC-A.1-150; §2002:B.3 item 25, §2014:A.3 item 33).",
+ "notes": "kb/Work PB334, PB7783. SequentialIoBinder.BindRead, the one arm every line sequential file takes, asks ReadRules.CheckReadPreviousOrganization, which refuses PREVIOUS on such a file: COBOL1720 quoting SR7, an error, and a warning under --permissive with the bind unchanged, where the READ then reports '30'. The rule is COBOL-2023's alone, as the LINE SEQUENTIAL organization is: §2002:14.8.29.2 and §2014:14.9.29.2 have no such rule. There a file whose records end at a line delimiter has RECORD DELIMITER IS LINE-SEQUENTIAL, and READ PREVIOUS of it is refused as this implementation's documented limit (DOC-A.1-150; §2002:B.3 item 25, §2014:A.3 item 33).",
  "restricts": "yes",
  "restricts-by": "shall not",
  "identified-as": "syntax-rule"

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// is declared as, and every site that refuses such a reference asks it: the procedure division's unidentified
 /// reference (<c>NameResolution.ReportUnidentified</c>), a file clause's data-name operand
 /// (<c>DataBinder.ResolveClauseOperand</c>), an OCCURS DEPENDING ON object and SET Format 4's "not a condition-name"
-/// arm (<c>StatementValidation.RejectSetConditionName</c>). A type-name draws "not defined" at all
+/// arm (<c>SetConditionRules.RejectSetConditionName</c>). A type-name draws "not defined" at all
 /// three (§2023:13.18.58.4 GR2: "A type declaration has no storage associated with it"), a type declaration's member draws it at all
 /// three (§2023:13.18.58.4 GR1: such data-names "may be referenced only as subordinate items of groups defined using the
 /// type-name"), and every other kind at the two clause sites. One case per kind per site. A file-name is a kind too

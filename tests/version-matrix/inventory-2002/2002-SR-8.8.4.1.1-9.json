@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1-9",
  "rule-digest": "169c1d547150",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-9",
  "notes": "§2002:8.8.4.1.1 SR9 defines comparison of two class-object operands. The case compares two NULL OBJECT REFERENCE items with = and NOT = (EQUAL, SAME), MATCH at --std 2002 on the pinned build (the earlier read had not probed it). CheckRelationalOperands (through CheckFormat3Relation) admits the object pair for equality and inequality."
 }

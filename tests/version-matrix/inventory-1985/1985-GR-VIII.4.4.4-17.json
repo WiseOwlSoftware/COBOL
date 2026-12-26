@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.4.4-17",
  "rule-digest": "055addc9002f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenSharingAllOther; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenSharingAllOther; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
  "test-ref": "conformance:cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f19_03",
  "notes": "§1985:VIII.4.4.4 GR17: \"If more than one file-name is specified in an OPEN statement, the result of ...\" Observed at --std 85: OPEN INPUT AA BB OUTPUT CC EXTEND DD I-O OO with BB missing opened the other four and set each status. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.27.4-20).",
  "next": {

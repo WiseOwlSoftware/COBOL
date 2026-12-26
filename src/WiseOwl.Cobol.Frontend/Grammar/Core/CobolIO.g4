@@ -677,7 +677,7 @@ recordFromPhrase
 // The combined form is a COBOL-2023 addition (Annex §2023:E.3.3 item 2, "Both BEFORE and AFTER are allowed together
 // in WRITE ADVANCING") and is introduction-gated on the CO-OCCURRENCE OF THE TWO WORDS in
 // VersionConformancePass.VisitWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
-// SR17 then forbids PAGE with the pair (StatementValidation.CheckWriteBeforeAfterPage). A single BEFORE or a
+// SR17 then forbids PAGE with the pair (WriteRules.CheckWriteBeforeAfterPage). A single BEFORE or a
 // single AFTER is edition-invariant (85+).
 // identifier-2 is an IDENTIFIER, so it is the one sendingIdentifier. §2023:14.9.51.3 SR14's "an integer data
 // item" is then asked of the function's temporary item (§2023:8.4.3.2.4 GR1) by the ONE operand-class screen.
@@ -915,7 +915,7 @@ mergeOutputProcedurePhrase
 
 // ⛔ §2023:14.9.34.2 prints `AT END imperative-statement-1` WITHOUT brackets (rendered, PDF p738), so RETURN's AT END is
 // REQUIRED — but the phrase stays inside the optional `conditionalPhrases` on purpose: the binder names the omission
-// (StatementValidation.ScreenOmittedRequiredPhrase from SortBinder.BindReturn, COBOL1850; kb/Work PB350), which
+// (StatementPhraseRules.ScreenOmittedRequiredPhrase from SortBinder.BindReturn, COBOL1850; kb/Work PB350), which
 // a parse error could not. SR4 lets AT END and NOT AT END be written in reversed order. READ is NOT the same case:
 // §2023:14.9.30.2 brackets its pair with choice indicators, so there both phrases really are optional.
 returnStatement

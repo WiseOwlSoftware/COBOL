@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -15,6 +16,8 @@ using Core = CobolParserCore;
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host)
 {
+    private readonly SetConditionRules _rules = new(ctx.Data);
+
     /// <summary><c>SET condition-name+ TO TRUE | FALSE</c> (ISO §2023:14.9.39 Format 4).
     /// <para>⛔ ONE ARM, NOT TWO. §2023:14.9.39.4 GR6 and GR7 are the SAME sentence with one word changed — "<i>the
     /// literal in the VALUE clause</i>" against "<i>the literal in the FALSE phrase of the VALUE clause</i>",
@@ -48,7 +51,7 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
                     // A DECLARED level-88 the qualifiers do not reach is misqualified, not "not a condition-name"
                     // (§2023:13.16.3 SR23's negative side, one wording for every site).
                     if (!host.Cond.ReportMisqualifiedCondition(dref))
-                        ctx.Validation.RejectSetConditionName(WrittenSource.Of(dref), toTrue, host.Alter.SwitchNameOf(dref),
+                        _rules.RejectSetConditionName(WrittenSource.Of(dref), toTrue, host.Alter.SwitchNameOf(dref),
                             ReferenceResolver.WrittenWordOf(dref), ReferenceResolver.WrittenWordOf(dref) is { } word
                                 ? CobolWordRule.WrittenSpelling(dref.cobolWord(), word) : null,
                             ReferenceResolver.ReadWritten(dref).Qualifiers, NamesProcedure(dref));

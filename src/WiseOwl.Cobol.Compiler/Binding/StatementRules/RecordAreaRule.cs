@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Validation;
+namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 /// <summary>
 /// ⛔ <b>THE ONE WORDING AND SCOPE OF "THE OPERAND SHALL NOT BE THE FILE'S RECORD AREA"</b>. X3.23-1985 and
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 /// overlap to the overlapping-operand rules, the model COBOL-2023 keeps (§2023:14.6.10, §2023:14.9.30.4 NOTE 1: the result is
 /// undefined and the program legal), so the rule ends with COBOL-2002 (<see cref="EditionInfo.PhraseOperandIsOutsideRecordArea"/>). The decision it guards is
 /// <see cref="StorageSharing.IsRecordAreaOf"/>, asked by
-/// <c>StatementValidation.CheckPhraseOperandIsNotRecordArea</c> from the one MOVE binder that binds all five phrases.
+/// <c>IntoReceiverRules.CheckPhraseOperandIsNotRecordArea</c> from the one MOVE binder that binds all five phrases.
 /// </summary>
 internal static class RecordAreaRule
 {

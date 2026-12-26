@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Validation;
+namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -39,7 +39,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// parse-wide / bind-narrow doctrine (stated in <c>CobolExpressions.g4</c> in those words). Screening here is what
 /// lets the diagnostic quote the rule; an ANTLR rule tightened to the printed format could only report an
 /// unexpected token. A WHEN whose shape is not Format 2 at all is reported through the EXISTING
-/// <see cref="StatementValidation.RejectStatementOperand"/> (COBOL1757 — "an operand a statement's own syntax
+/// <see cref="StatementPhraseRules.RejectStatementOperand"/> (COBOL1757 — "an operand a statement's own syntax
 /// rules or general format do not admit"), never a fourth code; a PARENTHESIZED condition is refused the same way,
 /// because the printed Format 2 has no parenthesis in its WHEN or AND phrase.</para>
 /// <para>⛔ SR8 AND SR9 ARE RULES ABOUT THE SUBSCRIPT AS WRITTEN — "shall be subscripted by the first index-name
@@ -51,7 +51,10 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// 2023, so all four editions get the same verdict (the negative goldens carry all four in their
 /// <c>reject-at</c> headers).</para>
 /// </summary>
-internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolver refs, StatementValidation validation,
+/// <param name="refs">Reads the raw subscript segments SR8 and SR9 are about.</param>
+/// <param name="conditions">Answers which level-88 a WHEN operand names (SR9, SR11), which is ISO §2023:8.4.2.2 Format 2's question
+/// and is answered in one place, <see cref="ConditionBinder.ConditionOf"/>.</param>
+internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolver refs, StatementPhraseRules phrases,
                                               ConditionBinder conditions)
 {
     /// <summary>Whether the edition in force states the two subscript sentences of Format 2 (§2002:14.8.34.2 SR6 and SR7): the
@@ -99,7 +102,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var referenced = new bool[keys.Count];
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
-            return validation.RejectStatementOperand(
+            return phrases.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(cond)} — the Format-2 WHEN phrase "
                 + "is `data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a "
                 + $"bare condition-name, repeated with AND ({Format2}); this WHEN specifies "
@@ -179,7 +182,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         using var atConjunct = data.Edition.At(ce);
         if (ShapeViolation(ce) is { } shape)
-            return validation.RejectStatementOperand(
+            return phrases.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
                 + "`data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a bare "
                 + $"condition-name ({Format2}); this operand specifies {shape}. The serial SEARCH "
@@ -249,7 +252,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             && data.Symbols.DeclaresConditionName(written)
             && !data.Symbols.ConditionNameHiddenByNearerDataItem(written)
             && data.Symbols.Declared.ConditionNameHiddenByNearerNonDataName(written.Name, written.QualifierWords, data.ActiveScope) is null)
-            return validation.RejectStatementOperand(
+            return phrases.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(dref)} … — '{written.Name}' is a "
                 + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
                 + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
@@ -293,7 +296,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
             // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written.
             string written = WrittenSource.Of(operand);
-            return validation.RejectStatementOperand(
+            return phrases.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {written} — a WHEN phrase written without a "
                 + "relational operator is Format 2's condition-name-1 alternative, and this operand is "
                 + (written.StartsWith('(')
@@ -306,7 +309,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var reference = WrittenQualifiedName.Of(dref);
         string name = reference?.Name ?? WrittenSource.Of(dref);
         if (reference is not { } conditionName || !data.Symbols.DeclaresConditionName(conditionName))
-            return validation.RejectStatementOperand(
+            return phrases.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(operand)} — '{name}' is not a condition-name, and "
                 + "a WHEN phrase written without a relational operator is Format 2's condition-name-1 alternative "
                 + $"({Format2}). Write `data-name-1 IS EQUAL TO …` to compare a key.");

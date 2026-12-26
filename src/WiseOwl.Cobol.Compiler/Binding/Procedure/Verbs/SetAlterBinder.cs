@@ -142,7 +142,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             if (ctx.Table.ResolveProcedureOperand(names[0], "ALTER") is not { } target) { bad = true; continue; }
             if (target.IsSection || target.Range.IsEmpty || !AlterIsSoleGoToParagraph(target.Range.Start))
             {
-                ctx.Validation.RejectStatementOperand($"ALTER '{ProcedureNameShape.AsWritten(names[0])}' — the procedure "
+                ctx.Phrases.RejectStatementOperand($"ALTER '{ProcedureNameShape.AsWritten(names[0])}' — the procedure "
                     + "to be altered shall be a paragraph consisting of a single sentence that is one GO TO "
                     + "statement without the DEPENDING phrase (§1985:VI.6.7.3 SR1)"
                     + (target.IsSection ? "; this name resolves to a SECTION" : ""));
@@ -242,7 +242,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                 {
                     // SR5 is decided here, so it is REPORTED here (the Format-3 sibling of the
                     // Format-4 condition-name rule; neither ships as a run-time "not implemented" abort).
-                    ctx.Validation.RejectStatementOperand($"SET '{name}' TO {(on ? "ON" : "OFF")} — "
+                    ctx.Phrases.RejectStatementOperand($"SET '{name}' TO {(on ? "ON" : "OFF")} — "
                         + ctx.Edition.Edition.Cite(
                             "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
                             "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",

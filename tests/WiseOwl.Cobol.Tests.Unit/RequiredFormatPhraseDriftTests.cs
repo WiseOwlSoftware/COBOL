@@ -41,7 +41,7 @@ public sealed class RequiredFormatPhraseDriftTests
     private static readonly Dictionary<string, string> Adjudicated = new(StringComparer.Ordinal)
     {
         ["14.9.34.2|AT"] = "RETURN's AT END — bind-time COBOL1850 via "
-            + "StatementValidation.ScreenOmittedRequiredPhrase from SortBinder.BindReturn (kb/Work PB350); the "
+            + "StatementPhraseRules.ScreenOmittedRequiredPhrase from SortBinder.BindReturn (kb/Work PB350); the "
             + "grammar keeps the phrase inside the optional `conditionalPhrases` on purpose so the diagnostic can name "
             + "the rule (kb/Work PB3830)",
         ["14.9.37.2|WHEN"] = "SEARCH ALL's WHEN — already required BY THE GRAMMAR: "
@@ -91,7 +91,7 @@ public sealed class RequiredFormatPhraseDriftTests
         Assert.True(unadjudicated.Count == 0,
             "a §2023:14.9 general format prints a conditional phrase with NO brackets, and nothing in this compiler "
             + "makes it mandatory. ISO §2023:5.2.6.2 makes brackets the only convention that permits omission, so the "
-            + "phrase is required: screen it (StatementValidation.ScreenOmittedRequiredPhrase) or require it in "
+            + "phrase is required: screen it (StatementPhraseRules.ScreenOmittedRequiredPhrase) or require it in "
             + "the grammar, then adjudicate it here with the mechanism:\n  "
             + string.Join("\n  ", unadjudicated.Select(h => $"§{h.Clause} — \"{h.Line}\"")));
     }

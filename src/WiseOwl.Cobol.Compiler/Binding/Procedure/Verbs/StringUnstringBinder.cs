@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -20,7 +21,7 @@ using Core = CobolParserCore;
 /// <summary>The STRING/UNSTRING verb binder (P7 Step 10d — a real collaborator over
 /// <see cref="BinderContext"/>, extracted from the <c>StatementBinder.StringUnstring</c> partial; the
 /// operand spine is reached through transitional host edges until 10q). The SR rejections here are
-/// CONTROL FLOW (each aborts the statement with a placeholder), so none lift to StatementValidation.
+/// CONTROL FLOW (each aborts the statement with a placeholder), so none is a statement rule of <c>Binding.StatementRules</c>.
 /// The five bound records stayed in <c>Binding/Bound/BoundStringUnstring.cs</c>.</summary>
 internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder host)
 {
@@ -563,7 +564,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
+        BoundComputedOperand when InspectRules.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 

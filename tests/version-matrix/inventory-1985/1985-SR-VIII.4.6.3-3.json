@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VIII.4.6.3-3",
  "rule-digest": "20d1863e66a1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenForbiddenPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/StatementPhraseRules.cs#ScreenForbiddenPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/14.9.35-REWRITE/rewrite-invalid-key-sequential-org; conformance:cases/14.9.35-REWRITE/rewrite-invalid-key-relative-sequential",
  "notes": "§1985:VIII.4.6.3 SR3: \"The INVALID KEY and the NOT INVALID KEY phrases must not be specified for ...\" Observed at --std 85: each phrase is refused in sequential access, also when ACCESS is omitted, and accepted in dynamic access. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.35.3-2).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.36.2-8",
  "rule-digest": "e75720871a44",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1171-sort-merge-report-file",
  "notes": "§2002:14.8.36.2 SR8 \"File-name-2 and file-name-3 shall be described in a file description entry that is not for a ...\" Observed at 2002: an SD in USING or GIVING is refused COBOL1757. Link right: SR-14.9.40.3-8 has the same words and effect.",
  "next": {

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -19,6 +20,8 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
 {
+    private readonly RelationConditionRules _rules = new(ctx.Edition);
+
     /// <summary>What a sign condition's operand shall be (§2014:8.8.4.1.6.2 SR1, §2023:8.8.4.7.3 SR1; the 2002 clause prints the format alone).</summary>
     private const string SignOperandWords = "a sign condition's operand shall be \"any single numeric data item described with a usage "
         + "other than a standard floating-point usage, or any form of arithmetic expression\"";
@@ -84,7 +87,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             var written = cond.BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
                 not, operands[0].valueOperand(), carry);
             // §1985:VI.6.3.1.5 — asked of the sign condition as WRITTEN (an EVALUATE subject spliced into one is the EVALUATE's).
-            if (written is BoundSignCondition sign) ctx.Validation.CheckSignConditionHasVariable(sign.Expr);
+            if (written is BoundSignCondition sign) _rules.CheckSignConditionHasVariable(sign.Expr);
             return written;
         }
 
@@ -105,7 +108,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subject) || BooleanExpressionBinder.IsBooleanClassOperand(right);
             // ⛔ THE OBJECT-REFERENCE (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) AND DATA-POINTER (§2023:8.8.4.2.16) BANDS ARE NOT
             // WRITTEN HERE, in the relation arm, above the checkpoint. They are in
-            // StatementValidation.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
+            // RelationConditionRules.CheckRelationalOperands, beside the class-boolean and strongly-typed-group
             // rules of the same §2023:8.8.4.2 band, because a rule about what may be COMPARED belongs to the ONE
             // BoundRelational construction site and not to one of its callers: §2023:14.9.13.3 SR7a makes an EVALUATE
             // pair's objects "valid operands for comparison … in accordance with 8.8.4.2", and
@@ -143,12 +146,12 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// <summary>A relation CONDITION as the program wrote it — IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an
     /// abbreviated relation's inserted subject, an EVALUATE partial-expression's spliced subject (§2023:14.9.13.3 SR8). Asks
     /// the one rule that is about a written condition and not about a compared pair — ISO §2023:8.8.4.2.1's "at least one
-    /// reference to an operand that is not a literal" (<see cref="StatementValidation.CheckRelationHasNonLiteralOperand"/>), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
+    /// reference to an operand that is not a literal" (<see cref="RelationConditionRules.CheckRelationHasNonLiteralOperand"/>), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
     /// holds) — then builds the node through <see cref="CheckedRelational"/>. EVALUATE's subject/object pairs and
     /// ranges reach <see cref="CheckedRelational"/> directly: §2023:14.9.13.3 SR10's Table 15 governs them.</summary>
     internal BoundCondition WrittenRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
-        ctx.Validation.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
+        _rules.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
         return CheckedRelational(left, op, right);
     }
 
@@ -163,9 +166,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     {
         (left, right) = (BesideBoolean(left, right), BesideBoolean(right, left));
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
-        // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
-        // pure-lift discharged); the node is always built (a PURE emission check, no verdict).
-        ctx.Validation.CheckRelationalOperands(Written(left), op, Written(right));
+        // strongly-typed-group rules) is RelationConditionRules'; the node is always built (a PURE emission check, no verdict).
+        _rules.CheckRelationalOperands(Written(left), op, Written(right));
         // ⛔ WHICH COMPARISON THE PAIR IS, asked of the ONE classifier the screens above also ask:
         // two same-type strongly-typed groups compare ELEMENT BY ELEMENT (ISO §2023:8.8.4.2.12), which is lowered here
         // to the relations between their elementary items — never the whole-group image a Flat pair compares.
@@ -213,8 +215,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation, IReadOnlyList<BoundStatement>? highSteps = null)
     {
-        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
-        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
+        _rules.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
+        _rules.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
         return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation, HighSteps: highSteps);
     }
 
@@ -240,7 +242,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// identifier-3 / identifier-4, §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, and §2023:8.4.3.11.4 GR1 /
     /// §2023:8.4.3.13.4 GR1 make it "a unique data item of class pointer" — so it binds through the ONE
     /// address-identifier binder into a <see cref="BoundAddressOperand"/>, and the §2023:8.8.4.2.3 SR5 band
-    /// (<c>StatementValidation.CheckRelationalOperands</c>) screens its class and category like any pointer
+    /// (<c>RelationConditionRules.CheckRelationalOperands</c>) screens its class and category like any pointer
     /// operand. A refused operand has been reported by that binder.</para>
     internal BoundOperand ComparisonOperand(Core.ComparisonOperandContext operand) =>
         operand.addressIdentifier() is { } ai

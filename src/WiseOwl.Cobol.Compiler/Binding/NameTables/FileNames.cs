@@ -100,7 +100,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// record-names of a GLOBAL FD are global names). A container's file whose FILE-NAME is declared again here, or in a
     /// nearer container, stays the record's file: the record is the item the data-name lookup chose
     /// (§2023:8.4.6.2.1 GR1-GR3; §1985:X.1.3.8.2), and the declaration of a file-name hides a file-name alone. The one
-    /// record-to-file question: the binder's record-name-1 rule (<c>StatementValidation.ResolveRecordName</c>) and the flag
+    /// record-to-file question: the binder's record-name-1 rule (<c>FileOperandResolution.ResolveRecordName</c>) and the flag
     /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included (kb/Work PB5932).</summary>
     internal FileModel? FileWhoseRecordIs(DataItem record)
     {

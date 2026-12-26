@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1-11",
  "rule-digest": "1ec5906eb630",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-11; conformance:cases/8.8.4.2-Simple-relation-conditions/strong_group_element_order",
  "notes": "§2014:8.8.4.1.1 SR11: same words as 2002; comparison is element by element (§2014:8.8.4.1.1.9). Arms: equality of a same-type pair (2002-SR-8_8_4_1_1-11 'EQUAL'/'DIFFERENT' would change); ordering of a same-type pair ('LESS', and strong_group_element_order's lines). The different-type side is SR1 of 8.8.4.1.1.2."
 }

@@ -453,9 +453,10 @@ The core `StatementBinder` shrinks to the dispatch table + shared helpers. `Data
 
 **Inline SR/edition validation moves out.** The `data.Edition.Error(...)` calls smeared through the binder
 (MOVE figurative gates, composite-of-operands, boolean/class/pointer relation rules) route through a
-`StatementValidation` component beside `Validation/EditionValidator`, keeping the binder about *producing bound
-nodes* (`project_dual_backend_goal` spirit). The binder calls `validation.CheckMove(...)`; the validation component
-owns "what is legal at which edition" and reports to the `IDiagnosticSink`.
+rule types of `Binding/StatementRules/` (one per verb family or rule family: `OpenRules`, `InspectRules`,
+`RelationConditionRules`, `ArithmeticCompositeRule`, …), keeping the binder about *producing bound
+nodes* (`project_dual_backend_goal` spirit). The binder asks its rules type (`_openRules.CheckOpenModeForFile(...)`); the
+edition behaviour tables own "what is legal at which edition" and reports to the `IDiagnosticSink`.
 
 **Shared helpers deduplicated (one canonical mechanism per job):** `PhraseBlocks.BuildPair(blocks, notFirst)`
 (the ON/NOT-ON extractor, ~8 clones → 1), `RecordLayout` (offset/width/key-index, replacing Sort vs KeyedIo vs
@@ -1189,7 +1190,7 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 | refactor | `DataBinder` ~30 public mutable dictionaries (`DataBinder.cs:26-77`) | private builder state → sealed into `BoundCompilation`/`SymbolTable` | Close every open write channel; no cross-phase mutation |
 | split | `DataBinder` (7 partials, 3.9k LOC) | `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`, `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` | God-class → focused pass collaborators over the model |
 | split | `StatementBinder` (23 partials, 9.4k LOC) | `ProcedureTableBuilder`, `ExpressionBinder`, `ConditionBinder`, + per-verb `*Binder` classes | Real class boundaries over `BinderContext`; kill shared-private-state coupling |
-| create | — | `Binding/Validation/StatementValidation.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
+| create | — | `Binding/StatementRules/*Rules.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
 | create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in `BoundTree.cs` | Exhaustive dispatch; missing arm = compile error |
 | refactor | `BindStatementCore` switch (`StatementBinder.cs:170-231`) | thin `Accept`-dispatching binder table (parse→bound stays a switch; it is the ONE parse-tree seam) | Parse dispatch is inherently a switch; only the BOUND-tree consumers become visitors |
 | refactor | the emitter's `EmitStatement` switch, `BoundStores.StoreKindOf`, `NumericRenderer`, `ConditionRenderer`, `OperandText` | `IBoundStatementVisitor<T>` implementations | Delete the loud `_ =>` defaults; exhaustiveness by type system |
@@ -1290,7 +1291,7 @@ cross-check against the old across the corpus, delete the old). Never delete a m
 - **Emitter/renderer decomposition:** consumes `BoundCompilation` (read-only) and the exhaustive visitor;
   co-owns `RecordLayout`, `FigurativeConstants`, `CobolLiteral.Decode`, and the structured-Place render.
 - **Editions framework:** provides the immutable `EditionInfo` + the single `IDiagnosticSink` that `BindContext`
-  carries; `StatementValidation` reports through it.
+  carries; the statement rules report through it.
 - **Driver & pipeline shell:** the extracted Binder phase makes the driver's Phase 2 literally Bind then Emit;
   `CheckOnly`/`NoEmit` becomes "stop after `BindPipeline.Run`" (the efficiency critique's LOW item), enabled by
   this design's phase boundary.

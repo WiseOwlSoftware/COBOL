@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.29.2-1",
  "rule-digest": "78ec508507d7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.CheckIntoReceiver",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/IntoReceiverRules.cs#IntoReceiverRules.CheckIntoReceiver",
  "test-ref": "conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-1; conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014; conformance:cases/14.9.30-READ/pb337-read-into-not-admissible; conformance:cases/14.9.30-READ/pb850-read-into-alphanumeric-edited-record; conformance:cases/14.9.30-READ/pb5386_read_into_subscript_after_read",
  "notes": "§2014:14.9.29.2 SR1. a) one record or none: pb337_into_receiver_admissible_2014 and pb5386_read_into_subscript_after_read; b) identifier refused: pb337-read-into-not-admissible; edited record refused: pb850-read-into-alphanumeric-edited-record; an elementary national record among several: draft."
 }

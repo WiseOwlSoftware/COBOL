@@ -293,7 +293,7 @@ internal static class VariableLengthCompatibility
     /// A null operand means "not a plain data item" — a literal, a figurative constant, a function result, or a
     /// reference-modified operand (§2023:8.4.3.3.4 GR6 makes it an ELEMENTARY alphanumeric item) — which is a violation,
     /// not a fall-through, because the rule is stated in terms of the OTHER operand. The MOVE (§2023:14.9.25.3 SR9, via
-    /// <c>MoveTable16</c>) and the relation condition (<c>StatementValidation.CheckRelationalOperands</c>) both ask it,
+    /// <c>MoveTable16</c>) and the relation condition (<c>RelationConditionRules.CheckRelationalOperands</c>) both ask it,
     /// so the two operations cannot read the one sentence differently.</summary>
     /// <param name="aRole">/<paramref name="bRole"/> name each operand in the reason ("sending", "receiving",
     /// "first", …); <paramref name="operation"/> completes "a variable-length group …" for this operation.</param>

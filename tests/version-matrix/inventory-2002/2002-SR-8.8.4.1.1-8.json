@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1-8",
  "rule-digest": "76537d77b65e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckGeneralRelationComparability; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRangeMembership",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckGeneralRelationComparability; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRangeMembership",
  "test-ref": "conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs",
  "notes": "Own verdict from the read lineage-reads-2002/x-19.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.4.2.1-8, witnessed at 2002 by the cases test-ref names. The read: The 1985 index comparison (only the listed pairs) is this item; 2002 lists the same three pairs (8.8.4.1.1.10 GR1-GR3, read in x-20). The 2023 twin is word-identical (2023 also adds class index to SR2 of its format, which widens nothing a 2002 program writes). Both tests run at --std 2002 with the expected result. Cited: §2002:8.8.4.1.1 SR8."
 }

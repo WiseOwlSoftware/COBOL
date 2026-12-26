@@ -301,7 +301,7 @@ public sealed partial class FileControlBinder
             // §2023:14.9.27.3 SR8 is the standard's only source of a LOCK MODE requirement anywhere.
             // A second copy here dropped the antecedent and rejected legal source — a file whose OPEN supplies
             // its own non-ALL sharing phrase, and a file never opened at all — while duplicating the diagnostic
-            // for programs that DO violate it. THE ONE HOME IS StatementValidation.CheckOpenSharingAllOther,
+            // for programs that DO violate it. THE ONE HOME IS OpenRules.CheckOpenSharingAllOther,
             // called from SequentialIoBinder.BindOpen per file-name (
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
             _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel

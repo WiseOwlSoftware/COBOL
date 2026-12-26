@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -42,7 +43,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         Place? from = null, into = null, length = null;
         var order = host.OperandOrder.Operands(identificationStep: true);   // the operands as written (§2023:14.6.4 GR7)
         // "GIVING" is an underlined word outside every bracket of the format, so it is required (§2023:5.2.2).
-        if (ctx.Validation.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
+        if (ctx.Phrases.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
             refusal = BoundRejected.Reported(ctx.Edition);
         if (ScreenName(references[0], "RECEIVE data-name-1", ReceiveClause)) from = order.Receiving(() => Receiving(references[0], ref refusal));
         else refusal ??= BoundRejected.Reported(ctx.Edition);
@@ -333,18 +334,18 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ §2023:14.9.38.2 prints `END-SEND` on its own line with NO brackets in BOTH formats, and Format 1's `RETURNING data-name-1` line with none either,
     /// while it brackets the exception phrases around them (PDF page 756, printed folio 726). Brackets are the only convention that makes a portion omissible
     /// (§2023:5.2.6.2), so both are required wherever their format is written. The grammar keeps them optional so the omission is NAMED here (COBOL1850, the one
-    /// screen of an unbracketed phrase, <see cref="StatementValidation.ScreenOmittedRequiredPhrase"/>); its rule's <c>audit:required-word</c> line names this
+    /// screen of an unbracketed phrase, <see cref="StatementPhraseRules.ScreenOmittedRequiredPhrase"/>); its rule's <c>audit:required-word</c> line names this
     /// member. RETURNING is required wherever the statement IS Format 1 (<see cref="ClassifySend"/>): a literal-1 operand, and a name after TO
     /// that is no message-tag data item — message-server-name-1 (§2023:14.9.38.3 SR2) — neither of which Format 2 prints. An
     /// <see cref="SendFormat.Unclassified"/> statement has drawn its refusal and is asked no more.</summary>
     /// <returns>true when a required phrase is omitted, after reporting it.</returns>
     private bool ScreenSendRequiredPhrases(Core.MessagingSendStatementContext s, SendFormat format, bool literalWritten)
     {
-        bool omitted = ctx.Validation.ScreenOmittedRequiredPhrase(s.END_SEND() is null, "END-SEND", "SEND",
+        bool omitted = ctx.Phrases.ScreenOmittedRequiredPhrase(s.END_SEND() is null, "END-SEND", "SEND",
             "both of its general formats print END-SEND on a line of its own without brackets", SendClause);
         if (format is not SendFormat.ToMessageServer) return omitted;
         bool literal = literalWritten;
-        omitted |= ctx.Validation.ScreenOmittedRequiredPhrase(s.RETURNING() is null, "RETURNING",
+        omitted |= ctx.Phrases.ScreenOmittedRequiredPhrase(s.RETURNING() is null, "RETURNING",
             literal ? "SEND TO literal-1" : "SEND TO message-server-name-1",
             (literal ? "a literal-1 operand" : "a TO name that is no message-tag data item, which is message-server-name-1")
             + " is Format 1's (to-message-server), whose general format prints the RETURNING data-name-1 line "

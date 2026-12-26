@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.21.2-9",
  "rule-digest": "96f369e3f4d2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectLiteralSize",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#InspectLiteralSize",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb3233-inspect-figurative-literal4-size; conformance:cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-converting-literal-sizes",
  "notes": "§2002:14.8.21.2 SR9 \"When both literal-4 and literal-5 are specified they shall be the same size except when literal-5 ...\" Observed at 2002: CONVERTING literals of different size are refused COBOL0846; a figurative literal-5 fits. Link right: SR-14.9.22.3-9 has the same words and effect.",
  "next": {

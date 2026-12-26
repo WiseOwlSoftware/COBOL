@@ -526,7 +526,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets, as the binder resolved its operand: the file the explicit
     /// <c>FILE file-name</c> names when it is written, else the file of which the record-name reference names a logical record
     /// (qualified or not: <c>REC IN F</c> names the same record as <c>REC</c> when it is unique;
-    /// <c>StatementValidation.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
+    /// <c>FileOperandResolution.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
     /// method alike. Null when the binder resolved no file.</summary>
     private FileModel? TargetFile(CobolParserCore.FileNameContext? file, CobolParserCore.RecordNameContext? record)
         => _resolved.FileOf(file is not null ? file : record?.dataReference());

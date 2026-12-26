@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.35.2-6",
  "rule-digest": "540d0231cd4e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectSetConditionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SetConditionRules.cs#RejectSetConditionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition",
  "test-ref": "conformance:cases/14.9.39-SET/pb390-set-switch-status-condition-name; conformance:cases/14.9.39-SET/pb6488-s2-set-switch-2014; conformance:cases/14.9.39-SET/SR-14_9_39_3-6",
  "notes": "§2014:14.9.35.2 SR6: a switch-status condition-name has no conditional variable and is COBOL1757 at 2014."
 }

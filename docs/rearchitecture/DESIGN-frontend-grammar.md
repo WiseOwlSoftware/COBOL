@@ -69,7 +69,7 @@ consumes).
    transcription's diagrams were lossy toward *rejecting* legal source (CLAUDE.md rule 1), and a grammar written
    from a lossy diagram fails the other way just as silently.
    **The decision: such a phrase is enforced at BIND time, not by requiring it in
-   the grammar.** `StatementValidation.ScreenOmittedRequiredPhrase` → `DiagnosticCatalog.FormatRequiredPhraseOmitted`
+   the grammar.** `StatementPhraseRules.ScreenOmittedRequiredPhrase` → `DiagnosticCatalog.FormatRequiredPhraseOmitted`
    (COBOL1850), the mirror of the forbidden-phrase screen `ScreenForbiddenPhrase`/COBOL1720 — one
    descriptor carrying the SHAPE, each call site quoting its own §. Two reasons, and they generalize:
    a bind-time diagnostic NAMES the omitted phrase, the statement and the clause where an ANTLR parse error can
