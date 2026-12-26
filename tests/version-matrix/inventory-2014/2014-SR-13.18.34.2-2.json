@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.34.2-2",
  "rule-digest": "c6a1a3a0dee1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#LinageOperandShapeFault; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PlaceableItems",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#LinageOperandShapeFault; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PlaceableItems",
  "test-ref": "conformance:cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1; conformance:cases/13.18.34-LINAGE/pb524-linage-operand-not-unsigned-integer; conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands; conformance:cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-2; conformance:cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-3",
  "notes": "§2014:13.18.34.2 SR2. data-name-1 to -4 shall be elementary unsigned integer numeric items: a signed data-name-1 (2002-SR-13_16_32_2-1), an alphanumeric data-name-1 (pb524), a signed data-name-2, a non-integer data-name-3 and a group data-name-4 (placed cases, COBOL2025) are refused; all four are accepted (pb489_linage_qualified_operands)."
 }

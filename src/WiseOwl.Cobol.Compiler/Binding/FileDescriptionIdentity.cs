@@ -150,7 +150,7 @@ internal static class FileDescriptionIdentity
     /// <summary>"The same value for integer-1 and integer-2" (§1985:VII.3.3.3 GR5): the integers alone.</summary>
     private static string BlockIntegers(string block) => block.EndsWith(BlockInRecords, StringComparison.Ordinal) ? block[..^BlockInRecords.Length] : block;
 
-    /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileControlBinder.BindBlock).</summary>
+    /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileSectionBinder.BindBlockContainsClause).</summary>
     internal const string BlockInRecords = " RECORDS";
 
     /// <summary><see cref="OperandsAgree"/> of two LINAGE clauses over the integer operands alone: the data items of the others are the subject of a condition too

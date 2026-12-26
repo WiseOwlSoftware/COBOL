@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-26",
  "rule-digest": "79da67ac515f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Associate; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveAssignUsing",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Associate; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveAssignUsing",
  "test-ref": "conformance:cases/12.4.5-File-control/pb746_assign_using_2002; conformance:cases/12.4.5-File-control/pb673_recursive_assign_linage",
  "notes": "§2014:14.9.26.3 GR26 points to §2014:12.4.4.3 GR3 and GR4. OPEN arm: pb746 READC/READD change if the data item's content were not used at OPEN time. GR4 content rules are implementor-defined."
 }

@@ -82,7 +82,7 @@ public sealed class AlternateKeyClause
     public RecordKeySource? Source { get; init; }
 
     /// <summary>The SUPPRESS WHEN phrase's literal-1 as the literal position read it (ISO §2023:12.4.5.6.2) — set by
-    /// <c>FileControlBinder.ResolveFiles</c>, because a constant-name operand (§2023:13.10.3 SR2) is declared in the DATA
+    /// <c>FileResolver.ResolveFiles</c>, because a constant-name operand (§2023:13.10.3 SR2) is declared in the DATA
     /// DIVISION, after the file control entry. Null when the clause has no SUPPRESS WHEN phrase, or when its
     /// operand is no literal at all (already reported by the literal-position screen).</summary>
     public SuppressWhenOperand? SuppressWhen { get; set; }
@@ -90,13 +90,13 @@ public sealed class AlternateKeyClause
     /// <summary>Where data-name-1 is written — the cursor §2023:12.4.5.6.3's post-build screens report at.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
 
-    /// <summary>What data-name-1 resolved to (set by <c>FileControlBinder.ResolveFiles</c>); null when the name
+    /// <summary>What data-name-1 resolved to (set by <c>FileResolver.ResolveFiles</c>); null when the name
     /// references nothing describable — itself a §2023:12.4.5.6.3 SR2 violation — and always null for the SOURCE form,
     /// whose operands resolve on <see cref="Source"/>.</summary>
     public DataItem? Item { get; set; }
 
     /// <summary>Whether data-name-1 was REFUSED and reported while it was resolved (an ambiguity, a report item, a written shape or
-    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyScreen.Screen</c>). Set by <c>FileControlBinder.ResolveFiles</c>.</summary>
+    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyScreen.Screen</c>). Set by <c>FileResolver.ResolveFiles</c>.</summary>
     public bool Refused { get; set; }
 
     /// <summary>Whether the clause was refused: data-name-1 (<see cref="Refused"/>) or a data-name-2 of its SOURCE phrase, so the
@@ -826,7 +826,7 @@ public sealed class FileModel
     public bool RecordClauseRefused { get; set; }
 
     /// <summary>The source position of the RECORD clause, where §2023:13.18.43.3's syntax rules report — they are
-    /// screened post-build (<see cref="RecordClauseRules"/>, run from <c>FileControlBinder.ResolveFiles</c>), because a
+    /// screened post-build (<see cref="RecordClauseRules"/>, run from <c>FileResolver.ResolveFiles</c>), because a
     /// record description's byte count is a §2023:13.18.43.4 GR8 quantity over a forest that is not complete while
     /// the file description entry is being read. Unset when the entry writes no RECORD clause, in which case
     /// there is nothing for these rules to speak about.</summary>
@@ -857,7 +857,7 @@ public sealed class FileModel
     /// phrase selects is <see cref="RecordDelimiterNames"/>' one table: BINARY-SEQUENTIAL the length
     /// prefix every record sequential file already has, LINE-SEQUENTIAL the line sequential file
     /// (<see cref="LineSequentialByDelimiter"/>); STANDARD-1 is declined (COBOL1778). Its readers: the binder that
-    /// applies it, the §2023:12.4.5.11.3 SR1 screen (<c>FileControlBinder.ScreenRecordDelimiter</c>), the format marker of
+    /// applies it, the §2023:12.4.5.11.3 SR1 screen (<c>FileResolver.ScreenRecordDelimiter</c>), the format marker of
     /// <c>FileControlKeyRules</c>, and the external file connector's identity, whose item c) is this written arm, null
     /// agreeing with every arm (<c>FileEntryIdentity.Segments</c>, <c>ExternalFileDescriptor.RecordDelimitersAgree</c>).</summary>
     public string? RecordDelimiter { get; set; }
@@ -917,7 +917,7 @@ public sealed class FileModel
     /// <summary>The LINAGE clause's logical-page model (ISO §2023:13.18.34), or null when the FD has no LINAGE clause.
     /// Its presence generates the file's LINAGE-COUNTER register (§2023:8.4.3.14 / §2023:13.18.34.4 GR7a) and enables the
     /// WRITE END-OF-PAGE phrases (§2023:14.9.51.3 SR19). Data-name operands resolve post-build in
-    /// <c>FileControlBinder.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
+    /// <c>FileResolver.ResolveFiles</c> (the <see cref="VaryingDependingItem"/> pattern).</summary>
     public LinageInfo? Linage { get; set; }
 
     /// <summary>⛔ THE ONE RULE OF WHETHER A FILE CAN BE OPENED EXTEND, as the causes that say it cannot: only a file
@@ -1427,7 +1427,7 @@ public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
     /// <summary>The occurrence the subscripts written on the data-name select, outermost table level first: COBOL-2002 admits any
     /// subscript form (<see cref="Binding.SubscriptedClauseOperand.Linage"/>), evaluated each time the runtime reads the operand,
     /// which is only at the GR6b points (§2002:13.16.32.3 GR6b). <see cref="ClauseOccurrence.None"/> when none is written.
-    /// Set post-build by <c>FileControlBinder.ResolveLinage</c>.</summary>
+    /// Set post-build by <c>FileResolver.ResolveLinage</c>.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>Whether the integer was refused where it is written, so <see cref="Literal"/> is a recovery value no rule judges.</summary>

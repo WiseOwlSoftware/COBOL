@@ -482,7 +482,7 @@ methods (at R0, `BindPipeline.Build` registered its `BindPass` rows as lambdas o
 `BindPipeline.Build`; a pass class holds its name, its phase contract, its `PassViews` and the rule code only it asks (its
 exclusive call closure on the binder moved with it; the rule code another asker shares stays on the binder until that asker's
 concern binder lands). No row keeps its rule code on `DataBinder`: four rows schedule a concern binder's entry
-(`ResolveFilesPass` calls `FileControlBinder.ResolveFiles`, the post-build half of the FILE concern;
+(`ResolveFilesPass` calls `FileResolver.ResolveFiles`, the post-build half of the FILE concern, and the I-O-CONTROL binders' resolutions;
 `ResolveReports`, `CallBindExternalAndGlobal` and `OoRouteMethodRedefinesBackings` call `ReportSectionBinder`,
 `LinkageBinder` and `OoDataBinder`). The rows run under the
 `PassPhase` watermark (`Passes/IBindPass.cs:23`: None, TypesExpanded, UsageResolved, SignResolved,
@@ -490,7 +490,7 @@ RedefinesClassified, StrongTypeChecked, CapacityRegistersMinted, OccursResolved,
 ExternalAndGlobalBound, StorageCellsClaimed, StaticStorageRouted, FileRecordImageLeavesMarked, ProcedureBound, UsageCollected,
 StorageComputed, PlacesBuilt, EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
 processing system that are dependent on the specific system", §2023:12.3.1) in `Switches` (now `SpecialNamesBinder`) and the I-O-CONTROL
-paragraph's (§2023:12.4.6, the input-output section, not §2023:12.3) in `IoControl` (now `FileControlBinder`); §2023:13.18's clauses
+paragraph's (§2023:12.4.6, the input-output section, not §2023:12.3) in `IoControl` (now `IoControlBinder` and `ApplyCommitBinder`); §2023:13.18's clauses
 one partial each (`Aligned`, `SignClause`, `UsageDeclaration`, `ValuePlacement`, `TableValue`, `GroupValue`, `Odo`,
 `RedefinesEntry`, `RenamesEntry`, `ConditionName`, `ConstantRecord`/`Constants`, `ImpliedPicture`, `PictureRequired`,
 `Ptr`, `CodeSetRecords`, `Linkage`, `ClausePlacement`, `EntryOrder`); the report section (`Reports`); OO data (`Oo`);
@@ -743,7 +743,7 @@ writes stay ordered by the explicit pass list, exactly as today, and the tests o
 over where binding ends, because `DataBindResult` hands out the forest with `DataItem` immutable. One
 class per pass implements `IBindPass` (`BindPipeline.Build` is the explicit ordered list of those
 classes; no reflection; a pass still takes the binder in `Run` until step 11 gives it only its views); one binder per non-pass concern: `SpecialNamesBinder` (the former `Switches` partial: SPECIAL-NAMES and the
-OBJECT-COMPUTER alphabets and classification, §2023:12.3.6–§2023:12.3.7), `FileControlBinder` (FILE-CONTROL and I-O-CONTROL, §2023:12.4.5–§2023:12.4.6: the
+OBJECT-COMPUTER alphabets and classification, §2023:12.3.6–§2023:12.3.7), the file binders (FILE-CONTROL and I-O-CONTROL, §2023:12.4.5–§2023:12.4.6, with the FILE SECTION: the
 former `IoControl` partial belongs to the input-output section with FILE-CONTROL, as `DESIGN-module-topology.md` §2 and §3 row 15 had it, not to the
 configuration section), `ReportSectionBinder` (`Reports`), `ConstantEntryBinder`, `LinkageBinder`, `OoDataBinder`.
 *`SpecialNamesBinder` as built.* One sealed class per unit, `DataBinder.SpecialNames` (made with the data binder, from the
@@ -761,24 +761,21 @@ Every reader of those facts (picture analysis, the literal binders, the procedur
 screens and the configuration-literal readings are `DataBinder.Configuration.cs`. The emitters read no slice: they read
 `ConfigurationFacts`, the value the slice makes for `DataBindResult` (`ConfigurationSlice.Facts`; the Extract removed the
 emitters' pairs onto `ConfigurationSlice`).
-*`FileControlBinder`'s decomposition.* The built binder below is four binders that share no state, and each
-becomes a type: `IoControlBinder` (the I-O-CONTROL partial, made once as `DataBinder.IoControl`), `FileSectionBinder` (the FD
-and SD entries with the obsolete FD clauses, the PADDING reader and the written report-names the FD records),
-`FileCollatingResolver` (the key-level and file-level COLLATING SEQUENCE clauses and their resolution) and `FileResolver` (the
-post-build half, `ResolveFiles`, and the post-build screens it calls), which leaves `FileControlBinder` the SELECT entries with
-one reader per clause family. Each takes the data binder as the carved binders do. Each type is one step, in the order
-written, and the steps are notes of the register.
-*`FileControlBinder` as built.* The same shape, `DataBinder.FileControl`, over four files: `FileControlBinder.cs` (the SELECT
-entries, `BindFileControl`; the RECORD KEY and ALTERNATE RECORD KEY source phrase; the key-level and file-level COLLATING SEQUENCE
-clauses and their post-build resolution, `ResolveFileCollating`; the ORGANIZATION, ACCESS MODE, SHARING and LOCK MODE mappers),
-`FileControlBinder.IoControl.cs` (the I-O-CONTROL paragraph: the SAME clauses' membership model and syntax rules, APPLY COMMIT and the
-record-area link), `FileControlBinder.FileSection.cs` (the FD and SD entries, §2023:13.4.5 and §2023:13.4.6: `BindFileSection`, the RECORD,
-BLOCK CONTAINS, LINAGE and CODE-SET clauses, the implied record of a record-less FD, the implicit record-area link and the
-SELECT-has-a-description screen, §2023:12.4.5.2 SR3) and `FileControlBinder.Resolve.cs` (the post-build half, `ResolveFiles`: FILE STATUS, LINAGE, ASSIGN USING and the
-key resolutions with the clause syntax rules each applies over the resolved item). It owns `SelectedFiles` (the SELECT-declared files,
-§2023:12.4.5.2 SR2/SR3), `SuppressWhenOperands` and `ApplyCommit`; the files themselves are the `FileSlice` of `DataBindState`
-(`State.Files`), where the FD, the report section and the file resolution reach them. What stays on the data binder is what is not a file
-concern: the clause-operand resolvers every section shares (`ResolveClauseOperand`, `ClauseDataName`, `KeyReference`), the entry
+*The file binders as built.* The FILE concern is eight types, each made once by the data binder, from the binder and its
+`EditionContext`, and each named for the entry or the clause it reads:
+`FileControlBinder` (`DataBinder.FileControl`: the SELECT entries, `BindFileControl`, with one reader per clause family behind
+`BindClause`, and §2023:12.4.5.2 SR2, one SELECT per file-name; it keeps the operands as written that the resolution asks for),
+`FileSectionBinder` (`DataBinder.FileSection`: the FD and SD entries, §2023:13.4.5 and §2023:13.4.6: the RECORD, BLOCK CONTAINS, LINAGE and
+CODE-SET clauses, the implied record of a record-less FD, the record-area link and the SELECT-has-a-description screen, §2023:12.4.5.2
+SR3), `ObsoleteFdClauseBinder` (the LABEL RECORDS, VALUE OF and DATA RECORDS clauses), `PaddingClauseBinder` (PADDING CHARACTER,
+which is a clause of the SELECT entry and not of the FD, with its post-build resolution), `FileCollatingResolver`
+(`DataBinder.FileCollating`: the key-level and file-level COLLATING SEQUENCE clauses and their resolution), `FileResolver`
+(`DataBinder.FileResolution`: the post-build half, `ResolveFiles`, one method per clause: FILE STATUS, the keys, ASSIGN USING, RECORD
+DEPENDING ON and LINAGE with the syntax rules each applies over the resolved item), `IoControlBinder` (`DataBinder.IoControl`: the
+I-O-CONTROL paragraph's SAME, MULTIPLE FILE and RERUN clauses) and `ApplyCommitBinder` (`DataBinder.ApplyCommit`: that paragraph's APPLY COMMIT
+clause, which has a model of its own, `Clause`, and is resolved after every file). The files themselves are the `FileSlice` of
+`DataBindState` (`State.Files`), where the FD, the report section and the file resolution reach them. What stays on the data binder is
+what is not a file concern: the clause-operand resolvers every section shares (`ResolveClauseOperand`, `ClauseDataName`, `KeyReference`), the entry
 walk (`BindEntries`) and the VALUE-literal readers. The COLLATING SEQUENCE alphabet class test, shared by the file clause, PROGRAM COLLATING SEQUENCE and SORT/MERGE, is an alphabet
 question and lives with the alphabets, `SpecialNamesBinder.CollatingAlphabetFault`. The data binder declares no member a binder declares (no forwarder), and each binder is made in one place. During
 procedure binding the
@@ -805,12 +802,12 @@ pipeline and returns the result (`DESIGN-module-topology.md` §2.5's "thin orche
 slices and fact sets as the seam it lacked).
 **The members the extract widened (as built).** Steps 1–10 widened members of `DataBinder` from `private` to
 `internal` so the binders and passes carved from it could reach them. The C# type system says no more than "the
-assembly", so the boundary is a rule: a member of `DataBinder`, of the six binders carved from it (`ConstantEntryBinder`,
-`FileControlBinder`, `LinkageBinder`, `OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) or of the services
+assembly", so the boundary is a rule: a member of `DataBinder`, of the binders carved from it (`ConstantEntryBinder`,
+the file binders, `LinkageBinder`, `OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) or of the services
 carved from it since (`ValueLiteralScreen`, `TypeExpansion`, `DescriptionInheritance`, `UserWordDeclarations`) that no
 other type reads is private, and a new reader of a binder's member is a decision written in the change that adds it. The landing made
 the fifteen members no other type read private (among them the constant binder's `ConstantScope`, `DeclaredConstant` and `ConstantBindState`, the
-file binder's `SelectedFiles`, `SuppressWhenOperands`, `ResolveApplyCommit` and `ResolveFileCollating`, and
+file binder's `SuppressWhenOperands`, and
 `DataBinder.InheritGlobalSubtree`, `SymbolicRaw` and `ImpliedReportPicture`) and moved one to its final owner: the
 §2023:13.18.38.3 SR20 byte-range test `DependingInsideTableRange` is `DependingAdmission`'s, the one admission of an OCCURS
 DEPENDING ON object and its only reader.
@@ -833,7 +830,7 @@ public or internal collection of its own, and a slice's mutator is called only f
   insert takes the method scope that owns the record (§2023:11.7.4 GR5), so a name still joins the index of the
   source element that owns it.
 - `FileSlice` (`State.Files`): `Declared` and `FilesByName`, written by `Declare(name, file)` from the SELECT entry
-  (`FileControlBinder`) and from an FD or SD that no SELECT specified (§2023:13.4.5.3 SR1, §2023:13.4.6.3 SR1); `DataBindState.VisibleFiles`
+  (`FileControlBinder`) and, by `FileSectionBinder`, from an FD or SD that no SELECT specified (§2023:13.4.5.3 SR1, §2023:13.4.6.3 SR1); `DataBindState.VisibleFiles`
   reads it with `InheritedGlobals.Files`.
 - `StorageTierSlice` (`State.StorageTier`): the four static channels and `IsStaticMember` (§2023:13.5.4 GR1), and the pointer pass's
   cell backings, BASED bridges and `AddressableCellOf` (§2023:13.18.5); written by `PtrBindBasedAndAddressablesPass` and
@@ -1597,7 +1594,7 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
 - **The report-item refusal other phases ask** (§2023:13.8.6.2.3, "Report items shall not be accessed or referred to by any
   clauses in any other section"): `ReportEntryReferenceRefused`, `ReportItemOperandRefused`, `SumCounterOperand85`,
   `EntryDataNameRule1985`, and an answer that reports nothing, `ReportEntriesInTierOf`. Six types outside the class reach them
-  through `DataBinder.ReportSection` (`NameResolution`, `SymbolTable`, `ConditionBinder`, `OdoResolvePass`, `FileControlBinder`,
+  through `DataBinder.ReportSection` (`NameResolution`, `SymbolTable`, `ConditionBinder`, `OdoResolvePass`, `ApplyCommitBinder`,
   `DataBinder` itself), so the symbol table and a procedure-phase binder call up into the declaration binder.
 - **Static rule facts and words other phases ask**: `HasWord`, `ReportGroupTypeWords`, `ControlDataReferenceOf`,
   `ControlDataRuleWords` (with `SourceControlRelation`, `IsAncestorOf`), `IsReportGroupEntry`, `GroupKindOf`, `WrittenGroupKind`,
@@ -1722,7 +1719,7 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
    (until step 13), and each later step deletes its entry.
    The reporters `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` are
    `ReportItemReferences` (`DataBinder.ReportReferences`), which their askers `DataBinder`, `NameResolution`, `ConditionBinder`,
-   `OdoResolvePass` and `FileControlBinder` ask.
+   `OdoResolvePass` and `ApplyCommitBinder` ask.
 3. *built.* It added `SoleOperand.Unary`, the descent stopped at the unary tier, which the SET amount
    and the 1985 subscript's one-term arm ask. — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
    `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. The

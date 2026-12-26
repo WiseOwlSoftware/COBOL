@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// (<see cref="BindFileSection"/>, with the RECORD, BLOCK CONTAINS and LINAGE clauses and the implied record of a record-less
 /// FD), and screens that every SELECT has its description (<see cref="ScreenSelectsHaveDescriptions"/>, §2023:12.4.5.2 SR3). The
 /// clauses COBOL-2002 deleted are <see cref="ObsoleteFdClauseBinder"/>'s, and the operands are resolved to data items once the data
-/// division is built (<see cref="FileControlBinder.ResolveFiles"/>). The data binder constructs one per unit
+/// division is built (<see cref="FileResolver.ResolveFiles"/>). The data binder constructs one per unit
 /// (<see cref="DataBinder.FileSection"/>).
 /// </summary>
 internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
@@ -462,7 +462,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// <c>RECORD IS VARYING [FROM m] [TO n] [DEPENDING ON d]</c> and <c>RECORD CONTAINS m TO n</c> describe
     /// variable-length records; the fixed Format-1 <c>RECORD CONTAINS n</c> leaves it null). Shared by the FD and
     /// SD loops — ONE binding for the clause. The DEPENDING operand is a qualified-data-name like every other
-    /// clause operand (<see cref="DataBinder.ClauseDataName"/>) and resolves post-build in <see cref="FileControlBinder.ResolveFiles"/>; it
+    /// clause operand (<see cref="DataBinder.ClauseDataName"/>) and resolves post-build in <see cref="FileResolver.ResolveFiles"/>; it
     /// does not keep only the base word: that would bind another item of that name for a qualified one.</summary>
     private void BindRecordClause(Core.RecordClauseContext rc, FileModel file)
     {
@@ -562,7 +562,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// {data-name-1 | integer-1} LINES [WITH FOOTING AT {data-name-2 | integer-2}] [LINES AT TOP
     /// {data-name-3 | integer-3}] [LINES AT BOTTOM {data-name-4 | integer-4}]</c>). Each operand is a fixed
     /// literal (GR6a) or a data-name (GR6b — read at the evaluation points), resolved post-build by
-    /// <see cref="FileControlBinder.ResolveFiles"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1 — margins zero; no footing
+    /// <see cref="FileResolver.ResolveFiles"/>. Absent FOOTING/TOP/BOTTOM phrases stay null (GR1 — margins zero; no footing
     /// ⇒ no end-of-page condition independent of page overflow).
     /// <para>⛔ A DATA-NAME OPERAND KEEPS ITS WHOLE WRITTEN REFERENCE. It does not keep only
     /// <c>d.cobolWord()?.GetText()</c> — the FIRST word — "the FILE STATUS capture pattern", which is wrong

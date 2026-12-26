@@ -11,7 +11,7 @@ using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ THE ONE TABLE OF THE FILE CONTROL ENTRY'S KEY SYNTAX RULES (ISO/IEC 1989:2023 §2023:12.4.5), screened by
-/// <see cref="FileControlKeyScreen"/> from <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
+/// <see cref="FileControlKeyScreen"/> from <c>FileResolver.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
 /// <para>WHY IT EXISTS. These rules are not enforced by <c>KeyedIoBinder.KeyedValidateFile</c>, which runs on the
 /// FIRST KEYED VERB that names the file: an entry whose RECORD KEY and ALTERNATE RECORD KEY both sit under an
 /// OCCURS clause would then compile with zero diagnostics when the procedure division only OPENs and CLOSEs the
@@ -255,7 +255,7 @@ internal static class FileControlKeyRules
         // SR7 — the SUPPRESS WHEN literal-1. ONE numbered rule, THREE obligations, three rows with
         // one rule-id: the operand's KIND, its CATEGORY against data-name-1's, and an ALL literal's length. Nothing
         // screened any of them, so SUPPRESS WHEN 5 / B"1" / ALL "AB" and a national literal on an alphanumeric key
-        // compiled clean. The operand is read ONCE (FileControlBinder.ReadSuppressWhen, the literal-position chokepoint),
+        // compiled clean. The operand is read ONCE (FileResolver.ReadSuppressWhen, the literal-position chokepoint),
         // so a constant-name, a symbolic-character and a concatenation expression arrive here as the literal they
         // stand for. A keyword figurative has no category of its own (§2023:8.3.3.6.4 GR1 — it takes the context's), so
         // the category row asks only a literal.

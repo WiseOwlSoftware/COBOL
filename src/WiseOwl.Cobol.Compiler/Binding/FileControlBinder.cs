@@ -12,16 +12,16 @@ using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The binder of one source element's FILES (DESIGN-architecture-review §8.3 (1)): the INPUT-OUTPUT SECTION's FILE-CONTROL paragraph, whose SELECT entries (§2023:12.4.5) it captures into
-/// <see cref="FileModel"/>s before the FD records bind; and the post-build resolution of every file's clause operands to data items
-/// (<c>FileControlBinder.Resolve.cs</c>). The I-O-CONTROL paragraph is <see cref="IoControlBinder"/>'s and the FILE SECTION's FD and
-/// SD entries are <see cref="FileSectionBinder"/>'s. The data binder constructs one per unit
+/// The binder of one source element's FILE-CONTROL paragraph (DESIGN-architecture-review §8.3 (1)): its SELECT entries (§2023:12.4.5), which it
+/// captures into <see cref="FileModel"/>s before the FD records bind, one reader per clause family. The FD and SD entries are
+/// <see cref="FileSectionBinder"/>'s, the I-O-CONTROL paragraph is <see cref="IoControlBinder"/>'s, and the operands are resolved to data items
+/// by <see cref="FileResolver"/> once the data division is built. The data binder constructs one per unit
 /// (<see cref="DataBinder.FileControl"/>) and drives it from its declaration half; the files it declares are the
 /// <see cref="FileSlice"/> of <see cref="DataBindState"/> (<see cref="FileSlice.Declared"/>, <c>SymbolTable</c>'s own file-names),
 /// where the report section and the file resolution reach them, and it asks the data binder for what is not a file concern: the
-/// §2023:8.3.2.2 declaration funnel, the clause-operand screens, the constant readings and the entry walk.
+/// §2023:8.3.2.2 declaration funnel, the clause-operand screens and the constant readings.
 /// </summary>
-public sealed partial class FileControlBinder
+public sealed class FileControlBinder
 {
     private readonly DataBinder _host;
 
@@ -33,21 +33,33 @@ public sealed partial class FileControlBinder
         Edition = edition;
     }
 
-    /// <summary>The SUPPRESS WHEN operands as written, keyed by their clause (captured in <see cref="BindFileControl"/>, read by
-    /// <see cref="FileControlBinder.ReadSuppressWhen"/> once the data division's constant-names are declared).</summary>
-    private Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> SuppressWhenOperands { get; } = [];
+    /// <summary>The operands as the parser read them, captured in <see cref="BindFileControl"/> and read by <see cref="FileResolver"/> once
+    /// the data division is built: the model names no parse context. A SUPPRESS WHEN operand may be a constant-name, which the data
+    /// division declares. The subscripts of a FILE STATUS, RELATIVE KEY or ASSIGN USING operand, which any subscript form may write
+    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataBinder.ResolveClauseOccurrence"/> once
+    /// the operand resolves.</summary>
+    private readonly Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> _suppressWhenWritten = [];
 
-    /// <summary>The FILE STATUS, RELATIVE KEY and ASSIGN USING operands as written (captured in
-    /// <see cref="BindFileControl"/>): their subscripts,
-    /// which any subscript form may write (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by
-    /// <see cref="DataBinder.ResolveClauseOccurrence"/> once the operand resolves.</summary>
-    private Dictionary<FileModel, Core.DataReferenceContext> FileStatusWritten { get; } = new(ReferenceEqualityComparer.Instance);
+    /// <inheritdoc cref="_suppressWhenWritten"/>
+    private readonly Dictionary<FileModel, Core.DataReferenceContext> _fileStatusWritten = new(ReferenceEqualityComparer.Instance);
 
-    /// <inheritdoc cref="FileStatusWritten"/>
-    private Dictionary<FileModel, Core.DataReferenceContext> RelativeKeyWritten { get; } = new(ReferenceEqualityComparer.Instance);
+    /// <inheritdoc cref="_suppressWhenWritten"/>
+    private readonly Dictionary<FileModel, Core.DataReferenceContext> _relativeKeyWritten = new(ReferenceEqualityComparer.Instance);
 
-    /// <inheritdoc cref="FileStatusWritten"/>
-    private Dictionary<FileModel, Core.DataReferenceContext> AssignUsingWritten { get; } = new(ReferenceEqualityComparer.Instance);
+    /// <inheritdoc cref="_suppressWhenWritten"/>
+    private readonly Dictionary<FileModel, Core.DataReferenceContext> _assignUsingWritten = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The SUPPRESS WHEN operand of <paramref name="clause"/> as written, or null when the clause has no such phrase.</summary>
+    internal Core.ValueClauseOperandContext? WrittenSuppressWhen(AlternateKeyClause clause) => _suppressWhenWritten.GetValueOrDefault(clause);
+
+    /// <summary>The operand of <paramref name="file"/>'s FILE STATUS clause as written.</summary>
+    internal Core.DataReferenceContext WrittenFileStatus(FileModel file) => _fileStatusWritten[file];
+
+    /// <summary>The operand of <paramref name="file"/>'s RELATIVE KEY clause as written.</summary>
+    internal Core.DataReferenceContext WrittenRelativeKey(FileModel file) => _relativeKeyWritten[file];
+
+    /// <summary>The operand of <paramref name="file"/>'s ASSIGN clause's USING phrase as written.</summary>
+    internal Core.DataReferenceContext WrittenAssignUsing(FileModel file) => _assignUsingWritten[file];
 
     /// <summary>Bind the FILE-CONTROL paragraph's SELECT clauses into <see cref="FileModel"/>s (assign target,
     /// organization, access mode, OPTIONAL, FILE STATUS). The FD records attach in <see cref="FileSectionBinder.BindFileSection"/>.
@@ -175,7 +187,7 @@ public sealed partial class FileControlBinder
         {
             file.AssignUsingOperand = _host.ClauseDataNameSubscripted(dyn, "ASSIGN USING",
                 SubscriptedClauseOperand.AssignUsing, _host.OperandSubscriptRule("", "", "", "")).Name;
-            AssignUsingWritten[file] = dyn;
+            _assignUsingWritten[file] = dyn;
             using var __ = Edition.At(dyn);
             file.AssignUsingAt = Edition.Cursor;   // §2023:12.4.5.2 SR7 reports here, from ResolveFiles
         }
@@ -205,7 +217,7 @@ public sealed partial class FileControlBinder
         // GetText() would glue the qualifier into the lookup key, and keeping the base word ALONE
         // would resolve the first same-named declaration in order.
         if (status.dataReference() is not { } fs) return;
-        FileStatusWritten[file] = fs;
+        _fileStatusWritten[file] = fs;
         file.FileStatusOperand = _host.ClauseDataNameSubscripted(fs, "FILE STATUS", SubscriptedClauseOperand.FileStatus, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")).Name;
         using var __ = Edition.At(fs);
         file.FileStatusAt = Edition.Cursor;   // where its post-build resolution reports
@@ -254,7 +266,7 @@ public sealed partial class FileControlBinder
             // §2023:12.4.5.6.2 SUPPRESS WHEN literal-1 — captured AS WRITTEN and read post-build by
             // ReadSuppressWhen: a constant-name operand is declared in the DATA DIVISION, after this entry.
             if (ak.alternateKeySuppressWhen()?.valueClauseOperand() is { } sw)
-                SuppressWhenOperands[clause] = sw;
+                _suppressWhenWritten[clause] = sw;
         }
     }
 
@@ -262,7 +274,7 @@ public sealed partial class FileControlBinder
     private void BindRelativeKeyClause(FileModel file, Core.RelativeKeyClauseContext relative)
     {
         if (relative.dataReference() is not { } rlk) return;
-        RelativeKeyWritten[file] = rlk;
+        _relativeKeyWritten[file] = rlk;
         file.RelativeKeyOperand = _host.ClauseDataNameSubscripted(rlk, "RELATIVE KEY", SubscriptedClauseOperand.RelativeKey, _host.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.12.2 SR1)", "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.13.3 SR1)")).Name;   // ISO §2023:12.4.5.13.3 SR3 — outside the record
         using var __ = Edition.At(rlk);
         file.RelativeKeyAt = Edition.Cursor;   // §2023:12.4.5.13.3 reports here, from ResolveFiles
@@ -400,36 +412,11 @@ public sealed partial class FileControlBinder
         }
     }
 
-    /// <summary>§2023:12.4.5.11.3 SR1 and §1985:VII.2.8.3 SR1 — the RECORD DELIMITER clause "may be specified only for
-    /// variable-length records". Post-build, because whether the records vary is the file description
-    /// entry's to say (<see cref="FileModel.HasVariableLengthRecords"/>). Asked of BOTH arms: §2023:4.2.6 ¶3's licence not
-    /// to diagnose syntax errors in unsupported syntax reaches the declined STANDARD-1 phrase, never the clause's
-    /// placement. A sort-merge, relative or indexed file is skipped: the clause is refused there by its format
-    /// (§2023:12.4.5.2 SR11 and SR13), and one refusal of one clause is enough.</summary>
-    private void ScreenRecordDelimiter(FileModel file)
-    {
-        if (file.RecordDelimiter is not { } word || !file.HasFd || file.IsSortMerge || !file.IsSequential
-            || file.HasVariableLengthRecords) return;
-        string why = file.RecordContains is { } n
-            ? $"its RECORD CONTAINS {n} CHARACTERS clause specifies fixed-length records ("
-              + Edition.Edition.Cite("§1985:VII.3.8.4 GR3", "§2023:13.18.43.4 GR6", y2002: "§2002:13.16.41.3 GR6", y2014: "§2014:13.18.43.3 GR6") + ")"
-            : "it writes no RECORD clause and no record description of it is variable-length, so this implementation gives "
-              + "it fixed-length records ("
-              + Edition.Edition.Cite("§1985:II.2.1.4.3", "§2023:13.18.43.4 GR5", y2002: "§2002:13.16.41.3 GR5", y2014: "§2014:13.18.43.3 GR5")
-              + "; WiseOwl COBOL's conformance statement, section 7, Annex A.1 item 147)";
-        using var at = Edition.At(file.RecordDelimiterAt);
-        Edition.Error(DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords,
-            $"file '{file.DisplayName}': RECORD DELIMITER IS {word} is specified for fixed-length records — {why}; the clause "
-            + "\"may be specified only for variable-length records\" ("
-            + Edition.Edition.Cite("§1985:VII.2.8.3 SR1", "§2023:12.4.5.11.3 SR1", y2002: "§2002:12.3.4.11.2 SR1", y2014: "§2014:12.4.4.10.2 SR1")
-            + "). A RECORD IS VARYING or a RECORD CONTAINS integer TO integer clause specifies variable-length records.");
-    }
-
     /// <summary>Capture the SOURCE phrase of a RECORD KEY (ISO §2023:12.4.5.12.2) or ALTERNATE RECORD KEY (§2023:12.4.5.6.2)
     /// clause AS WRITTEN — record-key-name-1 and its data-name-2 operands in the order specified, each operand
     /// through the ONE file-clause capture (<see cref="DataBinder.ClauseDataName"/>, which refuses the shapes a data-name-n
     /// position does not admit) with the cursor its post-build rules report at. The key is resolved in
-    /// <see cref="ResolveFiles"/>, as data-name-1's is: "Record-key-name-1 defines a record key consisting of the
+    /// <see cref="FileResolver.ResolveFiles"/>, as data-name-1's is: "Record-key-name-1 defines a record key consisting of the
     /// concatenation of all occurrences of data-name-2 in the order specified" (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4
     /// GR2; Annex A.3 item 40, provided — kb/Work PB1099 Q1, which retired the COBOL1954 refusal).
     /// <para>ONE capture for BOTH clauses: the two general formats print the SAME brace group, so a second copy

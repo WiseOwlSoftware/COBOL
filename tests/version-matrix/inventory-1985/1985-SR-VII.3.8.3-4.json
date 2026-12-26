@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VII.3.8.3-4",
  "rule-digest": "54305dd7b230",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PlaceableItems",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PlaceableItems",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85",
  "notes": "§1985:VII.3.8.3 SR4: \"Data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section.\" Observed at --std 85: unsigned integers of working-storage and linkage are accepted; signed, noninteger, group, alphanumeric and index items and items of the file and communication sections are refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.18.43.3-6).",
  "next": {
