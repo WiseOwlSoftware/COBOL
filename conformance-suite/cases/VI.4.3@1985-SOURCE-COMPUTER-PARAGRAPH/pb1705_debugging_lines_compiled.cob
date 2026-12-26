@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1705_debugging_lines_compiled
-      *> rules: []
+      *> rules: [1985-GR-VI.4.3.4-4, 2002-GR-12.2.4.3-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

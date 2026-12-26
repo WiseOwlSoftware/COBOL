@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: nested_special_names_inheritance
-      *> rules: [GR-12.3.4-1, SR-14.9.39.3-5]
+      *> rules: [GR-12.3.4-1, SR-14.9.39.3-5, 1985-GR-VI.4.5.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is
       *> "The implementor-defined character set" (§1985:III.2 p179),
@@ -27,7 +26,7 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REV.
        SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF
+           SUITE-SWITCH IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF
            ALPHABET REV IS "B" "A"
            CLASS HEXDIG IS "0" THRU "9" "A" THRU "F"
            CURRENCY SIGN IS "#"
