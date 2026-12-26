@@ -1183,13 +1183,13 @@ the activator's, so no boundary saves or restores a fact by hand. The one framel
 `ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
 exists), and no other code writes the context. This split leaves the context where it is.
 *The values layer's raise contract (decided in kb/Work's adjudication).* Deleting the facade leaves the value
-kernels with no route to the engine: 16 files of `Values/` (54 uses) raise through `ExceptionState.…`, and
+kernels with no route to the engine: 18 files of `Values/` (56 uses) raise through `ExceptionState.…`, and
 `LocaleCollation` reads `RunUnit.Current.Locale`, a value kernel three frames below any emitted call reaching up through
-control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site is 54 edges from values up into control (and
+control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site is 56 edges from values up into control (and
 the per-access AsyncLocal read on a raise path), and an ad hoc engine argument per kernel is no contract. The route: the
 values layer declares the ONE condition-raising contract it needs, an interface in its own namespace holding exactly the
-members its kernels call (the data, range, bound, subscript, float, storage and locale raises, the
-`IsChecked` question and `EditionRule`); `ExceptionEngine` implements it from above; a kernel that raises receives
+members its kernels call (`IsChecked`, `RaiseIfEnabled`, `RefModViolation`, `ReturnedValueConversionError` and `EditionRule`,
+with `CheckedCondition` naming the condition); `ExceptionEngine` implements it from above; a kernel that raises receives
 it from its caller, and the emitted call passes the captured run unit's engine through its `RuntimeMembers` handle, the
 handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
 LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).
