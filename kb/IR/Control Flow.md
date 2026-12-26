@@ -51,7 +51,8 @@ int Dispatch(int startPc, int exitPc) {
   `do-while` (EXIT PERFORM→`break`, EXIT PERFORM CYCLE→`continue`). VARYING…AFTER re-inits inner indices each outer
   increment (ISO §2023:14.9.28).
 - **ALTER** = a mutable field `_alter_<para>`; the alterable GO TO emits `pc = _alter_<para>`. ALTER is `--std 85`-only.
-- **EXIT PARAGRAPH** = `pc = myIdx+1`. **EXIT SECTION** fires the section's return mechanism (GR7).
+- **EXIT PARAGRAPH** = `pc = myIdx+1`. **EXIT SECTION** transfers to the section's unnamed empty paragraph, the last pc of the
+  section; a range that ends with the section returns when it completes (GR7).
 - **STOP RUN** throws `StopRun` (caught only at run-unit Main); **GOBACK / EXIT PROGRAM** throw `ProgramReturn` (caught
   at the program's Entry). Integer pc is used for in-program transfers; exceptions only for program/run-unit termination.
   See [[kb/Runtime/Execution Model]].

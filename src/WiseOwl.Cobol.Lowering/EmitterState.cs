@@ -347,7 +347,7 @@ internal sealed partial class DispatchState
         return [b.Do(b.Store(b.LocalAt(Frame.AtExit), b.Constant(new PrimitiveType(Primitive.Boolean), false))), TransferJumpNode()];
     }
 
-    /// <summary>⛔ AN EXPLICIT TRANSFER (GO TO, its alterable and DEPENDING forms, a RESUME AT landing) is not a paragraph falling off its end: <c>__pc = pc; __atExit = false;
+    /// <summary>⛔ AN EXPLICIT TRANSFER (GO TO, its alterable and DEPENDING forms, EXIT SECTION, a RESUME AT landing) is not a paragraph falling off its end: <c>__pc = pc; __atExit = false;
     /// goto __xfer;</c>. The dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the §2023:14.6.3 GR1 implied return "from the last statement in the
     /// procedure", so it fires only for control that leaves the exit paragraph by completing it; a GO TO whose target physically follows the exit paragraph is an explicit
     /// transfer out of the range (§2023:14.9.28.4 GR5), so this clears <c>__atExit</c> before the jump.</summary>

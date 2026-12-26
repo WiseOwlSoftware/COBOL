@@ -338,6 +338,7 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5292-write-from-debugging-section-then-use-procedure`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5293-debug-contents-variable-length-group`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5294-debug-sub-evaluated-once`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5295-debug-file-name-after-phrases`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5296-debug-implicit-reference-and-skipped-store`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5296-debug-item-receiver-twice-second-store-size-error`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5297-debug-sub-refmod-85`
@@ -359,5 +360,4 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7035_debugging_sum_counter`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7175_debugging_cd_name_switch_free`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7196_debugging_all_references_words`
-- `conformance-suite/cases/_unassigned/pb5295-debug-file-name-after-phrases`
 <!-- /generated:proven-by -->

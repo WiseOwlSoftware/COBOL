@@ -451,8 +451,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     }
 
     /// <summary>COBOL2112 over the operands a SELECTED format does not admit — the arm for the formats whose
-    /// own binder screens only what it can resolve (Format 2's index-names, Format 14's and Format 16's single
-    /// receiver). The carrier formats report their own SR through their own binder instead, which is why this is
+    /// own binder screens only what it can resolve (Format 2's index-names). The carrier formats report their own SR through their own binder instead, which is why this is
     /// not called for them.</summary>
     /// <returns>True when a receiver was reported (the FIRST the brace does not admit); false when the brace admits
     /// them all and nothing was reported.</returns>
@@ -471,22 +470,36 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         return false;
     }
 
-    /// <summary>COBOL2112 for a receiving list that is not the SOLE receiver of a format whose printed receiving
-    /// operand carries NO ellipsis — Format 14's <c>data-name-2</c> and Format 16's <c>data-name-3</c> are each ONE
-    /// operand (§2023:14.9.39.2), so a second receiver means the statement is not that format either.
-    /// <para>⛔ ORDER-FREE. The selection chose this format as the NEAREST row for any list that
-    /// holds one of its operands, in any position, so the list may also hold operands the format does not admit
-    /// at all. The verdict never depends on where they stand: an operand the brace does not admit is named first
-    /// (the syntax rule the program broke — SR29 / SR33), and only a list of admitted operands is refused for its
-    /// count.</para></summary>
+    /// <summary>A receiving list that is not the SOLE receiver of a format whose printed receiving operand carries NO
+    /// ellipsis — Format 14's <c>data-name-2</c> and Format 16's <c>data-name-3</c> are each ONE operand (§2023:14.9.39.2) —
+    /// so the statement is not of that format, and the format's own rule about the operand (SR29, SR33) is broken by none of
+    /// the other receivers: <c>SET N C TO IX</c> is an index assignment, in which N may stand.
+    /// <para>⛔ THE OPERAND AT FAULT IS THE ONE THAT NEEDS THE FORMAT. A CAPACITY register "shall not be referenced as a
+    /// receiving item, except as the operand of a variable-table format SET statement" (§2023:13.18.38.3 SR32), so each register
+    /// of the list is refused by that rule (COBOL6001), at the register. A dynamic-length item has no such rule of its own; the
+    /// list is refused by its count (COBOL2112).</para>
+    /// <para>⛔ ORDER-FREE. The selection chose this format as the NEAREST row for any list that holds one of its operands,
+    /// in any position; the verdict never depends on where they stand.</para></summary>
     public void ReportNotSoleReceiver(IReadOnlyList<Core.DataReferenceContext> receivers,
                                       IReadOnlyList<SetOperandKind> kinds, SetFormat format)
     {
-        if (ReportNotAdmitted(receivers, kinds, format)) return;
         var row = Formats.First(f => f.Format == format);
-        ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-            $"SET {Written(receivers)}: {BraceOf(row)} — ONE operand, "
-            + $"written with no ellipsis, and {receivers.Count} receiving operands are specified ({RuleOf(row)})");
+        string sole = $"{BraceOf(row)} — ONE operand, written with no ellipsis, and {receivers.Count} receiving operands are "
+            + $"specified ({FormatsClause})";
+        if (format != SetFormat.F14)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver, $"SET {Written(receivers)}: {sole}");
+            return;
+        }
+        for (int i = 0; i < receivers.Count; i++)
+        {
+            if (kinds[i] != SetOperandKind.CapacityRegister) continue;
+            using var at = ctx.Edition.At(receivers[i]);
+            ctx.Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving,
+                $"SET '{WrittenSource.Of(receivers[i])}': the CAPACITY register shall not be a receiving operand "
+                + "except in a SET statement Format 14 ("
+                + ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {sole}");
+        }
     }
 
     /// <summary>The operand's kind in the standard's own words, for a diagnostic.</summary>
