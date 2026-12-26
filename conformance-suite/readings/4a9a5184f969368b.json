@@ -9,7 +9,7 @@
   {"test": "GR-14_8_2_3_3-L2_1", "test-digest": "acfd5580b00c0441", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["nested"], "how": "read", "reader": "opus"},
   {"test": "pb165_dynamic_call_description_check", "test-digest": "f8bc25708e333010", "shows": ["rule", "same-length", "nested"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["rule", "same-length"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "s14-call-content-length-at-run-time", "test-digest": "3e04a67c294a2f5c", "shows": ["rule", "same-length"], "how": "read", "reader": "opus"},
+  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "s14-call-content-length-at-run-time", "test-digest": "3e04a67c294a2f5c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["specifier"], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-length-at-run-time", "test-digest": "19acbca8e313970a", "shows": ["rule", "same-length"], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-byref-length-at-run-time", "test-digest": "19acbca8e313970a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

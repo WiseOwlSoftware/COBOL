@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "goback-no-phrase-called-program", "text": "GOBACK without a status phrase that is not in a main program returns to the caller", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "goback_without_a_phrase", "test-digest": "4cae9c784140701f", "shows": ["rule", "goback-no-phrase-called-program"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "goback_without_a_phrase", "test-digest": "4cae9c784140701f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb407_goback_general_format", "test-digest": "8396869bd0377ab0", "shows": ["goback-no-phrase-called-program"], "how": "read", "reader": "opus"}]}

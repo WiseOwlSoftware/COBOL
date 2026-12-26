@@ -6,4 +6,4 @@
   {"test": "2002-GR-8_8_1_3_6-4", "test-digest": "b67a823da1571181", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_1_3_6-4", "test-digest": "aac2aaa93d1a5bd5", "shows": ["rule", "operand-1-alone"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_1_5_3-4", "test-digest": "a7806f7025d28c11", "shows": ["rule", "operand-1-alone"], "how": "read", "reader": "opus"},
-  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "5a1247dd269a2eed", "shows": ["rule", "operand-1-alone"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "5a1247dd269a2eed", "shows": ["rule"], "how": "read", "reader": "opus"}]}

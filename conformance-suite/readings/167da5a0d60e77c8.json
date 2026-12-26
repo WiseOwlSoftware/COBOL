@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "goback-normal-in-called-program", "text": "GOBACK with the NORMAL phrase that is not in a main program returns to the caller", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "goback_with_normal", "test-digest": "71bfee843e0ec1bf", "shows": ["rule", "goback-normal-in-called-program"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "goback_with_normal", "test-digest": "71bfee843e0ec1bf", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb407_goback_general_format", "test-digest": "8396869bd0377ab0", "shows": ["goback-normal-in-called-program"], "how": "read", "reader": "opus"}]}
