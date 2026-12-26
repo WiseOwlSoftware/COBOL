@@ -70,6 +70,17 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     internal static DataItem? FunctionPointerAmong(NameCandidates<DataItem> candidates) =>
         candidates.SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { IsTableElement: false } only ? only : null;
 
+    /// <summary>Whether <paramref name="reference"/> is a word that names no data item, asked by a position whose format gives the word a second
+    /// reading (a program-prototype-name or a function-prototype-name beside identifier-1). That position refuses the word itself, naming
+    /// both readings, for the resolver's report names the data item alone. False when the reference has a report of its own from the resolver:
+    /// it is written as an identifier only (a qualifier, a subscript, a reference modifier), it is ambiguous, or its declaration was refused.</summary>
+    internal bool NamesNoDataItem(WrittenReference reference) =>
+        reference.IsBareWord && WrittenQualifiedName.Of(reference) is { } written && refs.NamedItem(reference) is null
+        && data.Symbols.IdentifyDataName(written, report: false).Count == 0
+        && data.Symbols.Declared.OtherThanData(written.Name, [], data.ActiveScope) is not { DeclarationRefused: true }
+        && data.Symbols.DataNames.RefusedScreenDeclarationOf(written.Name) is null
+        && data.Symbols.Reports.RefusedEntriesOf(written.Name).Count == 0;
+
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-128",
  "rule-digest": "878be49ee66c",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-128; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-128; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordMax",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd; conformance:cases/14.9.51-WRITE/pb1907_write_past_record; conformance:cases/13.18.33-Level-number/pb981_fd_variable_length_records; conformance:cases/13.18.43-RECORD/pb1276_varying_unstated_max_dynamic; conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes",
  "notes": "§2014:A.1 item 128. All five cases MATCH at 2014; another implied format changes the record lengths they print."
 }

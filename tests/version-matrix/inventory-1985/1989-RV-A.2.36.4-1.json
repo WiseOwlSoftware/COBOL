@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.36.4-1",
  "rule-digest": "5146849b908e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#RangeScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#RangeReal; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#AnyRealArgument; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#RangeScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#RangeReal; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
  "test-ref": "conformance:cases/A.2.36@1985-RANGE-FUNCTION/g85_bf40_07",
  "notes": "§1989:A.2.36.4 RV1 \"The returned value is equal to the greatest value of argument-1 minus the least ...\" (-3 4.5) = 7.5, one value 0, (-3 -8) = 5. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

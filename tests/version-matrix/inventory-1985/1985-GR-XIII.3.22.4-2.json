@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.22.4-2",
  "rule-digest": "b358a0a35a42",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#RepetitionTest",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportPresenceEmitter.cs#RepetitionTest",
  "test-ref": "conformance:cases/XIII.3.22@1985-VALUE-CLAUSE/g85_f07_07",
  "notes": "§1985:XIII.3.22.4 GR2 \"In the Report Section, if the elementary report entry containing the VALUE ...\". Observed at 85: a VALUE item prints every time; with GROUP INDICATE only on the first presentation. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.63.4-22).",
  "next": {

@@ -198,7 +198,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
-EC raising goes through the existing `EcEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
+EC raising goes through the existing `ConditionRaiseEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
 is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; S3: `EC-VALIDATE-CONTENT`; each later stage adds its name), the emitter
 raises with `EmitConditionRaise` when `EnabledHere`, and `ExceptionCatalog`'s existing rows
 (`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`) stay. The level-2 name EC-VALIDATE is the category of the

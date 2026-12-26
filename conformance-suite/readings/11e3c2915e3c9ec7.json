@@ -44,7 +44,7 @@
   {"test": "pb7030_search_forms_85", "test-digest": "dd14ba906e2271d1", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-middle-key-left-out", "test-digest": "f7c8f5707e1f5bff", "shows": ["every-preceding-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-middle-key-left-out", "test-digest": "0b166f29a2c69961", "shows": ["every-preceding-key"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-condition-name-not-key", "test-digest": "4c48782ca7d4657d", "shows": ["condition-name-in-key", "second-condition-name-in-key"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-condition-name-two-values", "test-digest": "9004635e5f44ea0c", "shows": ["single-value", "second-single-value"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-expression-holds-key", "test-digest": "246382a44ce52301", "shows": ["second-expression"], "how": "read", "reader": "opus"},

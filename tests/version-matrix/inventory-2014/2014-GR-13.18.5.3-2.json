@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.5.3-2",
  "rule-digest": "c1f1e263ab2f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#PointerBackings; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#PointerBackings",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#PointerBackings; src/WiseOwl.Cobol.Lowering/Verbs/ObjectCellEmitter.cs#PointerBackings",
  "test-ref": "conformance:cases/13.18.5-BASED/GR-13_18_5_4-2; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed",
  "notes": "If the implicit pointer were not NULL initially, the first line INITIAL NULL of GR-13_18_5_4-2 would change."
 }

@@ -88,7 +88,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
         var keyItems = OdoModel.NamedKeyItems(table);
         string firstIndex = table.IndexNames[0];
-        // SR11's accumulator: which KEY PHRASE POSITIONS the WHEN referenced. Format 2's general format prints ONE
+        // SR11's accumulator: the operand by which the WHEN first referenced each KEY PHRASE POSITION. Format 2's general format prints ONE
         // WHEN phrase (its ellipsis sits on the AND bracket, not on the WHEN brace as Format 1's does), and the
         // grammar spells exactly that, so per-WHEN IS per-statement.
         // A WHEN with no condition context at all is an ERROR NODE: the parse has already failed and reported,
@@ -96,7 +96,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // the condition mandatory, so this is never a silent skip of a well-formed WHEN.
         if (s.searchAllWhenClause()?.condition() is not { } cond) return true;
         using var atCondition = data.Edition.At(cond);
-        var referenced = new bool[keys.Count];
+        var referenced = new Core.ComparisonOperandContext?[keys.Count];
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
             return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenFormat2When.With(table.DisplayName,
@@ -171,7 +171,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// condition-name.</summary>
     private bool CheckConjunct(Core.ComparisonExpressionContext ce, DataItem table,
                                IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
-                               string firstIndex, bool[] referenced)
+                               string firstIndex, Core.ComparisonOperandContext?[] referenced)
     {
         using var atConjunct = data.Edition.At(ce);
         if (ShapeViolation(ce) is { } shape)
@@ -214,7 +214,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>
     private bool CheckKeySide(Core.ComparisonOperandContext operand, DataItem table,
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
-                              string firstIndex, bool[] referenced)
+                              string firstIndex, Core.ComparisonOperandContext?[] referenced)
     {
         using var atOperand = data.Edition.At(operand);
         if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
@@ -253,7 +253,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                         + "referenced by identifier-1\"",
                         WhenOperandKeyShort, y2002: WhenOperandKeyShort, y2014: WhenOperandKeyShort)
                 + $" ({Rule("SR8")}). The KEY phrase declares {KeyList(keys)}.");
-        referenced[pos] = true;
+        referenced[pos] ??= operand;
 
         // §2023:14.9.37.2 Format 2 prints data-name-1 / data-name-2, and §2023:8.4.3.3.3's NOTE says "where data-name-n is used
         // in a general format or syntax rule, then reference-modification is not permitted". The subscript is the
@@ -275,7 +275,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// the same subscript requirement SR8 states for a data-name.</summary>
     private bool CheckConditionNameSide(Core.ComparisonOperandContext operand, DataItem table,
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
-                                        string firstIndex, bool[] referenced)
+                                        string firstIndex, Core.ComparisonOperandContext?[] referenced)
     {
         using var atOperand = data.Edition.At(operand);
         if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
@@ -343,7 +343,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + $" ({Rule("SR9")}). The KEY phrase declares {KeyList(keys)}.");
             return false;
         }
-        referenced[pos] = true;
+        referenced[pos] ??= operand;
 
         // §1985:VI.6.22.3 SR4 puts no subscript rule on a condition-name (only on data-name-1 / data-name-2); the
         // requirement that it be subscripted by the first index-name is §2002:14.8.34.2 SR7 and §2023:14.9.37.3 SR9.
@@ -418,14 +418,15 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// <summary>SR11 — "When a data-name in the KEY phrase … is referenced …, all preceding data-names in that
     /// KEY phrase or their associated condition-names shall also be referenced." The KEY phrase's own order IS
     /// its order of significance (§2023:13.18.38.4 GR3), which is why <see cref="OccursSpec.Keys"/> is ONE ordered
-    /// list rather than a list per direction word.</summary>
-    private bool CheckPrecedingKeys(DataItem table, IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems, bool[] referenced)
+    /// list rather than a list per direction word. The report stands at the reference that requires the others.</summary>
+    private bool CheckPrecedingKeys(DataItem table, IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems, Core.ComparisonOperandContext?[] referenced)
     {
-        int last = -1;
-        for (int i = keys.Count - 1; i >= 0; i--) if (referenced[i]) { last = i; break; }
+        int last = Array.FindLastIndex(referenced, r => r is not null);
+        if (last < 0) return true;
+        using var atReference = data.Edition.At(referenced[last]);
         bool ok = true;
         for (int i = 0; i < last; i++)
-            if (!referenced[i] && keyItems[i] is not null)   // a key that names no item was reported at the OCCURS clause
+            if (referenced[i] is null && keyItems[i] is not null)   // a key that names no item was reported at the OCCURS clause
                 ok &= Key(table, $"the WHEN phrase references the key '{keys[last].Written}' but not the more "
                     + $"significant key '{keys[i].Written}' that precedes it in the KEY phrase; when a key is referenced, "
                     + data.Edition.Edition.Cite("\"all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 "

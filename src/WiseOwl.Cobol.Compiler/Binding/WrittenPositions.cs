@@ -49,13 +49,13 @@ internal static class WrittenPositions
     internal static DiagnosticCursorScope On(this EditionContext edition, BoundBoolExpr? expression) => edition.At(CursorOf(expression));
 
     /// <summary>Position <paramref name="edition"/> at the reference that names <paramref name="place"/> while a rule about it is asked.</summary>
-    internal static DiagnosticCursorScope On(this EditionContext edition, Place? place) => edition.At(CursorOf(place));
+    internal static DiagnosticCursorScope On(this EditionContext edition, Place? place) => edition.At(PlacePositions.CursorOf(place));
 
     /// <summary>Position <paramref name="edition"/> at the operand of <paramref name="argument"/> while a rule about it is asked.</summary>
     internal static DiagnosticCursorScope On(this EditionContext edition, BoundCallArg argument) =>
         edition.At(argument switch
         {
-            { Place: { } place } => CursorOf(place),
+            { Place: { } place } => PlacePositions.CursorOf(place),
             { Address: { } address } => CursorOf(address),
             { ContentBool: { } boolean } => CursorOf(boolean),
             _ => CursorOf(argument.Value),
@@ -69,7 +69,7 @@ internal static class WrittenPositions
     {
         null => default,
         { WrittenAt.Cursor: { IsSet: true } own } => own,
-        BoundFieldOperand field => CursorOf(field.Place),
+        BoundFieldOperand field => PlacePositions.CursorOf(field.Place),
         BoundComputedOperand computed => CursorOf(computed.Expr),
         BoundBoolOperand boolean => CursorOf(boolean.Expr),
         _ => default,
@@ -79,7 +79,7 @@ internal static class WrittenPositions
     {
         null => default,
         { WrittenAt.Cursor: { IsSet: true } own } => own,
-        BoundNumRef reference => CursorOf(reference.Place),
+        BoundNumRef reference => PlacePositions.CursorOf(reference.Place),
         BoundHeldValue held => CursorOf(held.Source),
         _ => default,
     };
@@ -88,16 +88,8 @@ internal static class WrittenPositions
     {
         null => default,
         { WrittenAt.Cursor: { IsSet: true } own } => own,
-        BoundBoolRef reference => CursorOf(reference.Place),
+        BoundBoolRef reference => PlacePositions.CursorOf(reference.Place),
         BoundBoolCall call => CursorOf(call.Call),
-        _ => default,
-    };
-
-    private static DiagnosticCursor CursorOf(Place? place) => place switch
-    {
-        null => default,
-        { WrittenAt.Cursor: { IsSet: true } own } => own,
-        PlaceDecorator decorated => CursorOf(decorated.Inner),
         _ => default,
     };
 }

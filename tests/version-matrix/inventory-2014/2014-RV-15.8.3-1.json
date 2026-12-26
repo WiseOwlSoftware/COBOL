@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.8.3-1",
  "rule-digest": "13cd4d31ab4f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos",
  "test-ref": "conformance:cases/15.7@2002-ACOS-FUNCTION/g2-acos-range-both-arithmetic-modes; conformance:cases/15.8-ACOS/AR-15_8_3-1",
  "notes": "§2014:15.8.3 RV1. The approximation of arccosine lies in [0, pi]: the values at -1, -0.5, 0, 0.5 and 1 and the range tests against pi in both arithmetic modes (g2-acos-range-both-arithmetic-modes, AR-15_8_3-1) change if the branch or a bound is wrong."
 }

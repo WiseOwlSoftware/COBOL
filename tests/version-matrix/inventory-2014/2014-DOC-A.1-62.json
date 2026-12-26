@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-62",
  "rule-digest": "0c49de96047d",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-62; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#OrderTableUnresolved; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-62; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#OrderTableUnresolved; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection; conformance:cases/_unassigned/pb1707-refmod-literal-out-of-range; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported",
  "notes": "§2014:A.1 item 62. Literal reference modification is refused (pb1707); the constant cases with checking on compile and raise at run time (l1)."
 }

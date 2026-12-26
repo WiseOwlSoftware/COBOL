@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.7.4-3",
  "rule-digest": "fa3015c26bc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#ControlDelegates; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FloatControlKey; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportControlEmitter.cs#ControlDelegates; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FloatControlKey; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl",
  "test-ref": "conformance:cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero",
  "notes": "§1985:XIII.3.7.4 GR3 \"The report writer control system (RWCS) tests for a control break by ...\". Observed at 85: -0 and 0 do not break, index and COMP controls and a group compare by kind, and a and A do not break where the program collating sequence makes them equal. After such a change the footing prints the value saved at the last break, as §1985:XIII.4.3.4 GR3 words it. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.16.4-3, GR-13.18.16.4-4, GR-14.9.16.4-3).",
  "next": {

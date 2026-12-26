@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.30.3-6",
  "rule-digest": "db70c872f22b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#TransfersPastRecord; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#TransfersPastRecord",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.30.3-6",
  "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.30.3-6 (docs/CONFORMANCE.md section 8). The rule leaves the bytes beyond the end of the record undefined and says nothing else, so no program output can contradict it (§2014:14.9.30.3 GR6); the bytes within the record come back by the other rules of RELEASE and RETURN. WiseOwl COBOL documents its own result (section 3, D-WRT1), and pb322_release_short_record_fixed_sd pins it. That shows the choice, not the rule. retired-witness: conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd (it pins the documented choice for a result the rule leaves undefined)"
 }

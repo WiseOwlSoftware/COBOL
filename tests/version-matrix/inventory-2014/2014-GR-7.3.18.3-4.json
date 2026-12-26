@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.18.3-4",
  "rule-digest": "9e1b80626d2c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#PropagationReturn",
  "test-ref": "conformance:cases/7.3.21-PROPAGATE/GR-7_3_21_4-4",
  "notes": "With a default of ON the callee's fatal EC-SIZE returns to main and 'BACK IN MAIN' prints (probed by prefixing >>PROPAGATE ON); the default OFF ends the run. l1c21_propagate_default_off cannot fail: its condition is nonfatal. GR-7_3_21_4-4 is accepted from 2002, so it shows the rule at 2014."
 }

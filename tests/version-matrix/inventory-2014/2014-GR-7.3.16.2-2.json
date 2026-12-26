@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.16.2-2",
  "rule-digest": "c7fbe9db35ec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Process; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply",
  "test-ref": "conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed",
  "notes": "Same text as 2002 and 2023; a listing is produced on request, so GR1's condition holds. A default of OFF would leave the lines before the first LISTING OFF unlisted. Listing2014Tests compiles at --std 2014 with a listing; its 7 methods passed on the rerun-2014 test build."
 }

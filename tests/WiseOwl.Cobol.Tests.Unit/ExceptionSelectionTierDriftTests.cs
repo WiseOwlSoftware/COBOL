@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// <b>THE §2023:14.9.49.4 GR3 SELECTION TIERS ARE DECIDED ONCE AND RENDERED ONCE.</b> §2023:14.9.28.4 GR17
 /// makes a Format-3 PERFORM's WHEN match the USE rule ("The rules for determining a match are specified in General rules 3a
-/// to 3g of the USE statement"), and the code generator wrote the tier tests twice: <c>EcEmitter.EmitDispatchSelector</c> for
+/// to 3g of the USE statement"), and the code generator wrote the tier tests twice: <c>DeclarativeDispatchEmitter.EmitDispatchSelector</c> for
 /// USE Format 3 and <c>ControlFlowEmitter.ClassifyOperand</c> for the WHEN operands, the second kept equal to the first by a
 /// comment, and the two disagreed about a name the catalog does not resolve. The tier is the bound operand's
 /// (<see cref="BoundExceptionSelector.Tier"/>, one type for both operand lists) and the C# test is

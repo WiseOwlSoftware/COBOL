@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// SEPARATE flag from <c>IntegerDigits == 0</c> deliberately: an all-fraction receiver such as <c>PIC V9(9)</c>
 /// also has no integer digits, but it does have a scale that defines a quantization, and only a genuinely
 /// receiver-less render may keep the float family's value in binary64
-/// (<c>IntrinsicRenderer.RenderFloat</c> / <c>NumericRenderer.Power</c>).
+/// (<c>Binary64FunctionRenderer.RenderFloat</c> / <c>NumericRenderer.Power</c>).
 /// </param>
 /// <param name="FloatEdited">
 /// True when the resultant identifier is a FLOATING-POINT numeric-edited item (data-model design D21). Such a receiver has NO fixed fraction scale for the ROUNDED transfer — the result normalizes
@@ -248,7 +248,7 @@ internal readonly record struct ReceiverContext(
     /// <summary>
     /// ⛔ THE ONE PLACE a NATIVE-arithmetic float value's LANDING is decided — WHETHER it is quantized into the
     /// fixed-point <c>Int128</c> lane at all, and when it is, at which SCALE and with which ROUNDING MODE. The §2023:15.4.1 float-intrinsic family
-    /// (<c>IntrinsicRenderer.RenderFloatNative</c>) and native <c>**</c> (<c>NumericRenderer.Power</c>) are its
+    /// (<c>Binary64FunctionRenderer.RenderFloatNative</c>) and native <c>**</c> (<c>NumericRenderer.Power</c>) are its
     /// two consumers, and they must agree because one returned value must not land two ways.
     /// <para>
     /// <paramref name="finalTransfer"/> is the caller's <c>NumericRenderer.Outermost</c> — TRUE exactly when the
@@ -354,7 +354,7 @@ internal readonly record struct ReceiverContext(
 /// fixed-point resultant's scale and mode or keep the binary64 (there is no third, a clamp to a function's
 /// codomain). A method returning a bare <c>(scale, mode)</c> pair leaves "do not quantize at all" nowhere to
 /// live, so BOTH consumers would write the receiver-shape half of the rule out again for themselves —
-/// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>IntrinsicRenderer.RenderFloatNative</c> and
+/// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>Binary64FunctionRenderer.RenderFloatNative</c> and
 /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> — and neither
 /// of those two copies would learn about the nested case. <c>Quantize</c> is what makes the NEXT consumer inherit
 /// the whole rule instead of half of it; <c>FloatLandingModeDriftTests</c> holds that true.</para>

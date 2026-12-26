@@ -47,7 +47,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
         }
         if (fault is StrongTypeModel.DataPointerStoreFault.SenderRestricted)
         {
-            using var atReceiver = ctx.Edition.On(receiver);
+            using var atReceiver = ctx.Edition.On(implicitSet is null ? receiver : null);   // the statement writes no receiver of an implicit SET
             RejectRestriction(implicitSet ?? $"'{receiverText}'",
                 $"{(addressSender ? $"ADDRESS OF '{senderText}'" : $"'{senderText}'")} is a RESTRICTED "
                 + $"data-pointer of type '{sourceRestriction}' "

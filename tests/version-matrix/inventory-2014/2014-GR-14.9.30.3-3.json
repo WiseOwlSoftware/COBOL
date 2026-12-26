@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.30.3-3",
  "rule-digest": "9e0db4f00a19",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/l1_release_same_record_area; conformance:cases/14.9.32-RELEASE/pb1195_released_record_also_available_out_of_line",
  "notes": "Arms: with SAME RECORD AREA the released record is still readable and is also the other file's record (SRT-REC and OUT-REC lines); without it the content is unavailable, nothing to observe. §2014:14.9.30.3 GR3."
 }

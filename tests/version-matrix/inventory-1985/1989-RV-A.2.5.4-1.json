@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.5.4-1",
  "rule-digest": "43a48359a921",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
  "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
  "notes": "§1989:A.2.5.4 RV1 \"The returned value is the approximation of the arccosine of argument-1 and is greater ...\" -1, -.5, 0, .25, .999999, 1 within 1E-8 of the arccosine, ACOS (1) exactly 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

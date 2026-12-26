@@ -85,7 +85,7 @@ public sealed class HtmlListingRendererTests
         var page = Page(document);
         foreach (var line in document.Lines)
         {
-            var row = ById(page, HtmlListingRenderer.LineId(line.Number));
+            var row = ById(page, HtmlAnchors.LineId(line.Number));
             Assert.Equal(line.Replacement == ListingReplacement.DateCompiled ? line.Replaced : line.Text, Span(row, "tx"));
             // The file line is printed only where it differs from the listing number.
             Assert.Equal(line.FileLine == line.Number ? "" : line.FileLine.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -104,11 +104,11 @@ public sealed class HtmlListingRendererTests
     {
         var document = JsonListingWriterTests.EveryMember();
         var page = Page(document);
-        var inclusion = ById(page, HtmlListingRenderer.InclusionId(1));
+        var inclusion = ById(page, HtmlAnchors.InclusionId(1));
         Assert.Equal("details", inclusion.Name.LocalName);
         Assert.NotNull(inclusion.Attribute("open"));
         Assert.StartsWith("COPY REC OF LIB -> lib/REC.cpy (depth 1)", inclusion.Element("summary")!.Value, StringComparison.Ordinal);
-        var line3 = ById(page, HtmlListingRenderer.LineId(3));
+        var line3 = ById(page, HtmlAnchors.LineId(3));
         var run = line3.Parent!;
         Assert.Equal("details", run.Name.LocalName);
         Assert.Null(run.Attribute("open"));
@@ -116,7 +116,7 @@ public sealed class HtmlListingRendererTests
         Assert.Same(inclusion, run.Parent);
         Assert.True(HasClass(line3, "off"));
         foreach (int number in new[] { 1, 2, 4 })
-            Assert.DoesNotContain(ById(page, HtmlListingRenderer.LineId(number)).Ancestors(), e => e.Name.LocalName == "details");
+            Assert.DoesNotContain(ById(page, HtmlAnchors.LineId(number)).Ancestors(), e => e.Name.LocalName == "details");
     }
 
     /// <summary>A suppressed inclusion (§2023:7.2.3.4 GR4: the library text is not listed) is a collapsed block; an inclusion whose
@@ -129,7 +129,7 @@ public sealed class HtmlListingRendererTests
         {
             Inclusions = [document.Inclusions[0] with { Suppress = true }, document.Inclusions[1]],
         };
-        var inclusion = ById(Page(document), HtmlListingRenderer.InclusionId(1));
+        var inclusion = ById(Page(document), HtmlAnchors.InclusionId(1));
         Assert.Null(inclusion.Attribute("open"));
         Assert.EndsWith(" SUPPRESS", inclusion.Element("summary")!.Value, StringComparison.Ordinal);
     }
@@ -143,14 +143,14 @@ public sealed class HtmlListingRendererTests
         var document = JsonListingWriterTests.EveryMember();
         var page = Page(document);
         var diagnostic = document.Diagnostics[0];
-        var anchored = ById(page, HtmlListingRenderer.DiagnosticId(diagnostic.Id));
+        var anchored = ById(page, HtmlAnchors.DiagnosticId(diagnostic.Id));
         Assert.Equal($"==> error {diagnostic.Code} (col {diagnostic.Column}): {diagnostic.Message}", anchored.Value);
-        var line = ById(page, HtmlListingRenderer.LineId(diagnostic.Line!.Value));
+        var line = ById(page, HtmlAnchors.LineId(diagnostic.Line!.Value));
         Assert.Same(line, anchored.ElementsBeforeSelf().Last());
         Assert.True(HasClass(line, "hasdg"));
         Assert.Equal(document.Lines[0].Text[diagnostic.Column!.Value - 1].ToString(), line.Descendants("mark").Single().Value);
-        var summary = ById(page, HtmlListingRenderer.SectionId(ListingSection.Diagnostics));
-        Assert.Contains(summary.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlListingRenderer.DiagnosticId(diagnostic.Id));
+        var summary = ById(page, HtmlAnchors.SectionId(ListingSection.Diagnostics));
+        Assert.Contains(summary.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlAnchors.DiagnosticId(diagnostic.Id));
         var unplaced = summary.Descendants("tr").Single(tr => tr.Value.Contains(document.Diagnostics[1].Code, StringComparison.Ordinal));
         Assert.Empty(unplaced.Descendants("a"));
         Assert.Equal("-", unplaced.Elements("td").First().Value);
@@ -168,7 +168,7 @@ public sealed class HtmlListingRendererTests
             Lines = [document.Lines[0] with { Text = Text }, .. document.Lines.Skip(1)],
             Diagnostics = [document.Diagnostics[0] with { Column = 5 }, document.Diagnostics[1]],
         };
-        var line = ById(Page(document), HtmlListingRenderer.LineId(1));
+        var line = ById(Page(document), HtmlAnchors.LineId(1));
         Assert.Equal("X", line.Descendants("mark").Single().Value);
         Assert.Equal(Text, Span(line, "tx"));
     }
@@ -182,7 +182,7 @@ public sealed class HtmlListingRendererTests
         var document = JsonListingWriterTests.EveryMember();
         var page = Page(document);
         var line = document.Lines[3];
-        var row = ById(page, HtmlListingRenderer.LineId(line.Number));
+        var row = ById(page, HtmlAnchors.LineId(line.Number));
         var after = row.ElementsAfterSelf().ToList();
         Assert.Equal(line.Replaced!.Split('\n'), after.Where(e => HasClass(e, "rp")).Select(e => Span(e, "tx")));
         Assert.Equal("DISPLAY: " + document.Displays.Single().Text, after.Single(e => HasClass(e, "dsp")).Value);
@@ -224,21 +224,21 @@ public sealed class HtmlListingRendererTests
         var rows = page.Descendants("table").Where(t => HasClass(t, "il")).SelectMany(t => t.Descendants("tr")).ToList();
         Assert.Equal(instructions, rows.Count(tr => !HasClass(tr, "rg")));
         Assert.Equal(ranges.Sum(r => r.Regions?.Count ?? 0), rows.Count(tr => HasClass(tr, "rg")));
-        var code = ById(page, HtmlListingRenderer.SectionId(ListingSection.ObjectCode));
+        var code = ById(page, HtmlAnchors.SectionId(ListingSection.ObjectCode));
         Assert.Empty(code.Descendants("table"));
         for (int i = 1; i <= ranges.Count; i++)
         {
-            var block = ById(page, HtmlListingRenderer.RangeId(i));
+            var block = ById(page, HtmlAnchors.RangeId(i));
             Assert.Equal("details", block.Name.LocalName);
-            Assert.Equal(HtmlListingRenderer.LineId(ranges[i - 1].Line), ((XElement)block.Parent!.Nodes().TakeWhile(n => n != block).OfType<XElement>()
+            Assert.Equal(HtmlAnchors.LineId(ranges[i - 1].Line), ((XElement)block.Parent!.Nodes().TakeWhile(n => n != block).OfType<XElement>()
                 .Last(e => HasClass(e, "ln"))).Attribute("id")!.Value);
             Assert.Equal(ranges[i - 1].Instructions?.Count ?? 0, block.Descendants("tr").Count(tr => !HasClass(tr, "rg")));
-            Assert.Contains(code.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlListingRenderer.RangeId(i));
+            Assert.Contains(code.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlAnchors.RangeId(i));
         }
 
         var noSource = document with { Lines = [], Displays = [], Sections = [.. document.Sections.Where(s => s.Section != ListingSection.Source)] };
         var withoutSource = Page(noSource);
-        var codeAlone = ById(withoutSource, HtmlListingRenderer.SectionId(ListingSection.ObjectCode));
+        var codeAlone = ById(withoutSource, HtmlAnchors.SectionId(ListingSection.ObjectCode));
         Assert.Equal(instructions, codeAlone.Descendants("table").Where(t => HasClass(t, "il")).Sum(t => t.Descendants("tr").Count(tr => !HasClass(tr, "rg"))));
         Assert.Equal(ranges[0].Instructions!.Select(x => x.OpCode),
             codeAlone.Descendants("tr").Where(tr => !HasClass(tr, "rg")).Select(tr => tr.Elements("td").ElementAt(1).Value));
@@ -267,10 +267,10 @@ public sealed class HtmlListingRendererTests
         Assert.DoesNotContain(display.Ancestors("details"), d => d.Attribute("open") is null);
         Assert.Contains(TextListingRenderer.DisplayText(document.Displays[0]),
             ListingRendering.Text(document, new ListingRequest()), StringComparison.Ordinal);
-        var first = ById(page, HtmlListingRenderer.InclusionId(1));
-        Assert.Same(first, ById(page, HtmlListingRenderer.LineId(3)).Parent);
+        var first = ById(page, HtmlAnchors.InclusionId(1));
+        Assert.Same(first, ById(page, HtmlAnchors.LineId(3)).Parent);
         Assert.Null(first.Attribute("open"));
-        var continued = ById(page, HtmlListingRenderer.LineId(5)).Parent!;
+        var continued = ById(page, HtmlAnchors.LineId(5)).Parent!;
         Assert.NotSame(first, continued);
         Assert.True(HasClass(continued, "sup"));
         Assert.Null(continued.Attribute("open"));
@@ -299,8 +299,8 @@ public sealed class HtmlListingRendererTests
                 Shared(((XElement)term.NextNode!).Value);
             foreach (var section in page.Descendants("section"))
             {
-                bool source = (string?)section.Attribute("id") == HtmlListingRenderer.SectionId(ListingSection.Source);
-                bool summary = (string?)section.Attribute("id") == HtmlListingRenderer.SectionId(ListingSection.Diagnostics);
+                bool source = (string?)section.Attribute("id") == HtmlAnchors.SectionId(ListingSection.Source);
+                bool summary = (string?)section.Attribute("id") == HtmlAnchors.SectionId(ListingSection.Diagnostics);
                 Shared(section.Element("h2")!.Value);
                 foreach (var note in section.Descendants("p").Where(p => !p.Ancestors("details").Any()))
                 {
@@ -341,17 +341,17 @@ public sealed class HtmlListingRendererTests
     {
         var document = JsonListingWriterTests.EveryMember();
         var page = Page(document);
-        var margin = ById(page, HtmlListingRenderer.LineId(1)).Elements("a").Single(a => (string?)a.Attribute("class") == "mg");
-        Assert.Equal("#" + HtmlListingRenderer.DataItemId(document.Lines[0].Margin!.Item!.Value), (string?)margin.Attribute("href"));
+        var margin = ById(page, HtmlAnchors.LineId(1)).Elements("a").Single(a => (string?)a.Attribute("class") == "mg");
+        Assert.Equal("#" + HtmlAnchors.DataItemId(document.Lines[0].Margin!.Item!.Value), (string?)margin.Attribute("href"));
         Assert.Equal("OFF=0 LEN=5 DISPLAY", margin.Value);
-        var renames = ById(page, HtmlListingRenderer.DataItemId(2));   // REDEFINES #1, RENAMES #1 THRU #1
-        Assert.Equal(3, renames.Descendants("a").Count(a => (string?)a.Attribute("href") == "#" + HtmlListingRenderer.DataItemId(1)));
-        var file = ById(page, HtmlListingRenderer.FileEntryId(1));     // LINE 1, RECORDS 1, RECORD KEY REC (#1), ALTERNATE KEY N (#2), REPORTS #7
+        var renames = ById(page, HtmlAnchors.DataItemId(2));   // REDEFINES #1, RENAMES #1 THRU #1
+        Assert.Equal(3, renames.Descendants("a").Count(a => (string?)a.Attribute("href") == "#" + HtmlAnchors.DataItemId(1)));
+        var file = ById(page, HtmlAnchors.FileEntryId(1));     // LINE 1, RECORDS 1, RECORD KEY REC (#1), ALTERNATE KEY N (#2), REPORTS #7
         Assert.Equal(["#L1", "#M1", "#M1", "#M2", "#M7"], file.Descendants("a").Select(a => (string)a.Attribute("href")!));
-        var objectMap = ById(page, HtmlListingRenderer.SectionId(ListingSection.ObjectMap));
-        Assert.Contains(objectMap.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlListingRenderer.MethodId(2));
-        var statistics = ById(page, HtmlListingRenderer.SectionId(ListingSection.Statistics));
-        Assert.Equal(2, statistics.Descendants("a").Count(a => (string?)a.Attribute("href") == "#" + HtmlListingRenderer.LineId(4)));
+        var objectMap = ById(page, HtmlAnchors.SectionId(ListingSection.ObjectMap));
+        Assert.Contains(objectMap.Descendants("a"), a => (string?)a.Attribute("href") == "#" + HtmlAnchors.MethodId(2));
+        var statistics = ById(page, HtmlAnchors.SectionId(ListingSection.Statistics));
+        Assert.Equal(2, statistics.Descendants("a").Count(a => (string?)a.Attribute("href") == "#" + HtmlAnchors.LineId(4)));
     }
 
     /// <summary>Each section the document holds is a block in the order every renderer presents them (<see cref="ListingSections.Order"/>),
@@ -363,10 +363,10 @@ public sealed class HtmlListingRendererTests
         var page = Page(document);
         var blocks = page.Descendants("section").ToList();
         var expected = ListingSections.Order.Where(s => document.Sections.Any(status => status.Section == s)).ToList();
-        Assert.Equal(expected.Select(HtmlListingRenderer.SectionId), blocks.Select(b => (string)b.Attribute("id")!));
+        Assert.Equal(expected.Select(HtmlAnchors.SectionId), blocks.Select(b => (string)b.Attribute("id")!));
         Assert.Equal(expected.Select(ListingSections.Title), blocks.Select(b => b.Element("h2")!.Value));
         foreach (var status in document.Sections.Where(s => !s.Produced))
-            Assert.Equal("Not produced: " + status.Reason, ById(page, HtmlListingRenderer.SectionId(status.Section)).Element("p")!.Value);
+            Assert.Equal("Not produced: " + status.Reason, ById(page, HtmlAnchors.SectionId(status.Section)).Element("p")!.Value);
     }
 
     /// <summary>⛔ A NAME ON A SOURCE LINE IS A LINK, FOR EVERY KIND OF NAME (DESIGN-listing.md sections 6.7.1 and 7.2): each reference a
@@ -424,12 +424,12 @@ public sealed class HtmlListingRendererTests
         foreach (var symbol in symbols)
         {
             string expected = symbol.References.FirstOrDefault(r => r.Use == ListingUse.Defined)?.Line is { } line
-                ? "#" + HtmlListingRenderer.LineId(line)
-                : "#" + HtmlListingRenderer.SymbolId(symbol.Id);
+                ? "#" + HtmlAnchors.LineId(line)
+                : "#" + HtmlAnchors.SymbolId(symbol.Id);
             // Every name the source writes of the symbol is one link, to its definition, over the word as written.
             foreach (var use in symbol.References.Where(r => r.Use != ListingUse.Defined && r.Column is not null))
             {
-                var row = ById(page, HtmlListingRenderer.LineId(use.Line!.Value));
+                var row = ById(page, HtmlAnchors.LineId(use.Line!.Value));
                 var links = row.Descendants("a").Where(a => (string?)a.Attribute("class") == "nm").ToList();
                 var match = links.Where(a => a.Value == symbol.Name).ToList();
                 Assert.True(match.Count >= 1, $"{symbol.Kind}: no link over {symbol.Name} on line {use.Line}");
@@ -437,14 +437,14 @@ public sealed class HtmlListingRendererTests
             }
         }
         // The symbol with no listed definition links to its row, and the row exists.
-        var implicitLink = Assert.Single(ById(page, HtmlListingRenderer.LineId(implicitOn)).Descendants("a"), a => (string?)a.Attribute("class") == "nm");
-        Assert.Equal("#" + HtmlListingRenderer.SymbolId(implicitId), (string?)implicitLink.Attribute("href"));
-        Assert.NotNull(ById(page, HtmlListingRenderer.SymbolId(implicitId)));
+        var implicitLink = Assert.Single(ById(page, HtmlAnchors.LineId(implicitOn)).Descendants("a"), a => (string?)a.Attribute("class") == "nm");
+        Assert.Equal("#" + HtmlAnchors.SymbolId(implicitId), (string?)implicitLink.Attribute("href"));
+        Assert.NotNull(ById(page, HtmlAnchors.SymbolId(implicitId)));
         // Each row lists the definition and then every reference as a link to its line, in the document's order.
         foreach (var symbol in symbols.Where(s => s.Kind != ListingSymbolKind.CopyMember))
         {
-            var row = ById(page, HtmlListingRenderer.SymbolId(symbol.Id));
-            var expectedLinks = symbol.References.Where(r => r.Line is not null).Select(r => "#" + HtmlListingRenderer.LineId(r.Line!.Value)).ToList();
+            var row = ById(page, HtmlAnchors.SymbolId(symbol.Id));
+            var expectedLinks = symbol.References.Where(r => r.Line is not null).Select(r => "#" + HtmlAnchors.LineId(r.Line!.Value)).ToList();
             Assert.Equal(expectedLinks, row.Descendants("a").Select(a => (string)a.Attribute("href")!).ToList());
         }
         // Every link of the page lands on an element it holds.
@@ -465,7 +465,7 @@ public sealed class HtmlListingRendererTests
             Lines = [document.Lines[0] with { Text = Text, Diagnostics = [] }, .. document.Lines.Skip(1)],
         };
         var page = Page(document);
-        Assert.Equal(Text, Span(ById(page, HtmlListingRenderer.LineId(1)), "tx"));
+        Assert.Equal(Text, Span(ById(page, HtmlAnchors.LineId(1)), "tx"));
         Assert.Empty(page.Descendants("b"));
         Assert.StartsWith("a\"<b>.cob", page.Descendants("title").Single().Value, StringComparison.Ordinal);
     }

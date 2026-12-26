@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.9.4-9",
  "rule-digest": "c25b30fc450e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitNotPhrase",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
  "notes": "§1985:IX.4.9.4 GR9: INVALID KEY and NOT INVALID KEY branches of WRITE taken as the outcome asks. The code location is that of the linked rule (GR-14.9.51.4-15, GR-9.1.14-2, GR-9.1.14-3, GR-9.1.14-L2.2).",
  "next": {

@@ -207,6 +207,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
                         ExternalizedNames.FormInEdition(value, ctx.Edition.Edition.Year), RenamedFunctionPrototypes()) : null,
                     idName.Place, null, idName.Place is null ? [] : RenamedFunctionPrototypes())
                 : null;
+        if (RefusedAsNeither(operand!, site, wordWritten, "FUNCTION", DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule2)) return null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A reference with no place has its message already, or is a shape the caller's statement is unsupported for.
         var nameAnswer = host.Operand.ResolveSending(operand!);
@@ -284,24 +285,33 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
                 ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition), ProgramAddressRule3);
             return null;
         }
-        // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
-        // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
-        if (host.Operand.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
-        {
-            if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
-            if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report
-            ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NeitherProgramPrototypeNameDeclaredRepository, site, wordWritten,
-                ProgramAddressRule3);
-            return null;
-        }
+        if (RefusedAsNeither(operandRef!, site, wordWritten, "PROGRAM", DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule3)) return null;
+        // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a). A reference in error has the resolver's one report. ──
+        if (host.Operand.ResolveSending(operandRef!).PlaceOrReported(ctx.Edition) is not { } namePlace) return null;
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
                 DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule1))
             return null;
         return new BoundProgramAddress(null, namePlace, null);
     }
 
+    /// <summary>⛔ A WORD THAT NAMES NEITHER WHAT THE FORMAT OF AN ADDRESS-IDENTIFIER ADMITS HAS ONE REPORT, OF BOTH READINGS: a prototype specified in
+    /// the REPOSITORY paragraph (<paramref name="prototypeRule"/>: §2023:8.4.3.12.3 SR2, §2023:8.4.3.13.3 SR3) or identifier-1 (SR1). The resolver
+    /// is not asked, because "'X' is not defined … declare the item" would name the second reading alone. A reference that can only be
+    /// identifier-1, and one to a data item, is the resolver's to refuse (<see cref="NameResolution.NamesNoDataItem"/>). True having reported.</summary>
+    /// <param name="kind">The word of the format before the operand, PROGRAM or FUNCTION.</param>
+    private bool RefusedAsNeither(Core.DataReferenceContext operand, string site, string word, string kind, DiagnosticDescriptor code, string prototypeRule)
+    {
+        if (!ctx.Refs.Names.NamesNoDataItem(operand)) return false;
+        ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.NeitherPrototypeNameDeclaredRepository.For(code), site, word, kind,
+            kind.ToLowerInvariant(), prototypeRule);
+        return true;
+    }
+
     /// <summary>The identifier-1 rule of a function-address-identifier at the edition in force (the format is COBOL-2014's).</summary>
     private string FunctionAddressRule1 => ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1");
+
+    /// <summary>The function-prototype-name-1 rule of a function-address-identifier at the edition in force.</summary>
+    private string FunctionAddressRule2 => ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2");
 
     /// <summary>The identifier-1 rule of a program-address-identifier at the edition in force.</summary>
     private string ProgramAddressRule1 => ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR1", "§2023:8.4.3.13.3 SR1", y2014: "§2014:8.4.2.13.2 SR1");

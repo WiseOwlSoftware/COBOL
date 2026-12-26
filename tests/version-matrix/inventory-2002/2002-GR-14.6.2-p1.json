@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.2-p1",
  "rule-digest": "a4d071a843bb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set; conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked",
  "notes": "Own verdict from the read lineage-reads-2002/x-42.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.14-1, witnessed at 2002 by the cases test-ref names. The read: 1985 ties the invalid key condition to I-O status class 2 the same way (relative and indexed I-O status item 3; those rows are KEPT to GR-9.1.14-1). 1985 has no invalid key for sequential or sort files either. Cited: §2002:14.6.2 p1."
 }

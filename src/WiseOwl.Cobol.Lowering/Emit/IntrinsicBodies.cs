@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-// ⛔ THE RUNTIME BODIES THE INTRINSIC RENDERER EMITS ARE NAMED HERE, THROUGH nameof. The catalog row names no
-// runtime member: IntrinsicRenderer's arms are keyed on the function (an IntrinsicFunction) and pass one of these constants to
+// ⛔ THE RUNTIME BODIES THE FUNCTION RENDERERS EMIT ARE NAMED HERE, THROUGH nameof. The catalog row names no
+// runtime member: the recipe table (FunctionRecipes) is keyed on the function (an IntrinsicFunction), and its rows pass one of these constants to
 // the IntrinsicNodes builders (Body, Date, Locale, Ec), so a renamed or deleted body breaks the build in this file, and the reachability census
 // sees exactly the bodies a program can reach. These are the intrinsic entries of the one runtime-member catalogue
 // DESIGN-architecture-review §8.3 (9) names RuntimeMembers.
@@ -234,7 +234,7 @@ internal static class DateBody
     internal static readonly RuntimeBody YearToYyyy = new(nameof(DateTimeFunctions), nameof(DateTimeFunctions.YearToYyyy));
 }
 
-/// <summary>The names of the <c>CobolLocale</c> bodies (the LOCALE functions and the locale case maps) <c>IntrinsicRenderer</c> emits, each anchored here.</summary>
+/// <summary>The names of the <c>CobolLocale</c> bodies (the LOCALE functions and the locale case maps) the function renderers emit, each anchored here.</summary>
 internal static class LocaleBody
 {
     internal const string Compare = nameof(CobolLocale.Compare);
@@ -246,7 +246,7 @@ internal static class LocaleBody
     internal const string UpperCase = nameof(CobolLocale.UpperCase);
 }
 
-/// <summary>The names of the <c>EcFunctions</c> reads (the last-exception functions) <c>IntrinsicRenderer</c> emits, each anchored here.</summary>
+/// <summary>The names of the <c>EcFunctions</c> reads (the last-exception functions) the function renderers emit, each anchored here.</summary>
 internal static class EcBody
 {
     internal const string File = nameof(EcFunctions.File);

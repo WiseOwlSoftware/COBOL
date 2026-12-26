@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ROLLBACK statements, and the end of an instance that retires the clause. The run unit's half is
 /// <c>WiseOwl.Cobol.Runtime.IO.TransactionControl</c>, reached through <c>CobolFile</c>.
 /// <para><b>The data items.</b> <c>__CommitItems</c> answers where each item the clause saves (<see cref="ApplyCommitModel.Items"/>) is at that moment: the
-/// area it occupies in its storage cell, which an argument of a CALL states too (<see cref="CallEmitter.ArgumentAreaNode"/>). The run unit keeps the one saved state
+/// area it occupies in its storage cell, which an argument of a CALL states too (<see cref="ArgumentFacts.ArgumentAreaNode"/>). The run unit keeps the one saved state
 /// (<c>SavedDataItems</c>), so nothing of the content is the element's.</para>
 /// </summary>
-internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter seqIo, CallEmitter call)
+internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter seqIo, ArgumentFacts facts)
 {
     private ApplyCommitModel? Clause => ctx.Data.ApplyCommit;
 
@@ -69,7 +69,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' has no place");
         if (ctx.Element.Formals.FirstOrDefault(f => f.CarrierResident && ReferenceEquals(f.Item, item)) is { } formal)
         {
-            var at = (formal.KeepsArgumentArea ? call.ArgumentAreaNode(place) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null);
+            var at = (formal.KeepsArgumentArea ? facts.ArgumentAreaNode(place) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null);
             var carrier = ActivatedFormalEmitter.CarrierPointer(b, tree, formal, ctx.Element.FormalCrossings[formal]);
             bool bits = item.Pic is { Usage: Usage.Bit };
             return item.IsAnyLength && !bits
@@ -79,7 +79,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         }
         bool inFormal = subject.Occurrence.Arity == 0 && !ReferenceEquals(item, item.Root)
             && ctx.Element.Formals.Any(f => f.IsArea && ReferenceEquals(f.Item, item.Root));
-        var area = call.ArgumentAreaNode(inFormal ? places.Of(item.Root)! : place)
+        var area = facts.ArgumentAreaNode(inFormal ? places.Of(item.Root)! : place)
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' is in no storage cell");
         return b.Call(RuntimeRefs.CommitItem.Area, null, area, I(inFormal ? item.ClassOffset : 0), I(width), I(inFormal ? item.ClassDynOrdinal : 0), I(components),
             b.Constant(Flag, subject.OfContainer), b.Constant(Flag, item.Section is EntrySection.Linkage));

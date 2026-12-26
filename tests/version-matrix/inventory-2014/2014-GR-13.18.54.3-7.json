@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-7",
  "rule-digest": "978890a91550",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#SumAddition",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSumEmitter.cs#SumAddition",
  "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum01_sum_cd_addends_timing-ws; conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.54-SUM/pb8481_report_sum_subscript_varying; conformance:wiseowl/cases/13.18.54-SUM/pb9110_or_page_heading_sum_reset; conformance:cases/13.18.54-SUM/pb4552_report_sum_upon_reset_rounded",
  "notes": "§2014:13.18.54.3 GR7. a) different group (TE/TF lines), c)1 no UPON (TA), c)2 UPON (TB), repeated addends (TC) and repeated UPON detail (TD): each total would change. b) same group, summed before printing: the ROWT column of the rolled_repeating DET lines (006, 060)."
 }

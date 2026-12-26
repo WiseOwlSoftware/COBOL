@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-8",
  "rule-digest": "21a4843694f8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInvoke",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/UniversalObjectEmitter.cs#EmitUniversalInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindInvoke",
  "test-ref": "conformance:cases/8.3.3.5-National-literals/pb1136_invoke_selector_forms; conformance:cases/14.9.23-INVOKE/pb1136-invoke-identifier-2-boolean; conformance:cases/14.9.23-INVOKE/pb850-invoke-identifier-2-national-edited",
  "notes": "§2014:14.9.22.2 SR8. Arms: alphanumeric and national items accepted, groups included (selector_forms lines); another category refused (boolean, national-edited: COBOL0866). Positive header needs 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

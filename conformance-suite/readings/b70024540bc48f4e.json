@@ -3,5 +3,5 @@
   {"id": "rule", "text": "specified in the REPOSITORY paragraph: a function that the paragraph does not specify is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-a-prototype", "text": "a function prototype: a function that the REPOSITORY paragraph specifies as INTRINSIC is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_4_2_12_2-2", "test-digest": "b0a837de9638fab2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_12_2-2", "test-digest": "f16e60c4efa03085", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "function-address-of-an-intrinsic-function", "test-digest": "8eeb035fcee7dda6", "shows": ["not-a-prototype"], "how": "read", "reader": "opus"}]}

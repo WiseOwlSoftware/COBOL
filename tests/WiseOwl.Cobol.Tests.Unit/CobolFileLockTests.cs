@@ -633,7 +633,7 @@ public sealed class CobolFileLockTests : IDisposable
     /// §2023:9.1.15 GR1 makes that mode <i>"exclusive access to a physical file"</i>. The exclusive half is not
     /// observable from a single-threaded COBOL program — no statement of the program's runs between the implicit
     /// OPEN and the implicit CLOSE — so it is pinned HERE, on the very call
-    /// <c>SortEmitter.EmitImplicitOpen</c> renders.
+    /// <c>SortTransferEmitter.EmitImplicitOpen</c> renders.
     /// <para>The CONTROL arm is a plain <c>OpenOutput</c>, which an implicit open must not render: it leaves the
     /// connector's sharing mode at §2023:9.1.15's undetermined implementor default, under which
     /// <see cref="Table19.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
@@ -664,7 +664,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.Close("GB");
         CobolFile.Close("GA");
 
-        // SUBJECT — the rendering GR15 a) names, argument for argument as SortEmitter emits it.
+        // SUBJECT — the rendering GR15 a) names, argument for argument as SortTransferEmitter emits it.
         TwoSharers();
         CobolFile.OpenShared("GA", FileOpenMode.Output, hasSharingOverride: true, FileSharing.NoOther,
             FileRetryKind.None, 0, tape: OpenTapePhrase.None, host, assignDynamic: false, page: null);
