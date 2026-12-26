@@ -1,17 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_6_2-4
-      *> rules: [2014-SR-12.4.6.2-4]
-      *> accept: [2014]
+      *> rules: [2014-SR-12.4.6.2-4, 2002-SR-12.3.6.2-4,
+      *>    SR-12.4.6.4.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.6.2 SR4 (SAME clause). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r10 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> Witness for 2014-SR-12.4.6.2-4: a sort-merge-area SAME clause
-      *> over files of three organizations and access modes (2014).
+      *> §2014:12.4.6.2 SR4 (§2002:12.3.6.2 SR4, §2023:12.4.6.4.3 SR4):
+      *> "The files specified in a given SAME clause need not all have
+      *> the same organization or access."
+      *> The sort-merge-area format names, beside its sort file, a
+      *> sequential file, a relative file of random access and an
+      *> indexed file of dynamic access.
+      *> Fails if the clause is refused for files that differ in either.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMESR4S.
        ENVIRONMENT DIVISION.

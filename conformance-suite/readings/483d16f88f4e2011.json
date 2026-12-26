@@ -8,7 +8,7 @@
   {"id": "format-4", "text": "a first key outside the table and a later key that is the subject are refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."},
   {"id": "subsequent-outside", "text": "a subsequent key, the first of a second KEY phrase, that is outside the table is refused", "observable": "yes", "restricts": "yes"},
   {"id": "subject-as-key-depending-table", "text": "the first data-name-2 is the name of the entry containing the OCCURS clause, in a table of format 2 (OCCURS TO DEPENDING ON): accepted", "observable": "yes", "restricts": "no"},
-  {"id": "subject-as-key-dynamic-table", "text": "the first data-name-2 is the name of the entry containing the OCCURS clause, in a table of format 4 (OCCURS DYNAMIC): accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "subject-as-key-dynamic-table", "text": "the first data-name-2 is the name of the entry containing the OCCURS clause, in a table of format 4 (OCCURS DYNAMIC): accepted", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
   {"test": "c13d-occurs-key-first-outside", "test-digest": "e97a84be0b53ddaf", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-first-outside-control", "test-digest": "6d146bd4ff45d0e7", "shows": [], "how": "read", "reader": "opus"},
@@ -22,6 +22,8 @@
   {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "occurs-key-of-second-phrase-outside-the-table", "test-digest": "777387d5a54a2066", "shows": ["subsequent", "subsequent-outside"], "how": "read", "reader": "opus"},
   {"test": "occurs-key-of-second-phrase-outside-the-table-control", "test-digest": "04118c4497f55f1e", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "occurs-second-key-phrase-names-the-table", "test-digest": "602c11c63b81c7a6", "shows": ["subsequent"], "how": "read", "reader": "opus"},
+  {"test": "occurs-second-key-phrase-names-the-table-control", "test-digest": "8ad934a85fd9f29d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb1018_occurs_key_qualified", "test-digest": "f1e787ec96d40dc4", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"},

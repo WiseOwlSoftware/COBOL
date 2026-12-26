@@ -70,22 +70,16 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private EmitStmt SignalHandlerExit(EmitBuilder b, int owner, HandlerExit exit) =>
         b.Throw(b.New(RuntimeRefs.HandlerExitSignal.New, Const(owner), b.Constant(RuntimeRefs.Types.HandlerExit, (int)exit)));
 
-    /// <summary>EXIT SECTION (§2023:14.9.14.4 GR7): transfer to the unnamed empty paragraph after the section's last paragraph (SectionEndPc+1) from ANY paragraph of the section. When the
-    /// enclosing bounded dispatch was entered with its exit AT the section end (PERFORM SECTION / PERFORM … THRU the section end / SORT-or-USE / the top-level end wall), the section's
-    /// return mechanism must fire — an explicit <c>return __pc</c> that mirrors the bounded loop's at-exit test (which a MID-section EXIT SECTION cannot reach, since <c>__atExit</c> was
-    /// captured for the current pc, not the section end). Otherwise the transfer lands on SectionEndPc+1 exactly as EXIT PARAGRAPH does at a paragraph boundary. The <c>return</c> is
-    /// the section's OWN return mechanism (GR7's "preceding any return mechanisms for that section"), a C# <c>return</c> no lowered container can capture, so it needs no label; it is
-    /// reached only after <c>__pc</c> is set, which is why the assignment is first.</summary>
+    /// <summary>EXIT SECTION (§2023:14.9.14.4 GR7): a transfer to the "unnamed empty paragraph immediately following the last paragraph of the current section, preceding any return
+    /// mechanisms for that section", which has a pc of its own. A range that ends with the section (a PERFORM of it or THRU it, a SORT, MERGE or USE procedure, the source element) has
+    /// that pc as its exit, so its return follows from the paragraph's completion. It is an EXPLICIT transfer: from the section's last named paragraph the target is the next pc, and
+    /// a PERFORM that ends with that paragraph has its return mechanism ahead of the target (§2023:14.9.28.4 GR5 a, b), so control does not pass it.</summary>
     public ImmutableArray<EmitStmt> EmitExitSection(BoundExitSection n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
         if (dispatch.HandlerOwner is { } owner) return [SignalHandlerExit(b, owner, HandlerExit.Section)];
-        var exitPc = b.Load(b.ParamAt(1, "__exitPc", Int));
-        var pc = b.Load(b.LocalAt(dispatch.Frame.Pc));
-        EmitStmt returns = b.Commented(b.If(b.Binary(BinaryOp.Equal, exitPc, Const(n.SectionEndPc)), b.Block(b.Return(pc))),
-            "§2023:14.9.14.4 GR7 — the section's PERFORM/SORT/USE return");
-        return [.. Cause("FallThrough", n.SourceLine), dispatch.SetPcNode(n.SectionEndPc + 1), returns, dispatch.TransferJumpNode()];
+        return [.. Cause("FallThrough", n.SourceLine), .. dispatch.ExplicitTransferOutNodes(Const(n.EndParagraphPc))];
     }
 
     /// <summary>EXIT PERFORM [CYCLE] (§2023:14.9.14.4 GR4/GR5; §2023:14.9.28.4 GR16). Inside a Format-3 PERFORM: imp-1 jumps to the implicit CONTINUE before FINALLY; a handler pc-range

@@ -25,7 +25,8 @@
   {"id": "currency-bare", "text": "CURRENCY SIGN without the PICTURE SYMBOL phrase, and without SIGN and IS", "observable": "yes", "restricts": "no"},
   {"id": "second-currency-sign-clause-one", "text": "a second CURRENCY SIGN clause in one SPECIAL-NAMES paragraph (the format repeats the clause)", "observable": "yes", "restricts": "no"},
   {"id": "literal-phrase-several-also", "text": "literal-1 { ALSO literal-3 } ... with more than one ALSO", "observable": "yes", "restricts": "no"},
-  {"id": "locale-external-locale-name", "text": "LOCALE locale-name-1 IS external-locale-name-1, the alternative beside literal-4", "observable": "yes", "restricts": "no"}],
+  {"id": "locale-external-locale-name", "text": "LOCALE locale-name-1 IS external-locale-name-1, the alternative beside literal-4", "observable": "yes", "restricts": "no"},
+  {"id": "switch-off-phrase-before-on", "text": "the OFF STATUS phrase written before the ON STATUS phrase: they stand in choice indicators, whose alternatives may be specified in any order (§2002:5.1.5.3)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_5_2-3", "test-digest": "e8a45381a79699ac", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-1", "test-digest": "7f7f2168a7549268", "shows": ["cursor-crt"], "how": "read", "reader": "opus"},
@@ -45,4 +46,5 @@
   {"test": "suite14_alphabet_of_a_named_locale", "test-digest": "9f5b59f8b20bd4ed", "shows": ["alphabet", "locale"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["locale-external-locale-name"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
+  {"test": "switch-off-status-before-on-status-2002", "test-digest": "41a76c5eec77db5d", "shows": ["switch-off-phrase-before-on"], "how": "read", "reader": "opus"},
   {"test": "system_names_of_three_types", "test-digest": "c80c6dd51df76d97", "shows": ["switch", "names"], "how": "read", "reader": "opus"}]}

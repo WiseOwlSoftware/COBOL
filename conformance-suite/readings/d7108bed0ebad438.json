@@ -4,9 +4,11 @@
   {"id": "status", "text": "the I-O status is 05", "observable": "yes", "restricts": "no"},
   {"id": "not-optional", "text": "OPTIONAL is not specified: the file is not created", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "the optional file is present: it is not created anew", "observable": "yes", "restricts": "no"},
-  {"id": "opened-afterwards", "text": "after the creation the OPEN statement of the source element is executed: the file is open in its mode", "observable": "yes", "restricts": "no"}],
+  {"id": "opened-afterwards", "text": "after the creation the OPEN statement of the source element is executed: the file is open in its mode", "observable": "yes", "restricts": "no"},
+  {"id": "input-phrase", "text": "the INPUT phrase is specified, not EXTEND or I-O: the absent optional file is not created", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["creates", "status", "opened-afterwards"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["input-phrase"], "how": "read", "reader": "opus"},
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["not-optional"], "how": "read", "reader": "opus"},
-  {"test": "open_optional_file_that_is_present", "test-digest": "9de683a0429d45c7", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "open_optional_file_that_is_present", "test-digest": "9fe81b9297a1c1bc", "shows": ["present"], "how": "read", "reader": "opus"},
   {"test": "pb323_open_presence_arms", "test-digest": "6148d237cd4b0371", "shows": ["creates", "status", "not-optional", "opened-afterwards"], "how": "read", "reader": "opus"}]}

@@ -8,7 +8,8 @@
   {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-accepted", "text": "format 2: an integer in parentheses is accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"},
   {"id": "not-integer", "text": "a number that is not an integer is refused in the parentheses", "observable": "yes", "restricts": "yes"},
-  {"id": "repeat-after-v-and-cr", "text": "the symbol that immediately precedes the left parenthesis is V, or is CR, a symbol of two characters", "observable": "yes", "restricts": "no"}],
+  {"id": "repeat-after-v-and-cr", "text": "the symbol that immediately precedes the left parenthesis is V, or is CR, a symbol of two characters", "observable": "yes", "restricts": "no"},
+  {"id": "constant-integer-length-counted", "text": "the integer is specified by a constant-name and the length of the integer is counted toward the maximum number of characters: a string that passes the maximum only by it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-7", "test-digest": "36e52ee4473125e5", "shows": ["repeat", "constant"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_5-p9", "test-digest": "c8f53cdf0733beda", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
@@ -18,6 +19,7 @@
   {"test": "pb531-picture-repetition-factor-signed", "test-digest": "64574b2d47f9f3f8", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "pb531-picture-repetition-factor-zero", "test-digest": "d7d53be88146ce51", "shows": ["non-zero"], "how": "read", "reader": "opus"},
   {"test": "pb9186-signed-constant-as-picture", "test-digest": "c3d737e2a6866c7c", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "picture-constant-integer-passes-50-characters", "test-digest": "237dede0afab8af4", "shows": ["constant-integer-length-counted"], "how": "read", "reader": "opus"},
   {"test": "picture-locale-repetition-of-one", "test-digest": "69e8b5917830cd70", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "picture-locale-repetition-of-zero", "test-digest": "561ed94ad9c1f0cc", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "picture-repetition-factor-not-an-integer", "test-digest": "d14efaba42a766ad", "shows": ["not-integer"], "how": "read", "reader": "opus"},

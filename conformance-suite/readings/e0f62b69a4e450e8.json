@@ -15,4 +15,7 @@
   {"test": "r85-same-sort-area-external-file-name-1", "test-digest": "793ec65b37789221", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
   {"test": "r85-same-sort-area-external-file-name-1-control", "test-digest": "a18a1899ebe692a9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-area-external-file-85", "test-digest": "ef068b1c476a8e5b", "shows": ["file-name-1", "other-form"], "how": "read", "reader": "opus"},
+  {"test": "same-area-external-file-85-control", "test-digest": "226bc7b56a9947f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-area-third-file-external-85", "test-digest": "b58aa39fc8069f54", "shows": ["file-name-2", "other-form", "same-later-file-name-2-external"], "how": "read", "reader": "opus"},
+  {"test": "same-area-third-file-external-85-control", "test-digest": "d488a5c6dba75273", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-sort-merge-area-external-file-85", "test-digest": "a712146fcd5de94a", "shows": ["file-name-2", "other-form"], "how": "read", "reader": "opus"}]}

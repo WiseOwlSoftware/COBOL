@@ -22,7 +22,7 @@
   {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1-report", "c1-detail", "c2", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_sum_of_other_group_types", "test-digest": "4c6315c8e541664b", "shows": ["rolled-addend-not-at-other-detail"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sum_of_other_group_types", "test-digest": "4c6315c8e541664b", "shows": ["a", "rolled-addend-not-at-other-detail"], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"},
   {"test": "sum_upon_two_different_details", "test-digest": "10c2a4e7d8766c16", "shows": ["c2", "upon-two-details"], "how": "read", "reader": "opus"}]}

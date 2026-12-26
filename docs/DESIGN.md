@@ -687,7 +687,7 @@ pcs, docs/CONFORMANCE.md D-PTHRU for the inverted THRU).
 | inline `PERFORM … END-PERFORM` | a REAL C# loop INSIDE the case (`for`/`while`/`do…while`), never a Dispatch call |
 | `EXIT PERFORM` / `EXIT PERFORM CYCLE` | `break;` / `continue;` (scoped to the nearest inline PERFORM) |
 | `EXIT PARAGRAPH` | `pc = myIdx+1; break;` |
-| `EXIT SECTION` | `pc = lastParaIdxInSection+1; break;` |
+| `EXIT SECTION` | `pc = sectionEndParagraph; __atExit = false; goto __xfer;` (the unnamed empty paragraph, the section's last pc) |
 | `EXIT` (bare) / `CONTINUE` | no-op (no statement) |
 | `NEXT SENTENCE` | forward `goto __sent_<n>;` to a sentence-boundary label in the same case |
 | `STOP RUN` | `throw new StopRun();` (caught only at run-unit `Main`) |

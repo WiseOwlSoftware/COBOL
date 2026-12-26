@@ -10,7 +10,6 @@
   {"test": "SR-14_9_25_3-2", "test-digest": "94d08354a02f10c1", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "move-literal-to-typed-group", "test-digest": "15ed9aa7d28b0236", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "move-plain-group-to-typed-group", "test-digest": "20e865c81a652618", "shows": ["same-type"], "how": "read", "reader": "opus"},
-  {"test": "move-typed-group-to-another-type", "test-digest": "46f8dc7066cf5c5e", "shows": ["same-type"], "how": "read", "reader": "opus"},
   {"test": "move_typed_group_to_same_type", "test-digest": "8fbb1efddbab972d", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-typed-group", "test-digest": "49c78eee3ba664ac", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphanumeric-edited-to-typed-group", "test-digest": "d4a0e0c606428a1e", "shows": ["group"], "how": "read", "reader": "opus"},

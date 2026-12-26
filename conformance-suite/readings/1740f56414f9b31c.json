@@ -2,10 +2,12 @@
  "parts": [
   {"id": "shall", "text": "a file-name of the file-area clause that the record-area clause omits is refused when another one is in both", "observable": "yes", "restricts": "yes"},
   {"id": "additional", "text": "additional file-names in the record-area clause are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "none-in-both", "text": "a file-area clause none of whose file-names is in the record-area clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "none-in-both", "text": "a file-area clause none of whose file-names is in the record-area clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-area-later-file-common", "text": "One or more file-names of the file-area clause are also in the record-area clause: the common one is not the first", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-9", "test-digest": "083690de2c2dbf4e", "shows": ["additional"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["additional"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-area-partly-in-record-area", "test-digest": "e14d3e25638b8dad", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-area-partly-in-record-area-control", "test-digest": "deee183d60e85849", "shows": ["additional"], "how": "read", "reader": "opus"},
-  {"test": "pb1087_same_clauses_legal", "test-digest": "4a49afacf3ca4505", "shows": ["additional", "none-in-both"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1087_same_clauses_legal", "test-digest": "4a49afacf3ca4505", "shows": ["additional", "none-in-both"], "how": "read", "reader": "opus"},
+  {"test": "same-area-only-its-second-file-in-record-area", "test-digest": "13ee40199c9547c2", "shows": ["same-area-later-file-common"], "how": "read", "reader": "opus"}]}

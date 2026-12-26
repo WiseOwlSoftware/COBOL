@@ -1,5 +1,7 @@
 {"rule-digest": "5943646e02fb2c22",
  "parts": [
-  {"id": "rule", "text": "without a hyphen a space stands before the first character of the line", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "without a hyphen a space stands before the first character of the line", "observable": "yes", "restricts": "no"},
+  {"id": "line-filled-to-margin-r", "text": "no hyphen in the indicator area, and the preceding line has a nonblank character in its last position before margin R: a space precedes the first nonblank character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "line-that-ends-at-margin-r-85", "test-digest": "0c926bd3501facbd", "shows": ["line-filled-to-margin-r"], "how": "read", "reader": "opus"}]}

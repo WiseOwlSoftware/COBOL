@@ -2,12 +2,15 @@
  "parts": [
   {"id": "rule", "text": "identifier-1 that is a record of the file is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-name", "text": "identifier-1 that has storage of the record area under another name (another record of the file, an item of it) is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "random-read-into-indexed-85", "text": "the storage area of identifier-1 is the record area of file-name-1 in a READ of format 2 (random) of an indexed file", "observable": "yes", "restricts": "yes"}],
+  {"id": "random-read-into-indexed-85", "text": "the storage area of identifier-1 is the record area of file-name-1 in a READ of format 2 (random) of an indexed file", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VII.4.4.3-1", "1985-SR-VIII.4.5.3-1", "1985-SR-XI.4.3.3-1"], "clause": "§1985:II.2.1.3", "quote": "A file with indexed organization is a mass storage file from which any record may be accessed", "reason": "the rows are of the READ statement of sequential and of relative files and of the RETURN statement: none reads an indexed file"},
+  {"id": "random-read-into-relative-85", "text": "the storage area of identifier-1 is the record area of file-name-1 in a READ of format 2 (random) of a relative file", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VII.4.4.3-1", "1985-SR-IX.4.5.3-1", "1985-SR-XI.4.3.3-1"], "clause": "§1985:II.2.1.2", "quote": "A file with relative organization is a mass storage file from which any record may be stored or retrieved", "reason": "the rows are of the READ statement of sequential and of indexed files and of the RETURN statement: none reads a relative file"}],
  "pairs": [
   {"test": "pb7031_read_into_use_at_end_and_rewrite_from_85", "test-digest": "c3e68cd51ef5950e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-into-a-record-of-the-same-record-area", "test-digest": "d8b13cbf6f0b33f3", "shows": ["other-name"], "how": "read", "reader": "opus"},
+  {"test": "read-into-a-record-of-the-same-record-area-control", "test-digest": "f284c7ceb9fc64a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area", "test-digest": "0cb43f01168ec49f", "shows": ["rule", "other-name"], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area-control", "test-digest": "1a2ce5383ffb471f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-indexed", "test-digest": "6691d5b19778ec3c", "shows": ["rule", "other-name"], "how": "read", "reader": "opus"},
@@ -16,5 +19,9 @@
   {"test": "read-into-own-record-relative-control", "test-digest": "1c4038c8d7966aa5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-the-item-that-is-the-whole-record", "test-digest": "c017c42c4f65f222", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "read-random-into-own-record-area-at-85", "test-digest": "2eaec5a7b9a3c634", "shows": ["random-read-into-indexed-85"], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-own-record-area-control-at-85", "test-digest": "54c32d8c1f4045b3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-own-record-relative", "test-digest": "6d6b635e1e2eafcc", "shows": ["random-read-into-relative-85"], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-own-record-relative-control", "test-digest": "862823a753679b8b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-item-as-from-or-into-operand-control", "test-digest": "7f2f1f6be08ca957", "shows": [], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area", "test-digest": "6551b41c91a6a7e2", "shows": ["rule", "other-name"], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area-control", "test-digest": "0b7094ff1fdf5bc0", "shows": [], "how": "read", "reader": "opus"}]}

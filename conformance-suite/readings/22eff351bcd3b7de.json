@@ -29,6 +29,10 @@
   {"test": "pb7522-record-depending-varying-subscript", "test-digest": "ef13aa5994af142c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "scr-show-occurs-two-dimensions-both-ways", "test-digest": "b4d6f2ff598c8a3f", "shows": ["f-from", "f-to", "f-using"], "how": "read", "reader": "opus"},
+  {"test": "screen-from-table-element-without-occurs", "test-digest": "bdd378a3f461f0b3", "shows": ["screen-table-element-without-occurs"], "how": "read", "reader": "opus"},
+  {"test": "screen_from_subscripted_table_element", "test-digest": "704eaa53b602ca69", "shows": [], "how": "read", "reader": "opus"},
   {"test": "screen_to_and_using_name_table_elements", "test-digest": "8d341b3546512178", "shows": ["f-from", "f-to", "f-using"], "how": "read", "reader": "opus"},
   {"test": "sum-table-element-of-working-storage-unsubscripted", "test-digest": "86ba74e3caf57871", "shows": ["sum-identifier-table-element-unsubscripted"], "how": "read", "reader": "opus"},
+  {"test": "sum-table-element-of-working-storage-unsubscripted-control", "test-digest": "731e00e6cb8047b9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "fb08df4f422e01f3", "shows": ["g"], "how": "read", "reader": "opus"}]}

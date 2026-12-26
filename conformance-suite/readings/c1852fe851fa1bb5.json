@@ -6,7 +6,7 @@
   {"id": "corresponding-receiving-subscript-frozen", "text": "any item identification of the pair: the subscript of the receiving group, changed by the first pair", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p3", "test-digest": "ec00b1c31cf1f0d9", "shows": ["ident"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["corresponding-receiving-subscript-frozen"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-6", "test-digest": "cf8954f3ba4bb4e4", "shows": ["ident", "corresponding-receiving-subscript-frozen"], "how": "read", "reader": "opus"},
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": ["ident", "add-corresponding-subscript-frozen"], "how": "read", "reader": "opus"},
   {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["ident"], "how": "read", "reader": "opus"},

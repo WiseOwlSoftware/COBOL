@@ -7,7 +7,12 @@
   {"id": "dynamic-table-opposite-fixed-table", "text": "the groups are compatible, but a variable-length data item (a dynamic-capacity table) corresponds to one that is not variable-length (a table of a fixed number of occurrences): they do not conform", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "implements-dynamic-table-of-another-element-length", "test-digest": "54f83043bb5a6888", "shows": ["not-compatible"], "how": "read", "reader": "opus"},
+  {"test": "implements-dynamic-table-of-another-element-length-control", "test-digest": "d569011d34e14c0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-group-does-not-correspond", "test-digest": "9b7f25df7cc57626", "shows": ["corresponds"], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-group-does-not-correspond-control", "test-digest": "af2dfcd4eca1cf6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-item-for-a-fixed-one", "test-digest": "3cd6bea13e2d92ff", "shows": ["variable-length-item-implementing-method"], "how": "read", "reader": "opus"},
+  {"test": "pb7760-implements-returning-table-of-one-occurrence", "test-digest": "be0a76cbc8f48f3f", "shows": ["variable-length-item-implementing-method", "dynamic-table-opposite-fixed-table"], "how": "read", "reader": "opus"},
+  {"test": "pb7760-implements-returning-table-of-one-occurrence-control", "test-digest": "d60323fc87997405", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7760-override-table-of-one-occurrence", "test-digest": "a7aec6b692ef32fa", "shows": ["corresponds", "dynamic-table-opposite-fixed-table"], "how": "read", "reader": "opus"},
+  {"test": "pb7760-override-table-of-one-occurrence-control", "test-digest": "e143743c4e1cc9c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": ["compatible"], "how": "read", "reader": "opus"}]}

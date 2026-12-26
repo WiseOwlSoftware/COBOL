@@ -6,7 +6,8 @@
   {"id": "expression-1", "text": "an identifier in arithmetic-expression-1 shall be neither a key nor subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
   {"id": "expression-2", "text": "an identifier in arithmetic-expression-2 shall be neither a key nor subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3-neither-key-nor", "text": "an identifier-3 neither a key nor subscripted by the first index-name is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "second-index", "text": "an identifier-3 or an identifier of an expression subscripted by another index-name of the table than the first is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "second-index", "text": "an identifier-3 or an identifier of an expression subscripted by another index-name of the table than the first is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "search-all-expression-later-identifier", "text": "identifiers specified in arithmetic-expression-1: the identifier that is a key, or is subscripted by the first index-name, is not the first one of the expression", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_34_2-8", "test-digest": "777398f51078a479", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-sending-is-key", "test-digest": "e5a28cc6276d95f8", "shows": ["in-key"], "how": "read", "reader": "opus"},
@@ -14,6 +15,7 @@
   {"test": "pb445-search-all-sending-uses-index", "test-digest": "4851146e23abd933", "shows": ["uses-index"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-sending-uses-index-control", "test-digest": "6c8b443d684191bb", "shows": ["identifier-3-neither-key-nor"], "how": "read", "reader": "opus"},
   {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-expression-later-item-uses-index", "test-digest": "476b0c0c90b69afe", "shows": ["search-all-expression-later-identifier"], "how": "read", "reader": "opus"},
   {"test": "search-all-expression-uses-index", "test-digest": "a02bf86230ca5f54", "shows": ["expression-1"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-expression-holds-key", "test-digest": "842e9b266b3bdb6c", "shows": ["expression-2"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-sending-operand-is-key", "test-digest": "770ea5fb9c72439c", "shows": ["identifier-4"], "how": "read", "reader": "opus"},

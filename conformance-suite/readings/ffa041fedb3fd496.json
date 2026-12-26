@@ -5,9 +5,8 @@
   {"id": "line", "text": "c) each occurrence of an item with a relative LINE clause behaves as if it had the same LINE clause", "observable": "yes", "restricts": "no"},
   {"id": "subordinate-line", "text": "d) each occurrence of a group with a subordinate relative LINE clause repeats the subordinate entries", "observable": "yes", "restricts": "no"},
   {"id": "occurs-group-with-subordinate-minus", "text": "b) and d): each occurrence of a group whose subordinate item has a COLUMN or LINE clause with the MINUS phrase repeats the subordinate entries", "observable": "yes", "restricts": "no"},
-  {"id": "line-minus", "text": "c) the item with the OCCURS clause itself has a LINE clause with the MINUS phrase: each occurrence is placed by it", "observable": "yes", "restricts": "no"},
   {"id": "occurs-entry-with-minus-phrase", "text": "a) and c): the entry with OCCURS has a COLUMN or LINE clause with the MINUS phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-6", "test-digest": "ae32bfe120dfbc82", "shows": ["column", "subordinate-column", "line", "subordinate-line"], "how": "read", "reader": "opus"},
-  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["line-minus"], "how": "read", "reader": "opus"},
+  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["column", "line", "occurs-entry-with-minus-phrase"], "how": "read", "reader": "opus"},
   {"test": "scr-occurs-group-with-minus-below-it", "test-digest": "b66995c9d9d93bdb", "shows": ["occurs-group-with-subordinate-minus"], "how": "read", "reader": "opus"}]}

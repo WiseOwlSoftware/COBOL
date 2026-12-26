@@ -6,7 +6,7 @@
   {"id": "directive-word-as-paragraph-name", "text": "Compiler-directive words may be used as user-defined words: a kind other than a data-name (paragraph-name)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1-2", "test-digest": "c384891249019384", "shows": ["user-word"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "compiler_directive_words_as_names", "test-digest": "781ce62d483c6971", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
+  {"test": "compiler_directive_words_as_names", "test-digest": "781ce62d483c6971", "shows": ["user-word", "system-name", "directive-word-as-paragraph-name"], "how": "read", "reader": "opus"},
   {"test": "directive-word-not-reserved-as-a-name", "test-digest": "117d2ea48c86c67b", "shows": ["user-word"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "directive-word-reserved-as-a-name", "test-digest": "c34f7f42ba4ef49c", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "directive_word_as_a_system_name", "test-digest": "091ad935688da3c5", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},

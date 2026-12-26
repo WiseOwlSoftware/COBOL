@@ -3,7 +3,8 @@
   {"id": "perform-nondeclarative", "text": "a PERFORM in a nondeclarative procedure may refer to a procedure-name associated with a USE statement", "observable": "yes", "restricts": "no"},
   {"id": "perform-declarative", "text": "a PERFORM in another declarative section may refer to it", "observable": "yes", "restricts": "no"},
   {"id": "only-nondeclarative", "text": "a statement other than PERFORM in a nondeclarative procedure may not", "observable": "yes", "restricts": "yes"},
-  {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"}],
+  {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-names-declarative-procedure", "text": "'only with a PERFORM statement': a statement other than GO TO in a nondeclarative procedure (SORT with INPUT PROCEDURE) names a procedure of a USE statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "e85-idx-go-to-declarative", "test-digest": "caacc96cef480b0a", "shows": ["only-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-go-to-declarative-control", "test-digest": "cb07e8534e8a1e7b", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "r85-go-to-another-declarative-section", "test-digest": "995bd7c1f31f0d5b", "shows": ["only-declarative"], "how": "read", "reader": "opus", "places": 4},
   {"test": "r85-go-to-another-declarative-section-control", "test-digest": "3db2930682d8ef54", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus", "places": 4},
+  {"test": "sort-input-procedure-in-the-declaratives-at-85", "test-digest": "ae2a2dc7959497a9", "shows": ["sort-names-declarative-procedure"], "how": "read", "reader": "opus", "places": 4},
   {"test": "w85_pb362_declaratives_reference_boundary", "test-digest": "7dfd6d4a3040e466", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus", "places": 4}]}

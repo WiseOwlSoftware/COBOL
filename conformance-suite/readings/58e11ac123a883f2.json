@@ -5,7 +5,8 @@
   {"id": "object", "text": "class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "class pointer", "observable": "yes", "restricts": "yes"},
   {"id": "message-tag", "text": "class message-tag", "observable": "yes", "restricts": "yes"},
-  {"id": "without-format", "text": "an item of these classes in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "without-format", "text": "an item of these classes in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "from-index-without-format", "text": "FROM names a group that holds an index data item and the file description entry that the WRITE references has no FORMAT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-format-clause-legal", "test-digest": "4254cb9d04da3fb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-record-flagged", "test-digest": "d01f7d6f458eb222", "shows": ["index-record"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "c13r-format-message-tag-item-in-record-flagged", "test-digest": "8eeb355ea15c4878", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-object-item-in-record-flagged", "test-digest": "80bb9ac623149908", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-pointer-item-in-record-flagged", "test-digest": "b380aa8870a63a0c", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "from_group_with_index_item_without_format", "test-digest": "ed107f0162e27725", "shows": ["from-index-without-format"], "how": "read", "reader": "opus"},
   {"test": "usage_record_beside_data_pointer_written", "test-digest": "6878f182049bdae8", "shows": ["without-format"], "how": "read", "reader": "opus"}]}

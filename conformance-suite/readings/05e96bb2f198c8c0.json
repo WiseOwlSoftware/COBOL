@@ -7,7 +7,7 @@
   {"id": "a-pointer-restricted-to-another-type-is-refused", "text": "a pointer restricted to another type is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unrestricted-pointer-holds-address", "text": "a data-pointer (USAGE POINTER without type-name-1) may contain the address of a data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_60_3-9", "test-digest": "27cd2e9863ffda04", "shows": ["unrestricted-pointer-holds-address"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_60_3-9", "test-digest": "7ed89b34fb40e1a4", "shows": ["address", "unrestricted-pointer-holds-address"], "how": "read", "reader": "opus"},
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "c0878af61d0cd1c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": ["address", "holds"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["restricted"], "how": "read", "reader": "opus"},

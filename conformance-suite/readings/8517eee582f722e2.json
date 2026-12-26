@@ -2,9 +2,11 @@
  "parts": [
   {"id": "omit", "text": "OBJECT-COMPUTER without computer-name-1 and without a clause is accepted with one period", "observable": "yes", "restricts": "no"},
   {"id": "name-needs-period", "text": "after computer-name-1 the second period is not omitted", "observable": "yes", "restricts": "yes"},
-  {"id": "clause-needs-period", "text": "after a clause the second period is not omitted", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause-needs-period", "text": "after a clause the second period is not omitted", "observable": "yes", "restricts": "yes"},
+  {"id": "classification-clause-without-period", "text": "No computer-name, the CHARACTER CLASSIFICATION clause is specified: the second period may not be omitted (\"any of the optional clauses\")", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_5_2-4", "test-digest": "db785577d0ce75cd", "shows": ["omit"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_5_2-4", "test-digest": "2da67bfb61ede615", "shows": ["name-needs-period"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_5_2-4-2", "test-digest": "edc149adde8d6728", "shows": ["clause-needs-period"], "how": "read", "reader": "opus"},
+  {"test": "classification-clause-without-its-period", "test-digest": "8e0e41eef2fb5bca", "shows": ["classification-clause-without-period"], "how": "read", "reader": "opus"},
   {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": [], "how": "read", "reader": "opus"}]}

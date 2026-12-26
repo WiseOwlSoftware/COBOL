@@ -11,7 +11,8 @@
   {"id": "absolute-second", "text": "b) all absolute items: the second passes the page width, the first does not", "observable": "yes", "restricts": "yes"},
   {"id": "relative-shared", "text": "c) relative items past the page width under one shared PRESENT WHEN clause, or of which only one has a clause, are refused", "observable": "yes", "restricts": "yes"},
   {"id": "largest-not-last", "text": "c) the rule applies to the largest item where it is not the last", "observable": "yes", "restricts": "yes"},
-  {"id": "overlap-one-column", "text": "a) two items that share exactly one column, without PRESENT WHEN, overlap and are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "overlap-one-column", "text": "a) two items that share exactly one column, without PRESENT WHEN, overlap and are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "overlap-under-groups-present-when", "text": "a) items that overlap and are each subject to a different PRESENT WHEN clause because their superior entries have the clauses", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_14_2-8", "test-digest": "17256195b6b5d91c", "shows": ["overlap-shared"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_14_2-8-2", "test-digest": "af7d47c421117533", "shows": ["overlap-shared"], "how": "read", "reader": "opus"},
@@ -27,6 +28,7 @@
   {"test": "columns-largest-present-when-past-the-page-width-control", "test-digest": "a21728f502eb9f77", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "columns-relative-only-past-the-page-width", "test-digest": "c3400a604e960d96", "shows": ["relative-only"], "how": "read", "reader": "opus"},
   {"test": "columns-relative-only-past-the-page-width-control", "test-digest": "f9e356f00d7bff7e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "columns_in_groups_under_different_present_when", "test-digest": "2a1064d8cd3e0848", "shows": ["overlap-under-groups-present-when"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap-ok", "test-digest": "6c5620320998fe07", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-past-page-width", "test-digest": "03ae39ddbb658e0f", "shows": ["absolute-width", "absolute-second"], "how": "read", "reader": "opus"},

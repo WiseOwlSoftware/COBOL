@@ -1,8 +1,11 @@
 {"rule-digest": "ff1d2f4357e23137",
  "parts": [
   {"id": "not-zero", "text": "a value that is not zero is normalized", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a value of zero is not", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a value of zero is not", "observable": "yes", "restricts": "no"},
+  {"id": "move-normalizes-float-edited", "text": "the exponent and significand of a value that is not zero are adjusted when a MOVE sends it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_6_8_3-2", "test-digest": "2f3e2e2a2daceb30", "shows": ["move-normalizes-float-edited"], "how": "read", "reader": "opus"},
   {"test": "pb1606_float_sender_exact_value", "test-digest": "ded5c86b6a65c288", "shows": ["not-zero"], "how": "read", "reader": "opus"},
   {"test": "pb2638_float_edited_rounded_store", "test-digest": "a1c874f11765a1f4", "shows": ["not-zero", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["not-zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["not-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_picture", "test-digest": "616d32d252916a93", "shows": ["not-zero", "zero", "move-normalizes-float-edited"], "how": "read", "reader": "opus"}]}

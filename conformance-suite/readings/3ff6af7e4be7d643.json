@@ -11,7 +11,6 @@
   {"test": "AR-15_44_3-1", "test-digest": "e5bb280889d750ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_60_3-1", "test-digest": "9447cab9966e7b2a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "AR-15_61_3-1", "test-digest": "2df075de8ab8b06c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_62_3-1", "test-digest": "dcb89a14c5b9bd69", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_75_3-1", "test-digest": "a814f3507a9f236e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": [], "how": "read", "reader": "opus"},

@@ -2,6 +2,8 @@
       *> id: validate-status-table-not-of-the-maximum
       *> rules: [SR-13.18.62.3-7, 2002-SR-13.16.60.2-6,
       *>    2014-SR-13.18.62.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: validate-status-table-not-of-the-maximum-control
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -9,10 +11,10 @@
       *> subject and of identifier-2 "shall be equal", and for a table
       *> with a DEPENDING phrase "the maximum integer of the TO phrase
       *> is used". IN-X occurs 1 to 3 times, the status table only
-      *> twice. The same program with a table of 3 is legal
-      *> (validate_status_table_of_the_maximum).
+      *> twice. In the control it occurs 3 times.
       *> §2014:13.18.62.2 SR7 and §2002:13.16.60.2 SR6 are the same.
-      *> Fails if the entry is accepted.
+      *> Fails if the numbers are not compared because IN-X has a
+      *> DEPENDING phrase, and the entry is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSTDEP.
        DATA DIVISION.
@@ -21,14 +23,10 @@
        01  IN-REC.
            05  IN-X PIC 9 OCCURS 1 TO 3 TIMES DEPENDING ON CNT.
        01  ERR-TAB.
-           05  ERR-T PIC X OCCURS 2 TIMES
-               VALIDATE-STATUS IS "E" WHEN ERROR
-               ON FORMAT FOR IN-X
-               VALIDATE-STATUS IS "N" WHEN NO ERROR
-               ON FORMAT FOR IN-X.
+<<         05 ERR-T PIC X OCCURS 2 VAL-STATUS "E" WHEN ERROR FOR IN-X.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE "1A3" TO IN-REC.
+           MOVE "123" TO IN-REC.
            VALIDATE IN-REC.
-           DISPLAY "[" ERR-TAB "]".
+           DISPLAY "OK".
            STOP RUN.

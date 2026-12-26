@@ -3,7 +3,9 @@
   {"id": "largest", "text": "integer-1 or integer-3 is the size of the largest record description entry, not of the first", "observable": "yes", "restricts": "no"},
   {"id": "largest-not-last", "text": "nor of the last", "observable": "yes", "restricts": "no"},
   {"id": "smallest", "text": "a record of the size of the smallest record description entry can be written", "observable": "yes", "restricts": "no"},
-  {"id": "implicit-minimum-not-first-entry", "text": "a record of the size of the smallest record description entry can be written where that entry is not the first one, under either format", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit-minimum-not-first-entry", "text": "a record of the size of the smallest record description entry can be written where that entry is not the first one, under either format", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-minimum-later-entry-2023", "text": "the smallest record description entry is not the first one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "implicit-record-clause-smallest-entry-is-the-last", "test-digest": "f48945e59b7d21d3", "shows": ["implicit-minimum-later-entry-2023"], "how": "read", "reader": "opus"},
   {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "d8afd851266a6371", "shows": ["largest", "largest-not-last", "smallest"], "how": "read", "reader": "opus"},
   {"test": "smallest_record_entry_is_not_the_first", "test-digest": "844099d5db5061ea", "shows": ["largest", "smallest", "implicit-minimum-not-first-entry"], "how": "read", "reader": "opus"}]}

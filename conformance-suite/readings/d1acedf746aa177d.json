@@ -6,7 +6,6 @@
   {"id": "bit-group-national-group-processed", "text": "a bit group and a national group are processed as groups by MOVE CORRESPONDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p1", "test-digest": "a0d7ef0d8baff28a", "shows": ["pairs"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_24_2-11", "test-digest": "d43d9aecc3bfa183", "shows": ["pairs", "conversion"], "how": "read", "reader": "opus"},
   {"test": "l1_move_corr_equivalence", "test-digest": "209dda5d4fdf6766", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},

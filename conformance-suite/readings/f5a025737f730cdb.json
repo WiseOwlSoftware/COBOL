@@ -14,7 +14,8 @@
   {"id": "native-national-position-accepted", "text": "f 2) a position of the native national set is accepted without the IN phrase", "observable": "yes", "restricts": "no"},
   {"id": "exists-later-integer", "text": "e 2) the position of a later integer-1 does not exist in the native set while that of the first one does", "observable": "yes", "restricts": "yes"},
   {"id": "locale-national", "text": "g) a national alphabet of a locale", "observable": "yes", "restricts": "yes"},
-  {"id": "symbolic-character-twice-in-one-clause", "text": "a) The same symbolic-character-1 twice within one SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "symbolic-character-twice-in-one-clause", "text": "a) The same symbolic-character-1 twice within one SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "for-alphanumeric-in-national-alphabet", "text": "e) 1 with the ALPHANUMERIC phrase specified (not implied): alphabet-name-3 defines a national character set", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_4_5_3-7-at-2002", "test-digest": "9fb5fa3294acde84", "shows": ["symbolic-character-twice-in-one-clause"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-16", "test-digest": "e98d9a83a2687bf6", "shows": [], "how": "read", "reader": "opus"},
@@ -31,6 +32,7 @@
   {"test": "suite14-symbolic-repeated", "test-digest": "56495d5c59fd5b87", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["native-national-position-accepted"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["position", "implied"], "how": "read", "reader": "opus"},
+  {"test": "symbolic-for-alphanumeric-in-national-alphabet", "test-digest": "aba441f5f2f80937", "shows": ["for-alphanumeric-in-national-alphabet"], "how": "read", "reader": "opus"},
   {"test": "symbolic-in-a-national-locale-alphabet", "test-digest": "2375e330554b64c5", "shows": ["locale-national"], "how": "read", "reader": "opus"},
   {"test": "symbolic-integer-without-a-name", "test-digest": "a76640d0fceb01ea", "shows": ["integer-without-a-name"], "how": "read", "reader": "opus"},
   {"test": "symbolic-ordinal-zero", "test-digest": "d655efb20e659a2d", "shows": [], "how": "read", "reader": "opus"},

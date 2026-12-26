@@ -17,7 +17,8 @@
   {"id": "close", "text": "c) the processing is terminated as if by a CLOSE without optional phrases", "observable": "yes", "restricts": "no"},
   {"id": "close-after-output", "text": "c) with an output procedure the termination comes after its last statement", "observable": "yes", "restricts": "no"},
   {"id": "close-exception", "text": "a nonfatal exception condition of the implicit CLOSE: no program of the standard can make one exist", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4 GR7", "quote": "If a nonfatal exception condition exists from an attempt to CLOSE file-name-2 or file-name-3"},
-  {"id": "smaller-fixed-length-merge-file", "text": "b) file-name-1 is not specified with variable-length records: a record smaller than its fixed length is released, no EC-SORT-MERGE-RELEASE condition terminates the MERGE", "observable": "yes", "restricts": "no"}],
+  {"id": "smaller-fixed-length-merge-file", "text": "b) file-name-1 is not specified with variable-length records: a record smaller than its fixed length is released, no EC-SORT-MERGE-RELEASE condition terminates the MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "using-read-next-dynamic-access", "text": "b) Each record is obtained as if a READ statement with the NEXT phrase had been executed (a USING file in dynamic access mode, where NEXT decides)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["transferred", "smaller-fixed-length-merge-file"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-7-6", "test-digest": "b66ff1d3a794b241", "shows": ["transferred", "size-occurs"], "how": "read", "reader": "opus"},
@@ -33,5 +34,6 @@
   {"test": "merge_opens_a_using_file_with_its_own_sharing", "test-digest": "3eed7bf12e1982b4", "shows": ["sharing-not-all"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["sharing-all", "sharing-otherwise", "open-exception-no-use", "open-exception-use"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_the_using_files_first", "test-digest": "af809854c6fd6a6e", "shows": ["before-output"], "how": "read", "reader": "opus"},
+  {"test": "merge_reads_dynamic_access_files_in_sequence", "test-digest": "792ae0646277f10e", "shows": ["using-read-next-dynamic-access"], "how": "read", "reader": "opus"},
   {"test": "merge_record_smaller_than_the_smallest_of_the_merge_file", "test-digest": "c83dffa113f295c8", "shows": ["smaller"], "how": "read", "reader": "opus"},
   {"test": "pb1141_merge_using_close_after_output_procedure", "test-digest": "fbb5f7a6aa59f64f", "shows": ["transferred", "close-after-output"], "how": "read", "reader": "opus"}]}

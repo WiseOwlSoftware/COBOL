@@ -5,4 +5,5 @@
   {"id": "fixed", "text": "compared with a fixed-capacity table", "observable": "yes", "restricts": "no"},
   {"id": "dynamic-capacity-table-not-equal", "text": "a dynamic-capacity table that is not equal to a fixed-capacity table, both orders", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["dynamic", "depending", "fixed"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["dynamic", "depending", "fixed"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_relation", "test-digest": "1be1c1dab46b47fa", "shows": ["fixed", "dynamic-capacity-table-not-equal"], "how": "read", "reader": "opus"}]}

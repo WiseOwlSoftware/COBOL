@@ -17,7 +17,10 @@
   {"test": "c13r-picture-locale-32-digits-flagged", "test-digest": "6e4752bc0cdae3ff", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": ["limits"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-31-digits-control", "test-digest": "feb1b59f0b5a8d74", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-digits-total-refused", "test-digest": "72b5979df7db609d", "shows": ["float-edited-over-31-digits"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-significand-32-refused", "test-digest": "d1e2c2916e03cff5", "shows": ["float-edited-over-31-digits"], "how": "read", "reader": "opus"},
   {"test": "picture-32-digits-on-both-sides-of-the-point", "test-digest": "71eafdda31c79f7b", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "picture-locale-32-digits-on-both-sides-of-the-point", "test-digest": "5988b9a994dd747f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "picture-locale-32-digits-with-suppression", "test-digest": "68fce4fa18d8518d", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

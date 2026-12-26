@@ -5,5 +5,4 @@
   {"id": "prototype", "text": "c) program-prototype-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_5_3-1", "test-digest": "79dda3f88a6a8eec", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_5_4-1", "test-digest": "360f63fabe853da1", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

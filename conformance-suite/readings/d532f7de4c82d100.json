@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "SR-12_4_5_7_3-8", "test-digest": "87dfa68526c4a86d", "shows": ["indexed", "collating-sequence"], "how": "read", "reader": "opus"},
   {"test": "g2acc03_subscripted_key_access", "test-digest": "b481121cf8dc9db4", "shows": ["indexed"], "how": "read", "reader": "opus"},
-  {"test": "l1c12_access_mode_sequential_default", "test-digest": "21665b6bd0ad656e", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sequential_access_sequences", "test-digest": "194e7f46297f57f2", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c12_access_mode_sequential_default", "test-digest": "21665b6bd0ad656e", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"}]}

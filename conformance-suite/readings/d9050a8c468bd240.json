@@ -9,5 +9,6 @@
   {"id": "greater-first-of-several", "text": "a) GREATER sets the first record that satisfies the comparison, searching sequentially, when more than one record satisfies it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_start_relative_key_item", "test-digest": "756702fcfc79b22a", "shows": ["greater-first-of-several"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["forward"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "forward", "reverse", "invalid", "not-greater-equal", "not-less-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["forward", "greater-first-of-several"], "how": "read", "reader": "opus"},
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "forward", "reverse", "invalid", "not-greater-equal", "not-less-equal"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["forward", "invalid", "not-less-equal"], "how": "read", "reader": "opus"}]}

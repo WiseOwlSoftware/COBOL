@@ -3,7 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "linage-advancing-page-contiguous", "text": "the next logical page reached by ADVANCING PAGE follows with no additional spacing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["rule", "linage-advancing-page-contiguous"], "how": "read", "reader": "opus"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "491bba40f495e1f1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_linage_logical_page_sizes", "test-digest": "df85e65515073119", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "0b92a1de152f1164", "shows": ["rule"], "how": "read", "reader": "opus"},

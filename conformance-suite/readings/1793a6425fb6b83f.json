@@ -1,8 +1,10 @@
 {"rule-digest": "1793a6425fb6b83f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "same-address-of-two-items", "text": "the operands reference the same address, set from two different data items (a group and its first item, an item and its redefinition)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_12-p1", "test-digest": "d645f6e5f00f09b1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_4_1_1_12-p1", "test-digest": "ff7e898fad43f798", "shows": ["same-address-of-two-items"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_10_4-3", "test-digest": "9c9e78e0a99345cf", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_13_4-1", "test-digest": "24b9a33705a473b5", "shows": [], "how": "read", "reader": "opus"},

@@ -11,6 +11,15 @@
     "implementor_names self-test and SuiteImplementorNamesTests. A declared file that is no COBOL text is read as `data`.",
     "Each case: its source-format and implementor-names, the input, and its output or `refused`."
   ],
+  "placeholders": [
+    "SUITE-COMPUTER", "SUITE-SWITCH", "SUITE-SWITCH-2", "SUITE-FEATURE", "SUITE-DISPLAY-DEVICE",
+    "SUITE-ACCEPT-DEVICE", "SUITE-LOCALE", "SUITE-LOCALE-2", "SUITE-OTHER-LC-TIME", "SUITE-OTHER-LC-COLLATE",
+    "SUITE-OTHER-LC-CTYPE", "SUITE-OTHER-LC-MONETARY", "SUITE-OTHER-LC-MONETARY-SIGN", "SUITE-OTHER-LC-MONETARY-GROUP", "SUITE-LOCALE-CURRENCY",
+    "SUITE-WIDER-LC-CTYPE", "SUITE-DISTINCT-LC-NUMERIC", "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-LOCALE-INCOMPLETE",
+    "SUITE-ORDER-TABLE", "SUITE-ORDER-TABLE-MISSING", "SUITE-OTHER-ORDER-TABLE", "SUITE-RECORD-DELIMITER", "SUITE-ENTRY-CONVENTION",
+    "SUITE-SEND-FEATURE", "SUITE-LONGER-LC-TIME", "SUITE-PARTIAL-LC-COLLATE", "SUITE-LOCALE-NATIONAL", "SUITE-ORDER-TABLE-NATIONAL",
+    "SUITE-CODE-NAME", "SUITE-LABEL-ITEM", "SUITE-LABEL-ITEM-2"
+  ],
   "cases": [
     {"name": "fixed: both paragraphs name the adapter's computer-name", "source-format": "fixed", "implementor-names": {"SUITE-COMPUTER": "HOST-9"}, "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       OBJECT-COMPUTER. SUITE-COMPUTER\n", "output": "       SOURCE-COMPUTER. HOST-9.\n       OBJECT-COMPUTER. HOST-9\n"},
     {"name": "the placeholder declared: the text itself, whatever it holds", "source-format": "fixed", "implementor-names": {"SUITE-COMPUTER": "suite-computer"}, "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE OF A LONG LINE.\n", "output": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE OF A LONG LINE.\n"},

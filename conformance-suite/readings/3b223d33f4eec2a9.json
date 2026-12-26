@@ -1,8 +1,10 @@
 {"rule-digest": "3b223d33f4eec2a9",
  "parts": [
   {"id": "without", "text": "the name stands without FUNCTION", "observable": "yes", "restricts": "no"},
-  {"id": "scope", "text": "throughout the scope of the environment division", "observable": "yes", "restricts": "no"}],
+  {"id": "scope", "text": "throughout the scope of the environment division", "observable": "yes", "restricts": "no"},
+  {"id": "sum-in-report-requires-function", "text": "unless specific rules require the keyword FUNCTION: SUM in a report description entry, named in the REPOSITORY paragraph, is the function only after FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsic_name_without_the_word_function", "test-digest": "a2261ea046541da6", "shows": ["scope"], "how": "read", "reader": "opus"},
-  {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["without", "scope"], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["without", "scope"], "how": "read", "reader": "opus"},
+  {"test": "sum_clause_with_function_sum_intrinsic", "test-digest": "0bf52ec127069272", "shows": ["sum-in-report-requires-function"], "how": "read", "reader": "opus"},
   {"test": "udf_keyword_omitted", "test-digest": "c1e9478fea6f9561", "shows": ["without"], "how": "read", "reader": "opus"}]}

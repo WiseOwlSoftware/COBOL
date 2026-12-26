@@ -80,5 +80,6 @@
   {"test": "strong23_argument_aligned_as_the_parameter", "test-digest": "346d989a1b403d50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-argument-currency-strings-differ", "test-digest": "39ce2483ee0c6abd", "shows": ["method", "currency-differ"], "how": "read", "reader": "opus"},
   {"test": "suite14-argument-decimal-point-differs", "test-digest": "adf755187b5ad68e", "shows": ["method", "comma-differ"], "how": "read", "reader": "opus"},
+  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "971c479444c65eef", "shows": ["any-length-formal"], "how": "read", "reader": "opus"},
   {"test": "suite14_argument_currency_strings_equal", "test-digest": "a0a8c669b1de7b1d", "shows": ["currency-same"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["currency-same", "point-same", "bit-group", "national-group"], "how": "read", "reader": "opus"}]}

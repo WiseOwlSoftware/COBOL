@@ -4,4 +4,6 @@
   {"id": "dynamic", "text": "compared with another dynamic-capacity table", "observable": "yes", "restricts": "no"},
   {"id": "odo", "text": "compared with an occurs-depending table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "strong14_tables_compared_element_by_element", "test-digest": "0405f13fa74ad3d6", "shows": ["dynamic", "odo"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_6_9_3-p1", "test-digest": "880ba53202abfbea", "shows": ["dynamic", "odo"], "how": "read", "reader": "opus"},
+  {"test": "strong14_tables_compared_element_by_element", "test-digest": "0405f13fa74ad3d6", "shows": ["dynamic", "odo"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_relation", "test-digest": "1be1c1dab46b47fa", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

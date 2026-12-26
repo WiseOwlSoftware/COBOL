@@ -5,4 +5,5 @@
   {"id": "repeated", "text": "several entries of both kinds, in any order", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "the section header with no entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb4306-screen-section-constant-entry", "test-digest": "461d05243e535b86", "shows": ["constant", "screen", "repeated"], "how": "read", "reader": "opus"},
   {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["constant", "screen", "repeated", "empty"], "how": "read", "reader": "opus-screen-6"}]}

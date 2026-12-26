@@ -5,10 +5,12 @@
   {"id": "less", "text": "number of bytes less than the record being replaced: space characters are appended to its length", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "If specified as national, a space is defined to be the national space character", "observable": "yes", "restricts": "no"},
   {"id": "character-outside-the-set-71", "text": "If the record area contains characters that are not in the implementor-defined character set, unsuccessful and '71'", "observable": "yes", "restricts": "no"},
-  {"id": "less-literal", "text": "literal-1 is shorter than the record being replaced: space characters are appended to its length", "observable": "yes", "restricts": "no"}],
+  {"id": "less-literal", "text": "literal-1 is shorter than the record being replaced: space characters are appended to its length", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-after-rest-of-line", "text": "a) the preceding READ transferred only part of the record, and that part is the last one (NOTE 4: the further characters are transferred by subsequent READ statements; in this situation the REWRITE is unsuccessful)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["greater", "less"], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["greater", "less"], "how": "read", "reader": "opus"},
   {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "45976546b4cf5871", "shows": ["greater", "less", "less-literal"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_after_the_read_of_the_rest_of_a_line", "test-digest": "df98d73f77100084", "shows": ["rewrite-after-rest-of-line"], "how": "read", "reader": "opus"},
   {"test": "rewrite_line_partial_and_national_fill", "test-digest": "9c7de4d2d172bfe6", "shows": ["partial", "national"], "how": "read", "reader": "opus"},
   {"test": "suite23_status_71_or_character_allowed", "test-digest": "e1fef0801ff4c546", "shows": ["character-outside-the-set-71"], "how": "read", "reader": "opus"}]}

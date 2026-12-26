@@ -3,8 +3,15 @@
   {"id": "object", "text": "a data item of class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "strongly-typed", "text": "or a strongly-typed group item", "observable": "yes", "restricts": "yes"},
-  {"id": "others-accepted", "text": "others accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "others-accepted", "text": "others accepted", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-program-pointer-subject", "text": "a data item of class pointer, the second kind of member: a program-pointer as the subject", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_42_2-13-legal", "test-digest": "2669281c82c86e82", "shows": ["others-accepted"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_44_3-12", "test-digest": "ccdacdf5625f3190", "shows": ["others-accepted"], "how": "read", "reader": "opus"},
   {"test": "redefines-object-subject", "test-digest": "4ed12588b26d555d", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "redefines-pointer-subject", "test-digest": "ab2fb257cc5c629d", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "redefines-program-pointer-subject", "test-digest": "98060598bc48ea1a", "shows": ["redefines-program-pointer-subject"], "how": "read", "reader": "opus"},
+  {"test": "redefines-strongly-typed-group-subject", "test-digest": "e8386bc811580d5b", "shows": ["strongly-typed"], "how": "read", "reader": "opus"},
+  {"test": "redefines_absent_beside_a_strongly_typed_group", "test-digest": "619f2bcb2c90a564", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "redefines_subject_not_an_object", "test-digest": "901c1d4c27371f54", "shows": ["others-accepted"], "how": "read", "reader": "opus"},
   {"test": "redefines_subject_of_class_alphanumeric", "test-digest": "daafbe13cd4cd9ed", "shows": ["others-accepted"], "how": "read", "reader": "opus"}]}

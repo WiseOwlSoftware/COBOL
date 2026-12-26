@@ -6,6 +6,10 @@
   {"id": "several-declarative-sections-grouped", "text": "declarative sections shall be grouped: more than one section between DECLARATIVES and END DECLARATIVES", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_3-p1", "test-digest": "3bb863a34704aa02", "shows": ["end"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_3-p1-ok", "test-digest": "e0ef1e7dbace0fe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "declaratives-header-missing", "test-digest": "007666d0c49db420", "shows": ["header"], "how": "read", "reader": "opus"},
+  {"test": "declaratives-header-missing-ok", "test-digest": "3cde36d9e3c6c7af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": ["several-declarative-sections-grouped"], "how": "read", "reader": "opus"},
-  {"test": "pb5987-declaratives-after-section", "test-digest": "541ea3311794aa38", "shows": ["beginning"], "how": "read", "reader": "opus"}]}
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["several-declarative-sections-grouped"], "how": "read", "reader": "opus"},
+  {"test": "pb5987-declaratives-after-section", "test-digest": "541ea3311794aa38", "shows": ["beginning"], "how": "read", "reader": "opus"},
+  {"test": "pb5987-declaratives-after-section-ok", "test-digest": "25d02c6cafc831c4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,11 @@
   {"id": "clauses", "text": "outside the procedure division only between clauses", "observable": "yes", "restricts": "yes"},
   {"id": "statements", "text": "in the procedure division only between statements", "observable": "yes", "restricts": "yes"},
   {"id": "clauses-ok", "text": "between clauses it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "flag-02-inside-environment-clause", "text": "the directive in a division other than the procedure division that is not the data division: between two clauses of the environment division it is allowed, inside one of its clauses it is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_14_3-1", "test-digest": "643454b67a3a9a75", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag-02-inside-an-environment-clause", "test-digest": "3efea2553149cc2a", "shows": ["flag-02-inside-environment-clause"], "how": "read", "reader": "opus"},
   {"test": "g2014-flag-02-inside-a-clause", "test-digest": "5523f93298c31420", "shows": ["clauses"], "how": "read", "reader": "opus"},
   {"test": "g2014-flag-02-inside-a-clause-control", "test-digest": "160020dc61838273", "shows": ["clauses-ok"], "how": "read", "reader": "opus"},
   {"test": "g2014-flag-02-inside-a-statement", "test-digest": "abcf7a55c4974ae4", "shows": ["statements"], "how": "read", "reader": "opus"},

@@ -4,8 +4,10 @@
   {"id": "high", "text": "HIGH-VALUES: the alphanumeric high value character", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "literal-1: that literal", "observable": "yes", "restricts": "no"},
   {"id": "low", "text": "LOW-VALUES: the alphanumeric low value character", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "SPACES: the alphanumeric space", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "SPACES: the alphanumeric space", "observable": "yes", "restricts": "no"},
+  {"id": "binary-zeroes-not-low-value", "text": "a) If BINARY ZEROES is specified, a string of binary zeros is the specified-fill-character, where the alphanumeric low value character (d) is another character", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "initialize_binary_zeroes_is_not_the_lowest_character", "test-digest": "0035f7ad7e1f8d9b", "shows": ["binary-zeroes-not-low-value"], "how": "read", "reader": "opus"},
   {"test": "initialize_low_values_of_the_program_sequence", "test-digest": "f4637ac527fd27a6", "shows": ["low"], "how": "read", "reader": "opus"},
   {"test": "initialize_spaces_fill_a_numeric_item", "test-digest": "584bbb9dcf4a94a0", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb152_options_initialize_figurative", "test-digest": "bb70afb8fb190fb4", "shows": ["zeroes", "high", "low"], "how": "read", "reader": "opus"},

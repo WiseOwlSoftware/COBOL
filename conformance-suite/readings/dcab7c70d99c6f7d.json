@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "c13r-record-above-maximum-flagged", "test-digest": "103544e922ab788e", "shows": ["greatest"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-below-minimum-flagged", "test-digest": "5f0dad79377fbe78", "shows": ["least"], "how": "read", "reader": "opus"},
-  {"test": "record-varying-bytes-of-a-national-record", "test-digest": "449398ef8a3ade50", "shows": ["greatest", "bytes"], "how": "read", "reader": "opus"}]}
+  {"test": "record-varying-bytes-of-a-national-record", "test-digest": "e9f23bed63e267cb", "shows": ["greatest", "bytes"], "how": "read", "reader": "opus"}]}

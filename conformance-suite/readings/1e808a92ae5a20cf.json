@@ -4,9 +4,11 @@
   {"id": "left", "text": "shift left, a boolean zero enters at the right", "observable": "yes", "restricts": "no"},
   {"id": "right", "text": "shift right, a boolean zero enters at the left", "observable": "yes", "restricts": "no"},
   {"id": "circular", "text": "a circular shift brings the discarded digit in at the other end", "observable": "yes", "restricts": "no"},
-  {"id": "repeated", "text": "repeated as often as the second operand says", "observable": "yes", "restricts": "no"}],
+  {"id": "repeated", "text": "repeated as often as the second operand says", "observable": "yes", "restricts": "no"},
+  {"id": "shift-count-above-length", "text": "the boolean shift operation is repeated until the number of iterations equals the number specified in the second operand, when that number is greater than the number of boolean positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "boolean_shift", "test-digest": "000ecb522ee6cedd", "shows": ["usage", "left", "right", "circular", "repeated"], "how": "read", "reader": "opus"},
+  {"test": "boolean_shift_by_more_than_its_length", "test-digest": "5a3597a7ea725463", "shows": ["shift-count-above-length"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_subject", "test-digest": "338150d54d9d2bc8", "shows": ["left"], "how": "read", "reader": "opus"},
   {"test": "pb1412_shift_only_boolean_conditions", "test-digest": "510e3cf151f2e9d8", "shows": ["usage", "left", "right"], "how": "read", "reader": "opus"}]}

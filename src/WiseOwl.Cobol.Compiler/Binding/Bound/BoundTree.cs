@@ -307,9 +307,10 @@ public sealed record BoundEoInterface(OoInterfaceSymbol Symbol) : BoundEoOperand
 /// boundaries are semantic: NEXT SENTENCE transfers to the point after the current sentence, ISO §2023:14.9.19.4 GR4
 /// (the THEN phrase) and GR6 (the ELSE phrase) — the SAME transfer, stated once per arm).
 /// Its pc index is its position in <see cref="BoundProgram.Paragraphs"/> — the G4 PC dispatcher transfers control
-/// by that index.</summary>
+/// by that index. <paramref name="EndsSection"/>: the unnamed empty paragraph at the end of a section, where an EXIT SECTION
+/// transfers control (§2023:14.9.14.4 GR7).</summary>
 public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyList<BoundStatement>> Sentences,
-    int SourceLine = 0)
+    int SourceLine = 0, bool EndsSection = false)
 {
     // SourceLine: the paragraph's LAST executable statement's source line — the X3.23-1985 DEBUG-LINE value when a
     // debug subject is reached by sequential FALL THROUGH (the causing statement is the one that completed and fell
@@ -2035,13 +2036,11 @@ public sealed record BoundGoToDepending(BoundOperand Selector, IReadOnlyList<int
 /// <summary><c>EXIT PARAGRAPH</c> — transfer to the end of the current paragraph (fall through to the next).</summary>
 public sealed record BoundExitParagraph(int SourceLine = 0) : BoundStatement, IBoundTransfersControl;
 
-/// <summary><c>EXIT SECTION</c> (ISO §2023:14.9.14 Format 4, GR7) — transfer control to the unnamed empty paragraph
-/// following the LAST paragraph of the current section (pc <paramref name="SectionEndPc"/> + 1), "preceding any
-/// return mechanisms for that section". When the enclosing bounded dispatch was entered with its exit AT the section
-/// end (a PERFORM SECTION / PERFORM … THRU the section end / SORT-or-USE procedure / the top-level end wall), that
-/// section return mechanism fires — realized in the emitter by an explicit <c>return</c> when <c>__exitPc</c> equals
-/// the section end (the mid-section fall-through the bounded dispatch's own <c>__atExit</c> tail-check cannot see).</summary>
-public sealed record BoundExitSection(int SectionEndPc, int SourceLine = 0) : BoundStatement, IBoundTransfersControl;
+/// <summary><c>EXIT SECTION</c> (ISO §2023:14.9.14 Format 4, GR7) — transfer control to the "unnamed empty paragraph immediately
+/// following the last paragraph of the current section, preceding any return mechanisms for that section": the paragraph at
+/// <paramref name="EndParagraphPc"/> (<c>SectionInfo.EndParagraphPc</c>). Its completion is what a PERFORM of the section, or a SORT, MERGE
+/// or USE procedure that ends with the section, returns from; the return of a PERFORM of the last NAMED paragraph comes before it.</summary>
+public sealed record BoundExitSection(int EndParagraphPc, int SourceLine = 0) : BoundStatement, IBoundTransfersControl;
 
 /// <summary><c>EXIT PERFORM [CYCLE]</c> — break (or continue, when CYCLE) the nearest inline PERFORM loop.</summary>
 public sealed record BoundExitPerform(bool Cycle) : BoundStatement, IBoundTransfersControl;

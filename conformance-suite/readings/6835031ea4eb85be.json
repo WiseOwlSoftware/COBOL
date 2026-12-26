@@ -5,5 +5,6 @@
   {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"},
   {"id": "first-is-lowest-key-not-first", "text": "FIRST sets the primary key of the first record in the order of the primary key when another record was written first", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb356_start_first_last_indexed", "test-digest": "b657b4a681b394d7", "shows": ["position", "reference", "empty", "first-is-lowest-key-not-first"], "how": "read", "reader": "opus"},
   {"test": "pb356_start_first_last_suppressed", "test-digest": "0a14f26ec000ad53", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["first-is-lowest-key-not-first"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "f25b993c7d0b9462",
  "parts": [
   {"id": "indicators", "text": "The indicators specified in Floating indicators identify specific elements of a compilation group", "observable": "no", "restricts": "no", "clause": "§2014:6.4", "quote": "identify specific elements of a compilation group"},
-  {"id": "whole-line", "text": "The entire free-form line constitutes the program-text area of the line", "observable": "yes", "restricts": "no"}],
+  {"id": "whole-line", "text": "The entire free-form line constitutes the program-text area of the line", "observable": "yes", "restricts": "no"},
+  {"id": "free-form-column-seven", "text": "the entire free-form line constitutes the program-text area: character position 7 is program text, no indicator area", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-6_3-p2", "test-digest": "11bdcd80a4f186be", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free_form_position_seven_is_program_text", "test-digest": "5533adcaaa0947a9", "shows": ["free-form-column-seven"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1496_free_form_line_255", "test-digest": "c052160176c29e8d", "shows": ["whole-line"], "how": "read", "reader": "claude-opus-5-6"}]}

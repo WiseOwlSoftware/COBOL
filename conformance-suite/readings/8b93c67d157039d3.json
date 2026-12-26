@@ -9,7 +9,8 @@
   {"id": "c-later", "text": "c) a third integer-1 that is less than the second is refused", "observable": "yes", "restricts": "yes"},
   {"id": "c-equal", "text": "c) ascending: two equal integer-1 operands are refused", "observable": "yes", "restricts": "yes"},
   {"id": "multiple-line-only-relative-operands", "text": "\"All absolute operands, if present\": a multiple LINE clause with relative operands only", "observable": "yes", "restricts": "no"},
-  {"id": "one-operand-line-with-occurs", "text": "\"If more than one ... operand is specified\", the other side: a LINE clause with one operand, where d) does not apply and OCCURS may stand in the entry", "observable": "yes", "restricts": "no"}],
+  {"id": "one-operand-line-with-occurs", "text": "\"If more than one ... operand is specified\", the other side: a LINE clause with one operand, where d) does not apply and OCCURS may stand in the entry", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-relative-line-with-occurs", "text": "\"more than one integer-1 or integer-2 operand\": d) OCCURS in the entry of a clause with several integer-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_33_2-10", "test-digest": "bcea2bcecaba22fe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-10", "test-digest": "0b3cb91c0b31b244", "shows": [], "how": "read", "reader": "opus"},
@@ -20,6 +21,7 @@
   {"test": "c13r-line-paged-multiple-relative-before-absolute-flagged", "test-digest": "1dba7a252846478f", "shows": ["b"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-with-occurs-flagged", "test-digest": "6c439c80f1349c54", "shows": ["d"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-absolute-after-a-relative-in-the-middle", "test-digest": "506dd71fe668c654", "shows": ["b", "b-middle"], "how": "read", "reader": "opus"},
+  {"test": "line-multiple-relative-with-occurs", "test-digest": "e885db72c556542d", "shows": ["multiple-relative-line-with-occurs"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-third-operand-not-ascending", "test-digest": "b18fb57a0f9c1c27", "shows": ["c", "c-later"], "how": "read", "reader": "opus"},
   {"test": "line-multiple-two-equal-absolute-operands", "test-digest": "e095bdcc8ca835dd", "shows": ["c", "c-equal"], "how": "read", "reader": "opus"},
   {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["multiple-line-only-relative-operands"], "how": "read", "reader": "opus"}]}

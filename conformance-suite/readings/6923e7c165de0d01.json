@@ -3,8 +3,10 @@
   {"id": "self", "text": "a RECURSIVE program may call itself", "observable": "yes", "restricts": "no"},
   {"id": "called-while-active", "text": "a RECURSIVE program may be called by another program while it is active", "observable": "yes", "restricts": "no"},
   {"id": "contained", "text": "any program contained in it is recursive", "observable": "yes", "restricts": "no"},
-  {"id": "without", "text": "without the clause the program shall not be called while it is active", "observable": "yes", "restricts": "no"}],
+  {"id": "without", "text": "without the clause the program shall not be called while it is active", "observable": "yes", "restricts": "no"},
+  {"id": "indirectly-contained-program-is-recursive", "text": "any programs contained within it are recursive: a program two levels down, in a contained program without the clause, is called while it is active", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-11_10_3-4", "test-digest": "381021c1edb58c41", "shows": ["indirectly-contained-program-is-recursive"], "how": "read", "reader": "opus"},
   {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["self", "contained", "without"], "how": "read", "reader": "opus"},
   {"test": "l1_call_activating_instance_per_activation", "test-digest": "650503ce5decc195", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_attribute_scope", "test-digest": "137a7125ac16c947", "shows": ["contained", "without"], "how": "read", "reader": "opus"},

@@ -12,4 +12,4 @@
   {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["stored", "index"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_10_4-5", "test-digest": "cd92ff471d6e71c7", "shows": ["stored", "retrieved", "deleted", "index"], "how": "read", "reader": "opus"},
   {"test": "g2rw08_alt_key_order", "test-digest": "c77275b41600cd37", "shows": ["stored", "retrieved", "index"], "how": "read", "reader": "opus"},
-  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["index-for-second-alternate-key"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "60713a26b6fdfb43", "shows": ["stored", "retrieved", "index", "index-for-second-alternate-key"], "how": "read", "reader": "opus"}]}

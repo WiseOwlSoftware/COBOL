@@ -11,7 +11,8 @@
   {"id": "national-group", "text": "a national group item (GROUP-USAGE NATIONAL, no PICTURE clause): an alphanumeric literal is refused", "observable": "yes", "restricts": "yes"},
   {"id": "false-phrase", "text": "\"literals in the VALUE clause\": an alphanumeric literal in the FALSE phrase of a national item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "no-picture-clause", "text": "\"an explicit PICTURE clause\": an elementary item without a PICTURE clause takes the national literal at its own length", "observable": "yes", "restricts": "no"},
-  {"id": "condition-name-size", "text": "\"of an elementary item\": the national literal of a condition-name may be longer than its conditional variable", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-name-size", "text": "\"of an elementary item\": the national literal of a condition-name may be longer than its conditional variable", "observable": "yes", "restricts": "no"},
+  {"id": "table-value-national-too-long", "text": "ALL FORMATS: a national literal of the table format exceeds the size of the explicit PICTURE of the elementary item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},
@@ -22,6 +23,7 @@
   {"test": "pb598_condition_name_value_size_national_bit", "test-digest": "8530056a5420035d", "shows": ["condition-name-size"], "how": "read", "reader": "opus"},
   {"test": "suite14-value-national-oversize", "test-digest": "60cef115cd4d2e49", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-national-too-long", "test-digest": "d989c6039e4bce59", "shows": ["table-value-national-too-long"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-for-national-edited-flagged", "test-digest": "25755aade0096a24", "shows": ["national-edited"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-literal-national-condition", "test-digest": "e77f155665854808", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-literal-national-content-entry", "test-digest": "2344edbc8ca13ad7", "shows": ["format-5"], "how": "read", "reader": "opus"},

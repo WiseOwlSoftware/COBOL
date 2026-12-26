@@ -3,8 +3,10 @@
   {"id": "literal-1", "text": "literal-1 of a category that a MOVE does not admit to the category named after REPLACING is refused", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-2", "text": "a data item referenced by identifier-2 of such a category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "permissible", "text": "a sending item of a permissible category is accepted for each category", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "the second of two categories is checked too", "observable": "yes", "restricts": "yes"}],
+  {"id": "each", "text": "the second of two categories is checked too", "observable": "yes", "restricts": "yes"},
+  {"id": "initialize-invalid-category-without-an-item", "text": "each category stated in the REPLACING phrase must be a permissible receiving category for its sender, also a stated category that no item of identifier-1 has", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "initialize-category-that-no-item-has", "test-digest": "623250c8917e2df8", "shows": ["initialize-invalid-category-without-an-item"], "how": "read", "reader": "opus"},
   {"test": "initialize-numeric-by-an-alphabetic-item", "test-digest": "edea76ef71b11bfd", "shows": ["identifier-2", "each"], "how": "read", "reader": "opus"},
   {"test": "initialize-numeric-by-an-alphabetic-item-control", "test-digest": "e18a4258e91e4b3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["literal-1"], "how": "read", "reader": "opus"},

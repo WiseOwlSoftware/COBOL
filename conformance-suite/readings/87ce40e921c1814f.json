@@ -14,7 +14,8 @@
   {"id": "national-upper", "text": "national CR or DB in uppercase", "observable": "yes", "restricts": "no"},
   {"id": "national-lower", "text": "national CR or DB in lowercase", "observable": "yes", "restricts": "no"},
   {"id": "national-mixed", "text": "national CR or DB in a combination of both", "observable": "yes", "restricts": "no"},
-  {"id": "neither-format", "text": "an argument-1 whose content has neither format is an incorrect value", "observable": "yes", "restricts": "no"}],
+  {"id": "neither-format", "text": "an argument-1 whose content has neither format is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "an argument-1 of class alphanumeric and of another category (numeric-edited) is refused: the rule names the category", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alnum-item", "no-sign"], "how": "read", "reader": "opus"},
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -22,4 +23,6 @@
   {"test": "numval_separators_and_currency_string", "test-digest": "dd957b792114cad9", "shows": ["alnum-item", "national-item", "no-sign", "neither-format"], "how": "read", "reader": "opus"},
   {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["alnum-literal", "alnum-item", "national-literal", "national-item", "lead-format", "trail-format", "alnum-lower", "alnum-mixed", "national-upper", "national-mixed"], "how": "read", "reader": "opus"},
   {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["national-literal", "national-item", "no-sign", "national-lower"], "how": "read", "reader": "opus"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "alnum-upper"], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "alnum-upper"], "how": "read", "reader": "opus"},
+  {"test": "pb658-numval-numeric-edited-argument", "test-digest": "dc59417584f5808d", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb658_numval_category_positions", "test-digest": "6ad9053cc481217e", "shows": ["alnum-item", "no-sign"], "how": "read", "reader": "opus"}]}

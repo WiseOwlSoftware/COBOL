@@ -6,9 +6,13 @@
   {"id": "class-factory", "text": "and the same presence of FACTORY", "observable": "yes", "restricts": "no"},
   {"id": "class-only", "text": "and the same presence of ONLY", "observable": "yes", "restricts": "no"},
   {"id": "active", "text": "an ACTIVE-CLASS parameter only for a reference of the class of the invocation, or its factory with FACTORY", "observable": "yes", "restricts": "no"},
-  {"id": "returning-item", "text": "the returning item takes part under the same rules", "observable": "yes", "restricts": "no"}],
+  {"id": "returning-item", "text": "the returning item takes part under the same rules", "observable": "yes", "restricts": "no"},
+  {"id": "returning-item-of-an-interface", "text": "if the returning item in the invoked method is described with an interface-name, the corresponding returning item is described with the same interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "only-phrase-in-both-descriptions", "text": "the presence of the ONLY phrase is the same in both descriptions: an argument and a parameter both described with ONLY are an exact match", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exact_match_kind_of_an_object_reference", "test-digest": "2a040419da883a71", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "active"], "how": "read", "reader": "opus"},
+  {"test": "exact_match_only_phrase_in_both_descriptions", "test-digest": "45722e630af4923e", "shows": ["only-phrase-in-both-descriptions"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "513f8449636ddb7f", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_interface_between_two_methods_of_a_class", "test-digest": "9cb5b87bf23f0169", "shows": ["returning-item-of-an-interface"], "how": "read", "reader": "opus"},
   {"test": "returning_item_universal_between_two_methods_of_a_class", "test-digest": "515f4aa1ea2c2e4c", "shows": ["returning-item"], "how": "read", "reader": "opus"}]}

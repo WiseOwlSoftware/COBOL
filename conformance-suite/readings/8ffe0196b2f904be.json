@@ -4,7 +4,8 @@
   {"id": "clauses", "text": "outside the procedure division only between clauses", "observable": "yes", "restricts": "yes"},
   {"id": "statements", "text": "in the procedure division only between statements", "observable": "yes", "restricts": "yes"},
   {"id": "clauses-ok", "text": "between clauses it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "statements-ok", "text": "between statements it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "pop-all-between-environment-clauses", "text": "POP ALL between clauses in divisions other than the procedure division: a division other than the data division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
   {"test": "suite23-pop-all-after-the-program", "test-digest": "49fc6d2165683624", "shows": ["unit"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "suite23-pop-all-inside-a-statement", "test-digest": "45e1fc24dde7a6f9", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_all_and_pop_all_between_statements", "test-digest": "b1867070ca3fc7ae", "shows": ["statements-ok"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_all_and_pop_all_between_two_clauses", "test-digest": "62b968d782078dd0", "shows": ["clauses-ok"], "how": "read", "reader": "opus"},
-  {"test": "suite23_push_all_pop_all_between_clauses", "test-digest": "500429df5610c064", "shows": ["clauses-ok", "statements-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_push_all_pop_all_between_clauses", "test-digest": "500429df5610c064", "shows": ["clauses-ok", "statements-ok"], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_all_pop_all_between_file_control_clauses", "test-digest": "a6f92df2f19b2de3", "shows": ["pop-all-between-environment-clauses"], "how": "read", "reader": "opus"}]}

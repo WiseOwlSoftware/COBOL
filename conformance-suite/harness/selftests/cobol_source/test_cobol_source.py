@@ -1747,7 +1747,8 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
         return [i.operand for i in T.written_out_names(_environment(*clauses))]
     expect.equal("the placeholders pass", written(
         "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
-        "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE O2 IS SUITE-ORDER-TABLE-MISSING",
+        "LOCALE L4 IS SUITE-LOCALE-MISSING", "LOCALE L5 IS SUITE-LOCALE-INCOMPLETE",
+        "ORDER TABLE O2 IS SUITE-ORDER-TABLE-MISSING",
         "ORDER TABLE O3 IS SUITE-OTHER-ORDER-TABLE",
         "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
     expect.equal("nor are the placeholders of the national literals and of a partial order", written(

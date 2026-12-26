@@ -3,9 +3,10 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "accepted-output", "text": "an output CD is accepted", "observable": "yes", "restricts": "no"},
   {"id": "accepted-i-o", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "send-format-1-input-cd", "text": "cd-name-1 of the SEND statement of format 1 (FROM without an indicator) references an input CD", "observable": "yes", "restricts": "yes"}],
+  {"id": "send-format-1-input-cd", "text": "cd-name-1 of the SEND statement of format 1 (FROM without an indicator) references an input CD", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-XIV.3.4.3-1"], "clause": "§1985:XIV.3.4.4 GR1", "quote": "Execution of a PURGE statement causes the MCS to eliminate any partial message awaiting transmission", "reason": "the row is of the PURGE statement, which has one format; the case is of the SEND statement of format 1"}],
  "pairs": [
   {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-purge-refusal-control", "test-digest": "83ce6bcf2f0e849d", "shows": ["accepted-output"], "how": "read", "reader": "opus"},
   {"test": "send-input-cd-85", "test-digest": "a134e570d7113d33", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "send-without-indicator-input-cd", "test-digest": "d7fc73df9b426947", "shows": ["send-format-1-input-cd"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["accepted-output", "accepted-i-o"], "how": "read", "reader": "opus"},

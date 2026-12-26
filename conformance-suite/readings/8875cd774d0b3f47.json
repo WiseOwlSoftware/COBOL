@@ -2,7 +2,9 @@
  "parts": [
   {"id": "indicators", "text": "floating indicators identify the elements", "observable": "yes", "restricts": "no"},
   {"id": "begin", "text": "the first position of the line belongs to the program-text area", "observable": "yes", "restricts": "no"},
-  {"id": "entire", "text": "so do the positions past those of a fixed-form line", "observable": "yes", "restricts": "no"}],
+  {"id": "entire", "text": "so do the positions past those of a fixed-form line", "observable": "yes", "restricts": "no"},
+  {"id": "free-form-column-seven", "text": "the entire free-form line constitutes the program-text area: character position 7 is program text, no indicator area", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-6_3-p1", "test-digest": "1d07a364ca393ed7", "shows": ["entire"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-6_3-p2", "test-digest": "11bdcd80a4f186be", "shows": ["indicators", "begin"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-6_3-p2", "test-digest": "11bdcd80a4f186be", "shows": ["indicators", "begin"], "how": "read", "reader": "opus"},
+  {"test": "free_form_position_seven_is_program_text", "test-digest": "5533adcaaa0947a9", "shows": ["free-form-column-seven"], "how": "read", "reader": "opus"}]}

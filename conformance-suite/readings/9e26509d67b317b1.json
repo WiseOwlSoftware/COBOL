@@ -21,6 +21,6 @@
   {"test": "pb856-inspect-identifier1-bit-group", "test-digest": "e45b03bb527d432c", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb856-inspect-identifier1-bit-group-control", "test-digest": "56fa31009e5c8ff9", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["usage-national"], "how": "read", "reader": "opus"},
-  {"test": "suite14-inspect-typed-group", "test-digest": "841f93fb73cb78f2", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-inspect-typed-group", "test-digest": "fc1478bbc92a7a9f", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_operands_one_class", "test-digest": "03e1c174a20d5a36", "shows": ["display", "usage-national"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_typed_group_control", "test-digest": "9d5b8aaff3370150", "shows": ["alphanumeric-group", "display"], "how": "read", "reader": "opus"}]}

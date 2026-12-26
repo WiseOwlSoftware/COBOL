@@ -1,12 +1,1 @@
-{"rule-digest": "0104e61286fcef1e",
- "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "file-absent-optional-not-specified", "text": "the file is absent and OPTIONAL is not specified: the OPEN INPUT is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "optional-file-present-read-from", "text": "an OPTIONAL file that is present is read from its first record", "observable": "yes", "restricts": "no"},
-  {"id": "without-optional-absent-input-file", "text": "without OPTIONAL an absent input file is not marked not-present (35)", "observable": "yes", "restricts": "no"},
-  {"id": "present-optional-file-opened-input", "text": "a present optional file opened INPUT is not marked not-present", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["file-absent-optional-not-specified", "without-optional-absent-input-file"], "how": "read", "reader": "opus"},
-  {"test": "open_optional_file_that_is_present", "test-digest": "9de683a0429d45c7", "shows": ["optional-file-present-read-from", "present-optional-file-opened-input"], "how": "read", "reader": "opus"},
-  {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "0104e61286fcef1e", "parts": [{"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}, {"id": "file-absent-optional-not-specified", "text": "the file is absent and OPTIONAL is not specified: the OPEN INPUT is unsuccessful", "observable": "yes", "restricts": "no"}, {"id": "optional-file-present-read-from", "text": "an OPTIONAL file that is present is read from its first record", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["rule"], "how": "read", "reader": "opus"}, {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["file-absent-optional-not-specified"], "how": "read", "reader": "opus"}, {"test": "open_optional_file_that_is_present", "test-digest": "9fe81b9297a1c1bc", "shows": ["optional-file-present-read-from"], "how": "read", "reader": "opus"}, {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["rule"], "how": "read", "reader": "opus"}]}

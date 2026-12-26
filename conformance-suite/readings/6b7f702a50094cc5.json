@@ -15,7 +15,8 @@
   {"id": "float-short", "text": "float-short", "observable": "yes", "restricts": "yes"},
   {"id": "float-long", "text": "float-long", "observable": "yes", "restricts": "yes"},
   {"id": "float-extended", "text": "float-extended", "observable": "yes", "restricts": "yes"},
-  {"id": "usage-of-the-group", "text": "an item whose usage is one of the list by the USAGE clause of its group", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage-of-the-group", "text": "an item whose usage is one of the list by the USAGE clause of its group", "observable": "yes", "restricts": "yes"},
+  {"id": "other-usage-without-picture", "text": "any other entry describing an elementary item shall have a PICTURE clause: an entry whose USAGE clause names a usage outside the list", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-8", "test-digest": "d8d36dbbb3446bc5", "shows": ["binary-long"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_14_2-8-ok", "test-digest": "207f3cc5ad2ed56e", "shows": [], "how": "read", "reader": "opus"},
@@ -42,6 +43,7 @@
   {"test": "dde-picture-on-object-reference-ok", "test-digest": "b2488e05e4e70e2c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-picture-on-pointer", "test-digest": "4987cd4c483a1732", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "dde-picture-on-pointer-ok", "test-digest": "e0d9d53cda72d4b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "dde-usage-binary-without-picture", "test-digest": "70197e4c5cad95dd", "shows": ["other-usage-without-picture"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-picture", "test-digest": "d075b53fc52cf38e", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-picture-ok", "test-digest": "2ec86051f2fee8f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb487-picture-required-elementary", "test-digest": "f96fc3af37439bd2", "shows": ["required"], "how": "read", "reader": "opus"},

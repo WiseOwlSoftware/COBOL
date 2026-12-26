@@ -8,7 +8,8 @@
   {"id": "variable-length", "text": "a variable-length data item", "observable": "yes", "restricts": "yes"},
   {"id": "occurs-depending", "text": "an occurs-depending table", "observable": "yes", "restricts": "yes"},
   {"id": "no-through", "text": "data-name-3, if specified: an item of the range of an entry without THROUGH is refused as well", "observable": "yes", "restricts": "yes"},
-  {"id": "outside", "text": "within the range: such an item of the record that is outside the range is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "outside", "text": "within the range: such an item of the record that is outside the range is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "renames-dynamic-capacity-table-in-range", "text": "a variable-length data item within the range that is a dynamic-capacity table (the term refers to either a dynamic-capacity table or a dynamic-length elementary item)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-renames-over-message-tag", "test-digest": "a411b47edaf5b8d6", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-strong-object", "test-digest": "b3cfb09feef7e3ee", "shows": ["object"], "how": "read", "reader": "opus"},
@@ -20,5 +21,6 @@
   {"test": "pb1284_renames_range_fixed", "test-digest": "cf3cd6bd35a7f01c", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "r85-renames-of-a-group-with-a-variable-item", "test-digest": "81560d6f107e16a8", "shows": ["occurs-depending", "no-through"], "how": "read", "reader": "opus"},
   {"test": "r85-renames-range-with-variable-occurrence-item-control", "test-digest": "87d6a11d4c9a2cde", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "renames-dynamic-capacity-table-in-range", "test-digest": "9f4bfbc5c638bb40", "shows": ["renames-dynamic-capacity-table-in-range"], "how": "read", "reader": "opus"},
   {"test": "renames-dynamic-length-item-alone", "test-digest": "33b21608d482fa68", "shows": ["variable-length", "no-through"], "how": "read", "reader": "opus"},
   {"test": "renames-dynamic-length-item-alone-control", "test-digest": "5bdc67f199c00695", "shows": ["outside"], "how": "read", "reader": "opus"}]}

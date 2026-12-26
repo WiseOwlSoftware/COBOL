@@ -4,7 +4,8 @@
   {"id": "minus", "text": "MINUS in the first elementary item of a record is refused", "observable": "yes", "restricts": "yes"},
   {"id": "first-in-a-group", "text": "the rule holds also when the first elementary item is subordinate to a group of the record", "observable": "yes", "restricts": "yes"},
   {"id": "later-plus", "text": "PLUS is accepted in a later elementary item", "observable": "yes", "restricts": "no"},
-  {"id": "later-minus", "text": "MINUS is accepted in a later elementary item", "observable": "yes", "restricts": "no"}],
+  {"id": "later-minus", "text": "MINUS is accepted in a later elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "plus-first-in-later-screen-record", "text": "the first elementary item in a screen record that is not the first record of the screen section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_14_2-13", "test-digest": "68244efe3cdd6e6d", "shows": ["later-plus"], "how": "read", "reader": "opus-screen-3"},
   {"test": "2002-SR-13_16_33_2-13", "test-digest": "adee1e9ce30b450a", "shows": ["later-plus"], "how": "read", "reader": "opus-screen-3"},
@@ -15,6 +16,7 @@
   {"test": "scr-sr-column-plus-on-the-first-item-control", "test-digest": "d0545a3400182d75", "shows": [], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-column-plus-on-the-first-item-of-a-group", "test-digest": "9c48c8b855a6246e", "shows": ["plus", "first-in-a-group"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-column-plus-on-the-first-item-of-a-group-control", "test-digest": "cba4a1fc70454dfc", "shows": [], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-column-plus-on-the-first-item-of-the-second-record", "test-digest": "4f106c5c3c7dda02", "shows": ["plus-first-in-later-screen-record"], "how": "read", "reader": "opus"},
   {"test": "scr-sr-column-plus-sign-on-the-first-item", "test-digest": "a84c6fded79342d0", "shows": ["plus"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-column-plus-sign-on-the-first-item-control", "test-digest": "24e90919ae76e6dd", "shows": [], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-line-minus-on-the-first-item", "test-digest": "d04252021a59bb1f", "shows": ["minus"], "how": "read", "reader": "opus-screen-3"},
@@ -24,4 +26,5 @@
   {"test": "scr-sr-line-plus-on-the-first-item", "test-digest": "1f65f425ce34ba77", "shows": ["plus"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-line-plus-on-the-first-item-control", "test-digest": "7db86a15c2a51d66", "shows": [], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-line-plus-on-the-first-item-of-a-group", "test-digest": "9337cedb7405b397", "shows": ["plus", "first-in-a-group"], "how": "read", "reader": "opus-screen-21"},
-  {"test": "scr-sr-line-plus-on-the-first-item-of-a-group-control", "test-digest": "580a0a0bc0036acb", "shows": [], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "scr-sr-line-plus-on-the-first-item-of-a-group-control", "test-digest": "580a0a0bc0036acb", "shows": [], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-line-plus-on-the-first-item-of-the-second-record", "test-digest": "d4cb8033602ca710", "shows": ["plus-first-in-later-screen-record"], "how": "read", "reader": "opus"}]}

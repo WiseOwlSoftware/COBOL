@@ -5,7 +5,8 @@
   {"id": "when-common", "text": "RAISE shall not be specified in the WHEN COMMON phrase", "observable": "yes", "restricts": "yes"},
   {"id": "finally", "text": "RAISE shall not be specified in the FINALLY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "statement-1", "text": "RAISE is allowed in imperative-statement-1", "observable": "yes", "restricts": "no"},
-  {"id": "raise-outside-exception-checking-perform", "text": "RAISE outside an exception-checking PERFORM statement is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "raise-outside-exception-checking-perform", "text": "RAISE outside an exception-checking PERFORM statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "raise-nested-in-perform-when", "text": "a RAISE statement in an IF statement of the imperative statement of a WHEN phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_29_3-1", "test-digest": "39571ddde062a167", "shows": ["raise-outside-exception-checking-perform"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_29_3-4", "test-digest": "6232d339a055ce88", "shows": ["statement-1"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "raise-in-perform-when", "test-digest": "23a6ded1fdd59335", "shows": ["when"], "how": "read", "reader": "opus"},
   {"test": "raise-in-perform-when-common", "test-digest": "f20c262f4d3953b5", "shows": ["when-common"], "how": "read", "reader": "opus"},
   {"test": "raise-in-perform-when-other", "test-digest": "a45796fc328d1458", "shows": ["when-other"], "how": "read", "reader": "opus"},
-  {"test": "raise-in-the-when-phrases-control", "test-digest": "a036ff14e823b069", "shows": ["statement-1"], "how": "read", "reader": "opus"}]}
+  {"test": "raise-in-the-when-phrases-control", "test-digest": "a036ff14e823b069", "shows": ["statement-1"], "how": "read", "reader": "opus"},
+  {"test": "raise-nested-in-perform-when", "test-digest": "55d416461d70a321", "shows": ["raise-nested-in-perform-when"], "how": "read", "reader": "opus"}]}

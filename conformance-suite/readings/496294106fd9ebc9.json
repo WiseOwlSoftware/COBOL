@@ -1,5 +1,7 @@
 {"rule-digest": "496294106fd9ebc9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "override-of-an-inherited-prototype", "text": "the OVERRIDE phrase in a method prototype, where the interface inherits a prototype of that name and signature", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1m7-method-prototype-override", "test-digest": "a1afff7079ac800a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1m7-method-prototype-override", "test-digest": "a1afff7079ac800a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "override-of-an-inherited-prototype", "test-digest": "1c1055eb72ef8af5", "shows": ["override-of-an-inherited-prototype"], "how": "read", "reader": "opus"}]}

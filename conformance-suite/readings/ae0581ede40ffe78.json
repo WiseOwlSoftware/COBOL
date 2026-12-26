@@ -5,12 +5,14 @@
   {"id": "size-plus-one", "text": "an identifier-7 that holds the size of identifier-1 but not 1 plus it is refused: the first size that is too small", "observable": "yes", "restricts": "yes"},
   {"id": "size-fits", "text": "an identifier-7 that just holds 1 plus the size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-7 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric", "text": "an elementary identifier-7 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "an elementary identifier-7 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unstring-pointer-noninteger-large-enough", "text": "identifier-7 is elementary, numeric and of sufficient size, but not an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5607-string-unstring-pointer-fits", "test-digest": "b0f1dad3872ba84d", "shows": ["size-fits"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-alphanumeric-85", "test-digest": "0b69945ee6d6415d", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-group-85", "test-digest": "3bf326cf631407e1", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "unstring-pointer-noninteger-85", "test-digest": "e0e4078120d57556", "shows": ["numeric-integer", "unstring-pointer-noninteger-large-enough"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-too-small-85", "test-digest": "068051d3c2a92c45", "shows": ["size-plus-one"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-with-p-85", "test-digest": "bdf17b38f535753d", "shows": ["no-p"], "how": "read", "reader": "opus"}]}

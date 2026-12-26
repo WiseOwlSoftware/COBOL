@@ -6,8 +6,10 @@
   {"id": "digits", "text": "a numeric literal is a DISPLAY item with as many 9s as it has digits", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "the presence or absence of its sign counts", "observable": "yes", "restricts": "no"},
   {"id": "point", "text": "its decimal separator and the position of it count", "observable": "yes", "restricts": "no"},
-  {"id": "display", "text": "the implied usage of a numeric literal is DISPLAY", "observable": "yes", "restricts": "no"}],
+  {"id": "display", "text": "the implied usage of a numeric literal is DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-literal-with-decimal-comma", "text": "the decimal separator is the same, for a numeric literal whose decimal separator is the comma", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exact_match_description_of_a_numeric_literal", "test-digest": "f1a1b2095b4e7ba8", "shows": ["digits", "sign", "point", "display"], "how": "read", "reader": "opus"},
+  {"test": "exact_match_numeric_literal_with_decimal_comma", "test-digest": "ff7e29b81a734386", "shows": ["numeric-literal-with-decimal-comma"], "how": "read", "reader": "opus"},
   {"test": "exact_match_of_a_literal_without_picture", "test-digest": "536035a23d1154cf", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

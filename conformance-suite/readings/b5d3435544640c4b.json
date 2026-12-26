@@ -4,10 +4,12 @@
   {"id": "display", "text": "b) otherwise, a USAGE DISPLAY clause is implied", "observable": "yes", "restricts": "no"},
   {"id": "national-implicit-picture", "text": "a) an implicit picture character-string with the symbol 'N'", "observable": "yes", "restricts": "no"},
   {"id": "usage-display-implied-for-item", "text": "no USAGE DISPLAY is implied for an item of a group with a USAGE clause", "observable": "yes", "restricts": "no"},
-  {"id": "implied-usage-picture-n-national", "text": "the implied usage of a picture with N is NATIONAL and not DISPLAY", "observable": "yes", "restricts": "no"}],
+  {"id": "implied-usage-picture-n-national", "text": "the implied usage of a picture with N is NATIONAL and not DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-n-picture-usage-national", "text": "a) the implicit picture character-string contains N: USAGE NATIONAL is implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_58_3-8", "test-digest": "d2994b4dd5509804", "shows": ["implied-usage-picture-n-national"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_58_2-12", "test-digest": "e3bd34ba996e97fd", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-13", "test-digest": "858cdd92e0590517", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "suite14_group_usage_of_the_items", "test-digest": "ae414544731de003", "shows": ["usage-display-implied-for-item"], "how": "read", "reader": "opus"},
+  {"test": "usage_national_implied_by_a_value_literal", "test-digest": "c6abd683de7e16d5", "shows": ["implicit-n-picture-usage-national"], "how": "read", "reader": "opus"},
   {"test": "value_literal_implies_picture", "test-digest": "f38e3b2f968f7ca0", "shows": ["national-implicit-picture"], "how": "read", "reader": "opus"}]}

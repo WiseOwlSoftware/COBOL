@@ -1,5 +1,7 @@
 {"rule-digest": "08f21bf38a4c5a15",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "renames-constant-item-without-through", "text": "data-name-2 without the THROUGH phrase refers to an entry within a constant record", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1283-renames-constant-record", "test-digest": "56a705c75546048f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1283-renames-constant-record", "test-digest": "56a705c75546048f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "renames-constant-record-item-without-through", "test-digest": "aaf3a0b357a02eec", "shows": ["renames-constant-item-without-through"], "how": "read", "reader": "opus"}]}

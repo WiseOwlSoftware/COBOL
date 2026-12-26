@@ -4,9 +4,11 @@
   {"id": "range", "text": "a value whose magnitude is in the range of 10^-999 through 10^1000 - 10^968 inclusive: a value near each end is held, a value beyond each end is not", "observable": "yes", "restricts": "no"},
   {"id": "precision", "text": "with a precision of 32 decimal digits, no more", "observable": "yes", "restricts": "no"},
   {"id": "kept", "text": "shall be truncated or rounded to fewer than 32 digits only as explicitly specified", "observable": "yes", "restricts": "no"},
-  {"id": "negative", "text": "the range is one of magnitudes: a negative value beyond it is not held", "observable": "yes", "restricts": "no"}],
+  {"id": "negative", "text": "the range is one of magnitudes: a negative value beyond it is not held", "observable": "yes", "restricts": "no"},
+  {"id": "greatest-sidi-value-held", "text": "a value whose magnitude is 10**1000 - 10**968, the inclusive upper end of the range, is held", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_1-2", "test-digest": "4c5f4bf901f766e9", "shows": ["range", "negative"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_1_3_1-p1", "test-digest": "9ac0c46ae6c8c84d", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_1_3_1_1-p1", "test-digest": "e6dad6908a97e436", "shows": ["kept"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_8_1_3_2-p1", "test-digest": "7931411b351e1446", "shows": ["precision"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_1_3_2-p1", "test-digest": "7931411b351e1446", "shows": ["precision"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_1-p1", "test-digest": "eed112d8f5364f69", "shows": ["greatest-sidi-value-held"], "how": "read", "reader": "opus"}]}

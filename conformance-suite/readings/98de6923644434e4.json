@@ -1,6 +1,8 @@
 {"rule-digest": "98de6923644434e4",
  "parts": [
   {"id": "fpi", "text": "no valid next record is established", "observable": "yes", "restricts": "no"},
-  {"id": "reference", "text": "the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.7.4 GR8", "quote": "for indexed files, the key of reference is undefined"}],
+  {"id": "reference", "text": "the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.7.4 GR8", "quote": "for indexed files, the key of reference is undefined"},
+  {"id": "failed-start-absent-optional-file", "text": "following a START that is unsuccessful because the indicator says that an optional input file is not present, the indicator is set to indicate that no valid (next) record position is established", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["fpi"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["fpi"], "how": "read", "reader": "opus"},
+  {"test": "start-of-absent-optional-file-leaves-no-position", "test-digest": "075cbff6640fdd26", "shows": ["failed-start-absent-optional-file"], "how": "read", "reader": "opus"}]}

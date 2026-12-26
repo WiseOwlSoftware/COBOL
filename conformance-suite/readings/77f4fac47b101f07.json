@@ -2,8 +2,10 @@
  "parts": [
   {"id": "nonzero", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
   {"id": "ascending", "text": "they shall be in ascending order, with equality allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "equal", "text": "equal integers are accepted (\"with equality allowed\")", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "equal integers are accepted (\"with equality allowed\")", "observable": "yes", "restricts": "no"},
+  {"id": "page-order-over-omitted-phrases", "text": "'Wherever specified, they shall be in ascending order': two integers out of order with the phrases between them omitted (HEADING 5 LAST DETAIL 3; LAST DETAIL above the page limit without FOOTING)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_39_2-6", "test-digest": "8125a24fd7f267f9", "shows": ["page-order-over-omitted-phrases"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_39_2-6-legal", "test-digest": "b95af9e08ffabd33", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-first-detail-before-heading-flagged", "test-digest": "917b899ea891d594", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-first-detail-zero-flagged", "test-digest": "771bf98151dd0143", "shows": ["nonzero"], "how": "read", "reader": "opus"},
@@ -16,4 +18,5 @@
   {"test": "c13r-page-last-detail-zero-flagged", "test-digest": "1a382dbbdf98aa07", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-last-heading-before-first-detail-flagged", "test-digest": "41e96bb069d0c52c", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-last-heading-zero-flagged", "test-digest": "9385452d84c19de0", "shows": ["nonzero"], "how": "read", "reader": "opus"},
-  {"test": "c13r-page-limit-zero-flagged", "test-digest": "39d62d7ad2aa6fd2", "shows": ["nonzero"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-page-limit-zero-flagged", "test-digest": "39d62d7ad2aa6fd2", "shows": ["nonzero"], "how": "read", "reader": "opus"},
+  {"test": "page-last-detail-over-limit-without-footing", "test-digest": "f07cfbc0781c5284", "shows": ["page-order-over-omitted-phrases"], "how": "read", "reader": "opus"}]}

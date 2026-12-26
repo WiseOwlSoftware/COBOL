@@ -3,6 +3,6 @@
  "rule-digest": "06135b3c7ff2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
- "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-1; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order; conformance:cases/13.18.17-DEFAULT/pb7235-default-names-earlier-element",
- "notes": "§2014:13.18.18.3 GR1. Arms: clause in a subordinate entry and ignored by MOVE (2002-GR-13_16_17_3-1: 000,123,123,456); clause in the same entry (pb7235-default-names-earlier-element, VALIDATE B, line 6); moves happen in input distribution, before content validation (pb5577-validate-content-order run 2: EC-VALIDATE-CONTENT and RCV Y)."
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-1; conformance:cases/13.18.17-DEFAULT/pb7235-default-names-earlier-element; conformance:cases/14.8.46@2002-VALIDATE-statement/pb5577-validate-content-order",
+ "notes": "§2014:13.18.18.3 GR1. Arms: clause in a subordinate entry and ignored by MOVE (2002-GR-13_16_17_3-1: 000,123,123,456); clause in the same entry (pb7235-default-names-earlier-element, VALIDATE B, line 6); moves happen in input distribution, before content validation (pb5577-validate-content-order run 2: EC-VALIDATE-CONTENT and RCV Y). retired-witness: conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order (the test moved to the folder of the 2002 clause: its groups and the items below them have content-validation entries, which COBOL-2023 refuses (kb/Work PB9838))"
 }

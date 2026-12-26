@@ -3,8 +3,10 @@
   {"id": "factory", "text": "a property of class-name-1 whose factory object has no get property method is refused as a sending item", "observable": "yes", "restricts": "yes"},
   {"id": "instance", "text": "a property of identifier-1 whose object has no get property method is refused as a sending item", "observable": "yes", "restricts": "yes"},
   {"id": "exists", "text": "with the method the property is a sending item", "observable": "yes", "restricts": "no"},
-  {"id": "sending-and-receiving", "text": "a property without a get property method is refused as an operand that is both sending and receiving", "observable": "yes", "restricts": "yes"}],
+  {"id": "sending-and-receiving", "text": "a property without a get property method is refused as an operand that is both sending and receiving", "observable": "yes", "restricts": "yes"},
+  {"id": "sent-factory-property-of-object", "text": "a get property method shall exist in the object referenced by identifier-1: the property's only get method is one of the factory object", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "factory-property-of-an-object-as-sender", "test-digest": "e5864e189c884215", "shows": ["sent-factory-property-of-object"], "how": "read", "reader": "opus"},
   {"test": "g2opr03_property_accessor_present", "test-digest": "7bde565f94827b3e", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": [], "how": "read", "reader": "opus"},
