@@ -4979,7 +4979,7 @@ public static class DiagnosticCatalog
         + "data-name-1 may name on each organization; or WRITE's ADVANCING operand and its malformed "
         + "BEFORE/AFTER pair (§2023:14.9.51.3 / §2023:14.9.51.4). The site names the rule it caught.",
         "ISO §2023:14.9.41.3 / §2023:14.9.41.4 GR8 / §2023:14.9.51.3 / §2023:14.9.51.4",
-        Rule1985: "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2");
+        Rule1985: "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.2 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2");
 
     /// <summary>COBOL5701 — a file control entry omits a clause that the general format of its kind prints with NO
     /// bracket around it (ISO §2023:12.4.5.1): ASSIGN in all four formats, and RECORD KEY in Format 1. The

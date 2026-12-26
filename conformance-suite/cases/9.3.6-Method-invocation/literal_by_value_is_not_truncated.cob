@@ -15,8 +15,6 @@
 *> N is no literal, so the same value in it, truncated by the MOVE to PIC 99 as well, matches the M of LITVA, which
 *> displays A and not its parameter. PIC 9(3) is an exact match of neither. A compiler that asks every argument to fit
 *> prints B twice.
-*> N3 has the same value and is a data item: the ban on truncation names a literal alone, so the M of LITVA matches in
-*> step 4. A compiler that asks for no truncation of any argument prints B a second time.
 *> A class that inherits two methods of one name with different method resolution signatures is legal: §2023:11.3.3
 *> and §2014:11.3.2 have no rule against it, as §2002:11.2.2 SR7 is one, so the test begins at 2014.
 IDENTIFICATION DIVISION.
@@ -76,12 +74,10 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE LITVC.
 01 N PIC 9(3) VALUE 345.
-01 N3 PIC 9(3) VALUE 345.
 PROCEDURE DIVISION.
 MAIN-PARA.
     INVOKE LITVC "NEW" RETURNING O
     INVOKE O "M" USING BY VALUE 345
     INVOKE O "M" USING BY VALUE N
-    INVOKE O "M" USING BY VALUE N3
     STOP RUN.
 END PROGRAM LITVP.
