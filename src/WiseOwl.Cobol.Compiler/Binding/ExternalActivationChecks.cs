@@ -77,15 +77,7 @@ internal sealed class ExternalActivationChecks
         {
             if (s is BoundCallProgram or BoundInvoke or BoundInvokeUniversal) yield return s;
             foreach (var child in s.StatementChildren()) pending.Push(child);
-            foreach (var step in s.OwnValueParts().SelectMany(BoundValueWalk.SelfAndDescendants).SelectMany(StepsOf)) pending.Push(step);
+            foreach (var step in s.OwnValueParts().SelectMany(BoundValueWalk.SelfAndDescendants).SelectMany(BoundStatementTree.EvaluationSteps)) pending.Push(step);
         }
-
-        static IEnumerable<BoundStatement> StepsOf(object part) => part switch
-        {
-            BoundUdfEvaluatedExpr e => e.Activations,
-            BoundUdfEvaluated c => c.Activations,
-            BoundRangeMembership { HighSteps: { } steps } => steps,
-            _ => [],
-        };
     }
 }

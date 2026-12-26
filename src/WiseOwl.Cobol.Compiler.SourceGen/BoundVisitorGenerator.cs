@@ -53,6 +53,9 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         "    internal sealed class " + ModelAttrSimpleName + " : global::System.Attribute { }\n" +
         "}\n";
 
+    /// <summary>The roots of the value tree: the hierarchies a consumer interprets directly (<see cref="EmitOwnValueParts"/> says why the others are not).</summary>
+    private static readonly HashSet<string> ValueRootNames = ["BoundExpr", "BoundCondition", "BoundOperand", "BoundBoolExpr"];
+
     private const string ModelAttrSimpleName = "OperandModelAttribute";
     private const string ModelAttrNamespace = "WiseOwl.Cobol.Compiler.Binding.Model";
     private const string ModelAttrFullName = ModelAttrNamespace + "." + ModelAttrSimpleName;
@@ -186,10 +189,9 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // TERMINAL roots are the hierarchies a consumer INTERPRETS directly (BoundValueWalk descends each through
         // ValueChildren); every other root is walked THROUGH. This is the one place the distinction is written
         // down, and BoundNodeRootPartitionDriftTests fails if a new root appears without a decision here.
-        var terminalNames = new HashSet<string> { "BoundExpr", "BoundCondition", "BoundOperand", "BoundBoolExpr" };
-        var valueRoots = roots.Where(r => terminalNames.Contains(r.Name)).ToList();
+        var valueRoots = roots.Where(r => ValueRootNames.Contains(r.Name)).ToList();
         var containerRoots = roots
-            .Where(r => !SymbolEqualityComparer.Default.Equals(r, boundStatement) && !terminalNames.Contains(r.Name))
+            .Where(r => !SymbolEqualityComparer.Default.Equals(r, boundStatement) && !ValueRootNames.Contains(r.Name))
             .ToList();
         if (valueRoots.Count == 0) return;
 
@@ -750,6 +752,25 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             foreach (var p in InstanceProps(leaf))
                 CollectSources("x." + p.Name, p.Type, boundStatement, roots, sources, 0);
             if (sources.Count == 0) continue;   // no nested statements → falls through to the `_ => []` arm
+            sb.Append("        ").Append(leaf.Name).Append(" x => ").Append(Combine(sources)).Append(",\n");
+        }
+        sb.Append("        _ => Array.Empty<BoundStatement>(),\n    };\n\n");
+
+        // The value tree's statements, read from every property as a statement's own children are: a node that carries the steps of
+        // its own evaluation joins by existing.
+        sb.Append("    /// <summary>The statements a value node runs when it is evaluated: the function activations and stores of a\n");
+        sb.Append("    /// condition, an expression or a range that is evaluated later than its statement's operands are. A walk of the statements\n");
+        sb.Append("    /// a program holds reaches them through the value nodes (OwnValueParts, ValueChildren), not through\n");
+        sb.Append("    /// StatementChildren. A node that is no value node holds none.</summary>\n");
+        sb.Append("    public static IEnumerable<BoundStatement> EvaluationSteps(object? n) => n switch\n    {\n");
+        foreach (var leaf in allTypes
+            .Where(t => !t.IsAbstract && roots.Any(r => ValueRootNames.Contains(r.Name) && DerivesFrom(t, r)))
+            .OrderBy(t => t.Name, System.StringComparer.Ordinal))
+        {
+            var sources = new List<string>();
+            foreach (var p in InstanceProps(leaf))
+                CollectSources("x." + p.Name, p.Type, boundStatement, roots, sources, 0);
+            if (sources.Count == 0) continue;
             sb.Append("        ").Append(leaf.Name).Append(" x => ").Append(Combine(sources)).Append(",\n");
         }
         sb.Append("        _ => Array.Empty<BoundStatement>(),\n    };\n}\n");
