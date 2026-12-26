@@ -32,14 +32,17 @@ internal static class ReplaceStatementProcessor
     /// the diagnostics are reported only when <paramref name="diagnostics"/> is given (the line-map replay passes none).</para>
     /// <para><paramref name="matched"/>, when given, is told the offset in <paramref name="mapped"/> at which each replacing
     /// action's match begins: the source listing's record of the lines REPLACE changed (DESIGN-listing.md section 4.4).</para>
+    /// <para><paramref name="states"/>, when given, are the REPLACE statements in force where the text begins, and
+    /// <paramref name="inForce"/>, when given, is told what each statement of the text leaves in force
+    /// (<see cref="ReplacementsInForce"/>).</para>
     /// </summary>
     internal static MappedText ApplyReplaceStatements(MappedText mapped, EditionInfo edition,
         DiagnosticBag? diagnostics = null, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
-        Action<int>? matched = null)
+        Action<int>? matched = null, ReplaceStates? states = null, ReplacementsInForce? inForce = null)
     {
         string text = mapped.Text;
         var w = new OriginWriter();
-        var states = new ReplaceStates();
+        states ??= new ReplaceStates();
         int pos = 0;
 
         // The scope of a REPLACE statement: the edition's own end — the separately compiled program
@@ -63,6 +66,7 @@ internal static class ReplaceStatementProcessor
                     from = scopeEnds[nextEnd];
                 }
                 states.EndScope();
+                inForce?.Record(w.LineCount + 1, mapped.PointAt(scopeEnds[nextEnd] - 1).Origin, states);
             }
             if (to > from)
                 w.AppendMapped(ApplyReplacements(mapped.Slice(from, to - from), states.Active, ReplaceResultRule, edition,
@@ -160,65 +164,10 @@ internal static class ReplaceStatementProcessor
             }
             statement.ExpectSeparatorPeriod();
             pos = statement.Pos;
+            inForce?.Record(w.LineCount + 1, mapped.PointAt(Math.Max(pos - 1, replaceIdx)).Origin, states);
         }
 
         return w.Finish();
-    }
-
-    /// <summary>The states of the REPLACE statements met so far (§2023:7.2.4.4 GR4): the ACTIVE statement's operands (null
-    /// when none is active) and the last-in first-out queue of INACTIVE ones; a canceled statement is simply gone.
-    /// A single flat operand list would be cleared by every REPLACE, and ALSO / LAST could not be
-    /// represented.</summary>
-    private sealed class ReplaceStates
-    {
-        private readonly Stack<IReadOnlyList<Replacement>> _inactive = new();
-        private IReadOnlyList<Replacement>? _active;
-
-        /// <summary>The operands of the active REPLACE statement, in the order they are compared; empty when none is
-        /// active.</summary>
-        public IReadOnlyList<Replacement> Active => _active ?? [];
-
-        /// <summary>A format 1 REPLACE statement, <paramref name="also"/> when it has the ALSO phrase.</summary>
-        public void Replacing(IReadOnlyList<Replacement> operands, bool also)
-        {
-            if (_active is not null && also)
-            {
-                // GR7 a): "1. the active REPLACE statement is made inactive and is pushed into the queue of inactive
-                // REPLACE statements. 2. The current REPLACE statement is expanded into a single REPLACE statement …
-                // having as its operands all the operands of the current statement followed by the operands of the most
-                // recent statement pushed into the queue of inactive REPLACE statements."
-                _inactive.Push(_active);
-                _active = [.. operands, .. _active];
-                return;
-            }
-            // GR6 a): with none active it "is placed in the active state … The ALSO phrase, if specified, has no
-            // effect"; GR7 b): without ALSO it "cancels the active REPLACE statement and cancels any REPLACE statements
-            // in the queue of inactive REPLACE statements. Then the current REPLACE statement is placed in the active
-            // state."
-            _inactive.Clear();
-            _active = operands;
-        }
-
-        /// <summary>The end of the scope every statement met so far is in effect to (§1985:XII.3.4 GR3 "the end of the
-        /// separately compiled program"; §2002:7.1.3.3 GR5 and §2023:7.2.4.4 GR5 "the end of the compilation group"): the
-        /// active statement and the queue of inactive ones are all gone.</summary>
-        public void EndScope()
-        {
-            _active = null;
-            _inactive.Clear();
-        }
-
-        /// <summary>A format 2 REPLACE statement, <paramref name="last"/> when it has the LAST phrase.</summary>
-        public void Off(bool last)
-        {
-            // GR6 b): with none active "A format 2 REPLACE statement has no effect." GR7 c): LAST "cancels the active
-            // REPLACE statement and pops the last statement that was pushed into the queue of inactive REPLACE
-            // statements, if any. The popped statement, if any, is placed in the active state." GR7 d): without LAST it
-            // "cancels the active REPLACE statement and cancels all REPLACE statements in the queue".
-            if (_active is null) return;
-            _active = last && _inactive.TryPop(out var popped) ? popped : null;
-            if (!last) _inactive.Clear();
-        }
     }
 
     /// <summary>Whether the REPLACE keyword at <paramref name="replaceIdx"/> of the COPY-expanded text is the first text of

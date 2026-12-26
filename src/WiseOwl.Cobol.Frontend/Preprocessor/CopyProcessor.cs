@@ -135,6 +135,12 @@ public sealed class CopyProcessor(
     /// in free form the other.</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
+    private readonly Dictionary<int, IReadOnlyList<Replacement>> _inclusionReplacements = [];
+
+    /// <summary>The operands of the REPLACING phrase each inclusion of a library text was brought in with, by inclusion; one brought
+    /// in without the phrase has none.</summary>
+    internal IReadOnlyDictionary<int, IReadOnlyList<Replacement>> InclusionReplacements => _inclusionReplacements;
+
     private readonly List<CopyNameUse> _copyNames = [];
 
     /// <summary>The text-name and library-name of every COPY statement this processor resolved that wrote one as a COBOL word, in
@@ -259,6 +265,7 @@ public sealed class CopyProcessor(
         _savedFormats.Add(_inclusionOf.GetValueOrDefault(copyLine.File, CommentEntryPins.SourceText), copyFormats?.Saved, copyLine.Line,
             copyEnd.File == copyLine.File ? copyEnd.Line : copyLine.Line, _referenceFormats[copybookPath].Saved!);
         _inclusionOf[copybookPath] = _inclusions;
+        if (statement.Replacements.Count > 0) _inclusionReplacements[_inclusions] = statement.Replacements;
         string normalized = normalizedMapped.Text;
         // §2023:7.2.3.3 SR9: "The length of a text-word within pseudo-text and within library text shall be from 1 through
         // 65,535 character positions" (§2002:7.1.2.2 SR11: 322) — the library-text half (the pseudo-text half is
