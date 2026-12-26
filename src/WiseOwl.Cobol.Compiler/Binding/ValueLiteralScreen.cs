@@ -669,9 +669,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // SR2 (ISO §2023:13.18.63.3, ISO_COBOL_2023.md:22906): the literal shall be a permissible value in the PICTURE range,
         // representable without truncation of a leading or trailing nonzero digit. Compare the literal's nonzero
         // digit-exponent span against the subject's stored-digit exponent span [-Scale, Digits-Scale-1] —
-        // StoredShapeOf, the ONE fixed-point (digits, scale) geometry (the §2023:14.7.7
+        // PicInfo.StoredShape, the ONE fixed-point (digits, scale) geometry (the §2023:14.7.7
         // composite aligns on the same shape).
-        var (storedDigits, storedScale) = StoredShapeOf(pic);
+        var (storedDigits, storedScale) = pic.StoredShape;
         int lowStoredExp = -storedScale;
         int highStoredExp = storedDigits - storedScale - 1;
         // ⛔ A FIXED-WIDTH BINARY SUBJECT'S RANGE IS ITS USAGE'S. SR2 admits "permissible values within the
@@ -704,23 +704,6 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 + $"{usageBand.Farthest} ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR2",
                     y2002: "§2002:13.16.61.2 SR2",
                     y2014: "§2014:13.18.63.2 SR2")})");
-    }
-
-    /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
-    /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
-    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
-    /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
-    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
-    /// exist in format 2). The scale is <see cref="PicInfo.ReceiverScale"/>, the ONE receiver-scale rule, never a
-    /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
-    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
-    /// first (<see cref="PicInfo.IsFloat"/> / <see cref="PicInfo.IsFloatEdited"/> — no fixed decimal
-    /// alignment exists for them).</summary>
-    internal static (int Digits, int Scale) StoredShapeOf(PicInfo pic)
-    {
-        bool edited = pic.Category is PicCategory.NumericEdited;
-        string mask = pic.EditMask ?? "";
-        return (edited ? pic.DigitPositions - mask.Count(c => c == 'P') : pic.Digits, pic.ReceiverScale());
     }
 
     /// <summary>⛔ ONE THROUGH PHRASE, ONE FINDING PER RULE. Screen both endpoints of a level-88

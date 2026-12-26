@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.9-p1",
  "rule-digest": "2f5762e45a43",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile",
  "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo06_phrases_non_sequential_refused",
  "notes": "§2002:9.1.9 p1: REEL and UNIT are synonymous (CLOSE REEL and CLOSE UNIT FOR REMOVAL both report 07 and leave the file open), they apply only to sequential organization (refused otherwise, COBOL1693 at 2002), and a sequential file on one device is written and read as usual. Different treatment of either word changes the output."
 }

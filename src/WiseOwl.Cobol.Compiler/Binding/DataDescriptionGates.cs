@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// description binds as a refused one: <see cref="PicInfo.RefusedByGate(PicInfo, string)"/>, which every later screen
 /// already reads as "no category, no size" (docs/rearchitecture/DESIGN-data-model.md §2.7).</para>
 /// <para>⛔ A USAGE THIS IMPLEMENTATION DOES NOT PROVIDE IS REFUSED THE SAME WAY (<see cref="UsageFamilies.IsNotProvided"/>; kb/Work PB8596):
-/// FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 (Annex A.3 items 17 and 19) are refused by <c>PictureAnalyzer.ParseUsage</c> under COBOL1564 where
+/// FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 (Annex A.3 items 17 and 19) are refused by <c>UsageKeywords.ParseUsage</c> under COBOL1564 where
 /// the clause is written, so the description binds refused (<see cref="PicInfo.NotProvided"/>) and that is its one report.</para>
 /// </summary>
 internal static class DataDescriptionGates

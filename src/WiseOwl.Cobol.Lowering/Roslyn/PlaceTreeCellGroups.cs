@@ -41,10 +41,10 @@ internal sealed partial class PlaceTree
     private (RedefViewPlace View, VarGroupWindow Window, int Count) CellGroup(Place group)
     {
         var (inner, count) = group is OdoGroupPlace o ? (o.Inner, o.MaxOccurs)
-            : DataItem.OdoTableBeneath(group.Item) is { } table ? (group, RecordLayout.Occurrences(table)) : (group, 0);
+            : RecordTree.OdoTableBeneath(group.Item) is { } table ? (group, RecordLayout.Occurrences(table)) : (group, 0);
         if (inner.Undecorated is not RedefViewPlace { Coding: VarGroupWindow window } view)
             throw Unbuilt($"the component carrier of a {inner.Undecorated.GetType().Name}, which is no cell window of a variable-length group");
-        bool holdsTable = group is OdoGroupPlace || DataItem.OdoTableBeneath(group.Item) is not null;
+        bool holdsTable = group is OdoGroupPlace || RecordTree.OdoTableBeneath(group.Item) is not null;
         if (holdsTable && !view.Item.CurrentExtentImageCapable)
             throw Unbuilt("the component carrier of a cell-backed group that holds an OCCURS DEPENDING table and has no current-extent image (the Tier-C island)");
         return (view, window, count);

@@ -530,10 +530,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         string where = $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
-        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
+        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(RecordTree.SelfAndDescendantsOf).ToList();
         // SR1 of a clause a TYPE or SAME AS clause brings into a method's data: the clause stands in object or factory working
         // storage where it is written, and in the method where the copy puts it.
-        foreach (var item in Roots.Where(MethodScopedRoots.Contains).SelectMany(DataItem.SelfAndDescendantsOf))
+        foreach (var item in Roots.Where(MethodScopedRoots.Contains).SelectMany(RecordTree.SelfAndDescendantsOf))
             if (item.Property is { PlacementRefused: false })
                 using (Edition.At(item.ReferenceSite))
                     RefusePropertyPlacement($"data item '{item.DisplayName}'", "a method definition", copiedBy: item.ReferenceSite);

@@ -63,7 +63,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
     // ⛔ `OoScopeHint` IS GONE. It appended "names resolve METHOD-LOCALLY (§2023:11.7)" to the four
     //    unknown-procedure BoundUnsupported guards — a hint on a RUN-TIME abort that told the user WiseOwl COBOL had
     //    not implemented a feature. The hint survives where it belongs: on the compile-time diagnostic, composed
-    //    once by StatementValidation.RejectProcedureName from the ONE resolution's own method-scope fact, so no
+    //    once by ProcedureReferenceRules.RejectProcedureName from the ONE resolution's own method-scope fact, so no
     //    site can carry the hint without the report or the report without the hint.
 
     /// <summary>

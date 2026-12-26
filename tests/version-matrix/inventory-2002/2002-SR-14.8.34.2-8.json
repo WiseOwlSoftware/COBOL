@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.34.2-8",
  "rule-digest": "8d95256b6c5b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckSendingSide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckSendingIdentifier",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckSendingSide; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckSendingIdentifier",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-sending-is-key; conformance:cases/14.9.37-SEARCH/pb445-search-all-sending-uses-index",
  "notes": "§2002:14.8.34.2 SR8 \"Identifier-3, identifier-4, identifiers specified in arithmetic-expression-1, and identifiers specified in arithmetic-expression-2 shall be neither referenced in ...\" Observed at 2002: a key or an item subscripted by the first index as sender is refused COBOL1966, inside an expression too; the second index compiles. Link right: SR-14.9.37.3-10 has the same words and effect.",
  "next": {

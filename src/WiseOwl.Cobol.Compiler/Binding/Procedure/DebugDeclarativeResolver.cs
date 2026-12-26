@@ -89,7 +89,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     // name (GR9 and GR16).
                     var subject = ResolveDebugProcedure(dr, section, report: true);
                     if (subject.Ambiguity is { } dambiguity)
-                        ctx.Validation.RejectAmbiguousProcedureName(dambiguity, "USE FOR DEBUGGING ON");
+                        ctx.ProcedureReferences.RejectAmbiguousProcedureName(dambiguity, "USE FOR DEBUGGING ON");
                     else if (subject.Procedure is { } named)
                         AddNamedDebugSubject(named, nm, section, allProcedures);
                     else if (NamesDataItem(dr))
@@ -199,7 +199,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (operand.dataReferenceSuffix().Length > 0 && operand.cobolWord() is { } head
             && table.Identified(head, section, report: false) is { Procedure: not null } or { Ambiguity: not null })
         {
-            ctx.Validation.RejectProcedureName(DebugOperandAsWritten(operand), head.GetText(), "USE FOR DEBUGGING ON", "",
+            ctx.ProcedureReferences.RejectProcedureName(DebugOperandAsWritten(operand), head.GetText(), "USE FOR DEBUGGING ON", "",
                 ctx.CurrentMethodScope is not null);
             return true;
         }

@@ -32,10 +32,10 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
         // self-identifying BoundUnlock node this method produces, so the binder is edition-agnostic here.
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639); a BoundUnsupported would
         // stage an UNDECLARED file-name to a run-time loud with no compile-time word.
-        if (!ctx.Validation.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
         // SR1 is the ONE sort-merge screen's: §2023:14.9.47.3 SR1 restates §2023:13.4.6.3 SR3 in UNLOCK's own
         // words, so the shared screen reports it (COBOL1692) and names the verb's own clause too.
-        ctx.Validation.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
+        ctx.SortMerge.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
         ctx.Data.ApplyCommit.ScreenApplyCommitSubject(file, true, "UNLOCK", "ISO §2023:14.9.47.3 SR2: \"File-name-1 shall not be a "
             + "file specified in an APPLY COMMIT clause\"");
         return new BoundUnlock(file, ul.RECORDS() is not null || ul.RECORD() is not null);

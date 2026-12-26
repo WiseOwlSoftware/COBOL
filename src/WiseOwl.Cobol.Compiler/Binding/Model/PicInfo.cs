@@ -114,7 +114,7 @@ public enum Usage
     ObjectReference,
 
     // ── The post-'85 §2023:13.18.60 usage inventory — every member is LIVE (each keyword's ConstructRegistry
-    // introduction gate fires COBOL0900 below its edition, silent at/above; PictureAnalyzer.ParseUsage maps
+    // introduction gate fires COBOL0900 below its edition, silent at/above; UsageKeywords.ParseUsage maps
     // the full grammar inventory explicitly). The former W2 usage-skeleton scaffolding — the sentinel shapes,
     // IsUnimplementedSkeleton, and the throw guards on the storage-mapping switches — is DELETED (P5.11c):
     // nothing had constructed a skeleton usage since the 14g.1 introduction-gate migration. ──
@@ -219,7 +219,7 @@ public static class UsageFamilies
 
     /// <summary>⛔ THE USAGES THIS IMPLEMENTATION DOES NOT PROVIDE: FLOAT-BINARY-128 (Annex A.3 item 17) and the standard decimal
     /// floating-point usages (item 19), processor-dependent elements whose formats §2023:13.18.60.4 GR16 to GR18 pin and .NET has no type
-    /// for. <c>PictureAnalyzer.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
+    /// for. <c>UsageKeywords.ParseUsage</c> refuses each where it is written (COBOL1564), and an item of one binds as a refused description
     /// (<c>DataDescriptionGates.RefuseIfUnavailable</c>), so nothing that reads the item reports again.</summary>
     public static bool IsNotProvided(Usage u) => u is Usage.FloatBinary128 || IsStandardDecimalFloat(u);
 
@@ -899,6 +899,19 @@ public sealed record PicInfo(
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
+
+    /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
+    /// (Digits/Scale), numeric-edited (the MASK's geometry: DigitPositions less its P positions, at
+    /// <c>CobolEdit.MaskScale</c> — the '.' or V, P-signed; SR6 "no truncation of digits or sign" spans the
+    /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
+    /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
+    /// exist in format 2). The scale is <see cref="ReceiverScale"/>, the ONE receiver-scale rule, never a
+    /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
+    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
+    /// first (<see cref="IsFloat"/> / <see cref="IsFloatEdited"/> — no fixed decimal
+    /// alignment exists for them).</summary>
+    internal (int Digits, int Scale) StoredShape =>
+        (Category is PicCategory.NumericEdited ? DigitPositions - (EditMask ?? "").Count(c => c == 'P') : Digits, ReceiverScale());
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ReceiverContext.SendingTo</c>,
     /// <c>NumericStoreEmitter.ScaleOf</c> and the

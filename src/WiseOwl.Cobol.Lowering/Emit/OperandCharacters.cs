@@ -117,9 +117,9 @@ internal sealed class OperandCharacters(NumericRenderer num)
         using var own = Own();
         if (!deSign || op is not BoundFieldOperand { Place: var p and not RefModPlace }
             || p.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false } pic
-            || DataItem.DisplayTextWidthOf(pic) == pic.Digits)
+            || DataItemLayout.DisplayTextWidthOf(pic) == pic.Digits)
             return AsItemCharacters(op, deSign);
-        int size = DataItem.DisplayTextWidthOf(pic);
+        int size = DataItemLayout.DisplayTextWidthOf(pic);
         var text = AsString(op, deSign);
         var b = B;
         // The operand is an integer (a noninteger one is refused, COBOL2532): with a trailing P its image fills the size and is cut, else it is space-filled.

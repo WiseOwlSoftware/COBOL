@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.40.2-1",
  "rule-digest": "6d51a50c0598",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/ArithmeticCompositeRule.cs#CheckComposite",
  "test-ref": "conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-SR-14_8_40_2-1; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/pb7822_literal_exponent_past_the_composite; conformance:cases/14.9.44-SUBTRACT/sr-14_9_44_3-1-composite-over-31; conformance:cases/14.9.44-SUBTRACT/sr_14_9_44_3_1_corresponding_composite_per_pair",
- "notes": "§2002:14.8.40.2 SR1 c), per-pair composite: refused at 2002 with COBOL0805; the control (two pairs, each within 31 digits, union 32) runs. Existing cases cover a) and b) only. CorrespondingBinder.BindSubtractCorresponding checks each pair through StatementValidation.CheckComposite. A floating-point literal counts at the positions of its value, so its exponent moves its digits: SUBTRACT 1.0E-100 FROM S (106 digits) is refused COBOL0805 and ADD of a 31-digit significand times 10 ** 30 to a PIC 9(31) item (31 digits) runs (kb/Work PB7822)."
+ "notes": "§2002:14.8.40.2 SR1 c), per-pair composite: refused at 2002 with COBOL0805; the control (two pairs, each within 31 digits, union 32) runs. Existing cases cover a) and b) only. CorrespondingBinder.BindSubtractCorresponding checks each pair through ArithmeticCompositeRule.CheckComposite. A floating-point literal counts at the positions of its value, so its exponent moves its digits: SUBTRACT 1.0E-100 FROM S (106 digits) is refused COBOL0805 and ADD of a 31-digit significand times 10 ** 30 to a PIC 9(31) item (31 digits) runs (kb/Work PB7822)."
 }

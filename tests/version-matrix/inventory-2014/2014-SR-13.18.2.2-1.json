@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.2.2-1",
  "rule-digest": "88d7e4baa97f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#IsSingleInstance; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#IsSingleInstance; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-1; conformance:cases/13.18.2-ANY-LENGTH/pb1210_any_length_count_one_spellings; conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning; conformance:cases/13.18.2-ANY-LENGTH/any-length-bad-picture; conformance:cases/13.18.2-ANY-LENGTH/pb1210-any-length-constant-two-instances; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-1-2; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-1-3",
  "notes": "§2014:13.18.2.2 SR1. A PICTURE clause with one instance of N, X or 1: the three accepted (pb1210_any_length_count_one_spellings, pb1167_any_length_returning); two instances refused (any-length-bad-picture, pb1210-any-length-constant-two-instances); symbols A and 9 and a missing PICTURE refused (the placed refusals, COBOL5977; the last says \"no PICTURE clause is specified\" and also draws COBOL0881)."
 }

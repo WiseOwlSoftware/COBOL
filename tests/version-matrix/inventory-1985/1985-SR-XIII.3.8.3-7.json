@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.3.8.3-7",
  "rule-digest": "e48340c10f2c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#Slots; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#Slots; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers",
  "test-ref": "conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries",
  "notes": "§1985:XIII.3.8.3 SR7 \"Integer-1 must be greater than or equal to integer-5. ...\". Observed at 85: FOOTING 31 over limit 30 refused, equal accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.39.3-6).",
  "next": {

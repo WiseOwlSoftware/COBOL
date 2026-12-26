@@ -46,7 +46,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
     /// is always Format 2 and forbids NEXT/PREVIOUS/AT END (SR6). The KEY phrase is printed in Format 2 only, so it
     /// is refused beside a sequential-read phrase and on a SEQUENTIAL file, where SR8's implied NEXT makes the READ
     /// sequential (GR19) — the same reading the <c>kind</c> switch below binds
-    /// (<c>StatementValidation.CheckReadKeyFormat</c>). The INVALID KEY / NOT INVALID KEY bracket is
+    /// (<c>ReadRules.CheckReadKeyFormat</c>). The INVALID KEY / NOT INVALID KEY bracket is
     /// Format 2 only too, so it is screened on a READ that binds sequential (the sibling arm).</summary>
     public BoundStatement BindRead(Core.ReadStatementContext r, FileModel file)
     {
@@ -68,11 +68,11 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         // UNCHANGED, because the CCVS-85 corpus is lenient about phrase placement (the L1–L3 family) and the
         // emitter's status-first branches make a phrase that cannot fire ('1x' on a random read) simply dead,
         // never silently rerouted. SR10/SR11 (the KEY phrase) are hard errors below and always were.
-        ctx.Validation.CheckReadRandomAccessPhrases(file, contention?.readAdvancingOnLock() is not null,
+        ctx.Read.CheckReadRandomAccessPhrases(file, contention?.readAdvancingOnLock() is not null,
             atEnd is not null, notAtEnd is not null, next, previous);
         // §1985:VIII.4.5.3 SR3 / §1985:IX.4.5.3 SR5 — a dynamic file read sequentially at COBOL-85 writes NEXT;
         // the READ still binds as the SR9-implied NEXT below, the refusal reported beside it.
-        ctx.Validation.CheckReadDynamicNextWritten(file, atEnd is not null, notAtEnd is not null, next, previous);
+        ctx.Read.CheckReadDynamicNextWritten(file, atEnd is not null, notAtEnd is not null, next, previous);
         ReadKind kind = file.AccessMode switch
         {
             FileAccessMode.Random => ReadKind.Random,
@@ -102,7 +102,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         int keyIndex = -1;   // the prime record key (GR31) / the relative key item (GR29) when no KEY phrase
         if (r.readKey()?.dataReference() is { } keyRef)
         {
-            // SR10 — ⛔ NOT WRITTEN HERE: `StatementValidation.CheckReadKeyOrganization` is the ONE site, so the
+            // SR10 — ⛔ NOT WRITTEN HERE: `ReadRules.CheckReadKeyOrganization` is the ONE site, so the
             // sequential arm enforces the SAME rule with the SAME diagnostic. A violation is
             // REPORTED and the bind continues with the default key of reference; SR11 below is
             // then not asked, because a file that is not INDEXED has no RECORD KEY for it to name.
@@ -112,14 +112,14 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
             // "Data-name-1 or record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE
             // RECORD KEY clause associated with file-name-1" — so it asks `FileKeyMatching.KeyIndexOfKeyItem`, the
             // IDENTITY answer, never START's SR6 b) generic screen.
-            if (ctx.Validation.CheckReadKeyOrganization(file))
+            if (ctx.Read.CheckReadKeyOrganization(file))
             {
                 // ⛔ The KEY phrase is printed in Format 2 (random) only: a sequential-read phrase written beside it, or
                 // a SEQUENTIAL file whose SR8-implied NEXT makes the READ sequential (GR19), is refused by the ONE
                 // check that names which of the two it is — never by a message that lists phrases the
                 // statement did not write.
                 // Refused and reported, the bind continues with the default key of reference, as SR10's refusal above.
-                if (!ctx.Validation.CheckReadKeyFormat(file, contention?.readAdvancingOnLock() is not null,
+                if (!ctx.Read.CheckReadKeyFormat(file, contention?.readAdvancingOnLock() is not null,
                         atEnd is not null, notAtEnd is not null, next, previous))
                     keyIndex = -1;
                 // The operand's SHAPE: data-name-1 or record-key-name-1 may be qualified and nothing more.
@@ -196,7 +196,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
                 + ctx.Edition.Edition.Cite(
                     $"the {file.Organization.ToString().ToLowerInvariant()} I-O module's WRITE statement is \"WRITE record-name-1 [FROM "
                     + "identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ("
-                    + ctx.Validation.IoRule(file, "§1985:VII.4.7.2", "§1985:VIII.4.9.2", "§1985:IX.4.9.2", "", "", "") + ")",
+                    + ctx.Phrases.IoRule(file, "§1985:VII.4.7.2", "§1985:VIII.4.9.2", "§1985:IX.4.9.2", "", "", "") + ")",
                     "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
                     + "§2023:14.9.51.3 SR3), and Format 2 prints no print-control phrase",
                     y2002: "\"If the organization of the write file is indexed or relative, format 2 shall be specified\" (ISO "
@@ -222,7 +222,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         KeyedInvalidKey? invalid = null;
         if (ConditionalPhrases.FirstOf(rw.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } ik)
         {
-            ctx.Validation.ScreenForbiddenPhrase(
+            ctx.Phrases.ScreenForbiddenPhrase(
                 file.Organization == FileOrganization.Relative
                     && file.AccessMode == FileAccessMode.Sequential,
                 ConditionalPhrases.KindOf(ik).Words, "REWRITE",
@@ -245,10 +245,10 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         using var atFile = ctx.Edition.At(del.fileName());
         string name = del.fileName().GetText();
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
-        if (!ctx.Validation.ResolveFile(del.fileName(), "DELETE", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(del.fileName(), "DELETE", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:13.4.6.3 SR3: an SD file (its SELECT may even carry ORGANIZATION RELATIVE/INDEXED) previously bound
         // and ran against an unregistered connector — the fail-open status read '00'.
-        if (ctx.Validation.ScreenSortMergeFile(file, "DELETE") is not null)
+        if (ctx.SortMerge.ScreenSortMergeFile(file, "DELETE") is not null)
             return BoundRejected.Reported(ctx.Edition);   // the screen REPORTED; a loud runtime stage on top would re-answer it
         if (file.IsSequential)
         {
@@ -274,10 +274,10 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         KeyedInvalidKey? invalid = null;
         if (ConditionalPhrases.FirstOf(del.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } ik)
         {
-            ctx.Validation.ScreenForbiddenPhrase(file.AccessMode == FileAccessMode.Sequential,
+            ctx.Phrases.ScreenForbiddenPhrase(file.AccessMode == FileAccessMode.Sequential,
                 ConditionalPhrases.KindOf(ik).Words, "DELETE RECORD",
                 "a file that is in sequential access mode",
-                ctx.Validation.IoRule(file, "§1985:VIII.4.3.3 SR1", "§1985:VIII.4.3.3 SR1", "§1985:IX.4.3.3 SR1", "§2023:14.9.10.3 SR2",
+                ctx.Phrases.IoRule(file, "§1985:VIII.4.3.3 SR1", "§1985:VIII.4.3.3 SR1", "§1985:IX.4.3.3 SR1", "§2023:14.9.10.3 SR2",
                     "§2002:14.8.9.2 SR2", "§2014:14.9.9.2 SR2"));
             invalid = KeyedInvalidPhrase(del.conditionalPhrases());
         }
@@ -305,10 +305,10 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
             // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639). GR12's as-if
             // duplication means each name is its own statement, so a bad one drops its own element and the
             // others still bind.
-            if (!ctx.Validation.ResolveFile(fn, "DELETE FILE", out var file)) continue;
+            if (!ctx.FileOperands.ResolveFile(fn, "DELETE FILE", out var file)) continue;
             // §2023:14.9.10.3 SR3 / §2023:13.4.6.3 SR3: DELETE FILE of the sort-merge file rejects at bind time —
             // it previously compiled and the statement's TWO status channels answered oppositely.
-            if (ctx.Validation.ScreenSortMergeFile(file, "DELETE FILE") is not null)
+            if (ctx.SortMerge.ScreenSortMergeFile(file, "DELETE FILE") is not null)
                 continue;   // the screen REPORTED; a loud runtime stage on top would re-answer it
             steps.Add(host.Statements.ImplicitStatement(() =>
             {
@@ -337,13 +337,13 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         using var atFile = ctx.Edition.At(st.fileName());
         string name = st.fileName().GetText();
         // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
-        if (!ctx.Validation.ResolveFile(st.fileName(), "START", out var file)) return BoundRejected.Reported(ctx.Edition);
+        if (!ctx.FileOperands.ResolveFile(st.fileName(), "START", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:9.1.19 / §2023:13.4.6.3 SR3: "The only statements that may reference a sort file are the RELEASE, RETURN,
         // and SORT statements." START takes this screen too, as BindDelete,
         // BindDeleteFile, BindClose and SequentialIoBinder.UnsupportedOrg do:
         // without it an SD whose SELECT carries ORGANIZATION INDEXED would accept a START and run against an unregistered
         // connector.
-        if (ctx.Validation.ScreenSortMergeFile(file, "START") is not null)
+        if (ctx.SortMerge.ScreenSortMergeFile(file, "START") is not null)
             return BoundRejected.Reported(ctx.Edition);   // the screen REPORTED; a loud runtime stage on top would re-answer it
         if (file.AccessMode == FileAccessMode.Random)
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the access mode shall be sequential or "

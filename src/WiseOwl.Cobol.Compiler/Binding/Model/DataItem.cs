@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -14,6 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>DescriptionCopier</c>), so that the subject of a TYPE or SAME AS clause, a subordinate that either reproduces and a compiler temporary
 /// have it. No other property is copied: the copy has its own identity and its own place, and what a pass resolves or computes for an item
 /// is resolved or computed for the copy where it stands.</para>
+/// <para>This type holds what the entry says and what one of its own fields answers. A question that walks the tree is
+/// <see cref="RecordTree"/>'s; an item's sizes (<see cref="DataItemLayout"/>), its character images
+/// (<see cref="ImageCapability"/>) and its external side (<see cref="ExternalItem"/>) are extension members, so they read as
+/// the item's own.</para>
 /// </summary>
 public sealed class DataItem
 {
@@ -112,14 +115,14 @@ public sealed class DataItem
     /// elementary data item of usage bit and class and category boolean described with PICTURE 1(m), where m is
     /// the bit length of the group" / "of usage national … PICTURE N(m), where m is the length of the group" —
     /// null for every other item. m is the group's bit extent (the §2023:8.5.1.6.3 walk WITHOUT the trailing filler,
-    /// whose NOTE excludes "a record that is entirely a bit group") or its national positions (<see cref="ImageWidth"/>
+    /// whose NOTE excludes "a record that is entirely a bit group") or its national positions (<see cref="DataItemLayout.extension(DataItem).ImageWidth"/>
     /// of a national group counts national POSITIONS — only an enclosing ALPHANUMERIC group doubles them to the
     /// storage characters they occupy). A pure function of the children, exactly as the width members are.</summary>
     public PicInfo? AsIfPic => Renames is { IsAlias: true, From: { } renamed } ? renamed.AsIfPic   // §2023:13.18.45.4 GR1: ALL of data-name-2's attributes
         : GroupUsage switch
     {
         GroupUsage.Bit => new PicInfo(PicCategory.Boolean, Usage.Bit, BitLayout.ExtentBits(this), Digits: 0, Scale: 0, Signed: false),
-        GroupUsage.National => new PicInfo(PicCategory.National, Usage.National, ImageWidth, Digits: 0, Scale: 0, Signed: false),
+        GroupUsage.National => new PicInfo(PicCategory.National, Usage.National, this.ImageWidth, Digits: 0, Scale: 0, Signed: false),
         _ => null,
     };
 
@@ -435,13 +438,13 @@ public sealed class DataItem
     /// <summary>Whether this entry is described with an EXTERNAL clause, its own or the one its type declaration brings
     /// (§2023:13.18.22.4 GR3: such records "are also external and subject to the same rules"): the reading of every rule that speaks
     /// of an entry's EXTERNAL clause. The record of an EXTERNAL file has the attribute and no clause
-    /// (<see cref="HasExternalAttribute"/>).</summary>
+    /// (<see cref="ExternalItem.extension(DataItem).HasExternalAttribute"/>).</summary>
     public bool IsDescribedExternal => Writes(DataClauseKind.External) || ExternalFromType || IsImportedExternal;
 
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
     /// record joins a file (and by <see cref="FileModel.RecordOfRepeatedEntry"/> for a record of a refused second description), so the record answers the FD half of the external and global attributes itself
-    /// (<see cref="HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
+    /// (<see cref="ExternalItem.extension(DataItem).HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
     public FileModel? RecordOfFile { get; internal set; }
 
     /// <summary>Whether this item belongs to a FILE SECTION record (its root is an FD's or an SD's record description entry):
@@ -451,100 +454,11 @@ public sealed class DataItem
     /// answer off <see cref="RecordOfFile"/>.</summary>
     public bool IsInFileSectionRecord => Section is EntrySection.File;
 
-    /// <summary>⛔ THE ONE TEST OF THE EXTERNAL ATTRIBUTE: whether the record this item belongs to is an
-    /// external data item. ISO §2023:8.6.3: a working-storage record "is given the external attribute by the presence of the
-    /// EXTERNAL clause in its data description entry", a record that references an external type is external too
-    /// (§2023:13.18.22.4 GR3, <see cref="ExternalFromType"/>), and the records of an <c>FD … IS EXTERNAL</c> file are external
-    /// though they write no clause (§2023:13.18.22.4 GR4b: "the data contained in all record description entries" is
-    /// external). Every item subordinate to an external record attains the attribute too.</summary>
-    public bool HasExternalAttribute =>
-        Root is var root && (root.IsDescribedExternal || root.RecordOfFile is { IsExternal: true });
-
     /// <summary>⛔ THE ONE TEST OF A GLOBAL NAME: whether the record this item belongs to, and so this item, is a
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
     /// described with a GLOBAL clause is a global name. All data-names and screen-names subordinate to a global name are
     /// global names" — the record's own GLOBAL clause, or its file description's (§2023:13.18.27.4 GR1).</summary>
     public bool IsGlobalName => Root is var root && (root.Writes(DataClauseKind.Global) || root.RecordOfFile is { IsGlobal: true });
-
-    /// <summary>The externalized name of this EXTERNAL record, ISO §2023:13.18.22.4 GR5's two sentences: literal-1 verbatim when
-    /// the entry's EXTERNAL clause writes <c>AS literal-1</c>, else the record's own data-name (case-folded, a COBOL word). The
-    /// one spelling of the rule, read by the cell keying (<c>LinkageBinder</c>) and by
-    /// <see cref="ExternalItemIdentity(IReadOnlyList{int})"/>, so the record two programs share is the record both ask about.</summary>
-    public string ExternalizedRecordName() => ExternalClauseName.Of(ExternalizedAs, CobolName!);
-
-    /// <summary>The name of the run-unit storage this EXTERNAL record lies in: for a record of an <c>FD … IS EXTERNAL</c> file the
-    /// file's record-area cell (<see cref="FileModel.ExternalAreaName"/>), which every describer of the file shares whatever it
-    /// names its records (§2023:13.18.22.4 GR4b, and GR5 externalizes the FILE name); otherwise the record's own externalized
-    /// name (<see cref="ExternalizedRecordName"/>). Read by <see cref="ExternalItemIdentity(IReadOnlyList{int})"/>, so an item of
-    /// an external file's record is the same corresponding external data item (§2023:14.8.4.2) in every program describing the
-    /// file.</summary>
-    public string ExternalStorageName() => RecordOfFile?.ExternalAreaName(this) ?? ExternalizedRecordName();
-
-    /// <summary>The "corresponding external data item" identity of this item (ISO §2023:14.8.4.2: the file status, linage and
-    /// relative key data items "shall refer to the same corresponding storage in each runtime element"; §1985:VIII.2.4.4 GR8's
-    /// "that same external data item"): the external storage it lies in (<see cref="ExternalStorageName"/>), and
-    /// the storage it occupies in that record, its character offset (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>,
-    /// the offset the RECORD KEY identity <c>FileEntryIdentity.KeyEntry</c> carries) and its width; null when the item is NOT an
-    /// external data item (<see cref="HasExternalAttribute"/>: an item of an <c>FD … IS EXTERNAL</c> file's record IS one,
-    /// §2023:13.18.22.4 GR4b). Two file-referencing items are the SAME corresponding external item iff their identities are equal,
-    /// so a same-named item at other character positions of the record is another item (an external record is
-    /// storage the run unit's programs share, and two programs that take the relative record number from different characters
-    /// must not share a file connector undetected), and a differently named item at the same positions is the same item.
-    /// <para>⛔ THE NAMES OF THE GROUPS BETWEEN THE RECORD AND THE ITEM ARE NO PART OF IT. Each program describes
-    /// the subordinate entries of an external record its own way, so long as the record-name and the size agree
-    /// (§1985:X.4.5.4 GR2; §2023:13.18.22.4 GR1 speaks only of a runtime element "that describes the same record as external"), so a group named GA in one program and GB in
-    /// another is no difference in the item: while the whole dotted name path was the identity, <c>EXT-KEYS.GA.REL-KEY</c> and
-    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. NO NAME BELOW THE RECORD IS PART OF IT EITHER: the rule speaks of "that same external data item"
-    /// (§1985:VIII.2.4.4 GR8) and "References to an external object from different programs using separate descriptions of the
-    /// object are always to the same object" (§1985:II.6.2.2.2), so the item is the storage (record, offset, width), and a program that
-    /// names the same characters <c>RRN</c>, or reaches them through a REDEFINES of the record, names the same item. The usage and
-    /// class are no part of it: the descriptions may differ (§1985:X.4.5.4 GR2), and the width alone says the storage is the same.</para>
-    /// Read by the external file connector rules (<c>ExternalFileConnectorRules</c>), the entry identity
-    /// (<c>FileEntryIdentity</c>) and the emitted external descriptor (<c>OoEmitter</c>), so the compile-time and
-    /// the run-time agreement ask one identity. It is a VALUE whose parts stay apart (<see cref="ExternalDataItemIdentity"/>): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
-    public ExternalDataItemIdentity? ExternalItemIdentity() => ExternalItemIdentity([]);
-
-    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES: this item's own record when that record has the
-    /// external attribute (<see cref="HasExternalAttribute"/>), else, for a record described by a written REDEFINES of an external
-    /// record, the external record at the end of the REDEFINES chain; null when the storage is not external. A program may describe
-    /// the complete external record again by a REDEFINES (§1985:X.4.5.4 GR2), and "a data item … is external if the storage associated
-    /// with that object is associated with the run unit" (§1985:X.1.3.4), so an item of the redefining record is an external data item
-    /// of the storage it shares (§1985:VIII.2.4.4 GR8; §2023:14.8.4.2 "the same corresponding storage"). The redefining record gains no
-    /// external attribute of its own (§2023:13.16.3 SR5 refuses the EXTERNAL clause beside REDEFINES), so only the identity asks this.</summary>
-    private DataItem? ExternalStorageRecord
-    {
-        get
-        {
-            var record = Root;
-            for (var hops = 0; hops < 64; hops++)
-            {
-                if (record.HasExternalAttribute) return record;
-                if (record.RedefinesKind is not RedefinitionKind.Clause || record.RedefinesTarget is not { } target) return null;
-                record = target.Root;
-            }
-            return null;   // a REDEFINES cycle is refused elsewhere; never loop on one
-        }
-    }
-
-    /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
-    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3): the record and that occurrence's storage (the
-    /// offset the subscripts select, so two occurrences of one external table are two items; no occurrence is a part of its own). No subscripts
-    /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
-    public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
-    {
-        var storage = ExternalStorageRecord;
-        if (storage is null) return null;   // not an external data item
-        return new ExternalDataItemIdentity(storage.ExternalStorageName(),
-            RecordLayout.OffsetOf(this, occurrence), ByteWidth);
-    }
-
-    /// <summary>The identity of this item at the occurrence a clause operand names (<see cref="ClauseOccurrence"/>): the literal
-    /// occurrence's, as <see cref="ExternalItemIdentity(IReadOnlyList{int})"/> gives it; for an occurrence a subscript selects at run
-    /// time, the external storage and width with no offset, since the character positions are known only when an input-output statement
-    /// evaluates the subscript. Null when the item is not an external data item.</summary>
-    public ExternalDataItemIdentity? ExternalItemIdentity(ClauseOccurrence occurrence) =>
-        occurrence.Constants is { } constants ? ExternalItemIdentity(constants)
-        : ExternalStorageRecord is { } storage ? new ExternalDataItemIdentity(storage.ExternalStorageName(), null, ByteWidth) : null;
 
     /// <summary>True when this level-01 entry carries a CONSTANT RECORD clause (ISO §2023:13.18.15) — a STRUCTURED
     /// CONSTANT: its content is that of an INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT (§2023:13.18.15.4 GR1),
@@ -1041,33 +955,6 @@ public sealed class DataItem
     /// "no maximum" are different facts; one field never holds both.</para></summary>
     public int DynMaxSize { get; set; } = WiseOwl.Cobol.Runtime.CobolDynString.MaxLength;
 
-    /// <summary>⛔ THE MAXIMUM SIZE OF A VARIABLE-LENGTH COMPONENT (<c>CellComponents.IsComponent</c>), in the unit a
-    /// layout counts it in — the ONE reader every layout asks (the cell group window, an element shape, a declared
-    /// group's contiguous layout): a dynamic-capacity table's maximum capacity in occurrences
-    /// (<see cref="OccursSpec.MaxCapacity"/>, §2023:8.5.1.9.1 GR2), a dynamic-length item's maximum size in characters
-    /// (<see cref="DynMaxSize"/>, §2023:8.5.1.10.1). Two copies of this choice, one per layout, are how the table arm came
-    /// to read the OCCURS maximum a dynamic table does not have.</summary>
-    public int VariableComponentMax => OccursSpec is { IsDynamic: true } dynamic ? dynamic.MaxCapacity : DynMaxSize;
-
-    /// <summary>⛔ THE IMAGE UNIT OF AN ITEM'S DATA: how many image characters one of its character
-    /// positions occupies in the image of the group that holds it - a variable-length group's current-extent image (what
-    /// DISPLAY shows and LENGTH counts), its carrier components, a record image and a cell's component slots. One for an
-    /// alphanumeric item (and group), <see cref="PicInfo.BytesPerPosition"/> (two, UTF-16BE, D-N1) for a national item and
-    /// two for a GROUP-USAGE NATIONAL group: the image of a group IS its storage, so a national member contributes the
-    /// bytes it occupies whether it is fixed or dynamic-length (CONFORMANCE.md A.1 items 57 and 63). The ONE reader of the
-    /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
-    /// structure (<see cref="RecordLayout.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
-    public int ImageUnit => Pic?.BytesPerPosition
-        ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
-
-    /// <summary>The maximum size of a variable-length component in the unit a cell's component SLOT holds it in:
-    /// <see cref="VariableComponentMax"/> for a dynamic-capacity table (occurrences), and for a
-    /// dynamic-length item its maximum size in IMAGE CHARACTERS (<see cref="DynMaxSize"/> positions of
-    /// <see cref="ImageUnit"/> each), because the slot of a national item holds its UTF-16BE image and a store into
-    /// it truncates the image on the right at the item's maximum size (§2023:8.5.1.10.4). A layout of the same group divides it
-    /// back by the unit (<c>CobolContiguousLayout.Of</c>, the one layout builder of a declared and of a cell-backed group).</summary>
-    public int SlotMaxSize => OccursSpec is { IsDynamic: true } ? VariableComponentMax : DynMaxSize * ImageUnit;
-
     /// <summary>The SPECIAL-NAMES dynamic-length structure this item's DYNAMIC LENGTH clause names (ISO §2023:13.18.19.3
     /// SR2 — dynamic-length-structure-name-1), or null when the clause names none and the structure is the
     /// implementor's (SR3). Its PREFIXED length field is one of <see cref="DynMaxSize"/>'s §2023:8.5.1.10.1 candidates, and
@@ -1086,80 +973,6 @@ public sealed class DataItem
     /// first component. -1 outside a cell-backed class. ONE writer: <c>DataBinder.AssignCellComponents</c>, reached
     /// from the cell forcer.</summary>
     public int ClassDynOrdinal { get; internal set; } = -1;
-
-    /// <summary>Every item under <paramref name="group"/>, depth first in declaration (storage) order.</summary>
-    public static IEnumerable<DataItem> DescendantsOf(DataItem group)
-    {
-        // An explicit stack, never a recursive iterator: that hands every item up through one MoveNext per level above it
-        // and allocates an iterator per group (the parse-tree twin is ParseTreeWalk).
-        var pending = new Stack<DataItem>();
-        PushChildren(pending, group);
-        while (pending.Count > 0)
-        {
-            var next = pending.Pop();
-            yield return next;
-            PushChildren(pending, next);
-        }
-    }
-
-    /// <summary>⛔ THE ITEMS A GROUP ITEM IS COMPOSED OF, as a rule worded over a group's subordinate or elementary items reads
-    /// them — a level-66 alias included, which <see cref="DescendantsOf"/> cannot answer because the alias rides
-    /// <see cref="Renames66"/> and has no <see cref="Children"/>. A no-THROUGH alias has all of data-name-2's attributes
-    /// (§1985:VI.5.11.4 GR2, §2023:13.18.45.4 GR1), so its items are data-name-2's; a THROUGH alias "is a group item which
-    /// includes all elementary items starting with data-name-2 … and concluding with data-name-3" (§1985:VI.5.11.4 GR1,
-    /// §2023:13.18.45.4 GR2), so its items are <see cref="RenamesInfo.IncludedElementaryItems"/>; any other item's are its
-    /// descendants. Asked of the identity half (<c>Place.DenotedItem</c>) or the attributes half (<c>Place.Item</c>) alike,
-    /// it gives one answer, so a rule over group members cannot let an alias through (a no-THROUGH
-    /// alias of a signed group cannot escape the 1985 NUMERIC bar).</summary>
-    public static IEnumerable<DataItem> SubordinatesOf(DataItem group) => group.Renames switch
-    {
-        { IsAlias: true, From: { } renamed } => DescendantsOf(renamed),
-        { IsAlias: false } span => span.IncludedElementaryItems,
-        _ => DescendantsOf(group),
-    };
-
-    /// <summary>The elementary leaves of <paramref name="item"/> (itself when elementary), in source order: an elementary
-    /// item ends the walk down its branch. A static of the item, not of a binder, so a pass reads it
-    /// without a DataBinder.</summary>
-    public static IEnumerable<DataItem> LeavesOf(DataItem item)
-    {
-        // An explicit stack, never a recursive iterator, as in DescendantsOf.
-        var pending = new Stack<DataItem>();
-        pending.Push(item);
-        while (pending.Count > 0)
-        {
-            var next = pending.Pop();
-            if (next.IsElementary) yield return next;
-            else PushChildren(pending, next);
-        }
-    }
-
-    /// <summary><paramref name="item"/> itself, then every item under it (<see cref="DescendantsOf"/>) — the pre-order of its tree.</summary>
-    public static IEnumerable<DataItem> SelfAndDescendantsOf(DataItem item)
-    {
-        yield return item;
-        foreach (var d in DescendantsOf(item)) yield return d;
-    }
-
-    /// <summary>⛔ EVERY DATA ITEM OF <paramref name="item"/>'S TREE A DATA-NAME CAN REFERENCE: <see cref="SelfAndDescendantsOf"/>
-    /// with each item's level-66 entries after it. A level-66 entry is a data item of its own — "all of the
-    /// data attributes of data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2002:13.16.43.3 GR1 and
-    /// §2023:13.18.45.4 GR1 add its storage) — so a clause that may name a data item may name it, but it rides <see cref="Renames66"/>, not
-    /// <see cref="Children"/>, and a walk of the storage tree never meets it. A set of items a reference can resolve to is
-    /// this walk, never the storage walk.</summary>
-    public static IEnumerable<DataItem> SelfDescendantsAndAliasesOf(DataItem item)
-    {
-        foreach (var d in SelfAndDescendantsOf(item))
-        {
-            yield return d;
-            foreach (var alias in d.Renames66) yield return alias;
-        }
-    }
-
-    private static void PushChildren(Stack<DataItem> pending, DataItem item)
-    {
-        for (int i = item.Children.Count - 1; i >= 0; i--) pending.Push(item.Children[i]);
-    }
 
     /// <summary>The start of this view's window within its class's shared area expressed in BITS — the unit
     /// §2023:13.18.44.4 GR1 itself uses ("Storage association … starts at the first BIT of the data item referenced by
@@ -1291,476 +1104,6 @@ public sealed class DataItem
     /// <summary>The generated runtime <c>NumProfile</c> field name for a numeric item (unique via <see cref="Uid"/>).</summary>
     public string ProfileName => "_P_" + Uid;
 
-    /// <summary>
-    /// True if this item's storage is a pure character image (a C# <see cref="string"/> at every leaf) — so the group
-    /// has a clean <c>AsImage()</c>/<c>FromImage()</c> (DESIGN §14.4 / Tier-B §2023:4.2). A leaf qualifies when it
-    /// is alphanumeric / numeric-edited (string-stored), OR a numeric-DISPLAY leaf flagged <see cref="StoreAsImage"/>
-    /// (also string-stored, its zoned image). An OCCURS table of a character-image element qualifies too — its image
-    /// is every occurrence's image concatenated (ISO §2023:14.9 group move includes every OCCURS position; the count is the
-    /// fixed/max occurrence count, the only OCCURS form the data model tracks today). A group with a
-    /// COMP/COMP-3/COMP-5/float leaf (native non-character storage) is the genuine mixed-usage byte-island (Tier-C),
-    /// deferred.
-    /// </summary>
-    public bool IsCharacterImage =>
-        // A DYNAMIC-capacity table is out-of-line (non-contiguous, variable size — §2023:8.5.1.9.1) so it has no static
-        // character image; a DYNAMIC LENGTH elementary item is a variable-length string (§2023:8.5.1.10) with no fixed
-        // width. Either makes a group CONTAINING it a variable-length group — it drops out via Children.All below.
-        !IsDynamicTable && !IsDynamicLength && (
-        IsElementary
-            // A leaf is a character image exactly when it is string-carried (the ONE carrier decision). An elementary item's ImageWidth is its CARRIER positions (a national item's Length); the group
-            // that holds it counts a national position as the storage characters it occupies (RecordLayout.ImageWidth).
-            ? IsStringCarrier
-            : IsGroup && Children.All(c => c.IsCharacterImage));
-
-    /// <summary>
-    /// True if this item participates in the generated record-image codec (<c>AsImage()</c>/<c>FromImage()</c>,
-    /// DESIGN §14.4): every <see cref="IsCharacterImage"/> item, PLUS any fixed-point numeric leaf —
-    /// DISPLAY (native <c>long</c>/<c>Int128</c>, its image is its zoned digit form) and BINARY/PACKED, whose
-    /// image is its TRUE BYTES: radix-2 two's complement or BCD of exactly <see cref="Model.PicInfo.StorageWidth"/>
-    /// (ISO/IEC 1989:2023 §2023:13.18.60.4 GR4/GR11 leave the representation, including the sign, to the implementor —
-    /// see <see cref="NumericByteForm"/>; V59). COMP-5 and BINARY-CHAR..DOUBLE are IN (their Binary byte form and StorageWidth are pinned by V59),
-    /// the FLOAT family is IN (the <see cref="NumericByteForm.Ieee32"/>/<c>Ieee64</c> big-endian
-    /// interchange pin, §2023:13.18.60.4 GR13–GR15), and USAGE INDEX is IN (the R40 owner decision — the 8-byte
-    /// big-endian occurrence-number image; §2023:13.18.60.3 SR10 still restricts what may REFERENCE the item).
-    /// Still excluded: a POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT-REFERENCE leaf (class
-    /// pointer/object — no character image; <see cref="ElementImageCapable"/>'s category list) and the
-    /// DYNAMIC axis above (a variable-length group has no fixed record window; DISPLAY alone renders its
-    /// documented current-extent format, A.1 item 57). A group is
-    /// image-capable when every child is. Width-wise the codec uses <see cref="ImageWidth"/>, which IS
-    /// <see cref="ByteWidth"/> for every item that reaches an image — the ONE-WIDTH invariant
-    /// (<c>ImageWidthIsStorageWidthTests</c>).
-    /// </summary>
-    public bool IsImageCapable =>
-        !IsDynamicTable && !IsDynamicLength   // out-of-line dynamic table / variable-length string — not in the static record codec (D9 / §2023:8.5.1.10)
-        && ElementImageCapable;
-
-    /// <summary>The image capability of this item's SHAPE, ignoring the dynamic axis — i.e. of ONE occurrence /
-    /// the content at any one length. Split out of <see cref="IsImageCapable"/> (the
-    /// variable-length DISPLAY half) so the current-extent composer can ask whether a DYNAMIC table's element
-    /// has a well-defined image without duplicating the predicate: a dynamic table of image-capable elements
-    /// concatenates their images at current capacity (§2023:14.9.11.4 GR7's documented format), while a
-    /// pointer/object-class leaf keeps its group imageless under EITHER axis (an INDEX leaf images since
-    /// R40).</summary>
-    public bool ElementImageCapable =>
-        IsElementary
-            // P5.7: the leaf arm is defined DIRECTLY on Pic (a pure declared-shape fact, phase-stable at every
-            // point of the pipeline — resolve, procedure bind, emit). The character arm is the carrier decision's
-            // category half (PicInfo.IsStringCarrier), the numeric arm PicInfo's ONE derived image
-            // predicate (HasImageByteForm); never a hand-rolled category or usage union.
-            ? Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
-            : IsGroup && Children.All(c => c.IsImageCapable);
-
-    /// <summary>⛔ THE ONE-WAY TRANSFER IMAGE capability: true when this item's STORAGE can be
-    /// rendered as characters for a consumer that sends them OUT and never reads them back into the group nor
-    /// compares them — the DISPLAY transfer (ISO §2023:14.9.11.4 GR1/GR4/GR6) and a MOVE's sending group (§2023:14.9.25.4
-    /// GR4). It is <see cref="IsImageCapable"/> widened by exactly ONE leaf kind: a class pointer/object leaf
-    /// (<see cref="SlotWindow.CarriedBySlot"/>), which contributes its <see cref="ByteWidth"/> (8)
-    /// positions (a pointer's storage image; an object's reserved placeholder) — the same positions it occupies in a byte-addressed storage area under D-SLOT
-    /// (DATA_MODEL_DESIGN; the managed reference itself has no byte form, so it is not rendered).
-    /// <para>⛔ WHY A SEPARATE CAPABILITY AND NOT A WIDER <see cref="IsImageCapable"/>: the placeholder image is
-    /// NOT INJECTIVE (two groups differing only in a pointer render alike) and has no inverse (a pointer cannot
-    /// be decoded from placeholder characters). So every consumer that COMPARES an image (§2023:8.8.4.2.12 equality
-    /// of two strongly-typed groups — image-equal ⟺ element-equal holds only for the two-way codec) or reads one
-    /// BACK (FromImage — CALL/INVOKE copy-back, a record READ, a group MOVE receiver) keeps asking
-    /// <see cref="IsImageCapable"/>, and would give a silent wrong answer if this were folded into it.</para>
-    /// <para>On conforming source such a group is always inside a STRONG type declaration (§2023:13.18.60.3 SR14),
-    /// and it is a legal DISPLAY operand: §2023:14.9.11.3 SR1 excludes only an identifier that references a data
-    /// item "of class message-tag, object, or pointer", and a strongly-typed group's class is its type-name
-    /// (§2023:8.5.2.1).</para></summary>
-    public bool TransferImageCapable =>
-        IsImageCapable || (!IsDynamicTable && !IsDynamicLength && ElementTransferImageCapable);
-
-    /// <summary>The element-shape half of <see cref="TransferImageCapable"/> — the twin of
-    /// <see cref="ElementImageCapable"/>, and the gate on which the record struct emits its one-way
-    /// <c>AsImage()</c> (<c>GroupImageCodec.EmitImageMethods</c>).</summary>
-    public bool ElementTransferImageCapable =>
-        ElementImageCapable
-        || (IsElementary ? SlotWindow.CarriedBySlot(this) : IsGroup && Children.All(c => c.TransferImageCapable));
-
-    /// <summary>⛔ THE FILE RECORD IMAGE capability: <see cref="IsImageCapable"/> widened by exactly the leaf kinds
-    /// whose positions hold a TOKEN that decodes back (<see cref="SlotWindow.CarriesTokenImage"/>: a pointer of the three
-    /// categories and a message tag) - the capability of a record a FILE carries. By owner decision a file
-    /// holds a pointer or message-tag leaf as its 8-position token and READ, RETURN and SORT GIVING restore the reference it
-    /// names within the run unit, so the record's image is two-way for these leaves and its struct emits <c>FromImage</c>.
-    /// <para>⛔ WHY NOT A WIDER <see cref="IsImageCapable"/>: the consumers that ask that one COMPARE an image (§2023:8.8.4.2.12 equality of
-    /// two strongly-typed groups holds image-equal iff element-equal only where the image is injective in the comparison's own
-    /// terms: two message tags of one party and different serials are EQUAL, §2023:8.8.4.2.14, and their tokens differ) or copy
-    /// one back through a call boundary, and none of them was designed over a token. The record codec is the one consumer
-    /// of this capability, so the layering is image-capable, then record-image-capable, then <see cref="TransferImageCapable"/>
-    /// (which adds the object reference's placeholder, a leaf no file record holds).</para></summary>
-    public bool RecordImageCapable =>
-        IsImageCapable || (!IsDynamicTable && !IsDynamicLength && ElementRecordImageCapable);
-
-    /// <summary>The element-shape half of <see cref="RecordImageCapable"/> - the twin of <see cref="ElementTransferImageCapable"/>, and
-    /// the gate on which the record struct emits its two-way <c>FromImage</c> over a token leaf (<c>GroupImageCodec.EmitImageMethods</c>).</summary>
-    public bool ElementRecordImageCapable =>
-        ElementImageCapable
-        || (IsElementary ? SlotWindow.CarriesTokenImage(this) : IsGroup && Children.All(c => c.RecordImageCapable));
-
-    /// <summary>True when this item is a VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12.1) whose CURRENT-EXTENT image is
-    /// well defined: every member satisfies <see cref="CurrentExtentComposes"/> (a fixed image, with or without
-    /// the group's OCCURS DEPENDING table as its trailing storage; a dynamic-length leaf; a dynamic-capacity table;
-    /// a nested scalar variable-length group; a fixed-OCCURS table of variable-length group elements; an OCCURS
-    /// DEPENDING table of them). This is the §2023:14.9.11.4 GR7 documented DISPLAY format's gate (A.1
-    /// item 57), FUNCTION LENGTH's (§2023:15.50.4 RV7) AND the gate of every statement that carries the group whole as a
-    /// COMPONENT CARRIER: the §2023:14.8.2.2 / §2023:14.8.3.2 activation-boundary crossing, the §2023:14.9.25.4 GR9
-    /// MOVE and the §2023:8.8.4.2.17 comparison. ONE capability, because they need exactly the same thing — every
-    /// component's extent known to the group's own struct (the OCCURS DEPENDING count arrives as the <c>__odo</c>
-    /// parameter of its methods).
-    /// <para>⛔ A DYNAMIC-CAPACITY TABLE OF VARIABLE-LENGTH ELEMENTS IS IN. It is not an image-only
-    /// shape (a second capability admitting it to DISPLAY and LENGTH alone would be needed if the
-    /// carrier's component for a dynamic table were its occurrences' concatenated images, which cannot be split back into
-    /// elements that each hold components of their own, leaving MOVE, comparison and CALL a run-time loud on source
-    /// §2023:14.6.9.2 and §2023:14.6.9.3 define). The carrier holds such a table as ONE nested component whose occurrences ride
-    /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
-    /// groups and are one capability. (No LEAF KIND excludes a group — only the shapes here
-    /// do.)</para>
-    /// <para>⛔ A RECORD IS THE SAME CAPABILITY. A file or sort record — WRITE, REWRITE, RELEASE, READ,
-    /// RETURN, a sort or indexed key — does not ask a narrower one that would refuse an OCCURS DEPENDING table of
-    /// variable-length elements, although a record read back is decomposed by a component layout and its length cannot
-    /// say how many occurrences it holds. The record's extent table states the count (the number of components it
-    /// describes), the fixed form states the maximum, and with neither the READ / RETURN supplies data-name-1's value
-    /// (<c>PlaceTree.WriteVarGroupContiguous</c>; determination D-FRA (viii)), so every group whose current extent
-    /// composes is a record type too.</para>
-    /// <para>⛔ IT LIVES HERE, NOT IN <c>GroupImageCodec</c> (a CODEGEN class): a
-    /// BIND-time screen has to ask it (§2023:14.8.2.2's compatibility sentence admits the crossing, so the binder
-    /// must know whether this compiler can carry it); a bind phase consulting a codegen class is the layering
-    /// inversion, and copying the predicate would be the second copy this repo's two-arm-dispatch rule
-    /// forbids. It is a pure declared-shape fact, so the data model is where it belongs.</para></summary>
-    public bool CurrentExtentImageCapable => ComposesCurrentExtent(transfer: false);
-
-    /// <summary>⛔ THE ONE-WAY CURRENT-EXTENT IMAGE capability: <see cref="CurrentExtentImageCapable"/> widened
-    /// by exactly the leaf kind <see cref="TransferImageCapable"/> widens <see cref="IsImageCapable"/> by - a class
-    /// pointer/object leaf, which contributes its <see cref="ByteWidth"/> positions (a pointer's storage image, an object's
-    /// reserved placeholder; CONFORMANCE.md A.1 items 56 and 214, D-SLOT) - so a STRONG variable-length group holding one has
-    /// the documented §2023:14.9.11.4 GR7 DISPLAY format (CONFORMANCE.md A.1 item 57) that every other variable-length group has.
-    /// <para>⛔ WHY A SECOND CAPABILITY AND NOT A WIDER <see cref="CurrentExtentImageCapable"/>: that one is also the
-    /// gate of the §2023:8.5.1.12 component CARRIER (a CALL / INVOKE crossing, a MOVE or a comparison), whose receiving side
-    /// stores the carried components back, and a placeholder has no inverse. The two differ in ONE predicate, the member
-    /// law's fixed-image test (<see cref="CurrentExtentComposes"/>), exactly as <see cref="TransferImageCapable"/> and
-    /// <see cref="IsImageCapable"/> differ in one leaf kind; the consumers that only SEND characters out - DISPLAY and
-    /// FUNCTION LENGTH - ask this, every consumer that reads the image back asks <see cref="CurrentExtentImageCapable"/>.</para>
-    /// <para>⛔ ONE LAW FOR THE CELL AREA TOO: the cell area holds a reference in a managed slot
-    /// beside the group's variable-length components (<c>StorageCell</c>'s component slots), so the host entry's area
-    /// (<c>PublishedRecordEmitter</c>, <c>HostEntryEmitter</c>) carries a group exactly when its members compose with the
-    /// references set aside - the same member law, so there is one
-    /// and never a second. For a group holding no reference this and <see cref="CurrentExtentImageCapable"/> are one.</para></summary>
-    public bool CurrentExtentTransferImageCapable => ComposesCurrentExtent(transfer: true);
-
-    /// <summary>⛔ THE ONE QUESTION "is this group a message area that holds message tags?": the group holds at least one managed slot and every
-    /// slot it holds is a message tag. A pointer or object-reference slot is no case - SEND SR3 and RECEIVE SR2 refuse them in a message area, and their groups keep the
-    /// one-way image alone. Asked by <see cref="CurrentExtentMessageImageCapable"/>, the gate of a variable-length group's carrier methods (<c>RecordStructEmitter</c>:
-    /// a variable-length message area decomposes through <c>FromContiguousImage</c>, whose tags decode their token positions).</summary>
-    public bool HoldsOnlyMessageTagSlots =>
-        SlotWindow.MembersOf(this) is var slots && slots.Any() && slots.All(ItemCategory.IsMessageTag);
-
-    /// <summary>A variable-length group whose current extent composes with its message tags set aside: the message area a SEND sends as its one-way
-    /// <c>CurrentImage()</c> and a RECEIVE stores by <c>FromContiguousImage</c>, whose <c>FromVarImage</c> decodes a tag's token positions; the tags travel as slots beside
-    /// the image, and the RECEIVE resolves each token of the sending run unit against them. It stands beside <see cref="CurrentExtentImageCapable"/> (a tag has no inverse in the image, so that capability stays false) - the gate of the
-    /// carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceTree.WriteVarGroupContiguous</c>.</summary>
-    public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
-
-    /// <summary>An OCCURS DEPENDING table whose elements are variable-length groups, at any depth beneath
-    /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
-    /// when it does not state its own (<c>PlaceTree.WriteVarGroupContiguous</c>).</summary>
-    internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
-        OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
-
-    private bool ComposesCurrentExtent(bool transfer) =>
-        IsGroup && DataItem.HasVariableLengthSubordinate(this)
-        && StorageChildren.Where(c => c.IsGroup || c.IsElementary)
-            .All(c => CurrentExtentComposes(c, transfer));
-
-    /// <summary>⛔ THE ONE MEMBER LAW of <see cref="CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
-    /// <see cref="CurrentExtentTransferImageCapable"/>: can the
-    /// group's own struct compose <paramref name="c"/>'s CURRENT extent, as an image and as the components of its
-    /// carrier? The arms are the member kinds <c>GroupImageCodec.VarParts</c> classifies, so the gate and the composer
-    /// cannot disagree about a member.
-    /// <list type="number">
-    /// <item>A member with a fixed image (<see cref="IsImageCapable"/>), including one that holds the group's
-    /// OCCURS DEPENDING table as its trailing storage (<see cref="OdoTableOnOrBeneath"/>): the composer takes the
-    /// table's CURRENT count as a parameter of its methods (<c>__odo</c>), supplied from the operand's access path
-    /// by <c>PlaceTree</c> — the composing method is a struct
-    /// instance method, and data-name-1 may live outside the group, which is why the count is a parameter.</item>
-    /// <item>A dynamic-length elementary item (its current content IS its image).</item>
-    /// <item>A dynamic-capacity table of image-capable elements, or of elements that are themselves variable-length
-    /// groups the law admits: the carrier holds such a table as one NESTED component, its occurrences'
-    /// own carriers (§2023:14.6.9.2 moves "Correspondingly numbered elements … according to the rules of the MOVE
-    /// statement"), and its image is each occurrence's own current image up to the current capacity (§2023:8.5.1.9.1).</item>
-    /// <item>A nested SCALAR variable-length group. ⛔ Discriminated by <c>!IsDynamicTable</c>, NOT by
-    /// <c>Occurs is null</c> alone — a Format-4 dynamic-capacity table also carries <c>Occurs == null</c> (that
-    /// test alone would re-admit through this arm the dynamic-table-with-runtime-length-
-    /// element shape arm 3 rejects, and the emission would be uncompilable C# on legal source).</item>
-    /// <item>A FIXED-OCCURS table of variable-length group elements (§2023:8.5.1.12.1 "has at least one dynamic-length
-    /// elementary item … as a subordinate item" does not exempt a table element): every occurrence is its own
-    /// variable-length group and carries its own components, so the table contributes <c>Occurs</c> times the
-    /// element's components — a count known at compile time.</item>
-    /// </list>
-    /// An OCCURS DEPENDING table of such elements is the same flattening at a count that is a PARAMETER: the SR22
-    /// trailing table contributes the first <c>__odo</c> occurrences' components at a statement (§2023:13.18.38.4 GR8),
-    /// all of them at an activation boundary ("the maximum length is used", §2023:14.8.2.2), and a receiver takes every
-    /// occurrence it has from whatever the carrier holds - the ones past the carried components are the
-    /// §2023:14.9.25.4 GR9b excess part.
-    /// A member holding USAGE BIT items composes on the first arm too: its OCCURS DEPENDING table is
-    /// counted in BITS (§2023:8.5.1.6.3), and its current image is the ceiling of those bits in characters
-    /// (<c>OdoModel.GeometryOf</c>, the unit the composer reads). A member that CONTINUES a same-level bit run (an
-    /// OCCURS DEPENDING bit table directly after a bit item) composes there too: its characters are the run's, so the
-    /// composer classifies it at the run's leading field and measures the table from the run's first bit
-    /// (<c>OdoModel.FixedImageTail</c>).</summary>
-    private static bool CurrentExtentComposes(DataItem c, bool transfer) =>
-        (transfer ? c.TransferImageCapable : c.IsImageCapable)
-        || (c.IsDynamicLength && c.IsElementary)
-          || (c.IsDynamicTable && !HasOdoOnOrBeneath(c)
-              && ((transfer ? c.ElementTransferImageCapable : c.ElementImageCapable) || c.ComposesCurrentExtent(transfer)))
-          || (c.IsGroup && !c.IsDynamicTable && c.Occurs is null && c.ComposesCurrentExtent(transfer))
-          || (c.IsGroup && !c.IsDynamicTable && c.Occurs is not null && c.OccursSpec?.DependingOperand is null
-              && !HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(transfer))
-          || (c.IsGroup && !c.IsDynamicTable && c.OccursSpec?.DependingOperand is not null
-              && !HasOdoBeneath(c) && c.ComposesCurrentExtent(transfer));
-
-    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it (<see cref="OdoTableBeneath"/>),
-    /// or null.</summary>
-    internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
-
-    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP: the first occurs-depending table
-    /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
-    /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
-    /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
-    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
-    /// group that contains it — the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
-    /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
-    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this —
-    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
-    internal static DataItem? OdoTableBeneath(DataItem g)
-    {
-        if (!g.IsGroup) return null;
-        foreach (var m in g.StorageChildren)
-            if (OdoTableOnOrBeneath(m) is { } table) return table;
-        return null;
-    }
-
-    /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate:
-    /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
-    /// through its <c>AsVarImage</c>/<c>FromVarImage</c> current-extent codec. §2023:14.8.2.2 / §2023:14.8.3.2 admit BOTH
-    /// (the second subject to §2023:8.5.1.12 compatibility — <see cref="VariableLengthCompatibility"/>), so a screen
-    /// that asks only <see cref="IsImageCapable"/> rejects legal source; every CALL / INVOKE / RETURNING screen
-    /// and emit guard asks THIS.</summary>
-    public bool BoundaryImageCapable => IsImageCapable || CurrentExtentImageCapable;
-
-    /// <summary>§2023:8.5.1.12 — a variable-length group has a dynamic-length elementary item or a dynamic-capacity table
-    /// as a subordinate (at any depth). THE one walk (it lives here, not in the reference resolver, so the
-    /// model-layer readers — this class, <see cref="FileModel"/>, <see cref="RecordLayout"/> — never ask a binder type).</summary>
-    internal static bool HasVariableLengthSubordinate(DataItem group)
-    {
-        foreach (var c in group.Children)
-            if (c.IsDynamicLength || c.IsDynamicTable || (c.IsGroup && HasVariableLengthSubordinate(c))) return true;
-        return false;
-    }
-
-    /// <summary>⛔ THE ONE "was a description in this item refused?" walk: <paramref name="item"/> or an entry subordinate to it
-    /// (at any depth) is bound as the recovery profile a refused PICTURE or USAGE leaves (<see cref="PicInfo.IsRecovery"/>).
-    /// Such an item has no size the program declared — the profile's length is a storage placeholder, one position when the
-    /// PICTURE gave nothing usable (<c>PIC X(0)</c>, a PICTURE past the implementor's limit) — and a group that contains one
-    /// has none either, so every rule that measures a size (a reference modification's range, a VALUE literal against its
-    /// group, a REDEFINES storage area, a STRING pointer's capacity, the sizes of an external record) stands down for it: the
-    /// refusal at the entry is the one diagnostic (kb/Work PB7383).</summary>
-    internal static bool HasRefusedDescription(DataItem item)
-    {
-        if (item.DescriptionRefused || item.Pic is { IsRecovery: true }) return true;
-        if (item.Renames is not null) return SubordinatesOf(item).Any(static i => i.Pic is { IsRecovery: true });   // a RENAMES entry's items are the renamed ones
-        foreach (var c in item.Children)
-            if (HasRefusedDescription(c)) return true;
-        return false;
-    }
-
-    /// <summary>Does the storage area <paramref name="members"/> share hold an entry whose description was refused? Such an area
-    /// has no layout to judge, so each report that an area cannot be laid out — a file's record area, a file record, an EXTERNAL
-    /// record's or a BASED item's cell — asks this first and leaves the refusal at the entry as the one diagnostic
-    /// (<see cref="HasRefusedDescription"/>; kb/Work PB8596). The area stays without storage, and a reference to it finds the
-    /// refused entry (<c>EditionContext.IsEntryRefusalReported</c>).</summary>
-    internal static bool AreaHasRefusedDescription(IEnumerable<DataItem> members) => members.Any(HasRefusedDescription);
-
-    /// <summary>An OCCURS DEPENDING clause on <paramref name="c"/> itself or any subordinate — the shape the
-    /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens
-    /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
-    /// group's own subordinates.</summary>
-    internal static bool HasOdoOnOrBeneath(DataItem c) => OdoTableOnOrBeneath(c) is not null;
-
-    /// <summary>An OCCURS DEPENDING clause on a SUBORDINATE of <paramref name="g"/> at any depth, REDEFINES subtrees
-    /// aside - NOT on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
-    /// subordinates hold one takes the table's current count (<c>__odo</c>) in its current-extent methods; a group
-    /// that is itself the table (a struct of one OCCURRENCE) does not. THE one definition (the intrinsic binder's
-    /// LENGTH builder asks it too), over the one walk <see cref="OdoTableBeneath"/>.</summary>
-    internal static bool HasOdoBeneath(DataItem g) => OdoTableBeneath(g) is not null;
-
-    /// <summary>The character width of this item's image — meaningful for an <see cref="IsCharacterImage"/> item. For a
-    /// group it is the sum of each child's TOTAL image contribution, i.e. the child's per-occurrence image width × its
-    /// fixed-OCCURS count (every OCCURS position is part of the group image, ISO §2023:14.9). A numeric-DISPLAY leaf's image
-    /// is its digit count plus a separate-sign character when SIGN IS SEPARATE (ISO §2023:13.18.52); an over-punched sign
-    /// occupies no extra position. (This is the per-occurrence width of THIS item; a parent multiplies by THIS item's
-    /// own OCCURS count.)
-    /// <para>⛔ A group's unit is its class's: an ALPHANUMERIC group counts a national position as the
-    /// <c>NationalImage.BytesPerNational</c> storage characters it occupies, a <c>GROUP-USAGE NATIONAL</c> group counts
-    /// national positions (§2023:13.18.29.4 GR2b). The rule — redefining children, the bit walk, the national unit — is
-    /// written ONCE, in <see cref="RecordLayout.ImageWidth"/>; this member is that answer.</para></summary>
-    public int ImageWidth => RecordLayout.ImageWidth(this);
-
-    /// <summary>⛔ <b>ISO §2023:8.5.4's STEM, AS A STRUCTURE</b> — "A zero-length item is a data item or a literal
-    /// whose minimum length is zero and whose length at runtime is zero." This is the FIRST half, the only half
-    /// a description can answer; the second is a run-time test the emitter writes.
-    /// <para>The clause then enumerates nine shapes, four of which are GROUPS — item 1 "a group data item
-    /// containing only an occurs-depending table in which the number of occurrences is zero", item 2 "a group
-    /// data item containing only a subordinate zero-length item", item 5 a zero-character-position
-    /// variable-length record, item 7 "a variable-length group containing only dynamic-capacity tables each of
-    /// whose current capacity is zero". They are not four cases: they are the ONE sum below reaching zero, which
-    /// is why this is written as the recurrence and not as four predicates (CLAUDE.md rule 5 — the shape that
-    /// makes the next case automatic). <c>ZeroLengthItemDriftTests</c> pins each of the enumerated shapes
-    /// against it.</para>
-    /// <para>It mirrors <see cref="ImageWidth"/> exactly — the same non-redefining children (§2023:13.18.44: a
-    /// redefining child occupies no new storage), the same per-child occurrence multiplier — except that the
-    /// multiplier is the MINIMUM occurrence count: integer-1 of an <c>OCCURS … DEPENDING</c> (§2023:13.18.38.3 SR16
-    /// allows 0) and zero for a DYNAMIC-capacity table (§2023:8.5.1.9 — its current capacity starts at zero).</para></summary>
-    public bool MinimumLengthIsZero =>
-        // §2023:8.5.4 items 3 and 4 — an ANY LENGTH or DYNAMIC LENGTH item has no minimum length of its own
-        // (§2023:8.5.1.10; §2023:13.18.2.4 GR1 makes an ANY LENGTH item the activating argument's length).
-        IsDynamicLength || IsAnyLength
-        || (IsElementary ? ElementaryImageWidth == 0
-            : StorageChildren
-                      .All(c => c.MinimumOccurrences == 0 || c.MinimumLengthIsZero));
-
-    /// <summary>⛔ THE ONE "fewest occurrences this entry can have at run time" — integer-1 of a Format-2
-    /// <c>OCCURS … DEPENDING ON</c> (ISO §2023:13.18.38.3 SR16 permits zero), the MINIMUM CAPACITY of a Format-4
-    /// DYNAMIC-capacity table (§2023:13.18.38.4 GR16: "Integer-4 is the minimum capacity of the table. If integer-4
-    /// is absent, a value of zero is assumed for it" — the binder stores it as <see cref="OccursSpec.Min"/>), and
-    /// the fixed count otherwise. Read by <see cref="MinimumLengthIsZero"/> and by the §2023:13.18.43.4 GR8a
-    /// minimum record size (<c>RecordLayout.MinRecordSize</c>): <see cref="ImageWidth"/> deliberately uses the
-    /// MAXIMUM, because §2023:8.5.1.8 fixes the allocated physical capacity at compile time.</summary>
-    internal int MinimumOccurrences =>
-        OccursSpec is { DependingOperand: not null } or { IsDynamic: true } ? OccursSpec.Min
-        : RecordLayout.Occurrences(this);
-
-    /// <summary>True when this subtree contains a <c>USAGE BIT</c> leaf — the gate that sends a group's width
-    /// through the §2023:8.5.1.6.3 bit walk (design D19) instead of the plain character sum. It is the
-    /// PROOF that the change is inert for bit-free programs, not an optimization.</summary>
-    public bool HasBitDescendant =>
-        IsElementary ? BitLayout.IsBitLeaf(this) : Children.Any(c => c.HasBitDescendant);
-
-    /// <summary>The character-image width of an elementary item (digit count + a separate-sign position when present
-    /// for a signed numeric; otherwise the PICTURE's character length). A pure DECLARED-shape fact (reads only
-    /// <see cref="Pic"/>) — internal so <see cref="Model.RecordLayout"/>'s leaf arm is PHASE-FREE (P5 Step 8:
-    /// callable at bind time, before <see cref="Storage"/> exists; the Storage width was built FROM this value and
-    /// identity #3 proved them equal corpus-wide).</summary>
-    internal int ElementaryImageWidth
-    {
-        get
-        {
-            // A DYNAMIC LENGTH item has no fixed character-image width — it contributes no static positions to an
-            // enclosing group (§2023:8.5.1.10; its current byte/char length is a runtime value, read via FUNCTION
-            // LENGTH/BYTE-LENGTH). Zero keeps the fixed-layout math sound for the standalone-item case.
-            if (IsDynamicLength) return 0;
-            if (Pic is not { } pic) return 0;
-            // D19 — a USAGE BIT leaf OCCUPIES ceil(n/8) character positions, not n. §2023:13.18.60.4 GR5 makes
-            // its representation bits; §2023:8.1.2 leaves bits-per-character to the implementor and WiseOwl COBOL pins 8.
-            // ⚠ This is its OCCUPANCY, deliberately NOT what FUNCTION LENGTH returns for it: §2023:15.50.4 RV1 gives an
-            // elementary bit item its length in BOOLEAN positions (n). The two coincided while USAGE BIT was
-            // stored char-per-bit, which is precisely how the defect stayed invisible — they are read from
-            // different members now (IntrinsicBinder's r1 arm reads Pic.Length).
-            if (pic is { Category: PicCategory.Boolean, Usage: Usage.Bit })
-                return BitLayout.Characters(pic.Length);
-            if (pic.Category is PicCategory.Numeric)
-                // ⛔ ONE WIDTH (V59). An item with a byte form of its own occupies THOSE bytes in the image —
-                // BINARY 1-2-4-8-16, PACKED its BCD nibbles — never a byte per decimal digit. Before this, a
-                // PIC 9(4) COMP claimed 4 image positions while FUNCTION BYTE-LENGTH reported 2, and §2023:15.14.4
-                // GR1 (bytes) and §2023:15.50.4 RV3 (alphanumeric character positions) cannot disagree in a
-                // single-byte-character model. The zoned form's digit run IS its byte form, so it stays digits
-                // plus a SIGN SEPARATE position (§2023:13.18.52; a binary item never carries a separate sign).
-                return pic.ByteForm is NumericByteForm.Binary or NumericByteForm.Packed
-                        or NumericByteForm.PackedNoSign or NumericByteForm.Ieee32 or NumericByteForm.Ieee64
-                    ? pic.StorageWidth
-                    : pic.ZonedWidth;
-            return pic.Length;
-        }
-    }
-
-    /// <summary>The number of CHARACTER positions this item's DISPLAY-STATEMENT / DEVICE text occupies — digits
-    /// plus a SIGN SEPARATE position for a numeric item, else the PICTURE length. DISTINCT from
-    /// <see cref="ImageWidth"/> for exactly the items V59 separated: a <c>PIC 9(4) COMP</c> occupies TWO bytes in
-    /// a record and prints FOUR digits, because §2023:14.9.13 DISPLAY transfers the operand's VALUE (a numeric operand
-    /// is treated as though moved to an alphanumeric item, §2023:14.9.25.4 GR6) while §2023:15.50.4 RV3 counts the
-    /// character positions it OCCUPIES. Read by the text-facing surfaces only — ACCEPT's device window, DISPLAY's
-    /// fit, and the Report Writer's print columns (§2023:13.18.14.4 GR9); every storage/record surface uses
-    /// <see cref="ImageWidth"/>.</summary>
-    public int DisplayTextWidth =>
-        IsElementary && Pic is { } pic
-            ? DisplayTextWidthOf(pic)
-            : ImageWidth;   // a group prints its image (its leaves' storage): §2023:8.5.2.1 gives an
-                            // alphanumeric group class and category alphanumeric and a usage of display, so its
-                            // character positions ARE its leaves' stored representations
-
-    /// <summary>The ELEMENTARY half of <see cref="DisplayTextWidth"/>, as a function of the PICTURE alone — so a
-    /// caller holding a <see cref="PicInfo"/> with no item yet (the report-writer §2023:13.18.38.3 SR26 overlap test,
-    /// which measures a repeating entry's width before the synthetic print item exists) asks the ONE rule rather
-    /// than restating it.</summary>
-    public static int DisplayTextWidthOf(PicInfo pic)
-        => pic.Category is PicCategory.Numeric ? pic.ZonedWidth : pic.Length;
-
-    /// <summary>The item's size in BYTES — the FUNCTION BYTE-LENGTH (§2023:15.14) authority (the D7 byte-vs-position
-    /// distinction). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count
-    /// (mirroring <see cref="ImageWidth"/>; a REDEFINING child overlays its target and adds no storage,
-    /// §2023:13.18.44). Per-usage byte widths are IMPLEMENTOR-DEFINED (§2023:13.18.60.4 GR4/6/7/8/11/12; §2023:8.1.2 even makes
-    /// bits-per-byte implementor-specified) — these are WiseOwl COBOL's PINNED, DOCUMENTED widths
-    /// (INTRINSICS_DESIGN §BYTE-LENGTH): DISPLAY = 1 byte per character position; a boolean item of
-    /// usage DISPLAY (implied by §2023:13.18.60.3 SR13(b) when no USAGE clause is written) = 1 byte per boolean
-    /// position, per §2023:13.18.60.4 GR7's "alphanumeric coded character set"; a boolean item of **USAGE BIT** =
-    /// <c>ceil(n / 8)</c>, because §2023:13.18.60.4 GR5 says bits SHALL be used and §2023:8.1.2 leaves bits-per-character to
-    /// the implementor (WiseOwl COBOL pins 8) — design D19; NATIONAL = 2 bytes per position (UTF-16,
-    /// D-N1/D-N3); BINARY/COMP-5/PACKED/BINARY-CHAR..DOUBLE =
-    /// their <see cref="Model.PicInfo.StorageWidth"/>; COMP-1/FLOAT-SHORT = 4, COMP-2/FLOAT-LONG/-EXTENDED = 8
-    /// (the .NET Single/Double carriers); INDEX / POINTER / PROGRAM-POINTER / FUNCTION-POINTER / OBJECT REFERENCE
-    /// = 8 (the 64-bit managed carrier). WiseOwl COBOL has no SYNCHRONIZED physical padding, so a group carries no
-    /// implicit-filler bytes (§2023:15.14.4 RV3 is satisfied vacuously).</summary>
-    /// <remarks>The rule is <see cref="RecordLayout.ExactByteWidth"/>, the one size computation, in 64 bits, narrowed by
-    /// <see cref="RecordLayout.ItemSize"/>: a no-THROUGH level-66 alias of a GROUP item is as wide as the group it
-    /// renames (§2023:13.18.45.4 GR1), a bit-bearing subtree is LAID OUT, not summed (D19), and any other group sums its storage
-    /// children's bytes times their occurrences.</remarks>
-    public int ByteWidth => RecordLayout.ItemSize(RecordLayout.ExactByteWidth(this));
-
-    /// <summary>The byte width this implementation gives every pointer-class and object-reference item — USAGE
-    /// POINTER, PROGRAM-POINTER, FUNCTION-POINTER, OBJECT REFERENCE (§2023:13.18.60.4 GR23, GR24 and GR26 leave each
-    /// pointer's "alignment, size, and representation" to the implementor) — and so the width of the unique pointer
-    /// item an address-identifier creates
-    /// (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), which the LENGTH / BYTE-LENGTH folds read.</summary>
-    internal const int PointerByteWidth = 8;
-
-    /// <summary>An elementary item's byte width — the per-usage pinned widths documented on <see cref="ByteWidth"/>.</summary>
-    internal int ElementaryByteWidth
-    {
-        get
-        {
-            if (Pic is not { } pic) return 0;
-            return pic.Usage switch
-            {
-                // One width authority: PicInfo.StorageWidth carries every pinned representation's width —
-                // radix-2/BCD (V59) and the IEEE interchange forms alike.
-                Usage.Binary or Usage.Computational or Usage.Comp5 or Usage.Packed or Usage.BinaryChar or Usage.BinaryShort
-                    or Usage.BinaryLong or Usage.BinaryDouble
-                    or Usage.Float or Usage.FloatShort or Usage.FloatBinary32
-                    or Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64
-                    or Usage.Index   // R40: the 8-byte occurrence-number image — one width authority
-                    => pic.StorageWidth,
-                // The processor-dependent non-support formats (rejected at ParseUsage, COBOL1564) — their pinned
-                // ISO/IEC 60559 byte widths, so a BYTE-LENGTH fold under an already-errored compile is not off by 1x.
-                Usage.FloatBinary128 or Usage.FloatDecimal34 => 16,   // binary128 / decimal128 = 16 bytes
-                Usage.FloatDecimal16 => 8,                            // decimal64 = 8 bytes
-                Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer
-                    or Usage.ObjectReference or Usage.MessageTag => PointerByteWidth,   // DOC-A.1-212: the slot rule, 8
-                Usage.National => RecordLayout.ItemSize(RecordLayout.Product(pic.BytesPerPosition, ElementaryImageWidth)),   // UTF-16, D-N1/D-N3 — the ONE unit reader
-                _ => ElementaryImageWidth,                       // DISPLAY / BIT: 1 byte per character/boolean position
-            };
-        }
-    }
-
     /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF: true when this ELEMENTARY item (one occurrence of
     /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
     /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
@@ -1785,64 +1128,5 @@ public sealed class DataItem
             string element = IsGroup ? StructName : Carrier.KeyText;
             return IsDynamicTable ? $"dynamic table of {element}" : Occurs is not null ? element + "[]" : element;
         }
-    }
-
-    /// <summary>
-    /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for
-    /// every backend: <see cref="IdentifierCharacters"/>, then a leading character an identifier cannot start with (a
-    /// digit) gets an underscore prefix. The result may spell a C# keyword (<c>int</c>): a name a module declares is
-    /// <see cref="CsNames.Allocate"/>d from it in a scope that refuses one, and the base is a valid
-    /// identifier part, so a prefix or suffix joined to it (<c>_redef_</c>, <c>_Record</c>) never breaks it — no
-    /// <c>@</c> escape is appended, which would make <c>_redef_@int</c>.
-    /// </summary>
-    public static string Sanitize(string cobolName)
-    {
-        string s = IdentifierCharacters(cobolName);
-        return s.Length == 0 || !CsNames.IsIdentifierStartCharacter(s[0]) ? "_" + s : s;
-    }
-
-    /// <summary>The C# identifier of a COBOL word whose IDENTITY is the word — a class, interface, method, property,
-    /// program or formal, where two spellings of one word name one thing (§2023:8.1.3.2 GR3 and GR4 b), the Annex C fold):
-    /// <see cref="Sanitize"/> of the word's one upper-case spelling, <see cref="CobolNames.UpperFold"/>. The host's <c>ToUpperInvariant</c> would give an extended letter's lowercase spelling a second
-    /// identifier, and at COBOL 2023 would give two different words (dotless i, final sigma) one.</summary>
-    public static string WordIdentifier(string cobolWord) => Sanitize(CobolNames.UpperFold(cobolWord));
-
-    /// <summary>The characters of a COBOL word as C# identifier characters, by an INJECTIVE mapping: two
-    /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words
-    /// since the underscore joined the word characters; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
-    /// <c>PAY_ROLL</c> two namespaces. The mapping, character by character:
-    /// <list type="bullet">
-    ///   <item>a hyphen is an underscore, the common case, so the generated program reads like its source — except a
-    ///     hyphen that is the FIRST character or is followed by a lowercase <c>u</c>, which is escaped like the next
-    ///     item (a COBOL word never begins with a hyphen, §2023:8.3.2.1, and an upper-folded word has no lowercase <c>u</c>;
-    ///     a name kept as written, such as a lowercase data or paragraph name, does: <c>ws-user</c> is
-    ///     <c>ws_u002D_user</c>, and so are the non-word strings <see cref="Sanitize"/> also maps, such as an assembly
-    ///     name);</item>
-    ///   <item>an underscore, and any character a C# identifier cannot hold, is written <c>_uXXXX_</c> by its code point
-    ///     (upper-case hex): an extended letter of Annex B that C# does not accept (KATAKANA MIDDLE DOT U+30FB, a
-    ///     supplementary-plane letter, whose surrogates Roslyn refuses in an identifier);</item>
-    ///   <item>every other character is kept as written.</item>
-    /// </list>
-    /// So an underscore in the output is either a hyphen (never followed by <c>u</c>) or opens an escape (always followed
-    /// by <c>u</c>, whose upper-case hex ends at the next underscore), and the input can be read back: the mapping is
-    /// injective, which <c>IdentifierInjectivityTests</c> pins.</summary>
-    public static string IdentifierCharacters(string cobolName)
-    {
-        System.Text.StringBuilder? sb = null;
-        for (int i = 0; i < cobolName.Length; i++)
-        {
-            char c = cobolName[i];
-            bool plainHyphen = c == '-' && i > 0 && (i + 1 == cobolName.Length || cobolName[i + 1] != 'u');
-            if (plainHyphen || c == '_' || c == '-' || !CsNames.IsIdentifierPartCharacter(c))
-            {
-                sb ??= new System.Text.StringBuilder(cobolName.Length + 8).Append(cobolName, 0, i);
-                if (plainHyphen) { sb.Append('_'); continue; }
-                bool pair = char.IsHighSurrogate(c) && i + 1 < cobolName.Length && char.IsLowSurrogate(cobolName[i + 1]);
-                int cp = pair ? char.ConvertToUtf32(c, cobolName[++i]) : c;
-                sb.Append("_u").Append(cp.ToString("X4")).Append('_');
-            }
-            else sb?.Append(c);
-        }
-        return sb?.ToString() ?? cobolName;
     }
 }

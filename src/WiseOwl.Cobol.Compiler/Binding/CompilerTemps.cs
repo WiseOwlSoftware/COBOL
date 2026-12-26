@@ -51,7 +51,7 @@ internal sealed class CompilerTemps(DataBinder data)
     private DataItem ForResult(DataItem model, string cobolPrefix, string csPrefix, string tag, string written)
     {
         var temp = Create(model, cobolPrefix, csPrefix, tag, written);
-        if (OdoModel.CountLeftBehind(model) && DataItem.OdoTableBeneath(temp) is { OccursSpec: { } spec })
+        if (OdoModel.CountLeftBehind(model) && RecordTree.OdoTableBeneath(temp) is { OccursSpec: { } spec })
         {
             var count = new DataItem { Level = 1, CobolName = "__COUNT", ClrName = "__count", Pic = PicInfo.BinaryItem(Usage.BinaryDouble, signed: true) };
             spec.Depending = Create(count, "__RESCNT-", "__rescnt", tag);
@@ -177,7 +177,7 @@ internal sealed class CompilerTemps(DataBinder data)
             Level = 1,
             CobolName = cobolPrefix + data.NextUid,
             WrittenName = written,
-            ClrName = csPrefix + data.NextUid + "_" + DataItem.WordIdentifier(tag),
+            ClrName = csPrefix + data.NextUid + "_" + CsNames.WordIdentifier(tag),
             IsCompilerTemp = true,   // kb/Work R26 — the positive is-a-declared-item discrimination
             IsImported = model.IsImported,   // an imported model has no entry, so no edition gate, in THIS compilation
             // (P5.7: the clone-time StoreAsImage seed is gone — StorageFormPass's promoted-set re-sync derives

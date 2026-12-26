@@ -200,7 +200,7 @@ internal sealed class DynamicResolvePass : IBindPass
     internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, int uid) => new()
     {
         Level = 49,
-        ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? DataItem.WordIdentifier(name!)),
+        ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? CsNames.WordIdentifier(name!)),
         CobolName = name,
         WrittenName = written,
         Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),

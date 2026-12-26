@@ -445,7 +445,7 @@ public sealed class StorageCell
 
     /// <summary>The CONTIGUOUS image of the variable-length group an element cell holds, by its own
     /// <paramref name="shape"/> (no OCCURS DEPENDING table lies inside a dynamic-capacity table's element:
-    /// <c>DataItem.CurrentExtentComposes</c>).</summary>
+    /// <c>ImageCapability.CurrentExtentComposes</c>).</summary>
     private string ContiguousAt(CellGroupShape shape) =>
         ContiguousAt(0, shape.Width, 0, shape.DynFixedAt, shape.DynTable, default, 0, shape.Elems);
 

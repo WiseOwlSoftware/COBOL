@@ -72,9 +72,9 @@ internal static class FileDescriptionIdentity
     }
 
     /// <summary>The smallest and the largest record of <paramref name="f"/>'s file description entry (item d of the later editions' rule), or null when it has
-    /// none (a report file, whose records the implementor defines) or a record of it has no size to compare (<see cref="DataItem.HasRefusedDescription"/>).</summary>
+    /// none (a report file, whose records the implementor defines) or a record of it has no size to compare (<see cref="RecordTree.HasRefusedDescription"/>).</summary>
     internal static (int Min, int Max)? RecordSizes(FileModel f) =>
-        f.IsReportFile || f.Records.Count == 0 || f.Records.Any(DataItem.HasRefusedDescription) ? null : f.RecordSizeRange;
+        f.IsReportFile || f.Records.Count == 0 || f.Records.Any(RecordTree.HasRefusedDescription) ? null : f.RecordSizeRange;
 
     /// <summary>What <paramref name="f"/>'s entry specifies for <paramref name="rule"/>'s clause, or null when it writes none.</summary>
     internal static FdClauseValue? Of(FileModel f, Rule rule) => rule.Key switch

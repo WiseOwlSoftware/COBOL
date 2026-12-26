@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.21.2-5",
  "rule-digest": "c2061e01a511",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectTallyCounter",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InspectRules.cs#CheckInspectTallyCounter",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1127-inspect-index-item-tally-counter; conformance:cases/14.9.22-INSPECT/pb5859-sr5-inspect-tallying-refmod-counter; conformance:cases/14.9.22-INSPECT/pb5859-sr5-inspect-tallying-whole-counter",
  "notes": "§2014:14.9.21.2 SR5. Arms: numeric elementary accepted (pb5859 whole-counter output); not of class numeric refused (index item; reference-modified counter, which is alphanumeric), COBOL0847. A group is never of class numeric, so the same test carries 'elementary' (probe: group, numeric-edited and alphanumeric counters refused). The refmod case's refuse-at names 2023 only and needs 2014."
 }

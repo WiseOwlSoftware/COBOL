@@ -526,8 +526,8 @@ public enum DialectBehavior
     /// "The relation condition must contain at least one reference to a variable" (§1985:VI.6.3.1.1) and
     /// "Arithmetic-expression-1 must contain at least one reference to a variable" (§1985:VI.6.3.1.5), so <c>IF 2 * 2 =
     /// 4</c> and <c>IF 1 + 1 IS POSITIVE</c> are outside the 1985 text (the warning severity is
-    /// D-RELLITERAL's). The consumers are <c>StatementValidation.CheckRelationHasNonLiteralOperand</c> and
-    /// <c>StatementValidation.CheckSignConditionHasVariable</c>.</summary>
+    /// D-RELLITERAL's). The consumers are <c>RelationConditionRules.CheckRelationHasNonLiteralOperand</c> and
+    /// <c>RelationConditionRules.CheckSignConditionHasVariable</c>.</summary>
     RelationOperandNotALiteral = 53,
     /// <summary>§2002:F.1 item 17 records the change: "In the previous COBOL standard, the value obtained for the remainder
     /// when the dividend and divisor have different signs differs depending on whether the receiving operand for the
@@ -555,7 +555,7 @@ public enum DialectBehavior
     /// only literals are asked at compile time. §1985:VI.6.18.3 SR7, SR8 and SR9 state them as syntax rules: the size of
     /// the replacing operand "must be equal to the size of literal-1 or the data item referenced by identifier-3", so at
     /// <c>--std 85</c> a mis-sized identifier is refused. The consumer is
-    /// <c>StatementValidation.InspectSizeRulesCoverDataItems</c>.</summary>
+    /// <c>InspectRules.InspectSizeRulesCoverDataItems</c>.</summary>
     InspectSizeRulesAreGeneralRules = 57,
     /// <summary>§2002:8.8.4.1.1 — a group in a relation "shall be treated as an elementary alphanumeric data item", so the
     /// elementary rule applies and a signed numeric operand is compared without its operational sign (§2023:8.8.4.2.5).
@@ -601,7 +601,7 @@ public enum DialectBehavior
     /// (§2002:13.16.38.3 GR12) and 1 through 31 digit positions for any numeric-edited item, counted over the significand and the
     /// exponent together (§2002:13.16.38.2 SR6; character-string-1 is both, §2002:13.16.38.3 GR12b), so at
     /// <c>--std 2002</c> <c>PIC +9.9E+9999</c> and <c>PIC +9(32)E+99</c> are refused (VCR row 7.119). Both editions
-    /// are QUOTED. The consumer is <c>PictureAnalyzer.AnalyzeFloatEdited</c>.</summary>
+    /// are QUOTED. The consumer is <c>FloatEditedPicture.AnalyzeFloatEdited</c>.</summary>
     FloatEditedPictureWideBounds = 63,
     /// <summary>§2014:12.3.6.2 SR25 — "If a source unit does not contain a CURRENCY SIGN clause that specifies '$' as the currency
     /// symbol (either as literal-7 or literal-8), the clause CURRENCY SIGN '$' PICTURE SYMBOL '$' is implied for that source

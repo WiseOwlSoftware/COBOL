@@ -128,7 +128,7 @@ internal static class StorageFormPass
         //     the same literal stores. INITIALIZE TO VALUE sends that literal by MOVE (§2023:14.9.20.4 GR6a.3).
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var root in d.State.Forest.Roots)
-                foreach (var item in DataItem.SelfAndDescendantsOf(root))
+                foreach (var item in RecordTree.SelfAndDescendantsOf(root))
                     if (SendersSignStore.IsSignHolder(item) && IsImagePromotable(item) && ValueLiterals(item).Any(SendersSignStore.IsNegativeZero))
                         promoted.Add(item);
         // (6) THE TIER-A ALIAS CLOSURE: a Tier-A REDEFINES alias owns no storage of

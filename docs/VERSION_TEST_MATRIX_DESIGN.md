@@ -477,7 +477,7 @@ the edition in force has no such rule, the message cites the edition where the r
   as an internal error rather than default to a later edition's text: the strategy's one `CiteAt`, `AdmittedKinds`, `GoToFormats`, the empty-block message, the
   extension-reserved-word sentence (§1985:I.1.5.2.5.2) and a closed format's `Refusal(word, owner, edition)` all take it. No other parser member answers an edition question for a message.
 - **A rule that differs by I-O module is chosen by the file** (kb/Work PB4950 slice 6): COBOL-85 states a READ, REWRITE, DELETE,
-  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementValidation.IoRule`
+  WRITE or SAME rule once per module (sequential VII, relative VIII, indexed IX, sort-merge XI), so `StatementPhraseRules.IoRule`
   picks the module's text by the file's organization and every later edition's single text by `Cite`. The parse-stage messages
   (statement shape, phrase association, mnemonic-name suffix, SEARCH shape) and `MnemonicNameSlot.SuffixMessage` receive the
   strategy's `CiteAt` as a delegate.
@@ -602,7 +602,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > legacy DISPLAYs a space-filled numeric as empty). A multi-character ALL literal
 > is NOT on these rows: §2023:8.3.3.6.3 SR3 bars its association with a numeric/numeric-edited item, removed 2002
 > (`all-literal-multichar-numeric-removed-2002`, VCR Table 7 row 7.13 — an edge quoted from §1985:IV.4.2.2.2.3 SRL3.2 and §2002:F.1 item 1).
-> **(b) The loud-guard sweep** — `PictureAnalyzer.ParseUsage`/`Analyze` take `(EditionContext, where)`: the silent
+> **(b) The loud-guard sweep** — `UsageKeywords.ParseUsage`/`Analyze` take `(EditionContext, where)`: the silent
 > Display catch-all is dead; the 2002+ recognized-but-unimplemented inventory (NATIONAL, BIT, POINTER, OBJECT
 > REFERENCE, BINARY-CHAR family, FLOAT-SHORT/LONG/EXTENDED, PIC N/1/E) routes its registry row (0900 below
 > 2002) + a COBOL0899 not-implemented error at ≥2002 naming the owning phase; an unknown usage keyword or

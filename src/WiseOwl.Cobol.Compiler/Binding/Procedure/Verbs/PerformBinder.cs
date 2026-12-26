@@ -87,7 +87,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             // where BOTH ends are resolved and both still carry their owning sections, because the composition
             // below throws the sections away and leaves a pc pair no later pass can ask the question of.
             using var atThru = ctx.Edition.At(names[1]);
-            if (!ctx.Validation.CheckDeclarativesRange(
+            if (!ctx.ProcedureReferences.CheckDeclarativesRange(
                     first, thru, ProcedureNameShape.AsWritten(names[0]), ProcedureNameShape.AsWritten(names[1]), "PERFORM"))
                 return BoundRejected.Reported(ctx.Edition);
             // An INVERTED range (the THRU procedure physically precedes the first, reached by GO TO — GR6

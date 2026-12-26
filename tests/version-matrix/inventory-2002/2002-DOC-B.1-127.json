@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-127",
  "rule-digest": "6211a8f3fa76",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-127; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DisplayTextWidth; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-127; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DisplayTextWidth; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
  "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-160, witnessed at 2002 by the cases test-ref names. The read: GR1-GR6 of COLUMN word-identical (2023 rewords a NOTE). Witness runs at 2002. Cited: §2002:B.1; §2002:13.16.14.3 GR2. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements (the member the row named is not in the tree; the new code-location names the member that does the work now)"
 }

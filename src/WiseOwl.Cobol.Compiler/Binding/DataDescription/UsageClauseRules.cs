@@ -24,7 +24,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     internal EntryUsage Resolve(Core.UsageClauseContext? clause, string where)
     {
         string? keyword = clause is null ? null : UsageKeyword(clause);
-        var usage = PictureAnalyzer.ParseUsage(keyword, Edition, where);
+        var usage = UsageKeywords.ParseUsage(keyword, Edition, where);
         return new EntryUsage(clause, keyword, usage, DataDescriptionGates.UsageRefused(usage, Edition));
     }
 
@@ -259,7 +259,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         if (firstUsage is null || extraUsages is null) return firstUsage;
         return extraUsages.Prepend(firstUsage).FirstOrDefault(u =>
-                PictureAnalyzer.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
+                UsageKeywords.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
             ?? extraUsages[^1];
     }
 
@@ -294,7 +294,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     /// <summary>Whether the general format prints <paramref name="phrase"/> after the usage <paramref name="clause"/> writes: the
     /// question of <see cref="ScreenUsagePhrases"/>, for the edition gate of the phrase, which asks it of the parse tree.</summary>
     internal static bool UsagePrints(Core.UsageClauseContext clause, UsagePhrase phrase) =>
-        PictureAnalyzer.UsageOfKeyword(UsageKeyword(clause)) is { } usage && UsagePhraseRules.Of(phrase).Admits.Contains(usage);
+        UsageKeywords.UsageOfKeyword(UsageKeyword(clause)) is { } usage && UsagePhraseRules.Of(phrase).Admits.Contains(usage);
 
     /// <summary>⛔ THE ONE READER OF A USAGE CLAUSE'S OPTIONAL PHRASES (ISO §2023:13.18.60.2).
     /// The grammar parses <c>binarySign? noSignPhrase? floatFormatPhrase*</c> after every usage word, so this

@@ -53,5 +53,5 @@ internal static class RepresentationCheck
     private static bool Holds(OoClassUnit cls) => Holds(cls.Data) || Holds(cls.FactoryData);
 
     private static bool Holds(DataBindResult data) =>
-        data.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).Any(static i => i.Pic is { HasOverpunchedSign: true });
+        data.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Any(static i => i.Pic is { HasOverpunchedSign: true });
 }

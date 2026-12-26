@@ -30,8 +30,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             // instance of the picture symbol 'N', 'X', or '1' — a repetition factor of 1 in any spelling (`X(01)`,
             // a constant-name) is still one instance (§2023:13.18.40.3 SR6). Checked on the WRITTEN character-string —
             // category+length cannot distinguish 'A' — by the ONE predicate DYNAMIC LENGTH SR1 also asks
-            // (PictureAnalyzer.IsSingleInstance).
-            if (!PictureAnalyzer.IsSingleInstance(clauses.PictureText, "NX1"))
+            // (PictureCharacterString.IsSingleInstance).
+            if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX1"))
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPictureForm, $"{clauses.Where}: the ANY LENGTH clause requires a PICTURE whose "
                     + "character-string is exactly one instance of the picture symbol 'N', 'X', or '1' "
@@ -102,10 +102,10 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly ONE
         // instance of the picture symbol 'N' or 'X'. A count of 1 in ANY spelling is still one instance —
         // `X`, `X(1)`, `X(01)`, `N(001)` all denote one position — asked of the ONE predicate ANY LENGTH SR1
-        // also asks (PictureAnalyzer.IsSingleInstance). Unlike ANY LENGTH (§2023:13.18.2.3 SR1),
+        // also asks (PictureCharacterString.IsSingleInstance). Unlike ANY LENGTH (§2023:13.18.2.3 SR1),
         // the boolean symbol '1' is NOT permitted, so a dynamic-length item is alphanumeric or national only ("The
         // picture symbol determines the class", §2023:13.18.19.4 GR1).
-        if (!PictureAnalyzer.IsSingleInstance(clauses.PictureText, "NX"))
+        if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX"))
         {
             Edition.Error(DiagnosticCatalog.DynamicLengthPictureForm, $"{clauses.Where}: the DYNAMIC LENGTH clause requires a PICTURE whose "
                 + "character-string is exactly one instance of the picture symbol 'N' or 'X' "

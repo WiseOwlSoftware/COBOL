@@ -308,7 +308,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         ComposeAhead(item);
         // The inheriting passes below replace each entry's PICTURE profile with the effective one; a later TYPE or SAME AS
         // clause that names an entry of this subtree copies the profile as written (CopyClauseDescription).
-        foreach (var d in DataItem.SelfAndDescendantsOf(item)) _picAsWrittenAhead.TryAdd(d, new PictureAsWritten(d.Pic, d.PicIsUsageSynthesized, d.Pending));
+        foreach (var d in RecordTree.SelfAndDescendantsOf(item)) _picAsWrittenAhead.TryAdd(d, new PictureAsWritten(d.Pic, d.PicIsUsageSynthesized, d.Pending));
         foreach (var pass in BindPipeline.DescriptionCompletion)
             if (pass.Stage is DescriptionStage.Inheritance) pass.CompleteAhead(owner, item);
         _completedAhead.Add(item);
@@ -394,7 +394,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (owner.Symbols.QualifierChains.QualifierChainMatches(register, written.QualifierWords)) reached.Add((register, table, entry, distance));
         }
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var table in _entryItems.Values.Concat(owner.State.Inherited.DataRoots.Select(static r => r.Root)).SelectMany(DataItem.SelfAndDescendantsOf))
+        foreach (var table in _entryItems.Values.Concat(owner.State.Inherited.DataRoots.Select(static r => r.Root)).SelectMany(RecordTree.SelfAndDescendantsOf))
             if (table.OccursSpec is { IsDynamic: true, CapacityName: { } name } spec && CobolNames.Same(name, written.Name) && seen.Add(table)
                 && (spec.CapacityRegister is not null || !owner.IsDescribedInContainer(table)))   // a refused register is not inherited
                 Reach(table.Parent, table, null, spec.CapacityNameWritten);

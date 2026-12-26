@@ -60,7 +60,7 @@ src/WiseOwl.Cobol.Frontend/
 src/WiseOwl.Cobol.Compiler/
   WiseOwl.Cobol.Compiler.csproj
   Binding/         DataBinder.cs (+ .Linkage/.Odo/.Oo/.Ptr/.Reports/.Switches partials), ReferenceResolver.cs,
-                   PictureAnalyzer.cs, IntrinsicCatalog.cs, OptionsBinder.cs, OptionsModel.cs, RoundingModes.cs,
+                   PictureAnalyzer.cs (+ PictureCharacterString.cs, EditingPhraseAnalyzer.cs, …), IntrinsicCatalog.cs, OptionsBinder.cs, OptionsModel.cs, RoundingModes.cs,
                    CollatingModel.cs, EditionContext.cs, OoClassTable.cs, IOoBindHost.cs, TurnState.cs, BinderDriver.cs
     Model/         the bound data model: DataItem.cs, PicInfo.cs, Place.cs, Condition88.cs, FileModel.cs,
                    RedefinesModel.cs, RecordLayout.cs, StorageForm.cs, StrongTypeModel.cs, OdoModel.cs, SymbolTable.cs,
@@ -73,7 +73,8 @@ src/WiseOwl.Cobol.Compiler/
     Procedure/     the decomposed statement binder: BinderContext.cs (the spine), ArithmeticExpressionBinder.cs, the operand binders,
                    ProcedureTableBuilder.cs, PhraseBlocks.cs, MnemonicRegistry.cs, EcBindState.cs, OoMethodScope.cs,
                    SectionInfo.cs, and Verbs/*Binder.cs (one binder per statement family)
-    Validation/    StatementValidation.cs (the pure statement-shape + relational checks)
+    StatementRules/  the pure syntax-rule checks a verb binder applies, one type per verb family or rule family
+                   (OpenRules.cs, ReadRules.cs, InspectRules.cs, RelationConditionRules.cs, FileOperandResolution.cs, …)
   Lowering/Emit/    EmitCore.cs (the `EmitContext`), NumericRenderer.cs and NumNodes.cs (the NumX machinery), ConditionRenderer.cs,
                    BooleanRenderer.cs, IntrinsicRenderer.cs, OperandCharacters.cs — the shared expression/condition renderers,
                    each building emit-tree nodes
@@ -133,7 +134,7 @@ G0 (Steps 1–5); the tree above is the record. The legacy engine and its test p
 
 ## 2. No god classes — structural discipline
 
-The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitter`s sharing an `EmissionContext`. The WiseOwl COBOL backend follows the same discipline — emission is split one-file-per-statement-family rather than accreting into a single class, with the proven legacy shape as the template. `Lowerer.Lower` returns the `EmitModule` and `Backend.CSharp/CSharpPrinter.cs` prints it (`RoslynBackend.Render`); emission proper lives on `Lowering/ProgramEmitter.cs` (run-unit orchestration) → `Lowering/UnitEmitters.cs` (per-unit composition root) → `Lowering/DispatchEmitter.cs`/`Lowering/StatementEmitter.cs` + the `Lowering/Verbs/*Emitter.cs` family emitters, over the shared `Lowering/Emit/{EmitCore (the EmitContext), NumericRenderer, ConditionRenderer, BooleanRenderer, IntrinsicRenderer, OperandCharacters}` renderers and `Lowering/DataDivision/*` for the DATA DIVISION. The binder is decomposed the same way: `Binding/Procedure/StatementBinder.cs` is dispatch + composition-root over `Binding/Procedure/*`, `Binding/Procedure/Verbs/*Binder.cs`, and `Binding/Validation/StatementValidation.cs`. Continue the one-file-per-statement-family split as verb families are added.
+The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitter`s sharing an `EmissionContext`. The WiseOwl COBOL backend follows the same discipline — emission is split one-file-per-statement-family rather than accreting into a single class, with the proven legacy shape as the template. `Lowerer.Lower` returns the `EmitModule` and `Backend.CSharp/CSharpPrinter.cs` prints it (`RoslynBackend.Render`); emission proper lives on `Lowering/ProgramEmitter.cs` (run-unit orchestration) → `Lowering/UnitEmitters.cs` (per-unit composition root) → `Lowering/DispatchEmitter.cs`/`Lowering/StatementEmitter.cs` + the `Lowering/Verbs/*Emitter.cs` family emitters, over the shared `Lowering/Emit/{EmitCore (the EmitContext), NumericRenderer, ConditionRenderer, BooleanRenderer, IntrinsicRenderer, OperandCharacters}` renderers and `Lowering/DataDivision/*` for the DATA DIVISION. The binder is decomposed the same way: `Binding/Procedure/StatementBinder.cs` is dispatch + composition-root over `Binding/Procedure/*`, `Binding/Procedure/Verbs/*Binder.cs`, and the rule types of `Binding/StatementRules/`. Continue the one-file-per-statement-family split as verb families are added.
 
 ### 2.1 Rules (non-negotiable, in PROMPT.md spirit)
 

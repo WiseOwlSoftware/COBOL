@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-32",
  "rule-digest": "8b554c31c9a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-32-digits-31; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-32-digits-32; conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax",
  "notes": "§2014:13.18.40.2 SR32. A LOCALE PICTURE describes 1 to 31 digit positions: 31 accepted, 32 refused (placed cases, message pinned; pb64t6-picture-locale-syntax holds the bound among seven violations)."
 }

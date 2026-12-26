@@ -316,7 +316,7 @@ internal sealed class OdoResolvePass : IBindPass
     /// entry containing the EXTERNAL clause, data-name-1 shall reference a data item possessing the external
     /// attribute that is described in the same data division". The TABLE's side is the record entry's own clause
     /// (or the EXTERNAL type it is "subject to the same rules" as, §2023:13.18.22.4 GR3); data-name-1's is the
-    /// <see cref="DataItem.HasExternalAttribute"/> attribute, which a record of an EXTERNAL file possesses too (§2023:13.18.22.4
+    /// <see cref="ExternalItem.extension(DataItem).HasExternalAttribute"/> attribute, which a record of an EXTERNAL file possesses too (§2023:13.18.22.4
     /// GR4b), while the table's side asks the narrower "containing the EXTERNAL clause" the rule writes.</para></summary>
     private static string? DependingAttributeFault(DataBinder binder, DataItem table, DataItem dep)
     {

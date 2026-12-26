@@ -57,7 +57,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // ISO §2023:13.4.6.3 SR4 — asked HERE, of every statement, because this is the one funnel every statement
         // passes through: the screen asks whether the statement is an input-output statement of the edition, so a
         // new operand position in any of them is screened without a verb binder remembering to ask.
-        ctx.Validation.ScreenSortMergeRecordReferences(s, ctx.Refs);
+        ctx.SortMerge.ScreenSortMergeRecordReferences(s, ctx.Refs);
         // ⛔ BELOW THE MESSAGE-TAG INTRODUCTION A STATEMENT NAMING A GATED TAG IS THE GATE'S, WHATEVER ITS VERB: asked
         // HERE, once, because this is the one funnel every statement passes through, so no verb binder has to remember to stay quiet beside COBOL0900.
         // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT, decided HERE, once, before it binds (BinderContext.NativeArithmeticOperation).
@@ -408,7 +408,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
     /// that print it — IF Format 2's THEN or ELSE phrase (ISO §2023:14.9.19.2) and a WHEN phrase of either SEARCH
     /// format (§2023:14.9.37.2) — and so the WHOLE of that phrase: a brace offers alternatives, one of which is
     /// written (§2023:5.2.6.3), never both. Read from the parse tree's own shape, so the funnel that binds the
-    /// statement and the SEARCH SR4 screen (<c>StatementValidation.CheckSearchEndSearchNextSentence</c>) ask the
+    /// statement and the SEARCH SR4 screen (<c>SearchRules.CheckSearchEndSearchNextSentence</c>) ask the
     /// same question. Anywhere else the grammar lets NEXT SENTENCE through — an AT END phrase (whose operand is
     /// an imperative-statement), an inline PERFORM or EVALUATE body, a sentence of its own, beside another
     /// statement — no format prints it. IF Format 2's arms under an END-IF are refused by

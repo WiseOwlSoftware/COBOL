@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-8",
  "rule-digest": "8855f2d76b1f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ValidateEditing",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#ValidateEditing",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-8; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_legal_85; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-21; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-29; conformance:cases/13.18.40-PICTURE/l1_picture_alphabetic_only_a; conformance:cases/13.18.40-PICTURE/national_data; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-9; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-8-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-8-3; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-8-4; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-8-legal",
  "notes": "§2014:13.18.40.2 SR8. One symbol of the first set suffices (SR-13_18_40_3-21, l1_picture_alphabetic_only_a, national_data) or two of the second (pb528_picture_composition_legal_85, SR-13_18_40_3-29); refused: one '+' (2002-SR-13_16_38_2-9), a lone '-', two different single symbols, insertion symbols alone and the point alone (placed cases, COBOL1934); the placed control shows the accepted forms."
 }

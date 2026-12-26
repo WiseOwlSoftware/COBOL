@@ -466,7 +466,7 @@ public static class ACCT_UPDATE
 }
 ```
 - **Names.** The class, the record structs, their members and the `Call` parameters are named by the ONE allocator of
-  §4.5 — `DataItem.Sanitize` of the word, then the smallest free `_2`, `_3`, … in source order — over a scope SEEDED
+  §4.5 — `CsNames.Sanitize` of the word, then the smallest free `_2`, `_3`, … in source order — over a scope SEEDED
   with that scope's reserved names: the enclosing type's own name (CS0542), the fixed members (`Call` and `Cancel` in
   the class; `AsImage` and `FromImage` in a record struct), the record struct's synthesized members (`Equals`,
   `GetHashCode`, `ToString`, `Deconstruct`, `PrintMembers`, `EqualityContract`) and the imported type names (§4.5:
@@ -690,8 +690,8 @@ and a "facade" that "forwards" are rewritten to that statement in the same chang
 
 ### 4.5 Namespaces and `__CobolModule`
 Every emitted type lives in the namespace `Cobol.<S>`, where `<S>` is the assembly simple name made ONE identifier by
-`DataItem.Sanitize` (each character a C# identifier cannot hold, `.` and `_` included, written `_uXXXX_`; a hyphen
-written `_`; a leading digit prefixed with `_` — an INJECTIVE mapping, `DataItem.IdentifierCharacters`), `CsNames.ModuleNamespaceOf`; a segment that is a C# keyword stays bare in metadata (`Cobol.class`) and the
+`CsNames.Sanitize` (each character a C# identifier cannot hold, `.` and `_` included, written `_uXXXX_`; a hyphen
+written `_`; a leading digit prefixed with `_` — an INJECTIVE mapping, `CsNames.IdentifierCharacters`), `CsNames.ModuleNamespaceOf`; a segment that is a C# keyword stays bare in metadata (`Cobol.class`) and the
 Roslyn backend writes it `@`-escaped in the source (`CsNames.CSharpNamespace`), so
 `PAY.V2.dll` is `Cobol.PAY_u002E_V2` and never meets a type `V2` in `Cobol.PAY` (r7-ns: the dotted form is CS0434 in
 a host and CS0437 in a group), and `PAY-ROLL.dll` (`Cobol.PAY_ROLL`) and `PAY_ROLL.dll` (`Cobol.PAY_u005F_ROLL`) are
@@ -702,7 +702,7 @@ tells the run-time probe which type to invoke.
 **The one name allocator.** Every CLR name generated from a COBOL word — the internal record structs' members, the
 host-entry classes, the published record structs and their members, the `Call` parameters, OO classes and interfaces
 — comes from ONE function, `CsNames.Allocate(baseName, scope)` (`Binding/Model/CsNames.cs`): the base name (the
-`DataItem.Sanitize`d word, or a synthesized base such as `_impliedRecordF`) when it is free, else the smallest free
+`CsNames.Sanitize`d word, or a synthesized base such as `_impliedRecordF`) when it is free, else the smallest free
 `_2`, `_3`, … against the scope's claimed set, in source order. Each `CsNameScope` is SEEDED with its reserved names —
 the members the emitter itself writes there and the ones C# synthesizes (a record struct: `AsImage`, `FromImage` and
 the other image and leaf-vector members, `Equals`, `GetHashCode`, `ToString`, `PrintMembers`, …, in
@@ -719,7 +719,7 @@ members, so a word spelled the same (case-sensitively, as C# is) takes the next 
 namespace. The derivation is total: the using directives the emitter writes ARE
 `ImportedNamespaces`; the runtime side equals what Roslyn sees; and no string the compiler holds names a framework
 `System` type by simple name that the core-library derivation misses (`Console.Error.WriteLine` was one, now
-`global::System.Console…`). OO class, interface, method and property names are `DataItem.WordIdentifier`'s UPPER-CASE
+`global::System.Console…`). OO class, interface, method and property names are `CsNames.WordIdentifier`'s UPPER-CASE
 fold and so spell no imported type (the one all-capitals type, `BASE`, is the OO base class itself).
 **Every scope is also seeded with the C# reserved keywords:** `CsNames.CSharpReservedKeywords`,
 written in the model, which references no Roslyn, and equal to Roslyn's `SyntaxFacts` set, so a lowercase data-name `int` is allocated `int_2`. An allocated name is then the
@@ -1267,7 +1267,7 @@ so where each method's body is. The contract an imported class's module keeps, a
 record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
 OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
-`DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
+`CsNames.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
 lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New` and
 `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
 a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of

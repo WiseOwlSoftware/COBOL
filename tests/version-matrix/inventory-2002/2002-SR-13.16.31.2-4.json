@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.31.2-4",
  "rule-digest": "5cf748fa2f8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#Classify",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb485-level-66-report-group; conformance:cases/13.16.31@2002-LEVEL-NUMBER/2002-SR-13_16_31_2-4",
  "notes": "§2002:13.16.31.2 SR4: \"Report group description entries that are subordinate to an RD entry shall have level-numbers with the ...\" Observed: 2 legal form(s) accepted (lv49, lv2), 6 illegal form(s) refused (lv50, lv77, lv66, lv00, lv01, lv88; COBOL1746, COBOL2247).",
  "next": {

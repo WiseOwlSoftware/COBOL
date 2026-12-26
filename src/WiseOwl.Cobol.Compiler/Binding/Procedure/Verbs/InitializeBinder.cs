@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -20,6 +21,8 @@ using Core = CobolParserCore;
 /// rows (docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
 internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly InitializeRules _rules = new(ctx.Edition);
+
     private readonly ReplacingPhraseBinder _replacing = new(ctx, host);
 
     /// <summary>COBOL2030's text from COBOL-2002 on: §2023:14.9.20.3 SR1's class list (kb/Work PB4950; at COBOL-85 the rule is
@@ -134,7 +137,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         if (toValue is not null)
         {
             if (toValue.initializeCategory() is { } vc) valueCats = _replacing.CategorySetOf(vc);
-            else if (toValue.ALL() is null) ctx.Validation.CheckInitializeValueChoicePresent();
+            else if (toValue.ALL() is null) _rules.CheckInitializeValueChoicePresent();
         }
 
         var spec = new InitializeSpec(withFiller, toValue is not null, valueCats, replacements,
@@ -235,7 +238,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         // belongs here, not in the resolve-FAILURE arm above, because a level-66 entry RESOLVES — so there the rule would
         // never fire and the violation would ship as an unhandled NotImplementedCobolFeatureException naming a missing
         // compiler feature instead of the reader's illegal program.
-        if (!ctx.Validation.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
+        if (!_rules.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
         // ISO §2023:14.9.20.3 SR1 — the class screen, asked of the ONE §2023:8.5.2.1 Table-2 classifier. See
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
         if (IntrinsicArgumentRules.ClassOfPlace(place) is CobolClass.Index)

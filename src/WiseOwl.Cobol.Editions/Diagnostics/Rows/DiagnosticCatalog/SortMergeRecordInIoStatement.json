@@ -16,7 +16,7 @@
   "comment": [
     "SR4 was asked only at the WRITE / REWRITE record-name slot (through COBOL1692), so an SD",
     "record in any other operand position of an input-output statement — the ADVANCING count, a START KEY, a RETRY",
-    "count, a subscript — compiled clean. StatementValidation.ScreenSortMergeRecordReferences is the ONE screen,",
+    "count, a subscript — compiled clean. SortMergeRules.ScreenSortMergeRecordReferences is the ONE screen,",
     "asked of every input-output statement from StatementBinder.BindStatement."
   ]
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.47.2-12",
  "rule-digest": "562c8eeb5c94",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenReportFileReference",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ScreenReportFileReference",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2; conformance:cases/14.9.51-WRITE/pb5579-write-file-report-file; conformance:cases/14.9.51-WRITE/pb5579-write-file-sort-merge-file; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-12",
  "notes": "§2014:14.9.47.2 SR12. Arms: REPORT clause file refused (COBOL2577: 2002-SR-12, pb5579-report-file); sort-merge file refused (COBOL1692: 2002-SR-12-2 record-name, pb5579 FILE form); SR-14_9_51_3-12 accepted."
 }

@@ -310,7 +310,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             Level = 1,
             DeclaredAt = Edition.Cursor,
             CobolName = null,   // the cd-name is no data-name, so the area itself is unreferenceable; its items are qualified by it (8.4.1.1.1)
-            ClrName = CsNames.Allocate($"_cdArea{DataItem.Sanitize(cdName)}", rootNames),
+            ClrName = CsNames.Allocate($"_cdArea{CsNames.Sanitize(cdName)}", rootNames),
         };
         area.Uid = host.TakeUid();
         area.RootSection = EntrySection.Communication;
@@ -354,7 +354,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             Level = level,
             DeclaredAt = Edition.Cursor,
             CobolName = name,
-            ClrName = name is null ? $"_filler{host.TakeFillerOrdinal()}" : DataItem.Sanitize(name),
+            ClrName = name is null ? $"_filler{host.TakeFillerOrdinal()}" : CsNames.Sanitize(name),
             PictureText = picture,
             Pic = PictureAnalyzer.Analyze(picture, Usage.Display, Edition, $"implicit description of the CD field '{name ?? slot.Field.ToString()}'"),
             Parent = parent,
@@ -396,7 +396,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                 int required = cd.Format is CommunicationFormat.Input ? 87 : 33;
                 string rule = cd.Format is CommunicationFormat.Input ? "SR5" : "SR14";
                 foreach (var record in cd.Records)
-                    if (DataItem.HasRefusedDescription(record)) continue;   // no size the program declared: the refusal at the entry is the one diagnostic
+                    if (RecordTree.HasRefusedDescription(record)) continue;   // no size the program declared: the refusal at the entry is the one diagnostic
                     else if ((Edition.Edition.CommunicationSizesAreStandardDataFormat ? ItemLength.StandardDataFormatCharacters(record) : record.ByteWidth) is var size && size != required)
                         using (Edition.At(record))
                             Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.DisplayName}' of CD '{cd.DisplayName}' describes {size} character "

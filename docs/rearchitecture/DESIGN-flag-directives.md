@@ -128,7 +128,7 @@ the parse node directly; options needing a **resolved fact** (TERMINATE's report
 clause; a MOVE's operands share a DDE; a condition tests a FILE STATUS item) **read what the procedure binder resolved
 the operand node to** (`DataBindState.ResolvedOperands`: recorded at the binder's identification steps —
 `ReferenceResolver.Identify`, the subscript renderer, `ConditionBinder.ConditionOf`, `NameResolution.ResolveIndexName`,
-`StatementValidation.ResolveFileWord` / `ResolveRecordName`, `ReportWriterBinder.BindReportNameSeries` — in the name scope the
+`FileOperandResolution.ResolveFileWord` / `ResolveRecordName`, `ReportWriterBinder.BindReportNameSeries` — in the name scope the
 statement stands in, so qualification, §2023:8.4.6.2.1 visibility and a method's own names, §2023:11.7.4 GR5, are the
 binder's by construction) and read the **role off the resolved object** (the `FileModel.Linage`, the
 `ReportModel.HasVarying`, a `DataItem` that is reference-equal to a file's `FileStatusItem`). The pass resolves no name
@@ -219,7 +219,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **1c (DONE)** m WRITE-END-OF-PAGE (WRITE + `FileModel.Linage` + no AT END-OF-PAGE phrase in its `conditionalPhrases`) + FLAG-02 f
     TERMINATE-WITH-VARYING (TERMINATE + a report whose fields carry `Varyings`) — scope-exact: the
     WRITE's record-name (qualified or not) or `FILE file-name` is the file the binder resolved it to
-    (`StatementValidation.ResolveRecordName` / `ResolveFileWord`: the element's own files, then its containers' GLOBAL ones,
+    (`FileOperandResolution.ResolveRecordName` / `ResolveFileWord`: the element's own files, then its containers' GLOBAL ones,
     §2023:13.18.27.4 GR1; a method's are its FACTORY or OBJECT half's, kb/Work PB5932), and each TERMINATE report-name the
     report the binder resolved it to; `Run` builds no lookup.
   * **1b (DONE for j)** j VALUE-EDITING — a numeric-edited VALUE that is a LITERAL (not figurative) with no
@@ -251,7 +251,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the data items the binder identified for the
     each pair it moved (`ResolvedOperands.PairsOf`; a MOVE CORRESPONDING is one MOVE for each pair), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
-    member) or (2) `DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
+    member) or (2) `RecordTree.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Scope-exact because the binder resolved each operand in the
     name scope its statement stands in.
   * **e RANGE-EXCEPTION-FOR-INDEX** — `VisitSetToStatement` (a Format-1-shaped SET: an arithmetic sender and no ADDRESS phrase) +

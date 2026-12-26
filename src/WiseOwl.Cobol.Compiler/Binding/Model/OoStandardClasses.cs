@@ -99,7 +99,7 @@ public static class OoStandardClasses
     public const string BaseInterfaceName = "BaseInterface";
 
     /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.IBaseFactoryInterface</c>. An emitted type's name
-    /// is its word's upper-case fold (<c>DataItem.WordIdentifier</c>), which this is not, so an interface of the group spelled like
+    /// is its word's upper-case fold (<c>CsNames.WordIdentifier</c>), which this is not, so an interface of the group spelled like
     /// the standard one never takes its type's name.</summary>
     public const string BaseFactoryInterfaceClrName = "IBaseFactoryInterface";
 

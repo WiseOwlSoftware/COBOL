@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-6",
  "rule-digest": "2bfb36905509",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation; docs/CONFORMANCE.md#DOC-A.1-208",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#Truncation; docs/CONFORMANCE.md#DOC-A.1-208",
  "test-ref": "conformance:cases/13.18.60-USAGE/l1_usage_computational_identity",
  "notes": "Arms: implementor radix and format (W=2, IDENT=YES), sign representation (BE=), range of values (HOLD, SIZE, KEEP would change)."
 }

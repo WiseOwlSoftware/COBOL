@@ -948,7 +948,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// hold cannot be made.</summary>
     private List<BoundStatement>? HoldCounts(Operand operand)
     {
-        if (DataItem.OdoTableBeneath(operand.Place.Item) is not { OccursSpec: { Depending: { } depending } spec } table
+        if (RecordTree.OdoTableBeneath(operand.Place.Item) is not { OccursSpec: { Depending: { } depending } spec } table
             || ctx.Refs.Places.ResolveDepending(spec) is not { } read)
             return [];
         var temp = ctx.Data.Temps.Create(depending, "__VALCNT-", "__valcnt", table.DisplayName);
@@ -993,8 +993,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     /// occurs-depending table <paramref name="item"/> holds, for the table's copy (<see cref="OperandState.HeldCounts"/>).</summary>
     private static void ShareHeldCount(DataItem item, DataItem copy, Operand operand)
     {
-        if (DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
-            && DataItem.OdoTableBeneath(copy) is { OccursSpec: { } copied })
+        if (RecordTree.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
+            && RecordTree.OdoTableBeneath(copy) is { OccursSpec: { } copied })
             operand.State.HeldCounts[copied] = held;
     }
 

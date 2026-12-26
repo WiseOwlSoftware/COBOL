@@ -628,7 +628,7 @@ noSignPhrase
 // alternatives may be specified in any order" — which IS the `*` written here plus a binder duplicate screen
 // (COBOL1718). The `*` is on the CLAUSE, not inside usageKeyword, and that placement is load-bearing:
 // UsageClauseRules.UsageKeyword derives the canonical keyword from the usageKeyword node, so a phrase INSIDE it would
-// glue ("FLOAT-BINARY-32HIGH-ORDER-LEFT") and fall to PictureAnalyzer.ParseUsage's internal-error arm — the exact
+// glue ("FLOAT-BINARY-32HIGH-ORDER-LEFT") and fall to UsageKeywords.ParseUsage's internal-error arm — the exact
 // failure that method's own doc comment records for bare `BINARY-CHAR SIGNED` (the W2 loud-guard sweep).
 // Parsed after ANY usageKeyword, like binarySign and noSignPhrase: the binder refuses an endianness-phrase on a
 // usage that is not a standard float (COBOL1716, §2023:13.18.60.4 GR19c/d scope it) and an encoding-phrase on

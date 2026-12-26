@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.6.4-1",
  "rule-digest": "4866efe5a564",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationTargetRecordId; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationTargetRecordId; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_not_open_statements; conformance:cases/14.9.32-RELEASE/pb348_from_into_move_rules_2023",
  "notes": "§1985:IX.4.6.4 GR1: REWRITE in input mode or on a closed file: 49. The code location is that of the linked rule (GR-14.9.35.4-3, GR-14.9.35.4-2).",
  "next": {

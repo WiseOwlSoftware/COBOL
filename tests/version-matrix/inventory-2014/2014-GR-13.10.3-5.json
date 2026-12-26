@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.10.3-5",
  "rule-digest": "5ee9cacad350",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantValue; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CompleteDescriptionAhead; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantValue; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CompleteDescriptionAhead; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
  "test-ref": "conformance:cases/13.10-Constant/pb1227_constant_byte_length; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description; conformance:cases/13.10-Constant/GR-13_10_4-5",
  "notes": "§2014:13.10.3 GR5. Arms: value of the BYTE-LENGTH function (K1-K4 Y); occurs-depending group takes the maximum (K5-MAX Y; GR-13_10_4-5 prints 15 with 2 occurrences current)."
 }

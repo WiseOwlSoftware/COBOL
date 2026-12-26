@@ -44,7 +44,7 @@ internal sealed class DataForests(DataBinder data)
     internal IEnumerable<DataItem> ClauseResolutionForest() => AllItems().Concat(AllTypeDecls()).Concat(TemplateItems());
 
     /// <summary>Every item in the WORKING-STORAGE forest, in declaration (pre-order DFS) order.</summary>
-    internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf);
+    internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf);
 
     /// <summary>The entry named <paramref name="name"/> whose level-number was refused, or null. Such an entry may be of the kind, or in the place, that a
     /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9221).</summary>
@@ -54,11 +54,11 @@ internal sealed class DataForests(DataBinder data)
     /// <summary>Every data item a consumer may ask a <see cref="Place"/> of by item (<c>PlaceTablePass</c>): the
     /// forest, and the LINKAGE formals and the RETURNING item with their subordinates - a formal a method declares can sit
     /// outside <see cref="ForestSlice.Roots"/>. Each item once, and each with its level-66 entries
-    /// (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>): a FILE STATUS, RELATIVE KEY, LINAGE, RECORD DEPENDING ON or
+    /// (<see cref="RecordTree.SelfDescendantsAndAliasesOf"/>): a FILE STATUS, RELATIVE KEY, LINAGE, RECORD DEPENDING ON or
     /// CONTROL operand may name one, and its place is asked by item.</summary>
     internal IEnumerable<DataItem> PlaceableItems() => State.Forest.Roots
         .Concat(_d.Linkage.Formals.Select(f => f.Item).Concat(_d.Linkage.Returning is { } ret ? [ret] : []))
-        .SelectMany(DataItem.SelfDescendantsAndAliasesOf)
+        .SelectMany(RecordTree.SelfDescendantsAndAliasesOf)
         .Distinct(ReferenceEqualityComparer.Instance).Cast<DataItem>();
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
@@ -69,7 +69,7 @@ internal sealed class DataForests(DataBinder data)
     /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
     /// ISO §2023:13.18.27.4 GR2 lets it name only the global names;</item>
     /// <item>the same operands, and the file's non-global record roots, of a file whose FD has no GLOBAL clause but one of whose records is a
-    /// global name. The arm has no edition gate: the edition rule is <c>StatementValidation.ResolveRecordName</c>'s, which hands a contained
+    /// global name. The arm has no edition gate: the edition rule is <c>FileOperandResolution.ResolveRecordName</c>'s, which hands a contained
     /// program the file of a global record under a non-GLOBAL entry for a RELEASE at every edition (an SD takes no GLOBAL clause), and for a
     /// WRITE or REWRITE only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses the statement);</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
@@ -96,7 +96,7 @@ internal sealed class DataForests(DataBinder data)
             else if (file.Records.Any(r => r.IsGlobalName))
             {
                 // A contained program's RELEASE reaches such a sort file at every edition, and its WRITE or REWRITE such a file at COBOL-85
-                // (StatementValidation.ResolveRecordName: no §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
+                // (FileOperandResolution.ResolveRecordName: no §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
                 // and the statement reads every item the file's clauses name and writes the record area, global or not.
                 foreach (var item in file.ClauseOperandItems) Add(item);
                 foreach (var record in file.Records) Add(record);
@@ -161,7 +161,7 @@ internal sealed class DataForests(DataBinder data)
     /// it hold of the declaration as written (§2023:4.3): the REDEFINES passes ask them here. A template's
     /// level-1 entry is not included: it is the type declaration itself, and an inherited GLOBAL template is its
     /// container's.</summary>
-    internal IEnumerable<DataItem> TemplateItems() => AllTypeDecls().SelectMany(t => t.Children).SelectMany(DataItem.SelfAndDescendantsOf);
+    internal IEnumerable<DataItem> TemplateItems() => AllTypeDecls().SelectMany(t => t.Children).SelectMany(RecordTree.SelfAndDescendantsOf);
 
     /// <summary>
     /// Every SOURCE-DECLARED data item this unit binds, for the post-bind <c>VersionConformancePass</c> data-attribute
@@ -175,7 +175,7 @@ internal sealed class DataForests(DataBinder data)
     /// instance. (<c>PicInfo.PointerItem</c> is a factory, not a singleton, since a
     /// restricted data-pointer carries its <c>TO type-name</c> — so the dedup hazard does not need that example to be
     /// real, but the clone-sharing one is.) The result is exactly the set of items the binder's per-entry
-    /// <c>PictureAnalyzer.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
+    /// <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
     ///
     /// <para>⛔ This is the WRITTEN-ENTRY forest and its exclusion of the clones is part of its contract — do not
     /// widen it. A pass whose subject is a property of the COMPOSED entry rather than of the written clause list
@@ -216,7 +216,7 @@ internal sealed class DataForests(DataBinder data)
     internal IEnumerable<DataItem> DeclaredForest() => WalkForest(writtenOnly: false);
 
     /// <summary>The ONE walk of both forests: an explicit stack, one iterator for the whole forest, never a recursive
-    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: <see cref="DataItem.DescendantsOf"/>).
+    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: <see cref="RecordTree.DescendantsOf"/>).
     /// <paramref name="writtenOnly"/> is <see cref="ConformanceForest"/>'s filter, <see cref="IsWrittenEntry"/> (no TYPE anchor among the item and
     /// its ancestors) answered by carrying the anchor DOWN the walk instead of walking up from every item: a typed item and everything below it
     /// is skipped whole. Children are read after the consumer has resumed from their parent, so a pass that composes children under an item it was

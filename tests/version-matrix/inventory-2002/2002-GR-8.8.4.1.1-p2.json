@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.4.1.1-p2",
  "rule-digest": "3245c5839d1b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p2-legal",
  "notes": "§2002:8.8.4.1.1 p2 classifies a relation as boolean, pointer-or-object-reference or general. It is observable through the boolean comparison rule (§2002:8.8.4.1.1.7 GR2: the shorter operand is extended on the right with boolean zeros): the -p2-legal case compares B\"0110\" with B\"01100\" and displays BOOL EQUAL at --std 2002 (MATCH), which a general (space-padded) comparison would not give. The pointer leg: the refusal case 2002-GR-8_8_4_1_1-p2 (IF P1 > NULL) is refused at --std 2002 with COBOL0869, the pointer relation admitting only [NOT] EQUAL. CheckedRelational and CheckRelationalOperands route by operand class (CheckFormat3Relation for pointer and object, the boolean band for boolean)."
 }

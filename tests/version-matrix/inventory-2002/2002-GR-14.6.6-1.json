@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.6-1",
  "rule-digest": "70b771d75a91",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#StoredShapeOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StoredShape; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
  "notes": "§2002:14.6.6 GR1 \"The data descriptions of the operands need not be the same; any necessary conversion and decimal ...\" Observed at 2002: DISPLAY, NATIONAL, binary, packed, scaled P and FLOAT-LONG operands aligned by decimal point; a binary64 operand makes 234.2 store as 234.199, the documented conversion of docs/conformance/3/D-FLOAT-TO-FIXED.md. Link right: GR-14.7.7-1 has the same words and effect.",
  "next": {

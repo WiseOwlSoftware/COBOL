@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.34.2-2",
  "rule-digest": "616fe02026a1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckSearchEndSearchNextSentence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#Phrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#IsNextSentenceArm; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SearchEndSearchNextSentence",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchRules.cs#CheckSearchEndSearchNextSentence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#Phrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#IsNextSentenceArm; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SearchEndSearchNextSentence",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb444-search-end-search-next-sentence; conformance:cases/14.9.37-SEARCH/pb444-search-all-end-search-next-sentence",
  "notes": "§2002:14.8.34.2 SR2 \"If the END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified.\" Observed at 2002: NEXT SENTENCE with END-SEARCH is refused COBOL2409 in both formats. Link right: SR-14.9.37.3-4 has the same words and effect.",
  "next": {

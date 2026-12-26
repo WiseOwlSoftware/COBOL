@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-169",
  "rule-digest": "75ca251c7c00",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-169; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-169; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002_cd_record_usage_representation; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_05",
  "notes": "§2002:13.16.58.3 GR4: allocation, alignment and representation of BINARY are the implementor's. Both run at 2002 and match: S9(4) BINARY is 2 bytes, two's complement big-endian (-1234 reads 251 046), contiguous with its neighbours, and larger pictures hold their full decimal range."
 }

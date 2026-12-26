@@ -115,7 +115,7 @@ public sealed partial class DataBinder
             item.Class = cls;
         }
 
-        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(RecordTree.LeavesOf).ToList();
         // ⛔ THE SAME gate as the main classifier: ByteWindowResidueOf, ONE predicate for both surfaces. A hand-written
         // ALLOW-list here facing ComputeTier's hand-written DENY-list would need every widening applied twice, and a
         // widening that reached only one of them (a USAGE BIT leaf that ComputeTier admits while this gate refuses every
@@ -195,7 +195,7 @@ public sealed partial class DataBinder
     internal static bool CellCanCarry(DataItem root)
     {
         var members = root.Class?.Members ?? [root];
-        return CellResidueOf(members.SelectMany(DataItem.LeavesOf)) is null;
+        return CellResidueOf(members.SelectMany(RecordTree.LeavesOf)) is null;
     }
 
     /// <summary>Number <paramref name="node"/>'s variable-length COMPONENTS in its scope from ordinal

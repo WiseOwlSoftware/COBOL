@@ -37,7 +37,7 @@ public enum ExtensionSupport
 /// source text (<c>--source-format auto</c>) is documented here and never flagged.</item>
 /// </list>
 /// ⛔ A NEW EXTENSION IS A ROW, never a bespoke decision: a usage spelling joins <see cref="Spellings"/> and the one
-/// <c>PictureAnalyzer.ParseUsage</c> funnel flags it with no edit; a statement or phrase gets one
+/// <c>UsageKeywords.ParseUsage</c> funnel flags it with no edit; a statement or phrase gets one
 /// <c>EditionContext.Extension(ExtensionIds.X, …)</c> call at the ONE place its binder accepts it, and the drift test
 /// refuses a <see cref="ExtensionSupport.Accepted"/> row that nothing in the compiler references.
 /// </summary>

@@ -54,7 +54,7 @@ public sealed class NonstandardExtensionRegisterDriftTests
         Assert.False(NonstandardExtensionRegister.ReservesWord("MOVE"));   // a standard word: §2023:8.9's, not an extension's
     }
 
-    /// <summary>The usage funnel (<c>PictureAnalyzer.ParseUsage</c>) recognizes a vendor spelling BY ROW, so a row's
+    /// <summary>The usage funnel (<c>UsageKeywords.ParseUsage</c>) recognizes a vendor spelling BY ROW, so a row's
     /// every spelling is flagged under <c>--flag-extensions</c> and none is flagged without it — adding a spelling to
     /// a row needs no edit at the funnel.</summary>
     [Fact]
@@ -64,11 +64,11 @@ public sealed class NonstandardExtensionRegisterDriftTests
             foreach (string spelling in row.Spellings)
             {
                 var on = new EditionContext(2023) { FlagExtensions = true };
-                PictureAnalyzer.ParseUsage(spelling, on, "data item 'T'");
+                UsageKeywords.ParseUsage(spelling, on, "data item 'T'");
                 Assert.True(on.Warnings.Any(w => w.Contains("COBOL2894") && w.Contains(spelling)),
                     $"{spelling} ({row.Id}) was not flagged: [{string.Join(" | ", on.Warnings)}]");
                 var off = new EditionContext(2023);
-                PictureAnalyzer.ParseUsage(spelling, off, "data item 'T'");
+                UsageKeywords.ParseUsage(spelling, off, "data item 'T'");
                 Assert.Empty(off.Warnings);
             }
     }

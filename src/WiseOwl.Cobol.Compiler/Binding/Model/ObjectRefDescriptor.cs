@@ -98,7 +98,7 @@ public enum ObjectRefKind
 /// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
 /// <c>Compiler.Oo</c> (the allowed edges of DESIGN-architecture-review §8.1).</param>
 /// <param name="ClrName">The emitted CLR type name of the class or interface (<c>OoClassSymbol.ClrName</c>): the word's
-/// upper-case fold (<c>DataItem.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
+/// upper-case fold (<c>CsNames.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
 /// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
 /// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
@@ -173,7 +173,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary>The emitted C# type of a reference with this description, WITHOUT the trailing <c>?</c>.
     /// Universal → <c>CobolObject</c> (D-U1). Otherwise the name mapping the ClassUnit emission convention
-    /// uses (<c>DataItem.WordIdentifier</c> — two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), plus
+    /// uses (<c>CsNames.WordIdentifier</c> — two spellings of one COBOL word are one class, §2023:8.1.3.2 GR3), plus
     /// behind <c>NamingConvention.FactoryClassName</c> when FACTORY OF was written, because a factory object's emitted
     /// type is the sibling singleton class (design D11), not the instance class. ACTIVE-CLASS emits its
     /// CONTAINING class: GR22 e) admits that class or, through inheritance of the method, a subclass — both of
@@ -185,7 +185,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
         get
         {
             if (Kind is ObjectRefKind.Universal || Name is null) return UniversalClrName;
-            string cls = ClrName ?? DataItem.WordIdentifier(Name);
+            string cls = ClrName ?? CsNames.WordIdentifier(Name);
             if (IsCarriedInterface)
                 return Factory ? NamingConvention.FactoryInterfaceName(cls) : NamingConvention.ClassInterfaceName(cls);
             return Factory ? NamingConvention.FactoryClassName(cls) : cls;

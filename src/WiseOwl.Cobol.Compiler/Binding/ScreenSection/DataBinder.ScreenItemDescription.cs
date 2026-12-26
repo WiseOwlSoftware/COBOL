@@ -51,7 +51,7 @@ public sealed partial class DataBinder
     internal (Usage Usage, string Keyword) ScreenUsageOf(Core.UsageClauseContext usage, string where)
     {
         string keyword = UsageClauseRules.UsageKeyword(usage);
-        var resolved = PictureAnalyzer.ParseUsage(keyword, Edition, where);
+        var resolved = UsageKeywords.ParseUsage(keyword, Edition, where);
         UsageClauses.ScreenUsagePhrases(usage, resolved, keyword, where);
         return (resolved, keyword);
     }

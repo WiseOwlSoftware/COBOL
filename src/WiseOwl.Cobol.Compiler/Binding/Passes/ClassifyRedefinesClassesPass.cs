@@ -260,7 +260,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             if (implicitArea)
             {
                 // A record with a refused description was reported at that entry.
-                if (tier is RedefinesTier.Rejected && !DataItem.AreaHasRefusedDescription(cls.Members))
+                if (tier is RedefinesTier.Rejected && !RecordTree.AreaHasRefusedDescription(cls.Members))
                 {
                     var rule = cls.Members.Any(m => m.RedefinesKind is RedefinitionKind.SameRecordArea)
                         ? "a record-area SAME clause makes its files' records an implicit redefinition of one area "
@@ -294,7 +294,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
-                foreach (var leaf in cls.Members.SelectMany(DataItem.LeavesOf))
+                foreach (var leaf in cls.Members.SelectMany(RecordTree.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
                         binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records — its display leaves stay TierBWindow)
@@ -320,7 +320,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// mixed-USAGE pun is an ordinary byte-window class. D rejects the nested pointer/object backstop and the
     /// NATIONAL residue.</summary>
     // (A dynamic table's SUBORDINATE half is §2023:13.18.44.3 SR17's, screened per written entry through
-    // DataItem.HasVariableLengthSubordinate — §2023:8.5.1.12.1's own definition of "variable-length group" — and its
+    // RecordTree.HasVariableLengthSubordinate — §2023:8.5.1.12.1's own definition of "variable-length group" — and its
     // SELF half is the `m.IsDynamicTable` test at the COBOL1525 arm.)
 
     /// <summary>The §2023:13.18.44.3 SR12/SR14 class test: object, message-tag and pointer classes occupy no
@@ -403,7 +403,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
-        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(RecordTree.LeavesOf).ToList();
 
         // ⛔ THERE IS NO TIER-C ARM (the Step D arm-1 dissolution — DESIGN-data-model §2.3): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm — waves
         // 1–2 + R40), the Tier-B geometry has been byte-form since V59 (§2023:13.18.44.4 GR1 associates storage

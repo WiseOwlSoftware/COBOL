@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.38.2-28",
  "rule-digest": "18a61a92177a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DynamicBoundWithinMaximum; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OccursDynamic; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DynamicBoundWithinMaximum; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#OccursDynamic; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
  "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-28; conformance:cases/_unassigned/pb2548-template-dynamic-from-to; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-28-2; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-28-legal",
  "notes": "§2014:13.18.38.2 SR28. integer-5 shall exceed integer-4 and integer-4 shall be nonnegative: integer-5 less (pb2548-template-dynamic-from-to) or equal (placed case, COBOL1522) and a negative integer-4 (placed case, COBOL7737) are refused; FROM 0 TO 1 is accepted (placed control)."
 }

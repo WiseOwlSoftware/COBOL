@@ -1522,7 +1522,7 @@ public static partial class DiagnosticCatalog
     // The procedure-division file-name positions that share the dataReference production (OPEN, SORT,
     // MERGE, SORT/MERGE USING and GIVING, FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N) handed the resolver the
     // reference's GLUED text, so `OPEN OUTPUT A OF B` opened a file named AOFB and `SORT S OF X` sorted S with the
-    // qualifier dropped — both silently. StatementValidation.ScreenFileNameOperand is the ONE screen.
+    // qualifier dropped — both silently. FileOperandResolution.ScreenFileNameOperand is the ONE screen.
     public static readonly DiagnosticDescriptor FileNameOperandShape = new(
         "COBOL2972", "file-name-operand-shape", DiagnosticSeverity.Error,
         "A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special "

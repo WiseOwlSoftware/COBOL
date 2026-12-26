@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-13.18.45.1",
  "rule-digest": "0f44a51d2421",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#EntryNameObligation",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#EntryNameObligation",
  "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-FMT-13_16_43_1; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-GR-13_16_43_3-1; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-GR-13_16_43_3-2; conformance:cases/13.18.60-USAGE/pb488-usage-clause-on-level-66; conformance:cases/13.16-Data-description/pb849-renames-entry-has-no-name; conformance:cases/13.18.45@2014-RENAMES-clause/2014-FMT-13_18_45_1",
  "notes": "§2014:13.18.45.1. Arms: data-name-2 alone, THRU, THROUGH: 2002-FMT-13_16_43_1, 2002-GR-13_16_43_3-1, -2; data-name-1 required: pb849-renames-entry-has-no-name (COBOL1747); nothing after the operands but the period: pb488-usage-clause-on-level-66. Two data-names without THRU or THROUGH: the refusal in place-r36b."
 }

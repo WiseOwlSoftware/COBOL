@@ -1490,7 +1490,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       program SR2 and a program prototype SR8, END CLASS SR4, END METHOD SR5, END INTERFACE SR6, END FUNCTION for a user function SR7
       and a function prototype SR9); the order rule is SR3; SR1 is the end marker's presence, which neither member answers.
     - *Which file holds a record is one member, and a method asks it of its half.* The binder's record-name-1
-      rule (`StatementValidation.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
+      rule (`FileOperandResolution.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
       pass over program units only, so in a FACTORY or OBJECT method `WRITE FILE FF` found the LINAGE file and `WRITE FREC` did not.
       `FileNames.FileWhoseRecordIs` is the one question (own files, then visible GLOBAL ones) and both ask it;
       `FilesOfContainingChain` (every file of the element and its containers, GLOBAL or not) answers the FILE STATUS role, so
@@ -1551,7 +1551,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       spelling's text in two shapes, neither of which uses the item it finds. The word-class probes ask whether a word is declared
       as a data-name at all before choosing a reading (`DataNames.TryResolve` with its answer discarded: `SortBinder.SortBindTable`'s
       file-or-table split, `InspectBinder`'s CONVERTING alphabet-name test, `IntrinsicBinder.KeywordOmittedFunction`, `KeywordWordOf`
-      and `TypeNameArgument`, `PositionBinder.IsFunctionBearing`, `StatementValidation.RejectProcedureName`). The ambiguity counts
+      and `TypeNameArgument`, `PositionBinder.IsFunctionBearing`, `ProcedureReferenceRules.RejectProcedureName`). The ambiguity counts
       count a spelling's data items beside a declaration of another class (`DataBinder.QualifiedCandidates` from
       `KeyedIoBinder.RecordKeyNameOf`, `CounterResolver.SumCounterFamilyFor` and `SumCounterFor`, `ReportGroupResolution`, and
       `NameResolution.ReportUnidentified`'s wording, which also asks `TryResolve`); they are the arm that open question decides. The clause operands the data division keeps as `(name, qualifiers)`

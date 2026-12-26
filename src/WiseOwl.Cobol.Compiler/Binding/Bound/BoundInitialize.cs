@@ -326,7 +326,7 @@ public static class InitializeCategories
     /// the CATEGORY, not any actual receiver, so the whole rule is a bind-time screen over the REPLACING phrase
     /// and needs no receiver walk.
     /// <para>The five SET-form categories return <see langword="null"/>: SR4's FIRST paragraph governs them and
-    /// asks about a SET statement, which <c>StatementValidation.CheckInitializeReplacingSetCategoryAgrees</c>
+    /// asks about a SET statement, which <c>InitializeRules.CheckInitializeReplacingSetCategoryAgrees</c>
     /// answers. Table 16 has no row or column for them at all — §2023:14.9.25.3 SR1 bars class index, message-tag,
     /// object and pointer from a MOVE outright — so returning a position for one would be inventing a cell.</para>
     /// <para>Table 16's receiving COLUMNS pair the edited forms with their plain ones ("Alphanumeric-edited,

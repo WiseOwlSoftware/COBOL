@@ -289,7 +289,7 @@ Every name the module EMITS for a COBOL word — the record structs' members, th
 backings and cells, the OO classes, interfaces and methods, the host-entry classes, the published records and their
 members — is decided ONCE, at bind time, by ONE function, `CsNames.Allocate(baseName, scope)`
 (`Binding/Model/CsNames.cs`; DESIGN-external-repository §4.5): the base
-(`DataItem.Sanitize`: the word's characters made identifier characters by an injective mapping, a leading digit
+(`CsNames.Sanitize`: the word's characters made identifier characters by an injective mapping, a leading digit
 prefixed with `_`) when it is free, else the smallest free `_2`, `_3`, …, against a scope SEEDED with every name the
 scope already holds. Both backends read the allocated name off the model and emit it unchanged, because the names are
 an ABI: another compilation unit, another assembly and a host bind to them, and a CIL-built module must expose the same

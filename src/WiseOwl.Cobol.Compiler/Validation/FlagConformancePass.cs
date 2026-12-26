@@ -526,7 +526,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets, as the binder resolved its operand: the file the explicit
     /// <c>FILE file-name</c> names when it is written, else the file of which the record-name reference names a logical record
     /// (qualified or not: <c>REC IN F</c> names the same record as <c>REC</c> when it is unique;
-    /// <c>StatementValidation.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
+    /// <c>FileOperandResolution.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
     /// method alike. Null when the binder resolved no file.</summary>
     private FileModel? TargetFile(CobolParserCore.FileNameContext? file, CobolParserCore.RecordNameContext? record)
         => _resolved.FileOf(file is not null ? file : record?.dataReference());
@@ -583,7 +583,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// source under a directive whose own rule does not cover it.</para></summary>
     private static bool MoveToSameNameFlaggable(DataItem item, bool operandsRefModified)
         => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
-        || (DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
+        || (RecordTree.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
 
     // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e) — a Format-1 index-assignment (SET … TO) or Format-2
     //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an INDEX-NAME, flagged when EC-RANGE-INDEX

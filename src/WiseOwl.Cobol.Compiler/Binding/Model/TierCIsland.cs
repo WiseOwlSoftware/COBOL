@@ -6,10 +6,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>
 /// The ONE reason source for the Tier-C mixed-usage-group image boundary (rearchitecture PHASE-11 Step C;
 /// DESIGN-data-model §2.3). A GROUP without a whole-group character image — the P1 island: a VARIABLE-LENGTH
-/// group (the dynamic axis of <see cref="DataItem.IsImageCapable"/>) or a group with a
+/// group (the dynamic axis of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>) or a group with a
 /// POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT-REFERENCE leaf (class pointer/object — no character image;
 /// every NUMERIC leaf kind, COMP-5/BINARY-*, the floats and USAGE INDEX, has a character image) — or a COMP/binary leaf that
-/// was not whole-group image-promoted (<see cref="DataItem.IsCharacterImage"/>, P2) — has no whole-group
+/// was not whole-group image-promoted (<see cref="ImageCapability.extension(DataItem).IsCharacterImage"/>, P2) — has no whole-group
 /// character image, so the verbs that need one (MOVE/STRING/UNSTRING/INSPECT/ACCEPT/DISPLAY/CALL/SORT-key/
 /// record-area distribution/FILE-STATUS) stage LOUD by name (DESIGN §1.4). This is the "Tier-C byte
 /// island": the one sanctioned <c>byte[]</c> boundary of hard-invariant #1, whose confined codec is a scheduled
@@ -32,7 +32,7 @@ internal static class TierCIsland
     /// <summary>The uniform lead for the common shape (<paramref name="context"/> verb + the group name +
     /// its offending-leaf <paramref name="leafKind"/>), then the canonical tail. <paramref name="leafKind"/>
     /// reflects the caller's predicate: <c>"COMP/binary"</c> for the stricter
-    /// <see cref="DataItem.IsCharacterImage"/> guard; for an <see cref="DataItem.IsImageCapable"/> guard the
+    /// <see cref="ImageCapability.extension(DataItem).IsCharacterImage"/> guard; for an <see cref="ImageCapability.extension(DataItem).IsImageCapable"/> guard the
     /// default is DERIVED FROM THE ITEM (a fixed string blamed a leaf kind even when the
     /// group was imageless for a different reason): an imageless LEAF is named first (LIVE for the
     /// pointer/object-class usages — the R40 fleet's correction; R40 closed only the NUMERIC leaf kinds),
@@ -54,7 +54,7 @@ internal static class TierCIsland
     }
 
     /// <summary>Any elementary descendant whose SHAPE is imageless — the leaf half of
-    /// <see cref="DataItem.ElementImageCapable"/> answered false. LIVE for the pointer/object-class usages
+    /// <see cref="ImageCapability.extension(DataItem).ElementImageCapable"/> answered false. LIVE for the pointer/object-class usages
     /// (POINTER/PROGRAM-POINTER/FUNCTION-POINTER/OBJECT REFERENCE — the R40 pin closed the NUMERIC kinds
     /// only). Tested on the item itself when elementary.</summary>
     private static bool HasImagelessLeaf(DataItem item) =>

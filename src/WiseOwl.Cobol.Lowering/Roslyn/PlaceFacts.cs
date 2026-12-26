@@ -16,7 +16,7 @@ internal static class PlaceFacts
     /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
     internal static bool RecordsReceipt(RedefViewPlace v) =>
         v is { Cell.Segments: [RootSegment, ..], ViewItem.Root: { Class.BasedPointerField: not null } root }
-        && DataItem.DescendantsOf(root).Any(static d => d.Occurs is not null && !d.IsDynamicTable);
+        && RecordTree.DescendantsOf(root).Any(static d => d.Occurs is not null && !d.IsDynamicTable);
 
     /// <summary>The *-ARG-OMITTED guard on the root <paramref name="place"/>'s storage is reached through, or
     /// null when the place is no part of a formal parameter that the compilation group can check. Asked of the finished
@@ -149,12 +149,12 @@ internal static class PlaceFacts
     /// group: the maximum is a fact of the declaration, so a boundary needs no data-name-1, while a current count has no source, the Tier-C island and never a guessed extent).</summary>
     private static (Place Inner, OdoCount? Count) PeelOdo(Place group, bool maximum) =>
         group is OdoGroupPlace o ? (o.Inner, maximum ? new OdoCount.Maximum(o.MaxOccurs) : new OdoCount.Current(o))
-        : DataItem.OdoTableBeneath(group.Item) is { } table ? (group, maximum ? new OdoCount.Maximum(RecordLayout.Occurrences(table)) : null)
+        : RecordTree.OdoTableBeneath(group.Item) is { } table ? (group, maximum ? new OdoCount.Maximum(RecordLayout.Occurrences(table)) : null)
         : (group, new OdoCount.NoTable());
 
-    /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf (<see cref="DataItem.CurrentExtentTransferImageCapable"/>); a
+    /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf (<see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>); a
     /// record read back through the struct may also hold a message-tag leaf its <c>FromContiguousImage</c> decodes, which a cell's slots never hold; every other use asks
-    /// <see cref="DataItem.CurrentExtentImageCapable"/>.</summary>
+    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>.</summary>
     private static bool Composes(DataItem item, VarGroupUse use, bool window) =>
         use == VarGroupUse.TransferImage ? item.CurrentExtentTransferImageCapable
         : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)

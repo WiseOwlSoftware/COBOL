@@ -126,7 +126,7 @@ internal sealed class ScreenSpecialNameClauses
     private static string? CrtStatusFault(DataItem item, EditionInfo edition) =>
         SectionFault(item) is { } section ? section
         : !ItemCategory.IsAlphanumeric(item, edition) ? $"is {ItemCategory.Face(item, edition)}, not an alphanumeric data item"
-        : DataItem.HasOdoOnOrBeneath(item) ? "is a group whose size an OCCURS DEPENDING ON clause varies, not an item 4 characters in length"
+        : RecordTree.HasOdoOnOrBeneath(item) ? "is a group whose size an OCCURS DEPENDING ON clause varies, not an item 4 characters in length"
         : item.ByteWidth != 4 ? $"is {item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not 4"
         : null;
 }
