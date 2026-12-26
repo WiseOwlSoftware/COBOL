@@ -320,8 +320,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var use = p.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
             var read = value.Carrier switch
             {
-                NumXCarrier.Binary64 => B.Call(RuntimeRefs.CobolPosition_1.ValueReal.On(use), null, value.Node),
-                NumXCarrier.Sdidi => B.Call(RuntimeRefs.CobolPosition_1.ValueDec.On(use), null, value.Node),
+                Binary64Carrier => B.Call(RuntimeRefs.CobolPosition_1.ValueReal.On(use), null, value.Node),
+                SdidiCarrier => B.Call(RuntimeRefs.CobolPosition_1.ValueDec.On(use), null, value.Node),
                 _ => B.Call(RuntimeRefs.CobolPosition_1.Value.On(use), null, NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale)),
             };
             return scope.GuardedStore(ise, p.Temp, CobolRounding.Truncation, at => store.StoreNodes(at, new NumX(read, 0), CobolRounding.Truncation));
@@ -348,16 +348,17 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     private ImmutableArray<EmitStmt> SizeErrorOfInitialEvaluation(IReadOnlyList<Receiver> targets, NumX left, char op, NumX right, bool inSizeError)
     {
         if (!scope.IdentificationIsObservable(targets)) return [];
-        if (left.Real || right.Real || left.Dec || right.Dec)
+        if (left.Carrier is Binary64Carrier or SdidiCarrier || right.Carrier is Binary64Carrier or SdidiCarrier)
             return [Snapshot(num.Combine(left, op.ToString(), right, SetRcv(targets, inSizeError), keepWide: true), out _)];
         // a product of the fixed-point carriers is exact
         if (op != '/') return [];
-        var test = right switch
+        var test = right.Carrier switch
         {
-            { Wide: true } => RuntimeRefs.CobolSizeError.RequireDivisor_CobolWide,
-            { Exact: true } => RuntimeRefs.CobolSizeError.RequireDivisor_CobolExact,
-            { U: true } => RuntimeRefs.CobolSizeError.RequireDivisor_UInt128,
-            _ => RuntimeRefs.CobolSizeError.RequireDivisor_Int128,
+            WideCarrier => RuntimeRefs.CobolSizeError.RequireDivisor_CobolWide,
+            ExactCarrier => RuntimeRefs.CobolSizeError.RequireDivisor_CobolExact,
+            UnsignedWideCarrier => RuntimeRefs.CobolSizeError.RequireDivisor_UInt128,
+            ScaledCarrier => RuntimeRefs.CobolSizeError.RequireDivisor_Int128,
+            Binary64Carrier or SdidiCarrier => throw new InvalidOperationException("the divisor of a carried quotient is tested where the quotient is formed"),
         };
         return [B.Do(B.Call(test, null, NumValue.Widened(B, right.Node) ?? right.Node))];
     }

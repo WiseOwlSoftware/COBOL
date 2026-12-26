@@ -135,7 +135,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// EXCEPT at a §2023:15.3 type-6 position, where it is INTEGRAL: an SDIDI operand becomes its integer on the SDIDI, a
     /// float its integer on the exact form, and a fractional fixed-point operand lands at scale 0 through the type-6 intake (a
     /// scale-0 fixed-point integer passes as it stands).</para>
-    /// <para>⛔ AN ARITHMETIC EXPRESSION PAST THE Int128 CARRIER (a nested product of 39 to 77 digits, <c>NumX.Wide</c>) IS
+    /// <para>⛔ AN ARITHMETIC EXPRESSION PAST THE Int128 CARRIER (a nested product of 39 to 77 digits, <c>WideCarrier</c>) IS
     /// LOWERED HERE, and only here, for the consumers that have no wide form: <see cref="RawWideArg"/> keeps it exact and this
     /// settles it into the SDIDI by round-to-odd, as <c>NumericRenderer.Settle</c> does for every receiver-less operand.
     /// The exact family never reads it lowered: <see cref="DecimalFunctionRenderer.RenderWide"/> evaluates such a call on the wide form
@@ -156,21 +156,21 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <summary>
     /// ⛔ AN ARGUMENT AS ITS POSITION TAKES IT, KEEPING THE EXACT WIDE FORM — <see cref="RawArg"/>'s intake before
     /// the lowering: the operand rendered with <c>keepWide</c>, so an arithmetic expression past the <see cref="Int128"/> carrier
-    /// arrives as the exact 256-bit intermediate (<c>NumX.Wide</c>) the arithmetic statements and the relation already keep.
+    /// arrives as the exact 256-bit intermediate (<c>WideCarrier</c>) the arithmetic statements and the relation already keep.
     /// </summary>
     /// <remarks>
     /// <para>INTAKE(EXACT) — the operand on its OWN carrier at its OWN scale, the exact wide form included, nothing rescaled,
     /// converted or truncated — EXCEPT at a §2023:15.3 type-6 position, where it is INTEGRAL by the one intake of every carrier: an
     /// SDIDI operand becomes its integer on the SDIDI, a wide one its integer on the wide form
     /// (<c>CobolIntrinsics.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
-    /// integrality test reads the exact fraction), a run-time-scaled exact one (<c>NumX.Exact</c>) its integer on
+    /// integrality test reads the exact fraction), a run-time-scaled exact one (<c>ExactCarrier</c>) its integer on
     /// its own carrier (<c>CobolIntrinsics.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
     /// fixed-point operand lands at scale 0 through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
     /// equivalent arithmetic expression is first rounded to 31 digits, the rule's own value of the argument (<see cref="StandardArgument"/>,
     /// §2002:8.8.1.3.1.3 situation 2).</para>
     /// <para>⛔ AN EXACT VALUE IT RETURNS IS OWED A SETTLEMENT: its readers are
-    /// <see cref="RawArg"/>, which lowers it, <see cref="DecimalFunctionRenderer.RenderWide"/>, whose result is a <c>NumX.Wide</c> that
-    /// <c>NumericRenderer</c> settles at its public entry like any nested product (and which declines a <c>NumX.Exact</c>), and
+    /// <see cref="RawArg"/>, which lowers it, <see cref="DecimalFunctionRenderer.RenderWide"/>, whose result is a <c>WideCarrier</c> that
+    /// <c>NumericRenderer</c> settles at its public entry like any nested product (and which declines an <c>ExactCarrier</c>), and
     /// <see cref="ExactValueArg"/>, which takes it as the <c>CobolExact</c> it is.</para>
     /// </remarks>
     internal NumX RawWideArg(BoundIntrinsicCall ic, int i)
@@ -183,7 +183,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
         // a repeated text keeps its own), so the first render is the answer for every later reader.
         if (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace })
             throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: argument {i + 1} is a table(ALL) argument, whose elements are read inside the enumeration that binds "
-                + "their index vector (AllArgsExpr) and whose facts are its element's (ArgShape)");
+                + "their index vector (AllArgsExpr) and whose facts are its element's (ArgCarrier)");
         var key = new IntakeKey(ic, i, ReceiverFor(ic, i));
         if (!_intakes.TryGetValue(key, out NumX taken)) _intakes.Add(key, taken = Take());
         return taken;
@@ -193,7 +193,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
             NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
             x = StandardArgument(ic, x);
             if (!ic.Sig.IsIntegerPosition(i)) return x;
-            if (x.Real) _floatsAtIntegerPositions[key] = x;
+            if (x.Carrier is Binary64Carrier) _floatsAtIntegerPositions[key] = x;
             return FunctionIntegerIntake.AtIntegerPosition(x, FunctionIntegerIntake.UndecidedIntegerSite(ic, i));
         }
     }
@@ -226,14 +226,14 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     }
 
     /// <summary>A written argument as its function receives it under ARITHMETIC IS STANDARD: a standard intermediate data item (an
-    /// arithmetic expression's result, <c>NumX.Dec</c>) that "is the argument of a function and there is no equivalent arithmetic
+    /// arithmetic expression's result, <c>SdidiCarrier</c>) that "is the argument of a function and there is no equivalent arithmetic
     /// expression defined for the rules of the function" is rounded to 31 digits (§2002:8.8.1.3.1.3 situation 2),
     /// unless the function is one whose argument keeps all 32 (<see cref="IntrinsicCarrierRules.RoundsStandardArgument"/>). So
     /// FUNCTION INTEGER-OF-DATE (20000100 + 1 / K * K), K = 3 - the 32-digit 20000100.999999999999999999999999 - receives the date 20000101. Every
     /// other mode and argument is unchanged (<see cref="NumericRenderer.SidiRoundedNode"/>). An element of a table(ALL) argument is a data
     /// item, never a standard intermediate data item, so this written-argument intake is the whole of the rule.</summary>
     internal NumX StandardArgument(BoundIntrinsicCall ic, NumX x) =>
-        num.StandardIntermediate && x.Dec && IntrinsicCarrierRules.RoundsStandardArgument(ic.Sig.Id, ctx.Data.DialectLevel)
+        num.StandardIntermediate && x.Carrier is SdidiCarrier && IntrinsicCarrierRules.RoundsStandardArgument(ic.Sig.Id, ctx.Data.DialectLevel)
             ? x with { Node = num.SidiRoundedNode(x), WithPrecision = null }
             : x;
 
@@ -262,8 +262,8 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     {
         NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i));
         var site = FunctionIntegerIntake.UndecidedIntegerSite(ic, i);
-        return x.Real ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node, Lng(refused))
-            : x.Dec ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node, Lng(refused))
+        return x.Carrier is Binary64Carrier ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node, Lng(refused))
+            : x.Carrier is SdidiCarrier ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node, Lng(refused))
             : FunctionIntegerIntake.IntegerIntake(x, wide: true, site, refused);
     }
 
@@ -272,21 +272,21 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
 
     /// <summary>⛔ THE FACTS OF AN ARGUMENT AS ITS POSITION TAKES IT, what a lane predicate asks: a written argument's are its intake's (<see cref="RawWideArg"/>, or with
     /// <paramref name="lowered"/> <see cref="RawArg"/>'s); a table(ALL) argument's are its element's read, from the element item's description
-    /// (<see cref="NumericRenderer.ReadShape"/>), since the element is read only inside the enumeration that binds its index vector (<see cref="FunctionArgumentLists.AllArgsExpr"/>). An element is
+    /// (<see cref="NumericRenderer.ReadCarrier"/>), since the element is read only inside the enumeration that binds its index vector (<see cref="FunctionArgumentLists.AllArgsExpr"/>). An element is
     /// a data item, never wide or exact, so the lowering leaves its facts as they are; at a §2023:15.3 type-6 integer position its intake would change them, a shape the
     /// enumeration does not build, which is refused by name.</summary>
-    internal NumShape ArgShape(BoundIntrinsicCall ic, int i, bool lowered)
+    internal NumCarrier ArgCarrier(BoundIntrinsicCall ic, int i, bool lowered)
     {
-        if (ic.Args[i] is not BoundFieldOperand { Place: TableAllPlace all }) return (lowered ? RawArg(ic, i) : RawWideArg(ic, i)).Shape;
-        var element = num.ReadShape(all);
-        if (ic.Sig.IsIntegerPosition(i) && (element.Real || element.Dec || element.Scale != 0))
+        if (ic.Args[i] is not BoundFieldOperand { Place: TableAllPlace all }) return (lowered ? RawArg(ic, i) : RawWideArg(ic, i)).Carrier;
+        var element = num.ReadCarrier(all);
+        if (ic.Sig.IsIntegerPosition(i) && (element is Binary64Carrier or SdidiCarrier || element.Scale != 0))
             throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: the table(ALL) argument {i + 1} at an integer position has elements of scale {element.Scale}, "
                 + "which the enumeration takes without the type-6 intake");
         return element;
     }
 
-    /// <summary>Every argument's facts as its position takes it (<see cref="ArgShape"/>, lowered), in order — what a lane predicate asks.</summary>
-    private IEnumerable<NumShape> OperandShapes(BoundIntrinsicCall ic) => Enumerable.Range(0, ic.Args.Count).Select(i => ArgShape(ic, i, lowered: true));
+    /// <summary>Every argument's facts as its position takes it (<see cref="ArgCarrier"/>, lowered), in order — what a lane predicate asks.</summary>
+    private IEnumerable<NumCarrier> OperandCarriers(BoundIntrinsicCall ic) => Enumerable.Range(0, ic.Args.Count).Select(i => ArgCarrier(ic, i, lowered: true));
 
     /// <summary>An argument lifted to a <c>CobolDec</c> expression from its RAW carrier: a Dec operand passes
     /// through, a float converts per §2023:8.8.1.5.1, a fixed-point operand lifts through <see cref="NumericRenderer.DecOperand"/>
@@ -340,11 +340,11 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// the same question of the same value.</para>
     /// <para>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, deliberately (see the remark above).</para></remarks>
     internal bool AnyRealArgument(BoundIntrinsicCall ic) =>
-        OperandShapes(ic).Any(StaysReal);
+        OperandCarriers(ic).Any(StaysReal);
 
-    /// <summary>Whether an argument of shape <paramref name="x"/> is binary64 after <see cref="Landed"/>: a binary64 value the landing does not convert into the SDIDI
+    /// <summary>Whether an argument on the carrier <paramref name="x"/> is binary64 after <see cref="Landed"/>: a binary64 value the landing does not convert into the SDIDI
     /// (<see cref="NumericRenderer.ConvertsIntoSdidi"/>).</summary>
-    private bool StaysReal(NumShape x) => x.Real && !num.ConvertsIntoSdidi(x);
+    private bool StaysReal(NumCarrier x) => x is Binary64Carrier && !num.ConvertsIntoSdidi(x);
 
     /// <summary>A numeric argument as a C# double (the float family's §2023:15.4.1 carrier). ⛔ Converts the RAW
     /// operand: routing through the <see cref="Landed"/> unscaled truncation first turned a
@@ -372,7 +372,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(ALIGNED) — every argument rescaled UP to the argument list's common maximum scale on the <c>Int128</c> carrier — no digit is lost, but the list's headroom is.</remarks>
     internal (EmitExpr[] ArgList, int Scale) AlignedArgs(BoundIntrinsicCall ic)
     {
-        int s = OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
+        int s = OperandCarriers(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
         EmitExpr[] list = lists.ArgArray(ic, 0, NumNodes.Wide128, a => NumericRenderer.AlignNode(num.AsNum(a, NumericArgument), s)) is { } array ? [array]
             : [.. Operands(ic).Select(x => K.W(NumericRenderer.AlignNode(x, s)))];
         return (list, s);
@@ -385,7 +385,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(EXACT) — each argument at its OWN scale with that scale carried beside it — the selection family's intake, where no common alignment may be imposed.</remarks>
     internal (EmitExpr Vals, EmitExpr Scales, int Scale) RawArgPairs(BoundIntrinsicCall ic)
     {
-        int s = OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
+        int s = OperandCarriers(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
         EmitExpr vals = lists.ArgArray(ic, 0, NumNodes.Wide128, a => { var x = num.AsNum(a, NumericArgument); return NumericRenderer.AlignNode(x, x.Scale); })
                         ?? B.SpanInit(NumNodes.Wide128, [.. Operands(ic).Select(x => K.W(NumericRenderer.AlignNode(x, x.Scale)))]);
         EmitExpr scales = lists.ArgArray(ic, 0, NumNodes.Int, a => Int(num.AsNum(a, NumericArgument).Scale)) ?? IntSpan(Operands(ic).Select(x => x.Scale));
@@ -422,8 +422,8 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
         // zero (or raised a size error for a huge one) answered that screen before it could. CobolDate.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
-        if (x.Real) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfReal), x.Node), 9);
-        if (x.Dec) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfDec), x.Node), 18);
+        if (x.Carrier is Binary64Carrier) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfReal), x.Node), 9);
+        if (x.Carrier is SdidiCarrier) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfDec), x.Node), 18);
         return (x.Node, x.Scale);
     }
 

@@ -203,7 +203,7 @@ internal enum Binary64Intake
     /// <summary>Argument-1 exact when it is on the SDIDI: the narrowing is wrong only past binary64's range.</summary>
     SdidiLead,
     /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>), for the body is ill-conditioned
-    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>NumX.Wide</c>, an
+    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>WideCarrier</c>, an
     /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
     /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because

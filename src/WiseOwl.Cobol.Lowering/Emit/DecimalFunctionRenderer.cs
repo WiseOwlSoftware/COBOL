@@ -15,7 +15,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
 {
     /// <summary>E, PI, EXP and EXP10 under a standard arithmetic mode (<see cref="OnStandardExpression"/>).</summary>
     internal NumX RenderStandardExpression(BoundIntrinsicCall ic) =>
-        new((FunctionRecipes.Numeric(ic).StandardExpression ?? throw FunctionRecipes.NoBody(ic, "standard-mode expression"))(this, ic), 0, Dec: true);
+        new((FunctionRecipes.Numeric(ic).StandardExpression ?? throw FunctionRecipes.NoBody(ic, "standard-mode expression"))(this, ic), new SdidiCarrier());
 
     /// <summary>EXP under a standard mode (§2023:15.34.4 RV1): the power of FUNCTION E, which ARITHMETIC IS STANDARD holds as a standard intermediate data
     /// item.</summary>
@@ -61,7 +61,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// MOD (P, 2 ** 10) answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the
     /// value (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.</para>
     /// <para>⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE: §2023:15.59.4 RV1 "the content of the argument-1
-    /// having the greatest value", §2023:15.63.4 RV1, §2023:15.61.1. The selected value is an EXACT value (NumX.Exact), not an SDIDI content:
+    /// having the greatest value", §2023:15.63.4 RV1, §2023:15.61.1. The selected value is an EXACT value (ExactCarrier), not an SDIDI content:
     /// a float item's expansion (DP = 2.5E+40 is 25000000000000000155002161260194579873792) keeps all 41 digits to its receiver, where the
     /// SDIDI's 34 stored 00000 for 73792.</para>
     /// <para>⛔ A MEDIAN DECIDES ITS PARITY, ITS MIDDLE PAIR AND THEIR KINDS AT RUN TIME. An odd count selects
@@ -105,8 +105,8 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
         };
         return result switch
         {
-            SdidiResult.Sdidi => new NumX(call, 0, Dec: true),
-            SdidiResult.Whole => new NumX(call, 0, Exact: true),
+            SdidiResult.Sdidi => new NumX(call, new SdidiCarrier()),
+            SdidiResult.Whole => new NumX(call, new ExactCarrier()),
             SdidiResult.Scalar => new NumX(call, 0),
         };
 #pragma warning restore CS8524
@@ -123,7 +123,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
 
     /// <summary>
     /// ⛔ THE UNARY EXACT FAMILY ON THE RUN-TIME-SCALED EXACT VALUE: ABS, SIGN, INTEGER,
-    /// INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (<c>NumX.Exact</c>) return
+    /// INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (<c>ExactCarrier</c>) return
     /// their value on the same carrier (<c>CobolIntrinsics.AbsExact</c> and its siblings), which <c>NumericRenderer</c> settles at its
     /// public entry like a nested product; SIGN's −1/0/+1 is an integer. Their value is the argument's own digits, and the expression
     /// around the call keeps its other operands exact (<c>NumericRenderer.CombineCore</c>), so a body over the argument's 34-digit
@@ -149,12 +149,12 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     }
 
     private static NumX Exact(string body, EmitExpr[] args, int? precision) =>
-        new(Body(body, args), 0, Exact: true, Precision: precision);
+        new(Body(body, args), new ExactCarrier(precision));
 
     /// <summary>
     /// ⛔ THE EXACT FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): under native arithmetic,
-    /// a call with an argument expression past the <see cref="Int128"/> carrier (<c>NumX.Wide</c>, kept by <see cref="FunctionNumericArguments.RawWideArg"/>)
-    /// is evaluated on <c>CobolWide</c> (<c>CobolIntrinsics.Wide.cs</c>) and returns a <c>NumX.Wide</c> where its value can be
+    /// a call with an argument expression past the <see cref="Int128"/> carrier (<c>WideCarrier</c>, kept by <see cref="FunctionNumericArguments.RawWideArg"/>)
+    /// is evaluated on <c>CobolWide</c> (<c>CobolIntrinsics.Wide.cs</c>) and returns a <c>WideCarrier</c> where its value can be
     /// as wide as an argument, which <c>NumericRenderer</c> settles at its public entry like a nested product: rounded once into a
     /// fixed-point resultant, compared exactly by a relation, kept by a function above it, and lowered to the SDIDI otherwise.
     /// </summary>
@@ -164,7 +164,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// answer, and its argument temporary is arbitrary-precision. The argument does not reach the function as its 34-digit
     /// round-to-odd image: that would make <c>ABS (BIG * BIG * K3)</c> show <c>…100000</c> for <c>…000999</c>, and MOD of it by 1000 0 for 999.</para>
     /// <para>WHEN (<see cref="FunctionCarrierLaw"/>, <see cref="OnWide"/>). Some argument is wide, or the value may pass the carrier of arguments that are not
-    /// (<see cref="IntrinsicCarrierRules.ValueMayPassTheLane"/>), and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
+    /// (<see cref="IntrinsicCarrierRules.ValueMayPassTheLane"/>), and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>ExactCarrier</c>, an
     /// expression in which a wide value met an SDIDI operand, whose scale no aligned body can know; a call with one
     /// returns its value on the SDIDI, and
     /// takes the wide argument there EXACTLY: <see cref="RenderDec"/>'s native arms over <see cref="FunctionNumericArguments.ExactValueArgList"/>,
@@ -186,7 +186,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     internal NumX RenderWide(BoundIntrinsicCall ic, int work)
     {
         string body = FunctionRecipes.Numeric(ic).Wide ?? throw FunctionRecipes.NoBody(ic, "wide");
-        var xs = Enumerable.Range(0, ic.Args.Count).Select(i => numbers.ArgShape(ic, i, lowered: false)).ToList();
+        var xs = Enumerable.Range(0, ic.Args.Count).Select(i => numbers.ArgCarrier(ic, i, lowered: false)).ToList();
         int s = xs.Max(x => x.Scale);
         int one = xs[0].Scale;
         EmitExpr Aligned(int i) => NumericRenderer.WideAlignedNode(numbers.RawWideArg(ic, i), s);
@@ -212,14 +212,14 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
             ValueShape.Ordinal => new NumX(Body(body, List()), 0),
             // The one value that is not wide: the exact sum divided ONCE on the SDIDI, the value every other lane forms, returned as the
             // SDIDI the receiver then rounds once.
-            ValueShape.Mean => new NumX(Body(body, [num.IntermediateModeNode, Int(s), .. List()]), 0, Dec: true),
+            ValueShape.Mean => new NumX(Body(body, [num.IntermediateModeNode, Int(s), .. List()]), new SdidiCarrier()),
             ValueShape.Middle or ValueShape.Midrange => Wide(body, List(), s + 1, work),
             ValueShape.Parse or ValueShape.Other => throw FunctionRecipes.NoBody(ic, "wide"),
         };
 #pragma warning restore CS8524
 
         static NumX Wide(string body, EmitExpr[] args, int scale, int digits) =>
-            new(Body(body, args), scale, Digits: digits, Wide: true);
+            new(Body(body, args), new WideCarrier(scale, Digits: digits));
     }
 
     /// <summary>⛔ A WIDE-FORM CALL WHOSE WORK PASSES THE WIDE FORM'S 77 DIGITS: its value formed EXACTLY from
@@ -245,7 +245,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
 #pragma warning restore CS8524
 
     /// <summary>An exact argument on the run-time-scaled exact form (<c>CobolExact</c>), at its own precision.</summary>
-    private static NumX RunTimeScaled(NumX x) => new(NumericRenderer.ExactOperandNode(x), 0, Exact: true, Precision: x.FractionPrecision);
+    private static NumX RunTimeScaled(NumX x) => new(NumericRenderer.ExactOperandNode(x), new ExactCarrier(x.FractionPrecision));
 
     /// <summary>⛔ THE CONTENT A SELECTION RETURNS, ITS SIGN OVER A ZERO INCLUDED: MAX, MIN and an odd MEDIAN return "the content of the
     /// argument-1" they select (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), and a MOVE places the sign of that content in its
@@ -266,7 +266,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
             "MAX" => Body(IntrinsicBody.MaxExact, list),
             "MIN" => Body(IntrinsicBody.MinExact, list),
             _ => Body(IntrinsicBody.MedianExact, [num.IntermediateModeNode, .. list]),
-        }, 0, Exact: true);
+        }, new ExactCarrier());
     }
 
     private static bool SelectsFixedNegativeZero(BoundIntrinsicCall ic) =>

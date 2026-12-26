@@ -84,7 +84,7 @@ internal sealed partial class CallEmitter
     /// <summary>The argument's <c>CobolArg</c> before the §2023:14.2.3 GR9/GR10 landing <see cref="LandedForFormal"/> wraps around it.</summary>
     /// <param name="a">The argument.</param>
     /// <param name="approximateReal">Set when the argument is an expression whose binary64 value is an engine's APPROXIMATION (a function's returned value;
-    /// <c>NumX.Approximate</c>): the cell cannot say so, and the MOVE that sends it must read it by its shortest round-trip decimal (<c>MoveSending.Approximate</c>).</param>
+    /// <c>Binary64Carrier.Approximate</c>): the cell cannot say so, and the MOVE that sends it must read it by its shortest round-trip decimal (<c>MoveSending.Approximate</c>).</param>
     private EmitExpr ArgCarrier(BoundCallArg a, ref bool approximateReal)
     {
         var b = B;
@@ -248,27 +248,27 @@ internal sealed partial class CallEmitter
         NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless));
         // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
         if (rcv.Receiverless)
-            rendered = rendered.Wide && (rendered.Scale == 0 || NumericLanes.DigitBound(NumericRenderer.Facts(rendered)) <= PicInfo.CarrierDigitBound)
+            rendered = rendered.Carrier is WideCarrier && (rendered.Scale == 0 || NumericLanes.DigitBound(rendered.Carrier.Facts) <= PicInfo.CarrierDigitBound)
                 ? NumericRenderer.TransferWide(rendered, rendered.Scale, CobolRounding.Truncation, checkedTransfer: true, unsignedWide: false, lowOrderBits: 0)
                 : NumericRenderer.LowerWide(rendered);
         if (num.SdidiOfNode(rendered) is { } dec)
             return rcv.Real
-                ? NewArg(a.Mode, Cell(Real, ToReal(new NumNodes(b).FloatResultantStore(new NumX(dec, 0, Dec: true), rcv.Rounding, rcv.Single,
+                ? NewArg(a.Mode, Cell(Real, ToReal(new NumNodes(b).FloatResultantStore(new NumX(dec, new SdidiCarrier()), rcv.Rounding, rcv.Single,
                     raise: ecState.SizeTruncationChecking, rcv.UnderflowIsSizeError ?? false))))
                 : SdidiArg(a.Mode, dec);
-        if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
+        if (rcv.Receiverless && rendered is { Carrier: Binary64Carrier { Approximate: true } })
             return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
         NumX x = rendered;
         // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
         // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself.
-        if (x is { Real: true, Approximate: true } && rcv.RoundsAtItsScale)
+        if (x is { Carrier: Binary64Carrier { Approximate: true } } && rcv.RoundsAtItsScale)
         {
             using var landing = NumNodes.Shared.B.Family(EmitFamily.NumericExpressions);
             x = new NumX(NumNodes.Shared.FromDouble(x.Node, rcv.Scale, rcv.Rounding, num.CheckedFlagNode), rcv.Scale);
         }
-        if (x.Real)
+        if (x.Carrier is Binary64Carrier real)
         {
-            approximateReal = x.Approximate;
+            approximateReal = real.Approximate;
             return NewArg(a.Mode, Cell(Real, ToReal(x.Node)));
         }
         return NewArg(a.Mode, Cell(Wide, ToWide(x.Node)), ValueProfile(38, x.Scale, signed: true));
@@ -533,8 +533,8 @@ internal sealed partial class CallEmitter
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
-        return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
-            : x.Dec ? NewSending(chars, image, computed: computed)
+        return x.Carrier is Binary64Carrier ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
+            : x.Carrier is SdidiCarrier ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
 

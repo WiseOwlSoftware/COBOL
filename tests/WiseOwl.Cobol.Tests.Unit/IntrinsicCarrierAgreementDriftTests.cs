@@ -152,26 +152,23 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// <summary>
     /// ⛔ THE INTEGER INTAKE IS TOTAL OVER EVERY CARRIER A NumX CAN BE. The bounded and the
     /// total landing are not two hand-copied dispatches: a narrow one without an unsigned-wide arm lets a COMP-5 item over
-    /// a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR / BASE-CONVERT reach Roslyn as a CS1503. The carrier
-    /// list is NOT kept here: <see cref="WiseOwl.Cobol.Lowering.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
-    /// fifth carrier fails THIS test (the intake throws on a carrier it does not map) before it can reach a user.
+    /// a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR / BASE-CONVERT reach Roslyn as a CS1503. The carriers
+    /// are the compiler's own cases (<see cref="NumericCarrierOperands"/>), so a new one fails THIS test before it can reach a user.
     /// Every (carrier × width) pair must render a call onto the runtime's integrality-checked intake family.
     /// </summary>
     [Fact]
     public void EveryIntegerIntake_IsTotalOverTheNumXCarriers()
     {
-        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Lowering.Emit.NumXCarrier>())
+        foreach (var x in NumericCarrierOperands.Settled)
         foreach (bool wide in new[] { false, true })
         {
-            var x = Operand(carrier switch { WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled => "e", WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide => "u", WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi => "d", _ => "r" }, carrier is WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled or WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide ? 2 : 0, carrier);
-            Assert.Equal(carrier, x.Carrier);
             using var family = WiseOwl.Cobol.Lowering.Emit.NumNodes.Shared.B.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.IntrinsicFunctions);
             string call = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.Emit.FunctionIntegerIntake.IntegerIntake(x, wide));
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
-            Assert.Contains(carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide
-                ? "Scaled" : carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
+            Assert.Contains(x.Carrier is WiseOwl.Cobol.Lowering.Emit.ScaledCarrier or WiseOwl.Cobol.Lowering.Emit.UnsignedWideCarrier
+                ? "Scaled" : x.Carrier is WiseOwl.Cobol.Lowering.Emit.SdidiCarrier ? "Dec" : "Real", call);
         }
     }
 
@@ -281,21 +278,5 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Assert.Equal(0, CobolDate.TestDayYyyyddd(2024366));
         Assert.Equal(2, CobolDate.TestDayYyyyddd(2023366));
         Assert.Equal(4, CobolIntrinsics.FindString("abcabc", "abc", false, 1, false));
-    }
-
-    /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>
-    private static WiseOwl.Cobol.Lowering.Emit.NumX Operand(string name, int scale, WiseOwl.Cobol.Lowering.Emit.NumXCarrier carrier)
-    {
-        var b = new WiseOwl.Cobol.Lowering.Tree.EmitBuilder();
-        using var family = b.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions);
-        WiseOwl.Cobol.Lowering.Tree.EmitType type = carrier switch
-        {
-            WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int64),
-            WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
-            WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
-            WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
-            _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-        };
-        return new WiseOwl.Cobol.Lowering.Emit.NumX(b.Load(b.LocalAt(b.NewLocal(name, type))), scale, Dec: carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi, Real: carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Binary64, U: carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide);
     }
 }

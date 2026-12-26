@@ -235,7 +235,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
-        var amount = x.Dec || x.Real ? x.Node
+        var amount = x.Carrier is SdidiCarrier or Binary64Carrier ? x.Node
             : NumValue.Widened(b, x.Node) ?? throw new InvalidOperationException($"internal: a SET pointer amount of the carrier {EmitTypeText.Format(x.Node.Type)} has no Int128 widening");
         var by = b.NewLocal(ctx.Names.Next(NameStems.PointerAmount), amount.Type);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -247,8 +247,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
                 var current = tree.Places.Read(t);
                 var amountBy = b.Load(b.LocalAt(by));
                 var down = b.Constant(Bool, s.Down);
-                return x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
-                    : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
+                return x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
+                    : x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
                     : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
             }));
         }
@@ -297,8 +297,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             return body.ToImmutable();
         }
         NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
-        EmitExpr allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
-            : x.Dec ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
+        EmitExpr allocated = x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
+            : x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
             : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
                 ?? throw new InvalidOperationException("internal: an ALLOCATE size has no Int128 widening"), fill, Out(), b.Default(NullImageSpan));
         if ((Checking("EC-BOUND-SUBSCRIPT") || Checking("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(s.Returning!))

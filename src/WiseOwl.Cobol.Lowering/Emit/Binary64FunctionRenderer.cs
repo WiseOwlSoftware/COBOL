@@ -75,7 +75,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // round-trip decimal, a value derived from a float ITEM by §2023:8.8.1.5.1's conversion of the item (CobolDec.FromBinary64).
         EmitExpr result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
-            ? new NumX(num.DecOperandNode(new NumX(result, 0, Real: true, Approximate: approximation)), 0, Dec: true)
+            ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(approximation))), new SdidiCarrier())
             : RenderFloatNative(result, approximation);
     }
 
@@ -134,10 +134,10 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     private EmitExpr LeadArg(BoundIntrinsicCall ic, Binary64Intake intake)
     {
         NumX x = numbers.RawArg(ic, 0);
-        if (intake is Binary64Intake.WideLead && numbers.RawWideArg(ic, 0) is { Exact: true } selected)
+        if (intake is Binary64Intake.WideLead && numbers.RawWideArg(ic, 0) is { Carrier: ExactCarrier } selected)
             return ic.Sig.Domain is IntrinsicDomain.None ? selected.Node : DomainExactAdmitted(ic, selected);
         bool exact = intake is Binary64Intake.SdidiLead or Binary64Intake.WideLead
-            && (x.Dec || intake is Binary64Intake.WideLead && !x.Real);
+            && (x.Carrier is SdidiCarrier || intake is Binary64Intake.WideLead && x.Carrier is not Binary64Carrier);
         return exact ? ExactArg(ic, x) : DomainArg(ic, x);
     }
 
@@ -149,7 +149,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(EXACT) — the carrier unnarrowed; the body narrows only what it computes from it.</remarks>
     private EmitExpr ExactArg(BoundIntrinsicCall ic, NumX x)
     {
-        NumX dec = x.Dec ? x : new NumX(num.DecOperandNode(x), 0, Dec: true);
+        NumX dec = x.Carrier is SdidiCarrier ? x : new NumX(num.DecOperandNode(x), new SdidiCarrier());
         return ic.Sig.Domain is IntrinsicDomain.None ? dec.Node : DomainDecAdmitted(ic, dec);
     }
 
@@ -163,7 +163,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     {
         if (ic.Args.Count != 1 || ic.Args[0] is not BoundComputedOperand) return null;
         NumX x = numbers.RawWideArg(ic, 0);
-        if (!x.Wide) return null;
+        if (x.Carrier is not WideCarrier) return null;
         EmitExpr value = ic.Sig.Domain is IntrinsicDomain.None ? x.Node : DomainWideAdmitted(ic, x);
         return [value, Int(x.Scale)];
     }
@@ -177,7 +177,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     private EmitExpr PresentValueBase(BoundIntrinsicCall ic, BoundOperand a)
     {
         NumX x = num.AsNum(a, numbers.NumericArgument);
-        return Body(IntrinsicBody.PresentValueBase, x.Real ? DomainArg(ic, x) : ExactArg(ic, x));
+        return Body(IntrinsicBody.PresentValueBase, x.Carrier is Binary64Carrier ? DomainArg(ic, x) : ExactArg(ic, x));
     }
 
     /// <summary>Argument-1 of a binary64-family call, SCREENED against the row's §15.x.3 value domain on its exact
@@ -263,7 +263,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // Approximate, and NumericRenderer.CombineCore — the one place the lane is chosen — lifts it to the SDIDI
         // (its shortest-round-trip decimal) beside fixed-point operands, so `13.2 + FUNCTION SQRT(16)` is 17.2 and not
         // the 17.1 a truncating store of 13.199999999999999 + 4.0 gives.
-        var value = new NumX(result, 0, Real: true, Approximate: approximation);
+        var value = new NumX(result, new Binary64Carrier(approximation));
         if (!landing.Quantize)
             return value;
         // ⛔ ONE LANDING FOR EVERY FUNCTION OF THE FAMILY, WITH NO CODOMAIN CLAMP (a §15.x.4 clamp would be wrong).
@@ -278,12 +278,12 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // ⛔ THE VALUE IT LANDS IS THE APPROXIMATION'S, THE SAME ONE THE OPERAND LIFT AND THE RECEIVER-LESS LANDINGS READ:
         // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
-        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read NumX.Approximate). Landing the binary EXPANSION stored
+        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read Binary64Carrier.Approximate). Landing the binary EXPANSION stored
         // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
         // ⛔ A VALUE DERIVED FROM A FLOAT ITEM LANDS BY THE ITEM'S EXACT BINARY VALUE, through the landing `COMPUTE R = F`
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
-        if (!value.Approximate)
-            return new NumX(K.FloatToScaled(value.Node, value.Approximate, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
+        if (value.Carrier is not Binary64Carrier { Approximate: true })
+            return new NumX(K.FloatToScaled(value.Node, approximation: false, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
         return new NumX(Body(IntrinsicBody.FromDouble, result, Int(landing.Scale), K.Mode(landing.Mode), num.CheckedFlagNode), landing.Scale);
     }
 
@@ -302,13 +302,17 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
 
     /// <summary>The screen over an operand on its own carrier, returning the binary64 the body computes on (<c>DomainScaled</c> / <c>DomainDec</c> / <c>DomainReal</c>).</summary>
     private EmitExpr DomainScreen(BoundIntrinsicCall ic, NumX x) =>
-        x.Dec ? Plain(IntrinsicBody.DomainDec, [x.Node, .. DomainTail(ic)])
-        : x.Real || x.U ? Plain(IntrinsicBody.DomainReal, [NumericRenderer.RealOf(x), .. DomainTail(ic)])
-        : Plain(IntrinsicBody.DomainScaled, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
+        x.Carrier switch
+        {
+            SdidiCarrier => Plain(IntrinsicBody.DomainDec, [x.Node, .. DomainTail(ic)]),
+            Binary64Carrier or UnsignedWideCarrier => Plain(IntrinsicBody.DomainReal, [NumericRenderer.RealOf(x), .. DomainTail(ic)]),
+            ScaledCarrier => Plain(IntrinsicBody.DomainScaled, [x.Node, Int(x.Scale), .. DomainTail(ic)]),
+            WideCarrier or ExactCarrier => throw x.Carrier.Unsettled(),
+        };
 
     /// <summary>The same screen over an SDIDI operand whose body takes the carrier unnarrowed (<c>DomainDecAdmitted</c>).</summary>
     private EmitExpr DomainDecAdmitted(BoundIntrinsicCall ic, NumX dec) =>
-        dec.Dec ? Plain(IntrinsicBody.DomainDecAdmitted, [dec.Node, .. DomainTail(ic)]) : throw new InvalidOperationException("DomainArgAdmitted screens an SDIDI operand only");
+        dec.Carrier is SdidiCarrier ? Plain(IntrinsicBody.DomainDecAdmitted, [dec.Node, .. DomainTail(ic)]) : throw new InvalidOperationException("DomainArgAdmitted screens an SDIDI operand only");
 
     /// <summary>The same screen over an exact wide operand (<c>DomainWideAdmitted</c>).</summary>
     private EmitExpr DomainWideAdmitted(BoundIntrinsicCall ic, NumX x) => Plain(IntrinsicBody.DomainWideAdmitted, [x.Node, Int(x.Scale), .. DomainTail(ic)]);

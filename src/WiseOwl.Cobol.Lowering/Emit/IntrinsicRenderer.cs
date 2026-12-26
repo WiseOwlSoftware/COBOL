@@ -132,8 +132,8 @@ internal sealed class IntrinsicRenderer
     /// <remarks>INTAKE(PREDICATE) — reads the RAW operand's facts only; its text is the memoized intake's.</remarks>
     private ArgumentCarrier Rendered(BoundIntrinsicCall ic, int i, ArgumentCarrier bound)
     {
-        var shape = _numbers.ArgShape(ic, i, lowered: false);
-        var held = NumericRenderer.LaneOf(shape);
+        var carrier = _numbers.ArgCarrier(ic, i, lowered: false);
+        var held = carrier.Lane;
         return bound with
         {
             Held = held,
@@ -142,11 +142,11 @@ internal sealed class IntrinsicRenderer
                 NumericLane.Exact => new IntrinsicCarrierRules.AlignedOperand(0, 0, false, RunTimeScaled: true),
                 // An unsigned-wide value with no digit bound of its own (FUNCTION INTEGER (U)) is bounded by its container.
                 NumericLane.Scaled or NumericLane.Wide =>
-                    new IntrinsicCarrierRules.AlignedOperand(shape is { U: true, Digits: 0 } ? PicInfo.CarrierDigitBound : shape.Digits, shape.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }),
+                    new IntrinsicCarrierRules.AlignedOperand(carrier is UnsignedWideCarrier { Digits: 0 } ? PicInfo.CarrierDigitBound : carrier.Digits, carrier.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }),
                 _ => null,
             },
-            LiftRounds = _num.LiftRounds(shape),
-            Unsigned = shape.U,
+            LiftRounds = _num.LiftRounds(carrier),
+            Unsigned = carrier is UnsignedWideCarrier,
         };
     }
 
