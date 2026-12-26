@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.1.1-p15",
  "rule-digest": "5d8f72daf562",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p15-2",
  "notes": "§2002:8.3.1.1.1 p15 with §2002:11.8.5.3 GR2: with no ENTRY-CONVENTION clause the naming convention and mapping of method-names are those of 8.3.1.1.1, so the mapping for an object reference typed to the class is the COBOL-word one and is observable. The case INVOKEs \"greet\" on G (OBJECT REFERENCE Greeter) for METHOD-ID Greet and gets HELLO; ExternalizedMethodName compares under the user-word fold."
 }

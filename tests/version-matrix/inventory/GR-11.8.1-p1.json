@@ -2,7 +2,7 @@
  "rule-id": "GR-11.8.1-p1",
  "rule-digest": "e3f8cf7a81b0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddMethod",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#TryAddMethod",
  "test-ref": "conformance:cases/11.8-OBJECT/GR-11_8_4-1",
  "editions": "2002,2014,2023",
  "notes": "§2023:11.8.1. HELLO FROM GREETER is printed by a method declared under OBJECT and invoked on the object made by NEW.",

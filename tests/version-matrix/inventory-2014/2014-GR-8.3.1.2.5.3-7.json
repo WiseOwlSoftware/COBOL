@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.2.5.3-7",
  "rule-digest": "b1ac343655b5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#KindOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#KindOf",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_code_values; conformance:cases/8.3.3.6-Figurative-constant-values/l1c10-quote-bounds-literal",
  "notes": "Arms: quote fill (QT, AN-QT, NA-QT lines; both l1c10 accept cases need 2014 added); QUOTE cannot bound a literal (l1c10-quote-bounds-literal, refuse-at 2014, pinned COBOL1639 \"not a literal\"; if QUOTE bounded one, neither of its diagnostics would fire)."
 }

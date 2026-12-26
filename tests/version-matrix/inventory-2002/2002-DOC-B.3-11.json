@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.3-11",
  "rule-digest": "446439422109",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-11; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet.Medium",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-11; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion; src/WiseOwl.Cobol.Model/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet.Medium",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
  "notes": "§2002:B.3 item 11 with 3.1.5. The entry shares A.3 item 27: identity sets and EBCDIC are claimed, other code sets refused. At --std 2002 the case shows the converted bytes on the medium; pb110-code-set-nonidentity (refuse-at 2002) was run and is refused with COBOL1672."
 }

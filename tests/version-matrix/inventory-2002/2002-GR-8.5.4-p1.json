@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.4-p1",
  "rule-digest": "0f20dd2641cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DataItemLayout.MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#DataItemLayout.MinimumLengthIsZero; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#MoveClassifier",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-p1",
  "notes": "§2002:8.5.4 p1: a zero-length item has minimum length zero and length zero at execution time. The case sets the ODO count to 0: the group DISPLAYs as [] and MOVE G TO T gives spaces; a group kept at nonzero length would print Qs, and at count 2 it prints QQ. MinimumLengthIsZero tests the minimum occurrences and the MOVE classifier asks it. Ran at --std 2002 on pin6: match."
 }

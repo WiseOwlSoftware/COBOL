@@ -2,7 +2,7 @@
  "rule-id": "GR-9.3.6-p4",
  "rule-digest": "c50d3321fbea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FindFactoryMethod",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/MethodRoster.cs#MethodRoster.Find; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FindFactoryMethod",
  "test-ref": "conformance:cases/9.3-Objects/GR-9_3_6-2",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.6. INVOKE COUNTER \"BUMP\" (class name) runs the factory method on the one factory object: FACTORY 1 then FACTORY 2; resolving to an instance method finds none."

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.66-p2",
  "rule-digest": "2cddacd77171",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SignOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SignOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_66-p2",
  "notes": "§2002:15.66 p2 'The type of the function is integer.' MOD argument-1 must be an integer (§2002:15.52.2 AR1, §2002:15.2 type 5) and a numeric-typed function is barred from an integer position (COBOL1627 on FACTORIAL(SIN(1)), §2002:8.4.2.2.2 SR9 per the diagnostic); MOD(SIGN(-7) 5)=4 MATCHES at 2002, so SIGN is integer-typed (catalog row Integer)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.46.3-2",
  "rule-digest": "6875461947a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Model/Binding/Model/ItemLength.cs#Positions",
  "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/15.50.4-Returned-value-rules/pb7240_length_national_items; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_2014",
  "notes": "§2014:15.46.3 RV2. Arms: national group, pb79 LEN=5 would be 10 if bytes; elementary national item and national literal, pb7240 LEN F 3, LEN N-LIT 3; type declaration, pb61 TNATE 3; national boolean goes to RV1 (g2 BNAT). National numeric and numeric-edited items: probe only (3, 3)."
 }

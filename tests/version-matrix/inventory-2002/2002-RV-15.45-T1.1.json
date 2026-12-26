@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.45-T1.1",
  "rule-digest": "df9d289e3a05",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_45-T1_1",
  "notes": "§2002:15.45 Table 1 row 1: LOWER-CASE of an alphanumeric or alphabetic argument is an alphanumeric function. The case moves the result to PIC X, which a national result could not reach at 2002 (§2002:14.8.24 Table 17), so it witnesses the alphanumeric type. Round-3 wave-4 refuter (Opus) overturned the adjudicator's witness-needed on this ground."
 }

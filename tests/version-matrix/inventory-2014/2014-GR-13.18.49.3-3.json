@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.49.3-3",
  "rule-digest": "1cc8a30332ce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAsEntry",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAsEntry",
  "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-GR-13_18_49_3-3; conformance:cases/13.18.49-SAME-AS/w66g_pb1300_type_same_as_composition",
  "notes": "§2014:13.18.49.3 GR3. Arms: an alphanumeric group (w66g_pb1300_type_same_as_composition); a strongly-typed group with USAGE (the placed program: the length line differs if the USAGE is lost)."
 }

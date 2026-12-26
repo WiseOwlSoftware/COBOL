@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.45-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_38-p2",
  "notes": "§2014:15.2 GR5 integer function; §2014:8.4.2.2.2 SR11 bars a numeric function where an integer operand is required, so the case's use as FACTORIAL argument of FUNCTION INTEGER-PART would be refused if the compiler typed it numeric or non-numeric. MATCH at --std 2014. One arm."
 }

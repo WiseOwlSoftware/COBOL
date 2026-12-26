@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.80.1",
  "rule-digest": "e6ec40d01fbe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.80@2002-WHEN-COMPILED-function/2002-FMT-15_80_1-legal; conformance:cases/15.80@2002-WHEN-COMPILED-function/2002-FMT-15_80_1",
  "notes": "§2002:15.80.1 FUNCTION WHEN-COMPILED has no argument list. -legal runs at 2002 MATCH; refusal case 2002-FMT-15_80_1 (sidecar refuse-at 2002) is refused at 2002 with COBOL1504 'takes 0 argument(s); 1 given'. Catalog: WHEN-COMPILED fixed 0..0."
 }

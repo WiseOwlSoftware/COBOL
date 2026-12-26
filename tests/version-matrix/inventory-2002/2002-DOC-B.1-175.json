@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-175",
  "rule-digest": "d061ad4a2f78",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-175; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-175; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002_cd_record_usage_representation",
  "notes": "§2002:13.16.58.3 GR9; DOC-A.1-211: an 8-byte big-endian occurrence number, unaligned. The case passes at 2002: IX LEN=08 LAST=004 and TE=D after SET through the index item."
 }

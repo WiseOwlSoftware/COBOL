@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.8.4-4",
  "rule-digest": "766d55dfd727",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending",
  "notes": "§1985:VII.3.8.4 GR4: RECORD VARYING: lengths in the range 00, outside it 44. The code location is that of the linked rule (GR-13.18.43.4-7).",
  "next": {

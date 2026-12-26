@@ -2,7 +2,7 @@
  "rule-id": "GR-16.2.1.1-p1",
  "rule-digest": "425ed2b9ee82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#OoStandardClasses",
  "test-ref": "conformance:cases/16.2.1-New-method/pb7270_base_named_by_a_program; conformance:cases/9.3.6-Method-invocation/pb7676_factory_new_no_match",
  "editions": "2002,2014,2023",
  "notes": "§2023:16.2.1.1: INVOKE BASE \"NEW\" and INVOKE OF-B \"NEW\" through the factory object create instances (line NOT NULL); the compile or run fails if New is not a factory method. New on a subclass of BASE makes an instance of that class (pb7676)."

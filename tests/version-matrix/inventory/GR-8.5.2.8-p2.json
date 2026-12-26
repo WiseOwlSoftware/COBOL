@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.8-p2",
  "rule-digest": "1d4b3a88ef10",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "test-ref": "conformance:cases/8.5.2.8-Index-category/pb1398_length_of_index_function_result",
  "editions": "2002,2014,2023",
  "notes": "The sentence only names the items of the category (index data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.8-1..2 (§2023:8.5.2.8 GR1 \"explicitly or implicitly described as usage index\")."

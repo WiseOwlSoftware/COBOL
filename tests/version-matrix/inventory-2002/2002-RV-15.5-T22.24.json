@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.24",
  "rule-digest": "098c37409d1f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_24",
  "notes": "§2002:15.5 Table 22 row 24 and §2002:15.29.3 RV1 (EXP = e ** argument; row checked). EXP(1) ROUNDED to PIC 9.99 prints 2.72, EXP(0) prints 1.00; passes at 2002 (MATCH). 10**x or e*x give other values."
 }

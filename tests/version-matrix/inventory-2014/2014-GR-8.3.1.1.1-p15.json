@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.1.1-p15",
  "rule-digest": "5d8f72daf562",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p15-2; conformance:cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping; conformance:cases/14.9.23-INVOKE/pb4893-interface-externalized-method-name",
  "notes": "§2014:8.3.1.1.1 p15: COBOL is the only entry convention. Arms: default convention on a class-typed reference (HELLO of p15-2); stated ENTRY-CONVENTION IS COBOL on the class (first M2 RAN of w1095g); reference typed by an interface (the 0042 lines of pb4893)."
 }

@@ -30,13 +30,14 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 sys.path.append(str(REPO / "scripts"))  # for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-OUT = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "Bound" / "Rules" / "IntrinsicCitationConcordance.cs"
+RULES = REPO / "src" / "WiseOwl.Cobol.Model" / "Binding" / "Bound" / "Rules"
+OUT = RULES / "IntrinsicCitationConcordance.cs"
 BINDING = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding"
 # The tables whose rows carry a citation, and every procedure binder that asks for one, of IntrinsicCitations or through
 # IntrinsicCallTail.ArgumentClause.
 SOURCES = [
-    BINDING / "Bound" / "Rules" / "IntrinsicCatalog.cs",
-    BINDING / "Bound" / "Rules" / "IntrinsicArgumentRules.cs",
+    RULES / "IntrinsicCatalog.cs",
+    RULES / "IntrinsicArgumentRules.cs",
     BINDING / "DateTimeFormatArgument.cs",
     BINDING / "SpecialNamesBinder.cs",
     *sorted(p for p in (BINDING / "Procedure" / "Verbs").glob("*.cs") if re.search(r"IntrinsicCitations\.|\.ArgumentClause\(", p.read_text(encoding="utf-8"))),

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.14.4-1",
  "rule-digest": "4a943c255d9f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsPictureless; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#IsPictureless; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01",
  "notes": "§1985:VI.5.14.4 GR1: \"If the USAGE clause is written at a group level, it applies to each elementary item in the group.\" Observed at --std 85: COMPUTATIONAL, PACKED-DECIMAL, BINARY and DISPLAY on a group reach the elementary items at every depth (group size 5 for 9(4), 9(4), 9). The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.60.4-1).",
  "next": {

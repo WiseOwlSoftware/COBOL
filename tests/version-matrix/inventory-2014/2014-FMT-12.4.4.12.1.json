@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-12.4.4.12.1",
  "rule-digest": "f3f2f6b5fe35",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOccurrences.cs#ResolveClauseOccurrence; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#RelativeKey; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceTable.cs#RelativeKeyOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOccurrences.cs#ResolveClauseOccurrence; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#RelativeKey; src/WiseOwl.Cobol.Model/Binding/Model/PlaceTable.cs#RelativeKeyOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
  "test-ref": "conformance:cases/12.4.5.13-RELATIVE-KEY/GR-12_4_5_13_4-1; conformance:cases/12.4.5.5-General/FMT-12_4_5_5_1; conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85; conformance:cases/12.4.5.8-FILE-STATUS/suite14_file_control_optional_words",
  "notes": "§2014:12.4.4.12.1 RELATIVE KEY IS data-name-1. Arms: KEY IS (GR-12_4_5_13_4-1 W and R key lines); IS omitted (FMT-12_4_5_5_1); KEY omitted (pb7032 RELATIVE IS; output matches at 2014, accept list is 85 only); both omitted: suite14_file_control_optional_words."
 }

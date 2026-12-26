@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.93",
  "rule-digest": "aca8b4d31c9c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.99-WHEN-COMPILED-function/FMT-15_99_2; conformance:cases/15.99-WHEN-COMPILED-function/RV-15_99_3-2; conformance-test:Listing2023Tests.WhenCompiled_DenotesTheInstantTheListingCarries",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. No argument; a 21-character alphanumeric value moved to PIC X(21) (lines 21, SAME, valid date). WhenCompiled_DenotesTheInstantTheListingCarries holds the value to the instant of the compilation."

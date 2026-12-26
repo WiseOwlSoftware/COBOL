@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.65-T1.3",
  "rule-digest": "c115a81bfb33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Reverse",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Reverse",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_3",
  "notes": "§2002:15.65 Table 1 row 3 'National | National'. Case MATCHES at 2002: DISPLAY-OF requires a national argument and accepts REVERSE(national), and BYTE-LENGTH of the result equals that of the national argument. Resolve returns National via IsNationalArgument."
 }

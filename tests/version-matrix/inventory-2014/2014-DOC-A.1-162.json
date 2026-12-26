@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-162",
  "rule-digest": "8815f2b142b4",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-162; src/WiseOwl.Cobol.Compiler/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CodedSetKind",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-162; src/WiseOwl.Cobol.Model/Binding/Model/CodedCharacterSet.cs#CodedCharacterSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CodedSetKind",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c30_standard2_is_irv",
  "notes": "§2014:A.1 item 162. The case MATCHes at 2014; a national version would change the class and ordinal lines."
 }

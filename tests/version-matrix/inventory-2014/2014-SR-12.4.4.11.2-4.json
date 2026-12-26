@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.11.2-4",
  "rule-digest": "40c5767b8f14",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/FileKeyOperands.cs#SourceOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/FileKeyOperands.cs#SourceOperands; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/12.4.5.12-RECORD-KEY/pb1025-indexed-key-beyond-minimum; conformance-test:FileControlKeyRuleSpecTests.SourcePhraseOperand_BeyondTheMinimumRecordSize_IsSR4_ForThatOperandOnly; conformance:cases/12.4.5.12-RECORD-KEY/SR-12_4_5_12_3-4",
  "notes": "§2014:12.4.4.11.2 SR4. Arms: data-name-1 beyond the minimum refused (pb1025); each data-name-2 (unit test, compiles at 2002, 2014 and 2023); key within the minimum accepted (SR-12_4_5_12_3-4)."
 }

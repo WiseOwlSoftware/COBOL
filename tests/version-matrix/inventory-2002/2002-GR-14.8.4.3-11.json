@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.4.3-11",
  "rule-digest": "0e6d32d9a3dc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#MarkFormals; src/WiseOwl.Cobol.Compiler/Binding/Model/OmittedFormalGuard.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#MarkFormals; src/WiseOwl.Cobol.Model/Binding/Model/OmittedFormalGuard.cs#Of",
  "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/2002-GR-14_8_4_3-11; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args",
  "notes": "§2002:14.8.4.3 GR11: 'If an OMITTED phrase is specified or a trailing argument is omitted, the omitted-argument condition for that parameter evaluates to true in the called program.' 2002-GR-14_8_4_3-11 (CALL AS NESTED USING A OMITTED) prints 'P2 OMITTED' then 'P2 DEF' at --std 2002 (MATCH): the written-OMITTED leg. pb133_omitted_args (accept [2002, 2023]) MATCHes at 2002 and shows the trailing-omission leg (two arguments against three formals: C-OMITTED). If the condition were false for an omitted argument, both outputs change. The refuter's OVERTURN rested on r8 (restricted program-pointer to PRA, CALL PA AS PRB USING OMITTED, §2002:14.8.4.3 GR7) refused with COBOL2936 at 2002; re-run on the pinned build as draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s02/2002-GR-14.8.4.3-11-r8.cob it compiles and prints 'L-N OMITTED' (MATCH): fixed (DialectBehavior.CallRestrictedPointerSignatureSame)."
 }

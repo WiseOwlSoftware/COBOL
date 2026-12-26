@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.5.3-1",
  "rule-digest": "bad9772ae056",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Compiler/Binding/Model/ForestSlice.cs#LocalStorageRoots; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ActivationPointerSeeds; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Model/Binding/Model/ForestSlice.cs#LocalStorageRoots; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ActivationPointerSeeds; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
  "test-ref": "conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed",
  "notes": "§2002:13.5.3 GR1: \"Data items in the local-storage section are automatic data.\" Observed: In a recursive program each activation has its own local-storage items set to their VALUE, while working-storage is shared.",
  "next": {

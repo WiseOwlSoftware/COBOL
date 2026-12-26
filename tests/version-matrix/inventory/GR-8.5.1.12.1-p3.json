@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.12.1-p3",
  "rule-digest": "06dfdd504885",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#Atoms",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#Atoms",
  "test-ref": "conformance:cases/8.5.1.12.1-Variable-length-groups/GR-8_5_1_12_1-p3",
  "editions": "2014,2023",
  "notes": "Redefinitions do not count toward the position of a dynamic table."

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.41.3-18",
  "rule-digest": "80be0e22cd8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordReadBound",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordClause; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordReadBound",
  "test-ref": "conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-18-2",
  "notes": "§2002:13.16.41.3 GR18 (format 3 variable per GR17). FileModel.RecordClause projects format 3 as FixedOrVariable and RecordReadBound is the maximum; each WRITE sends the named record's size."
 }

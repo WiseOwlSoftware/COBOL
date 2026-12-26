@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.21.3-6",
  "rule-digest": "e551214d1284",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsItemCharacters; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsItemCharacters; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Model/Binding/Bound/ItemIdentification.cs#Freeze",
  "test-ref": "conformance:cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once; conformance:cases/14.9.22-INSPECT/pb5184_replacing_function_once",
  "notes": "§2014:14.9.21.3 GR6. Arms: subscripts and reference modification identified once before any store (pb1123 A, C, D lines); a function operand evaluated once (pb5184). Re-identifying after the tally changes those lines."
 }

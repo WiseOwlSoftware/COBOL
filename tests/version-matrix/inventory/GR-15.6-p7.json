@@ -2,7 +2,7 @@
  "rule-id": "GR-15.6-p7",
  "rule-digest": "48f9ae7533ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.8-ACOS/AR-15_8_3-1",
  "editions": "85,2002,2014,2023",
  "notes": "The paragraph explains that the 'Value returned' column is a synopsis of the summary table and obliges nothing by itself; each function's returned-value rows carry the effect (ACOS: §2023:15.8.4 RV1)."

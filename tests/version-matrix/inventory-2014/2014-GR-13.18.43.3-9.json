@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-9",
  "rule-digest": "8f38fb7a819d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/GR-13_18_43_4-9; conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes",
  "notes": "§2014:13.18.43.3 GR9. No integer-2: the least described record is the minimum (WRITE4 44, WRITE5 00; pb1277 FV12=44)."
 }

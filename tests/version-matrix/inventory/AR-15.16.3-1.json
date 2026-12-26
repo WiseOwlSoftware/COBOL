@@ -2,7 +2,7 @@
  "rule-id": "AR-15.16.3-1",
  "rule-digest": "9f51c82096cb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.16-CHAR-NATIONAL-function/AR-15_16_3-1",
  "editions": "2002,2014,2023",
  "notes": "LANDED 2026-08-17 (kb/Work PB58 — the argument-screen table's missing predicate kinds and absent rows). CHAR-NATIONAL's 'i' row (§15.16.3 r1 — CHAR's rule verbatim); negative pb58-charnational-fraction. Same arms as CHAR. retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic)",

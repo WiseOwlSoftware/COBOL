@@ -137,7 +137,7 @@ tolerated leak of the §6 contract, and the rows can only shrink.
 
 ### 2.1 The contract, as built
 
-The contract lives in the compiler, `src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`, namespace
+The contract lives in the compiler, `src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`, namespace
 `WiseOwl.Cobol.Compiler.Backend`:
 
 ```csharp

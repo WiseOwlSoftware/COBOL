@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.1-4",
  "rule-digest": "4acc57dbfbd2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicSig.cs#IntrinsicSig",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicSig.cs#IntrinsicSig",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.1-4",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.1-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one entry of the list that says what each intrinsic function definition of clause 15 contains (§2014:15.1 GR4). It tells the reader how the definitions are laid out; the requirements are the rules of each function and of 15.2 to 15.4."
 }

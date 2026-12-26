@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.36",
  "rule-digest": "01e578428d8a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes; conformance:cases/15.42.3-Argument-rule/l1-fraction-part-class; conformance:cases/15.6-Summary-of-functions/table21_fraction_part_type_refused; conformance:cases/15.6-Summary-of-functions/table21_fraction_part_type_control",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Refused: FUNCTION FRACTION-PART, of type numeric, where FACTORIAL requires an integer (table21_fraction_part_type_refused)."

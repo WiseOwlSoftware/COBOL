@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-10",
  "rule-digest": "36befef72ff7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoIdentifierBinder.cs#OoBindSelfOperand",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemLength.cs#Positions; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoIdentifierBinder.cs#OoBindSelfOperand",
  "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/g2-arg-object; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-super-refused",
  "notes": "Arms: object reference item (OB1, OB2) and SELF (OB3) accepted; SUPER refused (refused at 2014 with COBOL2900 citing §2014:8.4.2.8.2; its refuse-at needs 2014). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs#OoBindSelfOperand (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-p2",
  "rule-digest": "58456625736f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-AR-15.3-p2",
  "notes": "CONFORMS on the informative derivation DRV-2014-AR-15.3-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the list; what an argument of each type may be is items 1 to 13 of the same clause, and which type a function takes is the function's own argument rule (§2014:15.3 p2)."
 }

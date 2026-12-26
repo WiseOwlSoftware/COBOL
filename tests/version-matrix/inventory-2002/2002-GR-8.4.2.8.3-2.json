@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.4.2.8.3-2",
  "rule-digest": "cbf195fec7bf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.SelfCallReach",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#OoClassSymbol.SelfCallReach",
  "test-ref": "conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/2002-GR-8_4_2_8_3-2; conformance:cases/8.4.3.8-SELF-and-SUPER/oo_self_polymorphic",
  "notes": "§2002:8.4.2.8.3 GR2 (SELF resolves on the runtime class's methods; NOTE: an instance of a subclass). 2002-GR-8_4_2_8_3-2 MATCHES at 2002: Animal.SPEAK does INVOKE SELF 'KIND'; on a Dog instance the output is ANIMAL then DOG (Dog's override); a static binding would print ANIMAL twice. oo_self_polymorphic MATCHES. The refuter's multi-base claim does not reproduce on the pinned build: drafts/w2s05/2002-GR-8.4.2.8.3-2-self-multibase.cob (MD INHERITS MA MB; MC INHERITS MD; INVOKE SELF 'SAYA' and 'SAYB' from the second base) MATCHES at 2002 (A/B/B), no COBOL0849/COBOL0825. Candidate extra witness."
 }

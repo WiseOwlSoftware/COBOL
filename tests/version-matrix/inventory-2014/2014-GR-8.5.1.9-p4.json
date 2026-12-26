@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.9-p4",
  "rule-digest": "c2efd65af0ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameType; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameType; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p3-2; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position; conformance:cases/8.8.4.2-Simple-relation-conditions/strong-group-heterogeneous-compare",
  "notes": "§2014:8.5.1.9 p4. Two fixed-length groups are compatible unless strongly typed with different type definitions: the refusal is strong-group-heterogeneous-compare (COBOL1533); pb427 pairs groups of one type by position and 2002-GR-8_5_3-p3-2 refuses an elementary source. Two unlike ordinary groups compatible: probe only."
 }

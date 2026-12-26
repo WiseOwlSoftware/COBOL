@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.24.3-1",
  "rule-digest": "26bcf8aadcad",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/OperandClass.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth",
  "test-ref": "conformance:cases/A.2.24@1985-MEAN-FUNCTION/g85_f37_02",
  "notes": "§1989:A.2.24.3 AR1 \"Argument-1 must be class numeric.\" 22 illegal argument lists refused (alphanumeric, alphabetic, edited, group, SPACE, condition-name, index operands), 6 legal accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

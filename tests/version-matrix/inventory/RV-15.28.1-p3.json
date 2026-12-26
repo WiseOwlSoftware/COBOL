@@ -2,7 +2,7 @@
  "rule-id": "RV-15.28.1-p3",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.3-Arguments/pb123_exception_file_global_fd",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.28.1 p3: MOVE FUNCTION EXCEPTION-FILE(F-G) TO a PIC X(2) item and compare; national would be refused (§2023:14.9.25.3 SR10). Probe: DISPLAY-OF of it is COBOL1546.",

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.3.6-p1",
  "rule-digest": "cea062d9da89",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke; src/WiseOwl.Cobol.Model/Binding/Model/MethodRoster.cs#MethodRoster.Find",
  "test-ref": "conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-p1; conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-p1; conformance:cases/11.7-METHOD-ID/pb1449_interface_property",
  "notes": "§2014:9.3.6 p1. Arms: INVOKE (2002-GR-9_3_5-p1, DOG); object property (pb1449_interface_property, the B=00007 and B=00021 lines; this case, PROP WOOF); inline invocation on a reference whose object is of a subclass (this case, INLINE DOG)."
 }

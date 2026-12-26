@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.6.1-p2",
  "rule-digest": "600327dcd848",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/A.1-Implementor-defined-language-element-list/l1c01_group_start_typed_national_bit",
  "editions": "2002,2014,2023",
  "notes": "Group start coincides with a national first item (2002-GR-8_5_1_5_1-p2 and _2-p2: ADDRESS OF equal, run at 2023: MATCH) and with a bit first item (l1_byte_length_implicit_filler NEST= line). Object and pointer items occur only in strong groups (§2023:13.18.60.3 SR14; GR-8.5.1.6.5-p2); message-tag is not supported."

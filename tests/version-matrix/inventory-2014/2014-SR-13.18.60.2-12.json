@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.60.2-12",
  "rule-digest": "db508ca6a128",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#NationalWindow",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#NationalWindow",
  "test-ref": "conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_2014; conformance:cases/13.18.40-PICTURE/national_data; conformance:cases/13.18.40-PICTURE/pb492_national_edited_2023; conformance:cases/_unassigned/pb845-unnamed-usage-national-alphanumeric-picture; conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-usage-national-pic-a; conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2002-usage-national-inherited-pic-xbx",
  "notes": "Boolean, national, national-edited, numeric and numeric-edited are accepted and X, A and XBX refused; losing any accept arm breaks an accept case."
 }

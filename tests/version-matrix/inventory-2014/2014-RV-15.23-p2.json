@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.23-p2",
  "rule-digest": "9604cfcb1d6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_21-p2-legal",
  "notes": "DISPLAY-OF is alphanumeric: the case STRINGs it with alphanumeric literals into PIC X and reference-modifies it; a national typing would make the STRING a class mix and a numeric typing would bar the reference modification. MATCH at 2014."
 }

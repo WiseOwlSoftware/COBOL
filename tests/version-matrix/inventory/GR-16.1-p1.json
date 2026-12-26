@@ -2,7 +2,7 @@
  "rule-id": "GR-16.1-p1",
  "rule-digest": "323f27f3356b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE; src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE; src/WiseOwl.Cobol.Model/Binding/Model/OoStandardClasses.cs#OoStandardClasses",
  "test-ref": "conformance:cases/16.2.1-New-method/pb7270_base_named_by_a_program; conformance:cases/9.3.6-Method-invocation/pb7676_factory_new_no_match",
  "editions": "2002,2014,2023",
  "notes": "§2023:16.1: a program that names CLASS BASE and defines no class compiles and runs New and FactoryObject on it (SAME FACTORY, NOT NULL). The use of BASE as a root is a permission. A class inherits from BASE and uses New and FactoryObject (pb7676)."

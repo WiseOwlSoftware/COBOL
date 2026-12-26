@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.4-p1",
  "rule-digest": "d4ed0817f708",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
  "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1; conformance:cases/14.6.4-Item-identification/l1_item_ident_oo_before_refmod; conformance:cases/14.6.4-Item-identification/l1c09_item_ident_func_subscript; conformance:cases/14.6.4-Item-identification/pb1123_odo_length_before_refmod; conformance:cases/14.6-Execution/pb7609-locale-identified-before-arguments; conformance:cases/14.6-Execution/GR-14_6_4-3",
  "notes": "§2014:14.6.4. Arms: locale before function (pb7609); function evaluated in full inside a subscript and before refmod (2002-GR-14_5_4-p1, l1c09: K=2 and X=b); inline invocation (GR-14_6_4-3) and method/property before refmod (l1_item_ident_oo); ODO length before refmod (pb1123_odo: ZZZZZ)."
 }

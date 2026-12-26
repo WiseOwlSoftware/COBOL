@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.3",
  "rule-digest": "b8040f29c086",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_8-p2; conformance:cases/A.2.6@1985-ANNUITY-FUNCTION/1989-GR-A_2_6_1-p1",
  "notes": "§2002:15.5 Table 22 row 3 (args Num1, Int2; type Num; ratio of annuity) and §2002:15.8 'The type of this function is numeric.' Both cases pass at --std 2002: ANNUITY(0 4)=0.25, ANNUITY(0 2)=0.50, ANNUITY(0.1 2)=0.576190, used as a numeric operand; a wrong ratio changes the output. Catalog: Numeric, 2 fixed args; schema Numeric, Integer."
 }

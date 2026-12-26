@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.23",
  "rule-digest": "46580910b962",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.3-Arguments/pb63_exception_file_select_names",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. File1 argument, national result (ARGN and NFC lines through DISPLAY-OF)."

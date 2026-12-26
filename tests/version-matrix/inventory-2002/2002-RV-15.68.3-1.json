@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.68.3-1",
  "rule-digest": "3d05b5ea84f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/NumericProfile.cs#StandardArgument",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/NumericProfile.cs#StandardArgument",
  "test-ref": "conformance:cases/15.68@2002-SQRT-FUNCTION/2002-RV-15_68_3-1-2",
  "notes": "§2002:15.68.3 RV1 with §2002:8.8.1.3.1.3: under ARITHMETIC IS STANDARD the argument of SQRT is a standard intermediate that is not rounded to 31 digits. The argument 1 + 3E-31 has 32 digits; rounded to 31 it would be 1 and the root 1, so (SQRT - 1) * 10**31 would be 0; the case prints NOT ROUNDED. The cited case's argument has 31 digits and passes whether or not rounding is applied. Code: the profile of SQRT has StandardArgument.KeepsAllDigits."
 }

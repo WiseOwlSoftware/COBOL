@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.4.9-1",
  "rule-digest": "2f10f932f126",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.9-1; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#Lineage",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.9-1; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#Lineage",
  "test-ref": "conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
  "notes": "§2014:A.4.9 item 1. Claimed. INHERITS with several class names: the C and B lines of oo-inherits-diamond and the P58C and S lines of pb5580 change if the second name were dropped."
 }

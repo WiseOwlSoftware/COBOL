@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-18",
  "rule-digest": "6a5667a2cc2b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#UsageFamilies; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#floatFormatPhrase; docs/CONFORMANCE.md#DOC-A.1-48",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#UsageFamilies; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#floatFormatPhrase; docs/CONFORMANCE.md#DOC-A.1-48",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb174_float_item_endianness; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness_default; conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport; conformance:cases/13.18.60-USAGE/pb174-endianness-phrase-on-comp1",
  "notes": "Arms: a) and b) the byte images of the LEFT and RIGHT items (ORD lines would swap); c) implied phrase from the FLOAT-BINARY clause of §2014:11.9.7 and its default; d) decimal half: the standard decimal usages are not provided (COBOL1564, §2014:A.3 item 13), so the live half carries the verdict."
 }

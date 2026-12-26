@@ -2,7 +2,7 @@
  "rule-id": "GR-8.1.2-p14",
  "rule-digest": "602d10f32136",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.1.2: NSPACE, NFILL and NB are all 033; MATCH at 2023; add 2023."

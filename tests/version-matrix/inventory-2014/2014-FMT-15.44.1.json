@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.44.1",
  "rule-digest": "614263ecd0e2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/FMT-15_48_2; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1_iofd_two_argument_format; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-arity1; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-arity3; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/l1-iofd-no-function-word",
  "notes": "Format read at §2014:15.44.1. Arms: two arguments: FMT-15_48_2 and l1_iofd_two_argument_format would print another integer; one and three arguments refused: l1-iofd-arity1 and -arity3; FUNCTION omitted with no REPOSITORY entry refused: l1-iofd-no-function-word."
 }

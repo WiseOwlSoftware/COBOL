@@ -2,7 +2,7 @@
  "rule-id": "SR-11.9.8.3-2",
  "rule-digest": "3a115cebcd2b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
  "test-ref": "unit:NumericByteFormDriftTests.FloatBinaryEndianness_ReachesOnlyStandardBinaryFloatProfiles; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary; conformance:cases/11.9.8-FLOAT-BINARY/rc09_float_binary_left_and_optional_words",
  "editions": "2014,2023",
  "notes": "HIGH-ORDER-LEFT specified: implied for every standard binary float item without its own endianness-phrase - big-endian, the same bytes as the default (the drift theory pins FloatLittleEndian=false for the HighOrderLeft row). The per-item endianness-phrase on the USAGE clause is kb/Work PB174.",

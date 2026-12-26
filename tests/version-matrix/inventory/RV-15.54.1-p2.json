@@ -2,7 +2,7 @@
  "rule-id": "RV-15.54.1-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/RV-15_54_4-1",
  "editions": "2014,2023",
  "notes": "§2023:15.54.1: LOCALE-TIME-FROM-SECONDS is alphanumeric. MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(45296) TO WS-T1, a PIC X(40) item (line SAME); a national type would be refused at that MOVE (§2023:14.9.25.3 SR10).",

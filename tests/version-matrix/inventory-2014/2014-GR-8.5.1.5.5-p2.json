@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.5-p2",
  "rule-digest": "6289c4cf5968",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p2-2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p2-3; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-1",
  "notes": "Arms: pointer and boolean first items and preserved characteristics (p2-2, three lines); object (p2-3); a national group cannot be strongly typed (GROUP-USAGE refused, 2014-SR-13_18_29_2-1; a nested one also refused by probe)."
 }

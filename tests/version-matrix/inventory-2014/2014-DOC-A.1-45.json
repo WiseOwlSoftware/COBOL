@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-45",
  "rule-digest": "06f91b9bdc6e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-45; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#FloatEndianness",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-45; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ByteWidth; src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs#FloatEndianness",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb174_float_item_endianness_default; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness",
  "notes": "§2014:A.1 item 45. Big-endian default: the byte values printed by pb174_float_item_endianness_default change under little-endian."
 }

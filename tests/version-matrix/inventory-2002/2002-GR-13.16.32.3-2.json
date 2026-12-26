@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.32.3-2",
  "rule-digest": "56d8fe8559b5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates",
  "test-ref": "conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85; conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted; conformance:cases/13.18.34-LINAGE/pb489-linage-operand-ambiguous",
  "notes": "§2002:13.16.32.3 GR2: \"Integer-1 or the value of the data item referenced by data-name-1 specifies the number of lines ...\" Observed: Literal and data-name page sizes; the page after a change of the data item has the new size. retired-witness: conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.16-p1",
  "rule-digest": "cad6a8212c00",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CurrentDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CurrentDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_16-p1; conformance:cases/15.16@2002-CURRENT-DATE-function/2002-RV-15_16_2-1",
  "notes": "§2002:15.16 p1 (checked): 21-character alphanumeric value of date, time and offset. 2002-RV-15_16-p1 passes at 2002 (LENGTH = 21; moved to X(30), positions 22-30 are spaces); the content (date, time, differential positions) is shown by 2002-RV-15_16_2-1 passing. Catalog: Alphanumeric, Fixed(21); Format21 builds yyyyMMddHHmmss + hundredths + sign + hhmm."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.1.1.15-p1",
  "rule-digest": "8f8ede3763db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/MethodRoster.cs#MethodRoster",
  "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_15-p1",
  "notes": "§2014:8.3.1.1.1.15 p1: INVOKE by method-name runs that method (METHOD TWO and METHOD ONE lines)."
 }

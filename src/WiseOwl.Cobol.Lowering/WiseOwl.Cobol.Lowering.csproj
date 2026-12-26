@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- The bound tree and the back-end contract. -->
-    <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Model\WiseOwl.Cobol.Model.csproj" />
   </ItemGroup>
 
   <ItemGroup>

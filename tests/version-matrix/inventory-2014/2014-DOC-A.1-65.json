@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-65",
  "rule-digest": "e5dea5628e76",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-65; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#SelectFingerprint",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-65; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Model/Binding/Model/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#SelectFingerprint",
  "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53-2; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53-3; conformance:cases/12.4.5-File-control/pb5069_external_entries_agree",
  "notes": "§2014:A.1 item 65. Entries of one compilation group that differ are refused with COBOL6847, and entries that agree run. Two separately compiled programs whose entries differ run at 2014 without detection, a result the text leaves undefined (§2014:3.4)."
 }

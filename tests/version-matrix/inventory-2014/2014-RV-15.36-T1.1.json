@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.36-T1.1",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15.40-FORMATTED-DATETIME/l1_fdt_general_format",
  "notes": "§2014:15.36 T1 row 1: an alphanumeric literal gives an alphanumeric function: MOVE to PIC X(40) for the three and four argument forms; a national typing would refuse the MOVE. MATCH at 2014."
 }

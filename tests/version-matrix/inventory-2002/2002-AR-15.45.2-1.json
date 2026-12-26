@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.45.2-1",
  "rule-digest": "248e8624b5f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-AR-15_45_2-1; conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/pb5622-upper-lower-zero-length-2002; conformance:cases/_unassigned/pb19-string-arg-numeric; conformance:cases/15.57-LOWER-CASE-function/pb7989-lower-case-pointer-argument",
  "notes": "§2002:15.45.2 AR1 class alphabetic/alphanumeric/national and >=1 character position. 2002-AR-15_45_2-1 passes at 2002 (alphabetic, alphanumeric, national accepted). pb19-string-arg-numeric (sidecar refuse-at includes 2002) is refused at 2002 with COBOL1627 (numeric argument). pb5622-upper-lower-zero-length-2002 passes at 2002 with its LOWER-CASE legs: a zero-length ODO group raises EC-ARGUMENT-FUNCTION (§2002:15.2 final paragraph) with checking ON. Schema row LOWER-CASE is Uniform(AlphabeticAlphanumericOrNational) plus MinWidth(1). The reader's doubt that the compiler raises nothing does not hold at the pinned build. pb19 is filed under _unassigned with rules: []."
 }

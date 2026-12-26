@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-p4",
  "rule-digest": "b97345ed62dc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p4",
  "notes": "§2002:8.5.2 p4: category depends on the description and class follows from category by Table 3. The case compares a numeric-edited ZZ9.99 item and an XXBXX item with alphanumeric operands (class alphanumeric from their pictures) and prints NE ALNUM COMPARE / NE EQ X8 / AE ALNUM COMPARE, which a numeric treatment of the edited item would not give. PicInfo derives the category from the description and ClassOfPic maps it to the class."
 }

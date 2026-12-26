@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.6-T1.2",
  "rule-digest": "16962f8bd332",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_6-T1_2-2",
  "notes": "§2002:15.6 Table 1 row 2 (ABS of a non-integer argument is numeric) with §2002:8.4.2.2.2 SR9: FACTORIAL requires an integer argument, and a numeric function is refused there. The control (COMPUTE R = ABS(-2.5), accepted) prints 2.5. The existing case never uses ABS."
 }

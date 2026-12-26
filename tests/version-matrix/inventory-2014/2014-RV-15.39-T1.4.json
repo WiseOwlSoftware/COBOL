@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.39-T1.4",
  "rule-digest": "16962f8bd332",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_39-T1_4; conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/2002-RV-15_33_3-1",
  "notes": "§2014:15.39 Table 1 row 4. Arms: the value with decimals: 2002-RV-15_33_3-1; not integer: this case (V PIC 9V9, COBOL1627)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.9-p2",
  "rule-digest": "bd171beea7de",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageOverlap.cs#StorageOverlap",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageOverlap.cs#StorageOverlap",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.9-p2",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.9-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says that results may be unexpected, so no result is required and no output can contradict it (§2014:14.6.9 p2)."
 }
