@@ -73,12 +73,6 @@ internal sealed class Ledger
         _changed.Add(page);
     }
 
-    /// <summary>Stop listing <paramref name="page"/>.</summary>
-    public void Remove(uint page)
-    {
-        if (_entries.Remove(page)) _changed.Add(page);
-    }
-
     /// <summary>The entry of <paramref name="page"/>, if listed.</summary>
     public bool TryGet(uint page, out LedgerEntry entry) => _entries.TryGetValue(page, out entry);
 

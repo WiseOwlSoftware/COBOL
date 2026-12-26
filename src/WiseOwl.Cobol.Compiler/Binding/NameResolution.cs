@@ -231,17 +231,6 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             : DiagnosticArms.UndefinedReference.ConditionNameQualifiedOnlyConditionalVariable.With(text, name,
         qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", qualifiers));
 
-    /// <summary>The wording of a reference in a CONDITION-ONLY position whose word names a level-88 of a containing program
-    /// that a nearer declaration of the spelling hides (<see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>;
-    /// <see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>):
-    /// the reference names that item, so it is neither a misqualified condition-name nor an undeclared word, and saying
-    /// either states the opposite of the facts. <paramref name="nearer"/> is what the nearer declaration is ("a data
-    /// item", a CAPACITY register: <see cref="DeclarationFact.ClassPhrase"/>).</summary>
-    internal static string HiddenConditionText(string text, string name, string nearer, EditionInfo edition) =>
-        $"'{text}' names {nearer}, not a condition-name, and this position requires a condition-name: '{name}' is "
-        + "declared in a source element nearer than the containing program whose GLOBAL condition-name "
-        + $"'{name}' it hides ({NearerDeclarationRule(edition)}).";
-
     /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
@@ -314,19 +303,6 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             return;
         }
     }
-
-    /// <summary>THE ONE CITATION of the rule an IMPLICIT reference to a linkage item is refused by: the edition's linkage-reference rule
-    /// and the sentence that makes a contributing item referenced.</summary>
-    internal static string ImplicitLinkageRuleText(EditionInfo edition) =>
-        edition.Cite(
-            "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item "
-                + "contributes to the execution of the statement\"",
-            "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is "
-                + "affected by, the execution of the statement\"",
-            y2002: "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item "
-                + "contributes to the execution of the statement\"",
-            y2014: "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is "
-                + "affected by, the execution of the statement\"");
 
     /// <summary>The repair every refusal of a linkage reference names: put the record in the header (and from 2002 describe it BASED).</summary>
     internal static string HeaderAdvice(DataItem record, EditionInfo edition) =>

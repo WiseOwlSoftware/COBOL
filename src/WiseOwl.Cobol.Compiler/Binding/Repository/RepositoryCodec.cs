@@ -97,14 +97,6 @@ internal static class RepositoryCodec
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
     }
 
-    /// <summary>The record of a parameterized class or interface (§2023:5.2 "ParameterizedClass / ParameterizedInterface"): a unit that
-    /// states only its identity and its <paramref name="skeleton"/> — its expansions are the classes, and it has no methods, formals or
-    /// tables of its own.</summary>
-    public static RepositoryRecord Of(string name, string externalizedName, bool isInterface, SkeletonRecord skeleton) => new(
-        isInterface ? RepositoryUnitKind.ParameterizedInterface : RepositoryUnitKind.ParameterizedClass, name, externalizedName, RepositoryRecord.CobolEntryConvention,
-        false, RecordList<CurrencyRecord>.Empty, RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null, RecordList<DescriptionRecord>.Empty,
-        RecordList<StructureRecord>.Empty, RecordList<PrototypeRecord>.Empty, Skeleton: skeleton);
-
     /// <summary>The currency symbols the source unit defines and their currency strings (ISO §2023:8.13), ordered by symbol.</summary>
     private static RecordList<CurrencyRecord> Currencies(DataBinder data) => List(data.State.Configuration.CurrencySigns.OrderBy(c => c.Key)
         .Select(c => new CurrencyRecord(c.Key, c.Value.Text, Persisted(c.Value.LiteralClass))));

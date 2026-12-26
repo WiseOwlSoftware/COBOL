@@ -68,14 +68,8 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>How many survivors are ITEMS (<see cref="Count"/> less the report entries, which resolve to no <typeparamref name="T"/>).</summary>
     public int ItemCount => _items?.Count ?? 0;
 
-    /// <summary>How many of <see cref="Count"/> are REPORT SECTION entries.</summary>
-    public int ReportEntryCount => _reportEntries;
-
     /// <summary>How many of <see cref="Count"/> are condition-names of COBOL-85's shared disjoint set.</summary>
     public int ConditionNameCount => _conditionNames;
-
-    /// <summary>How many of <see cref="Count"/> are ordinary data items a set of another name class counts.</summary>
-    public int DataItemCount => _dataItems;
 
     /// <summary>These survivors with <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling counted beside them, in
     /// place of any the set carried: the ordinary data items a sum counter shares its spelling with, and the counters themselves

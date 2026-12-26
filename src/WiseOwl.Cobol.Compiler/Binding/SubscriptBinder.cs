@@ -167,23 +167,6 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// definition for every reader that must refuse <c>X()</c> on a data reference.</summary>
     internal static bool IsEmptyGroup(Core.SubscriptPartContext group) => group.subscriptList() is null;
 
-    /// <summary>The COBOL2309 message body (the quoted reference is the caller's).</summary>
-    internal static string EmptyParenthesesMessage(EditionInfo edition) => "parentheses with nothing inside them follow a data reference. A "
-        + edition.Cite(
-            "subscript list writes at least one subscript (§1985:IV.4.3.8.2.2) and a reference modifier a leftmost character "
-            + "position (§1985:IV.4.3.8.4.2); a function-identifier writes its parentheses only around at least one argument "
-            + "(§1985:IV.4.3.8.3.2).",
-            "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference "
-            + "modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier "
-            + "with no arguments (ISO §2023:8.4.3.2.2).",
-            y2002: "subscript list writes at least one subscript (ISO §2002:8.4.1.2.1 — \"( subscript … )\") and a reference "
-            + "modifier a leftmost position (ISO §2002:8.4.2.3.1); empty parentheses belong only to a function-identifier "
-            + "with no arguments (ISO §2002:8.4.2.2.1).",
-            y2014: "subscript list writes at least one subscript (ISO §2014:8.4.1.2.1 — \"( subscript … )\") and a reference "
-            + "modifier a leftmost position (ISO §2014:8.4.2.3.1); empty parentheses belong only to a function-identifier "
-            + "with no arguments (ISO §2014:8.4.2.2.1).")
-        + " Remove the parentheses, or write the subscript.";
-
     /// <summary>⛔ A DATA REFERENCE FOLLOWED BY EMPTY PARENTHESES — <c>WS-X()</c> or <c>WS-X( )</c> — is neither
     /// form a parenthesis after a data-name can take: §2023:8.4.2.3.2 writes a subscript list as
     /// <c>( subscript … )</c>, at least one subscript, and §2023:8.4.3.3.2 a reference modifier as
@@ -549,5 +532,4 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         else
             data.Edition.Error(DiagnosticArms.IndexNameContext.WriteIndexNameAloneIntegerSet, what, name);
     }
-
 }
