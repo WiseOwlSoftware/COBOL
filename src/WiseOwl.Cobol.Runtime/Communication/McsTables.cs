@@ -192,7 +192,7 @@ internal sealed class McsTables(BTree tree)
 
     private static byte[] EndpointKey(EndpointKind kind, byte[] body) => Join([EndpointsTag, (byte)kind], body);
 
-    private static byte[] EndpointBody(EndpointKind kind, string[] path) => kind is EndpointKind.Queue ? PathBytes(path) : Utf8(path[0]);
+    internal static byte[] EndpointBody(EndpointKind kind, string[] path) => kind is EndpointKind.Queue ? PathBytes(path) : Utf8(path[0]);
 
     private static ulong ReadCount(byte[] value) => BinaryPrimitives.ReadUInt64BigEndian(value);
 
@@ -383,4 +383,20 @@ internal sealed class McsTables(BTree tree)
     /// <summary>Every device the store has transmitted to, with the length of its committed output.</summary>
     internal List<(string Device, long End)> DeviceEnds() =>
         [.. Scan([DeviceEndsTag]).Select(row => (Encoding.UTF8.GetString(row.Key, 1, row.Key.Length - 1), (long)ReadCount(row.Value)))];
+
+    // ── Waits ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Write the row of a RECEIVE that waits, over the waiter's earlier one.</summary>
+    internal void PutWait(McsWait wait) => Put(McsWait.KeyOf(wait.Kind, wait.Path, wait.RunId), wait.EncodeValue());
+
+    /// <summary>Delete the row of the run unit <paramref name="runId"/> on the queue or terminal at <paramref name="path"/>; a row that is not there is nothing to delete.</summary>
+    internal void DeleteWait(EndpointKind kind, string[] path, string runId) => Delete(McsWait.KeyOf(kind, path, runId));
+
+    /// <summary>Every row, in key order.</summary>
+    internal List<McsWait> Waits() => WaitsUnder([McsWait.Tag]);
+
+    /// <summary>The rows on exactly the queue or terminal at <paramref name="path"/>.</summary>
+    internal List<McsWait> WaitsOn(EndpointKind kind, string[] path) => WaitsUnder(McsWait.KeyPrefix(kind, path));
+
+    private List<McsWait> WaitsUnder(byte[] prefix) => [.. Scan(prefix).Select(row => McsWait.Decode(row.Key, row.Value))];
 }
