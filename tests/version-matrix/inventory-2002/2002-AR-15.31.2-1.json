@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.31.2-1",
  "rule-digest": "38fff5ffafa9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FactorialDec; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#FactorialDec; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.31@2002-FACTORIAL-function/2002-AR-15_31_2-1-2",
  "notes": "§2002:15.31.2 AR1 with §2002:15.2 p3: the argument shall be an integer not less than zero; FACTORIAL of -1 under EC-ARGUMENT-FUNCTION checking raises the condition (the declarative resumes). The non-integer arm (FACTORIAL(1.5)) is refused at compile time (COBOL1627). The existing case uses only 0, 1, 5."
 }

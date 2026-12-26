@@ -43,31 +43,6 @@ public static partial class CobolIntrinsics
         return NumericArguments.IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Tan(d) : TanReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
-    /// <summary>§2023:15.55 LOG of an exact wide argument: ln(1 + u) of the EXACT u = x − 1 within ½ of 1
-    /// (<see cref="NearOneWide"/>), the logarithm of the value elsewhere, where its relative error is the image's 10^−34.
-    /// <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
-    [GeneratedCodeCallable]
-    public static double LogWide(CobolWide? x, int scale) =>
-        x is not { } v ? double.NaN
-        : NearOneWide(v, scale, out double u) ? LogOnePlus(u) : Math.Log(v.ToDouble(scale));
-
-    /// <summary>§2023:15.56 LOG10 of an exact wide argument (<see cref="LogWide"/>'s formulation over log10). <c>null</c> = rejected by
-    /// §2023:15.56.3 r2.</summary>
-    [GeneratedCodeCallable]
-    public static double Log10Wide(CobolWide? x, int scale) =>
-        x is not { } v ? double.NaN
-        : NearOneWide(v, scale, out double u) ? Log10OnePlus(u) : Math.Log10(v.ToDouble(scale));
-
-    /// <summary>Whether x lies within ½ of 1 and, if so, <paramref name="u"/> = x − 1 formed on the EXACT wide value (the
-    /// alignment of 1 is exact: a value within ½ of 1 has at most 77 places) and only then narrowed.</summary>
-    private static bool NearOneWide(CobolWide v, int scale, out double u)
-    {
-        u = 0;
-        if (!(Math.Abs(v.ToDouble(scale) - 1) < 0.5)) return false;
-        u = CobolWide.Sub(v, CobolWide.Up(NumericArguments.OneWide, scale)).ToDouble(scale);
-        return true;
-    }
-
     /// <summary>§2023:15.8 ACOS of an exact wide argument (<see cref="Acos(CobolDec?)"/>'s half-angle identity over the EXACT wide
     /// 1 − |x|). <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
     [GeneratedCodeCallable]
@@ -88,15 +63,6 @@ public static partial class CobolIntrinsics
         double r = (HalfPiHi - AcosOfMagnitudeWide(v, scale)) + HalfPiLo;
         return v.Sign > 0 ? r : -r;
     }
-
-    /// <summary>§2023:15.34 EXP of an exact wide argument: the binary64 body for a value that is a binary64, the SDIDI body over the
-    /// image for another.</summary>
-    [GeneratedCodeCallable]
-    public static double ExpWide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp(d) : Exp(x.ToDec(scale));
-
-    /// <summary>§2023:15.35 EXP10 of an exact wide argument, as <see cref="ExpWide"/>.</summary>
-    [GeneratedCodeCallable]
-    public static double Exp10Wide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp10(d) : Exp10(x.ToDec(scale));
 
     private static double AcosOfMagnitudeWide(CobolWide v, int scale) =>
         AcosOfGap(CobolWide.Sub(CobolWide.Up(NumericArguments.OneWide, scale), CobolWide.Abs(v)).ToDouble(scale));

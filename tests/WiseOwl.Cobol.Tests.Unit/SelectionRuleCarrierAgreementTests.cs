@@ -25,7 +25,7 @@ public sealed class SelectionRuleCarrierAgreementTests
         Assert.Equal(2, CobolIntrinsics.OrdMaxAt(xs, s));              // the leftmost of the two 7s
         Assert.Equal((Int128)1, CobolIntrinsics.MinAt(0, store: false, xs, s));
         Assert.Equal(3, CobolIntrinsics.OrdMinAt(xs, s));
-        Assert.Equal((Int128)6, CobolIntrinsics.RangeScaled(xs));
+        Assert.Equal((Int128)6, StatisticalFunctions.RangeScaled(xs));
     }
 
     [Fact]

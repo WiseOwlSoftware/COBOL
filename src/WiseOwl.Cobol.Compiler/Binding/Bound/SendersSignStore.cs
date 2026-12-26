@@ -111,7 +111,7 @@ internal static class SendersSignStore
     /// the content of the argument-1 having the greatest value" (§2023:15.59.4 RV1; "the least value", §2023:15.63.4 RV1), and MEDIAN of an
     /// odd number of arguments ("the content of the argument whose value is the middle value", §2023:15.61.1). The content is the argument's, its sign included. Every other numeric function forms
     /// a value, whose zero is positive. The number of arguments an ALL subscript gives is the run time's
-    /// (<c>CobolIntrinsics.MedianExact</c> answers for both).</summary>
+    /// (<c>StatisticalFunctions.MedianExact</c> answers for both).</summary>
     public static bool ReturnsNegativeZeroContent(BoundIntrinsicCall call) =>
         (call.Sig.Name is "MAX" or "MIN"
             || call.Sig.Name is "MEDIAN" && (call.Args.Count % 2 != 0 || call.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })))

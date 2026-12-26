@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.56.3-1",
  "rule-digest": "1e30294dc327",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#MeanDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#MeanDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic",
  "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb62_standard_decimal_summing_family; conformance:cases/15.60.4-Returned-value-rule/arith_standard; conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form",
  "notes": "§2014:15.56.3 RV1. Arms: a) one occurrence: probe only (MEAN (7) is 7); b) two: pb62's MEAN= line would change; c) n: arith_standard's MEAN(1 1 2) test would print MEAN-EAE-DIFFERS. pb62 is accept from 2023 and passes at 2014."
 }

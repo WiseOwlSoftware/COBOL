@@ -96,8 +96,8 @@ public sealed class WideArgumentBodiesTests
             "Sin" => CobolIntrinsics.SinWide(x, scale),
             "Cos" => CobolIntrinsics.CosWide(x, scale),
             "Tan" => CobolIntrinsics.TanWide(x, scale),
-            "Log" => CobolIntrinsics.LogWide(x, scale),
-            "Log10" => CobolIntrinsics.Log10Wide(x, scale),
+            "Log" => NumericFunctions.LogWide(x, scale),
+            "Log10" => NumericFunctions.Log10Wide(x, scale),
             "Acos" => CobolIntrinsics.AcosWide(x, scale),
             "Asin" => CobolIntrinsics.AsinWide(x, scale),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such wide body"),
@@ -137,7 +137,7 @@ public sealed class WideArgumentBodiesTests
             Assert.Null(NumericArguments.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.NotNull(NumericArguments.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.True(double.IsNaN(CobolIntrinsics.AcosWide(null, 45)));
-            Assert.True(double.IsNaN(CobolIntrinsics.LogWide(null, 45)));
+            Assert.True(double.IsNaN(NumericFunctions.LogWide(null, 45)));
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
                 NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
@@ -147,7 +147,7 @@ public sealed class WideArgumentBodiesTests
 
     private static void MeanIs(string sig, int exp, CobolRounding mode, int scale, params string[] values)
     {
-        CobolDec mean = CobolIntrinsics.MeanWide(mode, scale, values.Select(W).ToArray());
+        CobolDec mean = StatisticalFunctions.MeanWide(mode, scale, values.Select(W).ToArray());
         Assert.Equal(Int128.Parse(sig), mean.Sig);
         Assert.Equal(exp, mean.Exp);
     }
@@ -194,8 +194,8 @@ public sealed class WideArgumentBodiesTests
         foreach (string[] list in lists)
         foreach (int scale in new[] { 0, 3, 17 })
         {
-            CobolDec wide = CobolIntrinsics.MeanWide(mode, scale, list.Select(W).ToArray());
-            CobolDec sdidi = CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(mode), list.Select(v => new CobolDec(Int128.Parse(v), -scale)).ToArray());
+            CobolDec wide = StatisticalFunctions.MeanWide(mode, scale, list.Select(W).ToArray());
+            CobolDec sdidi = StatisticalFunctions.MeanDec(DecArithmetic.Sdidi(mode), list.Select(v => new CobolDec(Int128.Parse(v), -scale)).ToArray());
             Assert.True(wide.Sig == sdidi.Sig && wide.Exp == sdidi.Exp,
                 $"MEAN ({string.Join(' ', list)}) at scale {scale}, {mode}: wide {wide.Sig}E{wide.Exp}, SDIDI {sdidi.Sig}E{sdidi.Exp}");
         }
@@ -208,8 +208,8 @@ public sealed class WideArgumentBodiesTests
     {
         const string N = "998999999999999998002000000000000000999";
         Assert.Equal("EC-SIZE-TRUNCATION",
-            Assert.Throws<CobolSizeError>(() => CobolIntrinsics.MeanWide(CobolRounding.Prohibited, 0, W(N), W("1"))).EcName);
-        CobolDec exact = CobolIntrinsics.MeanWide(CobolRounding.Prohibited, 0, W("3" + new string('0', 40)), W("1" + new string('0', 40)));
+            Assert.Throws<CobolSizeError>(() => StatisticalFunctions.MeanWide(CobolRounding.Prohibited, 0, W(N), W("1"))).EcName);
+        CobolDec exact = StatisticalFunctions.MeanWide(CobolRounding.Prohibited, 0, W("3" + new string('0', 40)), W("1" + new string('0', 40)));
         Assert.Equal(Int128.Parse("2000000000000000000000000000000000"), exact.Sig);
         Assert.Equal(7, exact.Exp);
     }
@@ -217,5 +217,5 @@ public sealed class WideArgumentBodiesTests
     /// <summary>An empty argument list invents no value (§2023:15.3 requires at least one argument).</summary>
     [Fact]
     public void MeanOfNothing_IsRefused() =>
-        Assert.ThrowsAny<Exception>(() => CobolIntrinsics.MeanWide(CobolRounding.NearestAwayFromZero, 0));
+        Assert.ThrowsAny<Exception>(() => StatisticalFunctions.MeanWide(CobolRounding.NearestAwayFromZero, 0));
 }

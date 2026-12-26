@@ -756,11 +756,11 @@ public readonly struct CobolExact
 
     /// <summary>The truncated remainder (<c>REM</c>) or the floored modulus (<c>MOD</c>) of two exact values past the wide form, exact
     /// (<see cref="CobolBig.Remainder"/>) at their larger scale; the caller owns the zero-divisor rule. Over an infinity or a NaN it is the
-    /// binary64 remainder the item holding it has (<see cref="CobolIntrinsics.RemReal"/>); a MOD never meets one, because its arguments are
+    /// binary64 remainder the item holding it has (<see cref="NumericFunctions.RemReal"/>); a MOD never meets one, because its arguments are
     /// integers (<see cref="NumericArguments.IntegerArgExact"/>).</summary>
     internal static CobolExact Remainder(CobolExact a, CobolExact b, bool floored) =>
         a.IsNonFinite(out _) || b.IsNonFinite(out _)
-            ? FromBinary64(CobolIntrinsics.RemReal(a.AsBinary64(), b.AsBinary64()))
+            ? FromBinary64(NumericFunctions.RemReal(a.AsBinary64(), b.AsBinary64()))
             : Of(CobolBig.Remainder(a.AsBig(), b.AsBig(), floored), 0);
 
     /// <summary>The integer part of an arbitrary-precision value (truncation toward zero, or the floor) held at precision 0, and whether

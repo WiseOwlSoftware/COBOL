@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.31.3-1",
  "rule-digest": "ef140ee09431",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#InBinary64Range; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Exp; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#InBinary64Range; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae; conformance:cases/15.34-EXP/AR-15_34_3-1; conformance:cases/15.34.4-Returned-value-rules/pb1566_exp_result_range; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4623_function_overflow_alone_and_beside_operator",
  "notes": "§2014:15.31.3 RV1. Under STANDARD-DECIMAL, EXP(2) = E ** 2 (EXP-EAE=EQ would become NE for a binary64 EXP); native arm: the value bounds of AR-15_34_3-1."
 }

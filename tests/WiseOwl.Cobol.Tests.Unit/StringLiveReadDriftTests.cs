@@ -205,7 +205,7 @@ public sealed class StringLiveReadDriftTests
         string cs = EmitCSharp(Program(data, """STRING "XY" DELIMITED BY SIZE FUNCTION CHAR(FUNCTION INTEGER(FUNCTION RANDOM(CNT) * 9) + 66) DELIMITED BY SIZE INTO REC END-STRING"""));
         Assert.Equal(1, Stores(cs));
         Assert.DoesNotMatch(Reread, cs);
-        Assert.Single(Regex.Matches(cs, @"CobolIntrinsics\.Random\("));
+        Assert.Single(Regex.Matches(cs, @"NumericFunctions\.Random\("));
     }
 
     [Fact]

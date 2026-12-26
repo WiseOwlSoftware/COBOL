@@ -137,8 +137,8 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             return subsidiary;
         if (subsidiary.Real || subsidiary.Wide)
             throw new InvalidOperationException("DIVIDE REMAINDER: a subsidiary quotient on a binary64 or wide carrier for a fixed-point identifier-3");
-        var abs = subsidiary.Exact ? B.Call(RuntimeRefs.CobolIntrinsics.AbsExact, null, subsidiary.Node)
-            : subsidiary.Dec ? B.Call(RuntimeRefs.CobolIntrinsics.AbsDec, null, subsidiary.Node)
+        var abs = subsidiary.Exact ? B.Call(RuntimeRefs.NumericFunctions.AbsExact, null, subsidiary.Node)
+            : subsidiary.Dec ? B.Call(RuntimeRefs.NumericFunctions.AbsDec, null, subsidiary.Node)
             : B.Call(RuntimeRefs.Int128.Abs, null, subsidiary.Node);
         return subsidiary with { Node = abs };
     }

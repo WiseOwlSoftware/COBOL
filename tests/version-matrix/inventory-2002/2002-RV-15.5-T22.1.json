@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.1",
  "rule-digest": "d94bda0f893d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#AbsScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#AbsScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_1",
  "notes": "§2002:15.6 (checked): ABS returns the absolute value. Case compares ABS(-7)=7 and ABS(S9V9 -2.5)=2.5 in IF (no unsigned-receiver MOVE), so an identity ABS would print BAD; passes at --std 2002. Unsigned operand passes through, signed goes through AbsScaled."
 }

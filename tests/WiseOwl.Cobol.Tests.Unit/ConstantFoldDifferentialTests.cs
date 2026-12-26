@@ -191,7 +191,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
         Assert.True(folded.Ok && baseline.Ok, $"{call}: {folded.Detail} / {baseline.Detail}");
         Assert.Equal(baseline.Stdout, folded.Stdout);
-        string[] bodies = ["CobolIntrinsics.", "CobolDate.", "FunctionValueField."];
+        string[] bodies = ["Functions.", "CobolIntrinsics.", "CobolDate.", "FunctionValueField."];
         string foldedCs = File.ReadAllText(folded.GeneratedCs), baselineCs = File.ReadAllText(baseline.GeneratedCs);
         Assert.Contains(bodies, b => baselineCs.Contains(b, StringComparison.Ordinal));
         Assert.DoesNotContain(bodies, b => foldedCs.Contains(b, StringComparison.Ordinal));
@@ -200,17 +200,17 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     /// <summary>The calls that must not fold, the ones whose value is the run's: they keep their runtime body (the clock, the random sequence, the
     /// last exception) or raise (an argument error), at any value of the constants.</summary>
     [Theory]
-    [InlineData(2023, "FUNCTION RANDOM(5)", "CobolIntrinsics.Random")]
+    [InlineData(2023, "FUNCTION RANDOM(5)", "NumericFunctions.Random")]
     [InlineData(2023, "FUNCTION LENGTH(FUNCTION CURRENT-DATE)", "CobolDate.CurrentDate")]
     [InlineData(2023, "FUNCTION EXCEPTION-STATUS", "EcFunctions.Status")]
     [InlineData(2023, "FUNCTION YEAR-TO-YYYY(24)", "CobolDate.YearToYyyy")]
-    [InlineData(2023, "FUNCTION SQRT(-1)", "CobolIntrinsics.Sqrt")]
+    [InlineData(2023, "FUNCTION SQRT(-1)", "NumericFunctions.Sqrt")]
     [InlineData(2023, "FUNCTION SIN(1.5)", "CobolIntrinsics.Sin")]
     [InlineData(2023, "FUNCTION SIN(FUNCTION PI)", "CobolIntrinsics.Sin")]
-    [InlineData(2023, "FUNCTION LOG(2)", "CobolIntrinsics.Log")]
-    [InlineData(2023, "FUNCTION EXP(1.5E0)", "CobolIntrinsics.Exp")]
-    [InlineData(2023, "FUNCTION MOD(5, 0)", "CobolIntrinsics.Mod")]
-    [InlineData(2023, "FUNCTION FACTORIAL(-1)", "CobolIntrinsics.Factorial")]
+    [InlineData(2023, "FUNCTION LOG(2)", "NumericFunctions.Log")]
+    [InlineData(2023, "FUNCTION EXP(1.5E0)", "NumericFunctions.Exp")]
+    [InlineData(2023, "FUNCTION MOD(5, 0)", "NumericFunctions.Mod")]
+    [InlineData(2023, "FUNCTION FACTORIAL(-1)", "NumericFunctions.Factorial")]
     [InlineData(2023, "FUNCTION CHAR(0)", "CobolIntrinsics.Char")]
     [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20230229)", "CobolDate.IntegerOfDate")]
     public void AValueTheRunFixes_IsNotFolded(int edition, string call, string body)

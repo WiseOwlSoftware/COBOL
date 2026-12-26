@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.61.2-2",
  "rule-digest": "5bbd72eaacb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.PresentValueDomain",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/FinancialFunctions.cs#FinancialFunctions.PresentValueDomain",
  "test-ref": "conformance:cases/15.8.3-Argument-rules/pb952_argument_domain_bound_adjacent; conformance:cases/15.61@2002-PRESENT-VALUE-FUNCTION/2002-AR-15_61_2-2",
  "notes": "§2002:15.61.2 AR2 \"greater than -1\". pb952_argument_domain_bound_adjacent (accept 2002, passes with .out), EC-ARGUMENT-FUNCTION checking on: PRESENT-VALUE with -1 and the table (ALL) form with -1 raise (declarative runs); -0.999...9 (inside) does not. 2002-AR-15_61_2-2 passes (-0.5, 1, 0 all give 100). The -1 raise would vanish if the bound were ignored. PresentValueDomain is the one raise site; the exception is EC-ARGUMENT-FUNCTION per §2002:15.2."
 }

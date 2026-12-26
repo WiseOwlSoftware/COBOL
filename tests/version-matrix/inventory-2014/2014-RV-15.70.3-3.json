@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.70.3-3",
  "rule-digest": "09c124f9933a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Random",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb636_random_total_seed; unit:RandomSeedSubsetTests.Seeds_0_Through_65535_YieldPairwiseDistinctSequences",
  "notes": "§2014:15.70.3 RV3: the subset is specified in the user documentation (2014-DOC-A.1-126) and covers 0..65535; the unit test compares every seed (it calls the runtime directly, which has no edition arm) and pb636 T5 separates seeds 0 and 32767 in a program accepted at 2014. PASS at 2014."
 }
