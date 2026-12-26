@@ -34,6 +34,13 @@ public sealed class StorageCell
     /// <summary>The number of character positions of the area.</summary>
     internal int Length => _area.Length;
 
+    /// <summary>Extend the area to <paramref name="width"/> positions: the new ones hold what <paramref name="image"/> has there, the others keep their content.</summary>
+    internal void Widen(int width, string image)
+    {
+        string held = Ref;
+        Ref = string.Concat(held, image.AsSpan(Math.Min(held.Length, image.Length))).PadRight(width);
+    }
+
     /// <summary>The characters of a view (<see cref="CharacterArea.Window"/>).</summary>
     [GeneratedCodeCallable]
     public string Window(int leftmost, int length)

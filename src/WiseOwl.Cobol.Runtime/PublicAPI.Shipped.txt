@@ -1075,7 +1075,7 @@ WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.init -> void
 WiseOwl.Cobol.Runtime.ExternalStore
 WiseOwl.Cobol.Runtime.ExternalSwitches
 WiseOwl.Cobol.Runtime.ExternalTable
-WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
+WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks gate) -> void
 WiseOwl.Cobol.Runtime.ExternalTable.ExternalTable() -> void
@@ -3126,7 +3126,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakePropagatedObject(out 
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakeRaisedPropagation(string! activatorChecking, out string! name, out bool fatal) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator !=(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
-static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
+static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, int selfMask) -> void
 static WiseOwl.Cobol.Runtime.ExternalStore.DescribeAtMethodActivation(string! describer, System.Action<int>! describe, int selfMask) -> void
