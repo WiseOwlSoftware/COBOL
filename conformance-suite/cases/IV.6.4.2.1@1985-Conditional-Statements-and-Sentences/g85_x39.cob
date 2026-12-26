@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_x39
-      *> rules: [1985-GR-IV.6.4.2.1.1-4, 1985-GR-IV.6.4.2.1.1.1-2]
+      *> rules: [1985-GR-IV.6.4.2.1.1-4, 1985-GR-IV.6.4.2.1.1.1-2,
+      *>    1985-GR-IX.4.3.4-8]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

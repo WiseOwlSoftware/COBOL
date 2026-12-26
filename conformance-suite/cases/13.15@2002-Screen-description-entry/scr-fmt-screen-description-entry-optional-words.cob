@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: scr-fmt-screen-description-entry-optional-words
-*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2]
+*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2,
+*>    2002-GR-13.16.14.3-15, 2014-GR-13.18.14.3-15, GR-13.18.14.4-15,
+*>    2002-GR-13.16.33.3-12, 2014-GR-13.18.35.3-12, GR-13.18.35.4-12]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry-optional-words.in

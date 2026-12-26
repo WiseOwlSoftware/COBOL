@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rw85-page-footing-second-line-past-the-page-control
-      *> rules: [1985-GR-XIII.3.10.9-2]
+      *> rules: [1985-GR-XIII.3.10.9-2, 1985-GR-XIII.3.10.9-5]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

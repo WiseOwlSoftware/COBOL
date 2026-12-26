@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w85_l1_open_optional_input_absent
       *> rules: [1985-GR-VII.4.3.4-13, 1985-GR-VIII.4.4.4-9,
-      *>    2002-GR-9.1.12.1-4, 2002-GR-9.1.12.3-1, 2002-GR-14.8.26.3-2]
+      *>    2002-GR-9.1.12.1-4, 2002-GR-9.1.12.3-1, 2002-GR-14.8.26.3-2,
+      *>    1985-GR-IX.1.3.4-L2.1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

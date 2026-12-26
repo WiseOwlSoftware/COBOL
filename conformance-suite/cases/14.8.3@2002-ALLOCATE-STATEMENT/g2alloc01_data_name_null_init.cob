@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2alloc01_data_name_null_init
-      *> rules: [2002-GR-14.8.3.3-9, 2014-GR-14.9.3.3-9, GR-14.9.3.4-9]
+      *> rules: [2002-GR-14.8.3.3-9, 2014-GR-14.9.3.3-9, GR-14.9.3.4-9,
+      *>    2002-FMT-14.8.3.1, 2014-FMT-14.9.3.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7198_report_file_value_of_85
-      *> rules: [1985-FMT-XIII.3.2.2]
+      *> rules: [1985-FMT-XIII.3.2.2, 1985-FMT-X.4.2.2]
       *> accept: [85]
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-15
       *> rules: [2002-GR-7.1.2.3-15,
-      *>    2014-GR-7.2.2.3-14]
+      *>    2014-GR-7.2.2.3-14, 2002-GR-7.1.2.3-10]
       *> accept: [2002, 2014]
       *> files: [MSGTXT.cpy]
       *> source-format: fixed
