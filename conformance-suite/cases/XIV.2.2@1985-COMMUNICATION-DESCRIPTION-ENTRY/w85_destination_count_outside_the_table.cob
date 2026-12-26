@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_destination_count_outside_the_table
-      *> rules: [1985-GR-XIV.2.2.4-17, 1985-FMT-XIV.2.2.2]
+      *> rules: [1985-GR-XIV.2.2.4-17, 1985-FMT-XIV.2.2.2,
+      *>    1985-SR-XIV.2.2.3-13]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
@@ -18,6 +19,10 @@
       *> before each statement. A compiler whose PURGE or DISABLE
       *> leaves the keys alone shows XX or 999; one that takes the
       *> whole table shows 111.
+      *> §1985:XIV.2.2.3 SR13: "In level 2, there is no restriction on
+      *> the value of the data item referenced by data-name-1." A
+      *> compiler that holds the count to the 1 of level 1 answers the
+      *> counts of 2 and 3 with status 30.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDSTO85.
        DATA DIVISION.
