@@ -8,24 +8,27 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The screen-names a statement of the source element being parsed can write, kept by the parser as it reads each screen
-/// description entry. A data division precedes its procedure division, so a screen-name is here by the time a statement
-/// names it. <see cref="ConditionalPhraseAssociation"/> asks it which format an ACCEPT or DISPLAY statement is written in:
+/// The names of the data divisions being parsed, screen-names and the others, kept by the parser as it reads each entry: which
+/// word a statement of the source element being parsed writes as a screen-name. A data division precedes its procedure division, so
+/// a name is here by the time a statement writes it. <see cref="ConditionalPhraseAssociation"/> asks it which format an ACCEPT or DISPLAY statement is written in:
 /// the screen format writes <c>screen-name-1</c> where the device format writes <c>identifier-1</c>
 /// (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), and only the screen format prints the exception phrases.
 /// <para>A source element can write the screen-names of its own screen section; a contained program also those of the
 /// GLOBAL screen records of the programs that contain it ("All data-names and screen-names subordinate to a global name
 /// are global names", §2023:8.4.6.2.2); a method also those of its factory or instance definition, which is where a class
 /// has its screen section ("only in a factory definition or an instance definition, but not in a method definition",
-/// §2023:13.9.3 SR1). This is the scope <c>DataNames.DeclaresScreenName</c> answers for in the binder.</para>
+/// §2023:13.9.3 SR1). A name declared nearer hides one declared farther out, whatever the two name: "If the name is declared in
+/// source element B, the item in source element B is the referenced item" (§2023:8.4.6.2.1 GR3a). This is the scope
+/// <c>SymbolTable.WritesScreenName</c> answers for in the binder.</para>
 /// </summary>
 public sealed class ScreenNameScopes
 {
-    /// <summary>One source element: the names its screen section declares, those of them in a GLOBAL record, and whether its
-    /// names reach the elements it contains without GLOBAL (a factory or instance definition, for its methods).</summary>
+    /// <summary>One source element: the names its data division declares, the screen-names among them, those that are global, and
+    /// whether its names reach the elements it contains without GLOBAL (a factory or instance definition, for its methods).</summary>
     private sealed class Scope(bool reachesMembers)
     {
         public HashSet<string> Names { get; } = new(CobolNames.Comparer);
+        public HashSet<string> Screens { get; } = new(CobolNames.Comparer);
         public HashSet<string> Global { get; } = new(CobolNames.Comparer);
         public bool ReachesMembers => reachesMembers;
 
@@ -33,7 +36,14 @@ public sealed class ScreenNameScopes
         public bool InGlobalRecord { get; set; }
 
         /// <summary>Whether an entry of this element's screen section has been read.</summary>
-        public bool HasEntry { get; set; }
+        public bool HasScreenEntry { get; set; }
+
+        /// <summary>Enters <paramref name="name"/>, global when the record it belongs to is.</summary>
+        public void Add(string name)
+        {
+            Names.Add(name);
+            if (InGlobalRecord) Global.Add(name);
+        }
     }
 
     private readonly List<Scope> _open = [];
@@ -53,6 +63,30 @@ public sealed class ScreenNameScopes
         if (_open.Count > 0) _open.RemoveAt(_open.Count - 1);
     }
 
+    /// <summary>The parser read <paramref name="entry"/>, a data description entry. A record begins at level 1 or 77 and is global when
+    /// that entry has the GLOBAL clause, or the file description entry it stands under has ("All data-names and screen-names subordinate
+    /// to a global name are global names", §2023:8.4.6.2.2).</summary>
+    public void Declare(Core.DataDescriptionEntryContext entry)
+    {
+        if (_open.Count == 0) return;
+        var scope = _open[^1];
+        var body = entry.dataDescriptionBody();
+        if (entry.levelNumber().Value() is 1 or 77)
+            scope.InGlobalRecord = body?.constantEntryBody()?.globalClause() is not null
+                || Any(body?.dataDescriptionClauses()?.dataDescriptionClause(), static clause => clause.globalClause() is not null)
+                || entry.Parent is Core.FileDescriptionEntryContext file
+                    && Any(file.fileDescriptionClauses()?.fileDescriptionClause(), static clause => clause.globalClause() is not null);
+        if (entry.dataName().NameOrNull() is { } name) scope.Add(name);
+    }
+
+    /// <summary>The parser read <paramref name="entry"/>, a constant entry of the report or the screen section.</summary>
+    public void Declare(Core.ConstantEntryContext entry)
+    {
+        if (_open.Count == 0 || entry.dataName().NameOrNull() is not { } name) return;
+        _open[^1].Names.Add(name);
+        if (entry.constantEntryBody()?.globalClause() is not null) _open[^1].Global.Add(name);
+    }
+
     /// <summary>The parser read <paramref name="entry"/>. A screen record begins at the section's first entry and at each
     /// entry of level 1, as <c>ScreenSectionBinder</c> cuts the section, and is GLOBAL when that entry has the clause: "If the
     /// GLOBAL clause is specified, the screen-name format of the entry-name clause shall be specified and level-number shall
@@ -62,29 +96,31 @@ public sealed class ScreenNameScopes
         if (_open.Count == 0) return;
         var scope = _open[^1];
         string? name = entry.dataName().NameOrNull();
-        if (!scope.HasEntry || entry.levelNumber().Value() == 1)
-            scope.InGlobalRecord = entry.levelNumber().Value() == 1 && name is not null && WritesGlobal(entry);
-        scope.HasEntry = true;
+        if (!scope.HasScreenEntry || entry.levelNumber().Value() == 1)
+            scope.InGlobalRecord = entry.levelNumber().Value() == 1 && name is not null
+                && Any(entry.screenDescriptionBody()?.screenClause(), static clause => clause.globalClause() is not null);
+        scope.HasScreenEntry = true;
         if (name is null) return;
-        scope.Names.Add(name);
-        if (scope.InGlobalRecord) scope.Global.Add(name);
+        scope.Screens.Add(name);
+        scope.Add(name);
     }
 
-    private static bool WritesGlobal(Core.ScreenDescriptionEntryContext entry)
-    {
-        if (entry.screenDescriptionBody()?.screenClause() is { } clauses)
-            foreach (var clause in clauses)
-                if (clause.globalClause() is not null) return true;
-        return false;
-    }
+    private static bool Any<T>(T[]? clauses, Predicate<T> writes) => clauses is not null && Array.Exists(clauses, writes);
 
-    /// <summary>Whether a statement of the source element being parsed can write <paramref name="word"/> as a screen-name.</summary>
-    public bool Declares(string word)
+    /// <summary>Whether <paramref name="reference"/>, written in the source element being parsed, names a screen item: the nearest source
+    /// element that declares its name and every qualifier it writes declares the name in its screen section.</summary>
+    public bool Names(Core.DataReferenceContext reference)
     {
+        if (reference.cobolWord()?.GetText() is not { } word) return false;
         for (int i = _open.Count - 1; i >= 0; i--)
         {
             var scope = _open[i];
-            if ((i == _open.Count - 1 || scope.ReachesMembers ? scope.Names : scope.Global).Contains(word)) return true;
+            var visible = i == _open.Count - 1 || scope.ReachesMembers ? scope.Names : scope.Global;
+            if (!visible.Contains(word)) continue;
+            bool reached = true;
+            foreach (var suffix in reference.dataReferenceSuffix())
+                if (suffix.qualification()?.cobolWord()?.GetText() is { } qualifier && !scope.Names.Contains(qualifier)) reached = false;
+            if (reached) return scope.Screens.Contains(word);
         }
         return false;
     }

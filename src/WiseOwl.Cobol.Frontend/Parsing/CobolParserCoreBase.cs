@@ -83,11 +83,16 @@ public closed class CobolParserCoreBase : Parser
         try { ContextWords.HoldNameToItsFormat(); }
         finally { base.ExitRule(); }   // a refusal of the speculative pass is thrown, and each rule it leaves still ends
         _limits.Exit(rule);
-        if (rule is CobolParserCore.ScreenDescriptionEntryContext entry) _screenNames.Declare(entry);
-        else if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit();
+        switch (rule)
+        {
+            case CobolParserCore.DataDescriptionEntryContext data: _screenNames.Declare(data); break;
+            case CobolParserCore.ScreenDescriptionEntryContext screen: _screenNames.Declare(screen); break;
+            case CobolParserCore.ConstantEntryContext constant: _screenNames.Declare(constant); break;
+            default: if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit(); break;
+        }
     }
 
-    /// <summary>The screen-names a statement of the source element being parsed can write: each screen description entry is
+    /// <summary>The screen-names a statement of the source element being parsed can write: each entry of a data division is
     /// recorded as its rule ends, and a rule ends only in the parse itself, never during prediction. The conditional
     /// phrases read it (<see cref="EditionWordPredicates.conditionalPhraseAssociates"/>).</summary>
     internal ScreenNameScopes ScreenNames => _screenNames;

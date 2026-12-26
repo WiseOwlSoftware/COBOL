@@ -215,12 +215,26 @@ public sealed class SymbolTable
     /// source element A if the name is declared in source element A. 2. The item in the containing source element if the name is not
     /// declared in source element A and is declared in the source element containing source element A." Every class table asks it at its
     /// own lookup (the constant-names, symbolic-characters, file-names, report-names, type-names, index-names, CAPACITY registers,
-    /// record-key-names and data-names here, a container's sum counter in <c>CounterResolver</c>, a GLOBAL screen in <c>ScreenNames</c>),
+    /// record-key-names and data-names here, a container's sum counter in <c>CounterResolver</c>, a GLOBAL screen in <see cref="WritesScreenName"/>),
     /// so the answer never depends on when it is asked: an entry of this element still to bind declares its name already
     /// (<see cref="Words"/>). At EQUAL depth nothing is nearer and the asking class keeps the reference. A METHOD's own names are the one
     /// tier nearer still, asked at reference time (<see cref="OoDataBinder.ActiveMethodDeclares"/>).</summary>
     internal bool NearerNameHides(string name, IReadOnlyList<string> qualifiers, int depth) =>
         NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All);
+
+    /// <summary>Whether a reference of this element writes <paramref name="name"/>, reached by <paramref name="qualifiers"/>, as a
+    /// screen-name: a screen section it can name declares the word, and no nearer declaration of any class takes the reference
+    /// (<see cref="NearerNameHides"/>; a method's own names are nearer than its definition's screen section). A name whose screen entry
+    /// was refused is bound to no record and still is one.</summary>
+    internal bool WritesScreenName(string name, IReadOnlyList<string> qualifiers) =>
+        DataNames.DeclaresScreenName(name) && !_data.Oo.ActiveMethodDeclares(name)
+        && !(ScreenSection.ScreenNames.NearestDepth(_data.State.Screens, name, qualifiers) is { } depth
+            && NearerNameHides(name, qualifiers, depth));
+
+    /// <summary>The screen items a reference of this element names (<see cref="ScreenSection.ScreenNames.Resolve"/>), none when the word
+    /// is not written as a screen-name here (<see cref="WritesScreenName"/>).</summary>
+    internal IReadOnlyList<Bound.Screens.ScreenItemModel> ScreenItemsNamed(string name, IReadOnlyList<string> qualifiers) =>
+        WritesScreenName(name, qualifiers) ? ScreenSection.ScreenNames.Resolve(_data.State.Screens, name, qualifiers) : [];
 
     /// <summary>Makes one container GLOBAL item (no recursion: <c>DataBinder.InheritGlobalSubtree</c> walks the subtree) visible here,
     /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it
