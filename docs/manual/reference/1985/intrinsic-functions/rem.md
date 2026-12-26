@@ -105,7 +105,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
@@ -113,4 +113,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_bf41_02`
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f37_07`
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f39_02`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-rem-of-integers-as-an-integer`
 <!-- /generated:proven-by -->
