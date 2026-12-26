@@ -425,7 +425,8 @@ predicate and one action, `gatedDeclaration`. The procedure-name references are 
  because they are the slot a statement reading competes for: RECEIVE, SEND and VALIDATE begin
 statements, so without the arm `PERFORM RECEIVE.` parsed as an inline PERFORM whose RECEIVE statement refused the
 period and `GO TO SEND.` as the 1985 target-less GO TO followed by a SEND statement, a COBOL0001 at the period that
-never named the word. The full-context prediction still prefers every reading that parses (the inline PERFORM is the
+never named the word. (A name reading that parses only because a PERFORM around it is not closed is taken back:
+`InlinePerformReading`, in the recovery rules below.) The full-context prediction still prefers every reading that parses (the inline PERFORM is the
 earlier alternative), and the only procedure-name lists — GO TO … DEPENDING's, ALTER's entries — end at a keyword
 (DEPENDING, TO) no statement's verb can supply, so neither list can absorb the next statement's leading verb, the
 risk that keeps the arm off the reference slots. A data or file REFERENCE keeps no arm: its error falls AT the
@@ -1814,8 +1815,14 @@ target:
   parenthesis would lose the rest of the statement, and with it the terminators and the WHEN phrases of the statements around it.
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb** (kb/Work PB9222). The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
-  requirement from the ATN, so a statement whose terminator stands in brackets is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
+  requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
+  the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
+- ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word** (kb/Work PB8562). `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
+  not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. After such a pass
+  `InlinePerformReading` makes the verb a `PERFORM_INLINE`, a virtual token only the inline alternative of `performStatement` takes, and `ReservationGateRewriter.ParseToFixpoint` parses again: the outer PERFORM draws its COBOL2996.
+  The grammar decides (the inline alternative takes the word and the token after it); a word the program gives to a paragraph or section stays the procedure-name, for the funnel's COBOL0901. A predicate on the
+  alternatives cannot do this: the decision of the enclosing PERFORM looks past the inner one and evaluates no predicate there.
 - ⛔ **The token that ends an empty required block is never deleted** (ISO §2023:5.2.6.2, §2023:5.2.6.3).
   `SingleTokenDeletion` declines when `OffendingPosition.EmptyBlockOwner()` names an owner at the token (one statement
   written there would let it follow: the owner's END-x or next WHEN/FINALLY phrase). Deleting it because the token after
