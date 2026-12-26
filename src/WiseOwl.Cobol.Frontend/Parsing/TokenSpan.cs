@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// only the default channel, so a token's neighbour, as the grammar sees it, is the next default-channel token; and a
 /// sentence, as the grammar reads it, is the default-channel tokens from its first token through its separator period, the
 /// <c>DOT</c> token the <c>sentence</c> rule ends at (<see cref="EndsSentence"/>). Every speculative re-read of a sentence
-/// (<see cref="CobolParserCoreBase"/>'s reserved-word and statement readings), every look at a neighbouring token
+/// (<see cref="SpeculativeReadings"/>, <see cref="ProcedureNameReadings"/>), every look at a neighbouring token
 /// (<see cref="CobolErrorStrategy"/>, <see cref="ConditionalPhraseAssociation"/>) and the embedded-block scan
 /// (<see cref="EmbeddedBlockReading"/>) asks here, so a change to what ends a sentence is made once and every reading
 /// judges the span the parse reads.
@@ -25,6 +25,16 @@ internal static class TokenSpan
     /// <summary>The last default-channel token before the stream index <paramref name="index"/>, or null at the stream's
     /// start.</summary>
     public static IToken? PreviousDefault(ITokenStream stream, int index) => Neighbour(stream, index, -1);
+
+    /// <summary>The last default-channel token before the stream index <paramref name="index"/> that the source WROTE, one of a
+    /// nonempty extent, or null at the stream's start. A virtual separator period (<see cref="MissingPeriodStream"/>) is a token
+    /// of the parse and no text of the source, so a note about the text beside a syntax error looks past it.</summary>
+    public static IToken? PreviousWritten(ITokenStream stream, int index)
+    {
+        var token = PreviousDefault(stream, index);
+        while (token is not null && token.StopIndex < token.StartIndex) token = PreviousDefault(stream, token.TokenIndex);
+        return token;
+    }
 
     private static IToken? Neighbour(ITokenStream stream, int index, int step)
     {
