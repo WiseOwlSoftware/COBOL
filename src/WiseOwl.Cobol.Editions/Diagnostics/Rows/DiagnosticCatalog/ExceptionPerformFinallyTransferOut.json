@@ -9,7 +9,6 @@
     "control out of the PERFORM statement within imperative-statement-5.\" EXIT PERFORM is the way to leave the ",
     "FINALLY phrase early."
   ],
-  "citation": "ISO §2023:14.9.28.4 GR16",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL2927 — a statement that transfers control OUT of an exception-checking (Format-3) PERFORM is",
@@ -20,5 +19,22 @@
     "It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.",
     "<para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to \"an",
     "implicit CONTINUE statement following the END-PERFORM\".</para>"
+  ],
+  "arms": [
+    {
+      "name": "TransfersControlOutPerformStatementWritten",
+      "template": [
+        "'{0}' transfers control out of the PERFORM statement, and it is written in the FINALLY phrase ",
+        "(imperative-statement-5) of an exception-checking PERFORM ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.4 GR16",
+          "later": "§2023:14.9.28.4 GR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

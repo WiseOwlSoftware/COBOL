@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `redefines-pointer-object`
-- **Rule:** ISO [§2023:13.18.44.3 SR12](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr12)/SR14
+- **Rule:** ISO [§2023:13.18.44.3 SR12](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr12), SR14
 - **At `--std 85`:** Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 ISO [§2023:13.18.44.3](../../../standard/2023/clause-13-18-44/#13-18-44-3) syntax rule 12: "The REDEFINES clause shall not be specified for a data item of class object, message-tag, or pointer or a strongly-typed group item"; syntax rule 14: "Data-name-2 shall not be of class object, message-tag, or pointer, a strongly-typed group item, or an item subordinate to a strongly-typed group item."

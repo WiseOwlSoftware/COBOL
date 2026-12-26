@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-reset-level`
-- **Rule:** ISO [§2023:13.18.54.3 SR8](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr8); [§1985:XIII.3.19.3 SR4](../../../standard/1985/section-xiii/#xiii-3-19-3-sr4)
+- **Rule:** ISO [§2023:13.18.54.3 SR8](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr8) / [§1985:XIII.3.19.3 SR4](../../../standard/1985/section-xiii/#xiii-3-19-3-sr4)
 
 A RESET ON operand is at a control level the SUM clause's control footing may not reset on: the footing's level of control shall be a lower level than that of data-name-3 ([§2023:13.18.54.3 SR8](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr8)), and FINAL is not data-name-3; in COBOL-85 data-name-2 must not be a lower level control than the associated control ([§1985:XIII.3.19.3 SR4](../../../standard/1985/section-xiii/#xiii-3-19-3-sr4)).
 <!-- /generated:summary -->

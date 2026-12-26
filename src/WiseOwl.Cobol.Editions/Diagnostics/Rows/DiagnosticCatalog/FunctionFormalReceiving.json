@@ -12,7 +12,6 @@
     "or RECORD … DEPENDING ON item an input-output statement stores into, the subject of a VALIDATE-STATUS clause, a ",
     "control data item of a report with a control footing. Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter."
   ],
-  "citation": "ISO §2023:13.7.3 SR5",
   "no1985Reason": "No1985Function",
   "doc": [
     "COBOL2747 — a formal parameter of a FUNCTION is used as a receiving operand. ISO",
@@ -21,5 +20,19 @@
     "statement writes and of every one it refers to implicitly. The parameter is barred in any reference form (whole, or a reference-modified part); an",
     "item subordinate to a group parameter is not \"a formal parameter\" (the same clause's SR4 b) says \"subordinate to\"",
     "when it means it), and the function's RETURNING item stays a legal receiver."
+  ],
+  "arms": [
+    {
+      "name": "FormalParameterFunctionNotUsedReceiving",
+      "template": "'{0}' is a formal parameter of this function and shall not be used as a receiving operand ({rule0}); {1}",
+      "citations": [
+        {
+          "y1985": "§2002:13.6.2 SR5",
+          "later": "§2023:13.7.3 SR5",
+          "y2002": "§2002:13.6.2 SR5",
+          "y2014": "§2014:13.7.2 SR5"
+        }
+      ]
+    }
   ]
 }

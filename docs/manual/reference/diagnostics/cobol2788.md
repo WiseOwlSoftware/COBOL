@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `occurs-depending-attribute-mismatch`
-- **Rule:** ISO [§2023:13.18.38.3 SR18](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr18), SR21
+- **Rule:** ISO [§2023:13.18.38.3 SR18](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr18) / [§2023:13.18.38.3 SR21](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr21)
 - **At `--std 85`:** [§1985:VI.5.8.3 SR8](../../../standard/1985/section-vi-5/#vi-5-8-3-sr8) / [§1985:VI.5.8.3 SR9](../../../standard/1985/section-vi-5/#vi-5-8-3-sr9)
 
 The object of an OCCURS DEPENDING ON phrase does not share its table record's GLOBAL or EXTERNAL attribute. ISO [§2023:13.18.38.3 SR18](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr18): under an entry containing the GLOBAL clause, data-name-1 "shall be a global name and shall reference a data item that is described in the same data division"; SR21: in a record description entry containing the EXTERNAL clause, data-name-1 "shall reference a data item possessing the external attribute that is described in the same data division". Otherwise a contained program, or another program of the run unit sharing the record, would see a table whose extent depends on a counter it cannot see or does not share.

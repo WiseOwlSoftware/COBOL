@@ -9,10 +9,41 @@
     "A function delivers its result through the RETURNING item. The code is reported once, at the FUNCTION-ID; an ",
     "activation of such a function reports nothing more, unless the function is not defined in the compilation group."
   ],
-  "citation": "ISO §2023:14.2.2 SR3",
   "no1985Rule": [
     "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no ",
     "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002."
   ],
-  "doc": "COBOL1507 — function id returning required."
+  "doc": "COBOL1507 — function id returning required.",
+  "arms": [
+    {
+      "name": "FunctionSpecifiesNoReturningPhraseDelivers",
+      "template": [
+        "FUNCTION {0}: the function \"{1}\" specifies no RETURNING phrase, so it delivers no result to activate; the RETURNING ",
+        "phrase shall be specified in a function definition and in a function prototype definition ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR3",
+          "later": "§2023:14.2.2 SR3",
+          "y2002": "§2002:14.1.2 SR3",
+          "y2014": "§2014:14.2.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ReturningPhraseSpecifiedFunctionFunctionCannot",
+      "template": [
+        "FUNCTION-ID '{0}': the RETURNING phrase shall be specified in a function {1} ({rule0}) — the function cannot deliver ",
+        "a result without it"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.1.2 SR3",
+          "later": "§2023:14.2.2 SR3",
+          "y2002": "§2002:14.1.2 SR3",
+          "y2014": "§2014:14.2.2 SR3"
+        }
+      ]
+    }
+  ]
 }

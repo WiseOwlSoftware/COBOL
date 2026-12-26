@@ -11,5 +11,129 @@
   ],
   "citation": "ISO §2023:8.4.3.2.3; §2023:15 (the general format of each function)",
   "rule1985": "§1985:IV.4.3.8.3.3 SR1 / §1989:A.2.19.1 / §1989:A.2.30.2",
-  "doc": "COBOL1504 — intrinsic function form invalid."
+  "doc": "COBOL1504 — intrinsic function form invalid.",
+  "arms": [
+    {
+      "name": "FunctionConvertTakesArgument1Source",
+      "template": [
+        "FUNCTION CONVERT takes ( argument-1 source-format destination-format ) ({0}); {1} operand + {2} format keyword(s) ",
+        "given"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionFindStringTakesArgument1",
+      "template": [
+        "FUNCTION FIND-STRING takes argument-1 argument-2 [LAST] [[START AFTER] argument-3] [ANYCASE], in that order ({0}) — ",
+        "{1}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionFindStringTakesArgument1Argument",
+      "template": "FUNCTION FIND-STRING takes argument-1 argument-2 [[START AFTER] argument-3] ({0}); {1} operand argument(s) given",
+      "citations": []
+    },
+    {
+      "name": "Function",
+      "template": "FUNCTION {0}: {1}",
+      "citations": []
+    },
+    {
+      "name": "FunctionTakesArgumentGiven",
+      "template": "FUNCTION {0} takes {1} argument(s); {2} given ({3})",
+      "citations": []
+    },
+    {
+      "name": "FunctionTakesArgument1PhysicalOperand",
+      "template": "FUNCTION {0} takes {cite0}; {2} operand argument(s) given",
+      "citations": [
+        {
+          "y1985": "argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
+          "later": "argument-1 [PHYSICAL] ({1})",
+          "y2002": "argument-1 ({1})",
+          "y2014": "argument-1 [PHYSICAL] ({1})"
+        }
+      ]
+    },
+    {
+      "name": "FunctionTakesArgument1OptionallyFollowed",
+      "template": "FUNCTION {0} takes argument-1 optionally followed by LOCALE locale-name-1 ({1}); {2} argument(s) given",
+      "citations": []
+    },
+    {
+      "name": "FunctionModuleNameTakesExactlyOne",
+      "template": "FUNCTION MODULE-NAME takes exactly one keyword argument (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) ({0}), not '{1}'",
+      "citations": []
+    },
+    {
+      "name": "FunctionModuleNameRequiresOneKeyword",
+      "template": "FUNCTION MODULE-NAME requires one keyword argument (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) ({0})",
+      "citations": []
+    },
+    {
+      "name": "AnycaseKeywordRepeatedArgument1Argument",
+      "template": "FUNCTION {0}: the ANYCASE keyword is repeated ({1} — argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE])",
+      "citations": []
+    },
+    {
+      "name": "ArgumentFollowsAnycaseFormatPlacesLast",
+      "template": "FUNCTION {0}: an argument follows ANYCASE, which the format places last ({1})",
+      "citations": []
+    },
+    {
+      "name": "Argument2LocaleKeywordAlternativesAt",
+      "template": "FUNCTION {0}: argument-2 and the LOCALE keyword are alternatives — at most one may be written ({1}; {cite0})",
+      "citations": [
+        {
+          "y1985": "§2002:5.1.5.1",
+          "later": "§2023:5.2.6.2",
+          "y2002": "§2002:5.1.5.1",
+          "y2014": "§2014:5.2.5.1"
+        }
+      ]
+    },
+    {
+      "name": "FunctionTakesArgument1Argument2",
+      "template": "FUNCTION {0} takes {cite0}; {2} operand argument(s) given",
+      "citations": [
+        {
+          "y1985": "argument-1 [argument-2] (§1989:A.2.30.2)",
+          "later": "argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ({1})",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FunctionSubstituteTakesArgument1One",
+      "template": "FUNCTION SUBSTITUTE takes argument-1 and one or more [ANYCASE][FIRST|LAST] argument-2 argument-3 pairs ({0})",
+      "citations": []
+    },
+    {
+      "name": "FunctionSubstitutePhraseKeywordsPrecedeTheir",
+      "template": [
+        "FUNCTION SUBSTITUTE's phrase keywords precede their pair in the format's order — [ANYCASE] [FIRST|LAST] argument-2 ",
+        "argument-3 ({0}) — {1}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionTrimTakesArgument1Leading",
+      "template": "FUNCTION TRIM takes {cite0}, in that order ({1}) — {2}",
+      "citations": [
+        {
+          "y1985": "{0}",
+          "later": "argument-1 [LEADING|TRAILING] [argument-2]…",
+          "y2002": "{0}",
+          "y2014": "{0}"
+        }
+      ]
+    },
+    {
+      "name": "FunctionTrimTakesAtLeastString",
+      "template": "FUNCTION TRIM takes at least a string argument-1 ({0}; {1})",
+      "citations": []
+    }
+  ]
 }

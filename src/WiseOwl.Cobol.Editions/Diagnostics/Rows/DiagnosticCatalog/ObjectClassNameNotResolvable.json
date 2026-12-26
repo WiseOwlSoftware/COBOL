@@ -15,5 +15,61 @@
     "no object-oriented facility, so there is no 1985 rule to cite (the facility begins in COBOL-2002",
     ")."
   ],
-  "doc": "COBOL0813 — an object-class-name or interface-name the source element may not reference."
+  "doc": "COBOL0813 — an object-class-name or interface-name the source element may not reference.",
+  "arms": [
+    {
+      "name": "DeclaredClassNotClassCompilationGroup",
+      "template": "INVOKE '{0}': its declared class '{1}' is not a class of the compilation group ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.4",
+          "later": "§2023:13.18.60.4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Parameterized",
+      "template": "{0} '{1}': {2}",
+      "citations": []
+    },
+    {
+      "name": "StandardClassBaseAddClassRepository",
+      "template": "{0} '{1}': '{1}' is the standard class BASE ({rule0}), but {2} — add `CLASS {1}` to the REPOSITORY paragraph",
+      "citations": [
+        {
+          "y1985": "§2002:16.1",
+          "later": "§2023:16.1",
+          "y2002": "§2002:16.1",
+          "y2014": "§2014:16.1"
+        }
+      ]
+    },
+    {
+      "name": "InterfaceStandardClassBaseAddInterface",
+      "template": [
+        "{0} '{1}': '{1}' is an interface of the standard class BASE ({rule0}), but {2} — add `INTERFACE {1}` to the ",
+        "REPOSITORY paragraph"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:16.1",
+          "later": "§2023:16.2",
+          "y2002": "§2002:16.1",
+          "y2014": "§2014:16.2"
+        }
+      ]
+    },
+    {
+      "name": "NameDefinedCompilationGroup",
+      "template": "{0} '{1}': {2} of that name is defined in this compilation group, but {3}",
+      "citations": []
+    },
+    {
+      "name": "NoNameDefinedCompilationGroup",
+      "template": "{0} '{1}': no {2} of that name is defined in this compilation group ({3})",
+      "citations": []
+    }
+  ]
 }

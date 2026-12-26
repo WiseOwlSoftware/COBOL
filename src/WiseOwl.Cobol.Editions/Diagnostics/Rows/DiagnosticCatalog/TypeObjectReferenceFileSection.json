@@ -16,5 +16,15 @@
     "item, at any depth. The third route of one prohibition: the direct USAGE clause is",
     "COBOL1725 (§2023:13.18.60.3 SR15) and the SAME AS twin COBOL1556 (§2023:13.18.49.3 SR6); the TYPE copy of a",
     "working-storage declaration was the route no screen asked."
+  ],
+  "arms": [
+    {
+      "name": "ClauseFileSectionNotReferenceWhose",
+      "template": [
+        "'{0}': a {1} clause in the file section shall not reference '{2}', whose description contains a USAGE OBJECT ",
+        "REFERENCE data item ({3})"
+      ],
+      "citations": []
+    }
   ]
 }

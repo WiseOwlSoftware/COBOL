@@ -8,12 +8,49 @@
     "ISO §2023:13.18.44.3 SR2/SR4/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; ",
     "§2023:8.4.2.1 requires every reference to identify a resource. Name the entry that defines the area."
   ],
-  "citation": "ISO §2023:13.18.44.3 / §2023:8.4.2.1",
+  "citation": "§2023:8.4.2.1",
   "rule1985": "§1985:VI.5.10.3 SR2, SR10, SR11",
   "comment": [
     "A REDEFINES data-name-2 / RENAMES data-name-2/-3 that names no preceding entry was accepted",
     "SILENTLY (the program-scope REDEFINES miss left RedefinesTargetName set against a null RedefinesTarget, so the",
     "layout consumers disagreed; the RENAMES miss just `continue`d). §2023:8.4.2.1: a statement shall contain a reference",
     "that uniquely identifies the resource — a name that identifies nothing is an error at every edition."
+  ],
+  "arms": [
+    {
+      "name": "EntryLevelNumberNumericallyLowerThan",
+      "template": [
+        "'{0}' REDEFINES '{1}': an entry with a level-number numerically lower than {2}, the level-number of '{1}', occurs ",
+        "between the two entries ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.44.3 SR4",
+          "y2002": "§2002:13.16.42.2 SR5",
+          "y2014": "§2014:13.18.44.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "LevelNumbersDataName2Subject",
+      "template": [
+        "'{0}' REDEFINES '{1}': the level-numbers of data-name-2 ({2}) and the subject of the entry ({3}) shall be identical ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.44.3 SR2",
+          "y2002": "§2002:13.16.42.2 SR2",
+          "y2014": "§2014:13.18.44.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "DataName2DoesNotName",
+      "template": "'{0}' REDEFINES '{1}': data-name-2 does not name a preceding entry in the same scope ({2})",
+      "citations": []
+    }
   ]
 }

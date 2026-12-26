@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `arithmetic-standard-binary-unsupported`
-- **Rule:** ISO [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) / Annex A.3 item 2 / [§2023:8.8.1.4.1](../../../standard/2023/clause-8-8/#8-8-1-4-1)
+- **Rule:** ISO [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) / [§2023:8.8.1.4.1](../../../standard/2023/clause-8-8/#8-8-1-4-1) / Annex A.3 item 2
 - **At `--std 85`:** The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A.3 item 2) for which support is not claimed ([§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6)), and it is obsolete ([§2023:8.8.1.4.1](../../../standard/2023/clause-8-8/#8-8-1-4-1) NOTE 1; Annex F.2 item 3). NATIVE and STANDARD-DECIMAL are the supported modes.

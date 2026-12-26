@@ -236,41 +236,37 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
             && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null, ctx.Edition.Edition)
                is { } residue)
         {
-            ctx.Edition.Error(site.Conformance,
-                $"{site.Callee} argument {position}: formal parameter '{formal.DisplayName}' is a strongly-typed group with "
-                + $"an object-reference or pointer leaf; the argument conforms ({EditionInfo.Designated(Clauses.GroupItems)} — both of the same type), but {residue}");
+            ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.FormalParameterStronglyTypedGroupObject.For(site.Conformance),
+                site.Callee, position, formal.DisplayName, EditionInfo.Designated(Clauses.GroupItems), residue);
             return;
         }
         if (!ChecksConformance) return;
         if (arg.Address is { } address)
         {
             if (host.Ptr.AddressConformanceReason(formal, address, arg.Mode) is { } awhy)
-                ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} ('{address.Written}') does not conform to formal "
-                    + $"parameter '{formal.DisplayName}': {awhy}");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameter.For(site.Conformance),
+                    site.Callee, position, address.Written, formal.DisplayName, awhy);
             return;
         }
         if (arg.Mode is CobolPassMode.Reference && arg.Place is { } ap)
         {
             if (ByReferenceViolation(ap, formal) is { } why)
-                ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} ('{ap.Item.DisplayName}') does not conform to formal "
-                    + $"parameter '{formal.DisplayName}': {why} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
+                ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameterVia.For(site.Conformance),
+                    site.Callee, position, ap.Item.DisplayName, formal.DisplayName, why,
+                    EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition)), site.ImportingRule);
             return;
         }
         // §2023:14.8.2.3.3 (BY CONTENT / BY VALUE) + §2023:14.8.2.2 SR2 — the OTHER ARM OF THE SAME DISPATCH.
         // With no screen here, CobolArgAdapt's converting views would silently ADAPT a non-conforming pair:
         // `CALL "S" AS NESTED USING BY CONTENT A` with `A PIC X(4) VALUE "ABCD"` and a `PIC 9(4)` formal would print
         // `LA=0000` — a wrong answer, on source the standard says is in error, with no diagnostic.
+        // §2023:14.8.2 as a whole, as the BY REFERENCE arm says it: the reason names its own subclause —
+        // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
         if (arg.Mode is CobolPassMode.Content or CobolPassMode.Value && ContentConformanceReason(formal, arg) is { } cwhy)
-            ctx.Edition.Error(site.Conformance,
-                $"{site.Callee} argument {position} "
-                + $"({(arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand")}) does not conform to "
-                + $"formal parameter '{formal.DisplayName}' "
-                + $"{(arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT")}: {cwhy} "
-                // §2023:14.8.2 as a whole, as the BY REFERENCE arm says it: the reason names its own subclause —
-                // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
-                + $"({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
+            ctx.Edition.Error(DiagnosticArms.CallArgumentConformance.ArgumentDoesNotConformFormalParameter2.For(site.Conformance),
+                site.Callee, position, arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand", formal.DisplayName,
+                arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT", cwhy,
+                EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition)), site.ImportingRule);
         else if (arg.Mode is CobolPassMode.Content)
             GateFigurativeEdition(formal, arg.Value, $"{site.Callee} argument {position}");
     }
@@ -509,10 +505,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
         using var atOperand = ctx.Edition.At(written);
         if (SectionDataItem.NonSectionKind(ctx.Edition.Edition, p) is not { } kind || ctx.Refs.ObjectProperties.IsObjectPropertyReference(written))
             return true;
-        ctx.Edition.Error(code,
-            $"{subject} '{WrittenSource.Of(written)}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "
-            + (addressAdmitted ? "an address-identifier or " : "")
-            + rule.Sections);
+        ctx.Edition.Error(DiagnosticArms.CallOperandSection.ReferencesRequires.For(code), subject, WrittenSource.Of(written), kind,
+            EditionInfo.Designated(rule.Clause), addressAdmitted ? "an address-identifier or " : "", rule.Sections);
         return false;
     }
 
@@ -539,20 +533,18 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
         switch (start.Fault)
         {
             case BitStartFault.NonLiteralRefMod:
-                ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.DisplayName}': a bit item's reference-modification "
-                    + (rule.WholeRefMod ? "leftmost position and length" : "leftmost position")
-                    + $" {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
+                ctx.Edition.Error(DiagnosticArms.CallBitAlignment.BitItemReferenceModification.For(code), subject, p.Item.DisplayName,
+                    rule.WholeRefMod ? "leftmost position and length" : "leftmost position", rule.Positions,
+                    EditionInfo.Designated(rule.Clause));
                 return;
             case BitStartFault.NonLiteralSubscript:
-                ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.DisplayName}': a bit item's subscripts {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
+                ctx.Edition.Error(DiagnosticArms.CallBitAlignment.BitItemSubscripts.For(code), subject, p.Item.DisplayName, rule.Positions,
+                    EditionInfo.Designated(rule.Clause));
                 return;
         }
         if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
-            ctx.Edition.Error(code,
-                $"{subject} '{p.Item.DisplayName}' starts at bit {bits} of its record — {rule.Operand} "
-                + $"shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
+            ctx.Edition.Error(DiagnosticArms.CallBitAlignment.StartsAtBitRecordAlignedByte.For(code), subject, p.Item.DisplayName, bits,
+                rule.Operand, EditionInfo.Designated(rule.Clause), rule.AlignmentClause);
     }
 
     /// <summary>Why <see cref="BitStartOf"/> refuses the operand: a position the rule does not admit (<see cref="BitAlignmentRule.Admits"/>).</summary>

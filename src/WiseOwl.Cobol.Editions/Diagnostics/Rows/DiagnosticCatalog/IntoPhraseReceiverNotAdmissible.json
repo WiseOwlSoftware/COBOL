@@ -24,5 +24,16 @@
     "ISO §2023:14.9.30.3 syntax rule 1 for READ, §2023:14.9.34.3 syntax rule 2 for RETURN. ONE descriptor",
     "because it is one rule stated twice with one difference — the FD arm admits a record-less description",
     "entry and the SD arm does not — and the site quotes the verb's own sentence."
+  ],
+  "arms": [
+    {
+      "name": "AdmitsPhraseTwoGroundsNeitherHolds",
+      "template": [
+        "{0} '{1}': {2} admits the phrase on two grounds and neither holds — a) {3}, but {4}; or b) identifier-1 and ALL ",
+        "record-names associated with file-name-1 {5}, but {6}. Write the statement without the INTO phrase and MOVE from the ",
+        "record-name you mean."
+      ],
+      "citations": []
+    }
   ]
 }

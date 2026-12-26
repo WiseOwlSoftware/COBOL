@@ -6,7 +6,7 @@
       "id": "screen-destination-category",
       "severity": "error",
       "title": "The screen item cannot be moved to the operand of its TO or USING clause. ISO §2023:13.18.56.3 SR1: \"The category of identifier-1 shall be a permissible category as a receiving operand in a MOVE statement where the sending operand has the same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR1 says the same of the USING clause.",
-      "rule": "ISO §2023:13.18.56.3 SR1 / §2023:13.18.61.3 SR1",
+      "rule": "ISO §2023:13.18.61.3 SR1 / §2023:13.18.56.3 SR1",
       "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
     }
   ]

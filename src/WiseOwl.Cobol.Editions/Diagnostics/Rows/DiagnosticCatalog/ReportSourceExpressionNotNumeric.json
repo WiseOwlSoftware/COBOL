@@ -11,7 +11,7 @@
     "under the same rule: \"If identifier-1 is specified with the ROUNDED phrase, it is considered to be ",
     "an arithmetic-expression.\""
   ],
-  "citation": "ISO §2023:13.18.53.3 / §2023:13.18.53.4",
+  "citation": "§2023:13.18.53.4",
   "no1985Rule": [
     "The SOURCE clause of ANSI X3.23-1985 names an identifier (§1985:XIII.3.18.2: SOURCE IS identifier-1): an ",
     "arithmetic-expression and the ROUNDED phrase of the SOURCE clause, and so the rule that the entry then define a numeric ",
@@ -29,5 +29,22 @@
     "`arithmetic-expression-1` as an operand form and both close with `[ rounded-phrase ]`; neither had a",
     "grammar surface, so §2023:13.18.53.3 SR3/SR5/SR7, §2023:13.18.54.3 SR3/SR6 and the §2023:13.18.53.4 GR2 implicit",
     "COMPUTE had no reachable population at all."
+  ],
+  "arms": [
+    {
+      "name": "SourceClauseSpecifiesArithmeticExpressionRounded",
+      "template": [
+        "RD '{0}' entry '{1}': the SOURCE clause specifies an arithmetic-expression or the ROUNDED phrase, so the entry shall ",
+        "define a numeric or numeric-edited data item ({rule0}); its PICTURE '{2}' describes a category {3} item."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.53.3 SR3",
+          "later": "§2023:13.18.53.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

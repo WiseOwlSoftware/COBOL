@@ -14,12 +14,95 @@
     "the inclusive `>=`/`<=` pair a range lowers to (§2023:14.9.13.4 GR4a.5) is not a comparison the ",
     "standard defines. Write a list of WHEN phrases, or an explicit condition, instead of a range."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR4 / SR9",
   "rule1985": "§1985:VI.6.13.3 SR4",
   "doc": [
     "COBOL2107 — the EVALUATE range-expression OPERAND band: §2023:14.9.13.3 SR4 (the two ends shall be",
     "of the same class, and of none of four excluded classes) and SR9 (neither end shall reference a",
     "variable-length group). One band, because one screen over the range PAIR answers both and the rules are",
     "about the same two operands."
+  ],
+  "arms": [
+    {
+      "name": "OperandRangeExpressionClassExcludesClass",
+      "template": "the {0} operand of the range-expression '{1}' is of class {2}; {rule0} {cite1}",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.13.3 SR4",
+          "later": "§2023:14.9.13.3 SR4",
+          "y2002": "§2002:14.8.12.2 SR4",
+          "y2014": "§2014:14.9.12.2 SR4"
+        },
+        {
+          "y1985": "excludes class boolean, object and pointer from a range-expression",
+          "later": "excludes class boolean, message-tag, object and pointer from a range-expression",
+          "y2002": "excludes class boolean, object and pointer from a range-expression",
+          "y2014": "excludes class boolean, object and pointer from a range-expression"
+        }
+      ]
+    },
+    {
+      "name": "TwoOperandsRangeExpressionClassClass",
+      "template": [
+        "the two operands of the range-expression '{0}' are of class {1} and class {2}; {rule0} requires them to be of the ",
+        "same class ({cite1} — CLASS, not category, so alphabetic and alphanumeric are two classes)"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.13.3 SR4",
+          "y2002": "§2002:14.8.12.2 SR4",
+          "y2014": "§2014:14.9.12.2 SR4"
+        },
+        {
+          "y1985": "§1985:IV.4.3.3",
+          "later": "§2023:8.5.2.1 Table 2",
+          "y2002": "§2002:8.5.2 Table 3",
+          "y2014": "§2014:8.5.2 Table 3"
+        }
+      ]
+    },
+    {
+      "name": "TwoOperandsRangeExpressionClassClassShare",
+      "template": [
+        "the two operands of the range-expression '{0}' are of class {1} and class {2}, which share no class; {rule0} requires ",
+        "them to be of the same class (a figurative constant other than ZERO represents a character value, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.13.3 SR4",
+          "y2002": "§2002:14.8.12.2 SR4",
+          "y2014": "§2014:14.9.12.2 SR4"
+        },
+        {
+          "y1985": "§1985:IV.4.2.2.2.3",
+          "later": "§2023:8.3.3.6.4 GR1",
+          "y2002": "§2002:8.3.1.2.5.3 GR1",
+          "y2014": "§2014:8.3.1.2.5.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "OperandRangeExpressionReferencesVariableLength",
+      "template": [
+        "the {0} operand of the range-expression '{1}' references '{2}', a variable-length group ({rule0} — a dynamic-length ",
+        "elementary item or a dynamic-capacity table is subordinate to it); {rule1} forbids either end of a range-expression ",
+        "to reference one"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.9",
+          "later": "§2023:8.5.1.12.1",
+          "y2002": "§2014:8.5.1.9",
+          "y2014": "§2014:8.5.1.9"
+        },
+        {
+          "y1985": "§2014:14.9.12.2 SR9",
+          "later": "§2023:14.9.13.3 SR9",
+          "y2002": "§2014:14.9.12.2 SR9",
+          "y2014": "§2014:14.9.12.2 SR9"
+        }
+      ]
+    }
   ]
 }

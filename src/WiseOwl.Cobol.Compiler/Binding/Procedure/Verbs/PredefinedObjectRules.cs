@@ -63,13 +63,11 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
                     return null;
                 }
                 if (report)
-                    ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
-                    $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
-                    + (named is null ? "not a class this source element may reference"
+                    ctx.Edition.Error(DiagnosticArms.SuperQualifierNotInherited.NameClassSpecifiedInheritsClauseContaining, position,
+                        written, WrittenSource.Of(qualifier), named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
-                        : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})")
-                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — {host.InvokeOperand.ClassOperand} shall be the name of a class specified in the "
-                    + "INHERITS clause of the containing class definition)");
+                        : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})",
+                        host.InvokeOperand.ClassOperand);
                 return null;
             }
             return (cur, named);
@@ -79,12 +77,9 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
             // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses the search has no one place to start, so
             // the qualifier names it.
             if (report)
-                ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
-                    $"{position} SUPER in class '{cur.DisplayName}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.DisplayName))}: "
-                    + $"if the INHERITS clause of the containing class definition specifies more than one {ctx.Edition.Edition.ObjectClassName}, "
-                    + $"{host.InvokeOperand.ClassOperand} shall be specified ("
-                    + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
-                    + ")");
+                ctx.Edition.Error(DiagnosticArms.SuperQualifierRequired.IfInheritsClauseContainingClassDefinition, position,
+                    cur.DisplayName, string.Join(", ", cur.Superclasses.Select(s => s.DisplayName)), ctx.Edition.Edition.ObjectClassName,
+                    host.InvokeOperand.ClassOperand);
             return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
@@ -97,8 +92,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
         // Trap #7 — SUPER in a root class is a clean compile diagnostic, never an internal error (applies identically
         // to the FACTORY flavor).
         if (report)
-            ctx.Edition.Error(DiagnosticCatalog.PredefinedObjectReferencePlacement, $"{position} SUPER in class '{cur.DisplayName}', which INHERITS from no class "
-            + "(ISO §2023:8.4.3.8 — SUPER references the inherited class's methods)");
+            ctx.Edition.Error(DiagnosticArms.PredefinedObjectReferencePlacement.SuperClassInheritsFromNoClass, position, cur.DisplayName);
         return null;
     }
 
@@ -106,8 +100,8 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// written outside one, as an INVOKE receiver or an object-view's identifier-1: the one spelling of
     /// the refusal those positions share. <paramref name="written"/> names the construct as the program wrote it.</summary>
     internal BoundRejected RefusePredefinedObjectOutsideMethod(string written) =>
-        BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PredefinedObjectReferencePlacement, $"{written} may be specified only within a method definition "
-            + "(ISO §2023:8.4.3.8.3 SR1 — the predefined object references of the current object)");
+        BoundRejected.Report(ctx.Edition, DiagnosticArms.PredefinedObjectReferencePlacement.MaySpecifiedOnlyWithinMethodDefinition,
+        written);
 
     /// <summary>⛔ SELF AND SUPER ARE PREDEFINED OBJECT REFERENCES ONLY WHERE §2023:8.9 RESERVES THEM. Both words are reserved from
     /// COBOL 2002 on; at COBOL-85 a SELF or SUPER token that no entry declared names nothing, and the program must not

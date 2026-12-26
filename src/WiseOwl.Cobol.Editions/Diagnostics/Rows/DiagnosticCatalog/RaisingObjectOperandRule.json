@@ -19,5 +19,74 @@
     "(sub-rule d)), or what its description names is not specified in the RAISING phrase of the procedure division",
     "header (a) class, b) interface, c) ACTIVE-CLASS).",
     "Split off COBOL0849, which had carried this mandatory rule beside the Annex A.4.10 decline."
+  ],
+  "arms": [
+    {
+      "name": "PredefinedNullReferencesNoObjectObject",
+      "template": [
+        "{0} NULL: the predefined NULL references no object, and the object referenced by identifier-1 is what becomes the ",
+        "exception object in the activating runtime element ({1}; {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.13.3 GR3b",
+          "later": "§2023:14.9.18.4 GR1b.2",
+          "y2002": "§2002:14.8.13.3 GR3b",
+          "y2014": "§2014:14.9.13.3 GR3b"
+        }
+      ]
+    },
+    {
+      "name": "Identifier1NotUniversalObjectReference",
+      "template": "{0} '{1}': identifier-1 shall not be a UNIVERSAL object reference ({2})",
+      "citations": []
+    },
+    {
+      "name": "NoClassInterfaceRaisingPhraseProcedure",
+      "template": [
+        "{0}: no class or interface the RAISING phrase of the procedure division header of the containing source element ",
+        "specifies can be the one '{1}' names in an expansion — it shall be specified there ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "InterfaceConformInterfaceSpecifiedRaisingPhrase",
+      "template": [
+        "{0}: its interface '{1}' shall conform to an interface specified in the RAISING phrase of the procedure division ",
+        "header of the containing source element — interface conformance per {rule0}, and ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.8.2.3",
+          "later": "§2023:9.3.8.2.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RaisingPhraseProcedureDivisionHeaderSpecifies",
+      "template": [
+        "{0}: the RAISING phrase of the procedure division header specifies '{1}', and the FACTORY phrase is {2}specified in ",
+        "the description of identifier-1 — its presence or absence shall be the same in both ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ItselfSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} shall itself be specified in the RAISING phrase of the procedure division header of the containing source ",
+        "element ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SuperclassSpecifiedRaisingPhraseProcedureDivision",
+      "template": [
+        "{0}: {1} (or a superclass) shall be specified in the RAISING phrase of the procedure division header of the ",
+        "containing source element ({2})"
+      ],
+      "citations": []
+    }
   ]
 }

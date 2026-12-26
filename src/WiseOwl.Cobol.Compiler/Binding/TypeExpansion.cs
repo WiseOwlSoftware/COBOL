@@ -65,9 +65,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (template.TypedefStrong && template.IsElementary && !template.HasSubordinates)
         {
             using var _ = data.Edition.At(template);
-            data.Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{template.DisplayName}': an ELEMENTARY "
-                + "type definition shall not be specified with the STRONG phrase (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56.2 SR1", "§2023:13.18.58.3 SR1", y2014: "§2014:13.18.58.2 SR1") + "; " + data.Edition.Edition.CiteFrom2002("§2002:8.5.3", "§2023:8.5.3.1", y2014: "§2014:8.5.3") + ") — "
-                + "" + data.Edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + " makes group items the only kind of item that may be strongly typed");
+            data.Edition.Error(DiagnosticArms.TypeDeclarationShape.ElementaryTypeDefinitionNotSpecifiedStrong, template.DisplayName);
         }
         // §2023:13.18.55.4 GR1 is part of the declaration's description: its group-level SYNCHRONIZED clause is "instead"
         // the clause of its subordinate elementary items, which a TYPE subject copies even though §2023:13.18.57.4 GR1
@@ -93,12 +91,9 @@ internal sealed class TypeExpansion(DataBinder data)
     /// entry" (§2023:8.3.2.2.30). <paramref name="use"/> is the clause as the entry writes it, <paramref name="clauseRule"/> the
     /// clause's own citation.</summary>
     internal void ReportTypeNameUndefined(string use, string typeName, string clauseRule) =>
-        data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"{use}: "
-            + (data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
-                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition) + " ("
-                : "the type-name is not defined by any TYPEDEF entry (")
-            + clauseRule + " / "
-            + data.Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
+        data.Edition.Error(DiagnosticArms.TypeNameUndefined.Message2, use, data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
+                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition)
+                : "the type-name is not defined by any TYPEDEF entry", clauseRule);
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an
     /// ELEMENTARY type copies its PICTURE onto the item (a leaf); a GROUP type clones each subordinate under the item
@@ -140,12 +135,7 @@ internal sealed class TypeExpansion(DataBinder data)
             const string selfReference = "a type declaration shall not directly or indirectly reference itself — ";
             const string rule = selfReference + "'The description of the subject of the entry, including its subordinate items, shall not "
                 + "contain a TYPE clause that directly or indirectly references this type definition' ";
-            data.Edition.Error(DiagnosticCatalog.TypeDeclarationSelfReference, $"TYPE '{typeName}' on '{subject}': " + data.Edition.Edition.CiteFrom2002(
-                selfReference + "the effect of the TYPE clause 'is as though the data description identified by type-name-1 had been "
-                    + "coded in place of the TYPE clause' (ISO §2002:13.16.55.3 GR1), and that rule 'prohibits direct or indirect "
-                    + "circular reference' (its NOTE)",
-                rule + "(ISO §2023:13.18.58.3 SR2)",
-                y2014: rule + "(ISO §2014:13.18.58.2 SR2)"));
+            data.Edition.Error(DiagnosticArms.TypeDeclarationSelfReference.Type, typeName, subject, selfReference, rule);
             AbandonComposition(item);
             return;
         }
@@ -239,9 +229,8 @@ internal sealed class TypeExpansion(DataBinder data)
             if (item.OwnUsage is { } composedUsage && UsageFamilies.AdmitsNoValueLiteral(composedUsage)
                 && item.Writes(DataClauseKind.Value))
             {
-                data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{valueWhere}: the VALUE clause shall not be specified with "
-                    + $"USAGE {UsageFamilies.UsageWord(composedUsage)}, the usage of its type '{typeName}' ({UsageFamilies.NoValueClauseRule(composedUsage, data.Edition.Edition)}; "
-                    + data.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + ")");
+                data.Edition.Error(DiagnosticArms.ValueOnNonLiteralUsage.ValueClauseNotSpecifiedUsageUsage, valueWhere,
+                    UsageFamilies.UsageWord(composedUsage), typeName, UsageFamilies.NoValueClauseRule(composedUsage, data.Edition.Edition));
                 item.RawValue = null;
                 item.TableValues = null;
             }
@@ -296,8 +285,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private void ScreenSuperordinateRepresentation(DataItem item, string subject, CompositionClause clause)
     {
         if (SuperordinateWithRepresentationClause(item) is { } group)
-            data.Edition.Error(clause.SuperordinateCode, $"'{subject}': a group item to which a {clause.Keyword} entry is subordinate "
-                + $"shall not contain a GROUP-USAGE, SIGN, or USAGE clause — '{group.DisplayName}' does ({EditionInfo.Designated(clause.SuperordinateRule)})");
+            data.Edition.Error(DiagnosticArms.TypeSuperordinateUsageClause.GroupItemEntrySubordinateNotContain.For(clause.SuperordinateCode),
+                subject, clause.Keyword, group.DisplayName, EditionInfo.Designated(clause.SuperordinateRule));
     }
 
     /// <summary>§2023:13.18.57.3 SR7 / §2023:13.18.49.3 SR8: a level-77 subject requires an ELEMENTARY source — a level-77 item is
@@ -305,8 +294,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private bool RefusesLevel77(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
     {
         if (item.Level != 77 || !source.HasSubordinates) return false;
-        data.Edition.Error(clause.Level77Code, $"'{subject}': a level-77 item referencing {clause.Keyword} '{sourceName}' requires an "
-            + $"elementary {clause.SourceNoun} — a level-77 item is an independent elementary item ({EditionInfo.Designated(clause.Level77Rule)})");
+        data.Edition.Error(DiagnosticArms.TypeLevel77NotElementary.Level77ItemReferencingRequiresElementary.For(clause.Level77Code),
+            subject, clause.Keyword, sourceName, clause.SourceNoun, EditionInfo.Designated(clause.Level77Rule));
         return true;
     }
 
@@ -315,8 +304,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private bool RefusesObjectReferenceInFileSection(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
     {
         if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
-        data.Edition.Error(clause.ObjectReferenceCode, $"'{subject}': a {clause.Keyword} clause in the file section shall not reference "
-            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({clause.ObjectReferenceRule(data.Edition.Edition)})");
+        data.Edition.Error(DiagnosticArms.TypeObjectReferenceFileSection.ClauseFileSectionNotReferenceWhose.For(clause.ObjectReferenceCode),
+            subject, clause.Keyword, sourceName, clause.ObjectReferenceRule(data.Edition.Edition));
         return true;
     }
 
@@ -330,8 +319,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (data.Edition.GateRefuses(Constructs.ExternalTypeDeclaration2023)) return;   // below COBOL-2023 the declaration's introduction gate is the one report
         if (item.Level != 1)
         {
-            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{subject}' {how}: a data description containing an external "
-                + "type declaration shall be at level-number 1 (ISO §2023:13.18.22.4 GR2)");
+            data.Edition.Error(DiagnosticArms.ExternalTypeRule.DataDescriptionContainingExternalTypeDeclaration, subject, how);
             return;
         }
         if (RefusesComposedExternal(item, subject, via)) return;
@@ -346,10 +334,8 @@ internal sealed class TypeExpansion(DataBinder data)
     private void ScreenExternalConstantRecord(DataItem item, string subject)
     {
         if (!item.IsConstantRecord || !item.IsDescribedExternal || item.StrongType || !data.Edition.Edition.ExternalConstantRecordNeedsStrongType) return;
-        data.Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{subject}': a CONSTANT RECORD clause specified "
-            + "with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
-            + (item.TypeName is { } typeName ? $"'{typeName}' is a weak (non-STRONG) typedef" : "the copied description has no TYPE clause")
-            + " (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10)");
+        data.Edition.Error(DiagnosticArms.ConstantRecordRule.ConstantRecordClauseSpecifiedExternalClause, subject,
+            item.TypeName is { } typeName ? $"'{typeName}' is a weak (non-STRONG) typedef" : "the copied description has no TYPE clause");
     }
 
     /// <summary>The placement screen of the EXTERNAL clause an external type declaration brings into <paramref name="item"/>: the
@@ -368,9 +354,8 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             if (rule.Kind is ClausePlacementKind.Residence && item.RecordOfFile is { IsExternal: true }) continue;
             if (rule.Fault(present, item.Level, item.CobolName is null, item.Section) is not { } why) continue;
-            data.Edition.Error(rule.Code, $"'{subject}': {via} brings an EXTERNAL clause into this entry — a record described with an external "
-                + $"type declaration is \"also external and subject to the same rules\" (ISO §2023:13.18.22.4 GR3) — but {why}. "
-                + $"\"{rule.SentenceIn(data.Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(data.Edition.Edition))})");
+            data.Edition.Error(DiagnosticArms.DataClausePlacement.BringsExternalClauseIntoEntryRecord.For(rule.Code), subject, via, why,
+                rule.SentenceIn(data.Edition.Edition), EditionInfo.Designated(rule.RuleIn(data.Edition.Edition)));
             return true;
         }
         return false;
@@ -382,8 +367,7 @@ internal sealed class TypeExpansion(DataBinder data)
     private void ScreenStrongPlacement(DataItem item, string subject, string how)
     {
         if (!StrongPlacementAdmitted(item))
-            data.Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' {how}: a strongly-typed item shall be specified only "
-                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.2 SR6", "§2023:13.18.57.3 SR6", y2014: "§2014:13.18.57.2 SR6") + ")");
+            data.Edition.Error(DiagnosticArms.StrongTypeLevelRule.StronglyTypedItemSpecifiedOnlyLevel, subject, how);
     }
 
     /// <summary>The composition's copy of the source's entry description (<see cref="DataBinder.CopyClauseDescription"/>) and the screen
@@ -420,13 +404,7 @@ internal sealed class TypeExpansion(DataBinder data)
             using var _ = data.Edition.At(typed);
             string stronglyTyped = $"'{typed.DisplayName}' is strongly typed (STRONG type '{tn}'), and the EXTERNAL clause shall not be "
                 + "specified for a strongly-typed group item (ISO ";
-            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, data.Edition.Edition.CiteFrom2002(
-                stronglyTyped + "§2002:13.16.20.2 SR4)",
-                $"'{typed.DisplayName}': a record that is "
-                    + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
-                    + $"STRONG type '{tn}', which requires that type declaration to be external too "
-                    + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)",
-                y2014: stronglyTyped + "§2014:13.18.22.2 SR4)"));
+            data.Edition.Error(DiagnosticArms.ExternalTypeRule.RecordExternalItemOwnExternalClause, stronglyTyped, typed.DisplayName, tn);
         }
     }
 
@@ -484,10 +462,7 @@ internal sealed class TypeExpansion(DataBinder data)
                   + $"RECORD clause ({data.Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13")})"
             : null;
         if (rule is null) return;
-        data.Edition.Error(DiagnosticCatalog.ComposedBasedPlacement, $"'{subject.DisplayName}': {via} brings "
-            + "a BASED clause into this entry — the effect is as though the referenced description had been coded "
-            + $"in place ({data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1")} / "
-            + $"{data.Edition.Edition.CiteFrom2002("§2002:13.16.47.3 GR1", "§2023:13.18.49.4 GR1", y2014: "§2014:13.18.49.3 GR1")}) — but {rule}");
+        data.Edition.Error(DiagnosticArms.ComposedBasedPlacement.BringsBasedClauseIntoEntryEffect, subject.DisplayName, via, rule);
         subject.IsBased = false;
     }
 
@@ -615,17 +590,13 @@ internal sealed class TypeExpansion(DataBinder data)
         if (item.Root is { IsTypedef: true } declaration && !ReferenceEquals(target.Root, declaration))
             ReportTypeCircle(subject, targetName, declaration.DisplayName);
         else
-            data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references the "
-                + "subject of the entry or a group item to which it is subordinate, directly or through a SAME AS "
-                + "clause in the description of data-name-1 (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR3", "§2023:13.18.49.3 SR3", y2014: "§2014:13.18.49.2 SR3") + ")");
+            data.Edition.Error(DiagnosticArms.SameAsCycle.SameReferencesSubjectEntryGroupItem, subject, targetName);
         return true;
     }
 
     /// <summary>The report of a circle a TYPE clause closes (<see cref="ReportsCircle"/>).</summary>
     private void ReportTypeCircle(string subject, string targetName, string typeName) =>
-        data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
-            + $"entry whose description holds TYPE '{typeName}', a type declaration whose own description "
-            + "contains this SAME AS clause (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1", "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1", y2014: "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1") + ")");
+        data.Edition.Error(DiagnosticArms.SameAsCycle.SameReferencesEntryWhoseDescriptionHolds, subject, targetName, typeName);
 
     /// <summary>The body of <see cref="ExpandSameAs"/>; false when the entry was refused and nothing was copied.</summary>
     private bool ExpandSameAsEntry(DataItem item)
@@ -649,9 +620,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // or level-88 entry — the copied description IS the subject's whole shape.
         if (item.Children.Count > 0 || item.Own88s.Count > 0 || item.Validation is { ContentEntries.Count: > 0 })
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a data description entry that "
-                + "specifies the SAME AS clause shall not be immediately followed by a subordinate data "
-                + "description entry or level 88 entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR2", "§2023:13.18.49.3 SR2", y2014: "§2014:13.18.49.2 SR2") + ")");
+            data.Edition.Error(DiagnosticArms.SameAsEntryRule.DataDescriptionEntrySpecifiesSameClause, subject);
             return false;
         }
         // §2023:13.18.49.3 SR9: "A group item to which the subject of the entry is subordinate shall not contain a
@@ -682,9 +651,7 @@ internal sealed class TypeExpansion(DataBinder data)
         string writtenTarget = operand.Written;
         if (candidates.Count == 0)
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{writtenTarget}' "
-                + "does not resolve to a data description entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.1", "§2023:13.18.49.2", y2014: "§2014:13.18.49.1") + " — data-name-1 shall reference a "
-                + "data item; " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.SameDoesNotResolveDataDescription, subject, writtenTarget);
             return false;
         }
         if (data.Uniqueness.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
@@ -712,25 +679,20 @@ internal sealed class TypeExpansion(DataBinder data)
         // section is not one of them: a CD's record item or interface area is no SAME AS target.
         if (target.Section is EntrySection.Communication)
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{targetName}' shall "
-                + "reference an item described in the file, working-storage, local-storage, or linkage section, "
-                + "and it is in the communication section (ISO §2002:13.16.47.2 SR7)");
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.SameReferenceItemDescribedFileWorking, subject, targetName);
             return false;
         }
         // §2023:13.18.49.3 SR7: data-name-1 shall reference an elementary item or a level-1 group item (of the
         // file / working-storage / local-storage / linkage section; a level-66 RENAMES alias is neither).
         if (target.Level == 66 || target.HasSubordinates && target.Level != 1)
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{targetName}' shall "
-                + "reference an elementary item or a level 1 group item (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.SameReferenceElementaryItemLevel1, subject, targetName);
             return false;
         }
         // §2023:13.18.49.3 SR5: data-name-1's own entry shall not contain an OCCURS clause (subordinates may).
         if (target.Occurs is not null || target.OccursSpec is not null)
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
-                + $"target '{targetName}' shall not contain an OCCURS clause — only items subordinate to it may "
-                + "(" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR5", "§2023:13.18.49.3 SR5", y2014: "§2014:13.18.49.2 SR5") + ")");
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.DescriptionSameTargetNotContainOccurs, subject, targetName);
             return false;
         }
         // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
@@ -745,16 +707,13 @@ internal sealed class TypeExpansion(DataBinder data)
             && target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
         {
             string whole = $"shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)";
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
-                + $"'{targetName}' " + data.Edition.Edition.CiteFrom2014("is subject to an OCCURS clause, so naming it is a table element reference, which shall be "
-                    + "subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)", whole));
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.SameTarget, subject, targetName, whole);
             return false;
         }
         // §2023:13.18.49.3 SR10: data-name-1's description shall not contain a CONSTANT RECORD clause.
         if (target.IsConstantRecord)
         {
-            data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
-                + $"target '{targetName}' shall not contain a CONSTANT RECORD clause ({data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.49.2 SR10", "§2023:13.18.49.3 SR10")})");
+            data.Edition.Error(DiagnosticArms.SameAsReferencedEntry.DescriptionSameTargetNotContainConstant, subject, targetName);
             return false;
         }
         // §2023:13.18.49.3 SR8 (the TYPE clause's SR7 twin) and SR6 (its SR8 twin), through the screens both read.

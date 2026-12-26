@@ -18,5 +18,23 @@
     "(§2002:9.3.9 NOTE: \"as if their source code had a copy of the superclass definitions\"), and the importer has only its signatures.",
     "Raised only when no class of the lineage serves as the emitted base without that copy (the standard class BASE alone always",
     "serves), chiefly two imported classes on two lineages; a module carries its definitions only under --repository-definitions on."
+  ],
+  "arms": [
+    {
+      "name": "RecompileModuleRepositoryDefinitions",
+      "template": [
+        "class '{0}' inherits {1}, imported from the external repository without its definition, and no one class of its ",
+        "lineage inherits every class it cannot copy in the order this class's lineage inspects them, so the class would have ",
+        "to be copied into the subclass from its definition: recompile its module with --repository-definitions on ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:9.3.9",
+          "later": "§2023:9.3.9",
+          "y2002": "§2002:9.3.9",
+          "y2014": "§2014:9.3.9"
+        }
+      ]
+    }
   ]
 }

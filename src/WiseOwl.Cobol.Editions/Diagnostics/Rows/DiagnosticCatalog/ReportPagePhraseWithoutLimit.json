@@ -10,11 +10,24 @@
     "(§2023:13.18.39.4 GR2a) and the phrases subdivide the page it bounds, so a PAGE clause that gives only the ",
     "page width (integer-2 COLUMNS) cannot carry them. Write the page limit, or drop the phrases."
   ],
-  "citation": "ISO §2023:13.18.39.3 SR3",
   "rule1985": "§1985:XIII.3.8.2",
   "doc": [
     "COBOL2709 — a PAGE clause that writes one of its five subdividing phrases (HEADING, FIRST",
     "DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING) without integer-1, the page limit. ISO §2023:13.18.39.3 SR3;",
     "the phrases divide the page (§2023:13.18.39.4 GR2c–GR2g) and a report with no page limit has no page."
+  ],
+  "arms": [
+    {
+      "name": "PageClauseSpecifiesNoInteger1",
+      "template": "{0}: the PAGE clause specifies {1} but no integer-1 (the page limit): {cite0}",
+      "citations": [
+        {
+          "y1985": "the general format prints integer-1 as a required element of the clause, with those phrases after it (§1985:XIII.3.8.2)",
+          "later": "those phrases may be specified only if integer-1 is specified (ISO §2023:13.18.39.3 SR3)",
+          "y2002": "those phrases may be specified only if integer-1 is specified (ISO §2002:13.16.37.2 SR3)",
+          "y2014": "those phrases may be specified only if integer-1 is specified (ISO §2014:13.18.39.2 SR3)"
+        }
+      ]
+    }
   ]
 }

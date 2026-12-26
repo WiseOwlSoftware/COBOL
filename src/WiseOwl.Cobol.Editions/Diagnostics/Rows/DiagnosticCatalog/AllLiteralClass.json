@@ -8,6 +8,43 @@
     "ISO §2023:8.3.3.6.3 SR2: \"Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be ",
     "a concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal.\""
   ],
-  "citation": "ISO §2023:8.3.3.6.3 SR2",
-  "rule1985": "§1985:IV.4.2.2.2.3 GR6"
+  "rule1985": "§1985:IV.4.2.2.2.3 GR6",
+  "arms": [
+    {
+      "name": "Literal1AllFigurativeAlphanumericBoolean",
+      "template": "{0} — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "\"The literal must be a nonnumeric literal.\"",
+          "later": "literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal",
+          "y2002": null,
+          "y2014": "literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.3.3.6.3 SR2",
+          "y2002": "§2002:8.3.1.2.5.2 SR2",
+          "y2014": "§2014:8.3.1.2.5.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "Literal1AllFigurativeNeitherFigurative",
+      "template": "{0} — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "\"The literal must not be a figurative constant.\"",
+          "later": "literal-1 of an ALL figurative shall be neither a figurative constant nor a zero-length literal",
+          "y2002": "literal-1 of an ALL figurative shall not be a figurative constant",
+          "y2014": "literal-1 of an ALL figurative shall be neither a figurative constant nor a zero-length literal"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:8.3.3.6.3 SR2",
+          "y2002": "§2002:8.3.1.2.5.2 SR2",
+          "y2014": "§2014:8.3.1.2.5.2 SR2"
+        }
+      ]
+    }
+  ]
 }

@@ -9,7 +9,7 @@
     "required SR2; non-literal / exponentiation / division-by-zero in the compile-time expression SR7, ",
     "per §2023:7.3.6.2)."
   ],
-  "citation": "ISO §2023:13.10.2 / §2023:13.10.3 / §2023:13.10.4 / §2023:5.5 / §2023:8.4.2.2.3 / §2023:7.3.6.2",
+  "citation": "§2023:7.3.6.2",
   "rule1985": "§1985:III.2",
   "comment": [
     "COBOL1547/1548/1549 — constant entries + CONSTANT RECORD, one code per rule family (§2023:13.10 /",
@@ -17,5 +17,536 @@
     "rejection (a constant substitutes a LITERAL — §2023:13.10.3 SR2/GR1 — and §2023:13.18.15.3 SR2 forbids storing",
     "into a structured constant); 1549 = the CONSTANT RECORD structural rules (§2023:13.18.15.3 SR1 +",
     "§2023:13.16.3 SR3/SR6/SR13). 1540–1546 taken; 1550/1551/1552 are unallocated mid-band holes (the PHASE-12 earmark expired unused); 1560 is retired (the screen module, claimed)."
+  ],
+  "arms": [
+    {
+      "name": "ConstantEntryLevelNumber101",
+      "template": "{0}: a constant entry shall have level-number 1 or 01 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.2",
+          "later": "§2023:13.10.2",
+          "y2002": "§2002:13.9.1",
+          "y2014": "§2014:13.10.1"
+        }
+      ]
+    },
+    {
+      "name": "ConstantEntryNamedConstantName1",
+      "template": "a constant entry shall be named — constant-name-1 is required ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.2",
+          "later": "§2023:13.10.2",
+          "y2002": "§2002:13.9.1",
+          "y2014": "§2014:13.10.1"
+        }
+      ]
+    },
+    {
+      "name": "DuplicatesConstantNameDifferentSpecificationWhere",
+      "template": [
+        "{0}: duplicates constant-name '{1}' with a different specification ('{2}', where the other entry specifies '{3}') — a ",
+        "duplicated constant-name shall carry the same specification ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR9",
+          "later": "§2023:13.10.3 SR9",
+          "y2002": "§2002:13.9.2 SR9",
+          "y2014": "§2014:13.10.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "CircularDependenceLengthLengthByteLength",
+      "template": [
+        "constant entry '{0}': circular dependence ({1}) — the length of the LENGTH OF / BYTE-LENGTH OF operand depends, ",
+        "directly or indirectly, on the value of '{0}' ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR4",
+          "later": "§2023:13.10.3 SR4",
+          "y2002": "§2002:13.9.2 SR4",
+          "y2014": "§2014:13.10.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "CircularDependenceValueDependsDirectlyIndirectly",
+      "template": [
+        "constant entry '{0}': circular dependence ({1}) — its value depends, directly or indirectly, on the value of '{0}' ",
+        "itself ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR5",
+          "later": "§2023:13.10.3 SR5",
+          "y2002": "§2002:13.9.2 SR5",
+          "y2014": "§2014:13.10.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "OperandDataNameDataNameNot",
+      "template": "{0}: {1} '{2}' — the operand is {3} ({rule0}), a data-name, and a data-name is not reference-modified",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.2",
+          "later": "§2023:13.10.2",
+          "y2002": "§2002:13.9.1",
+          "y2014": "§2014:13.10.1"
+        }
+      ]
+    },
+    {
+      "name": "AllSubscriptsOperandLiterals",
+      "template": "{0}: all subscripts of the {1} operand shall be literals ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR3",
+          "later": "§2023:13.10.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FunctionReturnsNonNumericValueSubscript",
+      "template": [
+        "{0}: {1} '{2}': FUNCTION {3} returns a non-numeric value, and a subscript is an arithmetic expression whose operands ",
+        "are numeric ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.2.2",
+          "later": "§2002:8.4.1.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:8.8.1",
+          "later": "§2002:8.8.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubscriptNamesNoDataItemIndex",
+      "template": "{0}: {1} '{2}': the subscript '{3}' names no data item, index-name or constant-name (subscripting, {rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.2.2",
+          "later": "§2002:8.4.1.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ArgumentConstantNameNotClassFunction",
+      "template": "{0}: {1} '{2}': the argument constant-name '{3}' is not of a class FUNCTION {4} admits ({5})",
+      "citations": []
+    },
+    {
+      "name": "FunctionNonNumericConstantNameReturns",
+      "template": [
+        "{0}: {1} '{2}': FUNCTION {3} of the non-numeric constant-name '{4}' returns a non-numeric value, and a subscript is ",
+        "an arithmetic expression whose operands are numeric ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.2.2",
+          "later": "§2002:8.4.1.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:8.8.1",
+          "later": "§2002:8.8.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "SubscriptConstantNameNotNumericSubscript",
+      "template": [
+        "{0}: {1} '{2}': the subscript constant-name '{3}' is not numeric, and a subscript is an arithmetic expression whose ",
+        "operands are numeric ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.1.2.2",
+          "later": "§2002:8.4.1.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:8.8.1",
+          "later": "§2002:8.8.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandNotDescribedAnyLengthClause",
+      "template": "{0}: the {1} operand shall not be described with the ANY LENGTH clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR10",
+          "later": "§2023:13.10.3 SR10",
+          "y2002": "§2002:13.9.2 SR10",
+          "y2014": "§2014:13.10.2 SR10"
+        }
+      ]
+    },
+    {
+      "name": "OperandNotDynamicLengthElementaryItem",
+      "template": [
+        "{0}: {1} '{2}' — the operand is {3}; {4} shall not be a dynamic-length elementary item or a variable-length group ",
+        "(ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.10.2 SR12",
+          "later": "§2023:13.10.3 SR12",
+          "y2002": "§2014:13.10.2 SR12",
+          "y2014": "§2014:13.10.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "LengthNotComputableDescriptionDescribesNo",
+      "template": [
+        "{0}: the length of '{1}' is not computable — its description describes no data ({rule0} GR5 — the {cite1} BYTE-LENGTH ",
+        "value)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.4",
+          "later": "§2023:13.10.4",
+          "y2002": "§2002:13.9.3",
+          "y2014": "§2014:13.10.3"
+        },
+        {
+          "y1985": "§2023:15.14",
+          "later": "§2023:15.14",
+          "y2002": "§2002:15.12",
+          "y2014": "§2014:15.13"
+        }
+      ]
+    },
+    {
+      "name": "LengthNotComputableDescriptionDescribesNoData",
+      "template": [
+        "{0}: the length of '{1}' is not computable — its description describes no data ({rule0} GR6 — the {cite1} LENGTH ",
+        "value)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.4",
+          "later": "§2023:13.10.4",
+          "y2002": "§2002:13.9.3",
+          "y2014": "§2014:13.10.3"
+        },
+        {
+          "y1985": "§2023:15.50",
+          "later": "§2023:15.50",
+          "y2002": "§2002:15.39",
+          "y2014": "§2014:15.46"
+        }
+      ]
+    },
+    {
+      "name": "NamesCapacityRegistersMoreThanOne",
+      "template": [
+        "{0}: {1} '{2}' — '{3}' names the CAPACITY registers of more than one copy of its table; a data-name shall be ",
+        "qualified until it is unique ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.2.2.3 SR1",
+          "later": "§2023:8.4.2.2.3 SR1",
+          "y2002": "§2002:8.4.1.1.2 SR1",
+          "y2014": "§2014:8.4.1.1.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "DescriptionNotCompleteWhereReferencesLength",
+      "template": [
+        "{0}: {1} '{2}' — the description of '{3}' is not complete where it references '{4}', so the length of the operand ",
+        "depends on the value of '{4}' ({rule0}: the length of data-name-1 or data-name-2 shall not be dependent, directly or ",
+        "indirectly, upon the value of constant-name-1)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR4",
+          "later": "§2023:13.10.3 SR4",
+          "y2002": "§2002:13.9.2 SR4",
+          "y2014": "§2014:13.10.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "SubordinateEntryDescribesNoItemMeasure",
+      "template": [
+        "{0}: {1} '{2}' — '{3}' is subordinate to an entry that describes no item to measure it under: the entry whose ",
+        "PICTURE, VALUE or DYNAMIC LENGTH clause references '{4}' describes an elementary item ({rule0}: the PICTURE clause ",
+        "may be specified only at the elementary level; {cite1}), or the entry was refused, so the length of the operand is ",
+        "not computable ({rule2}/GR6)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR1",
+          "later": "§2023:13.18.40.3 SR1",
+          "y2002": "§2002:13.16.38.2 SR1",
+          "y2014": "§2014:13.18.40.2 SR1"
+        },
+        {
+          "y1985": "§2023:13.18.63.3 SR13",
+          "later": "§2023:13.18.63.3 SR13",
+          "y2002": "§2002:13.16.61.2 SR11",
+          "y2014": "§2014:13.18.63.2 SR12"
+        },
+        {
+          "y1985": "§2023:13.10.4 GR5",
+          "later": "§2023:13.10.4 GR5",
+          "y2002": "§2002:13.9.3 GR5",
+          "y2014": "§2014:13.10.3 GR5"
+        }
+      ]
+    },
+    {
+      "name": "DataNameNotDefinedDataName",
+      "template": "{0}: {1} '{2}' — the data-name is not defined ({rule0}: data-name-1 and data-name-2 name data items)",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.2",
+          "later": "§2023:13.10.2",
+          "y2002": "§2002:13.9.1",
+          "y2014": "§2014:13.10.1"
+        }
+      ]
+    },
+    {
+      "name": "NamesReportGroupDescriptionEntriesData",
+      "template": [
+        "{0}: {1} '{2}' — '{3}' names {4} report group description entries; a data-name shall be qualified until it is unique ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.2.2.3 SR1",
+          "later": "§2023:8.4.2.2.3 SR1",
+          "y2002": "§2002:8.4.1.1.2 SR1",
+          "y2014": "§2014:8.4.1.1.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ReportGroupDescriptionEntryReportSubordinate",
+      "template": [
+        "{0}: {1} '{2}' — '{3}' is a report group description entry of report '{4}' with subordinate entries; data-name-1 and ",
+        "data-name-2, if defined in the report section, shall reference elementary report items (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR11",
+          "later": "§2023:13.10.3 SR11",
+          "y2002": "§2002:13.9.2 SR11",
+          "y2014": "§2014:13.10.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "LengthNotComputableElementaryReportItem",
+      "template": [
+        "{0}: the length of '{1}' is not computable — the elementary report item has no PICTURE clause and none is implied, so ",
+        "it describes no data (ISO {cite0}/GR6)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.4 GR5",
+          "later": "§2023:13.10.4 GR5",
+          "y2002": "§2002:13.9.3 GR5",
+          "y2014": "§2014:13.10.3 GR5"
+        }
+      ]
+    },
+    {
+      "name": "FromCompilationVariableName1Compilation",
+      "template": [
+        "{0}: FROM '{1}' — compilation-variable-name-1 shall be a compilation-variable-name for which the defined condition is ",
+        "currently true ({rule0} SR8): no >>DEFINE of it precedes the entry, or the last one specified OFF ({rule1}) or ",
+        "obtained no PARAMETER value (GR4)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3",
+          "later": "§2023:13.10.3",
+          "y2002": "§2002:13.9.2",
+          "y2014": "§2014:13.10.2"
+        },
+        {
+          "y1985": "§2023:7.3.11.4 GR2",
+          "later": "§2023:7.3.11.4 GR2",
+          "y2002": "§2002:7.2.9.3 GR2",
+          "y2014": "§2014:7.3.9.3 GR2"
+        }
+      ]
+    },
+    {
+      "name": "Literal1NotFigurativeConstant",
+      "template": "{0}: literal-1 shall not be a figurative constant ({rule0}; '{1}')",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR6",
+          "later": "§2023:13.10.3 SR6",
+          "y2002": "§2002:13.9.2 SR6",
+          "y2014": "§2014:13.10.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "SubscriptNotIntegerConstantNameSubscript",
+      "template": [
+        "{0}: the subscript '{1}' is not an integer constant-name — subscript-1 and subscript-2 shall be integer numeric ",
+        "literals ({rule0}), and only an integer constant-name stands for one ({cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR19",
+          "later": "§2023:13.18.63.3 SR19",
+          "y2002": "§2002:13.16.61.2 SR15",
+          "y2014": "§2014:13.18.63.2 SR16"
+        },
+        {
+          "y1985": "§2023:13.10.3 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "StandsSignedLiteralIntegerNUnsigned",
+      "template": [
+        "{0}: {1} '{2}' stands for the signed literal {3}: an integer-n shall be unsigned ({rule0} 1), with {cite1}'s ",
+        "substitution as if the literal were written)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:5.5",
+          "later": "§2023:5.5",
+          "y2002": "§2002:5.4",
+          "y2014": "§2014:5.5"
+        },
+        {
+          "y1985": "§2023:13.10.4 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": "§2002:13.9.3 GR1",
+          "y2014": "§2014:13.10.3 GR1"
+        }
+      ]
+    },
+    {
+      "name": "IntegerConstantNameOnlyIntegerConstant",
+      "template": [
+        "{0}: {1} '{2}' shall be an INTEGER constant-name ({rule0} — only an integer constant may specify an integer-n ",
+        "position)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "NotDefinedConstantNameIntegerN",
+      "template": [
+        "{0}: {1} '{2}' is not a defined constant-name — an integer-n position admits an integer literal or an integer ",
+        "constant-name ({rule0} 1) / {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:5.5",
+          "later": "§2023:5.5",
+          "y2002": "§2002:5.4",
+          "y2014": "§2014:5.5"
+        },
+        {
+          "y1985": "§2023:13.10.3 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "NotIntegerLiteralIntegerNPosition",
+      "template": "{0}: {1} '{2}' is not an integer literal — an integer-n position admits an integer literal {3}",
+      "citations": []
+    },
+    {
+      "name": "PictureRepetitionPositionIntegerConstantName",
+      "template": "{0}: '{1}' in the PICTURE repetition position shall be an INTEGER constant-name ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.3 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "PictureRepetitionPositionNotDefinedConstant",
+      "template": [
+        "{0}: '{1}' in the PICTURE repetition position is not a defined constant-name (ISO {cite0} — a repetition count is an ",
+        "unsigned nonzero integer, or an integer constant-name, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR6",
+          "later": "§2023:13.18.40.3 SR6",
+          "y2002": "§2002:13.16.38.2 SR7",
+          "y2014": "§2014:13.18.40.2 SR6"
+        },
+        {
+          "y1985": "§2023:13.10.3 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "PictureRepetitionPositionNotUnsignedInteger",
+      "template": [
+        "{0}: '{1}' in the PICTURE repetition position is not an unsigned integer (ISO {cite0} — a repetition count is an ",
+        "unsigned nonzero integer), and COBOL-85 has no constant-name to stand for one"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR6",
+          "later": "§2023:13.18.40.3 SR6",
+          "y2002": "§2002:13.16.38.2 SR7",
+          "y2014": "§2014:13.18.40.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "InConstantExpression",
+      "template": "{0}",
+      "citations": []
+    }
   ]
 }

@@ -12,10 +12,23 @@
     "condition (`WHEN NOT A > B`) or a partial expression (`WHEN NOT > 5`, `WHEN NOT NUMERIC`) is not this ",
     "NOT and is admitted."
   ],
-  "citation": "ISO §2023:14.9.13.2 (selection-object)",
   "rule1985": "§1985:VI.6.13.2",
   "comment": [
     "A GENERAL-FORMAT violation, so a compile-time indication (§2023:4.2.2): `WHEN NOT ANY` would otherwise compile",
     "clean and bind to the negation of GR4 a) 1.'s constant true, so the arm could never run and nothing said so."
+  ],
+  "arms": [
+    {
+      "name": "SelectionObjectWritesNotBeforeWord",
+      "template": "the selection object '{0}' writes NOT before the word {1}; {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.13.2 admits the bracketed NOT only before identifier-3, literal-3 and arithmetic-expression-1, with the THROUGH phrase that ends their range, never before {1}",
+          "later": "ISO §2023:14.9.13.2 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}",
+          "y2002": "ISO §2002:14.8.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}",
+          "y2014": "ISO §2014:14.9.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, boolean-expression-2 and a range-expression, never before {1}"
+        }
+      ]
+    }
   ]
 }

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `group-value-subordinate`
-- **Rule:** ISO [§2023:13.18.63.3 SR13](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr13)/SR14
+- **Rule:** ISO [§2023:13.18.63.3 SR13](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr13), SR14
 - **At `--std 85`:** [§1985:VI.5.15.6 GR3](../../../standard/1985/section-vi-5/#vi-5-15-6-gr3) / [§1985:VI.5.15.6 GR4](../../../standard/1985/section-vi-5/#vi-5-15-6-gr4)
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that group shall not be described with a JUSTIFIED or SYNCHRONIZED clause, and all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY."; syntax rule 13, sentence 2: "The VALUE clause shall not be specified at subordinate levels within this group." (Syntax rule 16 applies both to the format 2 (table) VALUE. From COBOL-2023, syntax rule 36 applies rule 13 to the entries with the VALID or INVALID phrase: none stands below a group that has one.)

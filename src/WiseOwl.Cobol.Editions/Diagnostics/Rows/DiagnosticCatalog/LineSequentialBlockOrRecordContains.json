@@ -11,6 +11,24 @@
     "(§2023:9.1.7.2). The variable-length RECORD IS VARYING clause is not a RECORD CONTAINS clause and remains ",
     "available (§2023:14.9.51.4 GR22 describes a line sequential file whose RECORD clause has the DEPENDING phrase)."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR4",
-  "no1985Reason": "No1985LineSequential"
+  "no1985Reason": "No1985LineSequential",
+  "arms": [
+    {
+      "name": "IfLineSequentialPhraseOrganizationClause",
+      "template": [
+        "file '{0}' is LINE SEQUENTIAL and its file description entry specifies {1} — {rule0}: \"If the LINE SEQUENTIAL phrase ",
+        "of the ORGANIZATION clause … is specified neither the BLOCK CONTAINS clause nor the RECORD CONTAINS clause shall be ",
+        "specified.\" A line sequential record ends at its line delimiter; remove the clause (RECORD IS VARYING remains ",
+        "available)."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.4.5.3 SR4",
+          "later": "§2023:13.4.5.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

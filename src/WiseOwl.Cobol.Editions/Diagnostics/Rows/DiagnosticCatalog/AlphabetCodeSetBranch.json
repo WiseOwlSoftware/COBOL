@@ -7,7 +7,38 @@
     "A coded character set is named in the wrong branch of the ALPHABET clause: the national coded character sets ",
     "only after FOR NATIONAL, STANDARD-1 and STANDARD-2 (ISO/IEC 646) only in the FOR ALPHANUMERIC branch."
   ],
-  "citation": "ISO §2023:12.3.7.2 general format",
   "no1985Rule": "The FOR ALPHANUMERIC / FOR NATIONAL branches and the UCS-4/UTF-8/UTF-16 coded-set phrases are 2002 constructs, refused at --std 85 by COBOL0900; the 1985 ALPHABET clause has one branch, STANDARD-1 | STANDARD-2 | NATIVE | implementor-name-2 | literal phrase (§1985:VI.4.5.2), so no branch rule can be broken.",
-  "doc": "COBOL5986 — alphabet code set branch."
+  "doc": "COBOL5986 — alphabet code set branch.",
+  "arms": [
+    {
+      "name": "CodedCharacterSetMayReferencedOnly",
+      "template": [
+        "ALPHABET {0} IS {1}: the {1} coded character set may be referenced only in the FOR NATIONAL branch of the ALPHABET ",
+        "clause ({rule0} general format)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.7.2",
+          "later": "§2023:12.3.7.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Standard1Standard2NameIec",
+      "template": [
+        "ALPHABET {0} FOR NATIONAL: STANDARD-1/STANDARD-2 name the ISO/IEC 646 ALPHANUMERIC coded character set and may be ",
+        "referenced only in the FOR ALPHANUMERIC branch ({rule0} general format)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.7.2",
+          "later": "§2023:12.3.7.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

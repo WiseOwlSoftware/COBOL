@@ -11,7 +11,6 @@
     "level-number that matches a paragraph-name or section-name, and the one group of constant-name, ",
     "data-name, property-name, record-key-name and record-name. Rename one of the declarations."
   ],
-  "citation": "ISO §2023:8.3.2.2",
   "rule1985": "§1985:IV.4.2.2.1.1",
   "doc": [
     "COBOL2692 — one user-defined word used as two TYPES of user-defined word within a source element.",
@@ -20,5 +19,45 @@
     "compilation-variable-name, a level-number beside a paragraph- or section-name, and the constant-name /",
     "data-name / property-name / record-key-name / record-name group. Decided at the ONE declaration funnel",
     "(<c>UserWordDeclarations.DeclareUserWord</c>), so every declaring construct is covered."
+  ],
+  "arms": [
+    {
+      "name": "AllUserDefinedWordsExceptSegment",
+      "template": [
+        "'{0}' names two types of user-defined word in this source element ({1} and {2}) — a given user-defined word may be ",
+        "used as only one type of user-defined word {cite0}; below COBOL-2002 a COPY statement's text-name and library-name ",
+        "are user-defined words of disjoint sets of their own ({cite1}: \"All user-defined words, except segment-numbers and ",
+        "level-numbers, can belong to one and only one of these disjoint sets\")"
+      ],
+      "citations": [
+        {
+          "y1985": "(§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets\"); the exceptions are the segment-numbers and the level-numbers, and the one set of condition-names, data-names and record-names",
+          "later": "(ISO §2023:8.3.2.2); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group",
+          "y2002": "(ISO §2002:8.3.1.1.1); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group",
+          "y2014": "(ISO §2014:8.3.1.1.1); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group"
+        },
+        {
+          "y1985": "§1985:IV.4.2.2.1.1",
+          "later": "§1985:IV.4.2.2.1.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NamesTwoTypesUserDefinedWord",
+      "template": [
+        "'{0}' names two types of user-defined word in this source element ({1} and {2}) — a given user-defined word may be ",
+        "used as only one type of user-defined word {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "(§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets\"); the exceptions are the segment-numbers and the level-numbers, and the one set of condition-names, data-names and record-names",
+          "later": "(ISO §2023:8.3.2.2); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group",
+          "y2002": "(ISO §2002:8.3.1.1.1); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group",
+          "y2014": "(ISO §2014:8.3.1.1.1); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the constant-name / data-name / property-name / record-key-name / record-name group"
+        }
+      ]
+    }
   ]
 }

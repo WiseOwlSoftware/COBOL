@@ -12,7 +12,6 @@
     "of any type.\"Each WHEN phrase is counted on its own: `WHEN 1 ALSO 2 WHEN 3` is TWO phrases ",
     "sharing one imperative-statement, and the second is a one-object phrase."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR2",
   "rule1985": "§1985:VI.6.13.3 SR5 / §1985:VI.6.13.3 SR6c",
   "doc": [
     "COBOL2106 — §2023:14.9.13.3 SR2: a WHEN phrase writes a number of selection objects other than the",
@@ -29,5 +28,28 @@
     "subset of the statement's own selection subjects — and the range operands were handed straight to the",
     "operand binder with no admissibility question of any kind. §2023:4.2.2 requires a compile-time mechanism",
     "for a syntax-rule violation."
+  ],
+  "arms": [
+    {
+      "name": "WhenPhraseWritesSelectionEvaluateStatement",
+      "template": [
+        "the WHEN phrase '{0}' writes {1} selection {2} but the EVALUATE statement has {3} selection {4}; {rule0} requires the ",
+        "two counts to be equal (write ANY for a position the phrase does not test — {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.13.3 SR2",
+          "y2002": "§2002:14.8.12.2 SR2",
+          "y2014": "§2014:14.9.12.2 SR2"
+        },
+        {
+          "y1985": "§1985:VI.6.13.3 SR6c",
+          "later": "SR7 c",
+          "y2002": "SR7 c",
+          "y2014": "SR7 c"
+        }
+      ]
+    }
   ]
 }

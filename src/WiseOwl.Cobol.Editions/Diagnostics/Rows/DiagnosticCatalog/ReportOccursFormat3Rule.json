@@ -20,5 +20,153 @@
   "comment": [
     "COBOL2021 — the report-writer OCCURS (§2023:13.18.38 format 3) syntax-rule family, one code for the",
     "family (the COBOL1559 bundling precedent)."
+  ],
+  "arms": [
+    {
+      "name": "OccursClauseReportGroupDescriptionEntry",
+      "template": [
+        "{0}: an OCCURS clause in a report group description entry is the report-writer format — OCCURS [integer-1 TO] ",
+        "integer-2 TIMES [DEPENDING ON data-name-1] [STEP integer-3]; the {cite0}ASCENDING/DESCENDING KEY and INDEXED BY ",
+        "phrases belong to {cite1} ({rule2})"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "DYNAMIC, ",
+          "y2002": "",
+          "y2014": null
+        },
+        {
+          "y1985": "formats 1 and 2",
+          "later": "formats 1, 2 and 4",
+          "y2002": "formats 1 and 2",
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:13.16.36.1",
+          "later": "§2023:13.18.38.2",
+          "y2002": "§2002:13.16.36.1",
+          "y2014": "§2014:13.18.38.1"
+        }
+      ]
+    },
+    {
+      "name": "OccursClauseNotSpecifiedEntryLevel",
+      "template": "{0}: the OCCURS clause shall not be specified in an entry that has a level-number of 01 ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR1a",
+          "later": "§2023:13.18.38.3 SR1a",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DependingPhrasesEitherBothAbsentBoth",
+      "template": "{0}: the TO and DEPENDING phrases shall either be both absent or both present ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR24",
+          "later": "§2023:13.18.38.3 SR24",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OccursInteger1GreaterThanEqual",
+      "template": [
+        "{0}: OCCURS {1} TO {2} — integer-1 shall be greater than or equal to zero and integer-2 shall be greater than ",
+        "integer-1 ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR16",
+          "later": "§2023:13.18.38.3 SR16",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OccursTimesInteger2NumberRepetitions",
+      "template": "{0}: OCCURS {1} TIMES — integer-2 is the number of repetitions the entry defines and shall be positive ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.4 GR10",
+          "later": "§2023:13.18.38.4 GR10",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "EntryOccursDependingClauseMayFollowed",
+      "template": [
+        "{0}: an entry with an OCCURS … DEPENDING clause may be followed within that report group only by entries subordinate ",
+        "to it ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR27",
+          "later": "§2023:13.18.38.3 SR27",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OccursClauseMaySubordinateEntryContaining",
+      "template": [
+        "{0}: an OCCURS clause may be subordinate to an entry containing another OCCURS clause only if the DEPENDING ON phrase ",
+        "is not specified ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StepPhraseSpecifiedWhenRepeatingEntry",
+      "template": [
+        "{0}: the STEP phrase shall be specified when a repeating entry contains, or has subordinate to it, an absolute LINE ",
+        "clause ({1} a), b)) — without it every repetition would print on the same line"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StepPhraseSpecifiedWhenRepeatingEntryContains",
+      "template": [
+        "{0}: the STEP phrase shall be specified when a repeating entry contains an absolute COLUMN clause, or is subordinate ",
+        "to an entry with a LINE clause and has one subordinate to it ({1} c), d)) — without it every repetition would print ",
+        "in the same column"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StepNotSufficientPreventOverlappingTwo",
+      "template": [
+        "RD '{0}' entry '{1}': STEP {2} is not sufficient to prevent the overlapping of two consecutive repetitions: {3} ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.36.2 SR23",
+          "later": "§2023:13.18.38.3 SR26",
+          "y2002": "§2002:13.16.36.2 SR23",
+          "y2014": "§2014:13.18.38.2 SR26"
+        }
+      ]
+    },
+    {
+      "name": "OccursDependingDataName1Describe",
+      "template": "RD '{0}': OCCURS … DEPENDING ON '{1}' — data-name-1 shall describe an integer ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.38.3 SR17",
+          "later": "§2023:13.18.38.3 SR17",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

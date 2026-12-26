@@ -6,7 +6,7 @@
       "id": "report-control-operand-shape",
       "severity": "error",
       "title": "ISO §2023:13.18.16.3 syntax rule 2: \"Data-name-1 shall not be defined in the report section.\"; syntax rule 3: \"Data-name-1 shall not be subject to any OCCURS clauses.\" (with §2023:8.4.2.3.3 SR2, which bars a subscript on an item having no OCCURS clause, so no subscripted control operand is legal); syntax rule 4: \"Data-name-1 may be reference-modified. If it is, leftmost-position and length shall be integer literals.\"; syntax rule 5: \"The entry specified by data-name-1 shall not have an occurs-depending table subordinate to it.\"; syntax rule 6: \"Data-name-1 shall be unique in any given CONTROL clause.\"; syntax rule 7: \"Data-name-1 shall not reference a variable-length group.\"",
-      "rule": "ISO §2023:13.18.16.3 SR2/SR3/SR4/SR5/SR6/SR7",
+      "rule": "ISO §2023:13.18.16.3 SR2, SR3, SR6 / §1985:XIII.3.7.3 SR2 / §2023:8.4.2.3.3 SR2 / §2023:13.18.16.4 GR3 / §2023:13.18.16.3 SR4, SR5, SR7",
       "rule1985": "§1985:XIII.3.7.3 SR1 / §1985:XIII.3.7.3 SR2 / §1985:XIII.3.7.3 SR3"
     }
   ]

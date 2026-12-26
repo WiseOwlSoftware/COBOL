@@ -13,7 +13,19 @@ public static partial class DiagnosticCatalog
         "A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic "
         + "letters/digits/hyphen/underscore, not ending in hyphen or underscore). EC-IMP-suffix names are defined by "
         + "the implementor, and this implementation defines none.",
-        "ISO §2023:14.6.13.1.1",
+        "ISO §2023:14.6.13.1"
+        + " / §2023:14.6.13.1.1",
+        No1985Rule: No1985Exception);
+
+    /// <summary>COBOL0717 — ec user not specified in raising.</summary>
+    public static readonly DiagnosticDescriptor EcUserNotSpecifiedInRaising = new(
+        "COBOL0717", "ec-user-not-specified-in-raising", DiagnosticSeverity.Error,
+        "A level-3 EC-USER exception-name used by a GOBACK, RAISE, EXIT or STOP statement is not specified in the RAISING "
+        + "phrase of the procedure division header. §2023:14.9.18.3 SR2: \"If exception-name-1 is a level-3 exception-name for "
+        + "EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header of the "
+        + "source element in which this GOBACK statement is contained.\"",
+        "ISO §2023:14.6.13.1.6 Table 13"
+        + " / §2023:14.9.18.3 SR2 / §2023:14.9.14.3 SR3",
         No1985Rule: No1985Exception);
 
     /// <summary>COBOL0805 — arithmetic composite too wide.</summary>
@@ -24,15 +36,8 @@ public static partial class DiagnosticCatalog
         + "floating-point literal or an item of a binary or floating-point usage: \"the composite of all other operands shall not "
         + "contain more than 31 digits.\" §1985:VI.6.4.4 SR2: \"must not contain more than 18 "
         + "decimal digits\"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only.",
-        "ISO §2023:14.7.7 rule 2 a), b); §1985:VI.6.4.4 SR2");
-
-    /// <summary>COBOL0828 — invoke argument not conforming.</summary>
-    public static readonly DiagnosticDescriptor InvokeArgumentNotConforming = new(
-        "COBOL0828", "invoke-argument-not-conforming", DiagnosticSeverity.Error,
-        "An argument of an INVOKE statement does not conform to the formal parameter of the invoked method: its "
-        + "description, passing mode or presence is not the one the method's procedure division header declares (§2023:14.8.2).",
-        "ISO §2023:14.8.2; §2023:14.8.3.3; §2023:9.3.6; §2023:14.9.23",
-        No1985Rule: No1985Oo);
+        "ISO §2023:14.7.7"
+        + " / §1985:VI.6.4.4 SR2");
 
     /// <summary>COBOL0858 — raising phrase name invalid.</summary>
     public static readonly DiagnosticDescriptor RaisingPhraseNameInvalid = new(
@@ -40,7 +45,7 @@ public static partial class DiagnosticCatalog
         "A name in a RAISING phrase is not what §2023:14.2.2 allows. SR7: \"Exception-name-1 shall be a level-3 exception-name "
         + "for EC-USER.\"; SR8: \"Object-class-name-1 shall be the name of a class specified in the REPOSITORY paragraph.\"; "
         + "SR9: \"Interface-name-1 shall be the name of an interface specified in the REPOSITORY paragraph.\"",
-        "ISO §2023:14.2.2 SR7, SR8, SR9",
+        "ISO §2023:14.2.2 SR7, SR8, SR9 / §2023:14.2.1 / §2023:8.4.6.4",
         No1985Rule: No1985Exception);
 
     public static readonly DiagnosticDescriptor EcNameIntroducedLater = new(
@@ -59,7 +64,7 @@ public static partial class DiagnosticCatalog
         "A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. §2023:14.2.2 SR1, for USING: "
         + "\"Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section.\" SR5, for RETURNING: "
         + "\"Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section.\"",
-        "ISO §2023:14.2.2 SR1; §2023:14.2.2 SR5",
+        "ISO §2023:14.2.2 SR1, SR5",
         Rule1985: "§1985:X.5.1");
 
     /// <summary>COBOL1506 — user function argument rule.</summary>
@@ -133,7 +138,7 @@ public static partial class DiagnosticCatalog
         + "ISO §2023:14.2.2 SR5: \"The data description entry for data-name-2 shall not contain a BASED clause or a "
         + "REDEFINES clause.\" ISO §2023:14.2.2 SR6: \"Data-name-2 shall not be the same as data-name-1.\" ISO §2023:14.2.1 "
         + "prints OPTIONAL only in the BY REFERENCE alternative of the using-phrase.",
-        "ISO §2023:14.2.2 SR1/SR5/SR6, §2023:14.2.1",
+        "ISO §2023:14.2.1 / §2023:14.2.2 SR1, SR5, SR6",
         Rule1985: "§1985:X.5.1");
 
     /// <summary>COBOL2796 — a conditional statement (a statement whose conditional phrase is written and whose
@@ -189,7 +194,8 @@ public static partial class DiagnosticCatalog
         + "(§2023:7.3.25.4 GR6: a directive at a PERFORM does not reach the paragraphs it performs) or by the WHEN phrase "
         + "of an exception-checking PERFORM whose imperative-statement-1 contains the RAISE (§2023:14.9.28.4 GR14). Write "
         + ">>TURN <exception-name> CHECKING ON before the statement if the RAISE is meant to raise.",
-        "ISO §2023:14.6.13.1.1; §2023:14.6.13.1.4; §2023:14.9.29.4 GR1",
+        "ISO §2023:14.6.13.1.1 / §2023:14.6.13.1.4"
+        + " / §2023:14.9.29.4 GR1",
         No1985Rule: No1985Exception);
 
     // procedureName (word [OF|IN word]) is the one production of the two header slots AND every
@@ -202,7 +208,7 @@ public static partial class DiagnosticCatalog
         + "\"paragraph-name-1.\" — a name being defined is a bare user-defined word (§2023:8.3.2.2); qualification "
         + "(§2023:8.4.2.2.2) is written by a procedure-name that REFERS to a paragraph (§2023:14.4.1: \"a paragraph-name (that may "
         + "be qualified)\"). Write the bare name in the header and qualify the references.",
-        "ISO §2023:14.2.1; §2023:14.4.1; §2023:8.4.2.2.2",
+        "ISO §2023:14.2.1 / §2023:8.4.2.2.2 / §2023:14.4.1",
         Rule1985: "§1985:IV.6.4.1.4.2");
 
     // The ALL operand of the X3.23-1985 USE FOR DEBUGGING names a procedure, where the facility's
@@ -215,7 +221,8 @@ public static partial class DiagnosticCatalog
         + "used to refer to a paragraph or section in the source element in which it occurs\"), so it identifies no "
         + "data item (ISO §2023:8.4.2.1). A procedure is a debug subject by the plain operand, USE FOR DEBUGGING ON "
         + "procedure-name, or with every procedure by ALL PROCEDURES.",
-        "ISO §2023:14.4.1; ISO §2023:8.4.2.1",
+        "ISO §2023:14.4.1"
+        + " / §2023:8.4.2.1",
         Rule1985: "§1985:XV.3.2.2");
 
     /// <summary>COBOL6827 — the FROM or INTO operand of a READ, RETURN, WRITE, REWRITE or RELEASE is the file's own record area, at

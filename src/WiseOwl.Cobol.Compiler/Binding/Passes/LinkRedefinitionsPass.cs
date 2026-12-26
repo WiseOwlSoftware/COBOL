@@ -87,30 +87,21 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         // to an object/program item) — §2023:11.7.4 GR5. 1577, renumbered from a bare "COBOL1518" that collided with the
         // locale-module non-support meaning (review V11 — the code comes from the catalog descriptor, never a literal).
         if (item.Parent is null && binder.Oo.RootOwner.ContainsKey(item.Root))
-            binder.Edition.Error(DiagnosticCatalog.MethodRedefinesScope,
-                $"REDEFINES target '{tname}' of method data item "
-                + $"'{item.DisplayName}' is not a preceding item in the same method scope "
-                + "(ISO §2023:13.18.44.3 — a method item may not redefine object or program data)");
+            binder.Edition.Error(DiagnosticArms.MethodRedefinesScope.RedefinesTargetMethodDataItemNot, tname, item.DisplayName);
         else if (SeparatedTargetOf(binder, item) is { } separated)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
-                $"'{item.DisplayName}' REDEFINES '{tname}': an entry with a level-number numerically lower than {separated.Level:00}, the level-number of "
-                + $"'{tname}', occurs between the two entries ("
-                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR10", "§2023:13.18.44.3 SR4", "§2002:13.16.42.2 SR5", "§2014:13.18.44.2 SR4") + ")");
+            binder.Edition.Error(DiagnosticArms.RedefinesTargetUnresolved.EntryLevelNumberNumericallyLowerThan, item.DisplayName, tname,
+                $"{separated.Level:00}");
         else if (OtherLevelTargetOf(binder, item) is { } other)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
-                $"'{item.DisplayName}' REDEFINES '{tname}': the level-numbers of data-name-2 ({other.Level:00}) and the subject of the entry "
-                + $"({item.Level:00}) shall be identical ("
-                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR2", "§2023:13.18.44.3 SR2", "§2002:13.16.42.2 SR2", "§2014:13.18.44.2 SR2") + ")");
+            binder.Edition.Error(DiagnosticArms.RedefinesTargetUnresolved.LevelNumbersDataName2Subject, item.DisplayName, tname,
+                $"{other.Level:00}", $"{item.Level:00}");
         else
             // A PROGRAM-scope miss is never silent: an item that kept RedefinesTargetName (so BitLayout /
             // ImageWidth / ByteWidth skip it as an overlay) against a null RedefinesTarget (so the emitter gives it its own
             // field) would have a storage shape no edition defines. ONE diagnostic; the item then binds as an ORDINARY entry.
-            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetUnresolved,
-                $"'{item.DisplayName}' REDEFINES '{tname}': data-name-2 does not name a preceding "
-                + "entry in the same scope ("
-                + binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
+            binder.Edition.Error(DiagnosticArms.RedefinesTargetUnresolved.DataName2DoesNotName, item.DisplayName, tname,
+                binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
                     "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", "§2002:13.16.42.2 SR5/SR8/SR11; §2002:8.4.1",
-                    "§2014:13.18.44.2 SR4/SR7/SR10; §2014:8.4.1") + ")");
+                    "§2014:13.18.44.2 SR4/SR7/SR10; §2014:8.4.1"));
     }
 
     /// <summary>The entry data-name-2 names in the same record at a level-number other than the subject's: an entry the subject is subordinate

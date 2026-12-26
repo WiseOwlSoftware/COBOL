@@ -8,7 +8,47 @@
     "specifier lists one (an intrinsic-function-name is a word of the 8.11 list, §2023:8.3.2.6). §2023:15.6 summarizes the ",
     "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead."
   ],
-  "citation": "ISO §2023:15.6",
   "rule1985": "§1989:A.2.4",
-  "doc": "COBOL1501 — intrinsic function unknown."
+  "doc": "COBOL1501 — intrinsic function unknown.",
+  "arms": [
+    {
+      "name": "FunctionNotIntrinsicFunctionIec1989",
+      "template": "FUNCTION {0} is not an intrinsic function of ISO/IEC 1989 ({cite0}){cite1}{1}",
+      "citations": [
+        {
+          "y1985": "§1989:A.2.4 summary of functions",
+          "later": "§2023:15.6 summary of functions",
+          "y2002": "§2002:15.5 summary of functions",
+          "y2014": "§2014:15.6 summary of functions"
+        },
+        {
+          "y1985": "",
+          "later": ", nor a function named in the REPOSITORY paragraph",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NotIntrinsicFunctionNameDefinesOne",
+      "template": [
+        "{0}: {1} is not an intrinsic-function-name — {cite0} defines one as \"a COBOL word that identifies a specific ",
+        "intrinsic function\", and the list of {cite1} has no {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.5",
+          "later": "§2023:8.3.2.6",
+          "y2002": "§2002:8.3.1.1.5",
+          "y2014": "§2014:8.3.1.1.5"
+        },
+        {
+          "y1985": "§2002:8.11",
+          "later": "§2023:8.11",
+          "y2002": "§2002:8.11",
+          "y2014": "§2014:8.11"
+        }
+      ]
+    }
+  ]
 }

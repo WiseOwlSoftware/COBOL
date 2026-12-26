@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `convert-function-rule`
-- **Rule:** ISO [§2023:15.19.2](../../../standard/2023/clause-15/#15-19-2); [§2023:15.19.3](../../../standard/2023/clause-15/#15-19-3) rules 1, 3-9
+- **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:15.19.2](../../../standard/2023/clause-15/#15-19-2); [§2023:15.19.3](../../../standard/2023/clause-15/#15-19-3) rules 1, 3-9
 - **At `--std 85`:** The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it.
 
 FUNCTION CONVERT breaks one of its argument rules. [§2023:15.19.3](../../../standard/2023/clause-15/#15-19-3) rule 3: "The source-format shall be different from the destination-format."; rule 8: "When the source-format is ANY, the destination-format shall be ANUM HEX or NAT HEX."; rule 9: "When the destination-format is BYTE, the source-format shall be HEX."; rules 1, 4, 5, 6 and 7 constrain argument-1.

@@ -9,10 +9,26 @@
     "class-name-1 shall not be specified if the category of the data item referenced by identifier-1 is boolean, ",
     "numeric, or numeric-edited.\""
   ],
-  "citation": "ISO §2023:8.8.4.4.3 SR4",
   "rule1985": "§1985:IV.4.3.3 / §1985:VI.6.3.1.2",
   "doc": [
     "COBOL6000 — the ALPHABETIC / class-name class condition over a boolean, numeric or numeric-edited item;",
     "split from COBOL0844."
+  ],
+  "arms": [
+    {
+      "name": "AlphabeticAlphabeticLowerAlphabeticUpperClass",
+      "template": [
+        "{0}: ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the category of the ",
+        "data item referenced by identifier-1 is boolean, numeric, or numeric-edited ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.3.2 SR5",
+          "later": "§2023:8.8.4.4.3 SR4",
+          "y2002": "§2002:8.8.4.1.3.2 SR5",
+          "y2014": "§2014:8.8.4.1.3.2 SR4"
+        }
+      ]
+    }
   ]
 }

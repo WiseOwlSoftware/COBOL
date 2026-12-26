@@ -26,12 +26,8 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     internal void ReadEntryValue(Core.ValueClauseContext value, EntryClauses clauses)
     {
         if (ConditionOnlyPhraseOf(value) is { } only)
-            Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{clauses.Where}: {only} "
-                + $"belongs to the VALUE clause's {Edition.Edition.Choose("condition-name format", "condition-name / content-validation formats")}, which "
-                + $"may be specified only on a level-88 entry; this entry is level {clauses.Level} "
-                + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33",
-                    y2002: "§2002:13.16.61.2 SR25",
-                    y2014: "§2014:13.18.63.2 SR28")})");
+            Edition.Error(DiagnosticArms.ValueFormatRequiresLevel88.BelongsValueClauseConditionNameContent, clauses.Where, only,
+                clauses.Level);
         else if (value.valueClauseTablePhrase() is { Length: > 0 } tphrases)
         {
             CheckValueConnective(value, pairedConnective: true, clauses.Where);
@@ -58,15 +54,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     internal void RefuseLiteralList(EntryClauses clauses)
     {
         if (!clauses.ValueIsLiteralList) return;
-        Edition.Error(DiagnosticCatalog.ValueFormat1SingleLiteral, $"{clauses.Where}: a data-item VALUE clause (Format 1) takes exactly one "
-            + Edition.Edition.Cite(
-                "literal; a list of literals is Format 2, which \"can be used only in connection with condition-names\"",
-                "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
-                y2002: "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase",
-                y2014: "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase")
-            + $" ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.2",
-                y2002: "§2002:13.16.61.1",
-                y2014: "§2014:13.18.63.1")})");
+        Edition.Error(DiagnosticArms.ValueFormat1SingleLiteral.DataItemValueClauseFormat1, clauses.Where);
         clauses.RawValue = null;
     }
 
@@ -96,18 +84,9 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
             : !values && are ? "VALUE ARE"
             : null;
         if (written is null) return;
-        Edition.Error(DiagnosticCatalog.ValueConnectiveNotPrinted, $"{where}: the VALUE clause is written "
-            + $"'{written}', which no general format of the clause prints — "
-            + (pairedConnective
-                ? "the leading braces are a required choice between 'VALUE IS' and 'VALUES ARE', so VALUE pairs "
-                  + "with IS and VALUES with ARE ("
-                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3",
-                      y2002: "§2002:13.16.61.1 formats 2/3/4, §2002:5.1.5.2", y2014: "§2014:13.18.63.1 formats 2/3/4, §2014:5.2.5.2") + ")"
-                : "format 1 (data-item) prints 'VALUE IS literal-1', and "
-                  + Edition.Edition.Cite("the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
-                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)",
-                      y2002: "§2002:13.16.61.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2002:13.16.61.1 format 1)",
-                      y2014: "§2014:13.18.63.2 SR7's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2014:13.18.63.1 format 1)")));
+        Edition.Error(pairedConnective
+            ? DiagnosticArms.ValueConnectiveNotPrinted.ValueClauseWrittenNoGeneralFormat
+            : DiagnosticArms.ValueConnectiveNotPrinted.ValueClauseWrittenNoGeneralFormatClause, where, written);
     }
 
     /// <summary>⛔ THE ONE §2023:13.18.63.3 SR33 PHRASE SET — the VALUE-clause phrases that exist ONLY in format 3
@@ -149,9 +128,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
             : value.validateValidPhrase() is not null ? Constructs.ValidationClauses2002
             : value.valueClauseTablePhrase() is { Length: > 0 } ? Constructs.ValueTableFormat2002 : null;
         if (introduced is not null && Edition.GateRefuses(introduced)) return true;
-        Edition.Error(DiagnosticCatalog.ReportValueFormat, $"{where}: the VALUE clause specifies {phrase}, and a report group description "
-            + "entry's VALUE clause " + Edition.Edition.Choose($"is VALUE IS literal-1 and nothing more (§1985:XIII.3.22.2)",
-                "is { VALUE IS | VALUES ARE } { literal-1 } … and nothing more: " + rule));
+        Edition.Error(DiagnosticArms.ReportValueFormat.ValueClauseSpecifiesReportGroupDescription, where, phrase, rule);
         return true;
     }
 
@@ -285,9 +262,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
             return (integer, word);
         if (Symbols.Constants.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
-        Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the subscript '{word}' is not an integer "
-            + $"constant-name — subscript-1 and subscript-2 shall be integer numeric literals ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR19", "§2023:13.18.63.3 SR19", y2002: "§2002:13.16.61.2 SR15", y2014: "§2014:13.18.63.2 SR16")}), and "
-            + $"only an integer constant-name stands for one ({Edition.Edition.Cite("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})");
+        Edition.Error(DiagnosticArms.ConstantEntryRule.SubscriptNotIntegerConstantNameSubscript, where, word);
         return null;
     }
 }

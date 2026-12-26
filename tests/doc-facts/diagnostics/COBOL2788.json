@@ -6,7 +6,7 @@
       "id": "occurs-depending-attribute-mismatch",
       "severity": "error",
       "title": "The object of an OCCURS DEPENDING ON phrase does not share its table record's GLOBAL or EXTERNAL attribute. ISO §2023:13.18.38.3 SR18: under an entry containing the GLOBAL clause, data-name-1 \"shall be a global name and shall reference a data item that is described in the same data division\"; SR21: in a record description entry containing the EXTERNAL clause, data-name-1 \"shall reference a data item possessing the external attribute that is described in the same data division\". Otherwise a contained program, or another program of the run unit sharing the record, would see a table whose extent depends on a counter it cannot see or does not share.",
-      "rule": "ISO §2023:13.18.38.3 SR18, SR21",
+      "rule": "ISO §2023:13.18.38.3 SR18 / §2023:13.18.38.3 SR21",
       "rule1985": "§1985:VI.5.8.3 SR8 / §1985:VI.5.8.3 SR9"
     }
   ]

@@ -169,6 +169,7 @@ change SHOWN-DATE in the calling program.
 - [COBOL1736](../../../../reference/diagnostics/cobol1736/) (error): A Format-2 CALL's RETURNING item does not conform to the activated program's.
 - [COBOL2648](../../../../reference/diagnostics/cobol2648/) (error): A procedure division header's USING parameter or RETURNING item is not admissible.
 - [COBOL2746](../../../../reference/diagnostics/cobol2746/) (error): The procedure division references a LINKAGE SECTION item that is not referenceable.
+- [COBOL5969](../../../../reference/diagnostics/cobol5969/) (warning): A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in…
 <!-- /generated:diagnostics -->
 
 ## Proven by

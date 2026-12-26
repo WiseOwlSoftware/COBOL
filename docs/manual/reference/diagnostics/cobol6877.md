@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `segmentation-flow-restriction`
-- **Rule:** X3.23-1985 Segmentation module restrictions on program flow ([§1985:XVI.3.3.1](../../../standard/1985/section-xvi/#xvi-3-3-1) through XVI.3.3.4)
+- **Rule:** [§1985:XVI.3.3.1](../../../standard/1985/section-xvi/#xvi-3-3-1)
 
 A statement breaks a restriction on program flow in a segmented program. [§1985:XVI.3.3.1](../../../standard/1985/section-xvi/#xvi-3-3-1): "A GO TO statement in a section whose segment-number is greater than or equal to 50 must not be referred to by an ALTER statement in a section with a different segment-number." The procedures a PERFORM, MERGE or SORT statement names lie wholly in non-independent segments or wholly in one independent segment, the statement's own when it is itself in an independent segment ([§1985:XVI.3.3.2](../../../standard/1985/section-xvi/#xvi-3-3-2), XVI.3.3.3, XVI.3.3.4).
 <!-- /generated:summary -->

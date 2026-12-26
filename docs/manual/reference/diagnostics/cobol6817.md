@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `stop-literal-operand`
-- **Rule:** X3.23-1985 STOP statement syntax rules 1 and 3 ([§1985:VI.6.24.3](../../../standard/1985/section-vi-6/#vi-6-24-3))
+- **Rule:** [§1985:VI.6.24.3](../../../standard/1985/section-vi-6/#vi-6-24-3)
 
 The literal of an X3.23-1985 STOP literal statement breaks one of its syntax rules. [§1985:VI.6.24.3 SR1](../../../standard/1985/section-vi-6/#vi-6-24-3-sr1): "Literal-1 must not be a figurative constant that begins with the word ALL." SR3: "If literal-1 is numeric, then it must be an unsigned integer." A signed numeric literal, or one with a digit position right of the decimal point, is not an unsigned integer.
 <!-- /generated:summary -->

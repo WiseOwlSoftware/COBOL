@@ -78,10 +78,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
         if (contention?.readIgnoringLock() is null) return false;
         ScreenLockPhraseAgainstAutomatic(file, "READ", "IGNORING LOCK");
         if (retention == BoundRecordLock.WithLock)
-            ctx.Edition.Error(DiagnosticCatalog.ReadIgnoringWithLock,
-                $"READ on file '{file.DisplayName}': the LOCK phrase shall not be specified in the same READ "
-                + "statement as the IGNORING LOCK phrase (ISO §2023:14.9.30.3 SR3). WITH NO LOCK is a DIFFERENT "
-                + "phrase (§2023:14.9.30.4 GR11 b)/d)) and may be combined with IGNORING LOCK.");
+            ctx.Edition.Error(DiagnosticArms.ReadIgnoringWithLock.LockPhraseNotSpecifiedSameRead, file.DisplayName);
         return true;
     }
 
@@ -95,9 +92,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     private void ScreenLockPhraseAgainstAutomatic(FileModel file, string verb, string phrase)
     {
         if (file.LockMode is { Kind: LockKind.Automatic })
-            ctx.Edition.Error(DiagnosticCatalog.LockPhraseUnderAutomaticLocking, $"{verb} on file '{file.DisplayName}': the {phrase} phrase may not "
-                + "be specified when the file's LOCK MODE is AUTOMATIC — the lock is implicit "
-                + "(ISO §2023:14.9.30.3 SR4 / §2023:14.9.51.3 SR22 / §2023:14.9.35.3 SR4)");
+            ctx.Edition.Error(DiagnosticArms.LockPhraseUnderAutomaticLocking.PhraseMayNotSpecifiedWhenFile, verb, file.DisplayName, phrase);
         string? applyCommitRule = verb switch
         {
             "READ" => "ISO §2023:14.9.30.3 SR5: \"If file-name-1 is subject to an APPLY COMMIT clause, none of the phrases "

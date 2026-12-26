@@ -88,15 +88,13 @@ internal sealed class ScreenSpecialNameClauses
         using var here = edition.At(reference);
         if (fault(item, edition.Edition) is { } why)
         {
-            edition.Error(descriptor, $"{clause} '{written.Written}' {why}. {ruleText} ({rule})");
+            edition.Error(DiagnosticArms.CursorClauseItem.SpecialNameItem.With(clause, written.Written, why, ruleText, rule).For(descriptor));
             return null;
         }
         if (unit.UnitContainsPrograms && !item.IsGlobalName)
         {
-            edition.Error(DiagnosticCatalog.ScreenSpecialNameNotGlobal, $"{clause} '{written.Written}' is not described with the GLOBAL "
-                + "clause, and this program contains a program, whose ACCEPT screen statements store into the same item. In a program "
-                + "definition, data-name-1 and data-name-2 shall be described with the GLOBAL clause if the program definition contains "
-                + $"one or more program definitions ({Sr(edition.Edition, 4, 4)})");
+            edition.Error(DiagnosticArms.ScreenSpecialNameNotGlobal.NotDescribedGlobalClauseProgramContains, clause, written.Written, 4, 4,
+                4, 4);
             return null;
         }
         return item;

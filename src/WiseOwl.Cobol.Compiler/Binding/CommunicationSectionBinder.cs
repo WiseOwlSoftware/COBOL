@@ -129,19 +129,6 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
 {
     private EditionContext Edition => host.Edition;
 
-    /// <summary>The general format of the CD entry as the edition in force cites it: A.1.2.1 of ISO/IEC 1989:2002 (the later editions
-    /// moved the communication facility to an annex of obsolete elements and keep that text), §1985:XIV.2.2.2 at COBOL-85.</summary>
-    /// <summary>A citation or quotation of the communication facility in the edition in force: COBOL-85's module, or the
-    /// facility as ISO/IEC 1989:2002 keeps it in its Annex A. COBOL-2014 and 2023 have no communication facility, so a
-    /// diagnostic about one names the last edition that does (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "An edition with no
-    /// such rule" (a)).</summary>
-    private string CiteCd(string y1985, string annex2002) => Edition.Edition.Cite(y1985, annex2002, y2002: annex2002, y2014: annex2002);
-
-    private string FormatCitation() => CiteCd("§1985:XIV.2.2.2", "ISO §2002:A.1.2.1");
-
-    /// <summary>The syntax rules of the CD entry, as a prefix to a rule number ("SR2"): A.1.2.2 of ISO/IEC 1989:2002, §1985:XIV.2.2.3.</summary>
-    private string SeriesRuleCitation() => CiteCd("§1985:XIV.2.2.3", "ISO §2002:A.1.2.2");
-
     private static string NoClauseRule2002(CommunicationFormat format) => "ISO §2002:A.1.2.2 "
         + (format is CommunicationFormat.Output
             ? "SR8: \"If none of the optional clauses of the CD entry is specified, a level 01 data description entry shall follow the CD entry.\""
@@ -153,8 +140,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         if (program.dataDivision()?.communicationSection() is not { } section) return;
         if (host.UnitIsFunction)
             using (Edition.At(section))
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, "a function definition contains a communication section; "
-                    + "ISO §2002:A: \"The communications facility may be used only in a program definition.\"");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.CommunicationsFacilityMayUsedOnlyProgram);
         foreach (var entry in section.communicationDescriptionEntry())
             using (Edition.At(entry))
                 BindEntry(entry, rootNames);
@@ -177,13 +163,10 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         // SR4 ("If neither option for specifying the interface area is used, a level 01 data description entry shall follow the CD entry") and its
         // output twin SR8 ("If none of the optional clauses of the CD entry is specified"). Nothing else would give the program a name for the area.
         if (!anyClause && written.Count == 0)
-            Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{name}' specifies none of its clauses and no level 01 data description entry "
-                + "follows it; "
-                + CiteCd(
-                    format is CommunicationFormat.Output
-                        ? "§1985:XIV.2.2.3 SR8: \"If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.\""
-                        : "§1985:XIV.2.2.3 SR4: \"If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry.\"",
-                    NoClauseRule2002(format)));
+            Edition.Error(format is CommunicationFormat.Output
+                ? DiagnosticArms.CommunicationEntryRule.CdSpecifiesNoneClausesNoLevel
+                : DiagnosticArms.CommunicationEntryRule.CdSpecifiesNoneClausesNoLevel01, name, NoClauseRule2002(format),
+                NoClauseRule2002(format), NoClauseRule2002(format));
         var area = BuildArea(name, format, names, destinationTable, indexNames, rootNames);
         host.State.Forest.AddWorkingStorageRoots([area]);
         host.Symbols.Communication.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written)
@@ -227,21 +210,21 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             bool inFormat = field is { } f ? printed.Contains(f) : format is CommunicationFormat.Output;
             if (!inFormat)
             {
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}': the {CommunicationFormats.ClauseWords(field)} clause is not a clause of "
-                    + $"{CommunicationFormats.FormatWords(format)}; {FormatCitation()} prints it in another format.");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.ClauseNotClausePrintsAnotherFormat, cdName,
+                    CommunicationFormats.ClauseWords(field), CommunicationFormats.FormatWords(format));
                 continue;
             }
             if (!seen.Add(field))
             {
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}': the {CommunicationFormats.ClauseWords(field)} clause is written twice; "
-                    + $"{FormatCitation()} prints each clause in brackets, once.");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.ClauseWrittenTwicePrintsEachClause, cdName,
+                    CommunicationFormats.ClauseWords(field));
                 continue;
             }
             if (field is { } named)
             {
                 if (clause.dataName().FILLER() is not null)
-                    Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}': the {CommunicationFormats.ClauseWords(field)} clause names FILLER; {SeriesRuleCitation()} "
-                        + "SR6 and SR15 let a data-name be replaced by the reserved word FILLER \"within this series\", the option of the series of data-names, and a clause prints a data-name.");
+                    Edition.Error(DiagnosticArms.CommunicationEntryRule.ClauseNamesFillerSr6Sr15Let, cdName,
+                        CommunicationFormats.ClauseWords(field));
                 else
                     Record(named, clause.dataName().GetText());
             }
@@ -260,14 +243,11 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         if (entry.cdSeriesName() is { Length: > 0 } series)
         {
             if (format is CommunicationFormat.Output)
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}': a series of data-names is not a part of {CommunicationFormats.FormatWords(format)}; "
-                    + $"{FormatCitation()} prints that option in Formats 1 and 3.");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.SeriesDataNamesNotPartPrints, cdName,
+                    CommunicationFormats.FormatWords(format));
             else if (series.Length != header.Count)
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}': the series names {series.Length} data-names and "
-                    + $"{CommunicationFormats.FormatWords(format)} prints {header.Count}; "
-                    + CiteCd(
-                        $"§1985:XIV.2.2.4 {(format is CommunicationFormat.Input ? "GR2k" : "GR24")}: the series, \"taken in order\", corresponds to the clauses.",
-                        "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses."));
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.SeriesNamesDataNamesPrints, cdName, series.Length,
+                    CommunicationFormats.FormatWords(format), header.Count, format is CommunicationFormat.Input ? "GR2k" : "GR24");
             else
                 for (int i = 0; i < series.Length; i++)
                     if (series[i].dataName().FILLER() is null)
@@ -283,18 +263,14 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         void Record(CommunicationField field, string name)
         {
             if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}' names the data-name '{name}' more than once; "
-                    + CiteCd("§1985:XIV.2.2.3 ", "ISO §2002:A.1.2.2 ")
-                    + (format switch
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.DataNamesUniqueWithinCdEntry, cdName, name, format switch
                     {
                         CommunicationFormat.Input => "SR6",
                         CommunicationFormat.Output => "SR10",
                         _ => "SR15",
-                    }) + (CiteCd(
-                        format == CommunicationFormat.Output
+                    }, format == CommunicationFormat.Output
                             ? ": the data-names \"must be unique within a CD entry\"."
-                            : ": the data-names \"must be unique within the CD entry\".",
-                        ": the data-names \"shall be unique within the CD entry\".")));
+                            : ": the data-names \"must be unique within the CD entry\".");
             names[field] = name;
         }
     }
@@ -372,14 +348,11 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         var initial = section.communicationDescriptionEntry().Where(e => e.cdMode().INITIAL_() is not null).ToList();
         foreach (var second in initial.Skip(1))
             using (Edition.At(second))
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{second.cdName().GetText()}' specifies the INITIAL clause, and so does "
-                    + $"'{initial[0].cdName().GetText()}'; {SeriesRuleCitation()} SR2: \"Within a single program, the INITIAL clause may be specified in only one CD entry.\"");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.WithinSingleProgramInitialClauseMay, second.cdName().GetText(),
+                    initial[0].cdName().GetText());
         if (initial.Count > 0 && program.procedureDivision()?.usingClause() is { } usingPhrase)
             using (Edition.At(usingPhrase))
-                Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"the procedure division header specifies the USING phrase and CD '{initial[0].cdName().GetText()}' the INITIAL "
-                    + $"clause; {SeriesRuleCitation()} SR2: \"" + CiteCd(
-                        "The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header.",
-                        "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.") + "\"");
+                Edition.Error(DiagnosticArms.CommunicationEntryRule.InitialClauseNotUsedProgramSpecifies, initial[0].cdName().GetText());
     }
 
     /// <summary>The rules that need the entries' sizes and VALUE clauses, asked once the forest is complete: A.1.2.2 SR5 and SR14, a record of an input or input-output
@@ -399,16 +372,15 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                     if (RecordTree.HasRefusedDescription(record)) continue;   // no size the program declared: the refusal at the entry is the one diagnostic
                     else if ((Edition.Edition.CommunicationSizesAreStandardDataFormat ? ItemLength.StandardDataFormatCharacters(record) : record.ByteWidth) is var size && size != required)
                         using (Edition.At(record))
-                            Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.DisplayName}' of CD '{cd.DisplayName}' describes {size} character "
-                                + CiteCd(
-                                    $"positions in standard data format; §1985:XIV.2.2.3 {rule}: it \"must describe a record of exactly {required} standard data format characters\" (§1985:IV.4.3.4).",
-                                    $"positions; ISO §2002:A.1.2.2 {rule}: it \"shall describe a record of exactly {required} alphanumeric character positions\"."));
+                            Edition.Error(DiagnosticArms.CommunicationEntryRule.DescribeRecordExactlyAlphanumericCharacterPositions,
+                                record.DisplayName, cd.DisplayName, size, rule, required);
             }
             foreach (var record in cd.Records.Skip(1))
                 if (FirstWithValue(record) is { Item: var valued, Entry: var entry })
                     using (Edition.At(entry?.DeclaredAt ?? valued.DeclaredAt))
-                        Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.DisplayName}' has {(entry is null ? "a VALUE clause" : entry.Name.Length > 0 ? $"the condition-name '{entry.DisplayName}', whose entry is a VALUE clause," : "a content-validation entry, whose clause is a VALUE clause,")} in a record of CD '{cd.DisplayName}' that is not its first; "
-                            + CiteCd("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO §2002:A.1.2.2: ") + "\"only the first redefinition may contain VALUE clauses\".");
+                        Edition.Error(DiagnosticArms.CommunicationEntryRule.RecordCdNotFirstOnlyFirst, valued.DisplayName,
+                            entry is null ? "a VALUE clause" : entry.Name.Length > 0 ? $"the condition-name '{entry.DisplayName}', whose entry is a VALUE clause," : "a content-validation entry, whose clause is a VALUE clause,",
+                            cd.DisplayName);
         }
     }
 

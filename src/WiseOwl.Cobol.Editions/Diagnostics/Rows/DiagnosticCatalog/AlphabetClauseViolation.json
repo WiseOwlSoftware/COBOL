@@ -14,6 +14,187 @@
     "the set. An unsupported code-name is COBOL1907, SR15; a form violation of the clause itself is ",
     "the COBOL0898 band.)"
   ],
-  "citation": "ISO §2023:12.3.7.3 SR14",
-  "rule1985": "§1985:VI.4.5.3 SR3 / §1985:VI.4.5.3 SR4a / §1985:VI.4.5.3 SR4b / §1985:VI.4.5.3 SR5"
+  "rule1985": "§1985:VI.4.5.3 SR3 / §1985:VI.4.5.3 SR4a / §1985:VI.4.5.3 SR4b / §1985:VI.4.5.3 SR5",
+  "arms": [
+    {
+      "name": "CharacterSpecifiedMoreThanOnceGiven",
+      "template": [
+        "{0}: the character {1} is specified more than once — a given character shall not be specified more than once in that ",
+        "ALPHABET clause ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR3",
+          "later": "§2023:12.3.7.3 SR14 a",
+          "y2002": "§2002:12.2.6.2 SR14 a",
+          "y2014": "§2014:12.3.6.2 SR14 a"
+        }
+      ]
+    },
+    {
+      "name": "OperandNotZeroLengthLiteral",
+      "template": "{0}: {1} — an operand shall not be a zero-length literal ({2})",
+      "citations": []
+    },
+    {
+      "name": "OperandNotSymbolicCharacterFigurativeConstant",
+      "template": "{0}: {1} — an operand shall not be a symbolic-character figurative constant ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:12.3.7.3 SR11",
+          "y2002": "§2002:12.2.6.2 SR11",
+          "y2014": "§2014:12.3.6.2 SR11"
+        }
+      ]
+    },
+    {
+      "name": "NotLiteralEachOperandNumericLiteral",
+      "template": [
+        "{0}: {1} is not a literal — each operand shall be a numeric literal, {2} literal, a figurative constant or a ",
+        "constant-name standing for a literal ({3}; {cite0}; {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR10",
+          "later": "§2023:12.3.7.4 GR10",
+          "y2002": "§2002:12.2.6.3 GR10",
+          "y2014": "§2014:12.3.6.3 GR10"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "EachNumericLiteralUnsignedInteger",
+      "template": "{0}: {1} — each numeric literal shall be an UNSIGNED integer ({2})",
+      "citations": []
+    },
+    {
+      "name": "OrdinalDoesNotExistCharacterSet",
+      "template": "{0}: the ordinal {1} does not exist in the character set referenced by the IN alphabet ({2}, {3} characters) — {4}",
+      "citations": []
+    },
+    {
+      "name": "OrdinalDoesNotExistNativeCharacter",
+      "template": [
+        "{0}: the ordinal {1} does not exist in the native {2} character set ({3} characters) — each numeric literal shall be ",
+        "an unsigned integer with a value from one through the maximum number of characters in that set ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "EachNonintegerLiteral",
+      "template": "{0}: {1} — each noninteger literal shall be {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "Message2",
+      "template": "{0}: {1} — {2} ({3})",
+      "citations": []
+    },
+    {
+      "name": "FigurativeConstantNotCharacterNativeCharacter",
+      "template": [
+        "{0}: {1} — the figurative constant is not a character of the native character set, so it cannot be an operand of this ",
+        "clause ({rule0} names HIGH-VALUE and LOW-VALUE; {cite1} SPACE, QUOTE and ZERO)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:12.3.7.4 GR10",
+          "later": "§2023:12.3.7.4 GR10",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.3.3.6.4 GR1",
+          "later": "§2023:8.3.3.6.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OrdinalNamesCharactersCharacterSetReferenced",
+      "template": [
+        "{0}: the ordinal {1} names {2} characters of the character set referenced by the IN alphabet (an ALSO group shares ",
+        "one ordinal position, {rule0}), so it is no single character to begin or end the run of native characters a THROUGH ",
+        "phrase expands ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.4 GR4d.6",
+          "later": "§2023:12.3.7.4 GR7 k6",
+          "y2002": "§2002:12.2.6.3 GR7 k6",
+          "y2014": "§2014:12.3.6.3 GR7 k6"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:12.3.7.4 GR12",
+          "y2002": "§2002:12.2.6.3 GR12",
+          "y2014": "§2014:12.3.6.3 GR12"
+        }
+      ]
+    },
+    {
+      "name": "OrdinalNamesCharacterOutsideNativeCharacter",
+      "template": [
+        "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
+        "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 ",
+        "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR12",
+          "later": "§2023:12.3.7.4 GR12",
+          "y2002": "§2002:12.2.6.3 GR12",
+          "y2014": "§2014:12.3.6.3 GR12"
+        }
+      ]
+    },
+    {
+      "name": "OrdinalNamesCharacterOutsideNativeCharacterSet",
+      "template": [
+        "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
+        "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 ",
+        "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR7k.5",
+          "later": "§2023:12.3.7.4 GR7k.5",
+          "y2002": "§2002:12.2.6.3 GR7k.5",
+          "y2014": "§2014:12.3.6.3 GR7k.5"
+        }
+      ]
+    },
+    {
+      "name": "OrdinalNamesCharacterOutsideNativeCharacterSetNeeds",
+      "template": [
+        "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
+        "so it has no position in the native character set whose characters an ALSO phrase gives one shared ordinal position ",
+        "({rule0}; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.6.3 GR7k.6",
+          "later": "§2023:12.3.7.4 GR7k.6",
+          "y2002": "§2002:12.2.6.3 GR7k.6",
+          "y2014": "§2014:12.3.6.3 GR7k.6"
+        }
+      ]
+    },
+    {
+      "name": "OperandCharactersEachLiteralWhenSpecified",
+      "template": [
+        "{0}: the operand '{1}' is {2} characters — each {3} literal, when {4} is specified, shall be one character in length ",
+        "({5})"
+      ],
+      "citations": []
+    }
+  ]
 }

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -59,8 +58,7 @@ internal static class RaisingPhrase
                     targets.Add(RaisingTarget.OfException(up));
                 }
                 else
-                    edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} {up}: an exception-name here shall be a level-3 "
-                        + $"EC-USER name ({Sr7(edition.Edition)})");
+                    edition.Error(DiagnosticArms.RaisingPhraseNameInvalid.ExceptionNameHereLevel3Ec, where, up);
                 continue;
             }
 
@@ -84,18 +82,15 @@ internal static class RaisingPhrase
                 // The interface-name-1 alternative of §2023:14.2.1 carries no FACTORY phrase: `[ FACTORY OF ]` is
                 // printed on the object-class-name-1 line only.
                 if (factory)
-                    edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} FACTORY OF {up}: '{up}' is an interface, and the "
-                        + $"FACTORY phrase belongs to the {edition.Edition.ObjectClassName}-1 alternative only ({GeneralFormat(edition.Edition)} general "
-                        + $"format; {Sr8(edition.Edition)})");
+                    edition.Error(DiagnosticArms.RaisingPhraseNameInvalid.InterfaceFactoryPhraseBelongs1Alternative, where, up,
+                        edition.Edition.ObjectClassName);
                 else
                     targets.Add(RaisingTarget.Of(found.Interface!, up));
                 continue;
             }
-            edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, factory
-                ? $"{where} FACTORY OF {up}: not a class this source element may reference ({Sr8(edition.Edition)} / "
-                  + $"{RepositoryScope(edition.Edition)})"
-                : $"{where} {up}: not an exception-name, and not a class or interface this source element may "
-                  + $"reference ({Sr7ToLast(edition.Edition)} / {RepositoryScope(edition.Edition)})");
+            edition.Error(factory
+                ? DiagnosticArms.RaisingPhraseNameInvalid.NotClassSourceElementMayReference
+                : DiagnosticArms.RaisingPhraseNameInvalid.NotExceptionNameNotClassInterface, where, up);
         }
         return targets;
     }
@@ -104,19 +99,4 @@ internal static class RaisingPhrase
     // (COBOL-85 refuses it, so the introducing edition's rule stands for it); §2002:14.1.2 numbers it as §2014:14.2.2 and
     // §2023:14.2.2 do: SR7 the exception-name, SR8 the class-name and SR9 the interface-name ("Interface-name-1 shall be the name
     // of an interface specified in the REPOSITORY paragraph", §2002:14.1.2 SR9), so every edition's phrase takes an interface.
-
-    /// <summary>SR7: exception-name-1 is a level-3 EC-USER name.</summary>
-    private static string Sr7(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7", "§2023:14.2.2 SR7", "§2014:14.2.2 SR7");
-
-    /// <summary>SR8: the class-name alternative is specified in the REPOSITORY paragraph.</summary>
-    private static string Sr8(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR8", "§2023:14.2.2 SR8", "§2014:14.2.2 SR8");
-
-    /// <summary>SR7 to SR9, the last rule of the phrase (SR9 the interface-name alternative), in every edition that has it.</summary>
-    private static string Sr7ToLast(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7–SR9", "§2023:14.2.2 SR7–SR9", "§2014:14.2.2 SR7–SR9");
-
-    /// <summary>The header's general format.</summary>
-    private static string GeneralFormat(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.1", "§2023:14.2.1", "§2014:14.2.1");
-
-    /// <summary>The scope of a class-name or interface-name of the source element.</summary>
-    private static string RepositoryScope(EditionInfo e) => e.CiteRuleFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", "§2014:8.4.5.3");
 }

@@ -20,7 +20,6 @@
     "parameter with the ANY LENGTH clause for an elementary argument of any length, or pass the ",
     "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d))."
   ],
-  "citation": "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL9508 — an INVOKE through a typed object reference, SELF, SUPER or a class-name whose arguments conform to",
@@ -33,5 +32,96 @@
     "with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the",
     "interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:",
     "the source conforms and does what the standard says."
+  ],
+  "arms": [
+    {
+      "name": "UsingArgumentConformsFormalParameterDoes",
+      "template": "{0} \"{1}\": USING argument '{2}' conforms to formal parameter '{3}' but does not match it, {4} ({rule0}): {5}{6}",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.3 GR7b",
+          "later": "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)",
+          "y2002": "§2002:14.8.22.3 GR7b",
+          "y2014": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)"
+        }
+      ]
+    },
+    {
+      "name": "UsingArgumentDoesNotMatchFormal",
+      "template": [
+        "{0} \"{1}\": USING argument '{2}' does not match formal parameter '{3}' (its conformance is not checked: ",
+        "--conformance-checking off, {rule0}), {4} ({rule1}): {5}{6}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:14.8.22.3 GR7b",
+          "later": "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)",
+          "y2002": "§2002:14.8.22.3 GR7b",
+          "y2014": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)"
+        }
+      ]
+    },
+    {
+      "name": "InvocationDoesNotMatchMethod",
+      "template": "{0} \"{1}\": the invocation does not match the method, {2} ({rule0}): {3}",
+      "citations": [
+        {
+          "y1985": "§2002:14.8.22.3 GR7b",
+          "later": "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)",
+          "y2002": "§2002:14.8.22.3 GR7b",
+          "y2014": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)"
+        }
+      ]
+    },
+    {
+      "name": "InvocationDoesNotMatchMethodConformance",
+      "template": [
+        "{0} \"{1}\": the invocation does not match the method (its conformance is not checked: --conformance-checking off, ",
+        "{rule0}), {2} ({rule1}): {3}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2002:14.8.22.3 GR7b",
+          "later": "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)",
+          "y2002": "§2002:14.8.22.3 GR7b",
+          "y2014": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)"
+        }
+      ]
+    },
+    {
+      "name": "InvocationMatchesPrototypeInterfaceNoMethod",
+      "template": [
+        "{0}: the invocation matches the prototype of interface '{1}' and no method of the class {2}, which implements the ",
+        "interface, so the statement raises EC-OO-METHOD on an object of that class ({rule0}): an argument passed by reference ",
+        "is described as the parameter of the prototype is, and the parameter of the method is a group where that one is ",
+        "elementary, or the reverse ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)",
+          "later": "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)",
+          "y2002": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)",
+          "y2014": "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)"
+        },
+        {
+          "y1985": "§2014:9.3.6 GRL3.3e",
+          "later": "§2023:9.3.6 GRL3.3e",
+          "y2002": "§2014:9.3.6 GRL3.3e",
+          "y2014": "§2014:9.3.6 GRL3.3e"
+        }
+      ]
+    }
   ]
 }

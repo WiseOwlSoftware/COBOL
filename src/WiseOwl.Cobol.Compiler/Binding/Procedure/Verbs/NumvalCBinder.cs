@@ -66,8 +66,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             {
                 if (anycase)
                 {
-                    ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: the ANYCASE keyword is repeated "
-                        + $"({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)} — argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE])");
+                    ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.AnycaseKeywordRepeatedArgument1Argument, sig.Name,
+                        IntrinsicCitations.Rule(ctx.Edition.Edition, fmt));
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
                 }
                 anycase = true;
@@ -80,8 +80,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             }
             if (anycase)
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: an argument follows ANYCASE, which "
-                    + $"the format places last ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.ArgumentFollowsAnycaseFormatPlacesLast, sig.Name,
+                    IntrinsicCitations.Rule(ctx.Edition.Edition, fmt));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
             }
             // The LOCALE keyword (§2023:15.68.3 AR5a): optionally followed by a locale-name declared
@@ -110,9 +110,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             using var _ = ctx.Edition.On(operands[1]);
             // §2023:15.68.2's bracketed stack: argument-2 and the LOCALE keyword are ALTERNATIVES (§2023:5.2.6.2 — at
             // most one of a bracketed stack may be written).
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: argument-2 and the LOCALE keyword are "
-                + $"alternatives — at most one may be written ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)}; "
-                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:5.1.5.1", "§2023:5.2.6.2", y2014: "§2014:5.2.5.1")})");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.Argument2LocaleKeywordAlternativesAt, sig.Name,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, fmt));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
         }
         return NumvalCCall(sig, operands, anycase, locale, localeWritten);
@@ -134,10 +133,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
         string fmt = isNumvalC ? "§2023:15.68.2" : "§2023:15.94.2";
         if (operands.Count is < 1 or > 2)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
-                + ctx.Edition.Edition.Choose("argument-1 [argument-2] (§1989:A.2.30.2)",
-                    $"argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})")
-                + $"; {operands.Count} operand argument(s) given");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.FunctionTakesArgument1Argument2, sig.Name,
+                IntrinsicCitations.Rule(ctx.Edition.Edition, fmt), operands.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
         // §2023:15.68.3 AR1 (mirrored onto TEST-NUMVAL-C by §2023:15.94.3 AR1) — argument-1 of CATEGORY alphanumeric or
@@ -168,9 +165,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             using var _ = ctx.Edition.On(operands.ElementAtOrDefault(1));
             if (contentRules && operands.Count == 2 && operands[1] is BoundStringLiteral { NoValue: false } curLit
                 && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name} argument-2 shall contain at least one "
-                    + "non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or "
-                    + "the letter pair CR/DB in any case (" + NumvalCRule(sig, "AR2") + ")");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.FunctionArgument2ContainAtLeast, sig.Name, NumvalCRule(sig, "AR2"));
             if (operands.Count == 1 && !localeWritten)
             {
                 // §2023:15.68.3 AR3: "If NEITHER argument-2 NOR THE LOCALE KEYWORD is specified, there shall be only one
@@ -186,11 +181,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 if (ctx.Data.State.Configuration.SoleCurrencyString is { } sole)
                     operands.Add(new BoundStringLiteral(sole));
                 else if (ctx.Edition.Edition.NumvalCNeedsOneCurrencyString)
-                    ctx.Edition.Error(DiagnosticCatalog.NumvalCAmbiguousCurrency, $"FUNCTION {sig.Name} without "
-                        + $"argument-2: the compilation unit specifies {ctx.Data.State.Configuration.ExplicitCurrencyStringCount} distinct "
-                        + "currency strings in its SPECIAL-NAMES paragraph; when neither argument-2 nor LOCALE is "
-                        + "specified there shall be only one currency string for the compilation unit (" + NumvalCRule(sig, "AR3")
-                        + ") — name the currency string as argument-2");
+                    ctx.Edition.Error(DiagnosticArms.NumvalCAmbiguousCurrency.CompilationUnitSpecifiesDistinctCurrencyStrings, sig.Name,
+                        ctx.Data.State.Configuration.ExplicitCurrencyStringCount, NumvalCRule(sig, "AR3"));
             }
         }
     }

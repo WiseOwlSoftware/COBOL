@@ -12,7 +12,7 @@
     "phrase specifies just one of possibly many false values\", so the processor cannot choose one). Add ",
     "'WHEN SET TO FALSE IS literal-4' to the condition-name's VALUE clause."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR7 / §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20",
+  "citation": "§2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20",
   "no1985Rule": [
     "SET condition-name TO FALSE and the WHEN SET TO FALSE phrase of the VALUE clause are not in ANSI X3.23-1985, whose ",
     "SET statement sets a condition-name TO TRUE only, so there is no 1985 rule to cite (the phrase begins in ",
@@ -21,5 +21,22 @@
   "doc": [
     "COBOL2049 — §2023:14.9.39.3 SR7: <c>SET condition-name TO FALSE</c> over a condition-name whose",
     "VALUE clause writes no <c>WHEN SET TO FALSE</c> phrase."
+  ],
+  "arms": [
+    {
+      "name": "ValueClauseConditionNameWritesNo",
+      "template": [
+        "SET '{0}' TO FALSE: the VALUE clause of condition-name '{0}' writes no WHEN SET TO FALSE phrase, so there is no ",
+        "literal-4 to place in the conditional variable ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2 SR7",
+          "later": "§2023:14.9.39.3 SR7",
+          "y2002": "§2002:14.8.35.2 SR7",
+          "y2014": "§2014:14.9.35.2 SR7"
+        }
+      ]
+    }
   ]
 }

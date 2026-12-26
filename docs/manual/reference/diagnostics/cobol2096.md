@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `subscript-on-non-table-item`
-- **Rule:** ISO [§2023:8.4.2.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr2)
+- **Rule:** ISO [§2023:8.4.2.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr2) / [§2023:8.4.3.9.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr5) / [§2023:8.4.3.3](../../../standard/2023/clause-8-4/#8-4-3-3)
 - **At `--std 85`:** [§1985:IV.4.3.8.2.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr1) / [§1985:IV.4.3.8.4](../../../standard/1985/section-iv/#iv-4-3-8-4)
 
 A subscript is written on a data item that is not a table element. ISO [§2023:8.4.2.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr2): "If a subscript is specified, the data description entry describing qualified-data-name-1 or the conditional variable associated with qualified-condition-name-1 shall contain an OCCURS clause or shall be subordinate to a data description entry that contains an OCCURS clause." Both halves count — an item SUBORDINATE to an OCCURS is a legal subscripted reference even though its own entry carries no OCCURS clause — and an item with neither is a permanent property of the program's data description, not a feature awaiting implementation. Remove the subscript, or describe the item (or a containing group) with an OCCURS clause. If the parenthesis was meant to be reference modification, write the colon form ([§2023:8.4.3.3](../../../standard/2023/clause-8-4/#8-4-3-3)) — `ITEM (1:4)`.

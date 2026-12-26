@@ -63,24 +63,17 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
             // refused where it is written (§2023:13.18.51.3 SR1, level 1 only) and is no part of a copied description, and a level-88
             // entry's content-validation VALUE is §2023:13.18.63.3 SR25's own refusal.
             if (ExcludedClausesOf(item) is var excluded && excluded != DataClauseKind.None)
-                binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
-                    $"'{name}': the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and "
-                    + "TYPEDEF clauses and validation-clauses shall not be specified in "
-                    + (subordinate
+                binder.Edition.Error(DiagnosticArms.ConstantRecordRule.AnyLengthBasedBlankWhenZero, name, subordinate
                         ? "any data description entry subordinate to a data description entry with"
-                        : "the same data description entry with")
-                    + " the CONSTANT RECORD clause (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + "); "
-                    + (subordinate
+                        : "the same data description entry with", subordinate
                         ? $"this entry specifies {DataClauseKinds.Name(excluded)}"
-                        : $"the TYPE or SAME AS clause brings {DataClauseKinds.Name(excluded)} into this entry"));
+                        : $"the TYPE or SAME AS clause brings {DataClauseKinds.Name(excluded)} into this entry");
 
             // §2023:13.18.40.3 SR32: a format 2 PICTURE clause shall not be specified in a data item described with the
             // CONSTANT RECORD clause, or in any data item subordinate to one.
             if (item.Pic is { LocaleEdit: not null })
-                binder.Edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation,
-                    $"'{name}': a format 2 PICTURE clause shall not be specified in "
-                    + (subordinate ? "any data item subordinate to a data item" : "a data item")
-                    + " described with the CONSTANT RECORD clause (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.40.2 SR29", "§2023:13.18.40.3 SR32") + ")");
+                binder.Edition.Error(DiagnosticArms.PictureLocaleFormat2Violation.Format2PictureClauseNotSpecified, name,
+                    subordinate ? "any data item subordinate to a data item" : "a data item");
 
             // §2023:13.18.38.3: SR33 bars the dynamic-capacity-table format (Format 4) on the record's items INCLUDING the
             // CONSTANT RECORD item; SR19 bars a Format 2 table, and SR23 the DEPENDING phrase of ANY format (the
@@ -88,15 +81,9 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
             // table stays legal.
             if (item.OccursSpec is not { } occurs) continue;
             if (occurs.IsDynamic)
-                binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
-                    $"'{name}': the dynamic-capacity-table format of the OCCURS clause shall not be specified in any data "
-                    + "item described with the CONSTANT RECORD clause or any data item subordinate to one "
-                    + $"({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR33", "§2023:13.18.38.3 SR33")})");
+                binder.Edition.Error(DiagnosticArms.ConstantRecordRule.DynamicCapacityTableFormatOccursClause, name);
             else if (subordinate && occurs.DependingOperand is not null)
-                binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
-                    $"'{name}': a format 2 OCCURS clause, and the DEPENDING phrase of any OCCURS format, shall not be "
-                    + "specified in any data item subordinate to a data item described with the CONSTANT RECORD clause "
-                    + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.38.2 SR19", "§2023:13.18.38.3 SR19") + ", SR23)");
+                binder.Edition.Error(DiagnosticArms.ConstantRecordRule.Format2OccursClauseDependingPhrase, name);
         }
     }
 

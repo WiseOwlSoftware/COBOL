@@ -9,11 +9,42 @@
     "data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or ",
     "the Report Section.\" COBOL-2002 words the same rules (§2002:12.3.4.10.2 SR1, SR3)."
   ],
-  "citation": "§1985:VII.2.7.3 SR1, SR3; §2002:12.3.4.10.2 SR1, SR3",
+  "citation": "§1985:VII.2.7.3 SR1, SR3",
   "doc": [
     "COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:",
     "literal-1 that is not one alphanumeric character (§1985:VII.2.7.3 SR1, §2002:12.3.4.10.2 SR1), or data-name-1 that is",
     "not a one-character alphanumeric item of the working-storage, local-storage or linkage section (§1985:VII.2.7.3 SR3,",
     "§2002:12.3.4.10.2 SR3). Emitted by <c>PaddingClauseBinder.CapturePadding</c>; the clause exists at COBOL-85 and COBOL-2002."
+  ],
+  "arms": [
+    {
+      "name": "Literal1NotOneCharacterAlphanumeric",
+      "template": "PADDING CHARACTER IS {0}: {1}literal-1 is not a one-character {cite0}",
+      "citations": [
+        {
+          "y1985": "nonnumeric literal (§1985:VII.2.7.3 SR1: \"Literal-1 must be a one-character nonnumeric literal.\")",
+          "later": "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")",
+          "y2002": "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")",
+          "y2014": "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")"
+        }
+      ]
+    },
+    {
+      "name": "DataName1",
+      "template": "PADDING CHARACTER IS {0}: data-name-1 {1} ",
+      "citations": []
+    },
+    {
+      "name": "DataName1DataName1",
+      "template": "PADDING CHARACTER IS {0}: data-name-1 {1} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VII.2.7.3 SR3: \"Data-name-1 must be defined in the Data Division as a one-character data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or the Report Section.\")",
+          "later": "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")",
+          "y2002": "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")",
+          "y2014": "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.\")"
+        }
+      ]
+    }
   ]
 }

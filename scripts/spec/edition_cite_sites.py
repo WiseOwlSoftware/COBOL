@@ -70,6 +70,8 @@ class _Computed:
 
 #: A slot whose value is not one string literal.
 COMPUTED = _Computed()
+#: A hole of a diagnostic arm's text for a value of its site.
+VALUE = re.compile(r"\{\d+\}")
 
 
 # ── READING C# ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -282,9 +284,9 @@ def read_calls(root: pathlib.Path) -> list[Call]:
 
 def arm_call(where: str, slots: Mapping[str, str | None]) -> Call:
     """The citation of a diagnostic arm as the call that cites the same: one whose COBOL-2002 slot holds a COBOL-2014 rule names no rule
-    of COBOL-2002, as `CiteFrom2014` says."""
-    method = "CiteFrom2014" if (slots["y2002"] or "").startswith("§2014:") else "Cite"
-    return Call(where, 1, method, slots["y1985"], slots["later"], slots["y2002"], slots["y2014"])
+    of COBOL-2002, as `CiteFrom2014` says. A slot with a hole for a value of the site is computed."""
+    method = "CiteFrom2014" if re.match(r"\W*2014:", slots["y2002"] or "") else "Cite"
+    return Call(where, 1, method, *(COMPUTED if VALUE.search(slots[s] or "") else slots[s] for s in ("y1985", "later", "y2002", "y2014")))
 
 
 # ── COMPARING ─────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -69,11 +69,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         if (global && (use.exceptionSelectionOperand().Length > 0 || use.OBJECT() is not null || use.EO() is not null))
         {
             using var atGlobal = ctx.Edition.At(use.GLOBAL().Symbol);
-            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"declarative section '{sectionName}': USE GLOBAL AFTER "
-                + (use.exceptionSelectionOperand().Length > 0 ? "EXCEPTION CONDITION" : "EXCEPTION OBJECT")
-                + ": the GLOBAL phrase is written only in the file-exception and BEFORE REPORTING formats of the USE statement; "
-                + "the exception-name and exception-object formats do not take it ("
-                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.45.1", "§2023:14.9.49.2", "§2014:14.9.45.1") + ")");
+            ctx.Edition.Error(DiagnosticArms.StatementFormatShape.UseGlobalAfterGlobalPhraseWritten, sectionName,
+                use.exceptionSelectionOperand().Length > 0 ? "EXCEPTION CONDITION" : "EXCEPTION OBJECT");
             global = false;
         }
         if (use.exceptionSelectionOperand() is { Length: > 0 } ecEntries)
@@ -94,7 +91,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             var r = Compiler.Oo.OoNameResolution.Resolve(ctx.Data.OoClasses!.Names, ctx.Edition, use, use.cobolWord(),
                 Compiler.Oo.OoNameWant.Either,
                 $"declarative section '{sectionName}': USE AFTER EXCEPTION OBJECT",
-                DiagnosticCatalog.UseExceptionObjectName.Code,
+                DiagnosticCatalog.UseExceptionObjectName,
                 EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.45.2 SR16/SR17", "§2023:14.9.49.3 SR16/SR17", y2014: "§2014:14.9.45.2 SR16/SR17")));
             if (!r.Ok) return null;
             // The bound operand carries the RESOLVED SYMBOL, never a C# type name: how many emitted types one
@@ -116,8 +113,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             if (match == ReportGroupResolution.Match.Ambiguous) return null;   // COBOL1920 is reported; no group to record
             if (match == ReportGroupResolution.Match.None || group is null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': USE BEFORE REPORTING "
-                    + $"'{head}' does not name a report group ({UseReportingRule})");
+                ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.UseBeforeReportingDoesNotName, sectionName, head, UseReportingRule);
                 return null;
             }
             // SR9: the same identifier-1 shall not appear in more than one USE BEFORE REPORTING
@@ -126,9 +122,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             if (_useReportGroups.Register(group) == ConstructOperand.Duplicate)
             {
                 using var duplicateAt = ctx.Edition.At(use.reportGroupReference());   // the repeating operand
-                ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': report group "
-                    + $"'{head}' already has a USE BEFORE REPORTING procedure in this procedure "
-                    + $"division ({UseReportingRule})");
+                ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.ReportGroupAlreadyUseBeforeReporting, sectionName, head,
+                    UseReportingRule);
             }
             return new DeclScope([], null, global, group);
         }
@@ -146,8 +141,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             if (_useModes.Register(m) == ConstructOperand.Duplicate)
             {
                 using var duplicateAt = ctx.Edition.At(target);   // the repeating USE statement's operand
-                ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': this open mode already "
-                    + $"has a USE procedure in this procedure division ({EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR7", "§1985:VII.4.6.3 SR6").At(ctx.Edition.Edition.Year, FileOrganization.Sequential))})");
+                ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.OpenModeAlreadyUseProcedureProcedure, sectionName,
+                    EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR7", "§1985:VII.4.6.3 SR6").At(ctx.Edition.Edition.Year, FileOrganization.Sequential)));
             }
             return new DeclScope([], m, global, null);
         }
@@ -169,8 +164,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                     continue;
                 case ConstructOperand.Duplicate:
                     using (ctx.Edition.At(fn))   // the file-name that repeats
-                        ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': file '{fname}' "
-                            + $"already has a USE procedure in this procedure division ({EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR8", "§1985:VII.4.6.3 SR3", "§1985:VIII.4.8.3 SR3", "§1985:IX.4.8.3 SR3").At(ctx.Edition.Edition.Year, file.Organization))})");
+                        ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.FileAlreadyUseProcedureProcedureDivision, sectionName, fname,
+                            EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR8", "§1985:VII.4.6.3 SR3", "§1985:VIII.4.8.3 SR3", "§1985:IX.4.8.3 SR3").At(ctx.Edition.Edition.Year, file.Organization)));
                     continue;   // §2023:14.9.49.4 GR3 recovery — the FIRST declarative keeps the file
             }
             files.Add(file);
@@ -195,8 +190,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         foreach (var entry in entries)
             ExceptionSelectionOperands.Resolve(ctx, entry, $"declarative section '{sectionName}'",
                 refuseFilePairing: (_, info) =>
-                    ctx.Edition.Error(DiagnosticCatalog.UseFileExceptionNameNotIo, $"declarative section '{sectionName}': FILE may be specified "
-                        + $"only with an exception-name beginning 'EC-I-O' — '{info.Name}' does not ({UseExceptionNameRule("SR13")})"),
+                    ctx.Edition.Error(DiagnosticArms.UseFileExceptionNameNotIo.FileMaySpecifiedOnlyExceptionName, sectionName, info.Name),
                 resolveFile: fn => ResolveUseFile(fn, sectionName),
                 select: (selector, _) =>
                 {
@@ -226,9 +220,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                 case ConstructOperand.Repeated:
                     return;   // written twice in this one statement — legal, and bound once
                 case ConstructOperand.Duplicate:
-                    ctx.Edition.Error(DiagnosticCatalog.UseExceptionFilePairRepeated, $"declarative section '{sectionName}': the exception-name/"
-                        + $"file pair '{ecName} FILE {file.DisplayName}' is already specified in another USE statement "
-                        + $"of this procedure division ({UseExceptionNameRule("SR14")})");
+                    ctx.Edition.Error(DiagnosticArms.UseExceptionFilePairRepeated.ExceptionNameFilePairFileAlready, sectionName, ecName,
+                        file.DisplayName);
                     return;   // §2023:14.9.49.4 GR3 recovery — the FIRST declarative keeps the pair
             }
             pairs.Add(pair);
@@ -250,10 +243,6 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     private string UseReportingRule => EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XIII.4.9.3 SR2", "§2023:14.9.49.3 SR9",
         y2002: "§2002:14.8.45.2 SR9", y2014: "§2014:14.9.45.2 SR9"));
 
-    /// <summary>The citation of a Format 3 syntax rule (SR13: the file pairs only with an EC-I-O exception-name; SR14: the exception-name/file pair is
-    /// specified once), a 2002-and-later format, whose rule numbers are the same at 2002, 2014 and 2023.</summary>
-    private string UseExceptionNameRule(string rule) => EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002($"§2002:14.8.45.2 {rule}", $"§2023:14.9.49.3 {rule}", y2014: $"§2014:14.9.45.2 {rule}"));
-
     /// <summary>The file a USE statement's written file-name identifies (Format 1's file-name-1 and Format 3's file-name-2 alike), or
     /// null after reporting a name that identifies no file (§2023:14.9.49) or a sort or merge file (§2023:14.9.49.3 SR2).</summary>
     private FileModel? ResolveUseFile(Core.FileNameContext fn, string sectionName)
@@ -261,8 +250,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         string fname = fn.GetText();
         if (ctx.Symbols.IdentifyFile(fn, report: true) is not { } file)
         {
-            ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': USE names unknown "
-                + $"file '{fname}' ({EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:VII.4.6, §1985:VIII.4.8 and §1985:IX.4.8", "§2023:14.9.49", "§2002:14.8.45", "§2014:14.9.45"))})");
+            ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.UseNamesUnknownFile, sectionName, fname);
             return null;
         }
         if (file.IsSortMerge)
@@ -278,8 +266,5 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     /// its ground is the sort-merge concept, "The sort file itself is referred to and accessed only by the SORT statement"
     /// (§1985:II.2.2.2.1.1; the merge file by the MERGE statement, §1985:II.2.2.2.1.2).</summary>
     private void ReportUseNamesSortMergeFile(string sectionName, string fname) =>
-        ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': USE may not name the "
-            + $"sort/merge file '{fname}' (" + ctx.Edition.Edition.CiteRule(
-                "§1985:II.2.2.2.1.1 and §1985:II.2.2.2.1.2: a sort or merge file is referred to and accessed only by the SORT or MERGE statement",
-                "§2023:14.9.49.3 SR2", y2002: "§2002:14.8.45.2 SR2", y2014: "§2014:14.9.45.2 SR2") + ")");
+        ctx.Edition.Error(DiagnosticArms.DeclarativeUseRule.UseMayNotNameSortMerge, sectionName, fname);
 }

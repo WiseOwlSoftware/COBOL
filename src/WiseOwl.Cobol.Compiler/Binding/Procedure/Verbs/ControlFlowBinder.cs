@@ -58,10 +58,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.StopLiteralRemoved2002))
             return new BoundStopLiteral(written);
         using var _ = ctx.Edition.At(word);
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StopLiteralWordNotLiteral,
-            $"STOP {written}: '{written}' names no symbolic-character, so it is no literal-1 — STOP is followed by RUN or by a "
-            + "literal, and the only word that stands for a literal at COBOL-85 is a symbolic-character, a figurative "
-            + "constant (§1985:IV.4.2.2.2.3 GR7, GRL2.3)");
+        return BoundRejected.Report(ctx.Edition, DiagnosticArms.StopLiteralWordNotLiteral.NamesNoSymbolicCharacterNoLiteral, written);
     }
 
     /// <summary>The two X3.23-1985 rules on the STOP statement's literal-1: §1985:VI.6.24.3 SR1 "Literal-1
@@ -79,8 +76,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
                 : null;
         if (broken is null) return;
         using var _ = ctx.Edition.At(slit);
-        ctx.Edition.Error(DiagnosticCatalog.StopLiteralOperand,
-            $"STOP {WrittenSource.Of(slit)}: the literal breaks §1985:VI.6.24.3 {broken}");
+        ctx.Edition.Error(DiagnosticArms.StopLiteralOperand.LiteralBreaks, WrittenSource.Of(slit), broken);
     }
 
     /// <summary>CONTINUE [AFTER arithmetic-expression-1 SECONDS] (ISO §2023:14.9.9). Plain CONTINUE is a 1985-continuous
@@ -219,12 +215,8 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
             // PERFORM there is no such END-PERFORM, so the statement has no meaning to carry.
             if (!where.InPerform)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                    // Only COBOL-2023 has the exception-checking PERFORM (§2002:14.8.13.2 SR10, §2014:14.9.13.2 SR10).
-                    "EXIT PERFORM may be specified only in an "
-                    + ctx.Edition.Edition.CiteFrom2002("inline PERFORM statement (ISO §2002:14.8.13.2 SR10)",
-                        "inline or exception-checking PERFORM statement (ISO §2023:14.9.14.3 SR8)",
-                        y2014: "inline PERFORM statement (ISO §2014:14.9.13.2 SR10)"));
+                // Only COBOL-2023 has the exception-checking PERFORM (§2002:14.8.13.2 SR10, §2014:14.9.13.2 SR10).
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitStatementPlacement.ExitPerformMaySpecifiedOnlyInline);
             }
             // §2023:14.9.14.3 SR8 sentence 2 — an exception-checking PERFORM is not a loop, so there is no cycle to
             // take. Measured against the NEAREST enclosing PERFORM, NOT against "does any ancestor check
@@ -237,8 +229,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
             // and is legal — which is also what the emitter's innermost-wins F3Region tracking already does.
             if (e.CYCLE() is not null && where.InExceptionCheckingPerform)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitPerformCycleInExceptionPerform, "EXIT PERFORM CYCLE shall not appear within an exception-checking "
-                    + "PERFORM (ISO §2023:14.9.14.3 SR8)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitPerformCycleInExceptionPerform.ExitPerformCycleNotAppearWithin);
             }
             return new BoundExitPerform(e.CYCLE() is not null);
         }
@@ -247,11 +238,8 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
             var element = ctx.Enclosing.SourceElement;
             if (!ctx.Enclosing.InProgramProcedureDivision)   // §2023:14.9.14.3 SR7
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                    $"EXIT PROGRAM may be specified only in a program procedure division, not in "
-                    + $"{ElementNoun(element)} (ISO §2023:14.9.14.3 SR7; the five source elements that may "
-                    + "carry this procedure division are §2023:14.2.2 SR10's — a function, function prototype or "
-                    + "method definition returns via GOBACK)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitStatementPlacement.ExitProgramMaySpecifiedOnlyProgram,
+                    ElementNoun(element));
             }
             // §2023:14.9.14.3 SR2, through the ONE asker that also serves GOBACK's §2023:14.9.18.3 SR1.
             // The rule is stated under FORMAT 2, so it is EXIT PROGRAM's; and it is a FLAT prohibition — RESUME's
@@ -268,8 +256,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
         {
             if (ctx.CurrentSection is not { } sec)   // §2023:14.9.14.3 SR9 — EXIT SECTION may be specified only in a section
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                    "EXIT SECTION may be specified only in a section (ISO §2023:14.9.14.3 SR9)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitStatementPlacement.ExitSectionMaySpecifiedOnlySection);
             }
             return new BoundExitSection(sec.EndParagraphPc ?? throw new InvalidOperationException(
                 $"internal: section '{sec.Name}' has an EXIT SECTION and no unnamed empty paragraph at its end (ProcedureTableBuilder.CollectSectionBody)"),
@@ -295,9 +282,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
         // means "return from this function", and the prototype's procedure division is one.
         if (ctx.Enclosing.SourceElement is not (SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype))
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                "EXIT FUNCTION may be specified only in a function definition (the pre-2023 §2023:14.9.14 "
-                + "function form of the EXIT statement; this is not a function procedure division)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitStatementPlacement.ExitFunctionMaySpecifiedOnlyFunction);
         }
         // §2002:14.8.13.2 SR2 — a flat prohibition over every EXIT format (as EXIT PROGRAM and GOBACK).
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT FUNCTION")))

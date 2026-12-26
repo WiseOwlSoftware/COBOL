@@ -19,5 +19,22 @@
   "doc": [
     "COBOL5976 — REPO-6: two assemblies the compilation needs hold types in one module namespace, or an imported",
     "module's namespace is this compilation's own (DESIGN-external-repository §4.5, §8.6, §10.2)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntryPublishesNamespaceOneAssembly",
+      "template": [
+        "the repository entry '{0}' publishes the {1} \"{2}\" in the namespace {3}, which {4}; one assembly simple name names ",
+        "one assembly per load context ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

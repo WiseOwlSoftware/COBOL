@@ -18,5 +18,12 @@
     "clause: the module is the unit §2023:4.2.7 makes the implementor document and Annex A.4 makes optional, so",
     "a user who reads CONFORMANCE.md §5 finds exactly one row per code. The `seen` half of the message is",
     "composed at the site and names WHICH element of the module was written."
+  ],
+  "arms": [
+    {
+      "name": "FileName1NoFromPhrase",
+      "template": "{0} file-name-1 on '{1}' has no FROM phrase ({2})",
+      "citations": []
+    }
   ]
 }

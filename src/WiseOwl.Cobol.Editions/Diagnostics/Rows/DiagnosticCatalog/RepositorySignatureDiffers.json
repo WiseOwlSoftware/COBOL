@@ -18,10 +18,69 @@
     "component of the key that changed and every assembly that references the stale one (compiled against the earlier ",
     "class, to be recompiled)."
   ],
-  "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5969 — REPO-9: <c>--repository-check</c> found a unit of this group whose signature differs from the",
     "previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2)."
+  ],
+  "arms": [
+    {
+      "name": "ChangedSinceMadeNotImportedCompilation",
+      "template": [
+        "the expansion \"{0}\" of {1} USING {2} in '{3}' is stale: its {4} changed since it was made, so it is not imported and ",
+        "this compilation makes the expansion. {5} ({rule0}, {cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:9.3.12",
+          "later": "§2023:9.3.12",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CallersCompiledAgainstEntryCheckedAt",
+      "template": [
+        "{0} AS \"{1}\" differs from {2} {3} records, first in {4}: callers compiled against that entry are checked at run time ",
+        "by {rule0} when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them ({rule1}; ",
+        "--repository-check off does not compare)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.4.3 GR3d",
+          "later": "§2023:14.9.4.4 GR3d",
+          "y2002": "§2002:14.8.4.3 GR3d",
+          "y2014": "§2014:14.9.4.3 GR3d"
+        },
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RecompileSourceUnitsCompiledAgainstEntry",
+      "template": [
+        "{0} AS \"{1}\" differs from {2} {3} records, first in {4}: recompile the source units compiled against that entry ",
+        "({rule0}; --repository-check off does not compare)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

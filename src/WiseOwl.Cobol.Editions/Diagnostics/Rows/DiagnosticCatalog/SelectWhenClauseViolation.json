@@ -22,5 +22,75 @@
     "variable associated with condition-name-1 shall be the first elementary data item in the record description entry\"; SR6: \"The",
     "OTHER phrase may be specified only in the last record description entry associated with a given file.\" A condition-name that",
     "names no level-88 entry of the file's records is reported here too."
+  ],
+  "arms": [
+    {
+      "name": "SelectWhen",
+      "template": "SELECT WHEN {0}: {1}",
+      "citations": []
+    },
+    {
+      "name": "NotNameLevel88EntrySelect",
+      "template": "SELECT WHEN {0}: '{1}' is not the name of a level-88 entry (a SELECT WHEN clause names a condition-name, {2})",
+      "citations": []
+    },
+    {
+      "name": "OneSpecifiedAllThem",
+      "template": [
+        "record description entry '{0}' of file '{1}' has no SELECT WHEN clause, and a SELECT WHEN clause is specified for ",
+        "another record description entry associated with the file: one shall be specified for all of them ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SelectWhenOtherRecordDescriptionEntry",
+      "template": "SELECT WHEN OTHER is in record description entry '{0}', which is not the last one associated with file '{1}' ({2})",
+      "citations": []
+    },
+    {
+      "name": "NotConditionNameRecordDescriptionEntry",
+      "template": [
+        "SELECT WHEN {0}: '{0}' is not a condition-name of a record description entry of file '{1}' (the conditional variables ",
+        "of the condition-names of one file lie in its records, {2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SelectWhenSpecifiedRecordDescriptionEntry",
+      "template": "SELECT WHEN {0} is specified in record description entry '{1}' and in '{2}' of file '{3}' ({4})",
+      "citations": []
+    },
+    {
+      "name": "ConditionalVariableNoOnePositionRecord",
+      "template": [
+        "SELECT WHEN {0}: its conditional variable '{1}' has no one position in the record, so it cannot be at the same ",
+        "position in every record description entry ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ConditionalVariableAnotherConditionNameFile",
+      "template": [
+        "SELECT WHEN {0}: its conditional variable '{1}' is {2}, but another condition-name of file '{3}' has a variable that ",
+        "is {4}: all shall be at the same position, with the same usage and the same size ({5})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ConditionalVariableNotFirstElementaryData",
+      "template": [
+        "SELECT WHEN {0}: its conditional variable '{1}' is not the first elementary data item of record description entry ",
+        "'{2}', and file '{3}' has a FORMAT clause ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SelectWhenClauseMaySpecifiedOnly",
+      "template": [
+        "SELECT WHEN is written in data description entry '{0}', {1}: a SELECT WHEN clause may be specified only at the 01 ",
+        "level of a record description entry in one of those sections ({2})"
+      ],
+      "citations": []
+    }
   ]
 }

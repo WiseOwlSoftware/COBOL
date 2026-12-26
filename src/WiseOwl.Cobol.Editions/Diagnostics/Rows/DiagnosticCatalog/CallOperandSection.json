@@ -17,5 +17,52 @@
   "comment": [
     "The CALL operand screens: each predicate is applied from CALL —",
     "these are the cited rejections for the shapes the binder would otherwise accept silently."
+  ],
+  "arms": [
+    {
+      "name": "Identifier2ReferenceAddressIdentifierPredefined",
+      "template": [
+        "CALL USING BY REFERENCE NULL: {0} — identifier-2 \"shall reference an address-identifier or {1}\", and the predefined ",
+        "address NULL is neither; pass it BY CONTENT or BY VALUE"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FunctionIdentifierInlineMethodInvocationReferences",
+      "template": [
+        "CALL USING {0}: a function-identifier or inline method invocation references a temporary, not {1} ({2}); move the ",
+        "value to a data item and pass that, or name the program's prototype in the CALL (or write AS NESTED), which passes ",
+        "the value BY CONTENT"
+      ],
+      "citations": []
+    },
+    {
+      "name": "CallNamesScreenSectionEntryRequires",
+      "template": "CALL {0} '{1}' names a SCREEN SECTION entry; {2} requires {3}",
+      "citations": []
+    },
+    {
+      "name": "CallUsingArgumentReferencesRequiresAddress",
+      "template": "CALL USING argument '{0}' references {1}; {2} requires {cite0}{3}{cite1}",
+      "citations": [
+        {
+          "y1985": "",
+          "later": "an address-identifier or ",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "",
+          "later": "; move the value to a data item and pass that, or name the program's prototype in the CALL (or write AS NESTED), which passes the value BY CONTENT",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReferencesRequires",
+      "template": "{0} '{1}' references {2}; {3} requires {4}{5}",
+      "citations": []
+    }
   ]
 }

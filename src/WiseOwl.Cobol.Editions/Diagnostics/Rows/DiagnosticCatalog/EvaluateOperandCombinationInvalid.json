@@ -10,12 +10,25 @@
     "— \"a space indicates an invalid combination\". Most often this is a value object written against a ",
     "TRUE/FALSE subject, whose only permissible objects are a condition, TRUE/FALSE, or ANY."
   ],
-  "citation": "ISO §2023:14.9.13.3 SR10 (Table 15)",
   "rule1985": "§1985:VI.6.13.3 SR6a / §1985:VI.6.13.3 SR6b",
   "comment": [
     "A SYNTAX RULE violation, so a compile-time diagnostic — and that is the whole point of the entry:",
     "an invalid pairing would otherwise compile clean and reach a RUN-TIME NotImplementedCobolFeatureException reading",
     "\"a COBOL feature that is not yet implemented\", which is doubly wrong (it IS implemented; the source is",
     "inadmissible) and is coverage-shaped, since a WHEN branch that never executes never reported at all."
+  ],
+  "arms": [
+    {
+      "name": "SelectionSubjectSelectionObject",
+      "template": "the selection subject is {0} and the selection object '{1}' is {2}; {rule0}",
+      "citations": [
+        {
+          "y1985": "{3} does not admit that combination.",
+          "later": "§2023:14.9.13.3 SR10 Table 15 marks that combination invalid.",
+          "y2002": "§2002:14.8.12.2 SR9 table 16 marks that combination invalid.",
+          "y2014": "§2014:14.9.12.2 SR10 table 16 marks that combination invalid."
+        }
+      ]
+    }
   ]
 }

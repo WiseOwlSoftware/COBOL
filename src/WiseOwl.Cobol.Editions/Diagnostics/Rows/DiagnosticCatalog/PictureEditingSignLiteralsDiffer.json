@@ -7,7 +7,23 @@
     "The POSITIVE and NEGATIVE literals of a FOR EDITING phrase differ in size. §2023:13.18.40.3 SR12a: \"Literal-2 and ",
     "literal-3 shall occupy the same number of character positions.\""
   ],
-  "citation": "ISO §2023:13.18.40.3 SR12a",
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1595 — picture editing sign literals differ."
+  "doc": "COBOL1595 — picture editing sign literals differ.",
+  "arms": [
+    {
+      "name": "NegativePositiveLiteralsEditingPhraseOccupy",
+      "template": [
+        "{0}: the NEGATIVE and POSITIVE literals of a FOR EDITING phrase shall occupy the same number of character positions ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR12a",
+          "later": "§2023:13.18.40.3 SR12a",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

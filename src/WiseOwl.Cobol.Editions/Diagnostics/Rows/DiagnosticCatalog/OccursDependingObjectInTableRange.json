@@ -9,7 +9,23 @@
     "first byte position defined by the data description entry containing the OCCURS clause and the last byte ",
     "position defined by the record description entry containing that OCCURS clause.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR20",
   "rule1985": "§1985:VI.5.8.3 SR7",
-  "doc": "COBOL0857 — occurs depending object in table range."
+  "doc": "COBOL0857 — occurs depending object in table range.",
+  "arms": [
+    {
+      "name": "DataName1NotOccupyByte",
+      "template": [
+        "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 shall not occupy a byte position within the range from the table's ",
+        "first byte position to the last byte position of its record ({rule0}){2}{3}"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.38.3 SR20",
+          "y2002": "§2002:13.16.36.2 SR18",
+          "y2014": "§2014:13.18.38.2 SR20"
+        }
+      ]
+    }
+  ]
 }

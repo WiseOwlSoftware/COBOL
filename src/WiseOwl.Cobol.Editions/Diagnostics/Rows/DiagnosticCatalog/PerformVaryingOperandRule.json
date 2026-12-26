@@ -21,5 +21,19 @@
     "All seven obligations were absent from ONE binder function that applied no operand screen",
     "at all, and SR5's premise was never even computed. SR6 is the one whose absence changes a program's",
     "OUTCOME rather than its legality — <c>BY 0</c> is a guaranteed non-terminating loop."
+  ],
+  "arms": [
+    {
+      "name": "PerformVaryingOperandViolates",
+      "template": "the PERFORM VARYING {0} operand '{1}' violates {rule0}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.21.3 {2}: \"{3}\"",
+          "later": "§2023:14.9.28.3 {4}: \"{5}\"",
+          "y2002": "§2002:14.8.27.2 {6}: \"{5}\"",
+          "y2014": "§2014:14.9.27.2 {6}: \"{5}\""
+        }
+      ]
+    }
   ]
 }

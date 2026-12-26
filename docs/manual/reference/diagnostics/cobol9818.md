@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-special-name-not-global`
-- **Rule:** ISO [§2023:12.3.7.3 SR4](../../../standard/2023/clause-12/#12-3-7-3-sr4)
+- **Rule:** ISO [§2023:12.3.7.3](../../../standard/2023/clause-12/#12-3-7-3) / [§2023:12.3.7.3 SR4](../../../standard/2023/clause-12/#12-3-7-3-sr4)
 - **At `--std 85`:** The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
 The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the program contains a program. ISO [§2023:12.3.7.3 SR4](../../../standard/2023/clause-12/#12-3-7-3-sr4): "In a program definition, data-name-1 and data-name-2 shall be described with the GLOBAL clause if the program definition contains one or more program definitions." The clauses apply to the contained program too (ISO [§2023:12.3.4 GR1](../../../standard/2023/clause-12/#12-3-4-gr1)), whose ACCEPT screen statements store into the same items.

@@ -11,12 +11,28 @@
     "the WHEN phrase (control then goes to the end of the SEARCH statement), or drop END-SEARCH and end the ",
     "sentence with a period."
   ],
-  "citation": "ISO §2023:14.9.37.3 SR4",
   "rule1985": "§1985:VI.6.22.3 SR5",
   "doc": [
     "COBOL2409 — ISO §2023:14.9.37.3 SR4, both SEARCH formats: END-SEARCH and a NEXT SENTENCE WHEN arm",
     "in one statement. Before, the pair compiled and was given a MEANING — NEXT SENTENCE jumped",
     "past the terminator to the separator period — with no message beyond the unrelated archaic-feature",
     "warning, and none at all below COBOL-2023."
+  ],
+  "arms": [
+    {
+      "name": "EndSearchPhraseSpecifiedWhenPhrase",
+      "template": [
+        "{0}: the END-SEARCH phrase is specified and a WHEN phrase's body is NEXT SENTENCE — \"If the {cite0}). Write CONTINUE ",
+        "in that WHEN phrase, or remove END-SEARCH and end the sentence with a period."
+      ],
+      "citations": [
+        {
+          "y1985": "END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified\" (§1985:VI.6.22.3 SR5",
+          "later": "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4",
+          "y2002": "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2002:14.8.34.2 SR2",
+          "y2014": "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2014:14.9.34.2 SR2"
+        }
+      ]
+    }
   ]
 }

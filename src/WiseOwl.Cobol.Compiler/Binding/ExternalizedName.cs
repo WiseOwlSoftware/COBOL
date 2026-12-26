@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -101,7 +100,6 @@ internal static class ExternalizedName
         string? zeroLengthRule = null)
     {
         bool rejectZeroLength = !AdmitsZeroLength(phrase);
-        void Reject(string why) => edition.Error(code, $"{where}: {why}");
 
         ConcatFolder.Folded? operand;
         if (phrase.cobolWord() is { } word)
@@ -110,26 +108,25 @@ internal static class ExternalizedName
             switch (reading.Kind)
             {
                 case ConstantReadingKind.NotAConstant:
-                    Reject($"{ConstantReading.NotAConstantMessage(edition.Edition, tag, word.GetText())} ({rule})");
+                    edition.Error(DiagnosticArms.ExternalizedNameLiteral.LiteralNamesNoConstantEntryWord.For(code), where, tag,
+                        word.GetText(), rule);
                     return null;
                 case ConstantReadingKind.Refused:
                     return null;   // the constant entry reported its own fault
             }
             if (reading.Value.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
-                Reject($"{tag} is the constant-name '{word.GetText()}', which stands for a "
-                       + $"{ItemCategory.CategoryName(reading.Value.Category)} literal; {rule} admits an "
-                       + $"alphanumeric or national literal ({edition.Edition.CiteRuleFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")} admits a constant-name only where a "
-                       + "literal of its class and category is specified)");
+                edition.Error(DiagnosticArms.ExternalizedNameLiteral.ConstantNameStandsLiteralAdmitsAlphanumeric.For(code), where, tag,
+                    word.GetText(), ItemCategory.CategoryName(reading.Value.Category), rule);
                 return null;
             }
             operand = reading.Value;
         }
-        else operand = LiteralOperand(phrase.literal(), edition, Reject, where, tag, rule, env);
+        else operand = LiteralOperand(phrase.literal(), edition, code, where, tag, rule, env);
         if (operand is not { } value) return null;
         if (rejectZeroLength && value.Value.Length == 0)
         {
-            Reject($"{tag} shall not be a zero-length literal ({zeroLengthRule ?? rule})");
+            edition.Error(DiagnosticArms.ExternalizedNameLiteral.NotZeroLengthLiteral.For(code), where, tag, zeroLengthRule ?? rule);
             return null;
         }
         return Form(value.Value, edition, where, tag, rejectZeroLength);
@@ -139,17 +136,16 @@ internal static class ExternalizedName
     /// rule refuses it: a numeric, figurative, boolean or NULL operand, or a concatenation that folds to any class but
     /// alphanumeric or national.</summary>
     private static ConcatFolder.Folded? LiteralOperand(Core.LiteralContext lit, EditionContext edition,
-        Action<string> reject, string where, string tag, string rule, LiteralEnvironment env)
+        DiagnosticDescriptor code, string where, string tag, string rule, LiteralEnvironment env)
     {
         if (lit.nonNumericLiteral() is not { } nn)
         {
-            reject($"{tag} shall be an alphanumeric or national literal — a numeric literal is not an "
-                   + $"externalized name ({rule})");
+            edition.Error(DiagnosticArms.ExternalizedNameLiteral.AlphanumericNationalLiteralNumericLiteralNot.For(code), where, tag, rule);
             return null;
         }
         if (nn.figurativeConstant() is not null)
         {
-            reject($"{tag} shall not be a figurative constant ({rule})");
+            edition.Error(DiagnosticArms.ExternalizedNameLiteral.NotFigurativeConstant.For(code), where, tag, rule);
             return null;
         }
         // The predefined NULL is an identifier, not a literal — the ONE §2023:8.4.3.10.3 SR1 refusal, not
@@ -165,8 +161,8 @@ internal static class ExternalizedName
             var folded = ConcatFolder.Fold(ce, edition, env);
             if (folded.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
-                reject($"{tag} folds to a {ItemCategory.CategoryName(folded.Category)} literal; {rule} "
-                       + "admits an alphanumeric or national literal");
+                edition.Error(DiagnosticArms.ExternalizedNameLiteral.FoldsLiteralAdmitsAlphanumericNationalLiteral.For(code), where, tag,
+                    ItemCategory.CategoryName(folded.Category), rule);
                 return null;
             }
             return folded;
@@ -175,28 +171,11 @@ internal static class ExternalizedName
         var token = ConstantOperandEvaluator.LiteralTokenValue(nn, where);
         if (token.Category == PicCategory.Boolean)
         {
-            reject($"{tag} shall be an alphanumeric or national literal — a boolean literal is not an "
-                   + $"externalized name ({rule})");
+            edition.Error(DiagnosticArms.ExternalizedNameLiteral.AlphanumericNationalLiteralBooleanLiteralNot.For(code), where, tag, rule);
             return null;
         }
         return token;
     }
-
-    /// <summary>§2023:8.3.2.2 2)'s FORMATION half — "the content of the literal specified in that AS phrase is a name
-    /// that is externalized to the operating environment. The implementor defines the formation and mapping rules
-    /// of these names." — applied through the ONE rule every externalized name takes
-    /// (<see cref="WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition"/>, DOC-A.1-68): leading and trailing spaces are not
-    /// part of the name. The run-time CALL / CANCEL / program-address / INVOKE side forms its target through the
-    /// same function, which is why <c>PROGRAM-ID. S AS "trail  "</c> is now reached by <c>CALL "trail"</c> and by
-    /// <c>CALL "trail  "</c> alike. Removing the spaces is reported as a WARNING (COBOL2642),
-    /// because the name the program is known by is not the literal as written. A literal of spaces ONLY forms the
-    /// zero-length name, which no literal and no value can name (a REPOSITORY class-specifier reaches such a class by its word); where the clause itself refuses a zero-length literal
-    /// (<paramref name="zeroLengthRefused"/> — every clause but §2023:11.3.3's CLASS-ID) the formation rule refuses it
-    /// too (COBOL2643) rather than create a program no CALL can reach.</summary>
-    /// <summary>The rule that leaves the formation of an AS phrase's externalized name to the implementor, at the edition
-    /// in force.</summary>
-    private static string FormationRule(EditionInfo edition) =>
-        edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1");
 
     private static string? Form(string written, EditionContext edition, string where, string tag,
         bool zeroLengthRefused)
@@ -207,15 +186,10 @@ internal static class ExternalizedName
         if (!WiseOwl.Cobol.Runtime.ExternalizedNames.HasFormationSpaces(written)) return formed;
         if (formed.Length == 0 && zeroLengthRefused)
         {
-            edition.Error(DiagnosticCatalog.ExternalizedNameAllSpaces,
-                $"{where}: {tag} is all spaces, and an externalized name is formed without its leading and trailing "
-                + $"spaces, so it forms the zero-length name, which no CALL, CANCEL or INVOKE can name ({FormationRule(edition.Edition)}; "
-                + "the formation rule is documented as DOC-A.1-68)");
+            edition.Error(DiagnosticArms.ExternalizedNameAllSpaces.AllSpacesExternalizedNameFormedWithout, where, tag);
             return null;
         }
-        edition.Warning(DiagnosticCatalog.ExternalizedNameSpaces,
-            $"{where}: {tag} has leading or trailing spaces, which are not part of an externalized name — the name "
-            + $"externalized is \"{formed}\" ({FormationRule(edition.Edition)}; the formation rule is documented as DOC-A.1-68)");
+        edition.Warning(DiagnosticArms.ExternalizedNameSpaces.LeadingTrailingSpacesNotPartExternalized, where, tag, formed);
         return formed;
     }
 }

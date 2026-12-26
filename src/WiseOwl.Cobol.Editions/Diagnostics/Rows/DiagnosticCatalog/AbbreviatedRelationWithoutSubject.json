@@ -11,10 +11,26 @@
     "condition.\" So an abbreviated relation that follows a class, sign, condition-name, switch-status, boolean ",
     "or parenthesized condition, or that opens a parenthesized group, has no subject. Write the subject."
   ],
-  "citation": "ISO §2023:8.8.4.12.1; §2023:8.8.4.12.4 GR1",
   "rule1985": "§1985:VI.6.3.3",
   "comment": [
     "The termination half of §2023:8.8.4.12.4 GR1. An abbreviated relation (subject omitted) whose",
     "sequence has no stated subject to insert is reported here, not left to the COBOL2319 internal net."
+  ],
+  "arms": [
+    {
+      "name": "InsertionOmittedSubjectTerminatesAtComplete",
+      "template": [
+        "'{0}' omits the subject of its relation, but no subject precedes it to insert: the insertion of an omitted subject ",
+        "terminates at a complete simple condition that is not a relation, and does not cross a parenthesis ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.3",
+          "later": "§2023:8.8.4.12.1; §2023:8.8.4.12.4 GR1",
+          "y2002": "§2002:8.8.4.2.4; §2002:8.8.4.2.4.3 GR1",
+          "y2014": "§2014:8.8.4.2.4; §2014:8.8.4.2.4.3 GR1"
+        }
+      ]
+    }
   ]
 }

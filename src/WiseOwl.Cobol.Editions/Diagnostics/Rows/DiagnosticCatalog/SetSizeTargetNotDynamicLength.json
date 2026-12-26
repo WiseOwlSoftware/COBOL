@@ -7,7 +7,20 @@
     "The data-name-3 of a SET SIZE OF statement is not a dynamic-length elementary item. §2023:14.9.39.3 SR33: ",
     "\"Data-name-3 shall reference a dynamic-length elementary data item.\""
   ],
-  "citation": "ISO §2023:14.9.39.3 SR33",
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1568 — SET SIZE OF a data item that is not dynamic-length."
+  "doc": "COBOL1568 — SET SIZE OF a data item that is not dynamic-length.",
+  "arms": [
+    {
+      "name": "DataName3DynamicLengthElementary",
+      "template": "SET SIZE OF '{0}': data-name-3 shall be a dynamic-length elementary item ({rule0}, Format 16)",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.3 SR33",
+          "later": "§2023:14.9.39.3 SR33",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

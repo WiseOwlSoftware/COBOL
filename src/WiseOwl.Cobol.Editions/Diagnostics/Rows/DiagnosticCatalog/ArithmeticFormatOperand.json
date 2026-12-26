@@ -10,6 +10,113 @@
     "function-identifier (§2023:8.4.3.2.3 SR1) or an inline method invocation (§2023:8.4.3.4.3 SR1) there is ",
     "illegal; and every BY form of DIVIDE prints GIVING."
   ],
-  "citation": "ISO §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2 / §2023:8.4.3.2.3 SR1 / §2023:8.4.3.4.3 SR1",
-  "rule1985": "§1985:VI.6.11.2 / §1985:VI.6.26.2 / §1985:VI.6.6.2"
+  "citation": "§2023:14.9.26.2 / §2023:8.4.3.2.3 SR1 / §2023:8.4.3.4.3 SR1",
+  "rule1985": "§1985:VI.6.11.2 / §1985:VI.6.26.2 / §1985:VI.6.6.2",
+  "arms": [
+    {
+      "name": "Format2PrintsIdentifier1Literal",
+      "template": [
+        "ADD with GIVING writes one operand, '{0}', before GIVING: Format 2 prints identifier-1 or literal-1 and then ",
+        "identifier-2 or literal-2, the second after the {cite0} TO ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "word",
+          "later": "optional word",
+          "y2002": "optional word",
+          "y2014": "optional word"
+        },
+        {
+          "y1985": "§1985:VI.6.6.2 Format 2",
+          "later": "§2023:14.9.2.2 Format 2",
+          "y2002": "§2002:14.8.2.1 Format 2",
+          "y2014": "§2014:14.9.2.1 Format 2"
+        }
+      ]
+    },
+    {
+      "name": "NoAddFormatPrintsOperandsAlone",
+      "template": "ADD without a TO or GIVING phrase: no ADD format prints operands alone ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.6.2",
+          "later": "§2023:14.9.2.2",
+          "y2002": "§2002:14.8.2.1",
+          "y2014": "§2014:14.9.2.1"
+        }
+      ]
+    },
+    {
+      "name": "NoSubtractFormatPrintsOperandsAlone",
+      "template": "SUBTRACT without a FROM phrase: no SUBTRACT format prints operands alone ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.26.2",
+          "later": "§2023:14.9.44.2",
+          "y2002": "§2002:14.8.40.1",
+          "y2014": "§2014:14.9.40.1"
+        }
+      ]
+    },
+    {
+      "name": "Formats45PrintGivingIdentifier",
+      "template": "DIVIDE REMAINDER without GIVING: Formats 4–5 print GIVING identifier-3 before REMAINDER ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.11.2",
+          "later": "§2023:14.9.12.2",
+          "y2002": "§2002:14.8.11.1",
+          "y2014": "§2014:14.9.11.1"
+        }
+      ]
+    },
+    {
+      "name": "Formats45PrintExactlyOne",
+      "template": "DIVIDE REMAINDER with {0} GIVING receivers: Formats 4–5 print exactly one quotient receiver ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.11.2",
+          "later": "§2023:14.9.12.2",
+          "y2002": "§2002:14.8.11.1",
+          "y2014": "§2014:14.9.11.1"
+        }
+      ]
+    },
+    {
+      "name": "EveryFormatDividePrintsGivingPhrase",
+      "template": "DIVIDE BY without GIVING: every BY format of DIVIDE prints the GIVING phrase ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.11.2 Formats 3–5",
+          "later": "§2023:14.9.12.2 Formats 3–5",
+          "y2002": "§2002:14.8.11.1 Formats 3–5",
+          "y2014": "§2014:14.9.11.1 Formats 3–5"
+        }
+      ]
+    },
+    {
+      "name": "GivingFormPrintsOneSendingOperand",
+      "template": [
+        "{0} with GIVING writes {1} {2} operands ({3}): the GIVING form prints ONE sending operand, an identifier or a ",
+        "literal, after {2} ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OperandSendingOnlyGivingReceiversTake",
+      "template": [
+        "{0} with GIVING writes ROUNDED after the {1} operand '{2}': that operand is sending, and only the GIVING receivers ",
+        "take a rounded-phrase ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Format1PrintsReceivingIdentifiersOnly",
+      "template": [
+        "{0} without GIVING: Format 1 prints receiving identifiers only ({1}), and '{2}' is {3} — a sending operand belongs to ",
+        "the GIVING form"
+      ],
+      "citations": []
+    }
+  ]
 }

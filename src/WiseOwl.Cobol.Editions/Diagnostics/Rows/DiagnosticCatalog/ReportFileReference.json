@@ -13,10 +13,26 @@
     "§2023:14.9.35.3 SR11. A report file is written only by INITIATE, GENERATE and TERMINATE; use an ordinary ",
     "sequential file for any other input-output."
   ],
-  "citation": "ISO §2023:13.4.5.3 SR9",
   "rule1985": "§1985:XIII.3.3.3 SR3",
   "comment": [
     "The report-file reference restriction, asked where a procedure-division file-name resolves",
     "(FileOperandResolution.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record."
+  ],
+  "arms": [
+    {
+      "name": "ReportFileFileDescriptionEntrySpecifies",
+      "template": [
+        "{0} '{1}' — '{1}' is a report file (its file description entry specifies a REPORT clause), and {rule0}{2}. A report ",
+        "file is written only through INITIATE, GENERATE and TERMINATE."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.3.3 SR3: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "later": "§2023:13.4.5.3 SR9: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase of a PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "y2002": "§2002:13.3.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+          "y2014": "§2014:13.4.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\""
+        }
+      ]
+    }
   ]
 }

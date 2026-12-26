@@ -7,7 +7,23 @@
     "A WRITE statement specifies both ADVANCING PAGE and END-OF-PAGE. §2023:14.9.51.3 SR18: \"The phrases ADVANCING PAGE ",
     "and END-OF-PAGE shall not both be specified in a single WRITE statement.\""
   ],
-  "citation": "ISO §2023:14.9.51.3 SR18",
   "rule1985": "§1985:VII.4.7.3 SR7",
-  "doc": "COBOL0861 — write advancing page with end of page."
+  "doc": "COBOL0861 — write advancing page with end of page.",
+  "arms": [
+    {
+      "name": "TwoNotBothSpecifiedSingleWrite",
+      "template": [
+        "WRITE ADVANCING PAGE with an END-OF-PAGE phrase: the two shall not both be specified in a single WRITE statement ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.51.3 SR18",
+          "y2002": "§2002:14.8.47.2 SR17",
+          "y2014": "§2014:14.9.47.2 SR17"
+        }
+      ]
+    }
+  ]
 }

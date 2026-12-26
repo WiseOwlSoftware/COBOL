@@ -85,11 +85,7 @@ internal static class ProgramIdParagraphBinder
                 if (anc.Recursive)
                 {
                     using var _ = edition.At(initialAttr);
-                    edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
-                        $"program '{written}' is INITIAL but is contained in the recursive program '{anc.WrittenName}': the "
-                        + "INITIAL clause shall not be specified if any program that directly or indirectly "
-                        + "contains this program is a recursive program ("
-                        + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR5", "§2023:11.10.3 SR5", "§2014:11.10.2 SR5") + ")");
+                    edition.Error(DiagnosticArms.ProgramAttributeContainment.InitialClauseNotSpecifiedIfAny, written, anc.WrittenName);
                     break;
                 }
         if (recursiveAttr is not null)
@@ -97,11 +93,7 @@ internal static class ProgramIdParagraphBinder
                 if (anc.Initial)
                 {
                     using var _ = edition.At(recursiveAttr);
-                    edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
-                        $"program '{written}' is RECURSIVE but is contained in the initial program '{anc.WrittenName}': the "
-                        + "RECURSIVE clause shall not be specified if any program that directly or indirectly "
-                        + "contains this program is an initial program ("
-                        + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR6", "§2023:11.10.3 SR6", "§2014:11.10.2 SR6") + ")");
+                    edition.Error(DiagnosticArms.ProgramAttributeContainment.RecursiveClauseNotSpecifiedIfAny, written, anc.WrittenName);
                     break;
                 }
 
@@ -118,10 +110,8 @@ internal static class ProgramIdParagraphBinder
             // containee has no externalized name for the phrase to give. §2023:11.5.3 states no such rule (a
             // function definition is never contained), so the gate keys on the containment, not the kind.
             if (parent is not null)
-                edition.Error(DiagnosticCatalog.ExternalizedNameContained,
-                    $"{kind} '{written}' AS {ExternalizedName.Written(asPhrase)}: literal-1 shall not be specified in a "
-                    + "program that is contained within another program ("
-                    + edition.Edition.CiteRuleFrom2002("§2002:11.9.2 SR2", "§2023:11.10.3 SR2", "§2014:11.10.2 SR2") + ")");
+                edition.Error(DiagnosticArms.ExternalizedNameContained.Literal1NotSpecifiedProgramContained, kind, written,
+                    ExternalizedName.Written(asPhrase));
             // The unit's DATA DIVISION is not bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the
             // parse tree.
             else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Identify(k, variables), edition,
@@ -133,14 +123,9 @@ internal static class ProgramIdParagraphBinder
 
         // program-id-recursive-2002: the pass owns the edition gate (Exec Step E).
         if (initial && recursive)
-            edition.Error(DiagnosticCatalog.ProgramInitialRecursiveExclusive,
-                $"program '{written}': INITIAL and RECURSIVE are mutually exclusive — the definition format of the PROGRAM-ID "
-                + "paragraph prints them as the alternatives of ONE brace "
-                + $"({edition.Edition.CiteRuleFrom2002("§2002:11.9.1", "§2023:11.10.2", y2014: "§2014:11.10.1")})");
+            edition.Error(DiagnosticArms.ProgramInitialRecursiveExclusive.InitialRecursiveMutuallyExclusiveDefinitionFormat, written);
         if (common && parent is null)
-            edition.Error(DiagnosticCatalog.CommonProgramNotContained,
-                $"program '{written}': COMMON may be specified only in a CONTAINED program ("
-                + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4", y2002: "§2002:11.9.2 SR4", y2014: "§2014:11.10.2 SR4") + ")");
+            edition.Error(DiagnosticArms.CommonProgramNotContained.CommonMaySpecifiedOnlyContainedProgram, written);
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
         // function always possesses the recursive attribute and may call itself" — implicit, never the

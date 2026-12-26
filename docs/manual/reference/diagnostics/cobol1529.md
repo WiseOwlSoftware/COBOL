@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `type-declaration-shape`
-- **Rule:** ISO [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58) / [§2023:13.18.57.3](../../../standard/2023/clause-13-18-57/#13-18-57-3) / [§2023:8.5.3.1](../../../standard/2023/clause-8-5/#8-5-3-1) / [§2023:8.5.3.3](../../../standard/2023/clause-8-5/#8-5-3-3) / [§2023:13.16.3 SR15](../../../standard/2023/clause-13-16/#13-16-3-sr15)
+- **Rule:** ISO [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58) / [§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3), SR15 / [§2023:13.18.58.3 SR1](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr1) / [§2023:8.5.3.1](../../../standard/2023/clause-8-5/#8-5-3-1) / [§2023:8.5.3.3](../../../standard/2023/clause-8-5/#8-5-3-3) / [§2023:13.18.57.3](../../../standard/2023/clause-13-18-57/#13-18-57-3)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 A TYPEDEF entry or a TYPE reference is malformed (ISO [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58) TYPEDEF, [§2023:13.18.57.3](../../../standard/2023/clause-13-18-57/#13-18-57-3) TYPE, [§2023:8.5.3.1](../../../standard/2023/clause-8-5/#8-5-3-1) / [§2023:8.5.3.3](../../../standard/2023/clause-8-5/#8-5-3-3) type declarations and strong typing) — a type declaration at the wrong level or under another entry, an unnamed (FILLER) one, TYPEDEF combined with a clause it excludes, or an ELEMENTARY type definition carrying the STRONG phrase, which [§2023:8.5.3.1](../../../standard/2023/clause-8-5/#8-5-3-1) forbids. The site names the rule it caught.

@@ -39,7 +39,7 @@ internal sealed record FileControlKeyRule(
     FileKeyRole Role,
     Func<FileModel, bool> Applies,
     Func<FileModel, FileKeyOperand, bool> Violated,
-    Func<FileModel, FileKeyOperand, string> Message,
+    Func<FileModel, FileKeyOperand, DiagnosticMessage> Message,
     DiagnosticDescriptor? Code = null)
 {
     /// <summary>⛔ THE EDITIONS WHOSE TEXT PRINTS THIS ROW'S RULE (the one window type): a row is in force

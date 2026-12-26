@@ -9,5 +9,12 @@
   ],
   "citation": "ISO §2023:13.17.2",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9774: more than one of the source and destination choices."
+  "doc": "COBOL9774: more than one of the source and destination choices.",
+  "arms": [
+    {
+      "name": "EntryWritesMoreThanOneFrom",
+      "template": "{0}: the entry writes more than one of FROM and TO, USING, and VALUE; format 2 has them as alternatives ({1})",
+      "citations": []
+    }
+  ]
 }

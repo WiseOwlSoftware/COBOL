@@ -8,7 +8,7 @@
     "description entry shall be a level 1 entry.\" (§2023:13.15.3 SR4); §2023:13.18.33.4 GR1 says the same of the first ",
     "entry in each report group."
   ],
-  "citation": "ISO §2023:13.15.3 SR4 / §2023:13.18.33.4 GR1",
+  "citation": "§2023:13.18.33.4 GR1",
   "rule1985": "§1985:XIII.3.9.3 SR4a",
   "doc": [
     "COBOL2772 — a report group description entry stands before any level-1 entry of its RD.",
@@ -24,5 +24,19 @@
     "stage. The id is retired, never reallocated.",
     "",
     "COBOL0899 — Report Writer, semantic validation (genuine errors on the shared code)"
+  ],
+  "arms": [
+    {
+      "name": "ReportGroupEntryBeforeAny01",
+      "template": "RD '{0}': report group entry before any 01-level entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\"",
+          "later": "§2023:13.15.3 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
+          "y2002": "§2002:13.13.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
+          "y2014": "§2014:13.15.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\""
+        }
+      ]
+    }
   ]
 }

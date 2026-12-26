@@ -76,9 +76,8 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
               + "retrieved sequentially\""
             : "§1985:VIII.4.5.3 SR3: \"The NEXT phrase must be specified for files in dynamic access mode when records are to be "
               + "retrieved sequentially\"";
-        edition.Error(DiagnosticCatalog.ReadDynamicNextRequired,
-            $"READ of {file.Organization.ToString().ToLowerInvariant()} file '{file.DisplayName}' (ACCESS MODE IS DYNAMIC) retrieves "
-            + $"sequentially but specifies no NEXT phrase ({rule})");
+        edition.Error(DiagnosticArms.ReadDynamicNextRequired.ReadFileAccessModeDynamicRetrieves,
+            file.Organization.ToString().ToLowerInvariant(), file.DisplayName, rule);
         return false;
     }
 
@@ -146,7 +145,7 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
                     + $"ACCESS MODE IS RANDOM, or DYNAMIC to read both ways ({ed.CiteRule("§1985:IX.2.4.4 GR3, GR4", "§2023:12.4.5.5.3 GR3, GR4", y2002: "§2002:12.3.4.4.3 GR3, GR4", y2014: "§2014:12.4.4.4.3 GR3, GR4")})"
                 : null;
         if (refusal is null) return true;
-        edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.DisplayName}': {refusal}");
+        edition.Error(DiagnosticArms.ReadKeyOnNonIndexedFile.ReadKey, file.DisplayName, refusal);
         return false;
     }
 
@@ -170,14 +169,7 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
     public bool CheckReadIntoOnRecordLessFile(FileModel file, bool intoWritten)
     {
         if (intoWritten || !file.HasNoRecordDescriptionEntries || file.RecordLessEntryRefused) return true;
-        edition.Error(DiagnosticCatalog.RecordLessFdReadWithoutInto, $"READ {file.DisplayName}: the file "
-            + "description entry specifies no record description entries, so an INTO phrase shall be specified on "
-            + "all READ statements associated with the file ("
-            + edition.Edition.CiteRuleFrom2002("§2002:13.3.4.2 SR3c", "§2023:13.4.5.3 SR3c", "§2014:13.4.4.2 SR3c")
-            + ") — its record area is the implied record of "
-            + edition.Edition.CiteFrom2002("§2002:14.8.29.3 GR5", "§2023:14.9.30.4 GR6", "§2014:14.9.29.3 GR6") + ", which has no name"
-            + ", and only READ … INTO can deliver the record. Write "
-            + $"READ {file.DisplayName} INTO identifier, or describe the record under the FD.");
+        edition.Error(DiagnosticArms.RecordLessFdReadWithoutInto.FileDescriptionEntrySpecifiesNoRecord, file.DisplayName);
         return false;
     }
 
@@ -191,8 +183,7 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
     public bool CheckReadKeyOrganization(FileModel file)
     {
         if (file.Organization == FileOrganization.Indexed) return true;
-        edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.DisplayName}': the KEY phrase may be "
-            + $"specified only when ORGANIZATION IS INDEXED ({edition.Edition.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.3 SR10", y2002: "§2002:14.8.29.2 SR9", y2014: "§2014:14.9.29.2 SR8")})");
+        edition.Error(DiagnosticArms.ReadKeyOnNonIndexedFile.KeyPhraseMaySpecifiedOnlyWhen, file.DisplayName);
         return false;
     }
 }

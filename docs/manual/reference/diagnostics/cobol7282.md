@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `external-record-name-not-unique`
-- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2)
+- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) / [§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2)
 
 A data-name is the name of an external record and also the name of another external data item. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit." [§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2) limits the 1985 rule to the programs contained within or containing the program which describes that external data record. The rule is about the declarations, so an item no statement references is refused too.
 <!-- /generated:summary -->

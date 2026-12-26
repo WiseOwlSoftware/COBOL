@@ -22,5 +22,15 @@
     "END of resolution, and the general resolver then said COBOL1639 \"'…' is not defined — no declaration",
     "in this source element gives the name '…'\", which is false about a name §2023:13.18.38.3 SR30 declares. Every",
     "ill-formed reference form now names the rule it actually breaks."
+  ],
+  "arms": [
+    {
+      "name": "CapacityRegisterDynamicCapacityTableSays",
+      "template": [
+        "'{0}': '{1}' is the CAPACITY register of the dynamic-capacity table '{2}' and {3} says \"Data-name-3 shall not be ",
+        "subscripted\". Write the register's name alone (optionally qualified), and subscript the TABLE's elements instead."
+      ],
+      "citations": []
+    }
   ]
 }

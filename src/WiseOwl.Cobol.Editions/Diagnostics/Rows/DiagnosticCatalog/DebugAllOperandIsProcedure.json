@@ -10,11 +10,29 @@
     "data item (ISO §2023:8.4.2.1). A procedure is a debug subject by the plain operand, USE FOR DEBUGGING ON ",
     "procedure-name, or with every procedure by ALL PROCEDURES."
   ],
-  "citation": "ISO §2023:14.4.1; ISO §2023:8.4.2.1",
+  "citation": "ISO §2023:8.4.2.1",
   "rule1985": "§1985:XV.3.2.2",
   "comment": [
     "The ALL operand of the X3.23-1985 USE FOR DEBUGGING names a procedure, where the facility's",
     "`ALL [REFERENCES OF] identifier-1` takes a data item. It was reported as COBOL1571's legal-but-unmodeled data",
     "subject, which told the user the program was right and the compiler incomplete."
+  ],
+  "arms": [
+    {
+      "name": "UseDebuggingAllReferencesNamesParagraph",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING ON ALL REFERENCES OF '{1}' names a paragraph or section, and ",
+        "identifier-1 of ALL [REFERENCES OF] identifier-1 is a data item ({rule0}: a procedure-name refers to a paragraph or ",
+        "section); write ON {1} for a procedure-name subject"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.2",
+          "later": "§2023:14.4.1",
+          "y2002": "§2002:14.3",
+          "y2014": "§2014:14.4"
+        }
+      ]
+    }
   ]
 }

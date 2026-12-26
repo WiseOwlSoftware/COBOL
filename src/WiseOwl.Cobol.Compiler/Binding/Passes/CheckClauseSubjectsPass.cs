@@ -61,7 +61,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
             {
                 if (violationOf(item) is not { } violation || item.FaultIsOfCopySource(d => violationOf(d) is not null)) continue;
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.ClauseSubjectCategory, $"data item '{item.DisplayName}': {violation}");
+                binder.Edition.Error(DiagnosticArms.ClauseSubjectCategory.DataItem, item.DisplayName, violation);
             }
         }
 

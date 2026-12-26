@@ -60,9 +60,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         if (accept.acceptSource() is { } source)
         {
             using var _ = ctx.Edition.At(source);
-            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                $"ACCEPT '{WrittenSource.Of(accept.receivingIdentifier())}' FROM {WrittenSource.Of(source)}: the screen format of ACCEPT "
-                + $"prints no FROM phrase ({format} Format 3)");
+            ctx.Edition.Error(DiagnosticArms.StatementFormatShape.ScreenFormatAcceptPrintsNoFrom,
+                WrittenSource.Of(accept.receivingIdentifier()), WrittenSource.Of(source), format);
             return null;
         }
         if (ScreenNameOf(accept.receivingIdentifier().dataReference(), accept.receivingIdentifier(), "ACCEPT", $"{format} Format 3") is not { } item)
@@ -76,11 +75,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 && fields.Any(field => field.Spec.Behavior.HasFlag(ScreenBehavior.Output)))
             {
                 using var _ = ctx.Edition.At(accept.receivingIdentifier());
-                ctx.Edition.Error(DiagnosticCatalog.AcceptScreenGroupWithoutInputItem,
-                    $"ACCEPT '{WrittenSource.Of(accept.receivingIdentifier())}': the group holds screen items with a FROM or VALUE clause and none "
-                    + "with a TO or USING clause, so the statement has no field to accept into. Screen-name-1 may reference a group item "
-                    + "containing screen items with FROM or VALUE clauses only if the group also contains screen items with TO or USING "
-                    + $"clauses ({AcceptGroupRule.Cite(ctx.Edition.Edition)})");
+                ctx.Edition.Error(DiagnosticArms.AcceptScreenGroupWithoutInputItem.GroupHoldsScreenItemsFromValue,
+                    WrittenSource.Of(accept.receivingIdentifier()), AcceptGroupRule.Cite(ctx.Edition.Edition));
                 return null;
             }
         }
@@ -111,10 +107,9 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         if (earlier < 0) return;
         using var _ = ctx.Edition.At(operand);
         string Name(PlacedField field) => item.Record.Items[field.Item].Name ?? "FILLER";
-        ctx.Edition.Warning(DiagnosticCatalog.ScreenItemsOverlap, $"{statement} '{WrittenSource.Of(operand)}': the screen item "
-            + $"'{Name(fields[later])}' at line {fields[later].Line}, column {fields[later].Column} occupies a character position of "
-            + $"'{Name(fields[earlier])}' at line {fields[earlier].Line}, column {fields[earlier].Column}, and the statement references "
-            + $"both, so it sets EC-SCREEN-FIELD-OVERLAP each time it is executed ({rule})");
+        ctx.Edition.Warning(DiagnosticArms.ScreenItemsOverlap.ScreenItemAtLineColumnOccupies, statement, WrittenSource.Of(operand),
+            Name(fields[later]), fields[later].Line, fields[later].Column, Name(fields[earlier]), fields[earlier].Line,
+            fields[earlier].Column, rule);
     }
 
     /// <summary>The CRT status item and the cursor locator as places of this unit: made when its first ACCEPT screen statement
@@ -155,9 +150,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         if (second is not null || beyondFormat is not null)
         {
             using var _ = ctx.Edition.At(second ?? beyondFormat);
-            ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                $"DISPLAY '{WrittenSource.Of(first!)}': the screen format of DISPLAY prints one operand, screen-name-1, with no UPON and no "
-                + $"NO ADVANCING phrase, and this statement also writes '{WrittenSource.Of(second ?? beyondFormat!)}' ({format} Format 2)");
+            ctx.Edition.Error(DiagnosticArms.StatementFormatShape.ScreenFormatDisplayPrintsOneOperand, WrittenSource.Of(first!),
+                WrittenSource.Of(second ?? beyondFormat!), format);
             return null;
         }
         if (ScreenNameOf(first as Core.DataReferenceContext, first!, "DISPLAY", $"{format} Format 2") is not { } item)
@@ -189,9 +183,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 {
                     // SR15, reported once for each repetition, at the word that repeats.
                     using var _ = ctx.Edition.At(name);
-                    ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeRepeated,
-                        $"'{WrittenSource.Of(name)}' is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
-                        + $"particular screen-attribute shall not be specified more than once in a SET statement ({SetAttributeRule.Cite(ctx.Edition.Edition)})");
+                    ctx.Edition.Error(DiagnosticArms.SetScreenAttributeRepeated.WrittenMoreThanOnceSetAttribute, WrittenSource.Of(name),
+                        WrittenSource.Of(set.dataReference()), SetAttributeRule.Cite(ctx.Edition.Edition));
                     refused = true;
                     continue;
                 }
@@ -200,9 +193,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 {
                     // SR16, reported once, at the second of the two words: whether each is turned on or off is not asked.
                     using var _ = ctx.Edition.At(name);
-                    ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeBothIntensities,
-                        $"'{WrittenSource.Of(name)}' is the second intensity in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall "
-                        + $"not both be specified in the same SET statement ({SetIntensityRule.Cite(ctx.Edition.Edition)})");
+                    ctx.Edition.Error(DiagnosticArms.SetScreenAttributeBothIntensities.SecondIntensitySetAttributeHighlightLowlight,
+                        WrittenSource.Of(name), WrittenSource.Of(set.dataReference()), SetIntensityRule.Cite(ctx.Edition.Edition));
                     refused = true;
                 }
                 seen |= attribute;
@@ -228,8 +220,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         string text = WrittenSource.Of(written);
         ScreenItemModel? Refuse(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ScreenNameOperand, $"{statement} '{text}': {why}. The operand of the screen format is screen-name-1, "
-                + $"the name of an entry of the SCREEN SECTION ({format})");
+            ctx.Edition.Error(DiagnosticArms.ScreenNameOperand.OperandScreenFormatScreenName1, statement, text, why, format);
             return null;
         }
 
@@ -269,17 +260,16 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
             string word = isLine ? "LINE" : "COLUMN";
             if (isLine ? hasLine : hasColumn)
             {
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement}, {WrittenSource.Of(leg)}: the {word} phrase is written "
-                    + $"twice. The AT phrase holds the LINE phrase and the COLUMN phrase once each, in either order ({rule.Format(ctx.Edition.Edition)}; "
-                    + ctx.Edition.Edition.CiteFrom2002("§2002:5.1.5.3", "§2023:5.2.6.4", "§2014:5.2.5.3") + ")");
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.PhraseWrittenTwiceAtPhraseHolds, statement, WrittenSource.Of(leg),
+                    word, rule.Format(ctx.Edition.Edition));
                 failed = true;
                 continue;
             }
             if (isLine) hasLine = true; else hasColumn = true;
             if (!isLine && leg.COLUMN() is null && leg.COL() is null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement}, {WrittenSource.Of(leg)}: the phrase is written COLUMN or "
-                    + $"COL ({rule.Format(ctx.Edition.Edition)})");
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.PhraseWrittenColumnCol, statement, WrittenSource.Of(leg),
+                    rule.Format(ctx.Edition.Edition));
                 failed = true;
                 continue;
             }
@@ -301,8 +291,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 if (NotAnUnsignedIntegerItem(operand) is { } why)
                 {
                     using var atOperand = ctx.Edition.At(identifier);
-                    ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(identifier)}': the operand of the {word} phrase "
-                        + $"{why}. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
+                    ctx.Edition.Error(DiagnosticArms.AcceptScreenPositionOperand.OperandPhraseUnsignedIntegerDataItems.For(descriptor),
+                        statement, word, WrittenSource.Of(identifier), why, identifiers, rule.Cite(ctx.Edition.Edition));
                     failed = true;
                     continue;
                 }

@@ -161,7 +161,7 @@ internal sealed class ExpressionConstructGate(ConformanceWalk walk) : ConstructG
     /// construct — recognition of the parse node IS the one funnel. One Check per concatenation
     /// expression; the &amp; token appears in no other rule, so recognition is exact. The §2023:8.8.3.2 SR
     /// checks are the binder's ConcatFolder, not gates: same class and no ALL figurative are edition-invariant,
-    /// and the length cap is the edition's (<c>ConcatFolder.ResultLengthViolation</c>: 160 character positions below
+    /// and the length cap is the edition's (<c>CobolLiteral.MaxPositions</c>: 160 character positions below
     /// COBOL-2014, 8,191 from it).</summary>
     private void CheckConcatenationExpression(CobolParserCore.ConcatenationExpressionContext ctx)
     {

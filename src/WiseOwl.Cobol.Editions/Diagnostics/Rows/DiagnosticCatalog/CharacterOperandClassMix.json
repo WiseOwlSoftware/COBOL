@@ -19,5 +19,22 @@
     "diagnostic for one rule shape, reported through <c>AllOrNothingClass</c>. STRING's half is not reported as",
     "COBOL1626 (it shares a numbered rule with STRING's usage sentence); UNSTRING's and INSPECT's are",
     "enforced here."
+  ],
+  "arms": [
+    {
+      "name": "Inspect",
+      "template": "INSPECT '{0}' {1} ({2})",
+      "citations": []
+    },
+    {
+      "name": "StringInto",
+      "template": "STRING INTO '{0}' {1} ({2})",
+      "citations": []
+    },
+    {
+      "name": "Unstring",
+      "template": "UNSTRING '{0}' {1} ({2})",
+      "citations": []
+    }
   ]
 }

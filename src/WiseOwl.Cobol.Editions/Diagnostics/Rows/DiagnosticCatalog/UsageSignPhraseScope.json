@@ -10,7 +10,7 @@
     "usages (\"The usages binary-char, binary-short, binary-long, and binary-double define integer numeric ",
     "data items\"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's."
   ],
-  "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR12",
+  "citation": "§2023:13.18.60.4 GR12",
   "rule1985": "§1985:VI.5.14.2",
   "comment": [
     "⛔ THE SCREENS THAT NARROW THE USAGE CLAUSE'S OPTIONAL PHRASES TO THE USAGES §2023:13.18.60.2 PRINTS THEM ON.",
@@ -22,5 +22,31 @@
     "the encoding-phrase only on FLOAT-DECIMAL-16/-34. One descriptor per phrase, and ONE table",
     "(Binding/Model/UsagePhrase.cs, UsagePhraseRules) is the only reader of the four scope descriptors: the rule",
     "and its refusal are written in one place."
+  ],
+  "arms": [
+    {
+      "name": "UsageClauseCobolNoGeneralFormat",
+      "template": "{0}: the USAGE clause of COBOL-{1} has no {2} ({rule0} general format); it is a COBOL-{3} introduction",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.14.2",
+          "later": "§2023:13.18.60.2",
+          "y2002": "§2002:13.16.58.1",
+          "y2014": "§2014:13.18.60.1"
+        }
+      ]
+    },
+    {
+      "name": "WrittenOnlyNotUsageGeneralFormat",
+      "template": "{0}: the {1} is written only with {2}, not USAGE {3} ({rule0} general format; {4})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.58.1",
+          "later": "§2023:13.18.60.2",
+          "y2002": "§2002:13.16.58.1",
+          "y2014": "§2014:13.18.60.1"
+        }
+      ]
+    }
   ]
 }

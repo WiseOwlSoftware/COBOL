@@ -76,10 +76,8 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext
                     // is an error on both axes (strict and --permissive: NotYetIntroduced), so no COBOL-85 compile reaches the SR7 text below,
                     // which is asked for the editions that have the phrase.
                     if (!ctx.Edition.GateRefuses(Constructs.SetConditionFalse2002))
-                        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetFalseWithoutFalsePhrase, $"SET '{cond.DisplayName}' TO FALSE: "
-                            + $"the VALUE clause of condition-name '{cond.DisplayName}' writes no WHEN SET TO FALSE phrase, "
-                            + "so there is no literal-4 to place in the conditional variable ("
-                            + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR7", "§2023:14.9.39.3 SR7", "§2014:14.9.35.2 SR7") + ")");
+                        return BoundRejected.Report(ctx.Edition,
+                            DiagnosticArms.SetFalseWithoutFalsePhrase.ValueClauseConditionNameWritesNo, cond.DisplayName);
                 }
                 sets.Add((parent, cond, toTrue));
             }

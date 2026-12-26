@@ -26,5 +26,15 @@
     "WRITE whose retry phrase or WITH LOCK phrase follows its INVALID KEY phrases, which every edition's Format 2 prints after",
     "them (§2002:14.8.47.1, §2014:14.9.47.1, §2023:14.9.51.2), is refused by",
     "<c>IoConstructGate.CheckRetryLockPlace</c>."
+  ],
+  "arms": [
+    {
+      "name": "WrittenAfterGeneralFormatPrintsBefore",
+      "template": [
+        "{0}{1}: '{2}' is written after '{3}', but {4}'s general format prints it before — no rule of that format frees the ",
+        "order, so the elements shall be written in the sequence the format gives ({5})"
+      ],
+      "citations": []
+    }
   ]
 }

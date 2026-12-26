@@ -339,7 +339,7 @@ public sealed class FileControlKeyRuleDriftTests
             var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2023),
                 SuppressWhen: new SuppressWhenOperand("ALL 'AB'", SuppressWhenForm.AllLiteral,
                     WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "AB", null));
-            string message = rule.Message(file, op);
+            string message = rule.Message(file, op).In(op.Edition);
             Assert.Contains(rule.Citation, message);
             // …and as the second data-name-2 of a SOURCE phrase, the operand shape every rule stated
             // of "data-name-1 and data-name-2" now also renders.
@@ -349,7 +349,7 @@ public sealed class FileControlKeyRuleDriftTests
                 Operands = [new KeySourceOperand { Operand = new WrittenDataName("K0"), Item = item },
                             new KeySourceOperand { Operand = new WrittenDataName("K"), Item = item }],
             };
-            string sourced = rule.Message(file, op with { Source = source, SourceIndex = 1 });
+            string sourced = rule.Message(file, op with { Source = source, SourceIndex = 1 }).In(op.Edition);
             Assert.Contains(rule.Citation, sourced);
         }
     }
@@ -416,7 +416,7 @@ public sealed class FileControlKeyRuleDriftTests
                 Assert.True(inFormat, $"§1985:{rule.Clause} has no general format containing \"{rule.RuleText}\".");
                 var fmtFile = new FileModel { CobolName = "F", AssignTarget = "F" };
                 var fmtItem = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-                Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default, EditionInfo.Of(85))));
+                Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default, EditionInfo.Of(85))).In(EditionInfo.Of(85)));
                 continue;
             }
             var m = Regex.Match(rule.RuleId, @"^1985-SR-(?<clause>[IVX]+\.[0-9.]+)-(?<n>\d+)$");
@@ -437,7 +437,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.DoesNotContain(Norm(rule.RuleText), text2023);
             var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(85))));
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(85))).In(EditionInfo.Of(85)));
         }
     }
 
@@ -466,7 +466,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.True(found, $"§2002:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
             var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2002)));
+            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2002))).In(EditionInfo.Of(2002));
             Assert.Contains(rule.Citation, message);
             Assert.Contains("§2002:13.16.36.3 GR8", message);
         }
@@ -501,7 +501,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.Same(from2023.Violated, rule.Violated);
             var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2014))));
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2014))).In(EditionInfo.Of(2014)));
         }
     }
 

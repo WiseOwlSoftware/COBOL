@@ -16,5 +16,15 @@
     "section header. The grammar admits USE as an ordinary statement so that the misplacement is",
     "named here rather than reported as a bare syntax error; the legal position is consumed by the declarative",
     "collection, so every USE statement that reaches the statement binder is misplaced."
+  ],
+  "arms": [
+    {
+      "name": "UseStatementImmediatelyFollowSectionHeader",
+      "template": [
+        "USE: a USE statement shall immediately follow a section header in the declaratives portion of the procedure division ",
+        "and shall appear in a sentence by itself ({0}); this one is {1}"
+      ],
+      "citations": []
+    }
   ]
 }

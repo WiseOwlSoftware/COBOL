@@ -14,10 +14,33 @@
     "operand; syntax rule 9, which types the phrase's literals, enumerates only literal-1, literal-2 and ",
     "literal-3. Write `EDITING T IS \":\"`, not `EDITING \"T\" IS \":\"`."
   ],
-  "citation": "ISO §2023:13.18.40.2 Format 1 / §2023:13.18.40.3 SR8",
   "no1985Reason": "No1985PictureEditing",
   "doc": [
     "COBOL2149 — a PICTURE EDITING phrase whose character-1 is written as a quoted literal",
     "(ISO §2023:13.18.40.2 Format 1 writes it bare)."
+  ],
+  "arms": [
+    {
+      "name": "PictureEditingPhraseCharacter1Written",
+      "template": [
+        "{0}: the PICTURE EDITING phrase's character-1 is written as a quoted literal ({1}) — the general format writes it ",
+        "BARE, as a picture symbol: `EDITING character-1 {{ IS literal-1 | FOR … }}` ({rule0}; {cite1} types character-1 as a ",
+        "basic letter, and SR9 types only literal-1/-2/-3 as literals). Write EDITING {2} instead"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.2 Format 1",
+          "later": "§2023:13.18.40.2 Format 1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:13.18.40.3 SR8",
+          "later": "§2023:13.18.40.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

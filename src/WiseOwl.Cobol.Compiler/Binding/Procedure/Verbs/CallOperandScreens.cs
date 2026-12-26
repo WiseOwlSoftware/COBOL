@@ -61,8 +61,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     }
 
     private void Sr23Refusal(string spelling, string subject) =>
-        ctx.Edition.Error(DiagnosticCatalog.CallByValueLiteralKind,
-            $"CALL USING {spelling} with {subject}: literal-2 shall be a NUMERIC literal ({CallSyntaxRules.Rule(ctx.Edition.Edition, 23)})");
+        ctx.Edition.Error(DiagnosticArms.CallByValueLiteralKind.Literal2NumericLiteral, spelling, subject,
+        CallSyntaxRules.Rule(ctx.Edition.Edition, 23));
 
     /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument. A
     /// constant-name is literal-2 by substitution (§2023:13.10.4 GR1) with the SUBSTITUTED literal's class and category
@@ -73,10 +73,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     internal void Sr23AliasIsNumeric(LiteralOperandBinder.LiteralAlias alias, string subject)
     {
         if (alias.IsNumeric) return;
-        ctx.Edition.Error(DiagnosticCatalog.CallByValueLiteralKind,
-            $"CALL USING {alias.Word} with {subject}: the argument is the {alias.Described}, and {CallSyntaxRules.Rule(ctx.Edition.Edition, 23)} "
-            + "requires literal-2 to be a numeric literal when it or its corresponding formal parameter is specified "
-            + "with the BY VALUE phrase");
+        ctx.Edition.Error(DiagnosticArms.CallByValueLiteralKind.ArgumentRequiresLiteral2NumericLiteral, alias.Word, subject,
+            alias.Described, CallSyntaxRules.Rule(ctx.Edition.Edition, 23));
     }
 
     /// <summary>
@@ -111,9 +109,9 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)
-            ctx.Edition.Warning(DiagnosticCatalog.CallByValueOperandClass, $"{rule}; accepted under --permissive");
+            ctx.Edition.Warning(DiagnosticArms.CallByValueOperandClass.AcceptedUnderPermissive, rule);
         else
-            ctx.Edition.Error(DiagnosticCatalog.CallByValueOperandClass, $"{rule}. --permissive accepts it as an extension");
+            ctx.Edition.Error(DiagnosticArms.CallByValueOperandClass.PermissiveAcceptsExtension, rule);
     }
 
     /// <summary>An unresolved CALL operand: a SCREEN SECTION name draws the CITED §2023:14.9.4.3
@@ -129,8 +127,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         {
             string text = WrittenSource.Of(dref);
             var sections = role.StartsWith("RETURNING") ? StorageSectionRule.CallReturning(ctx.Edition.Edition) : StorageSectionRule.CallUsing(ctx.Edition.Edition);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                $"CALL {role} '{text}' names a SCREEN SECTION entry; {EditionInfo.Designated(sections.Clause)} requires {sections.Sections}");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CallOperandSection.CallNamesScreenSectionEntryRequires, role, text,
+                EditionInfo.Designated(sections.Clause), sections.Sections);
         }
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }
@@ -150,10 +148,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         if (kind is null) return;
         using var atOperand = ctx.Edition.At(written);
         var rule = StorageSectionRule.CallUsing(ctx.Edition.Edition);
-        ctx.Edition.Error(DiagnosticCatalog.CallOperandSection,
-            $"CALL USING argument '{WrittenSource.Of(written)}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "
-            + ctx.Edition.Edition.Choose("", "an address-identifier or ") + rule.Sections
-            + ctx.Edition.Edition.Choose("", "; " + NoSectionRemedy));
+        ctx.Edition.Error(DiagnosticArms.CallOperandSection.CallUsingArgumentReferencesRequiresAddress, WrittenSource.Of(written), kind,
+            EditionInfo.Designated(rule.Clause), rule.Sections);
     }
 
     /// <summary><see cref="ScreenNoSection"/> of an argument that is a function-identifier, an inline method invocation, an object-view
@@ -193,10 +189,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     internal void ReportOmittedContent(Core.DataReferenceContext written)
     {
         using var atOperand = ctx.Edition.At(written);
-        ctx.Edition.Error(DiagnosticCatalog.CallContentPhraseOmitted,
-            $"CALL USING argument '{WrittenSource.Of(written)}' is permitted as a receiving operand and cannot be passed BY REFERENCE "
-            + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)}), so BY CONTENT shall not be omitted "
-            + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 20)}); write BY CONTENT {WrittenSource.Of(written)}");
+        ctx.Edition.Error(DiagnosticArms.CallContentPhraseOmitted.CallUsingArgumentPermittedReceivingOperand, WrittenSource.Of(written),
+            CallSyntaxRules.Rule(ctx.Edition.Edition, 3), CallSyntaxRules.Rule(ctx.Edition.Edition, 20), WrittenSource.Of(written));
     }
 
     /// <summary>The CALL operand chokepoint — ISO §2023:14.9.4.3 SR3/SR6/SR8/SR10/SR11/SR12/SR18
@@ -250,16 +244,15 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
         bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
         // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (D-RM1).
+        // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
         if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
-            ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause ("
-                // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
-                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");
+            ctx.Edition.Error(DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause, role, name, formatTwo ? 18 : 11,
+                formatTwo ? 18 : 11);
 
         // SR3 sentence 2: BY REFERENCE (specified or implied) shall not carry factory/instance object data.
         if (!isReturning && mode is CobolPassMode.Reference && ctx.Data.Oo.IsObjectData(item))
-            ctx.Edition.Error(DiagnosticCatalog.CallByReferenceObjectData,
-                $"CALL USING BY REFERENCE '{name}': identifier-2 shall not be defined in the working-storage "
-                + $"or file section of a factory or an instance object ({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)})");
+            ctx.Edition.Error(DiagnosticArms.CallByReferenceObjectData.Identifier2NotDefinedWorkingStorage, name,
+                CallSyntaxRules.Rule(ctx.Edition.Edition, 3));
 
         // SR10 (Format 1, BY REFERENCE specified or implied).
         // The kinds it names are COBOL-2002's: below it the clause that gives an operand one is refused at its entry, and that is the one report.
@@ -272,9 +265,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
                                      or PicCategory.FunctionPointer ? "a data item of class pointer"
                 : null;
             if (kind is not null)
-                ctx.Edition.Error(DiagnosticCatalog.CallByReferenceOperandKind,
-                    $"CALL USING BY REFERENCE '{name}' is {kind} ({CallSyntaxRules.Rule(ctx.Edition.Edition, 10)} — Format 1 shall pass "
-                    + $"neither by reference; the program-prototype CALL admits them under {CallSyntaxRules.Conformance(ctx.Edition.Edition)})");
+                ctx.Edition.Error(DiagnosticArms.CallByReferenceOperandKind.CallUsingReferenceFormat1Pass, name, kind,
+                    CallSyntaxRules.Rule(ctx.Edition.Edition, 10), CallSyntaxRules.Conformance(ctx.Edition.Edition));
         }
 
         // SR12 (Format 1, any mode): no variable-length group (§2023:8.5.1.12.1) — the ONE predicate.
@@ -292,9 +284,8 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // boundaries, with the crossing carried by CobolVarGroup — so this gate stays
         // exactly as narrow as SR12's own sentence.
         if (!isReturning && !formatTwo && item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
-            ctx.Edition.Error(DiagnosticCatalog.CallVariableLengthGroup,
-                $"CALL USING argument '{name}' references a variable-length group (a DYNAMIC LENGTH item or "
-                + $"dynamic-capacity table is subordinate to it) — {CallSyntaxRules.Rule(ctx.Edition.Edition, 12)}");
+            ctx.Edition.Error(DiagnosticArms.CallVariableLengthGroup.CallUsingArgumentReferencesVariableLength, name,
+                CallSyntaxRules.Rule(ctx.Edition.Edition, 12));
 
         // SR6 (BY REFERENCE argument) / SR8 (RETURNING): a bit item must sit statically on a byte boundary — the
         // proof the function-identifier's §2023:8.4.3.2.3 SR14 asks too, so it lives in ParameterConformance.

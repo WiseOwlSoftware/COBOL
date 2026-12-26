@@ -9,10 +9,26 @@
     "specify whether to update the external repository when a compilation unit is compiled\"; a compilation that did not ",
     "update it left no information to bind against. Recompile that unit with --repository-update on (the default)."
   ],
-  "citation": "ISO §2023:8.13",
   "no1985Reason": "No1985Repository",
   "doc": [
     "COBOL5968 — REPO-8: a specifier resolves to an entry built with <c>--repository-update off</c>",
     "(DESIGN-external-repository §9.1)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntryCompiledRepositoryUpdateOff",
+      "template": [
+        "the repository entry '{0}' was compiled with --repository-update off and carries no signature for {1} \"{2}\"; ",
+        "recompile it with --repository-update on ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -8,7 +8,7 @@
     "overrides, or those of an interface's method prototype to the prototype of the name the interface inherits: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between ",
     "interfaces."
   ],
-  "citation": "ISO §2023:11.7.3 SR9 / §2023:9.3.8.2.3",
+  "citation": "§2023:9.3.8.2.3",
   "no1985Reason": "No1985Oo",
   "doc": [
     "COBOL0829 — an overriding method's procedure division header does not conform to the overridden",
@@ -23,5 +23,43 @@
     "base member's C# name, which C# forbids a type to declare (CS0542). OverrideResolver.NameMethodSlots now names every",
     "method slot (an override chain with the interface prototypes it implements) away from every type that declares",
     "a member of it. The id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "ClassMethodOverriding",
+      "template": "class '{0}', method '{1}' overriding '{2}'.'{3}': {4}; {rule0}",
+      "citations": [
+        {
+          "y1985": "§2023:11.7.3 SR9",
+          "later": "§2023:11.7.3 SR9",
+          "y2002": "§2002:11.6.2 SR9",
+          "y2014": "§2014:11.7.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "InterfaceMethodNameInheritedFromInterface",
+      "template": "interface '{0}', method '{1}', a name inherited from interface '{2}': {3}; {rule0}",
+      "citations": [
+        {
+          "y1985": "§2023:11.7.3 SR9",
+          "later": "§2023:11.7.3 SR9",
+          "y2002": "§2002:11.6.2 SR9",
+          "y2014": "§2014:11.7.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "Message2",
+      "template": "{0}: {1}; {rule0}",
+      "citations": [
+        {
+          "y1985": "§2023:11.7.3 SR9",
+          "later": "§2023:11.7.3 SR9",
+          "y2002": "§2002:11.6.2 SR9",
+          "y2014": "§2014:11.7.2 SR9"
+        }
+      ]
+    }
   ]
 }

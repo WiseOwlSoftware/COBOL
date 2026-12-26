@@ -1,16 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
+using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Editions;
-
-/// <summary>A written exception-name the targeted edition does not have: the catalog descriptor to report under and the
-/// message. Both halves of the report ride together so every channel that prints it (the front end's
-/// <c>DiagnosticBag</c>, the binder's <c>EditionContext</c>) prints the same text under the same code.</summary>
-public readonly record struct ExceptionNameViolation(DiagnosticDescriptor Descriptor, string Message);
 
 /// <summary>
 /// ⛔ THE ONE HOME OF "IS THIS WRITTEN WORD AN EXCEPTION-NAME THE TARGETED EDITION HAS". ISO
@@ -35,17 +31,14 @@ public static class ExceptionNameRule
     /// §2023:14.6.13.1.1). False with <see cref="DiagnosticCatalog.EcNameUnknown"/> (COBOL0711) when it is neither;
     /// <paramref name="where"/> names the construct that wrote it (<c>&gt;&gt;TURN</c>, <c>RAISE</c>, …).</summary>
     public static bool TryGet(string raw, string where, EditionInfo edition, out EcInfo info,
-        out ExceptionNameViolation violation)
+        [NotNullWhen(false)] out DiagnosticMessage? violation)
     {
         if (ExceptionCatalog.TryGet(raw, out info))
         {
-            violation = default;
+            violation = null;
             return true;
         }
-        violation = new ExceptionNameViolation(DiagnosticCatalog.EcNameUnknown,
-            $"{where}: '{raw}' is not an exception-name of ISO/IEC 1989 "
-            + $"{edition.CiteFrom2002("§2002:14.5.12.1", "§2023:14.6.13.1", y2014: "§2014:14.6.12.1")} (and not a valid "
-            + "EC-USER- name; this implementation defines no EC-IMP- name, DOC-A.1-99)");
+        violation = DiagnosticArms.EcNameUnknown.NotExceptionName.With(where, raw);
         return false;
     }
 
@@ -59,12 +52,10 @@ public static class ExceptionNameRule
     /// (kb/Work PB7363).</para></summary>
     /// <remarks>The availability is the name's <see cref="EditionWindow"/>'s: the catalog carries an
     /// introduction edition only, so the one verdict it can give is not-yet-introduced, an error at every severity axis.</remarks>
-    public static ExceptionNameViolation? Window(EcInfo info, int dialectLevel, string where) =>
+    public static DiagnosticMessage? Window(EcInfo info, int dialectLevel, string where) =>
         dialectLevel >= ExceptionCatalog.ModelIntroducedIn
         && new EditionWindow(info.IntroducedIn).StatusAt(dialectLevel) == ConstructAvailability.NotYetIntroduced
-            ? new ExceptionNameViolation(DiagnosticCatalog.EcNameIntroducedLater,
-                $"{where}: exception-name {info.Name} was introduced by ISO/IEC 1989:{info.IntroducedIn} — it "
-                + $"requires --std {info.IntroducedIn} or later (targeting COBOL-{dialectLevel})")
+            ? DiagnosticArms.EcNameIntroducedLater.IntroducedBy.With(where, info.Name, info.IntroducedIn, dialectLevel)
             : null;
 
     /// <summary>⛔ THE CONDITIONS THAT HAVE A DIFFERENT NAME BEFORE THE EDITION THAT INTRODUCED THEIRS: the 2002 text states

@@ -7,7 +7,65 @@
     "Both operands of a concatenation expression shall be of the same class — alphanumeric, boolean, or ",
     "national (a figurative constant takes the other operand's class)."
   ],
-  "citation": "ISO §2023:8.8.3.2 SR1",
   "no1985Reason": "No1985Concat",
-  "comment": "COBOL1540/1541/1545 — concatenation expressions, one code per rule (§2023:8.8.3)"
+  "comment": "COBOL1540/1541/1545 — concatenation expressions, one code per rule (§2023:8.8.3)",
+  "arms": [
+    {
+      "name": "ConcatenatedBothOperandsSameClass",
+      "template": "{0} concatenated to {1} — both operands shall be of the same class ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.8.3.2 SR1",
+          "later": "§2023:8.8.3.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NumericLiteralConcatenationExpressionOperandClass",
+      "template": [
+        "numeric literal {0} — a concatenation-expression operand shall be of class alphanumeric, boolean, or national ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.3.2 SR1",
+          "later": "§2023:8.8.3.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ConstantNameNumericLiteralConcatenationExpression",
+      "template": [
+        "constant-name {0} is a numeric literal — a concatenation-expression operand shall be of class alphanumeric, boolean, ",
+        "or national ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.3.2 SR1",
+          "later": "§2023:8.8.3.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NoCharacterValueConcatenationExpressionClass",
+      "template": [
+        "{0} has no {1} character value in a concatenation expression of class {2} — both operands shall be of the same class ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.8.3.2 SR1",
+          "later": "§2023:8.8.3.2 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

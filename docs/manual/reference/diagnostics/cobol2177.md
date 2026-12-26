@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-connective-not-printed`
-- **Rule:** ISO [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2) / [§2023:13.18.63.3 SR17](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr17) / SR39 / [§2023:5.2.6.3](../../../standard/2023/clause-5/#5-2-6-3)
+- **Rule:** ISO [§2023:13.18.63.3 SR17](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr17), SR39 / [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2) / [§2023:5.2.6.3](../../../standard/2023/clause-5/#5-2-6-3)
 - **At `--std 85`:** [§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)
 
 ISO [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2): Format 1 (data-item) prints "VALUE IS literal-1" — VALUE underlined, IS not, and neither VALUES nor ARE appears in it; Formats 2 (table), 3 (condition-name) and 4 (report-section) print a two-line REQUIRED CHOICE between 'VALUE IS' and 'VALUES ARE', so VALUE pairs with IS and VALUES pairs with ARE. [§2023:5.2.6.3](../../../standard/2023/clause-5/#5-2-6-3) makes a brace choice exactly one of its alternatives, so the cross-product spellings 'VALUE ARE' and 'VALUES IS' are printed by no format. [§2023:13.18.63.3 SR17](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr17) ('The words VALUE and VALUES are equivalent') is a FORMAT 2 rule, reached by Format 3 through SR24 and by Format 4 through SR34; Format 1 applies neither, which is why VALUES is not a Format-1 spelling. [§2023:13.18.63.3 SR39](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr39) states the same pairing for Format 5, the one format that detaches the connective.

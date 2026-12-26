@@ -12,6 +12,23 @@
     "literal-4, and literal-5 shall be alphanumeric literals or national literals and shall be neither ",
     "figurative constants nor zero-length literals.\""
   ],
-  "citation": "ISO §2023:12.3.8.3 SR1/SR2",
-  "no1985Reason": "No1985Repository"
+  "citation": "§2023:12.3.8.3 SR2",
+  "no1985Reason": "No1985Repository",
+  "arms": [
+    {
+      "name": "RepositorySpecifiedMoreThanOnceDifferent",
+      "template": [
+        "REPOSITORY '{0}' is specified more than once with different specifications ('{1}' then '{2}'); {rule0} requires all ",
+        "the specifications for one name to be identical"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.2.7.2 SR1",
+          "later": "§2023:12.3.8.3 SR1",
+          "y2002": "§2002:12.2.7.2 SR1",
+          "y2014": "§2014:12.3.7.2 SR1"
+        }
+      ]
+    }
+  ]
 }

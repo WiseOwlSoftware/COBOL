@@ -27,19 +27,16 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
     {
         string verb = $"{site.Verb} \"{m.DisplayName}\"";
         if (site.ArgsWritten)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                $"{verb}: the method {m.DisplayName} of the standard class BASE takes no arguments (ISO §2023:16.2 — its "
-                + $"procedure division header has no USING phrase; {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1", "§2023:14.8.2.1", y2014: "§2014:14.8.1")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.MethodStandardClassBaseTakesNo, verb,
+                m.DisplayName);
         // §2023:8.4.3.4.3 SR4: "The data item referenced in the RETURNING phrase of the invoked method's procedure division
         // header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase" — and §2023:16.2
         // describes BOTH of BASE's returning items with ACTIVE-CLASS, so neither is inline-invocable at 2014 and later.
         // §2002:8.4.2.4.2 SR4 bans ANY LENGTH alone, so below 2014 the inline form is legal and
         // delivers into a temporary described as the result (below).
         if (site.ReturningImplicit && !ctx.Edition.Edition.InlineInvocationMayReturnActiveClass)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                $"the inline method invocation of \"{m.DisplayName}\": the returning item of the standard class BASE's "
-                + $"{m.DisplayName} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
-                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.4.2 SR4", "§2023:8.4.3.4.3 SR4")}) — use the INVOKE statement with a RETURNING identifier");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InlineInvocationReturningShape.ReturningItemStandardClassBaseDescribed,
+                m.DisplayName, m.Binding!.Returning!.DisplayName);
         var result = classView with { Factory = m.Standard is StandardMethod.FactoryObject };
         Place ret;
         if (site.ReturningImplicit)
@@ -52,24 +49,23 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         else
         {
             if (site.ReturningRef is not { } retRef)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} without RETURNING — the method {m.DisplayName} of the standard class BASE returns an object "
-                    + "reference, and the INVOKE shall specify RETURNING to receive it (ISO §2023:16.2; §2023:14.9.23.4 GR8)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.WithoutReturningMethodStandardClassBase,
+                    verb, m.DisplayName);
             using var atReturning = ctx.Edition.At(retRef);
             if (host.Receiving.ResolveReceiving(retRef) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': the receiving item shall be a USAGE OBJECT REFERENCE data "
-                    + $"item ({host.InvokeOperand.InvokeReturningRule} / {ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.ReceivingItemUsageObjectReferenceData,
+                    verb, WrittenSource.Of(retRef), host.InvokeOperand.InvokeReturningRule,
+                    ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary);
             ret = rp;
             // The edition's returning-items elementary clause, named before the SET question is asked.
             string elementaryClause = EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary);
             if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, PicInfo.ObjectReferenceItem(result), rp.Item.Pic,
                     OoConformance.SetRules(ctx.Edition.Edition))
                 is { } err)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': {err} ({elementaryClause} rule 1)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeBaseClassMethodRule.Rule1, verb, WrittenSource.Of(retRef),
+                    err, elementaryClause);
         }
         return m.Standard switch
         {
@@ -110,11 +106,9 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         {
             string why = argCtxs.Count > formals.Count ? ""
                 : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.DisplayName}' is not OPTIONAL";
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.DisplayName}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
-                + $"parameter(s) of the method ({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)}; "
-                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2014:14.9.22.3 GR3")} — "
-                + $"correspondence is positional){why}");
+            return BoundRejected.Report(ctx.Edition,
+                DiagnosticArms.InvokeArgumentNotConforming.UsingArgumentFormalParameterMethodCorrespondence, site.Verb, m.DisplayName,
+                argCtxs.Count, formals.Count, EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount), why);
         }
         // ⛔ §2023:9.3.6 MATCH RULES 1, 6 AND 7 ARE ASKED WHATEVER THE SUBOPTION SAYS (kb/Work PB7520): the suboption suppresses the
         // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
@@ -125,11 +119,10 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         {
             if (!matches || invocationNoMatch is not null) return;
             invocationNoMatch = why;
-            ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
-                $"{site.Verb} \"{m.DisplayName}\": the invocation does not match the method"
-                + (host.Params.ChecksConformance ? "" : " (its conformance is not checked: --conformance-checking off, ISO §2023:4.2.2)")
-                + $", {MethodSearchBinder.NothingLocated(elsewhere)} ("
-                + $"{ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {why}");
+            ctx.Edition.Warning(host.Params.ChecksConformance
+                ? DiagnosticArms.InvokeArgumentNeverMatches.InvocationDoesNotMatchMethod
+                : DiagnosticArms.InvokeArgumentNeverMatches.InvocationDoesNotMatchMethodConformance, site.Verb, m.DisplayName,
+                MethodSearchBinder.NothingLocated(elsewhere), why);
         }
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
@@ -184,25 +177,20 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         {
             if (m.Binding!.Returning is not { } retModel)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationNoReturning,
-                    $"the inline method invocation of \"{m.DisplayName}\": the method's procedure division header "
-                    + "declares no RETURNING item, so there is no temporary data item for the invocation to "
-                    + $"reference ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4", "§2023:8.4.3.4.1", y2014: "§2014:8.4.2.4")}; "
-                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.4.3 GR1 b)", "§2023:8.4.3.4.4 GR1 b)", y2014: "§2014:8.4.2.4.3 GR1 b)")})");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InlineInvocationNoReturning.MethodProcedureDivisionHeaderDeclaresNo, m.DisplayName);
             }
             if (retModel.IsAnyLength)
             {
                 // §2002:8.4.2.4.2 SR4 bans ANY LENGTH alone; the ACTIVE-CLASS half is the 2014 addition.
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                    $"the inline method invocation of \"{m.DisplayName}\": the data item referenced in the "
-                    + "RETURNING phrase of the invoked method's procedure division header shall not be "
-                    + InlineReturningShapeRule(ctx.Edition.Edition));
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InlineInvocationReturningShape.DataItemReferencedReturningPhraseInvoked, m.DisplayName,
+                    InlineReturningShapeRule(ctx.Edition.Edition));
             }
             if (!ctx.Edition.Edition.InlineInvocationMayReturnActiveClass && retModel.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { Kind: ObjectRefKind.ActiveClass } })
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                    $"the inline method invocation of \"{m.DisplayName}\": the invoked method's RETURNING item is "
-                    + $"described with the ACTIVE-CLASS phrase ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.4.2 SR4", "§2023:8.4.3.4.3 SR4")})");
+                return BoundRejected.Report(ctx.Edition,
+                    DiagnosticArms.InlineInvocationReturningShape.InvokedMethodReturningItemDescribedActive, m.DisplayName);
             }
             var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name, site.Written);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
@@ -213,16 +201,14 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.DisplayName}\" RETURNING: the method declares no RETURNING item ({host.InvokeOperand.InvokeReturningRule} / "
-                + $"{ConformanceChapter.Of(ctx.Edition.Edition).Returning} — nothing to deliver)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeArgumentNotConforming.MethodDeclaresNoReturningItemNothing,
+                site.Verb, m.DisplayName, host.InvokeOperand.InvokeReturningRule, ConformanceChapter.Of(ctx.Edition.Edition).Returning);
         }
         if (retRef is null && m.Binding!.Returning is not null)
         {
             if (host.Params.ChecksConformance)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
-                    + $"the INVOKE must specify RETURNING to receive it ({host.InvokeOperand.InvokeReturningRule})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeArgumentNotConforming.MethodDeclaresReturningItemInvokeMust,
+                    m.DisplayName, m.Binding!.Returning.DisplayName, host.InvokeOperand.InvokeReturningRule);
             Unmatched($"the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') and the invocation specifies none "
                 + "(ISO §2023:9.3.6 match rule 1)", elsewhere: host.MethodSearch.ResolvedByObject);
         }
@@ -237,9 +223,9 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp, invokedWith);
             if (rerr is not null && host.Params.ChecksConformance)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
-                    + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeArgumentNotConforming.ReturningItemConformance,
+                    m.DisplayName, WrittenSource.Of(retRef), rerr,
+                    EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary));
             }
             string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
             if (matches && returningNoMatch is not null)

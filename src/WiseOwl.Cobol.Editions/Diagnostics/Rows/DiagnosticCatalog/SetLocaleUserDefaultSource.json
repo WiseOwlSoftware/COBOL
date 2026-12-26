@@ -8,6 +8,23 @@
     "identifier-10 or locale-name-1 shall be specified in the TO phrase (ISO §2023:14.9.39.3 SR25) — the user default ",
     "is set FROM a named or saved locale (§2023:14.9.39.4 GR22), never from itself or the system default."
   ],
-  "citation": "ISO §2023:14.9.39.3 SR25 / §2023:14.9.39.4 GR22",
-  "no1985Reason": "No1985Locale"
+  "citation": "§2023:14.9.39.4 GR22",
+  "no1985Reason": "No1985Locale",
+  "arms": [
+    {
+      "name": "IfUserDefaultSpecifiedFirstOperand",
+      "template": [
+        "{0} TO {1}: if USER-DEFAULT is specified as the first operand, identifier-10 or locale-name-1 shall be specified in ",
+        "the TO phrase ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.35.2 SR24",
+          "later": "§2023:14.9.39.3 SR25",
+          "y2002": "§2002:14.8.35.2 SR24",
+          "y2014": "§2014:14.9.35.2 SR25"
+        }
+      ]
+    }
+  ]
 }

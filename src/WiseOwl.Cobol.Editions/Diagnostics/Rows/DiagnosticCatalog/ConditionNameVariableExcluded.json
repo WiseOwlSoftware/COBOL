@@ -26,5 +26,12 @@
     "eighth (a) would hold only by construction — <c>01 IX USAGE INDEX. 88 C VALUE 1.</c> would compile AND EVALUATE,",
     "and the pointer spelling would leak a raw Roslyn <c>CS0103</c> at the user."
   ],
-  "comment": "COBOL1976–1977 — the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)"
+  "comment": "COBOL1976–1977 — the level-88 condition-name association rules (ISO §2023:13.16.3 SR24)",
+  "arms": [
+    {
+      "name": "EntryFollowsDescribesMayNotAssociated",
+      "template": "{0}: the entry it follows describes '{1}', and a {2} may not be associated with {3} — {4}",
+      "citations": []
+    }
+  ]
 }

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `set-index-assignment-operand`
-- **Rule:** ISO [§2023:14.9.39.3 SR1](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr1)-SR4
+- **Rule:** ISO [§2023:14.9.39.3 SR2](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr2) / [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1) / [§2023:14.9.39.3 SR1](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr1)-SR4
 - **At `--std 85`:** [§1985:VI.6.23.3 SR2](../../../standard/1985/section-vi-6/#vi-6-23-3-sr2) / [§1985:VI.6.23.4 GR3b](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3) / [§1985:VI.6.23.4 GR3c](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3)
 
 A SET … TO statement of Format 1 (index-assignment, ISO [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2)) pairs operands its syntax rules do not admit. SR1: identifier-1 shall reference a data item of class index or an integer data item. SR2: identifier-2 shall reference a data item of class index. SR3: a class-index receiver shall not be sent arithmetic-expression-1. SR4: a numeric receiver shall be sent index-name-2. [§2023:14.9.39.4 GR2](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr2) defines the statement for exactly the admitted pairings. SR1 and SR2 are refused in both dialect lanes; under --permissive, SR3 and SR4 (an arithmetic value or index data item sent to an integer item, an arithmetic value sent to an index data item) are warnings and the value is stored.

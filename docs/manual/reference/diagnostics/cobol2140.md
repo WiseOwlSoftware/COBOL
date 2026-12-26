@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inline-invocation-returning-shape`
-- **Rule:** ISO [§2023:8.4.3.4.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr4)
+- **Rule:** ISO [§2023:16.2](../../../standard/2023/clause-16/#16-2) / [§2023:8.4.3.4.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr4)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.

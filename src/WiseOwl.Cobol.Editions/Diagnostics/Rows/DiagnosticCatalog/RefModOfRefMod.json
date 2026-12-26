@@ -12,7 +12,7 @@
     "different and entirely legal shape (§2023:8.4.3.1.4 GR1 a→g) and is not affected; only a SECOND reference ",
     "modification is rejected."
   ],
-  "citation": "ISO §2023:8.4.3.3.3 SR3 / §2023:8.4.3.3.4 GR5",
+  "citation": "§2023:8.4.3.3.4 GR5",
   "rule1985": "§1985:IV.4.3.8.4.2",
   "comment": [
     "1630 — reference-modifying a reference modification (ISO §2023:8.4.3.3.3 SR3). Found by the PB8 sibling sweep",
@@ -21,5 +21,37 @@
     "form outranked the SUBSCRIPT-mode one — so `MOVE A (3:4)(2:2)` compiled clean and silently returned",
     "A(2:2), neither the composition nor the rejection the standard requires. Closes the traceability row",
     "SR-8.4.3.3.3-3, which stood at state GAP with an empty code-location."
+  ],
+  "arms": [
+    {
+      "name": "CarriesReferenceModificationsReferenceModifiedItem",
+      "template": [
+        "'{0}' carries {1} reference modifications; a reference-modified item cannot itself be reference-modified ({rule0}). ",
+        "Compose the positions into one modifier instead."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.4.2",
+          "later": "§2023:8.4.3.3.3 SR3",
+          "y2002": "§2002:8.4.2.3.2 SR3",
+          "y2014": "§2014:8.4.2.3.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "CarriesReferenceModificationsReferenceModifiedItemCannot",
+      "template": [
+        "{0} '{1}' carries {2} reference modifications; a reference-modified item cannot itself be reference-modified ",
+        "({rule0}). Compose the positions into one modifier instead."
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.3.3 SR3",
+          "later": "§2023:8.4.3.3.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -14,12 +14,29 @@
     "bound learns of the smaller one at compile time instead of through a clamped SET SIZE and a runtime ",
     "EC-STORAGE-NOT-AVAIL."
   ],
-  "citation": "ISO §2023:8.5.1.10.1 / §2023:13.18.19.4 GR2 / Annex A.1 item 62",
+  "citation": "§2023:13.18.19.4 GR2 / Annex A.1 item 62",
   "no1985Reason": "No1985Dynamic",
   "doc": [
     "COBOL2027 — the DYNAMIC LENGTH clause's LIMIT phrase asks for more characters than this",
     "implementation's maximum for a dynamic-length elementary item (ISO §2023:8.5.1.10.1 / Annex A.1 item 62).",
     "An out-of-range LIMIT is refused, not dropped by an <c>int.TryParse</c> that would leave the item with",
     "NO bound at all, which is how a SET SIZE request past 2³² would wrap to its low bits."
+  ],
+  "arms": [
+    {
+      "name": "DynamicLengthClauseLimitPhraseSpecifies",
+      "template": [
+        "{0}: the DYNAMIC LENGTH clause's LIMIT phrase specifies {1} characters, above this implementation's maximum of {2}; ",
+        "the maximum size of the item is therefore {2} characters ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.7",
+          "later": "§2023:8.5.1.10.1",
+          "y2002": "§2014:8.5.1.7",
+          "y2014": "§2014:8.5.1.7"
+        }
+      ]
+    }
   ]
 }

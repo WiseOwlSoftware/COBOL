@@ -10,10 +10,23 @@
     "a device's to ACCEPT and DISPLAY. WiseOwl COBOL's feature-names are C01 (top of the next page) and CSP ",
     "(suppress spacing)."
   ],
-  "citation": "ISO §2023:14.9.51.3 SR16",
   "rule1985": "§1985:VI.4.5.3 SR1 / §1985:VII.4.7.3 SR6",
   "doc": [
     "The ADVANCING operand of a WRITE is a mnemonic-name that is not a feature-name's:",
     "a switch's or a device's mnemonic would otherwise bind as a zero-line advance."
+  ],
+  "arms": [
+    {
+      "name": "MnemonicNameWhenMnemonicName1",
+      "template": "WRITE ADVANCING '{0}': '{0}' is the mnemonic-name of the {1} '{2}' — {cite0}",
+      "citations": [
+        {
+          "y1985": "\"When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the implementor\" (§1985:VII.4.7.3 SR6), and a mnemonic-name that is not a feature's may not be specified in WRITE (§1985:VI.4.5.3 SR1, SR2)",
+          "later": "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2023:14.9.51.3 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2023:12.3.7.3 SR5, SR7)",
+          "y2002": "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2002:14.8.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2002:12.2.6.2 SR5, SR7)",
+          "y2014": "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the implementor\" (ISO §2014:14.9.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be specified in WRITE (§2014:12.3.6.2 SR5, SR7)"
+        }
+      ]
+    }
   ]
 }

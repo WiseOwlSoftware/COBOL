@@ -17,7 +17,7 @@
     "sequence outside it — so a character range ordered by a LOCALE alphabet takes only the unconditional ",
     "first sentence."
   ],
-  "citation": "ISO §2023:13.18.63.3 SR27 / §2023:13.18.63.4 GR20 / §2023:14.7.8",
+  "citation": "§2023:13.18.63.4 GR20 / §2023:14.7.8",
   "no1985Rule": [
     "The WHEN SET TO FALSE phrase of the VALUE clause is not in ANSI X3.23-1985, whose condition-name entries have ",
     "no FALSE value (§1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002",
@@ -27,5 +27,22 @@
     "COBOL2048 — §2023:13.18.63.3 SR27: the VALUE clause's <c>WHEN SET TO FALSE</c> literal-4 names a",
     "value the condition-name is TRUE for. The check needs <c>Condition88</c> to carry",
     "literal-4, which it does."
+  ],
+  "arms": [
+    {
+      "name": "FalsePhraseLiteralValueConditionName",
+      "template": [
+        "{0}: the FALSE-phrase literal {1} is {2}, so it is a value for which the condition-name is TRUE — literal-4 shall ",
+        "name a FALSE value ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.63.3 SR27",
+          "later": "§2023:13.18.63.3 SR27",
+          "y2002": "§2002:13.16.61.2 SR19",
+          "y2014": "§2014:13.18.63.2 SR22"
+        }
+      ]
+    }
   ]
 }

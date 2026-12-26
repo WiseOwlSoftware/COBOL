@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `procedure-header-parameter`
-- **Rule:** ISO [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1)/SR5/SR6, [§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1)
+- **Rule:** ISO [§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1) / [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1), SR5, SR6
 - **At `--std 85`:** [§1985:X.5.1](../../../standard/1985/section-x/#x-5-1)
 
 A procedure division header's USING parameter or RETURNING item is not admissible. ISO [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1): "A particular user-defined word shall not appear more than once as data-name-1." ISO [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1): "The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause." ISO [§2023:14.2.2 SR5](../../../standard/2023/clause-14-2/#14-2-2-sr5): "The data description entry for data-name-2 shall not contain a BASED clause or a REDEFINES clause." ISO [§2023:14.2.2 SR6](../../../standard/2023/clause-14-2/#14-2-2-sr6): "Data-name-2 shall not be the same as data-name-1." ISO [§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1) prints OPTIONAL only in the BY REFERENCE alternative of the using-phrase.

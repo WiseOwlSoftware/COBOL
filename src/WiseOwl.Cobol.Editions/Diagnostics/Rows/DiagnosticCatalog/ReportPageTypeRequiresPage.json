@@ -7,6 +7,31 @@
     "A PAGE HEADING/FOOTING group, or a control heading with the OR PAGE phrase, requires a PAGE clause defining ",
     "the page limit."
   ],
-  "citation": "ISO §2023:13.18.57.3 SR12",
-  "rule1985": "§1985:XIII.3.20.3 SR3"
+  "rule1985": "§1985:XIII.3.20.3 SR3",
+  "arms": [
+    {
+      "name": "RequiresPageClauseDefinesPageLimit",
+      "template": "RD '{0}': {1} requires a PAGE clause that defines the page limit ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.20.3 SR3 asks a PAGE clause for a page heading or page footing, and COBOL-85 has no OR PAGE phrase",
+          "later": "§2023:13.18.57.3 SR12",
+          "y2002": "§2002:13.16.55.2 SR12",
+          "y2014": "§2014:13.18.57.2 SR12"
+        }
+      ]
+    },
+    {
+      "name": "RequiresPageClauseDefinesPageLimit2",
+      "template": "RD '{0}': {1} requires a PAGE clause that defines the page limit ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.57.3 SR12",
+          "y2002": "§2002:13.16.55.2 SR12",
+          "y2014": "§2014:13.18.57.2 SR12"
+        }
+      ]
+    }
+  ]
 }

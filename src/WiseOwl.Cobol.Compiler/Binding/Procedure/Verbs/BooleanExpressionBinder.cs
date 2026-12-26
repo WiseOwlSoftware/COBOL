@@ -82,16 +82,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                  : suf.B_SHIFT_L() is not null ? BoolShiftKind.Left
                  : BoolShiftKind.Right;
         if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "the first operand of a boolean shift operation shall not be the "
-                + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.FirstOperandBooleanShiftOperationNot);
         using var second = ctx.Edition.At(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
             && !OperandClass.IsIntegerOperand(count))
-            ctx.Edition.Error(DiagnosticCatalog.BooleanShiftCountNotInteger, $"the second operand of a boolean shift operation shall be an integer "
-                + $"operand (ISO §2023:8.8.2 SR5) — '{WrittenSource.Of(suf.arithmeticExpression())}' is not: an integer operand "
-                + "is an integer literal (no decimal point, §2023:8.3.3.3.2), an integer data item, or an integer-type "
-                + "function (ISO §2023:5.5 2); a numeric function is not one even when its value is integral, "
-                + "§2023:8.4.3.2.3 SR11)");
+            ctx.Edition.Error(DiagnosticArms.BooleanShiftCountNotInteger.IntegerOperandIntegerLiteralNoDecimal,
+                WrittenSource.Of(suf.arithmeticExpression()));
         return new BoundBoolShift(AtOwnLength(operand), kind, heldCount);
     }
 
@@ -102,8 +98,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         if (left is BoundBoolAll { IsAllLiteral: true } && right is BoundBoolAll { IsAllLiteral: true })
             // Rule 4 restricts the Format-6 ALL literal, not figurative ZERO — `ZERO B-AND ALL B"1"` has ONE
             // ALL-literal operand and is legal.
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "both operands of a boolean operator shall not be ALL literals "
-                + "(ISO §2023:8.8.2 rule 4)");
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.BothOperandsBooleanOperatorNotAll);
         return left is BoundBoolAll && right is BoundBoolAll
             ? new BoundBoolBinary(AtOwnLength(left), op, AtOwnLength(right))   // ZERO beside ZERO or an ALL literal: no operand with a length
             : new BoundBoolBinary(left, op, right);
@@ -139,18 +134,14 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                 return new BoundBoolAll(literal1.Value, IsAllLiteral: true);   // the ONE Format-6 construction site
             // The refusal carries a diagnostic (`COMPUTE B = B B-AND SPACE` must not compile clean and abort the
             // run unit); it is the §2023:8.8.2 operand list's figurative half, reported as its siblings are.
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{ConcatFolder.Spelling(fig)}' is not a valid boolean operand — the only figurative "
-                + "constants a boolean expression admits are ZERO (ZEROS, ZEROES) and ALL literal where the literal is a "
-                + "boolean literal (ISO §2023:8.8.2)");
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.NotValidBooleanOperandOnlyFigurative, ConcatFolder.Spelling(fig));
             return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
                 + "(ISO §2023:8.8.2)");
         }
         // A sole data reference or sole function reference — through the enclosing parentheses, as the routing
         // predicate IsBooleanValueOperand reads it (§2023:8.8.2).
         if (BindSoleBooleanOperand(vo.arithmeticExpression()) is { } sole) return sole;
-        ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{WrittenSource.Of(vo)}' is not a valid boolean operand — a boolean "
-            + "expression admits boolean items, boolean literals, and the figurative ZERO / ALL B\"…\" only "
-            + "(ISO §2023:8.8.2)");
+        ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.NotValidBooleanOperandBooleanExpression, WrittenSource.Of(vo));
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
     }
 
@@ -191,9 +182,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                 var cat = p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category;
                 if (cat is PicCategory.Boolean) return new BoundBoolRef(p);
             }
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(dref)}' in a boolean expression is "
-                + (alias is null ? "not a boolean data item" : $"{alias.Described}, not a boolean literal")
-                + " (ISO §2023:8.8.2 — boolean operands only)");
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.OperandBooleanExpressionBooleanOperandsOnly, WrittenSource.Of(dref),
+                alias is null ? "not a boolean data item" : $"{alias.Described}, not a boolean literal");
             return BoundFailure.Refused<BoundBoolError>(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
                 : $"non-boolean literal alias '{WrittenSource.Of(dref)}'");
         }
@@ -209,8 +199,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
                 return new BoundBoolRef(item);
             case BoundOperandError err: return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
         }
-        ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(expr)}' in a boolean expression is not a "
-            + "boolean data item — the function's, method's or object's item is not of category boolean (ISO §2023:8.8.2 — boolean operands only)");
+        ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.OperandBooleanExpressionNotBooleanData, WrittenSource.Of(expr));
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean operand '{WrittenSource.Of(expr)}'");
     }
 
@@ -336,8 +325,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     {
         using var _ = ctx.Edition.On(expr);
         if (!BoolExprAllLengthOne(expr))
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a simple boolean condition shall reference only boolean items "
-                + "and literals of length 1 (ISO §2023:8.8.4.3.3 SR1)");
+            ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.SimpleBooleanConditionReferenceOnlyBoolean);
         return new BoundBooleanCondition(expr);
     }
 

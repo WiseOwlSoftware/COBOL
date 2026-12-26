@@ -130,9 +130,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // organization-restricted. The old acceptance degraded to a stale FILE STATUS value at run time.
             if (phrase.closeOption() is { } o && o.LOCK() is null && !file.IsSequential)
             {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ClosePhraseOrganization,
-                    $"CLOSE '{name}' with the {(o.REWIND() is not null ? "NO REWIND" : "REEL/UNIT")} phrase — "
-                    + $"the phrase may be used only with a sequential-organization file ({ctx.Edition.Edition.CiteRule("§1985:VIII.4.2.2 and §1985:IX.4.2.2: the relative and indexed CLOSE formats print WITH LOCK alone", "§2023:14.9.6.3 SR1", y2002: "§2002:14.8.6.2 SR1", y2014: "§2014:14.9.6.2 SR1")})");
+                return BoundRejected.Report(ctx.Edition, DiagnosticArms.ClosePhraseOrganization.ClosePhrasePhraseMayUsedOnly, name,
+                    o.REWIND() is not null ? "NO REWIND" : "REEL/UNIT");
             }
             // The WRITTEN FORM only — the four rows of Table 14 (§2023:14.9.6.4 GR3) plus WITH LOCK. What each form
             // DOES is the runtime's Table14 lookup against the file's §2023:14.9.6.4 GR2 category; the binder no
@@ -458,20 +457,18 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         if (file.Format is null || from is not BoundFieldOperand { Place.Item: { } item } || file.HoldsRecord(item.Root)) return;
         int level = ctx.Edition.DialectLevel;
         if (item.Renames is not null)
-            ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"the FROM identifier '{item.DisplayName}' of this {verb} is a RENAMES entry, and file '{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
+            ctx.Edition.Error(DiagnosticArms.FormatClauseViolation.FromIdentifierRenamesEntryFileFormat, item.DisplayName, verb,
+                file.DisplayName, RecordFormatCitations.Format(level, "SR2"));
         Walk(item);
 
         void Walk(DataItem d)
         {
             if (d.RedefinesTargetName is not null)
-                ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{d.DisplayName}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{item.DisplayName}' of this {verb}, and file "
-                    + $"'{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR2")})");
+                ctx.Edition.Error(DiagnosticArms.FormatClauseViolation.RedefinesClauseDataDescriptionEntryFrom, d.DisplayName,
+                    item.DisplayName, verb, file.DisplayName, RecordFormatCitations.Format(level, "SR2"));
             if (Passes.ResolveRecordFormatPass.ClassOfItem(d) is { } excluded)
-                ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{d.DisplayName}' is a data item of class {excluded} in the data description entry of the FROM identifier '{item.DisplayName}' of this {verb}, and file "
-                    + $"'{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
+                ctx.Edition.Error(DiagnosticArms.FormatClauseViolation.DataItemClassDataDescriptionEntry, d.DisplayName, excluded,
+                    item.DisplayName, verb, file.DisplayName, RecordFormatCitations.Format(level, "SR3"));
             foreach (var child in d.Children) Walk(child);
         }
     }
@@ -492,9 +489,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             : RecordPlans.UnplannableReason(entry, file) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
         if (why.Length > 0)
         {
-            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"this {verb} names a {phrase} operand with no plan for the items to format, and file '{file.DisplayName}' has a FORMAT clause and no record description entry, "
-                + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")}): {why}");
+            edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesOperandNoPlanItemsFormat, verb, phrase, file.DisplayName,
+                RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c"), why);
             return null;
         }
         return file.StatementFormatEntryIndex(entry!);
@@ -508,9 +504,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         var entry = FormatEntryOf(operand) ?? RefModEntry(PicCategory.National, Usage.National);   // positions of a usage bit item: like a national item's, bytes no alphabet converts
         if (RecordPlans.HoldsOnlyDisplayItems(entry)) return null;
         if (RecordPlans.UnplaceableReason(entry) is not { } why) return file.StatementFormatEntryIndex(entry);
-        ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-            $"this {verb} names a FROM operand with an item of a usage other than display, and file '{file.DisplayName}' has a CODE-SET clause and no record description entry, "
-            + $"so the items to convert are those of the operand's entry ({RecordFormatCitations.CodeSetGeneral(ctx.Edition.DialectLevel, "GR4")}): '{entry.DisplayName}' {why}");
+        ctx.Edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesFromOperandItemUsageOther, verb, file.DisplayName,
+            RecordFormatCitations.CodeSetGeneral(ctx.Edition.DialectLevel, "GR4"), entry.DisplayName, why);
         return null;
     }
 
@@ -569,8 +564,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // qualifier. The grammar cannot refuse one in THIS slot (it is identifier-2's
             // dataReference too), so this arm does, with the one message the parse layer gives the other three.
             if (m.dataReferenceSuffix().Length > 0)
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                    MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, MnemonicNameSlot.SlotFormat.Write,
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.MnemonicNameSuffix, MnemonicNameSlot.SuffixMessage("WRITE … ADVANCING", name, MnemonicNameSlot.SlotFormat.Write,
                         (y1985, later, y2002, y2014) => ctx.Edition.Edition.Cite(y1985, later, y2002, y2014)));
             // ⛔ LINE / LINES BELONG TO THE COUNT ALTERNATIVE ONLY. §2023:14.9.51.2 Format 1 prints
             // `{ identifier-2 | integer-1 } [ LINE | LINES ]` and `{ mnemonic-name-1 | PAGE }` as the two operand
@@ -578,12 +572,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
             // from identifier-2 (both are a dataReference), so the refusal lives here, on the arm that knows; the
             // PAGE twin is a parse error because PAGE is a keyword. The word is not dropped in silence.
             if ((wba.LINE() ?? wba.LINES()) is { } word)
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
-                    $"WRITE ADVANCING {WrittenSource.Of(m)} {word.GetText()}: '{name}' "
-                    + "is a mnemonic-name, and " + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.2", "§2023:14.9.51.2 Format 1", y2002: "§2002:14.8.47.1 Format 1", y2014: "§2014:14.9.47.1 Format 1")
-                    + " writes LINE or LINES only after the count "
-                    + "alternative { identifier-2 | integer-1 } — the other alternative is { mnemonic-name-1 | PAGE } "
-                    + $"with no such word. Remove '{word.GetText()}'.");
+                ctx.Edition.Error(DiagnosticArms.StatementFormatShape.MnemonicNameWritesLineLinesOnly, WrittenSource.Of(m), word.GetText(),
+                    name, word.GetText());
             return FeatureAdvancing(before, name, system);
         }
         BoundOperand lines =
@@ -636,17 +626,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
                 string text = wba.sendingIdentifier() is { } id ? WrittenSource.Of(id)
                     : wba.literal() is { } l ? WrittenSource.Of(l)
                     : WrittenSource.Of(wba.integerLiteral());
-                ctx.Edition.Error(DiagnosticCatalog.WriteAdvancingOperand,
-                    $"WRITE ADVANCING integer-1 '{text}' shall be an unsigned integer literal, positive or zero ("
-                    + ctx.Edition.Edition.Cite(
-                        "§1985:VII.4.7.3 SR5; §1985:III.2 — an integer \"must be neither signed nor zero unless "
-                            + "explicitly allowed by the rules for that format\"), or identifier-2 an integer data item (SR4)",
-                        "ISO §2023:14.9.51.3 SR15; §2023:5.5 — integer-n \"shall be unsigned and nonzero unless "
-                            + "otherwise specified\"), or identifier-2 an integer data item (SR14)",
-                        y2002: "ISO §2002:14.8.47.2 SR15; §2002:5.4 — integer-n \"shall be unsigned and non-zero unless "
-                            + "otherwise specified\"), or identifier-2 an integer data item (SR14)",
-                        y2014: "ISO §2014:14.9.47.2 SR15; §2014:5.5 — integer-n \"shall be unsigned and nonzero unless "
-                            + "otherwise specified\"), or identifier-2 an integer data item (SR14)"));
+                ctx.Edition.Error(DiagnosticArms.WriteAdvancingOperand.WriteAdvancingInteger1UnsignedInteger, text);
                 return;
         }
     }
@@ -681,21 +661,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     private BoundAdvancing FeatureAdvancing(bool before, string mnemonic, ImplementorName system)
     {
         if (system.Kind != SystemNameKind.Feature)
-            ctx.Edition.Error(DiagnosticCatalog.WriteAdvancingMnemonicNotFeature, $"WRITE ADVANCING '{mnemonic}': "
-                + $"'{mnemonic}' is the mnemonic-name of the {ImplementorNames.KindWord(system.Kind)} '{system.Name}' — "
-                + ctx.Edition.Edition.Cite(
-                    "\"When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the "
-                    + "implementor\" (§1985:VII.4.7.3 SR6), and a mnemonic-name that is not a feature's may not be "
-                    + "specified in WRITE (§1985:VI.4.5.3 SR1, SR2)",
-                    "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
-                    + "implementor\" (ISO §2023:14.9.51.3 SR16), and a mnemonic-name that is not a feature-name's may not be "
-                    + "specified in WRITE (§2023:12.3.7.3 SR5, SR7)",
-                    y2002: "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
-                    + "implementor\" (ISO §2002:14.8.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be "
-                    + "specified in WRITE (§2002:12.2.6.2 SR5, SR7)",
-                    y2014: "\"When mnemonic-name-1 is specified, the name is associated with a feature-name specified by the "
-                    + "implementor\" (ISO §2014:14.9.47.2 SR16), and a mnemonic-name that is not a feature-name's may not be "
-                    + "specified in WRITE (§2014:12.3.6.2 SR5, SR7)"));
+            ctx.Edition.Error(DiagnosticArms.WriteAdvancingMnemonicNotFeature.MnemonicNameWhenMnemonicName1, mnemonic,
+                ImplementorNames.KindWord(system.Kind), system.Name);
         return system.Advance == FeatureAdvance.TopOfPage
             ? new BoundAdvancing(before, true, null)
             : new BoundAdvancing(before, false, new BoundNumericLiteral("0"));
@@ -712,5 +679,5 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     /// as its loud belt. Every ISO §2023:12.4.5.10 organization (sequential, line sequential, relative, indexed)
     /// has a dedicated bind/emit path — the relative/indexed verbs route through the KeyedIo partial —
     /// so this seam fires only for an SD file, and stays the single seam a future organization gates on.</summary>
-    private string? UnsupportedOrg(FileModel file, string verb) => ctx.SortMerge.ScreenSortMergeFile(file, verb);
+    private string? UnsupportedOrg(FileModel file, string verb) => ctx.SortMerge.ScreenSortMergeFile(file, verb)?.In(ctx.Edition.Edition);
 }

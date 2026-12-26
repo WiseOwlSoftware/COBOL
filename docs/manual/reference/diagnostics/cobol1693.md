@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `close-phrase-organization`
-- **Rule:** ISO [§2023:14.9.6.3](../../../standard/2023/clause-14-9-6/#14-9-6-3)
+- **Rule:** ISO [§2023:14.9.6.3 SR1](../../../standard/2023/clause-14-9-6/#14-9-6-3-sr1)
 - **At `--std 85`:** [§1985:VIII.4.2.2](../../../standard/1985/section-viii/#viii-4-2-2) / [§1985:IX.4.2.2](../../../standard/1985/section-ix/#ix-4-2-2)
 
 A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND, REEL, and UNIT phrases may be used only with files that are of sequential organization." The WITH LOCK phrase is not organization-restricted. Its OPEN twin, the identically worded ISO [§2023:14.9.27.3 SR5](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr5), is COBOL1802.

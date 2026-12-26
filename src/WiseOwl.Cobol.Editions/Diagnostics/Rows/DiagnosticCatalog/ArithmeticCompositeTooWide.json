@@ -10,6 +10,32 @@
     "contain more than 31 digits.\" §1985:VI.6.4.4 SR2: \"must not contain more than 18 ",
     "decimal digits\"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only."
   ],
-  "citation": "ISO §2023:14.7.7 rule 2 a), b); §1985:VI.6.4.4 SR2",
-  "doc": "COBOL0805 — arithmetic composite too wide."
+  "citation": "§1985:VI.6.4.4 SR2",
+  "doc": "COBOL0805 — arithmetic composite too wide.",
+  "arms": [
+    {
+      "name": "CompositeOperandsSpansDigitsIntegerFraction",
+      "template": "{0}: the composite of operands spans {1} digits ({2} integer + {3} fraction); {cite0}",
+      "citations": [
+        {
+          "y1985": "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
+          "later": "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2023:14.7.7 rule 2 b))",
+          "y2002": "where an operand is an intrinsic function or an item of a binary or floating-point usage, ISO/IEC 1989 caps the composite of the other operands at 31 digits (§2002:14.6.6 rule 2 b))",
+          "y2014": "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2014:14.7.6 rule 2 b))"
+        }
+      ]
+    },
+    {
+      "name": "CompositeOperandsSpansDigitsIntegerFraction2",
+      "template": "{0}: the composite of operands spans {1} digits ({2} integer + {3} fraction); {cite0}",
+      "citations": [
+        {
+          "y1985": "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
+          "later": "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))",
+          "y2002": "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 rule 2 a))",
+          "y2014": "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 rule 2 a))"
+        }
+      ]
+    }
+  ]
 }

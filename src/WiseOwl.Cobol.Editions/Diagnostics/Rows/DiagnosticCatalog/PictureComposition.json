@@ -25,5 +25,274 @@
     "ISO §2023:13.18.40.3 SR2 states in two halves: the symbols shall be picture symbols (MEMBERSHIP — COBOL0808)",
     "and they shall form \"an allowable COMBINATION\", whose allowable combinations \"are specified in 13.18.40.6,",
     "Precedence rules\". The two codes split that the way a reader does: a named syntax rule versus the table."
+  ],
+  "arms": [
+    {
+      "name": "SymbolAppearsTimesEachSymbolsCr",
+      "template": [
+        "invalid {0} — {1}: the symbol '{2}' appears {3} times — each of the symbols 'CR', 'DB', 'E', 'S', 'V', '{4}' may ",
+        "appear only once in character-string-1 ({5}; {cite0} — the rules for the symbol period apply to the symbol comma)"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR8",
+          "later": "SR13",
+          "y2002": "{6}",
+          "y2014": "{7}"
+        }
+      ]
+    },
+    {
+      "name": "SymbolAppearsTimesEachSymbolsCrDb",
+      "template": [
+        "invalid {0} — {1}: the symbol '{2}' appears {3} times — each of the symbols 'CR', 'DB', 'E', 'S', 'V', '{4}' may ",
+        "appear only once in character-string-1 ({5})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SymbolVSymbolMutuallyExclusiveCharacter",
+      "template": [
+        "invalid {0} — {1}: the symbol 'V' and the symbol '{2}' are mutually exclusive in character-string-1 — both indicate ",
+        "the decimal point position ({3}; {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR8",
+          "later": "SR13",
+          "y2002": "{4}",
+          "y2014": "{5}"
+        }
+      ]
+    },
+    {
+      "name": "SymbolVSymbolMutuallyExclusiveCharacterString",
+      "template": [
+        "invalid {0} — {1}: the symbol 'V' and the symbol '{2}' are mutually exclusive in character-string-1 — both indicate ",
+        "the decimal point position ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SymbolPSymbolMutuallyExclusiveCharacter",
+      "template": [
+        "invalid {0} — {1}: the symbol 'P' and the symbol '{2}' are mutually exclusive in character-string-1 — 'P' already ",
+        "implies the assumed decimal point ({3}; {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR8",
+          "later": "SR13",
+          "y2002": "{4}",
+          "y2014": "{5}"
+        }
+      ]
+    },
+    {
+      "name": "SymbolPSymbolMutuallyExclusiveCharacterString",
+      "template": [
+        "invalid {0} — {1}: the symbol 'P' and the symbol '{2}' are mutually exclusive in character-string-1 — 'P' already ",
+        "implies the assumed decimal point ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SymbolZSymbolMutuallyExclusiveCharacter",
+      "template": [
+        "invalid {0} — {1}: the symbol 'Z' and the symbol '*' are mutually exclusive in character-string-1 — one item has one ",
+        "replacement character, space for 'Z' and asterisk for '*' ({2}{cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "; §1985:VI.5.9.5 GR8",
+          "later": "; §2023:13.18.40.5 GR7",
+          "y2002": "; §2002:13.16.38.4 GR7",
+          "y2014": "; §2014:13.18.40.4 GR7"
+        }
+      ]
+    },
+    {
+      "name": "EditingSignControlSymbolsMutuallyExclusive",
+      "template": "invalid {0} — {1}: the editing sign control symbols '{2}' and '{3}' are mutually exclusive in character-string-1 ({4})",
+      "citations": []
+    },
+    {
+      "name": "SymbolFirstSymbolCharacterString1",
+      "template": "invalid {0} — {1}: the symbol 'S' shall be the FIRST symbol in character-string-1 ({2})",
+      "citations": []
+    },
+    {
+      "name": "SymbolsPDoNotFormContinuous",
+      "template": [
+        "invalid {0} — {1}: the symbols 'P' do not form a CONTINUOUS string — 'P' may appear only as a continuous string of ",
+        "'P's in the leftmost or rightmost digit positions ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "StringPStandsAtNeitherLeftmost",
+      "template": [
+        "invalid {0} — {1}: the string of 'P's stands at neither the leftmost nor the rightmost digit positions of ",
+        "character-string-1 ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SymbolVNeitherImmediatelyPrecedesFirst",
+      "template": [
+        "invalid {0} — {1}: the symbol 'V' neither immediately precedes the first symbol 'P' nor immediately follows the last ",
+        "({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "SymbolSpecifiedBesideBlankWhenZero",
+      "template": "invalid {0} — {1}: the symbol '*' is specified beside a BLANK WHEN ZERO clause — {cite0}",
+      "citations": [
+        {
+          "y1985": "the asterisk when used as the zero suppression symbol and the clause BLANK WHEN ZERO may not appear in the same entry (§1985:VI.5.9.3 SR7)",
+          "later": "neither 'S' nor '*' may be (ISO §2023:13.18.40.3 SR22)",
+          "y2002": "neither 'S' nor '*' may be (ISO §2002:13.16.38.2 SR18)",
+          "y2014": "neither 'S' nor '*' may be (ISO §2014:13.18.40.2 SR19)"
+        }
+      ]
+    },
+    {
+      "name": "SymbolSpecifiedBesideBlankWhenZeroClause",
+      "template": "invalid {0} — {1}: the symbol 'S' is specified beside a BLANK WHEN ZERO clause — neither 'S' nor '*' may be ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR22",
+          "later": "§2023:13.18.40.3 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CharacterString1UsesCurrencySymbols",
+      "template": [
+        "invalid {0} — {1}: character-string-1 uses {2} currency symbols as FIXED insertion — only one currency symbol may be ",
+        "used ({3}). Two or more ADJACENT occurrences would be a floating insertion string ({cite0}); these are separated by ",
+        "other symbols"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.40.5 GR6",
+          "y2002": "§2002:13.16.38.4 GR6",
+          "y2014": "§2014:13.18.40.4 GR6"
+        }
+      ]
+    },
+    {
+      "name": "CharacterString1UsesEditingSign",
+      "template": [
+        "invalid {0} — {1}: character-string-1 uses {2} editing sign control symbols as FIXED insertion — only one may be used ",
+        "({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "CharacterString1HoldsFloatingInsertion",
+      "template": [
+        "invalid {0} — {1}: character-string-1 holds {2} floating insertion strings of extended editing sign control symbols — ",
+        "no more than one floating insertion string may be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR27",
+          "later": "§2023:13.18.40.3 SR27",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CharacterString1HoldsFloatingInsertionString",
+      "template": [
+        "invalid {0} — {1}: character-string-1 holds a floating insertion string of the currency symbol '{2}' beside a ",
+        "floating insertion string of extended editing sign control symbols — no more than one floating insertion string may ",
+        "be specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR27",
+          "later": "§2023:13.18.40.3 SR27",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CurrencySymbolAtSymbolPositionFollows",
+      "template": [
+        "invalid {0} — {1}: the currency symbol '{2}' at symbol position {3} follows a floating insertion string of an ",
+        "extended editing sign control symbol — the currency symbol shall be either the leftmost symbol, optionally preceded ",
+        "by one character-1, or the rightmost symbol, optionally followed by one ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.40.3 SR26",
+          "later": "§2023:13.18.40.3 SR26",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CharacterString1DescribesNoDigit",
+      "template": [
+        "invalid {0} — {1}: character-string-1 describes no digit position and no character position — it shall contain at ",
+        "{cite0} ({3})"
+      ],
+      "citations": [
+        {
+          "y1985": "least one of the symbols 'A', 'X', 'Z', '9', '*', or at least two occurrences of one of '+', '-', '{2}'",
+          "later": "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one of character-1, 'X', '+', '-', '{2}'",
+          "y2002": "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one of '+', '-', '{2}'",
+          "y2014": "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one of '+', '-', '{2}'"
+        }
+      ]
+    },
+    {
+      "name": "FloatingInsertionStringLiesWhollyRight",
+      "template": [
+        "invalid {0} — {1}: the floating insertion string of '{2}' lies wholly to the RIGHT of the decimal point position ",
+        "({3}) — for floating insertion, at least one insertion symbol shall be specified to the LEFT of the decimal point ",
+        "position ({4}; {cite0} — the rules for the symbol period apply to the symbol comma). {cite1} defines the image only ",
+        "for a string that starts left of the point"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR8",
+          "later": "SR13",
+          "y2002": "{5}",
+          "y2014": "{6}"
+        },
+        {
+          "y1985": null,
+          "later": "§2023:13.18.40.5 GR6",
+          "y2002": "§2002:13.16.38.4 GR6",
+          "y2014": "§2014:13.18.40.4 GR6"
+        }
+      ]
+    },
+    {
+      "name": "FloatingInsertionStringLiesWhollyRightDecimal",
+      "template": [
+        "invalid {0} — {1}: the floating insertion string of '{2}' lies wholly to the RIGHT of the decimal point position ",
+        "({3}) — for floating insertion, at least one insertion symbol shall be specified to the LEFT of the decimal point ",
+        "position ({4}). {cite0} defines the image only for a string that starts left of the point"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.40.5 GR6",
+          "y2002": "§2002:13.16.38.4 GR6",
+          "y2014": "§2014:13.18.40.4 GR6"
+        }
+      ]
+    }
   ]
 }

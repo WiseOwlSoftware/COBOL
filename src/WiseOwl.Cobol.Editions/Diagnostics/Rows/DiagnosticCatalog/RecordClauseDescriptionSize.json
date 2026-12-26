@@ -28,5 +28,52 @@
     "elementary items excluding redefinitions and renamings with every occurs-depending table at its minimum",
     "and at its maximum occurrence count respectively. Format 3 has NO such rule — GR18 says the size of each",
     "record \"is completely defined in the record description entry\" — so no row screens it.</para>"
+  ],
+  "arms": [
+    {
+      "name": "DescribesRecordClauseStatesNoRecord",
+      "template": [
+        "{0} '{1}': {2} describes {3}, but the RECORD clause states {4} = {5}; no record description entry for the file may ",
+        "specify {cite0} ({6})"
+      ],
+      "citations": [
+        {
+          "y1985": "a number of character positions greater than integer-1",
+          "later": "a number of bytes greater than integer-1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DescribesFewerThanRecordVaryingSize",
+      "template": [
+        "{0} '{1}': {2} describes {3}, which is fewer than the {4} = {5} its RECORD IS VARYING IN SIZE clause states; {cite0} ",
+        "({6})"
+      ],
+      "citations": [
+        {
+          "y1985": "record descriptions for the file must not describe records which contain a lesser number of character positions than that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3",
+          "later": "record descriptions for the file shall describe neither records that contain a lesser number of bytes than that specified by integer-2 nor records that contain a greater number of bytes than that specified by integer-3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DescribesMoreThanRecordVaryingSize",
+      "template": [
+        "{0} '{1}': {2} describes {3}, which is more than the {4} = {5} its RECORD IS VARYING IN SIZE clause states; {cite0} ",
+        "({6})"
+      ],
+      "citations": [
+        {
+          "y1985": "record descriptions for the file must not describe records which contain a lesser number of character positions than that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3",
+          "later": "record descriptions for the file shall describe neither records that contain a lesser number of bytes than that specified by integer-2 nor records that contain a greater number of bytes than that specified by integer-3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

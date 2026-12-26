@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -29,8 +29,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
         if (!ctx.FileOperands.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
-            ctx.Phrases.RejectStatementOperand($"MERGE file '{file.DisplayName}' is not described in a sort-merge "
-                + $"description entry ({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.3 SR2", "§2023:14.9.24.3 SR2", y2002: "§2002:14.8.23.2 SR2", y2014: "§2014:14.9.23.2 SR2")} — file-name-1 shall be described in an SD)");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.MergeFileNotDescribedSortMerge.With(file.DisplayName));
             return BoundRejected.Reported(ctx.Edition);
         }
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
@@ -55,8 +54,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
             return BoundRejected.Reported(ctx.Edition);   // SortMapIoFiles REPORTED
         if (usingFiles.Count < 2)
         {
-            ctx.Phrases.RejectStatementOperand("MERGE requires at least two USING files ("
-                + $"{EditionInfo.Designated(ctx.Edition.Edition.Cite("§1985:XI.4.1.2", "§2023:14.9.24.2", y2002: "§2002:14.8.23.1", y2014: "§2014:14.9.23.1"))} general format — USING file-name-2 {{file-name-3}}…)");   
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.MergeRequiresAtLeastTwoUsing.With());   
             return BoundRejected.Reported(ctx.Edition);
         }
 
@@ -73,8 +71,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
         }
         if (givingFiles.Count == 0 && outputProc is null)
         {
-            ctx.Phrases.RejectStatementOperand("MERGE requires {OUTPUT PROCEDURE | GIVING} "
-                + $"({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.2", "§2023:14.9.24.2", y2002: "§2002:14.8.23.1", y2014: "§2014:14.9.23.1")} general format)");   
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.MergeRequiresOutputProcedureGivingGeneral.With());   
             return BoundRejected.Reported(ctx.Edition);
         }
         // SR7 — "File-names shall not be repeated within the MERGE statement": over file-name-1 (an SD,
@@ -85,11 +82,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
             if (!written.Add(f.File))
             {
                 using var atRepeated = ctx.Edition.At(f.Written);
-                ctx.Phrases.RejectStatementOperand($"MERGE file '{f.File.DisplayName}' is repeated: "
-                    + ctx.Edition.Edition.Cite("\"File-names must not be repeated within the MERGE statement\" (§1985:XI.4.1.3 SR7)",
-                        "\"File-names shall not be repeated within the MERGE statement\" (ISO §2023:14.9.24.3 SR7)",
-                        y2002: "\"File-names shall not be repeated within the MERGE statement\" (ISO §2002:14.8.23.2 SR7)",
-                        y2014: "\"File-names shall not be repeated within the MERGE statement\" (ISO §2014:14.9.23.2 SR7)"));
+                ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.FileNamesNotRepeatedWithinMerge.With(f.File.DisplayName));
                 return BoundRejected.Reported(ctx.Edition);
             }
         if (!_phrases.ScreenSameClauses(file, usingFiles, givingFiles, merge: true)) return BoundRejected.Reported(ctx.Edition);   // SR11

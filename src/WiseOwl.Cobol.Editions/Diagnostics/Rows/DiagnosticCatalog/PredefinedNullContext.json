@@ -15,12 +15,42 @@
     "a termination status are none of these. SET a pointer or ",
     "object-reference data item TO NULL and use that item instead."
   ],
-  "citation": "ISO §2023:8.4.3.10.3 SR1",
   "no1985Reason": "No1985Pointer",
   "comment": [
     "The ONE §2023:8.4.3.10.3 SR1 context screen for the predefined NULL. It replaced the per-statement",
     "NULL arms (STOP/GOBACK status 1704, DISPLAY 1694, MOVE 0809 …) that each re-stated the rule for one verb while",
     "every verb nobody had written an arm for ran NULL as LOW-VALUE (STRING, INSPECT, UNSTRING, FUNCTION LENGTH).",
     "Reported only through WiseOwl.Cobol.Compiler.Binding.PredefinedNullRule."
+  ],
+  "arms": [
+    {
+      "name": "NullPredefinedAddressObjectReferenceIdentifier",
+      "template": [
+        "NULL is the predefined address / object reference — an identifier ({rule0}; {cite1}), not a literal or a figurative ",
+        "constant — and {rule2} admits it only as a sending operand in an INITIALIZE or a SET statement, as an argument in a ",
+        "program-prototype CALL, a function-prototype activation or a method invocation, or in a pointer-or-object-reference ",
+        "relation condition; {0} is none of these"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.1.1 Format 8",
+          "later": "§2023:8.4.3.1.2 Format 8",
+          "y2002": "§2002:8.4.2.1.1 Format 8",
+          "y2014": "§2014:8.4.2.1.1 Format 8"
+        },
+        {
+          "y1985": "§2002:8.4.2.7",
+          "later": "§2023:8.4.3.7",
+          "y2002": "§2002:8.4.2.7",
+          "y2014": "§2014:8.4.2.7"
+        },
+        {
+          "y1985": "§2023:8.4.3.10.3 SR1",
+          "later": "§2023:8.4.3.10.3 SR1",
+          "y2002": "§2002:8.4.2.10.2 SR1",
+          "y2014": "§2014:8.4.2.10.2 SR1"
+        }
+      ]
+    }
   ]
 }

@@ -7,7 +7,6 @@
     "WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a ",
     "compiler defect; please report the source that produced it)."
   ],
-  "citation": "ISO §2023:13.18.60",
   "suppressKey": "RecognizedNotImplemented",
   "no1985Rule": "An internal compiler-defect report (a USAGE keyword the parser accepts and the data description has no meaning for) that no source program of any edition can raise by design; the 1985 USAGE clause it points at is §1985:VI.5.14.2 (general format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL).",
   "comment": [
@@ -21,5 +20,22 @@
     "(COBOL0898) is the only THROUGH refusal a condition-name entry now draws.",
     "",
     "COBOL0899 — PICTURE/USAGE staging"
+  ],
+  "arms": [
+    {
+      "name": "UnrecognizedUsageKeywordEveryGrammarAccepted",
+      "template": [
+        "internal: unrecognized USAGE keyword '{0}' — {1} ({rule0}; every grammar-accepted usage keyword must have an explicit ",
+        "UsageOfKeyword mapping)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60",
+          "later": "§2023:13.18.60",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -19,5 +19,17 @@
     "FUNCTION LENGTH after >>COBOL-WORDS UNDEFINE \"LENGTH\" was refused with COBOL1501's \"is not an",
     "intrinsic function of ISO/IEC 1989\" — the sentence a misspelling draws, and false of LENGTH (§2023:15.50). The cause is",
     "the user's own directive, so the refusal names it (CobolWordsMap.RemovedBy) and cites where it is written."
+  ],
+  "arms": [
+    {
+      "name": "FunctionNotAvailableCompilationGroup",
+      "template": "FUNCTION {0} is not available in this compilation group: {1}{2}",
+      "citations": []
+    },
+    {
+      "name": "NotIntrinsicFunctionNameCompilationGroup",
+      "template": "{0}: {1} is not an intrinsic-function-name in this compilation group: {2}",
+      "citations": []
+    }
   ]
 }

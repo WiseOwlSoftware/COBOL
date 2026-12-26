@@ -14,10 +14,36 @@
     "group happens to contain an item of that category. An INITIALIZE REPLACING pair is accepted exactly ",
     "when the MOVE a programmer would write by hand is."
   ],
-  "citation": "ISO §2023:14.9.20.3 / §2023:14.9.20.4 / §2023:14.9.25.3",
+  "citation": "§2023:14.9.20.4 / §2023:14.9.25.3",
   "rule1985": "§1985:VI.6.17.3 SR2, SR5",
   "doc": [
     "COBOL2031 — §2023:14.9.20.3 SR4's MOVE half: the implicit MOVE the REPLACING phrase names would not",
     "be a valid MOVE statement."
+  ],
+  "arms": [
+    {
+      "name": "InitializeReplacing",
+      "template": "INITIALIZE REPLACING BY {0}: {cite0}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.17.3 SR5: \"An index data item may not appear as an operand of an INITIALIZE statement\"",
+          "later": "ISO §2023:14.9.20.3 SR4 requires the implicit MOVE to be valid, and {1}",
+          "y2002": "ISO §2002:14.8.19.2 SR3 requires the implicit MOVE to be valid, and {1}",
+          "y2014": "ISO §2014:14.9.19.2 SR3 requires the implicit MOVE to be valid, and {1}"
+        }
+      ]
+    },
+    {
+      "name": "RequiresMoveItemCategoryValid",
+      "template": "INITIALIZE REPLACING {0} DATA BY {1}: {rule0} requires that `MOVE {1} TO <an item of category {2}>` be valid, and {3}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.17.3 SR2",
+          "later": "§2023:14.9.20.3 SR4",
+          "y2002": "§2002:14.8.19.2 SR3",
+          "y2014": "§2014:14.9.19.2 SR3"
+        }
+      ]
+    }
   ]
 }

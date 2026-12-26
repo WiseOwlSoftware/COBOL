@@ -21,5 +21,12 @@
     "§2023:4.2.2 requires \"a warning mechanism … to indicate violations of the general formats and the explicit syntax",
     "rules\", and the directive is processed as written (the D20 disposition of the sibling SR4 bans,",
     "COBOL2187)."
+  ],
+  "arms": [
+    {
+      "name": "DirectiveStillProcessedMovePointBetween",
+      "template": "{0} The directive is still processed. Move it to a point between two clauses or statements of the compilation unit.",
+      "citations": []
+    }
   ]
 }

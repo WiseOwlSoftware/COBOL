@@ -8,7 +8,6 @@
     "§2023:8.4.2.3.3 SR8: \"In the report section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER ",
     "identifiers may be used as a subscript.\" Subscript with a data item described outside the report section."
   ],
-  "citation": "ISO §2023:8.4.2.3.3 SR8",
   "rule1985": "§1985:XIII.1.2.4",
   "doc": [
     "COBOL2751 — a report section subscript that is a sum counter or the LINE-COUNTER or PAGE-COUNTER",
@@ -16,5 +15,22 @@
     "PAGE-COUNTER identifiers may be used as a subscript.\" Screened once per written report group entry, over",
     "every clause that can carry a subscripted reference except PRESENT WHEN, whose §2023:13.15.3 SR16 refuses every",
     "report section reference."
+  ],
+  "arms": [
+    {
+      "name": "UsedSubscriptReportSectionNeitherSum",
+      "template": [
+        "RD '{0}' entry '{1}': '{2}' is used as a subscript. In the report section, neither a sum counter nor the LINE-COUNTER ",
+        "and PAGE-COUNTER identifiers may be used as a subscript ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.1.2.4",
+          "later": "§2023:8.4.2.3.3 SR8",
+          "y2002": "§2002:8.4.1.2.2 SR8",
+          "y2014": "§2014:8.4.1.2.2 SR8"
+        }
+      ]
+    }
   ]
 }

@@ -86,8 +86,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         if (!file.IsSortMerge)
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(file)) return BoundRejected.Reported(ctx.Edition);   // reported where the file is described
-            ctx.Phrases.RejectStatementOperand($"SORT file '{file.DisplayName}' is not described in a sort-merge "
-                + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4", y2002: "§2002:14.8.36.2 SR4", y2014: "§2014:14.9.36.2 SR4")} — file-name-1 shall be described in an SD)");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SortFileNotDescribedSortMerge.With(file.DisplayName));
             return BoundRejected.Reported(ctx.Edition);
         }
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
@@ -104,15 +103,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // arity is screened here, where the operand's format is known.
         if (s.sortKeyPhrase().Length == 0)
         {
-            ctx.Phrases.RejectStatementOperand($"SORT of file '{file.DisplayName}' requires at least one "
-                + "ASCENDING/DESCENDING KEY phrase ("
-                + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 general format — the KEY phrase is braced with an ellipsis",
-                    "§2023:14.9.40.2 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table "
-                    + "sort may omit it, §2023:14.9.40.3 SR15",
-                    y2002: "§2002:14.8.36.1 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table "
-                    + "sort may omit it, §2002:14.8.36.2 SR15",
-                    y2014: "§2014:14.9.36.1 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table "
-                    + "sort may omit it, §2014:14.9.36.2 SR15") + ")");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SortFileRequiresAtLeastOne.With(file.DisplayName));
             return BoundRejected.Reported(ctx.Edition);
         }
         var keys = new List<BoundSortMergeKey>();
@@ -156,8 +147,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         }
         if ((usingFiles.Count == 0 && inputProc is null) || (givingFiles.Count == 0 && outputProc is null))
         {
-            ctx.Phrases.RejectStatementOperand("SORT Format 1 requires {INPUT PROCEDURE | USING} and "
-                + $"{{OUTPUT PROCEDURE | GIVING}} ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2", "§2023:14.9.40.2", y2002: "§2002:14.8.36.1", y2014: "§2014:14.9.36.1")} general format)");   
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SortFormat1RequiresInputProcedure.With());   
             return BoundRejected.Reported(ctx.Edition);
         }
         if (!_phrases.ScreenSameClauses(file, usingFiles, givingFiles, merge: false)) return BoundRejected.Reported(ctx.Edition);   // SR10
@@ -180,9 +170,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         if (s.sortUsingPhrase() is not null || s.sortGivingPhrase() is not null
             || s.sortInputProcedurePhrase() is not null || s.sortOutputProcedurePhrase() is not null)
         {
-            ctx.Phrases.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
-                + $"only to a sort-merge FILE operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.1", "§2023:14.9.40.2", y2014: "§2014:14.9.36.1")} "
-                + "— Format 2 sorts the table in place)");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.UsingGivingInputOutputProcedureApply.With(name));
             return BoundRejected.Reported(ctx.Edition);
         }
 
@@ -198,9 +186,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         if (table is not { IsTable: true })
         {
             if (declared && table is null && ctx.Refs.WasDiagnosed(operand)) return BoundRejected.Reported(ctx.Edition);
-            ctx.Phrases.RejectStatementOperand($"SORT of '{name}' — neither a SELECTed/SD file nor an OCCURS "
-                + $"table: file-name-1 shall be described in an SD ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4", y2002: "§2002:14.8.36.2 SR4", y2014: "§2014:14.9.36.2 SR4")}) and data-name-2 shall be "
-                + "described with an OCCURS clause (SR13)");
+            ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.FileName1DescribedSdData.With(name));
             return BoundRejected.Reported(ctx.Edition);
         }
         // §2023:14.9.40.3 SR13's second sentence — "Subscripting shall be specified in accordance with 8.4.2.3" — for the
@@ -252,8 +238,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // the rules in the OCCURS clause": the CURRENT count (§2023:13.18.38.4 GR7 for OCCURS DEPENDING, the current
         // capacity for a dynamic-capacity table), never the physical array.
         if (ctx.Refs.Places.CurrentOccurrenceCount(table, outer) is not { } count)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
-                $"SORT of table '{name}': its current number of occurrences cannot be addressed (ISO §2023:14.9.40.4 GR20)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.CurrentNumberOccurrencesCannotAddressed, name);
         // That count's data-name-1 is an implicit reference of the statement: one in a LINKAGE record the header does not
         // admit is refused, as SEARCH's is.
         ctx.Refs.Names.ScreenImplicitLinkageCounts(operand, [count]);
@@ -273,9 +258,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
             var specKeys = table.OccursSpec?.Keys ?? [];
             if (specKeys.Count == 0)
             {
-                ctx.Phrases.RejectStatementOperand($"SORT of table '{name}' omits the KEY phrase, but the OCCURS "
-                    + $"clause of the table has no KEY phrase either ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR15", "§2023:14.9.40.3 SR15", "§2014:14.9.36.2 SR15")} — the KEY phrase may be "
-                    + "omitted only if the description of the table referenced by data-name-2 contains a KEY phrase)");
+                ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SortTableOmitsKeyPhraseOccurs.With(name));
                 return BoundRejected.Reported(ctx.Edition);
             }
             var keyItems = OdoModel.KeyItems(table);
@@ -334,18 +317,14 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 if (key is null)
                 {
                     if (!ambiguous)
-                        ctx.Phrases.RejectStatementOperand($"SORT table key '{kn}' is not data-name-2 nor "
-                            + $"subordinate to it ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR14a", "§2023:14.9.40.3 SR14a", "§2014:14.9.36.2 SR14a")})");
+                        ctx.Phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SortTableKeyNotDataName.With(kn));
                     return BoundRejected.Reported(ctx.Edition);
                 }
                 // ⛔ TWO VERDICTS, NOT ONE SHARED DEFERRAL: an inner OCCURS between the key
                 // and data-name-2 is the SOURCE's error (SR14 e), while a REDEFINES-view key is legal source this
                 // typed-array path has not built. Asked in that order, so a key that is both is refused, not deferred.
                 if (KeyUnderInnerOccurs(table, key))
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"SORT table key '{kn}': \"If the data item identified by a key "
-                        + "data-name is subordinate to data-name-2, it shall not be described with an OCCURS clause, and "
-                        + "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains "
-                        + $"an OCCURS clause\" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.2 SR14e", "§2023:14.9.40.3 SR14e", "§2014:14.9.36.2 SR14e")})");
+                    return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementOperandRule.IfDataItemIdentifiedKeyData, kn);
                 if (Inadmissible(key) is { } keyRefusal) return keyRefusal;   // SR14 c), d) — the ONE predicate
                 // A key of class national orders under the NATIONAL collating sequence — the GR5 lead-in
                 // ("the national collating sequence that applies to the comparison of key data items of class

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `abbreviated-relation-without-subject`
-- **Rule:** ISO [§2023:8.8.4.12.1](../../../standard/2023/clause-8-8/#8-8-4-12-1); [§2023:8.8.4.12.4 GR1](../../../standard/2023/clause-8-8/#8-8-4-12-4-gr1)
+- **Rule:** ISO [§2023:8.8.4.12.1](../../../standard/2023/clause-8-8/#8-8-4-12-1) / [§2023:8.8.4.12.4 GR1](../../../standard/2023/clause-8-8/#8-8-4-12-4-gr1)
 - **At `--std 85`:** [§1985:VI.6.3.3](../../../standard/1985/section-vi-6/#vi-6-3-3)
 
 A relation condition is written with its subject omitted where no subject can be inserted. ISO [§2023:8.8.4.12.1](../../../standard/2023/clause-8-8/#8-8-4-12-1): "any relation condition except the first may be abbreviated" — and only within a consecutive sequence of relation conditions in which no parentheses are used; [§2023:8.8.4.12.4 GR1](../../../standard/2023/clause-8-8/#8-8-4-12-4-gr1): "The insertion of an omitted subject and/or relational operator terminates once a complete simple condition is encountered within a complex condition." So an abbreviated relation that follows a class, sign, condition-name, switch-status, boolean or parenthesized condition, or that opens a parenthesized group, has no subject. Write the subject.

@@ -20,5 +20,73 @@
     "a file description entry in which a FORMAT clause is specified\". SR3: \"Data items of class index, message-tag, object, and",
     "pointer shall not be specified\". §2023:13.4.5.3 SR6: \"If the FORMAT clause is specified, variable-length records shall be",
     "specified for the file.\" The message names the rule and the edition's own number for it."
+  ],
+  "arms": [
+    {
+      "name": "RecordClauseSayTheyVaryRecord",
+      "template": [
+        "file '{0}' has a FORMAT clause and its records are not variable-length: the RECORD clause shall say they vary, as ",
+        "RECORD IS VARYING or RECORD CONTAINS … TO … ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "RecordDescriptionEntryFileNoSelect",
+      "template": [
+        "record description entry '{0}' of file '{1}' has no SELECT WHEN clause, and the file has a FORMAT clause and more ",
+        "than one record description entry ({2})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "RenamesEntryRecordDescriptionEntryFile",
+      "template": "RENAMES entry '{0}' is in record description entry '{1}' of file '{2}', which has a FORMAT clause ({3})",
+      "citations": []
+    },
+    {
+      "name": "RedefinesClauseRecordDescriptionEntryFile",
+      "template": [
+        "'{0}' has a REDEFINES clause and is in record description entry '{1}' of file '{2}', which has a FORMAT clause ({3}; ",
+        "{4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "DataItemClassRecordDescriptionEntry",
+      "template": [
+        "'{0}' is a data item of class {1} and is in record description entry '{2}' of file '{3}', which has a FORMAT clause ",
+        "({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "OpenIOFileDescriptionEntry",
+      "template": [
+        "OPEN I-O '{0}' — the file description entry specifies a FORMAT clause, and the I-O phrase shall not be specified for ",
+        "such a file ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "FromIdentifierRenamesEntryFileFormat",
+      "template": "the FROM identifier '{0}' of this {1} is a RENAMES entry, and file '{2}' has a FORMAT clause ({3})",
+      "citations": []
+    },
+    {
+      "name": "RedefinesClauseDataDescriptionEntryFrom",
+      "template": [
+        "'{0}' has a REDEFINES clause and is in the data description entry of the FROM identifier '{1}' of this {2}, and file ",
+        "'{3}' has a FORMAT clause ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "DataItemClassDataDescriptionEntry",
+      "template": [
+        "'{0}' is a data item of class {1} in the data description entry of the FROM identifier '{2}' of this {3}, and file ",
+        "'{4}' has a FORMAT clause ({5})"
+      ],
+      "citations": []
+    }
   ]
 }

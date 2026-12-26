@@ -13,10 +13,27 @@
     "whose image of 2 bytes per character position, alphanumeric and national alike, fits one object of the ",
     ".NET runtime."
   ],
-  "citation": "ISO §2023:13.18.40.3 SR4 / SR14; Annex A.1 (no maximum-item-size item)",
+  "citation": "§2023:13.18.40.3 SR14 / Annex A.1 (no maximum-item-size item)",
   "rule1985": "§1985:VI.5.9.3 SR4",
   "doc": [
     "COBOL2148 — the repeat-expanded character-string describes more character positions than",
     "WiseOwl COBOL's implementor-defined maximum for one elementary item."
+  ],
+  "arms": [
+    {
+      "name": "PictureDescribesCharacterPositionsWiseOwlCobol",
+      "template": [
+        "{0}: PICTURE {1} describes {2}{3} character positions — WiseOwl COBOL's maximum for one elementary item is {4} (⚠ ",
+        "implementor-defined: {rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.3 SR4 bounds only the WRITTEN character-string",
+          "later": "§2023:13.18.40.3 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
+          "y2002": "§2002:13.16.38.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item",
+          "y2014": "§2014:13.18.40.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item"
+        }
+      ]
+    }
   ]
 }

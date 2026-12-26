@@ -13,7 +13,7 @@
     "by the data-names of the report group description entries it is subordinate to (§2023:8.4.2.2.3 SR4) and ",
     "by its report-name (§2023:8.4.2.2.2 Format 1)."
   ],
-  "citation": "ISO §2023:13.18.54.4 / §2023:8.4.2.2.1 / §2023:8.4.2.2.2",
+  "citation": "§2023:8.4.2.2.1",
   "rule1985": "§1985:IV.4.3.8.1 SR3 / §1985:XIII.3.19.3 SR5 / §1985:XIII.3.19.4 GR1 / §1985:XIII.3.19.4 GR5",
   "doc": [
     "COBOL2145 — a procedure division reference to a SUM COUNTER that identifies no single counter:",
@@ -22,5 +22,29 @@
     "read and alter it, but GR1 gives EVERY entry its own counter, so a name two entries share identifies none of",
     "them (§2023:8.4.2.2.1) until qualification (§2023:8.4.2.2.2 Format 1; §2023:8.4.2.2.3 SR4 — the report group entries the",
     "SUM entry is subordinate to, then its report-name) picks one."
+  ],
+  "arms": [
+    {
+      "name": "SumCounterNoneSubordinateQualifiersWritten",
+      "template": [
+        "'{0}': '{1}' is a sum counter ({rule0}), but none is subordinate to the qualifiers written — a sum counter is ",
+        "qualified by the data-names of the report group description entries above it, innermost first, and by the report-name ",
+        "last ({rule1})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.19.4 GR5",
+          "later": "§2023:13.18.54.4 GR5",
+          "y2002": "§2002:13.16.52.3 GR5",
+          "y2014": "§2014:13.18.54.3 GR5"
+        },
+        {
+          "y1985": "§1985:XIII.3.19.3 SR5",
+          "later": "§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1",
+          "y2002": "§2002:8.4.1.1.2 SR4, §2002:8.4.1.1.1 Format 1",
+          "y2014": "§2014:8.4.1.1.2 SR4, §2014:8.4.1.1.1 Format 1"
+        }
+      ]
+    }
   ]
 }

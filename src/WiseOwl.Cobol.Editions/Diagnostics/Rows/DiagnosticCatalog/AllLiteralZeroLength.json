@@ -8,7 +8,6 @@
     "\"Literal-1 shall be an alphanumeric, boolean, or national literal … The literal shall be neither a ",
     "figurative constant nor a zero-length literal.\" Write at least one character."
   ],
-  "citation": "ISO §2023:8.3.3.6.3 SR2",
   "rule1985": "§1985:IV.4.2.2.2.3 GR6",
   "comment": [
     "kb/Work R30. Found while probing R22's name-collision control: MOVE NO-SUCH-NAME TO X and DISPLAY",
@@ -57,5 +56,19 @@
     "NotImplemented — and a receiving one to a silent drop.",
     "§2023:8.3.3.6.3 SR2 — the ALL figurative's literal-1 \"shall be neither a figurative constant nor a zero-length",
     "literal\": `MOVE ALL \"\" TO X` compiled and stored spaces."
+  ],
+  "arms": [
+    {
+      "name": "Literal1AllFigurativeNotZero",
+      "template": "'{0}': the literal-1 of an ALL figurative shall not be a zero-length literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1",
+          "later": "§2023:8.3.3.6.3 SR2",
+          "y2002": "§2002:8.3.1.2.5.2 SR2",
+          "y2014": "§2014:8.3.1.2.5.2 SR2"
+        }
+      ]
+    }
   ]
 }

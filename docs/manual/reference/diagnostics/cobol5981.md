@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `any-length-call-argument`
-- **Rule:** ISO [§2023:14.9.4.3 SR11](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr11), SR18
+- **Rule:** ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) / [§2023:14.9.4.3 SR11](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr11), SR18
 - **At `--std 85`:** Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them.
 
 A CALL statement's argument or returning item is described with the ANY LENGTH clause. [§2023:14.9.4.3 SR11](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr11): "Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause."; SR18: "Identifier-4 shall not be described with the ANY LENGTH clause."

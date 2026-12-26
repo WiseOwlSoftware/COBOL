@@ -10,9 +10,25 @@
     "`PIC S(1)9` and `PIC 9CR(1)` are not COBOL-85 character-strings; COBOL-2002 gives the factor to whatever symbol ",
     "precedes the left parenthesis (§2002:13.16.38.2 SR7)."
   ],
-  "citation": "§1985:VI.5.9.4 GR7",
   "doc": [
     "COBOL7078 — at COBOL-85, a parenthesized repetition factor follows a symbol the 1985 list does not name:",
     "S, V, the decimal point, CR or DB."
+  ],
+  "arms": [
+    {
+      "name": "RepetitionFactorFollowsSymbolPictureAt",
+      "template": [
+        "{0}: the repetition factor '({1})' follows the symbol '{2}' in PICTURE {3}; at COBOL-85 an unsigned nonzero integer ",
+        "enclosed in parentheses may follow only the symbols A , X 9 P Z * B / 0 + - or the currency symbol ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.9.4 GR7",
+          "later": "§1985:VI.5.9.4 GR7",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

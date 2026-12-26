@@ -7,7 +7,20 @@
     "The data-name-1 of an OCCURS DEPENDING ON phrase is subscripted, or is or lies within a table. §2023:13.18.38.3 SR2: ",
     "\"Data-name-1 and data-name-2 shall not be subscripted.\""
   ],
-  "citation": "ISO §2023:13.18.38.3 SR2",
   "rule1985": "§1985:III.2 / §1985:VI.5.8.3 SR2",
-  "doc": "COBOL0853 — occurs depending object subscripted."
+  "doc": "COBOL0853 — occurs depending object subscripted.",
+  "arms": [
+    {
+      "name": "DataName1NotSubscripted",
+      "template": "OCCURS DEPENDING ON '{0}' on '{1}': data-name-1 shall not be subscripted ({rule0}){2}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
+          "later": "§2023:13.18.38.3 SR2",
+          "y2002": null,
+          "y2014": "§2014:13.18.38.2 SR2"
+        }
+      ]
+    }
+  ]
 }

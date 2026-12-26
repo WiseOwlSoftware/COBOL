@@ -12,7 +12,7 @@
     "in Format 1 (TO { literal-1 | message-server-name-1 } FROM identifier-1 RETURNING data-name-1) or in ",
     "Format 2 (TO data-name-2 FROM identifier-1 [ RAISING … ])."
   ],
-  "citation": "ISO §2023:14.9.38.2 · §2023:14.9.38.3 SR2, SR4 · §2023:5.2.1",
+  "citation": "§2023:14.9.38.3 SR4 / §2023:5.2.1",
   "no1985Rule": "The 1985 SEND is the communication module's statement on a cd-name (§1985:XIV.3.6.3 SR1: \"Cd-name-1 must reference an output CD or input-output CD\"; formats in §1985:XIV.3.6.2), which has no RETURNING or RAISING phrase; the 2023 asynchronous-messaging SEND is refused at 85 by the gate async-messaging-2023 (COBOL0900, VersionConformancePass on recognition).",
   "doc": [
     "COBOL5488 — a SEND statement that writes phrases only its two DIFFERENT general formats print.",
@@ -23,5 +23,28 @@
     "format (§2023:5.2.1), so one that carries a phrase of each is in neither. The grammar keeps the two tails optional",
     "in one rule (a parse error could not name the format), so the binder classifies the statement and names the",
     "two phrases that disagree."
+  ],
+  "arms": [
+    {
+      "name": "SendWrittenOnlyFormat1Message",
+      "template": [
+        "SEND is written with {0}, which only Format 1 (to-message-server) prints, and with {1}, which only Format 2 ",
+        "(message-server-response) prints ({rule0}; {cite1}, SR4)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.38.2",
+          "later": "§2023:14.9.38.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.38.3 SR2",
+          "later": "§2023:14.9.38.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

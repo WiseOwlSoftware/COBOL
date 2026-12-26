@@ -11,7 +11,7 @@
     "marker of the program that contains it; SR5 — method-name-1 shall be identical to the METHOD-ID's ",
     "method-name, and shall be omitted for a GET or SET PROPERTY method. The site names the rule it caught."
   ],
-  "citation": "ISO §2023:10.7.3 SR1/SR2/SR3/SR4/SR5/SR6/SR7/SR8/SR9",
+  "citation": "§2023:10.7.3 SR2, SR7, SR8, SR9",
   "rule1985": "§1985:X.2.5.4 GR1 / §1985:VI.2.3.3 GR2 / §1985:X.2.5.3 SR3 / §1985:X.2.5.3 SR2",
   "doc": [
     "COBOL2793 — an end marker breaks one of §2023:10.7.3's syntax rules: SR1 (a program",
@@ -20,5 +20,134 @@
     "nested programs are out of order) or SR5 (an END METHOD name differs from the METHOD-ID's, or names a GET/SET",
     "PROPERTY method at all). Asked of EVERY source unit by the one pre-bind walk,",
     "<c>Validation.EndMarkerPass</c>. The site names the rule it caught."
+  ],
+  "arms": [
+    {
+      "name": "ProgramIdAnotherSourceUnitEnd",
+      "template": "PROGRAM-ID '{0}' {1} another source unit, so its end marker END PROGRAM {0} shall be present — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "{2}",
+          "later": "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:X.2.5.4 GR1",
+          "later": "§2023:10.7.3 SR1",
+          "y2002": "§2002:10.6.2 SR1",
+          "y2014": "§2014:10.7.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ProgramIdAnotherSourceUnitEndMarker",
+      "template": "PROGRAM-ID '{0}' {1} another source unit, so its end marker END PROGRAM {0} shall be present — {cite0} ({rule1})",
+      "citations": [
+        {
+          "y1985": "{2}",
+          "later": "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§1985:VI.2.3.3 GR2",
+          "later": "§2023:10.7.3 SR1",
+          "y2002": "§2002:10.6.2 SR1",
+          "y2014": "§2014:10.7.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "EndProgramMarkerReferencingProgramWhose",
+      "template": [
+        "END {0} {1} stands where the end marker of {2} '{3}' belongs — the end markers of nested programs are out of order: ",
+        "an END PROGRAM marker referencing a program whose PROGRAM-ID paragraph is stated inside another program shall precede ",
+        "the END PROGRAM marker referencing the containing program ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.3 SR3",
+          "later": "§2023:10.7.3 SR3",
+          "y2002": "§2002:10.6.2 SR3",
+          "y2014": "§2014:10.7.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "EndMarkerNamesDeclaredParagraphEnds",
+      "template": [
+        "the end marker names '{0}', but the {1} declared in the {2} paragraph it ends is '{3}' — the name in the end marker ",
+        "shall be identical to it ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:X.2.5.3 SR2",
+          "later": "§2023:10.7.3 {4}",
+          "y2002": "§2002:10.6.2 {4}",
+          "y2014": "§2014:10.7.2 {4}"
+        }
+      ]
+    },
+    {
+      "name": "EndClassEndsClassId1",
+      "template": [
+        "END CLASS {0} ends CLASS-ID '{1}' — {2}-1 shall be identical to the {2} declared in the corresponding CLASS-ID ",
+        "paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:10.6.2 SR4",
+          "later": "§2023:10.7.3 SR4",
+          "y2002": "§2002:10.6.2 SR4",
+          "y2014": "§2014:10.7.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "EndInterfaceEndsInterfaceIdInterface",
+      "template": [
+        "END INTERFACE {0} ends INTERFACE-ID '{1}' — interface-name-1 shall be identical to the interface-name declared in the ",
+        "corresponding INTERFACE-ID paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:10.6.2 SR6",
+          "later": "§2023:10.7.3 SR6",
+          "y2002": "§2002:10.6.2 SR6",
+          "y2014": "§2014:10.7.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "EndMethodNamesPropertyMethodProperty",
+      "template": [
+        "END METHOD {0} names a {1} PROPERTY method (property '{2}') — if the PROPERTY phrase is specified in the METHOD-ID ",
+        "paragraph, method-name-1 shall be omitted (write END METHOD.) ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:10.6.2 SR5",
+          "later": "§2023:10.7.3 SR5",
+          "y2002": "§2002:10.6.2 SR5",
+          "y2014": "§2014:10.7.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "EndMethodEndsMethodIdMethod",
+      "template": [
+        "END METHOD {0} ends METHOD-ID '{1}' — method-name-1 shall be identical to the method-name declared in the ",
+        "corresponding METHOD-ID paragraph ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:10.6.2 SR5",
+          "later": "§2023:10.7.3 SR5",
+          "y2002": "§2002:10.6.2 SR5",
+          "y2014": "§2014:10.7.2 SR5"
+        }
+      ]
+    }
   ]
 }

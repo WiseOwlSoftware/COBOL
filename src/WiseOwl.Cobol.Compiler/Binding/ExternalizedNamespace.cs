@@ -98,18 +98,10 @@ internal sealed class ExternalizedNamespace(BindSession session)
     {
         var edition = session.Edition;
         using var _ = edition.At(second.At);
-        string message = $"{second.Spelling} and {first.Spelling} both externalize the name '{second.Name}' in this compilation group — "
-            + $"{Noun(second.Kind)} and {Noun(first.Kind)} are not the same kind of entity or item ("
-            + edition.Edition.Cite("§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, "
-                + "can belong to one and only one of these disjoint sets\"",
-                "§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating "
-                + "environment shall identify the same kind of entity or item\"",
-                y2002: "§2002:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
-                + "environment shall identify the same kind of entity or item\"",
-                y2014: "§2014:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
-                + "environment shall identify the same kind of entity or item\"") + ")";
-        if (IsMember(first.Kind) || IsMember(second.Kind)) edition.Removed(DiagnosticCatalog.DuplicateExternalizedDefinition.Code, message);
-        else edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition, message);
+        var message = DiagnosticArms.DuplicateExternalizedDefinition.BothExternalizeNameCompilationGroupNot.With(second.Spelling,
+            first.Spelling, second.Name, Noun(second.Kind), Noun(first.Kind));
+        if (IsMember(first.Kind) || IsMember(second.Kind)) edition.Removed(DiagnosticCatalog.DuplicateExternalizedDefinition.Code, message.In(edition.Edition));
+        else edition.Error(message);
 
         static bool IsMember(ExternalizedKind kind) => kind is ExternalizedKind.Method or ExternalizedKind.Property;
     }
@@ -119,18 +111,8 @@ internal sealed class ExternalizedNamespace(BindSession session)
     {
         var edition = session.Edition;
         using var _ = edition.At(second.At);
-        edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition,
-            $"{second.Spelling} and {first.Spelling} both externalize the name '{second.Name}' in this compilation group — "
-            + $"two {IdParagraph(second.Kind)} definitions cannot be one instance ("
-            + edition.Edition.Cite("§1985:X.1.3.8.1: \"when two programs in a run unit are identically named, at least one of "
-                + "those two programs must be directly or indirectly contained within another separately compiled program "
-                + "which does not contain the other\"",
-                "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"",
-                y2002: "§2002:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"",
-                y2014: "§2014:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                + "they refer to the same instance\"") + ")");
+        edition.Error(DiagnosticArms.DuplicateExternalizedDefinition.BothExternalizeNameCompilationGroupTwo, second.Spelling,
+            first.Spelling, second.Name, IdParagraph(second.Kind));
     }
 
     // ---- the population ------------------------------------------------------------------------------------------------------

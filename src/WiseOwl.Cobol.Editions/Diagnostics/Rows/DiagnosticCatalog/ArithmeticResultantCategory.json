@@ -16,5 +16,12 @@
   "comment": [
     "Arithmetic RESULTANTS never had a compile-time category screen — COMPUTE X-item = 1",
     "compiled and died in StoreArith's run-time loud, where §2023:4.2.2 requires a compile-time mechanism."
+  ],
+  "arms": [
+    {
+      "name": "ArithmeticResultantRequiresElementaryNumericData",
+      "template": "the arithmetic resultant '{0}' is {1}; {2} requires an elementary numeric{3} data item",
+      "citations": []
+    }
   ]
 }

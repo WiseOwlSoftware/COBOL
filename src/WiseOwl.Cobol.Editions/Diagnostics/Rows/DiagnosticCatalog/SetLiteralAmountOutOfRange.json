@@ -20,5 +20,17 @@
   "doc": [
     "COBOL2113 — §2023:14.9.39.3 SR30 / SR34: a SET amount written as a LITERAL (integer-1 of Format 14,",
     "integer-2 of Format 16) is outside the bound its own syntax rule states."
+  ],
+  "arms": [
+    {
+      "name": "Set",
+      "template": "SET '{0}' {1} {2}: {3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "Set2",
+      "template": "SET {0}'{1}' TO {2}: {3} ({4})",
+      "citations": []
+    }
   ]
 }

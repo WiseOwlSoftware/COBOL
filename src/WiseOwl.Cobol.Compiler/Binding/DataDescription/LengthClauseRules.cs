@@ -33,10 +33,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             // (PictureCharacterString.IsSingleInstance).
             if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX1"))
             {
-                Edition.Error(DiagnosticCatalog.AnyLengthPictureForm, $"{clauses.Where}: the ANY LENGTH clause requires a PICTURE whose "
-                    + "character-string is exactly one instance of the picture symbol 'N', 'X', or '1' "
-                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.2.2 SR4", "§2023:13.18.2.3 SR1", y2014: "§2014:13.18.2.2 SR1")}"
-                    + $"{(clauses.PictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {clauses.PictureText}")})");
+                Edition.Error(DiagnosticArms.AnyLengthPictureForm.AnyLengthClauseRequiresPictureWhose, clauses.Where,
+                    clauses.PictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {clauses.PictureText}");
                 clauses.IsAnyLength = false;
             }
             // §2023:13.16.3 SR17: with ANY LENGTH the only other clauses permitted are level-number, entry-name,
@@ -55,8 +53,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job).
             else if (clauses.Level is not 1)
             {
-                Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{clauses.Where}: the ANY LENGTH clause may be specified only in an "
-                    + "elementary level 1 entry in the linkage section (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+                Edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnly, clauses.Where);
                 clauses.IsAnyLength = false;
             }
         }
@@ -84,10 +81,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             // CobolDynString.MaxSizeOf, so the binder, the emitters and the two runtime helpers all see the same
             // real bound — never a "no LIMIT" sentinel.
             if (clauses.LengthLimit is { } limitAsked && limitAsked > CobolDynString.MaxLength)
-                Edition.Warning(DiagnosticCatalog.DynLengthLimitAboveImplementorMaximum,
-                    $"{clauses.Where}: the DYNAMIC LENGTH clause's LIMIT phrase specifies {clauses.LengthLimitText} "
-                    + $"characters, above this implementation's maximum of {CobolDynString.MaxLength}; the maximum "
-                    + $"size of the item is therefore {CobolDynString.MaxLength} characters ({Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10.1")})");
+                Edition.Warning(DiagnosticArms.DynLengthLimitAboveImplementorMaximum.DynamicLengthClauseLimitPhraseSpecifies,
+                    clauses.Where, clauses.LengthLimitText, CobolDynString.MaxLength);
             item.DynMaxSize = CobolDynString.MaxSizeOf(clauses.LengthLimit, dynStructure?.PrefixedMaximum);
             item.DynStructure = dynStructure;
         }
@@ -107,9 +102,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         // picture symbol determines the class", §2023:13.18.19.4 GR1).
         if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX"))
         {
-            Edition.Error(DiagnosticCatalog.DynamicLengthPictureForm, $"{clauses.Where}: the DYNAMIC LENGTH clause requires a PICTURE whose "
-                + "character-string is exactly one instance of the picture symbol 'N' or 'X' "
-                + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR1", "§2023:13.18.19.3 SR1")}{(clauses.PictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {clauses.PictureText}")})");
+            Edition.Error(DiagnosticArms.DynamicLengthPictureForm.DynamicLengthClauseRequiresPictureWhose, clauses.Where,
+                clauses.PictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {clauses.PictureText}");
             clauses.IsDynamicLength = false;
         }
         // §2023:13.18.19.3 SR2: "If dynamic-length-structure-name-1 is specified, it shall correspond to a
@@ -119,9 +113,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         else if (clauses.LengthStructureName is not null
                  && (dynStructure = Symbols.Identify(clauses.LengthStructureAt!, NameClasses.DynamicLengthStructure, report: true)?.Symbol) is null)
         {
-            Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{clauses.Where}: the DYNAMIC LENGTH "
-                + $"clause names '{clauses.LengthStructureName}', which is not a dynamic-length-structure-name "
-                + $"declared by a DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR2", "§2023:13.18.19.3 SR2")})");
+            Edition.Error(DiagnosticArms.DynamicLengthStructureReference.DynamicLengthClauseNamesNotDynamic, clauses.Where,
+                clauses.LengthStructureName);
             clauses.IsDynamicLength = false;
         }
         // §2023:13.18.19.3 SR4: "If the LIMIT phrase and dynamic-structure-name-1 are both specified, integer-1 shall
@@ -129,10 +122,8 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         // structure's length-field capacity, bounded by the implementor maximum (DynamicLengthStructure.MaximumLength).
         else if (dynStructure is not null && clauses.LengthLimit is { } limit4 && limit4 > dynStructure.MaximumLength)
         {
-            Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{clauses.Where}: the DYNAMIC LENGTH "
-                + $"clause's LIMIT phrase specifies {clauses.LengthLimitText} characters, more than the "
-                + $"{dynStructure.MaximumLength} associated with dynamic-length-structure-name '{dynStructure.Name}' "
-                + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR4", "§2023:13.18.19.3 SR4")})");
+            Edition.Error(DiagnosticArms.DynamicLengthStructureReference.DynamicLengthClauseLimitPhraseSpecifies, clauses.Where,
+                clauses.LengthLimitText, dynStructure.MaximumLength, dynStructure.Name);
             clauses.IsDynamicLength = false;
         }
         // §2023:13.16.3 SR18: with DYNAMIC LENGTH the ONLY other clauses permitted are level-number, entry-name,
@@ -153,19 +144,13 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
 
     /// <summary>§2023:13.16.3 SR17's refusal, of an entry that writes ANY LENGTH (<see cref="DataEntryBinder.BindEntry"/>) or takes it from a SAME AS clause
     /// (<see cref="ScreenComposedLengthClause"/>); <paramref name="fault"/> names the clause that may not stand beside it.</summary>
+    // The empty text at COBOL-85 is never printed: ANY LENGTH's own edition gate refuses the clause there.
     private void RefuseAnyLengthCompany(string entryWhere, string fault) =>
-        Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-            + Edition.Edition.Cite(
-                "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
-                "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
-                y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
-                y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
-            + $"; {fault}");
+        Edition.Error(DiagnosticArms.AnyLengthOtherClauses.AnyLengthClauseOnlyOtherClauses, entryWhere, fault);
 
     /// <summary>§2023:13.16.3 SR18's refusal, the DYNAMIC LENGTH twin of <see cref="RefuseAnyLengthCompany"/>.</summary>
     private void RefuseDynamicLengthCompany(string entryWhere, string fault) =>
-        Edition.Error(DiagnosticCatalog.DynamicLengthOtherClauses, $"{entryWhere}: with the DYNAMIC LENGTH clause the only other clauses "
-            + $"permitted are level-number, entry-name, PICTURE, USAGE, and VALUE ({Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR18", "§2023:13.16.3 SR18")}); {fault}");
+        Edition.Error(DiagnosticArms.DynamicLengthOtherClauses.DynamicLengthClauseOnlyOtherClauses, entryWhere, fault);
 
     /// <summary>SR17 and SR18 of the entry a SAME AS clause composes: the clause acts "as though the data description identified by
     /// data-name-1 had been coded in place" of it (§2023:13.18.49.4 GR1), so the clauses the subject writes beside SAME AS

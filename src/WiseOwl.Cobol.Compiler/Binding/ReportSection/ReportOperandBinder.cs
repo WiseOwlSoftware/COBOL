@@ -212,11 +212,10 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
         // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
         foreach (var o in ops.Where(o => SoleOperand.Primary(o.arithmeticExpression())?.LPAREN() is null))
-            Edition.Error(DiagnosticCatalog.ReportSourceOperandParens, $"{where}: the SOURCE clause has "
-                + $"{ops.Length} operands of which at least one is an arithmetic-expression"
-                + (rounded ? $" (the ROUNDED phrase makes each operand one, {Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR5", "§2023:13.18.53.3 SR5", y2014: "§2014:13.18.53.2 SR5")})" : "")
-                + $", so each operand shall be enclosed in parentheses ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR7", "§2023:13.18.53.3 SR7", y2014: "§2014:13.18.53.2 SR7")}); "
-                + $"'{WrittenSource.Of(o)}' is not.");
+            Edition.Error(rounded
+                ? DiagnosticArms.ReportSourceOperandParens.SourceClauseOperandsAtLeastOne
+                : DiagnosticArms.ReportSourceOperandParens.SourceClauseOperandsAtLeastOneArithmetic, where, ops.Length,
+                WrittenSource.Of(o));
     }
 
     /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND: the bare
@@ -317,13 +316,8 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         if (clause.roundedPhrase() is { } rnd)
         {
             if (!hasColumn && Edition.Edition.SumRoundedRequiresColumn)
-                Edition.Error(DiagnosticCatalog.ReportSumRoundedWithoutColumn, $"RD '{model.DisplayName}' entry "
-                    + $"'{entryName ?? "FILLER"}': the SUM clause writes a ROUNDED phrase, which is permitted "
-                    + "only if the COLUMN clause is specified for the subject of the entry ("
-                    + EditionInfo.Designated(SumRoundedClause + " SR3") + ") — the phrase governs "
-                    + Edition.Edition.CiteFrom2014("§2014:13.18.54.3 GR4", "§2023:13.18.54.4 GR4")
-                    + "'s transfer of the sum counter to the "
-                    + "printable item, and this entry defines none.");
+                Edition.Error(DiagnosticArms.ReportSumRoundedWithoutColumn.SumClauseWritesRoundedPhrasePermitted, model.DisplayName,
+                    entryName ?? "FILLER", EditionInfo.Designated(SumRoundedClause + " SR3"));
             else
                 sum.Rounded = rnd;
         }
@@ -367,9 +361,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         };
         if (RefModBinder.SuffixParts(dref).RefMods.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
-                + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
-                + $"modification creates a data item of class and category alphanumeric{Edition.Edition.Choose("", " unless the usage is national")} ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
+            Edition.Error(DiagnosticArms.ReportSumAddendNotNumeric.SumAddendReferenceModifiedAddendSpecify, model.DisplayName, written);
             addend.Rejected = true;
         }
         return addend;
@@ -393,24 +385,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         var (subscripts, refMods) = RefModBinder.SuffixParts(dref);
         if (subscripts.Count > 0 || refMods.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.DisplayName}': the UPON operand '{written}' is "
-                + $"{(refMods.Count > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
-                + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}) — a report group is named, never indexed, and where a general "
-                + "format writes data-name-n reference modification is not permitted"
-                + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)",
-                    y2002: " (§2002:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)",
-                    y2014: " (§2014:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)") + ".");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.UponOperandDataName2Name, model.DisplayName, written,
+                refMods.Count > 0 ? "reference-modified" : "subscripted");
             return null;
         }
         if (quals.Count > 1)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.DisplayName}': the UPON operand '{written}' carries "
-                + $"{quals.Count} qualifiers; "
-                + Edition.Edition.Cite("data-name-1 \"may be qualified by a report-name\" (§1985:XIII.3.19.3 SR2)",
-                    "data-name-2 \"may be qualified only by a report-name\" (ISO §2023:13.18.54.3 SR7)",
-                    y2002: "data-name-2 \"may be qualified by a report-name\" (ISO §2002:13.16.52.2 SR6)",
-                    y2014: "data-name-2 \"may be qualified only by a report-name\" (ISO §2014:13.18.54.2 SR7)")
-                + ", which is one qualifier" + Edition.Edition.Cite("", " (§2023:8.4.2.2.2 Format 1)", y2002: " (§2002:8.4.1.1.1 Format 1)", y2014: " (§2014:8.4.1.1.1 Format 1)") + ".");
+            Edition.Error(DiagnosticArms.ReportSumUponNotDetail.UponOperandCarriesQualifiersDataName, model.DisplayName, written,
+                quals.Count);
             return null;
         }
         return new ReportDetailRef { Ctx = dref };
@@ -448,21 +430,17 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         if (product > 1 && admissible.Contains(written)) return;
         if (!Edition.Edition.ReportEntryMayRepeat)
         {
-            Edition.Error(code, $"{where}: the {clause} clause of a report group description entry names one operand ({written} written) ({rule})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseReportGroupDescriptionEntryNames.For(code), where, clause, written,
+                rule);
             return;
         }
         if (product <= 1)
         {
-            Edition.Error(code, $"{where}: a {clause} clause with more than one operand ({written} written) requires "
-                + $"the entry to be a repeating entry or to be subordinate to a repeating entry ({rule}); this entry "
-                + "has no repetition — a multiple COLUMN clause, a multiple LINE clause or an OCCURS clause "
-                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.13.3 GR3", "§2023:13.15.4 GR3", y2014: "§2014:13.15.3 GR3")})");
+            Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandWritten.For(code), where, clause, written, rule);
             return;
         }
-        Edition.Error(code, $"{where}: a {clause} clause with more than one operand shall have as many operands "
-            + $"as the entry has repetitions, or that number multiplied by the repetitions of successive higher "
-            + $"repeating entries ({rule}) — {written} operands against "
-            + $"{string.Join(" / ", admissible.Distinct())} admissible");
+        Edition.Error(DiagnosticArms.ReportSourceOperandCount.ClauseMoreThanOneOperandMany.For(code), where, clause, rule, written,
+            string.Join(" / ", admissible.Distinct()));
     }
 
     /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains

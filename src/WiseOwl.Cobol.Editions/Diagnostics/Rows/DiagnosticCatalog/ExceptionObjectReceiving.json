@@ -8,7 +8,6 @@
     "be specified as a receiving operand.\" It is the predefined object reference for the current ",
     "exception object (§2023:8.4.3.6.4 GR1), of which there is one instance in a run unit (GR2)."
   ],
-  "citation": "ISO §2023:8.4.3.6.3 SR1 / §2023:8.4.3.6.4",
   "no1985Reason": "No1985Exception",
   "doc": [
     "EXCEPTION-OBJECT was written as a receiving operand. §2023:8.4.3.6.3 SR1 states the rule for EVERY",
@@ -21,5 +20,28 @@
     "COBOL1639 (\"is not defined … Check the spelling, or declare the item\") beside COBOL0901 (\"is a",
     "reserved word … cannot be used as a user-defined word\") — two diagnostics that contradict each other,",
     "and neither of them the rule that was broken.</para>"
+  ],
+  "arms": [
+    {
+      "name": "ExceptionObjectNotSpecifiedReceivingOperand",
+      "template": [
+        "EXCEPTION-OBJECT shall not be specified as a receiving operand ({rule0}) — it is the predefined object reference for ",
+        "the CURRENT exception object ({cite1}), set by the run unit when an exception is raised"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.6.3 SR1",
+          "later": "§2023:8.4.3.6.3 SR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:8.4.3.6.4 GR1",
+          "later": "§2023:8.4.3.6.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

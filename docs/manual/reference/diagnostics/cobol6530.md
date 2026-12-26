@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `rerun-on-phrase-required`
-- **Rule:** X3.23-1985 RERUN clause syntax rule 3 and general rule 2 ([§1985:VII.2.12.3](../../../standard/1985/section-vii/#vii-2-12-3), [§1985:VII.2.12.4](../../../standard/1985/section-vii/#vii-2-12-4))
+- **Rule:** [§1985:VII.2.12.3 SR3](../../../standard/1985/section-vii/#vii-2-12-3-sr3) / [§1985:VII.2.12.4 GR2](../../../standard/1985/section-vii/#vii-2-12-4-gr2)
 
 An X3.23-1985 RERUN clause omits the ON operand its EVERY phrase requires. Syntax rule 3: "When either the integer-1 RECORDS phrase or the integer-2 CLOCK-UNITS phrase is specified, implementor-name-1 must be given in the RERUN clause", so ON file-name-1 or no ON phrase is refused there. General rule 2 lists the seven forms of the clause, and both forms of the condition-name-1 phrase (f and g) specify an ON phrase, naming implementor-name-1 or file-name-1: condition-name-1 without one is no form of the clause.
 <!-- /generated:summary -->

@@ -11,5 +11,67 @@
   ],
   "citation": "ISO §2023:15.12.3 rules 1 and 2",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1642 — base convert argument rule."
+  "doc": "COBOL1642 — base convert argument rule.",
+  "arms": [
+    {
+      "name": "Argument1UsageDisplayNationalData",
+      "template": "FUNCTION BASECONVERT: argument-1 shall be a usage display or national data item or literal, not usage {0} ({1})",
+      "citations": []
+    },
+    {
+      "name": "Argument2Range216Not",
+      "template": [
+        "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, not {0} ({1}; {cite0} — a literal violation is ",
+        "flagged at compile time)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Argument3Range216Not",
+      "template": [
+        "FUNCTION BASECONVERT: argument-3 shall be in the range 2 to 16, not {0} ({1}; {cite0} — a literal violation is ",
+        "flagged at compile time)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Argument2Argument3UnequalValues",
+      "template": "FUNCTION BASECONVERT: argument-2 and argument-3 shall have unequal values — both are {0} ({1})",
+      "citations": []
+    },
+    {
+      "name": "WhenBaseArgument2LessThan",
+      "template": [
+        "FUNCTION BASECONVERT: when the base in argument-2 is less than 11, argument-1 shall be an unsigned integer data item ",
+        "or literal; argument-1 {0} ({1})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "Argument1LiteralViolationFlaggedAt",
+      "template": "FUNCTION BASECONVERT: argument-1 {0} ({1}; {cite0} — a literal violation is flagged at compile time)",
+      "citations": [
+        {
+          "y1985": "§2023:4.2.2",
+          "later": "§2023:4.2.2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

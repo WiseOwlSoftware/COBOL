@@ -11,7 +11,6 @@
     "writing it specifies Format 1, and §2023:12.4.5.2 SR8 — \"Format 1 shall be specified only for an indexed ",
     "file\" — is the sentence that forbids it elsewhere."
   ],
-  "citation": "ISO §2023:12.4.5.7.3 SR3-SR8 / §2023:12.4.5.2 SR8",
   "no1985Rule": [
     "The file-control COLLATING SEQUENCE clause (file-level and key-level) is not in ANSI X3.23-1985: the file control ",
     "entry has no such clause, and \"for an indexed file, the collating sequence associated with the native character set ",
@@ -26,5 +25,58 @@
     "be specified only for an indexed file\" — is the sentence that forbids it elsewhere.",
     "The clause's descriptive General paragraph, §2023:12.4.5.7.1, states no obligation, so it is not the citation;",
     "SR8's key-clause operands are rows of FileControlKeyRules."
+  ],
+  "arms": [
+    {
+      "name": "AtMostOneFileLevelCollating",
+      "template": "file '{0}': at most one file-level COLLATING SEQUENCE clause may be specified in one file control entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.7.3 SR3",
+          "later": "§2023:12.4.5.7.3 SR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FileControlCollatingSequenceClauseFormat",
+      "template": [
+        "file '{0}': a file-control COLLATING SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed ",
+        "file — this file is {1} (ISO {cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.2 SR9",
+          "later": "§2023:12.4.5.2 SR8",
+          "y2002": "§2002:12.3.4.2 SR9",
+          "y2014": "§2014:12.4.4.2 SR8"
+        }
+      ]
+    },
+    {
+      "name": "KeyNamedMoreThanOneCollating",
+      "template": "file '{0}': key '{1}' is named in more than one COLLATING SEQUENCE clause ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:12.4.5.7.3 SR8",
+          "later": "§2023:12.4.5.7.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "CollatingSequenceNotRecordKeyAlternate",
+      "template": "file '{0}': COLLATING SEQUENCE OF '{1}' — '{1}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:12.3.4.6.2 SR4/SR5",
+          "later": "§2023:12.4.5.7.3 SR4/SR5",
+          "y2002": "§2002:12.3.4.6.2 SR4/SR5",
+          "y2014": "§2014:12.4.4.6.2 SR4/SR5"
+        }
+      ]
+    }
   ]
 }

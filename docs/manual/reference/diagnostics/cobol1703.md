@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `group-value-subject-shape`
-- **Rule:** ISO [§2023:13.18.63.3 SR1](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr1)
+- **Rule:** ISO [§2023:13.18.63.3 SR1](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr1) / [§2023:13.18.58.4 GR3](../../../standard/2023/clause-13-18-58/#13-18-58-4-gr3)
 - **At `--std 85`:** Neither a strongly-typed group (TYPEDEF STRONG, construct gate typedef-def-2002) nor a variable-length group (dynamic-length items and dynamic-capacity tables, gates dynamic-length-item-2014 and occurs-dynamic-2014) can be written in 1985, and the 1985 VALUE clause's syntax rules state no rule on the shape of a group subject ([§1985:VI.5.15.3](../../../standard/1985/section-vi-5/#vi-5-15-3)).
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 1: "The subject of the entry shall not be a strongly-typed group item or a variable-length group." (A variable-length group is [§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1)'s — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate to it.)

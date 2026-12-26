@@ -79,23 +79,7 @@ internal sealed class FileOperandResolution(DataBinder data)
         if (operand.Register() == SpecialRegister.None && operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0)
             return word;
         using var _ = data.Edition.At(operand);
-        data.Edition.Error(DiagnosticCatalog.FileNameOperandShape,
-            $"{verb} '{WrittenSource.Of(operand)}' — a file-name is a user-defined word naming a file "
-            + "connector, and is written alone: "
-            + data.Edition.Edition.Cite(
-                "§1985:IV.4.3.8.1 gives a file-name no qualified format (it appears there only as the qualifier of a "
-                + "data-name or condition-name), and subscripting (§1985:IV.4.3.8.2.1) and reference modification "
-                + "(§1985:IV.4.3.8.4.1) decorate data items, not file-names.",
-                "ISO §2023:8.4.2.2.2 gives a file-name no qualified format (it appears there only as the file-report-qualifier "
-                + "of another name), and subscripting (§2023:8.4.2.3.1) and reference modification (§2023:8.4.3.3.1) decorate "
-                + "identifiers, not file-names.",
-                "ISO §2002:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another "
-                + "name), and subscripting (§2002:8.4.1.2) and reference modification (§2002:8.4.2.3) decorate "
-                + "identifiers, not file-names.",
-                "ISO §2014:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another "
-                + "name), and subscripting (§2014:8.4.1.2) and reference modification (§2014:8.4.2.3) decorate "
-                + "identifiers, not file-names.")
-            + " Write the file-name as its SELECT clause spells it.");
+        data.Edition.Error(DiagnosticArms.FileNameOperandShape.WriteFileNameSelectClauseSpells, verb, WrittenSource.Of(operand));
         return null;
     }
 
@@ -116,14 +100,10 @@ internal sealed class FileOperandResolution(DataBinder data)
         // §1985:X.1.3.8.2 GR3a: a nearer declaration of the spelling (this program's own data item) hides a container's GLOBAL file, and
         // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead.
         var hider = data.Symbols.Declared.FileNameHiddenBy(name);
-        data.Edition.Error(DiagnosticCatalog.UndefinedReference,
-            $"'{nameWritten}' is not defined as a file — {verb} names file-name-1 in its general format, and "
-            + (hider is null
+        data.Edition.Error(DiagnosticArms.UndefinedReference.NotDefinedFileNamesFileName, nameWritten, verb, hider is null
                 ? "no SELECT or file description entry in this source element gives that name"
-                : NameResolution.HidingClause(hider.Value, nameWritten, "file-name", data.Edition.Edition))
-            + ", so the statement's reference "
-            + $"identifies no resource ({data.Edition.Edition.Quoted()}). "
-            + (hider is null ? "Check the spelling, or add the file to the FILE-CONTROL paragraph." : "Rename one of the two declarations."));
+                : NameResolution.HidingClause(hider.Value, nameWritten, "file-name", data.Edition.Edition), data.Edition.Edition.Quoted(),
+            hider is null ? "Check the spelling, or add the file to the FILE-CONTROL paragraph." : "Rename one of the two declarations.");
         return false;
     }
 
@@ -160,11 +140,8 @@ internal sealed class FileOperandResolution(DataBinder data)
             if (data.Linkage.UnreferenceableLinkageRecord(item) is not { } record) continue;
             if (!_fileOperandScreened.Add(written)) return false;
             using var _ = data.Edition.At(written);
-            data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"{verb} '{file.DisplayName}' implicitly references '{item.DisplayName}', a data item named by a clause of the file's entry "
-                + $"(its status, key, length or assigned name is read or updated by the statement), and '{item.DisplayName}' belongs to LINKAGE SECTION "
-                + $"record '{record.DisplayName}': the procedure division may not reference it ({NameResolution.ImplicitLinkageRuleText(data.Edition.Edition)}). "
-                + NameResolution.HeaderAdvice(record, data.Edition.Edition));
+            data.Edition.Error(DiagnosticArms.LinkageItemNotReferenceable.ProcedureDivisionMayNotReference, verb, file.DisplayName,
+                item.DisplayName, record.DisplayName, NameResolution.HeaderAdvice(record, data.Edition.Edition));
             return false;
         }
         return true;
@@ -185,24 +162,8 @@ internal sealed class FileOperandResolution(DataBinder data)
     public bool ScreenReportFileReference(FileModel file, string verb, string? statementRule = null)
     {
         if (!file.IsReportFile) return true;
-        data.Edition.Error(DiagnosticCatalog.ReportFileReference,
-            $"{verb} '{file.DisplayName}' — '{file.DisplayName}' is a report file (its file description entry specifies "
-            + "a REPORT clause), and "
-            + data.Edition.Edition.CiteRule(
-                "§1985:XIII.3.3.3 SR3: \"The subject of a file description entry that specifies a REPORT clause may be "
-                + "referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement "
-                + "with the OUTPUT or EXTEND phrase\"",
-                "§2023:13.4.5.3 SR9: \"The subject of a file description entry that specifies a "
-                + "REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase "
-                + "of a PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
-                "§2002:13.3.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be "
-                + "referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement "
-                + "with the OUTPUT or EXTEND phrase\"",
-                "§2014:13.4.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be "
-                + "referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement "
-                + "with the OUTPUT or EXTEND phrase\"")
-            + (string.IsNullOrEmpty(statementRule) ? "" : $"; {statementRule}")
-            + ". A report file is written only through INITIATE, GENERATE and TERMINATE.");
+        data.Edition.Error(DiagnosticArms.ReportFileReference.ReportFileFileDescriptionEntrySpecifies, verb, file.DisplayName,
+            string.IsNullOrEmpty(statementRule) ? "" : $"; {statementRule}");
         return false;
     }
 
@@ -268,23 +229,7 @@ internal sealed class FileOperandResolution(DataBinder data)
         for (Place p = record; p is PlaceDecorator d; p = d.Inner)
             if (d is RefModPlace)
             {
-                data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                    $"{verb} '{refText}' — record-name-1 is a record-name, not an identifier, so it shall not "
-                    + "be reference-modified: "
-                    + data.Edition.Edition.Cite(
-                        "§1985:IV.4.3.8.4.2 prints the reference modifier after a data-name or a function-identifier, and a record-name "
-                        + "\"may be qualified\" and no more",
-                        "ISO §2023:5.2.4 gives a \"User-defined word, including qualification and subscripting if needed\" those two "
-                        + "decorations and no other, and §2023:8.4.3.3.3 SR5 permits reference modification only \"anywhere an identifier "
-                        + "referencing a data item of class alphanumeric, boolean, or national is permitted\"",
-                        "ISO §2002:5.1.3 gives a \"User-defined word, including qualification and subscription if needed\" those two "
-                        + "decorations and no other, and §2002:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier "
-                        + "referencing a data item of class alphanumeric, boolean, or national is permitted\"",
-                        "ISO §2014:5.2.3 gives a \"User-defined word, including qualification and subscription if needed\" those two "
-                        + "decorations and no other, and §2014:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier "
-                        + "referencing a data item of class alphanumeric, boolean, or national is permitted\"")
-                    + $". {rule}. Write the record-name "
-                    + "alone; to send part of a record, use the FROM phrase or a MOVE.");
+                data.Edition.Error(DiagnosticArms.StatementOperandRule.WriteRecordNameAloneSendPart, verb, refText, rule);
                 return false;
             }
         if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) 
@@ -303,30 +248,23 @@ internal sealed class FileOperandResolution(DataBinder data)
                 file = Recorded(hiddenFile);
                 return true;
             }
-            data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.DisplayName}', which a containing "
-                + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "
-                + $"makes the record-name visible here, not the file. {containedRule}. Specify GLOBAL in the file "
-                + $"description entry of '{hiddenFile.DisplayName}', or write the {verb} in the program that describes it.");
+            data.Edition.Error(DiagnosticArms.StatementOperandRule.LogicalRecordContainingProgramDescribesWithout, verb, refText,
+                hiddenFile.DisplayName, containedRule);
             return false;
         }
         // §1985:X.1.3.8.2 GR3a: this program's own data item of the spelling hides a container's GLOBAL record-name, so the operand
         // names the data item and the refusal says so, never that no file description entry has such a record.
         if (record.Item.CobolName is { } recordName && data.Symbols.Declared.RecordNameHiddenBy(recordName) is { } hider)
         {
-            data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{verb} '{refText}' — {rule}; "
-                + NameResolution.HidingClause(hider, refText, "record-name", data.Edition.Edition)
-                + $", so '{refText}' is not a logical record of a file description entry visible here. Rename one of the two declarations.");
+            data.Edition.Error(DiagnosticArms.StatementOperandRule.NotLogicalRecordFileDescriptionEntry, verb, refText, rule,
+                NameResolution.HidingClause(hider, refText, "record-name", data.Edition.Edition));
             return false;
         }
         DataItem root = record.Item.Root;
-        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"{verb} '{refText}' — {rule}"
-            + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
-                ? $"; '{refText}' is subordinate to '{root.DisplayName}', which is the logical record of "
-                  + $"'{containing.DisplayName}' — name that record, not one of its items"
-                : $"; '{refText}' is not a logical record of any file description entry"));
+        data.Edition.Error(!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
+                ? DiagnosticArms.StatementOperandRule.SubordinateLogicalRecordNameRecordNot.With(verb, refText, rule, root.DisplayName,
+            containing.DisplayName)
+                : DiagnosticArms.StatementOperandRule.NotLogicalRecordAnyFileDescription.With(verb, refText, rule));
         return false;
 
         // The file record-name-1 is a logical record of, recorded for the post-bind reader.
@@ -346,8 +284,7 @@ internal sealed class FileOperandResolution(DataBinder data)
         using var atOperand = data.Edition.At(recordReference);
         if (recordReference.Register() == SpecialRegister.None) return false;
         string refText = WrittenSource.Of(recordReference);
-        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"{verb} '{refText}' — {rule}; '{refText}' is a counter, an integer data item, not a logical record of any file description entry");
+        data.Edition.Error(DiagnosticArms.StatementOperandRule.CounterIntegerDataItemNotLogical, verb, refText, rule);
         return true;
     }
 }

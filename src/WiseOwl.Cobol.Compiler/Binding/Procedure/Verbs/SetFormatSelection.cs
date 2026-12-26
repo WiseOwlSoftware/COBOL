@@ -446,9 +446,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
         // Only the formats the compiled edition prints are named: a row introduced later is absent.
         string braces = string.Join("; ", Formats
             .Where(f => (f.Dir & dir) != 0 && InEdition(f)).Select(BraceOf));
-        ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-            $"SET {written} {(dir == SetDirections.UpDown ? "UP/DOWN BY" : "TO")} {amount}: no SET general format "
-            + $"admits this receiving operand list — {what}, and {braces} ({FormatsClause})");
+        ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.NoSetGeneralFormatAdmitsReceiving, written,
+            dir == SetDirections.UpDown ? "UP/DOWN BY" : "TO", amount, what, braces, FormatsClause);
     }
 
     /// <summary>COBOL2112 over the operands a SELECTED format does not admit — the arm for the formats whose
@@ -464,9 +463,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
         {
             if (kinds[i] == SetOperandKind.Unclassified || row.Admits.Contains(kinds[i])) continue;
             using var atReceiver = ctx.Edition.At(receivers[i]);
-            ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-                $"SET '{WrittenSource.Of(receivers[i])}': {BraceOf(row)}, and '{WrittenSource.Of(receivers[i])}' is "
-                + $"{Describe(kinds[i])} ({RuleOf(row)})");
+            ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.Set, WrittenSource.Of(receivers[i]), BraceOf(row),
+                WrittenSource.Of(receivers[i]), Describe(kinds[i]), RuleOf(row));
             return true;
         }
         return false;
@@ -490,17 +488,15 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
             + $"specified ({FormatsClause})";
         if (format != SetFormat.F14)
         {
-            ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver, $"SET {Written(receivers)}: {sole}");
+            ctx.Edition.Error(DiagnosticArms.SetNoFormatAdmitsReceiver.Set2, Written(receivers), sole);
             return;
         }
         for (int i = 0; i < receivers.Count; i++)
         {
             if (kinds[i] != SetOperandKind.CapacityRegister) continue;
             using var at = ctx.Edition.At(receivers[i]);
-            ctx.Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving,
-                $"SET '{WrittenSource.Of(receivers[i])}': the CAPACITY register shall not be a receiving operand "
-                + "except in a SET statement Format 14 ("
-                + ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {sole}");
+            ctx.Edition.Error(DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExcept,
+                WrittenSource.Of(receivers[i]), sole);
         }
     }
 

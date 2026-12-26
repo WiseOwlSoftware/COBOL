@@ -23,5 +23,12 @@
     "in a method definition contained in a class definition.\" (§2023:13.6.3 SR1); \"The linkage section may be",
     "specified in a program definition, function definition, method definition, program prototype definition, or",
     "function prototype definition.\" (§2023:13.7.3 SR1)."
+  ],
+  "arms": [
+    {
+      "name": "NotContain",
+      "template": "{0}: {1} shall not contain a {2} — {3} ({4})",
+      "citations": []
+    }
   ]
 }

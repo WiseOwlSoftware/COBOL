@@ -158,9 +158,8 @@ internal static class OoExpansion
             if (names.DeclaresDefinition(sk.Name, isInterface: false) || names.DeclaresDefinition(sk.Name, isInterface: true))
             {
                 using var _ = edition.At(sk.Ctx);
-                edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
-                    $"duplicate {Kind(sk)} definition '{sk.Name}' — class and interface definitions within a compilation "
-                    + $"group shall have unique names, and a class and an interface cannot share one ({ExpandsCitations.UniqueName(edition.Edition)})");
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateDefinitionClassInterfaceDefinitionsWithin, Kind(sk),
+                    sk.Name);
             }
         foreach (var e in entries)
         {
@@ -168,10 +167,8 @@ internal static class OoExpansion
             if (NamesOwnSkeleton(e) is { } clash)
             {
                 using var _ = edition.At(e);
-                edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                    $"REPOSITORY {(e.INTERFACE() is not null ? "INTERFACE" : "CLASS")} '{en}' EXPANDS: '{en}' is the "
-                    + $"name of the parameterized {Kind(clash)} definition itself, so no expansion can be created "
-                    + $"under it ({ExpandsCitations.ExpansionGround(edition.Edition)})");
+                edition.Error(DiagnosticArms.ExpandsPhraseInvalid.NameParameterizedDefinitionItselfNoExpansion,
+                    e.INTERFACE() is not null ? "INTERFACE" : "CLASS", en, Kind(clash));
                 continue;
             }
             // An actual parameter may itself be an expansion, declared in the same paragraph (§2023:12.3.8.3 SR4).
@@ -187,12 +184,10 @@ internal static class OoExpansion
                 else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.ExternalizedNames.Comparer))
                 {
                     using var _ = edition.At(e);
-                    edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                        $"REPOSITORY {Kind(x.Of)} '{x.Name}' EXPANDS {x.Of.Name} USING {ActualsOf(x)}: "
-                        + $"the externalized name '{x.Identity}' is already given to the expansion of {prior.Of.Name} USING "
-                        + $"{ActualsOf(prior)} — expansions {(SameDefinition(prior.Of, x.Of) ? "with different actual parameters" : "of different parameterized definitions")} "
-                        + $"are not the same {Kind(x.Of)} instance and shall not have the same externalized name "
-                        + $"({ExpandsCitations.Identity(edition.Edition, x.Of.IsInterface)})");
+                    edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ExternalizedNameAlreadyGivenExpansionUsing, Kind(x.Of), x.Name,
+                        x.Of.Name, ActualsOf(x), x.Identity, prior.Of.Name, ActualsOf(prior),
+                        SameDefinition(prior.Of, x.Of) ? "with different actual parameters" : "of different parameterized definitions",
+                        Kind(x.Of), ExpandsCitations.Identity(edition.Edition, x.Of.IsInterface));
                 }
             }
 
@@ -247,16 +242,13 @@ internal static class OoExpansion
                 string fn = f.GetText();
                 using var __ = edition.At(f);
                 if (usingOnce && repeated.Contains(f))
-                    edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
-                        $"{header} '{name}' USING: the parameter-name '{fn}' is written more than once — a given "
-                        + $"parameter-name shall not appear more than once in a USING clause ({rules.Repeated})");
+                    edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenMoreThanOnce, header, name, fn,
+                        rules.Repeated);
                 bool? kind = ExpansionNames.SpecifierDeclaring(repo, fn) is { } decl
                     ? decl.INTERFACE() is not null : null;
                 if (kind is null)
-                    edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
-                        $"{header} '{name}' USING: the parameter-name '{fn}' is not declared by a class-specifier or "
-                        + $"interface-specifier in the REPOSITORY paragraph of this {(isInterface ? "interface" : "class")} "
-                        + $"definition ({rules.Declared})");
+                    edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameNotDeclaredClassSpecifier, header, name, fn,
+                        isInterface ? "interface" : "class", rules.Declared);
                 kinds.Add(kind);
             }
             // §2002:11.2.3 GR5 / §2002:11.5.3 GR3: "Parameter-name-1 is the name given to the formal parameter", so at COBOL-2002
@@ -271,10 +263,8 @@ internal static class OoExpansion
                 {
                     using var __ = edition.At(t.Symbol);
                     int count = formals.Count(f => ExpansionNames.IsFormal([f], t.GetText()));
-                    edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
-                        $"{header} '{name}': the parameter-name '{t.GetText()}' is written {count} times in the USING clause, so it "
-                        + $"names {count} formal parameters and this reference identifies none of them uniquely — "
-                        + $"\"{edition.Edition.Quote(inOrderTo: true)}\" ({EditionInfo.Designated(edition.Edition.Citation())})");
+                    edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenTimesUsingClause, header, name,
+                        t.GetText(), count, edition.Edition.Quote(inOrderTo: true));
                 }
             // §2023:12.3.8.3 SR12 / SR13: a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
             // of this definition's REPOSITORY paragraph, so one its FUNCTION … INTRINSIC specifier identifies is
@@ -291,17 +281,14 @@ internal static class OoExpansion
             foreach (var w in DeclarationSlotWords(ctx).Where(w => ExpansionNames.IsFormal(formals, w.GetText())))
             {
                 using var __ = edition.At(w);
-                edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
-                    $"{header} '{name}': the parameter-name '{w.GetText()}' is written as a {SlotKind(w)} — a "
-                    + $"parameter-name may be specified within the definition only where {edition.Edition.AnObjectClassName} or an "
-                    + $"interface-name is permitted ({rules.Placement})");
+                edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterNameWrittenParameterNameMay, header, name, w.GetText(),
+                    SlotKind(w), edition.Edition.AnObjectClassName, rules.Placement);
             }
             foreach (var r in repo.Where(r => r.expandsPhrase() is not null))
             {
                 using var __ = edition.At(DeclaredWord(r));
-                edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
-                    $"{header} '{name}' is parameterized (it has a USING clause), so its REPOSITORY paragraph shall "
-                    + $"not specify the EXPANDS phrase of '{DeclaredName(r)}' ({rules.NoExpands})");
+                edition.Error(DiagnosticArms.ParameterizedDefinitionUsing.ParameterizedUsingClauseRepositoryParagraphNot, header, name,
+                    DeclaredName(r), rules.NoExpands);
             }
             // The skeleton's own END CLASS / END INTERFACE name (§2023:10.7.3 SR4 / SR6) is asked with every other end
             // marker by Validation.EndMarkerPass, over the written tree, before any expansion renames it.
@@ -312,10 +299,8 @@ internal static class OoExpansion
                 [.. repo.Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], null);
             if (names.DeclareSkeleton(new Skeleton(ctx, name, isInterface, formals, kinds, source))) published.Add(source);
             else
-                edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
-                    $"duplicate {(isInterface ? "interface" : "class")} definition '{name}' — class and interface "
-                    + "definitions within a compilation group shall have unique names, and a class and an interface cannot "
-                    + $"share one ({ExpandsCitations.UniqueName(edition.Edition)})");
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateDefinitionClassInterfaceDefinitionsWithin,
+                    isInterface ? "interface" : "class", name);
         }
 
         // The externalized name a definition or a specifier states: the AS literal, else the declared word (ISO §2023:12.3.8.4 GR2 for a
@@ -372,9 +357,7 @@ internal static class OoExpansion
             foreach (string n in actuals.Prepend(target))
                 if (ExpansionNames.SpecifierDeclaring(paragraph, n) is null)
                 {
-                    edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                        $"{where}: '{n}' is not defined by a class-specifier or interface-specifier in the same "
-                        + $"REPOSITORY paragraph ({sr})");
+                    edition.Error(DiagnosticArms.ExpandsPhraseInvalid.NotDefinedClassSpecifierInterfaceSpecifier, where, n, sr);
                     ok = false;
                 }
 
@@ -393,24 +376,22 @@ internal static class OoExpansion
                 || (names.SkeletonExternalized(identity, isInterface) ?? ImportedSkeleton(targetWord, targetSpecifier!, identity, isInterface)) is not { } sk)
             {
                 var otherKind = names.WrittenSkeleton(targetWord);   // a specifier of the other kind expands it
-                edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                    $"{where}: '{targetWritten}' is not a parameterized {(isInterface ? "interface" : "class")} of this "
-                    + "compilation group — " + (named?.Unit.ExternalizedName is not null || otherKind is null && names.DeclaresDefinition(target, isInterface)
+                edition.Error(DiagnosticArms.ExpandsPhraseInvalid.NotParameterizedCompilationGroup, where, targetWritten,
+                    isInterface ? "interface" : "class",
+                    named?.Unit.ExternalizedName is not null || otherKind is null && names.DeclaresDefinition(target, isInterface)
                         ? $"it has no USING clause, so there is no formal parameter to replace"
                         : otherKind is not null
                         ? $"it is a parameterized {Kind(otherKind)}, and "
                           + $"{(isInterface ? "an interface-specifier expands a parameterized interface" : "a class-specifier expands a parameterized class")}"
                         : targetSpecifier?.externalizedNamePhrase() is not { } targetAs ? "no definition of that name is in this compilation group"
-                        : $"its specifier names \"{StatedIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name")
-                    + $" ({gr})");
+                        : $"its specifier names \"{StatedIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name",
+                    gr);
                 return null;
             }
             if (actuals.Count != sk.Formals.Count)
             {
-                edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                    $"{where}: {actuals.Count} actual parameter(s) are supplied but '{sk.Name}' declares "
-                    + $"{sk.Formals.Count} in the USING clause of its {(isInterface ? "INTERFACE-ID" : "CLASS-ID")} "
-                    + $"paragraph — the numbers shall be the same ({gr})");
+                edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ActualParameterSuppliedDeclaresUsingClause, where, actuals.Count,
+                    sk.Name, sk.Formals.Count, isInterface ? "INTERFACE-ID" : "CLASS-ID", gr);
                 return null;
             }
             for (int i = 0; i < actuals.Count; i++)
@@ -428,21 +409,17 @@ internal static class OoExpansion
                     : importer is not null && specifier is not null ? specifier.INTERFACE() is not null : null;
                 if (actualIsInterface is null)
                 {
-                    edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                        $"{where}: the actual parameter '{a}' is " + (skeletonActual
-                            ? "itself a parameterized definition, which is a skeleton and not a class or interface "
-                              + $"({ExpandsCitations.IdentityEither(edition.Edition)}); expand it in the REPOSITORY and pass the expansion"
-                            : "not a class or interface of this compilation group")
-                        + $" ({gr})");
+                    edition.Error(skeletonActual
+                        ? DiagnosticArms.ExpandsPhraseInvalid.ActualParameterItselfParameterizedDefinitionSkeleton
+                        : DiagnosticArms.ExpandsPhraseInvalid.ActualParameterNotClassInterfaceCompilation, where, a, gr);
                     ok = false;
                 }
                 else if (sk.FormalIsInterface[i] is { } fk && fk != actualIsInterface)
                 {
-                    edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                        $"{where}: the actual parameter '{a}' is {(actualIsInterface.Value ? "an interface" : "a class")} "
-                        + $"but the formal '{sk.Formals[i].GetText()}' is declared by {(fk ? "an interface-specifier" : "a class-specifier")} "
-                        + $"in '{sk.Name}' — replacing the formal by the actual ({gr}) would write "
-                        + $"{(fk ? "an interface-specifier" : "a class-specifier")} naming {(actualIsInterface.Value ? "an interface" : "a class")}");
+                    edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ActualParameterFormalDeclaredReplacingFormal, where, a,
+                        actualIsInterface.Value ? "an interface" : "a class", sk.Formals[i].GetText(),
+                        fk ? "an interface-specifier" : "a class-specifier", sk.Name, gr,
+                        fk ? "an interface-specifier" : "a class-specifier", actualIsInterface.Value ? "an interface" : "a class");
                     ok = false;
                 }
             }
@@ -470,10 +447,9 @@ internal static class OoExpansion
                 : unit?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault(d => d.classIdParagraph().ooParameterName().Length > 0);
             if (definition is null)
             {
-                edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                    $"REPOSITORY {(isInterface ? "INTERFACE" : "CLASS")} '{WrittenSource.Of(targetWord)}': the parameterized {(isInterface ? "interface" : "class")} '{identity}' that "
-                    + $"'{found.From.AssemblyFile}' publishes does not parse from the source it recorded, so it cannot be expanded: recompile that "
-                    + $"assembly ({ExpandsCitations.ExpansionEither(edition.Edition)})");
+                edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ParameterizedPublishesDoesNotParseFrom,
+                    isInterface ? "INTERFACE" : "CLASS", WrittenSource.Of(targetWord), isInterface ? "interface" : "class", identity,
+                    found.From.AssemblyFile);
                 return null;
             }
             var formals = definition is Core.ClassDefinitionContext cd ? cd.classIdParagraph().ooParameterName() : ((Core.InterfaceDefinitionContext)definition).ooParameterName();
@@ -489,10 +465,8 @@ internal static class OoExpansion
         void ReparseFailed(Expansion x)
         {
             using var _ = edition.At(x.Of.Ctx);
-            edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                $"the expansion '{x.Name}' of {x.Of.Name} USING {string.Join(" ", x.Actuals)} does not parse once its "
-                + $"formal parameters are replaced ({ExpandsCitations.ExpansionEither(edition.Edition)}) — an actual parameter's spelling is not "
-                + "usable in every position its formal occupies");
+            edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ExpansionUsingDoesNotParseOnce, x.Name, x.Of.Name,
+                string.Join(" ", x.Actuals));
         }
 
         Skeleton? EnclosingSkeleton(RuleContext e)

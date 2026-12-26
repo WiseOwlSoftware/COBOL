@@ -8,10 +8,26 @@
     "integral number of bytes.\" Adjacent same-level USAGE BIT items share a byte (§2023:8.5.1.6.3), so a range of ",
     "bit items can describe a fractional number of bytes."
   ],
-  "citation": "ISO §2023:13.18.45.3 SR10",
   "no1985Rule": "Only USAGE BIT items (construct gate boolean-data-2002) can make a RENAMES area fractional; the 1985 RENAMES syntax rules bound the area only by its ends (§1985:VI.5.11.3 SR8) and state no integral-byte rule.",
   "doc": [
     "COBOL2562 — a RENAMES … THROUGH area is not a whole number of bytes. Reachable",
     "only through USAGE BIT items, which §2023:8.5.1.6.3 packs into shared bytes; measured on <c>BitLayout</c>."
+  ],
+  "arms": [
+    {
+      "name": "AreaAreaDescribedDataName2",
+      "template": [
+        "'{0}' RENAMES {1} THRU {2}: the area is {3}; the area described by data-name-2 THROUGH data-name-3 shall define an ",
+        "integral number of bytes ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.43.2 SR9",
+          "later": "§2023:13.18.45.3 SR10",
+          "y2002": "§2002:13.16.43.2 SR9",
+          "y2014": "§2014:13.18.45.2 SR10"
+        }
+      ]
+    }
   ]
 }

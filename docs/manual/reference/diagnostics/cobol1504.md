@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-function-form-invalid`
-- **Rule:** ISO [§2023:8.4.3.2.3](../../../standard/2023/clause-8-4/#8-4-3-2-3); [§2023:15](../../../standard/2023/clause-15/#15) (the general format of each function)
+- **Rule:** ISO [§2023:5.2.6.2](../../../standard/2023/clause-5/#5-2-6-2) / [§2023:8.4.3.2.3](../../../standard/2023/clause-8-4/#8-4-3-2-3); [§2023:15](../../../standard/2023/clause-15/#15) (the general format of each function)
 - **At `--std 85`:** [§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1) / [§1989:A.2.19.1](../../../standard/1985/amendment-1/#a-2-19-1) / [§1989:A.2.30.2](../../../standard/1985/amendment-1/#a-2-30-2)
 
 The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or the keyword phrases (LEADING, TRAILING, ANYCASE, LOCALE, PHYSICAL, START AFTER, FIRST, LAST, the CONVERT, MODULE-NAME and SUBSTITUTE keywords) are repeated, misplaced or exclusive of each other. Each function's general format is the .2 subclause of its own clause of §15.

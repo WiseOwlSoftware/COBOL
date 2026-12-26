@@ -14,11 +14,24 @@
     "makes a keyless connector reachable under the keyed access rules: with no NEXT implied (§2023:14.9.30.3 ",
     "SR8/SR9), §2023:14.9.30.4 GR19 reads the file as a Format-2 random read on a file that has no keys."
   ],
-  "citation": "ISO §2023:12.4.5.5.2 SR2",
   "rule1985": "§1985:VII.2.4.2",
   "doc": [
     "COBOL1858 — §2023:12.4.5.5.2 SR2, the ACCESS MODE clause's own organization rule, checked on the",
     "FILE CONTROL ENTRY. One descriptor, not one per phrase: DYNAMIC and RANDOM are two",
     "spellings of a single prohibition and the message names the one that was written."
+  ],
+  "arms": [
+    {
+      "name": "AccessModeMayNotSpecifiedSequential",
+      "template": "file '{0}': ACCESS MODE IS {1} may not be specified for a sequential file — this entry's organization is {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone",
+          "later": "§2023:12.4.5.5.2 SR2",
+          "y2002": "§2002:12.3.4.4.2 SR2",
+          "y2014": "§2014:12.4.4.4.2 SR2"
+        }
+      ]
+    }
   ]
 }

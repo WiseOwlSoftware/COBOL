@@ -42,9 +42,8 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
         // HERE, not in OperandOf: every other verb legitimately needs the temp→operand mapping.
         if (f.Place.Item.IsCompilerTemp)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: argument-1 is a FUNCTION RESULT, and "
-                + $"{AlgebraicRule(sig, 1)} admits a data item and \"shall not be an integer function or numeric "
-                + "function\" — name the data item whose description defines the range instead");
+            ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentDataItemRule.Argument1FunctionResultAdmitsData, sig.Name,
+                AlgebraicRule(sig, 1));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} function argument");
         }
         // §2023:15.83.3 AR1: SMALLEST admits ONLY category numeric; HIGHEST/LOWEST also admit numeric-edited.
@@ -74,23 +73,21 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
             // COBOL-2014's alone: those usages arrive with it, and COBOL-2023 has neither the rule nor ARITHMETIC IS STANDARD.
             if (ctx.ArithmeticIsStandard && ctx.Edition.Edition.AlgebraicLimitsBarStandardFloats && (stdBinaryUsage || stdDecimalUsage))
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under ARITHMETIC IS STANDARD argument-1 shall not be "
-                    + "a data item whose data description entry specifies FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or "
-                    + $"FLOAT-DECIMAL-34 (ISO {(sig.Id == IntrinsicFunction.HighestAlgebraic ? "§2014:15.39.2 AR2" : "§2014:15.54.2 AR2")})");
+                ctx.Edition.Error(sig.Id == IntrinsicFunction.HighestAlgebraic
+                    ? DiagnosticArms.IntrinsicArgumentDataItemRule.UnderArithmeticStandardArgument1Not
+                    : DiagnosticArms.IntrinsicArgumentDataItemRule.UnderArithmeticStandardArgument1NotData, sig.Name);
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
             if (ctx.Options.Arithmetic == ArithmeticMode.StandardDecimal && stdBinaryUsage)
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under STANDARD-DECIMAL arithmetic "
-                    + "argument-1 shall not specify a standard binary floating-point usage "
-                    + $"({AlgebraicRule(sig, 2)})");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentDataItemRule.UnderStandardDecimalArithmeticArgument1, sig.Name,
+                    AlgebraicRule(sig, 2));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
             if (ctx.Options.Arithmetic == ArithmeticMode.StandardBinary && stdDecimalUsage)
             {
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under STANDARD-BINARY arithmetic "
-                    + "argument-1 shall not specify a standard decimal floating-point usage "
-                    + $"({AlgebraicRule(sig, 3)})");
+                ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentDataItemRule.UnderStandardBinaryArithmeticArgument1, sig.Name,
+                    AlgebraicRule(sig, 3));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
             // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
@@ -143,11 +140,9 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
         if (AlgebraicEntryOutOfRange(sig, pic, r) is { } beyond)
         {
-            ctx.Edition.Error(DiagnosticCatalog.AlgebraicFloatEditedRange, $"FUNCTION {sig.Name}: argument-1's "
-                + (pic.IsFloatEdited ? $"picture {pic.EditMask}" : "usage") + $" describes the value {beyond}, outside the "
-                + $"{ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry shall be such that it passes "
-                + $"an IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
-                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
+            ctx.Edition.Error(DiagnosticArms.AlgebraicFloatEditedRange.Argument1DescribesValueOutsideIntermediate, sig.Name,
+                pic.IsFloatEdited ? $"picture {pic.EditMask}" : "usage", beyond, ArithmeticModes.IntermediateName(ctx.Options.Arithmetic),
+                AlgebraicRangeRule(sig));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point argument");
         }
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
@@ -185,9 +180,7 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
     private BoundExpr AlgebraicArgError(IntrinsicSig sig)
     {
         string cat = sig.Id == IntrinsicFunction.SmallestAlgebraic ? "category numeric" : "category numeric or numeric-edited";
-        ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name} argument-1 shall be a {cat} DATA ITEM — not a "
-            + "literal, an arithmetic expression, a group item, a reference-modified item, an index, or another "
-            + $"function ({AlgebraicRule(sig, 1)})");
+        ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentDataItemRule.FunctionArgument1DataItemNot, sig.Name, cat, AlgebraicRule(sig, 1));
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
     }
 

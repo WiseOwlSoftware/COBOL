@@ -9,10 +9,26 @@
     "file-name shall not be specified in imperative-statement-1 in an exception-checking PERFORM ",
     "statement.\""
   ],
-  "citation": "ISO §2023:14.9.10.3 SR4",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1613 — §2023:14.9.10.3 SR4: a DELETE FILE naming more than one file-name in imperative-statement-1",
     "of an exception-checking PERFORM."
+  ],
+  "arms": [
+    {
+      "name": "DeleteFileNamingMoreThanOne",
+      "template": [
+        "a DELETE FILE naming more than one file-name shall not appear in imperative-statement-1 of an exception-checking ",
+        "PERFORM ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.10.3 SR4",
+          "later": "§2023:14.9.10.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

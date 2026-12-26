@@ -206,8 +206,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // CORRESPONDING test above, so what remains here is a defensive arm over the one printed receiving
         // shape, and it must not claim an unimplemented feature that this binder in fact implements.
         if (move.sendingOperand() is not { } send || move.moveReceivingPhrase() is not { } targets)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{WrittenSource.Of(move)}': Format 1 prints one sending operand and "
-                + $"TO identifier-2 … ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2", "§2023:14.9.25.2", y2002: "§2002:14.8.24.1", y2014: "§2014:14.9.24.1")})");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.Format1PrintsOneSendingOperand,
+                WrittenSource.Of(move));
         BoundOperand source = host.SendingId.Bind(send, "MOVE source");
         // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 SR7's five index-name
         // contexts — the same judgment the SR1 arm below applies to class-index DATA ITEMS (COBOL0809).
@@ -495,9 +495,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // (§2014:14.9.33.2 SR7 / SR8, §2023:14.9.35.3 SR8 / SR9).
         if (rules.IntrinsicOnlyBefore2014 && !ctx.Edition.Edition.FromPhraseRuleReachesEveryFunction && host.Intrinsic.SignatureOf(functionName) is not null)
             return true;
-        ctx.Edition.Error(DiagnosticCatalog.FromPhraseFunctionClass,
-            $"{rules.Statement} {WrittenSource.Of(send)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "
-            + $"category {category}");
+        ctx.Edition.Error(DiagnosticArms.FromPhraseFunctionClass.FunctionResultCategory, rules.Statement, WrittenSource.Of(send),
+            functionRule.At(ctx.Edition.DialectLevel, file.Organization), category);
         return false;
     }
 
@@ -534,8 +533,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // rules row rather than applied to every verb. The compiler already owns the predicate — it is the same
         // BoundStringLiteral test ControlFlowBinder applies to the STOP RUN / GOBACK status literal. ──
         if (rules.ZeroLengthLiteralRuleCite is { } zlCite && source is BoundStringLiteral { IsZeroLength: true })
-            ctx.Edition.Error(DiagnosticCatalog.FromPhraseZeroLengthLiteral,
-                $"{rules.Statement}: {zlCite.At(ctx.Edition.DialectLevel, file.Organization)}");
+            ctx.Edition.Error(DiagnosticArms.FromPhraseZeroLengthLiteral.FromPhrase, rules.Statement,
+                zlCite.At(ctx.Edition.DialectLevel, file.Organization));
 
         return BindMoveOf(source, [record], rules.PhraseAt(ctx.Edition.DialectLevel, file.Organization));
     }
@@ -569,9 +568,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         sending = null;
         if (from?.sendingOperand() is not { } send)
         {
-            ctx.Edition.Error(DiagnosticCatalog.FilePhraseRequiresFrom,
-                $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.DisplayName}' has no FROM phrase "
-                + $"({rules.FilePhrase!.From.At(ctx.Edition.DialectLevel, file.Organization)})");
+            ctx.Edition.Error(DiagnosticArms.FilePhraseRequiresFrom.FileName1NoFromPhrase, rules.Statement[..^" FROM".Length],
+                file.DisplayName, rules.FilePhrase!.From.At(ctx.Edition.DialectLevel, file.Organization));
             return null;
         }
         BoundOperand source = host.SendingId.Bind(send, rules.Statement, out var functionName);
@@ -581,25 +579,21 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // literal-1 "shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant".
         if (source is BoundNumericLiteral { FunctionValue: false } or BoundFigurative or BoundAllLiteral or BoundPredefinedNull)
         {
-            ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {WrittenSource.Of(send)}: literal-1 shall be an alphanumeric, boolean, or national literal and "
-                + $"shall not be a figurative constant ({rules.FilePhrase!.Literal.At(ctx.Edition.DialectLevel, file.Organization)})");
+            ctx.Edition.Error(DiagnosticArms.FilePhraseOperand.Literal1AlphanumericBooleanNationalLiteral, rules.Statement,
+                WrittenSource.Of(send), rules.FilePhrase!.Literal.At(ctx.Edition.DialectLevel, file.Organization));
             return null;
         }
         // identifier-1 "shall not contain a data item described with a USAGE OBJECT REFERENCE clause" (SR8, SR12): asked before
         // the class check below, which would refuse an object-class item as no MOVE sender and so name the other rule.
         if (source is BoundFieldOperand { Place: var described } && ItemCategory.HoldsObjectReference(described.Item))
         {
-            ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {WrittenSource.Of(send)}: the description of identifier-1, including its subordinate data "
-                + $"items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause "
-                + $"({rules.FilePhrase!.ObjectReference.At(ctx.Edition.DialectLevel, file.Organization)})");
+            ctx.Edition.Error(DiagnosticArms.FilePhraseOperand.DescriptionIdentifier1IncludingSubordinateData, rules.Statement,
+                WrittenSource.Of(send), rules.FilePhrase!.ObjectReference.At(ctx.Edition.DialectLevel, file.Organization));
             return null;
         }
         if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
         {
-            ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
-                $"{classRefusal} — {rules.Statement}: identifier-1 shall be valid as a sending operand in a MOVE statement");
+            ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.Identifier1ValidSendingOperandMove, classRefusal, rules.Statement);
             return null;
         }
         if (source is BoundFieldOperand { Place: var sender })
@@ -616,9 +610,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
             _ => host.SendingValue.Materialize(source, "filefrom"),
         };
         if (held is null)
-            ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {WrittenSource.Of(send)}: this operand has no description the implicit record can take "
-                + $"({rules.MoveRule.At(ctx.Edition.DialectLevel, file.Organization)})");
+            ctx.Edition.Error(DiagnosticArms.FilePhraseOperand.OperandNoDescriptionImplicitRecordCan, rules.Statement,
+                WrittenSource.Of(send), rules.MoveRule.At(ctx.Edition.DialectLevel, file.Organization));
         return held;
     }
 
@@ -697,16 +690,19 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // Y=[WiseOwl.Cobol] (the CLR carrier's type name) into an alphanumeric item, and `MOVE NULL TO P` would reach
         // Roslyn and surface CS0029 about generated C#. One rule, one core, asked of both positions.
         if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
-            ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed, classRefusal
-                + (source is BoundFieldOperand sIdx
-                    // A compiler temporary is named by the identifier it stands for (DataItem.WrittenName), or by what it is.
-                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) && sIdx.Place.Item.WrittenName is null ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
-                      + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)
-                    : ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)));
+        {
+            string via = ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf);
+            if (source is BoundFieldOperand sIdx)
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.SendingItem, classRefusal,
+                    SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) && sIdx.Place.Item.WrittenName is null ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName,
+                    via);
+            else
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.Sending, classRefusal, via);
+        }
         foreach (var t in targets)
             if (MoveTable16.ReceiverClassRefusal(t, ctx.Edition.Edition) is { } recvRefusal)
-                ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
-                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.DisplayName)}");
+                ctx.Edition.Error(DiagnosticArms.MoveOperandClassNotAllowed.Receiving, recvRefusal,
+                    ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.DisplayName));
 
         // (The §2023:14.9.25.3 SR5 EDITION gates — MoveAllDigitIntegerObsolete2023 / MoveQuoteNumericObsolete2014 /
         // MoveAlphanumericFigurativeRemoved2023 — live in the post-bind VersionConformancePass,
@@ -806,8 +802,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         {
             case MoveRule.StrongGroup:
                 // StrongGroup is keyed on a strongly-typed group RECEIVER, which is always a plain data item.
-                ctx.Edition.Error(DiagnosticCatalog.StrongMoveMismatch, "MOVE to strongly-typed group "
-                    + $"'{receiverItem!.DisplayName}': {refusal.Reason}{ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)}");
+                ctx.Edition.Error(DiagnosticArms.StrongMoveMismatch.MoveStronglyTypedGroup, receiverItem!.DisplayName, refusal.Reason,
+                    ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
                 break;
             case MoveRule.VariableLength:
             {
@@ -815,14 +811,12 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
                 var vl = receiverItem is not null && VariableLengthCompatibility.IsVariableLength(receiverItem)
                     ? receiverItem : MoveTable16.OperandItem(source)!;
                     using var atGroup = ctx.Edition.On(ReferenceEquals(vl, receiverItem) ? null : source);
-                ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
-                    $"MOVE involving the variable-length group '{vl.DisplayName}': {refusal.Reason} — "
-                    + "ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9") + " requires the two groups to be compatible as specified in " + ctx.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ""
-                    + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
+                ctx.Edition.Error(DiagnosticArms.MoveVariableLengthIncompatible.RequiresTwoGroupsCompatibleSpecified, vl.DisplayName,
+                    refusal.Reason, ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
                 break;
             }
             case MoveRule.SourceShape:
-                ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal.Reason}");
+                ctx.Edition.Error(DiagnosticArms.MoveShapeInvalid.SourceShape, where, refusal.Reason);
                 break;
             // Table 16 has no row for a sender of a class SR1 bars, which MoveOperandClassChecks has refused.
             case var _ when MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is not null:
@@ -850,18 +844,13 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
             && MoveValidity.Table16Refusal(Table16Operand.Lenient(senderPos, senderIsFunction, senderIsView).Heading,
                 Table16Operand.Lenient(receiverPos, false, receiverIsView).Heading,
                 MoveTable16.CitationsOf(ctx.Edition.Edition)) is null)   // only the verdict is read: no reason is shown
-            ctx.Edition.Warning(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal}; accepted under --permissive "
-                + (senderIsFunction ? "as the function's literal text (a NUMERIC-typed function is the Noninteger sender, "
-                                      + ctx.Edition.Edition.Cite("§1989:A.2.3", "ISO §2023:15.2 GR4", y2002: "ISO §2002:15.1 GR4", y2014: "ISO §2014:15.2 GR4") + ")"
-                                    : "reading the reference-modified view as plain alphanumeric ("
-                                      + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6") + " keeps it alphabetic)"));
+            ctx.Edition.Warning(senderIsFunction
+                ? DiagnosticArms.MoveShapeInvalid.AcceptedUnderPermissiveFunctionLiteralText
+                : DiagnosticArms.MoveShapeInvalid.AcceptedUnderPermissiveReadingReferenceModified, where, refusal);
         else
-            ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: MOVE is invalid — {refusal}"
-                + (senderIsFunction && senderPos is { Category: PicCategory.Numeric, IsNonInteger: true }
-                    ? " (a NUMERIC-typed function is the Noninteger sender, "
-                      + ctx.Edition.Edition.Cite("§1989:A.2.3", "§2023:15.2 GR4 / §2023:8.4.3.2.3 SR11", y2002: "§2002:15.1 GR4 / §2002:8.4.2.2.2 SR9", y2014: "§2014:15.2 GR4 / §2014:8.4.2.2.2 SR11")
-                      + "; an INTEGER function moves to a character receiver; --permissive accepts this as the function's literal text)"
-                    : ""));
+            ctx.Edition.Error(senderIsFunction && senderPos is { Category: PicCategory.Numeric, IsNonInteger: true }
+                ? DiagnosticArms.MoveShapeInvalid.MoveInvalidNumericTypedFunctionNoninteger
+                : DiagnosticArms.MoveShapeInvalid.MoveInvalid, where, refusal);
     }
 
 

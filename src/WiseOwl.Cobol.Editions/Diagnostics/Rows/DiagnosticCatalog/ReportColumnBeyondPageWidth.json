@@ -9,7 +9,6 @@
     "or, when that is omitted, 999 (§2023:13.18.39.4 GR5). Lower the column, or widen the page with ",
     "`PAGE … integer-2 COLUMNS`."
   ],
-  "citation": "ISO §2023:13.18.14.3 SR6",
   "no1985Rule": [
     "ANSI X3.23-1985 gives a report no page width: its PAGE clause (§1985:XIII.3.8) states the page's length in lines ",
     "and its COLUMN NUMBER clause (§1985:XIII.3.11) bounds no column, so there is no 1985 rule to cite; the width ",
@@ -20,5 +19,37 @@
     "integer-1 nor integer-2 shall exceed the page width.\" The page width is the PAGE clause's integer-2, or 999",
     "when it is omitted (§2023:13.18.39.4 GR5). The run-time twin for a printed item whose FINAL column passes the",
     "width is EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5)."
+  ],
+  "arms": [
+    {
+      "name": "ColumnClauseExceedsPageWidth",
+      "template": "RD '{0}' entry '{1}': the COLUMN clause's {2} {3} exceeds the page width {4} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.14.2 SR6",
+          "later": "§2023:13.18.14.3 SR6",
+          "y2002": "§2002:13.16.14.2 SR6",
+          "y2014": "§2014:13.18.14.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "ColumnClauseExceedsPageWidthAssumed",
+      "template": "RD '{0}' entry '{1}': the COLUMN clause's {2} {3} exceeds the page width {4} (assumed 999, {cite0}) ({rule1})",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.37.3 GR5",
+          "later": "§2023:13.18.39.4 GR5",
+          "y2002": "§2002:13.16.37.3 GR5",
+          "y2014": "§2014:13.18.39.3 GR5"
+        },
+        {
+          "y1985": "§2002:13.16.14.2 SR6",
+          "later": "§2023:13.18.14.3 SR6",
+          "y2002": "§2002:13.16.14.2 SR6",
+          "y2014": "§2014:13.18.14.2 SR6"
+        }
+      ]
+    }
   ]
 }

@@ -8,7 +8,73 @@
     "decimal128; §2023:13.18.60.4 GR16, GR17, GR18) is a processor-dependent language element (Annex A.3 items 17 and 19, ",
     "§2023:4.2.6) that this implementation does not support: .NET provides no such IEEE 754 type."
   ],
-  "citation": "ISO §2023:4.2.6 / Annex A.3 items 17, 19 / §2023:13.18.60.4 GR16-GR18",
+  "citation": "ISO §2023:4.2.6 / Annex A.3 items 17, 19",
   "no1985Reason": "No1985Float",
-  "doc": "COBOL1564 — float usage unsupported."
+  "doc": "COBOL1564 — float usage unsupported.",
+  "arms": [
+    {
+      "name": "UsageFloatBinary128Binary128Processor",
+      "template": [
+        "{0}: USAGE FLOAT-BINARY-128 ({1} binary128, ISO {cite0}) is a processor-dependent language element not supported by ",
+        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed ",
+        "approximation would be non-conforming"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.60.3 GR15",
+          "later": "§2023:13.18.60.4 GR16",
+          "y2002": "§2014:13.18.60.3 GR15",
+          "y2014": "§2014:13.18.60.3 GR15"
+        },
+        {
+          "y1985": "Annex A.3 item 11",
+          "later": "Annex A.3 item 17",
+          "y2002": "Annex A.3 item 11",
+          "y2014": "Annex A.3 item 11"
+        }
+      ]
+    },
+    {
+      "name": "UsageFloatDecimal16Decimal64Processor",
+      "template": [
+        "{0}: USAGE FLOAT-DECIMAL-16 ({1} decimal64, ISO {cite0}) is a processor-dependent language element not supported by ",
+        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.60.3 GR16",
+          "later": "§2023:13.18.60.4 GR17",
+          "y2002": "§2014:13.18.60.3 GR16",
+          "y2014": "§2014:13.18.60.3 GR16"
+        },
+        {
+          "y1985": "Annex A.3 item 13",
+          "later": "Annex A.3 item 19",
+          "y2002": "Annex A.3 item 13",
+          "y2014": "Annex A.3 item 13"
+        }
+      ]
+    },
+    {
+      "name": "UsageFloatDecimal34Decimal128Processor",
+      "template": [
+        "{0}: USAGE FLOAT-DECIMAL-34 ({1} decimal128, ISO {cite0}) is a processor-dependent language element not supported by ",
+        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.60.3 GR17",
+          "later": "§2023:13.18.60.4 GR18",
+          "y2002": "§2014:13.18.60.3 GR17",
+          "y2014": "§2014:13.18.60.3 GR17"
+        },
+        {
+          "y1985": "Annex A.3 item 13",
+          "later": "Annex A.3 item 19",
+          "y2002": "Annex A.3 item 13",
+          "y2014": "Annex A.3 item 13"
+        }
+      ]
+    }
+  ]
 }

@@ -9,7 +9,60 @@
     "be specified in the SPECIAL-NAMES paragraph of the environment division and shall be associated with an ",
     "implementor-defined device-name\"; DISPLAY's syntax rules say the same."
   ],
-  "citation": "ISO §2023:14.9.1.3 SR2; §2023:14.9.11.3 SR2; §2023:12.3.7.3 SR5, SR6; §2023:12.3.7.2",
+  "citation": "ISO §2023:14.9.1.3 SR2 / §2023:14.9.11.3 SR2 / §2023:12.3.7.3 SR5, SR6",
   "rule1985": "§1985:VI.4.5.3 SR1 / §1985:VI.6.10.3 SR1 / §1985:VI.6.5.3 SR1",
-  "doc": "COBOL0817 — mnemonic name not device."
+  "doc": "COBOL0817 — mnemonic name not device.",
+  "arms": [
+    {
+      "name": "NotMnemonicNameDeclaredSpecialNames",
+      "template": "{0} '{1}': not a mnemonic-name declared in SPECIAL-NAMES ({rule0})",
+      "citations": [
+        {
+          "y1985": "{2} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device",
+          "later": "{3} — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'",
+          "y2002": "{3} — mnemonic-name-1 shall be associated with a hardware device, §2002:12.2.6.1 'device-name-1 IS mnemonic-name-3'",
+          "y2014": "{3} — mnemonic-name-1 shall be associated with an implementor device-name, §2014:12.3.6.1 'device-name-1 IS mnemonic-name-3'"
+        }
+      ]
+    },
+    {
+      "name": "MnemonicNameNotDeviceNameMay",
+      "template": [
+        "{0} '{1}': '{1}' is the mnemonic-name of the {2} '{3}', not of a device-name, and may be specified only in the SET ",
+        "statement ({cite0}; {5})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.3 SR1",
+          "later": "{4} SR5",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "MnemonicNameNotDeviceNameMayNot",
+      "template": "{0} '{1}': '{1}' is the mnemonic-name of the {2} '{3}', not of a device-name{cite0}",
+      "citations": [
+        {
+          "y1985": " ({4} — mnemonic-name-1 shall be associated with a hardware device)",
+          "later": ", and may not be specified in the {5} statement ({6} SR6; {7})",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "DeviceNotAvailableDeviceNamesTheir",
+      "template": "{0} '{1}': device '{2}' is not {3} ({rule0}: {7})",
+      "citations": [
+        {
+          "y1985": "{4}; the available device-names and their capabilities are this implementation's specification of the hardware devices",
+          "later": "{5}; the available device-names and their capabilities are this implementation's {6}.3 SR7/SR8 specification",
+          "y2002": "{5}; the available device-names and their capabilities are this implementation's {6}.2 SR7/SR8 specification",
+          "y2014": "{5}; the available device-names and their capabilities are this implementation's {6}.2 SR7/SR8 specification"
+        }
+      ]
+    }
+  ]
 }

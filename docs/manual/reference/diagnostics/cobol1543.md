@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `function-keyword-or-argument-list-form`
-- **Rule:** ISO [§2023:8.4.3.2.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2), SR6, SR8
+- **Rule:** ISO [§2023:8.4.3.2.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2), SR6, SR8 / [§2023:8.4.2.3.3 SR2](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr2)
 - **At `--std 85`:** [§1985:IV.4.3.8.2.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr1) / [§1985:IV.4.3.8.3.2](../../../standard/1985/section-iv/#iv-4-3-8-3-2) / [§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1)
 
 A function reference breaks a rule of [§2023:8.4.3.2.3](../../../standard/2023/clause-8-4/#8-4-3-2-3): SR2 the word FUNCTION may be omitted only for an intrinsic or prototype the REPOSITORY paragraph names; SR6 "If a function's definition permits arguments and a left parenthesis immediately follows function-prototype-name-1 or intrinsic-function-name-1, the left parenthesis is always treated as the left parenthesis of that function's arguments."; SR8 "Argument-1 shall be an identifier, a literal, a boolean expression, or an arithmetic expression."

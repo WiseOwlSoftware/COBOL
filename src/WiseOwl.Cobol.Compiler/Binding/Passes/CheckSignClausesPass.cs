@@ -45,15 +45,15 @@ internal sealed class CheckSignClausesPass : IBindPass
         foreach (var item in binder.Forests.ConformanceForest())
         {
             if (!item.Writes(DataClauseKind.Sign) || item is { IsGroup: false, IsUndescribed: true }) continue;
-            string? defect = item.IsGroup
-                ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
-                : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
+            string where = $"data item '{item.DisplayName}'";
+            DiagnosticMessage? defect = item.IsGroup
+                ? SignClauseGroupDefect(where, ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
+                : ClauseSubjectRules.SignClauseElementaryDefect(where, item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
                     reportGroup: false);
             if (defect is not null)
             {
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.SignClauseSubject,
-                    $"data item '{item.DisplayName}': {defect}");
+                binder.Edition.Error(defect);
                 item.OwnSign = null;
                 item.DescriptionRefused |= !item.IsGroup;   // the clause and the PICTURE or usage contradict each other
             }
@@ -106,11 +106,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     }
 
     /// <summary>SR1's group bullet — null when <paramref name="kinds"/> is one it admits.</summary>
-    private static string? SignClauseGroupDefect(GroupKinds kinds, EditionInfo edition) =>
+    private static DiagnosticMessage? SignClauseGroupDefect(string where, GroupKinds kinds, EditionInfo edition) =>
         (kinds & SignClauseGroupKinds) != 0 ? null
-            : "the SIGN clause may be specified for a group item only when it is an alphanumeric group item, "
-              + $"national group item, or strongly-typed group item ({edition.CiteRule("§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1",
-                  y2002: "§2002:13.16.50.2 SR1",
-                  y2014: "§2014:13.18.52.2 SR1")}) — this entry is one of the "
-              + $"{ItemCategory.Spell(kinds)}";
+            : DiagnosticArms.SignClauseSubject.SignClauseMaySpecifiedGroupItem.With(where, ItemCategory.Spell(kinds));
 }

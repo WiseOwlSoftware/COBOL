@@ -297,6 +297,7 @@ ends, so the program opens it to read the result.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2700](../../../../reference/diagnostics/cobol2700/) (error): A SORT or MERGE statement appears where its syntax rules do not allow it.
 - [COBOL6815](../../../../reference/diagnostics/cobol6815/) (error): A MERGE statement names two files that one MULTIPLE FILE TAPE clause places on the same multiple file reel.
+- [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not…
 <!-- /generated:diagnostics -->
 
 ## Proven by

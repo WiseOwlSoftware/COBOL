@@ -156,10 +156,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             if (reference.SubscriptGroup is { } sub && sub.Start.TokenIndex > terminal!.Stop.TokenIndex)
             {
                 if (refs.ReportOnce(reference))
-                    data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                        $"'{reference.Text}': a subscript is written on the object property '{name}' OF "
-                        + $"'{objWritten}', which is no table element, so no subscript may be written on it "
-                        + "(ISO §2023:8.4.2.3.3 SR2; §2023:8.4.3.9.3 SR5)");
+                    data.Edition.Error(DiagnosticArms.SubscriptOnNonTableItem.SubscriptWrittenObjectPropertyNoTable, reference.Text, name,
+                        objWritten);
                 return (null, Refusal());
             }
             // `name OF SUPER` with a class-name is the qualified SUPER (§2023:8.4.3.8.2) written as an operand: §2023:8.4.3.8.3 SR3
@@ -167,9 +165,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             if (terminal!.SUPER() is not null && reference.Head is { } head && IsClassName(reference.Node, head))
             {
                 if (refs.ReportOnce(reference))
-                    data.Edition.Error(DiagnosticCatalog.SuperPosition,
-                        $"'{reference.Text}' is written as an operand: SUPER may be specified only as the object "
-                        + "in an object-property identifier or as the object used to invoke a method (ISO §2023:8.4.3.8.3 SR3)");
+                    data.Edition.Error(DiagnosticArms.SuperPosition.SuperMaySpecifiedOnlyObjectObject, reference.Text);
                 return (null, Refusal());
             }
             if (BindPropertyObject(terminal, null) is not { } bound)
@@ -208,9 +204,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 // qualification): its own answer stands.
                 if (refs.Resolve(identifier3) is { Place: null } unidentified) return (null, unidentified);
                 if (refs.ReportOnce(reference))
-                    data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                        $"the object-property reference '{name}' OF '{objWritten}': '{objWritten}' is not an object reference, and the object "
-                        + "of a property shall be one (ISO §2023:8.4.3.9.3 SR2)");
+                    data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.NotObjectReferenceObjectPropertyOne, name, objWritten);
                 return (null, Refusal());
             }
             // The roster is identifier-3's description AS RESOLVED: for a view of a qualified item (`A OF G AS C`) that
@@ -292,17 +286,14 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         if (objRef is not null && reference.FirstQualifierByIn)
         {
             if (refs.ReportOnce(reference))
-                data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                    $"'{reference.Text}': an object property is written '{name} OF {objWritten}'. Its general format prints OF ("
-                    + $"{data.Edition.Edition.CiteFrom2002("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", y2014: "§2014:8.4.2.9.1")}), and IN is another word for OF "
-                    + $"only in a qualified name ({data.Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR3", "§2023:8.4.2.2.3 SR3", y2014: "§2014:8.4.1.1.2 SR3")})");
+                data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyWrittenGeneralFormatPrints, reference.Text,
+                    name, objWritten);
             return (null, Refusal());
         }
 
         if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
-            data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
-                $"the object-property reference '{name}' OF '{objWritten}' requires a PROPERTY specifier in the "
-                + $"REPOSITORY paragraph ({data.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR1", "§2023:8.4.3.9.3 SR1", y2002: "§2002:8.4.2.9.2 SR1", y2014: "§2014:8.4.2.9.2 SR1")}; {data.Edition.Edition.Cite("§2023:12.3.8", "§2023:12.3.8", y2002: "§2002:12.2.7", y2014: "§2014:12.3.7")})");
+            data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyReferenceRequiresPropertySpecifier, name,
+                objWritten);
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
@@ -360,9 +351,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             // §2023:8.4.3.9.3 SR2: "Identifier-1 shall be an object reference; neither a universal object reference nor the
             // predefined object reference NULL shall be specified."
             if (!refs.Probing)
-                data.Edition.Error(DiagnosticCatalog.PropertyObject,
-                    $"the object-property reference '{name}' OF '{objWritten}': its object shall not be a universal "
-                    + "object reference (ISO §2023:8.4.3.9.3 SR2)");
+                data.Edition.Error(DiagnosticArms.PropertyObject.ObjectNotUniversalObjectReference, name, objWritten);
             return null;
         }
         if (described.Kind is ObjectRefKind.Interface)

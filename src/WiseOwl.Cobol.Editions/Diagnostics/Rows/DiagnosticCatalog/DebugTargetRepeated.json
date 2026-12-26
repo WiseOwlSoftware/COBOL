@@ -9,6 +9,67 @@
     "one USE FOR DEBUGGING statement and may appear only once in that statement\"), so each debugging section ",
     "has its own targets and a statement never runs two sections for one operand."
   ],
-  "citation": "§1985:XV.3.2.3 SR6",
-  "comment": "A data-name, cd-name, file-name or procedure-name debug operand is named once (X3.23-1985 USE FOR DEBUGGING syntax rule 6)."
+  "comment": "A data-name, cd-name, file-name or procedure-name debug operand is named once (X3.23-1985 USE FOR DEBUGGING syntax rule 6).",
+  "arms": [
+    {
+      "name": "UseDebuggingNamesProcedureAnotherUse",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING ON '{1}' names a procedure that another USE FOR DEBUGGING operand names; ",
+        "{cite0} allows a procedure-name in one USE FOR DEBUGGING statement, once"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR6",
+          "later": "§1985:XV.3.2.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UseDebuggingNamesDataItemAnother",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING {1} names a data item that another USE FOR DEBUGGING operand names; ",
+        "{cite0} allows an identifier in one USE FOR DEBUGGING statement, once"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR6",
+          "later": "§1985:XV.3.2.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UseDebuggingNamesCdNameAnother",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING ON '{1}' names a cd-name that another USE FOR DEBUGGING operand names; ",
+        "{cite0} allows a cd-name in one USE FOR DEBUGGING statement, once"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR6",
+          "later": "§1985:XV.3.2.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "UseDebuggingNamesFileNameAnother",
+      "template": [
+        "declarative section '{0}': USE FOR DEBUGGING ON '{1}' names a file-name that another USE FOR DEBUGGING operand names; ",
+        "{cite0} allows a file-name in one USE FOR DEBUGGING statement, once"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR6",
+          "later": "§1985:XV.3.2.3 SR6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

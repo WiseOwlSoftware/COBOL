@@ -41,19 +41,13 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             using var _ = binder.Edition.At(association.At);
             if (association.Variable is not { } variable)
             {
-                binder.Edition.Error(DiagnosticCatalog.ConditionNameNoConditionalVariable, $"{association.Subject}: "
-                    + "this level-88 entry does not immediately follow a data description entry describing a "
-                    + "data item — the condition-name entries for a particular conditional variable shall "
-                    + "immediately follow the entry describing the item with which the condition-name is "
-                    + $"associated ({binder.Edition.Edition.CiteRule("§1985:VI.5.3.4 GR2", "§2023:13.16.3 SR24",
-                        y2002: "§2002:13.14.2 SR22",
-                        y2014: "§2014:13.16.2 SR24")})");
+                binder.Edition.Error(DiagnosticArms.ConditionNameNoConditionalVariable.Level88EntryDoesNotImmediately, association.Subject);
                 continue;
             }
             if (variable.DescriptionRefused || ConditionalVariableExclusion(variable) is not { } excluded) continue;
-            binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"{association.Subject}: the entry "
-                + $"it follows describes '{variable.DisplayName}', and a {association.Kind} may not be "
-                + $"associated with {excluded.ArticleAt(binder.Edition.Edition)} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
+            binder.Edition.Error(DiagnosticArms.ConditionNameVariableExcluded.EntryFollowsDescribesMayNotAssociated, association.Subject,
+                variable.DisplayName, association.Kind, excluded.ArticleAt(binder.Edition.Edition),
+                EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition)));
         }
         foreach (var item in binder.Forests.CompositionForest()) ScreenValueSubject(binder, item);
     }
@@ -84,10 +78,8 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         {
             using var _ = edition.At(group.ReferenceSite);
             string subject = condition.Name.Length == 0 ? "the content-validation entry" : $"condition-name '{condition.Name}'";
-            edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"{subject} of '{group.DisplayName}' has a VALUE clause and '{group.DisplayName}' is {shape}{group.ViaReference}"
-                + " — the subject of the entry shall not be a strongly-typed group item"
-                + edition.Edition.Cite("", " or a variable-length group", y2002: "", y2014: " or a variable-length group")
-                + $" ({edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR1", "§2023:13.18.63.3 SR1", y2014: "§2014:13.18.63.2 SR1")})");
+            edition.Error(DiagnosticArms.GroupValueSubjectShape.ValueClauseSubjectEntryNotStrongly, subject, group.DisplayName, shape,
+                group.ViaReference);
         }
     }
 

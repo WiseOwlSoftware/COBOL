@@ -10,5 +10,32 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR15",
   "no1985Reason": "NoScreenSectionIn1985",
-  "doc": "COBOL9780: the literal of a screen item's VALUE clause."
+  "doc": "COBOL9780: the literal of a screen item's VALUE clause.",
+  "arms": [
+    {
+      "name": "ValueClauseScreenDescriptionEntryOne",
+      "template": "{0}: the VALUE clause of a screen description entry has one literal and no other phrase ({rule0}, format 1)",
+      "citations": [
+        {
+          "y1985": "§2002:13.16.61.1",
+          "later": "§2023:13.18.63.2",
+          "y2002": "§2002:13.16.61.1",
+          "y2014": "§2014:13.18.63.1"
+        }
+      ]
+    },
+    {
+      "name": "ValueClauseWritesFigurativeConstantLiteral",
+      "template": "{0}: the VALUE clause writes the figurative constant {1}; literal-1 shall not be a figurative constant ({2})",
+      "citations": []
+    },
+    {
+      "name": "ValueClauseWritesItemUsageSpecified",
+      "template": [
+        "{0}: the VALUE clause writes {1} for an item with USAGE {2} specified; literal-1 shall be an alphanumeric literal if ",
+        "usage display is specified or a national literal if usage national is specified ({3})"
+      ],
+      "citations": []
+    }
+  ]
 }

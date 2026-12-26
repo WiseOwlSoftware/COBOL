@@ -6,7 +6,7 @@
       "id": "perform-varying-operand-rule",
       "severity": "error",
       "title": "A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules. SR4 constrains the FROM and BY operands when an INDEX-NAME is varied: the identifiers shall reference integer data items, the FROM literal shall be a positive integer, the BY literal a nonzero integer. SR5 constrains them when the index-name is in the FROM phrase instead: the varied identifier and the BY identifier shall reference integer data items and the BY literal shall be an integer. SR6 forbids a zero BY literal outright, in every case — the augment value would be zero, so no induction variable would ever change and the UNTIL condition could never become true through the phrase.",
-      "rule": "ISO §2023:14.9.28.3 SR4 / SR5 / SR6",
+      "rule": "ISO §2023:14.9.28.3 / §2023:14.9.28.3 SR4 / SR5 / SR6",
       "rule1985": "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7 / §1985:VI.6.21.3 SR8 / §1985:VI.6.21.3 SR9"
     }
   ]

@@ -81,12 +81,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var keys = table.OccursSpec?.Keys;
         if (keys is null || keys.Count == 0)
         {
-            data.Edition.Error(DiagnosticCatalog.SearchAllTableNoKeyPhrase,
-                $"SEARCH ALL '{table.DisplayName}': "
-                + data.Edition.Edition.Cite("\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
-                        KeyPhraseRequired, y2002: KeyPhraseRequired, y2014: KeyPhraseRequired)
-                + $" ({Rule("SR7")}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
-                + $"use the serial SEARCH (Format 1), whose WHEN admits any conditional expression ({Rule("SR6")}).");
+            data.Edition.Error(DiagnosticArms.SearchAllTableNoKeyPhrase.OccursClauseAssociatedIdentifier1Contain, table.DisplayName,
+                Rule("SR7"), Rule("SR6"));
             return false;
         }
 
@@ -103,12 +99,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var referenced = new bool[keys.Count];
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
-            return phrases.RejectStatementOperand(
-                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(cond)} — the Format-2 WHEN phrase "
-                + "is `data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a "
-                + $"bare condition-name, repeated with AND ({Format2}); this WHEN specifies "
-                + $"{why}. The serial SEARCH (Format 1) is the form whose WHEN takes any conditional "
-                + $"expression ({Rule("SR6")}).");
+            return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenFormat2When.With(table.DisplayName,
+                WrittenSource.Of(cond), Format2, why, Rule("SR6")));
         bool ok = true;
         foreach (var ce in conjuncts)
             ok &= CheckConjunct(ce, table, keys, keyItems, firstIndex, referenced);
@@ -183,11 +175,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         using var atConjunct = data.Edition.At(ce);
         if (ShapeViolation(ce) is { } shape)
-            return phrases.RejectStatementOperand(
-                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
-                + "`data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a bare "
-                + $"condition-name ({Format2}); this operand specifies {shape}. The serial SEARCH "
-                + $"(Format 1) is the form whose WHEN takes any conditional expression ({Rule("SR6")}).");
+            return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenFormat2WhenPhrase.With(table.DisplayName,
+                WrittenSource.Of(ce), Format2, shape, Rule("SR6")));
 
         var ops = ce.comparisonOperand();
         if (ops.Length == 0) return true;   // an error node — every comparisonExpression alternative has one
@@ -253,11 +242,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             && data.Symbols.DeclaresConditionName(written)
             && !data.Symbols.ConditionNameHiddenByNearerDataItem(written)
             && data.Symbols.Declared.ConditionNameHiddenByNearerNonDataName(written.Name, written.QualifierWords, data.ActiveScope) is null)
-            return phrases.RejectStatementOperand(
-                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(dref)} … — '{written.Name}' is a "
-                + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
-                + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
-                + $"Write `WHEN {WrittenSource.Of(dref)}` alone, or compare the key data-name itself.");
+            return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenConditionNameFormat.With(table.DisplayName,
+                WrittenSource.Of(dref), written.Name, Format2, WrittenSource.Of(dref)));
         if (pos < 0 && (NamesUnidentifiedKey(dref, keys, keyItems) || MayBeRefusedKey(item, table, keyItems)))
             return false;   // the OCCURS clause's own error, reported there
         if (pos < 0)
@@ -297,23 +283,18 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
             // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written.
             string written = WrittenSource.Of(operand);
-            return phrases.RejectStatementOperand(
-                $"SEARCH ALL '{table.DisplayName}' WHEN {written} — a WHEN phrase written without a "
-                + "relational operator is Format 2's condition-name-1 alternative, and this operand is "
-                + (written.StartsWith('(')
+            return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenWhenPhraseWritten.With(table.DisplayName,
+                written, written.StartsWith('(')
                     ? "a parenthesized operand, where Format 2 prints a bare condition-name"
-                    : "not a condition-name")
-                + $" ({Format2})");
+                    : "not a condition-name", Format2));
         }
 
         // A counter register names no word (WrittenQualifiedName.Of), so `WHEN LINAGE-COUNTER OF F` is quoted as written.
         var reference = WrittenQualifiedName.Of(dref);
         string name = reference?.Name ?? WrittenSource.Of(dref);
         if (reference is not { } conditionName || !data.Symbols.DeclaresConditionName(conditionName))
-            return phrases.RejectStatementOperand(
-                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(operand)} — '{name}' is not a condition-name, and "
-                + "a WHEN phrase written without a relational operator is Format 2's condition-name-1 alternative "
-                + $"({Format2}). Write `data-name-1 IS EQUAL TO …` to compare a key.");
+            return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenNotConditionName.With(table.DisplayName,
+                WrittenSource.Of(operand), name, Format2));
 
         // ⛔ WHICH level-88 THIS REFERENCE NAMES IS §2023:8.4.2.2 FORMAT 2's QUESTION, AND IT IS ANSWERED IN ONE PLACE.
         // Picking `conds.FirstOrDefault(c => IsWithin(c.Parent, table)) ?? conds[0]` would be
@@ -521,9 +502,6 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private const string Sr10Later = "\"shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1 nor "
         + "subscripted by the first index-name associated with identifier-1\"";
 
-    /// <summary>The words of SR7 (§2002:14.8.34.2 SR5, §2014:14.9.34.2 SR5, §2023:14.9.37.3 SR7), alike in the three editions.</summary>
-    private const string KeyPhraseRequired = "the OCCURS clause associated with identifier-1 shall contain the KEY phrase";
-
     /// <summary>The words of SR8 (§2002:14.8.34.2 SR6, §2014:14.9.34.2 SR6, §2023:14.9.37.3 SR8), alike in the three editions.</summary>
     private const string WhenOperandKeyRule = "data-name-1 and all repetitions of data-name-2 \"shall be … referenced in the KEY phrase in "
         + "the OCCURS clause associated with identifier-1\"";
@@ -615,14 +593,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     private bool Key(DataItem table, string message)
     {
-        data.Edition.Error(DiagnosticCatalog.SearchAllWhenKeyOperand, $"SEARCH ALL '{table.DisplayName}': {message}");
+        data.Edition.Error(DiagnosticArms.SearchAllWhenKeyOperand.SearchAll, table.DisplayName, message);
         return false;
     }
 
     private bool Sending(DataItem table, string message)
     {
-        data.Edition.Error(DiagnosticCatalog.SearchAllWhenSendingOperand,
-            $"SEARCH ALL '{table.DisplayName}': {message}");
+        data.Edition.Error(DiagnosticArms.SearchAllWhenSendingOperand.SearchAll, table.DisplayName, message);
         return false;
     }
 }

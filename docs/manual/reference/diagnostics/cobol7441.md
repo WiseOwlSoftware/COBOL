@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-record-shorter-than-code`
-- **Rule:** ISO [§2023:13.18.12.4 GR1](../../../standard/2023/clause-13-18-12/#13-18-12-4-gr1), GR2; [§1985:XIII.3.6.4 GR1](../../../standard/1985/section-xiii/#xiii-3-6-4-gr1), GR2
+- **Rule:** ISO [§2023:13.18.12.4 GR1](../../../standard/2023/clause-13-18-12/#13-18-12-4-gr1) / [§2023:13.18.12.4 GR2](../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2) / [§1985:XIII.3.6.4 GR1](../../../standard/1985/section-xiii/#xiii-3-6-4-gr1), GR2
 
 The RECORD clause of a report file gives a record shorter than the CODE clause's characters of one of its reports: the CODE characters are placed in the first positions of every logical record and are included in the logical record size, so the record cannot hold them.
 <!-- /generated:summary -->

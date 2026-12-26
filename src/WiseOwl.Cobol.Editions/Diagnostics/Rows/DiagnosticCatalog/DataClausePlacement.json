@@ -21,5 +21,55 @@
     "<c>continue</c> filters, so a misplaced clause was accepted and then silently annulled, and",
     "EXTERNAL on a REDEFINES entry was accepted and then re-based the redefines ANCHOR onto the run-unit cell,",
     "discarding the anchor's VALUE.</para>"
+  ],
+  "arms": [
+    {
+      "name": "ClauseNotAdmittedHere",
+      "template": "{0}: the {1} clause{2} not admitted here — {3}. \"{4}\" ({5})",
+      "citations": []
+    },
+    {
+      "name": "ClauseFollowsImmediatelyFollowEntryName",
+      "template": "'{0}': the {1} clause follows {2} but shall immediately follow the entry-name clause{3} ({4})",
+      "citations": []
+    },
+    {
+      "name": "RecordDescriptionEntryFileNoData",
+      "template": [
+        "a record description entry of file '{0}' has no data-name, and the file description entry contains the {1} clause. ",
+        "\"{2}\" ({3})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ClauseMaySpecifiedOnlyAtElementary",
+      "template": [
+        "data item '{0}': the {1} clause may be specified only at the elementary level ({2}) — this entry has {3} subordinate ",
+        "{4}, so it is not an elementary item ({cite0}). Remove {5} from this entry, or remove the subordinate entries"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:III.2: an elementary item is a data item \"described as not being further logically subdivided\"",
+          "later": "§2023:8.5.1.3.1: the elementary items are the subdivisions \"not further subdivided\"",
+          "y2002": "§2002:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\"",
+          "y2014": "§2014:8.5.1.2: the elementary items are the subdivisions \"not further subdivided\""
+        }
+      ]
+    },
+    {
+      "name": "BringsExternalClauseIntoEntryRecord",
+      "template": [
+        "'{0}': {1} brings an EXTERNAL clause into this entry — a record described with an external type declaration is \"also ",
+        "external and subject to the same rules\" ({rule0}) — but {2}. \"{3}\" ({4})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.22.4 GR3",
+          "later": "§2023:13.18.22.4 GR3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

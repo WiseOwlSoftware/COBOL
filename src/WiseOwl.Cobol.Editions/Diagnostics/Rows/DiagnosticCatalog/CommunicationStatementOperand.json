@@ -14,5 +14,77 @@
   "doc": [
     "COBOL6171 — an operand of RECEIVE, SEND, ENABLE or DISABLE is not of the class or category its syntax rule",
     "requires."
+  ],
+  "arms": [
+    {
+      "name": "OperandNotAlphanumeric3Sr4Literal",
+      "template": [
+        "{0} KEY {1}: the operand is not alphanumeric; {cite0}.{2}.3 SR4: \"Literal-1 or the content of the data item ",
+        "referenced by identifier-1 must be defined as alphanumeric.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIV.3",
+          "later": "§1985:XIV.3",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ItemNotCategoryAlphanumericIdentifier1",
+      "template": [
+        "RECEIVE INTO {0}: the item is not of category alphanumeric; {cite0}: \"Identifier-1 shall reference a data item of ",
+        "category alphanumeric.\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:A.2.5.2 SR2",
+          "later": "§2002:A.2.5.2 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "OperandNotClassAlphanumericIdentifier1",
+      "template": [
+        "SEND FROM {0}: the operand is not of class alphanumeric; {cite0}: \"Identifier-1 shall reference a data item of class ",
+        "alphanumeric\", and SR7 asks a function-identifier the same."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:A.2.6.2 SR2",
+          "later": "§2002:A.2.6.2 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "FunctionNotAlphanumericFunction",
+      "template": "SEND FROM {0}: the function is not an alphanumeric function; {1}",
+      "citations": []
+    },
+    {
+      "name": "Send",
+      "template": "SEND WITH {0}: {1}",
+      "citations": []
+    },
+    {
+      "name": "PrintsNoLineLinesAfter",
+      "template": "SEND ADVANCING {0}: {1}, and {2} prints no LINE or LINES after it.",
+      "citations": []
+    },
+    {
+      "name": "SendAdvancing",
+      "template": "SEND ADVANCING {0}: {1}",
+      "citations": []
+    },
+    {
+      "name": "PrintsInteger1Here",
+      "template": "SEND ADVANCING {0}: {1} prints integer-1 here, and {2}",
+      "citations": []
+    }
   ]
 }

@@ -8,11 +8,46 @@
     "FUNCTION-ID definition specified before the source element nor a function prototype for it (§2023:12.3.8.4 GR11), so ",
     "the activation has no signature to bind to."
   ],
-  "citation": "ISO §2023:12.3.8.4 GR11; §2023:12.3.8.3 SR10",
+  "citation": "ISO §2023:12.3.8.4 GR11",
   "no1985Rule": [
     "User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI ",
     "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite ",
     "(the facility begins in COBOL-2002)."
   ],
-  "doc": "COBOL1505 — user function prototype unresolved."
+  "doc": "COBOL1505 — user function prototype unresolved.",
+  "arms": [
+    {
+      "name": "DefinitionFollowsElementNotSpecifiedPreviously",
+      "template": [
+        "FUNCTION {0} is declared in the REPOSITORY paragraph but the compilation group contains neither a FUNCTION-ID ",
+        "definition specified BEFORE this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({1}: a definition that ",
+        "follows this element is not \"specified previously\") — declare a function prototype ({rule0}) so its signature is ",
+        "available for a separately-compiled or later target, or place the definition ahead of this element"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.4 / §2002:12.2.7.2 SR10",
+          "later": "§2023:11.5 / §2023:12.3.8.3 SR10",
+          "y2002": "§2002:11.4 / §2002:12.2.7.2 SR10",
+          "y2014": "§2014:11.5 / §2014:12.3.7.2 SR10"
+        }
+      ]
+    },
+    {
+      "name": "FunctionPointerRestrictedFunctionPrototypeCompilation",
+      "template": [
+        "FUNCTION {0}: function-pointer '{1}' is restricted to function-prototype '{2}', but the compilation group contains ",
+        "neither a FUNCTION-ID definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({3}) — ",
+        "the prototype supplies the characteristics of the activated function ({rule0}) and the result's description"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.2.3 GR4",
+          "later": "§2023:8.4.3.2.4 GR4",
+          "y2002": "§2014:8.4.2.2.3 GR4",
+          "y2014": "§2014:8.4.2.2.3 GR4"
+        }
+      ]
+    }
+  ]
 }

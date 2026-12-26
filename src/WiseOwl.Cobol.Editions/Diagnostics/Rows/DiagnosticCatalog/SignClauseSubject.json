@@ -13,11 +13,109 @@
     "or variable-length group item, and a signed item of any usage other than display or national each ",
     "violate one of the two rules."
   ],
-  "citation": "ISO §2023:13.18.52.3 SR1 / SR2",
   "rule1985": "§1985:VI.5.12.3 SR1 / §1985:VI.5.12.3 SR2 / §1985:XIII.3.17.3 SR1 / §1985:XIII.3.17.3 SR2",
   "doc": [
     "COBOL2422 — the SIGN clause's placement rules, §2023:13.18.52.3 SR1 (what the clause may be written",
     "on) and SR2 (the usage of an elementary subject). One screen for the data description",
     "entry and the report group description entry, whose SR1 bullets are the same test."
+  ],
+  "arms": [
+    {
+      "name": "DataItem",
+      "template": "data item '{0}': {1}",
+      "citations": []
+    },
+    {
+      "name": "RdEntry",
+      "template": "RD '{0}' entry '{1}': {2}",
+      "citations": []
+    },
+    {
+      "name": "SignClauseMaySpecifiedElementaryOnly",
+      "template": [
+        "{0}: the SIGN clause may be specified for an elementary {1} only when it is numeric and its picture character-string ",
+        "contains the symbol 'S' ({rule0}) — this entry {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.17.3 SR1",
+          "later": "§2023:13.18.52.3 SR1",
+          "y2002": "§2002:13.16.50.2 SR1",
+          "y2014": "§2014:13.18.52.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "SignClauseMaySpecifiedElementaryOnlyWhen",
+      "template": [
+        "{0}: the SIGN clause may be specified for an elementary {1} only when it is numeric and its picture character-string ",
+        "contains the symbol 'S' ({rule0}) — this entry {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.12.3 SR1",
+          "later": "§2023:13.18.52.3 SR1",
+          "y2002": "§2002:13.16.50.2 SR1",
+          "y2014": "§2014:13.18.52.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "UsageElementaryItemSignClauseSpecified",
+      "template": [
+        "{0}: the usage of an elementary item for which the SIGN clause is specified shall be {cite0} ({rule1}) — this entry's ",
+        "usage is {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "display",
+          "later": "display or national",
+          "y2002": "display or national",
+          "y2014": "display or national"
+        },
+        {
+          "y1985": "§1985:XIII.3.17.3 SR2",
+          "later": "§2023:13.18.52.3 SR2",
+          "y2002": "§2002:13.16.50.2 SR2",
+          "y2014": "§2014:13.18.52.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "UsageElementaryItemSignClauseSpecifiedDisplay",
+      "template": [
+        "{0}: the usage of an elementary item for which the SIGN clause is specified shall be {cite0} ({rule1}) — this entry's ",
+        "usage is {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "display",
+          "later": "display or national",
+          "y2002": "display or national",
+          "y2014": "display or national"
+        },
+        {
+          "y1985": "§1985:VI.5.12.3 SR2",
+          "later": "§2023:13.18.52.3 SR2",
+          "y2002": "§2002:13.16.50.2 SR2",
+          "y2014": "§2014:13.18.52.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "SignClauseMaySpecifiedGroupItem",
+      "template": [
+        "{0}: the SIGN clause may be specified for a group item only when it is an alphanumeric group item, national group ",
+        "item, or strongly-typed group item ({rule0}) — this entry is one of the {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.12.3 SR1",
+          "later": "§2023:13.18.52.3 SR1",
+          "y2002": "§2002:13.16.50.2 SR1",
+          "y2014": "§2014:13.18.52.2 SR1"
+        }
+      ]
+    }
   ]
 }

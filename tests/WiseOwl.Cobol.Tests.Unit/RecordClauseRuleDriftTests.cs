@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -206,9 +207,9 @@ public sealed class RecordClauseRuleDriftTests
             // ⛔ THE SUBJECT CARRIES A REAL RECORD AND A REAL DEPENDING ITEM, so a message that renders their names,
             // size and section is exercised down the branch a program actually reads rather than down a fallback.
             var subject = new RecordClauseSubject(record, 3, 7, depending);
-            Assert.Contains(rule.Citation, rule.Render(file, clause, subject, new EditionContext(2023)));
+            Assert.Contains(rule.Citation, rule.Render(file, clause, subject, new EditionContext(2023)).In(EditionInfo.Of(2023)));
             // ...and at COBOL-85 it names the 1985 rule where the row has one, never the 2023 clause.
-            string at85 = rule.Render(file, clause, subject, new EditionContext(85));
+            string at85 = rule.Render(file, clause, subject, new EditionContext(85)).In(EditionInfo.Of(85));
             if (rule.Of1985 is { } r85)
             {
                 Assert.Contains(r85.Citation, at85);

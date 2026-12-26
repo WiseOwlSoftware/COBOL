@@ -260,7 +260,8 @@ internal static partial class PlacementRules
         if (SequenceRuleOf(s) is not { } rule
             || (rule.Construct is { } construct && !ConstructRegistry.IsAvailable(ctx.Edition.Edition, construct))
             || rule.Violation(StatementPosition.Of(s)) is not { } why) return false;
-        ctx.Edition.Error(rule.Descriptor, $"{rule.ShallIn(ctx.Edition.Edition)} ({rule.CiteIn(ctx.Edition.Edition)}); this one {why}");
+        ctx.Edition.Error(DiagnosticArms.ExitNotAlone.One.For(rule.Descriptor), rule.ShallIn(ctx.Edition.Edition),
+            rule.CiteIn(ctx.Edition.Edition), why);
         return true;
     }
 }

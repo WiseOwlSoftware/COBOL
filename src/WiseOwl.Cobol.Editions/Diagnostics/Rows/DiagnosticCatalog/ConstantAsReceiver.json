@@ -8,6 +8,47 @@
     "receiving operand — a constant-name substitutes a literal, a symbolic-character is a figurative constant ",
     "(§2023:12.3.7.4 GR11a), and a structured constant's content cannot be modified."
   ],
-  "citation": "ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1 / §2023:13.18.15.3 SR2",
-  "rule1985": "§1985:IV.4.2.2.2.3"
+  "citation": "ISO §2023:13.10.3 SR2",
+  "rule1985": "§1985:IV.4.2.2.2.3",
+  "arms": [
+    {
+      "name": "SymbolicCharacterNotSpecifiedReceivingOperand",
+      "template": [
+        "symbolic-character '{0}' shall not be specified as a receiving operand — it is a figurative constant ({rule0}), and a ",
+        "literal is never a receiving operand"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.2.2.2.3",
+          "later": "§2023:12.3.7.4 GR11a",
+          "y2002": "§2002:12.2.6.3 GR11a",
+          "y2014": "§2014:12.3.6.3 GR11a"
+        }
+      ]
+    },
+    {
+      "name": "ConstantNameNotSpecifiedReceivingOperand",
+      "template": "constant-name '{0}' shall not be specified as a receiving operand — it substitutes a literal ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:13.10.4 GR1",
+          "later": "§2023:13.10.4 GR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NamesDataItemConstantRecordContent",
+      "template": "{0} names a data item of the CONSTANT RECORD '{1}' — the content of a structured constant cannot be modified ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.15.2 SR2",
+          "later": "§2023:13.18.15.3 SR2",
+          "y2002": "§2014:13.18.15.2 SR2",
+          "y2014": "§2014:13.18.15.2 SR2"
+        }
+      ]
+    }
+  ]
 }

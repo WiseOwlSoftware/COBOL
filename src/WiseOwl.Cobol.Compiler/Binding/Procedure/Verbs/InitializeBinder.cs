@@ -25,20 +25,6 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
 
     private readonly ReplacingPhraseBinder _replacing = new(ctx, host);
 
-    /// <summary>COBOL2030's text from COBOL-2002 on: §2023:14.9.20.3 SR1's class list (kb/Work PB4950; at COBOL-85 the rule is
-    /// §1985:VI.6.17.3 SR5).</summary>
-    private const string Initialize2023 = "of class index, the one class ISO §2023:14.9.20.3 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, message-tag, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2023:13.18.60.3 SR10 may reference an index data item";
-
-    private const string Initialize2014 = "of class index, the one class ISO §2014:14.9.19.2 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2014:13.18.60.2 SR10 may reference an index data item";
-
-    private const string Initialize2002 = "of class index, the one class ISO §2002:14.8.19.2 SR1's list excludes (it admits a "
-        + "strongly-typed item and classes alphabetic, alphanumeric, boolean, national, numeric, object and pointer); "
-        + "only SET, SEARCH, a relation condition and the argument positions of §2002:13.16.58.2 SR9 may reference an index data item";
-
     private int _initializeLoopVar;   // program-unique loop-counter ordinal (NextLoopVar)
 
     /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
@@ -243,12 +229,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
         if (OperandClass.ClassOfPlace(place) is CobolClass.Index)
         {
-            ctx.Edition.Error(DiagnosticCatalog.InitializeTargetClass,
-                $"INITIALIZE '{WrittenSource.Of(dref)}' — identifier-1 is " + ctx.Edition.Edition.Cite(
-                    "an index data item, and \"An index data item may not appear as an operand of an INITIALIZE statement\" "
-                    + "(§1985:VI.6.17.3 SR5); only a SEARCH or SET statement, a relation condition and the USING phrase of a "
-                    + "Procedure Division header or CALL statement may reference one (§1985:VI.5.14.3 SR5)",
-                    Initialize2023, Initialize2002, Initialize2014));
+            ctx.Edition.Error(DiagnosticArms.InitializeTargetClass.InitializeIdentifier1ClassIndexOne, WrittenSource.Of(dref));
             return;
         }
         if (place is RefModPlace)

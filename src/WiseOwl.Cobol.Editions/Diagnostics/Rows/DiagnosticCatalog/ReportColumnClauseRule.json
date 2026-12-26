@@ -13,7 +13,7 @@
     "than one operand) shall not have an OCCURS clause in the same entry (a), and all the occurrences of ",
     "integer-1 shall be in increasing order of magnitude (b)."
   ],
-  "citation": "ISO §2023:13.18.14.3 SR7/SR8/SR10",
+  "citation": "§2023:13.18.14.3 SR7, SR8",
   "rule1985": "§1985:XIII.3.11.3 SR2",
   "doc": [
     "COBOL2745 — a report line's COLUMN clauses break an ARRANGEMENT rule of ISO §2023:13.18.14.3: SR7",
@@ -22,5 +22,54 @@
     "COLUMN clause with an OCCURS clause in the same entry) or SR10 b) (a multiple COLUMN clause whose integer-1",
     "occurrences are not in increasing order of magnitude). SR7, SR8 a) and SR8 c) are the rules that excuse",
     "items \"subject to a different PRESENT WHEN clause\"; SR10 has no such excuse."
+  ],
+  "arms": [
+    {
+      "name": "MultipleColumnClauseOccursClauseMay",
+      "template": [
+        "{0}: a multiple COLUMN clause and an OCCURS clause may not both be present in the same report group description entry ",
+        "({rule0} a){cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.14.3 SR10",
+          "later": "§2023:13.18.14.3 SR10",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "; a multiple COLUMN clause is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{1})",
+          "later": "",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    },
+    {
+      "name": "MultipleColumnClauseAllOccurrencesInteger",
+      "template": [
+        "{0}: in a multiple COLUMN clause all the occurrences of integer-1 shall be in increasing order of magnitude — {1} ",
+        "follows {2} ({rule0} b){cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.14.3 SR10",
+          "later": "§2023:13.18.14.3 SR10",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "; a multiple COLUMN clause is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{3})",
+          "later": "",
+          "y2002": "",
+          "y2014": ""
+        }
+      ]
+    },
+    {
+      "name": "Rd",
+      "template": "RD '{0}': {1}",
+      "citations": []
+    }
   ]
 }

@@ -176,7 +176,7 @@ public sealed partial class DataBinder
         void Refuse(Antlr4.Runtime.ParserRuleContext at, string what)
         {
             using var _ = Edition.At(at);
-            Edition.Error(DiagnosticCatalog.OccursFormatNotPrinted, $"{where}: OCCURS clause — {what}");
+            Edition.Error(DiagnosticArms.OccursFormatNotPrinted.OccursClause, where, what);
         }
         if (occ.DYNAMIC() is not null)
         {
@@ -233,11 +233,8 @@ public sealed partial class DataBinder
         if (v <= WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences) return v;
         if (operand.integerLiteral() is { } literal && IntegerOperandRules.BeyondHostLimit(literal)) return null;
         using var _ = Edition.At(phrase);
-        Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
-            $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "
-            + $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0} for integer-4 and integer-5 "
-            + $"(WiseOwl COBOL's conformance statement, DOC-A.1-60); {Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR29", "§2023:13.18.38.3 SR29")}: \"Their values shall not exceed this maximum "
-            + "value.\"");
+        Edition.Error(DiagnosticArms.OccursDynamicBoundAboveMaximum.ValueExceedsImplementationMaximumInteger4, which, v,
+            $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0}");
         return null;
     }
 
@@ -255,9 +252,7 @@ public sealed partial class DataBinder
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;
         if (quals.Count == 0) return name;
         using var _ = Edition.At(capRef);
-        Edition.Error(DiagnosticCatalog.ClauseOperandNotADataName, $"{where}: OCCURS DYNAMIC CAPACITY IN "
-            + $"'{WrittenSource.Of(capRef)}' is qualified; data-name-3 is DEFINED by the phrase ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30")}), "
-            + "and a defining occurrence is a bare data-name whose qualification SR30 itself supplies");
+        Edition.Error(DiagnosticArms.ClauseOperandNotADataName.OccursDynamicCapacityQualifiedDataName, where, WrittenSource.Of(capRef));
         return null;
     }
 

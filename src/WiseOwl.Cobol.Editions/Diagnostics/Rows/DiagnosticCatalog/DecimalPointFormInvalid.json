@@ -7,7 +7,26 @@
     "The DECIMAL-POINT clause names something other than COMMA. The §2023:12.3.7.2 general format is DECIMAL-POINT IS ",
     "COMMA."
   ],
-  "citation": "ISO §2023:12.3.7.2; §2023:7.3.10.4",
+  "citation": "§2023:7.3.10.4",
   "rule1985": "§1985:VI.4.5.2",
-  "doc": "COBOL0894 — decimal point form invalid."
+  "doc": "COBOL0894 — decimal point form invalid.",
+  "arms": [
+    {
+      "name": "DecimalPoint",
+      "template": "DECIMAL-POINT IS {0}: {1}",
+      "citations": []
+    },
+    {
+      "name": "OnlyFormDecimalPointComma",
+      "template": "DECIMAL-POINT IS {0}: the only form is DECIMAL-POINT IS COMMA ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.4.5.2",
+          "later": "§2023:12.3.7.2",
+          "y2002": "§2002:12.2.6.1",
+          "y2014": "§2014:12.3.6.1"
+        }
+      ]
+    }
+  ]
 }

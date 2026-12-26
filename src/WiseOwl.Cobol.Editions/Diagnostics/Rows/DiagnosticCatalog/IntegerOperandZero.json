@@ -11,12 +11,40 @@
     "(§2023:13.18.38.3 SR16 / SR28), RECORD integer-2 / integer-4 (§2023:13.18.43.3 SR7 / SR8), WRITE ADVANCING ",
     "(§2023:14.9.51.3 SR15)."
   ],
-  "citation": "ISO §2023:5.5 1)",
   "rule1985": "§1985:III.2",
   "doc": [
     "ISO §2023:5.5 SR1 — an <c>integer-n</c> operand of a general format is written as zero where no associated",
     "rule permits it. The one screen is <c>Validation/IntegerOperandPass</c>, with the per-position exceptions in",
     "ONE table. Before it, nothing enforced the NONZERO half anywhere: <c>OCCURS 0 TIMES</c>",
     "compiled and reached Roslyn as CS0029 errors in generated C#."
+  ],
+  "arms": [
+    {
+      "name": "StandsInteger0NonzeroNoRule",
+      "template": [
+        "{0}: {1} '{2}', which stands for the integer 0, shall be nonzero — {rule0}, and no rule of this format permits zero ",
+        "here"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
+          "later": "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
+          "y2002": "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
+          "y2014": "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\""
+        }
+      ]
+    },
+    {
+      "name": "NonzeroNoRuleFormatPermitsZero",
+      "template": "{0}: {1} shall be nonzero — {rule0}, and no rule of this format permits zero here",
+      "citations": [
+        {
+          "y1985": "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
+          "later": "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
+          "y2002": "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
+          "y2014": "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\""
+        }
+      ]
+    }
   ]
 }

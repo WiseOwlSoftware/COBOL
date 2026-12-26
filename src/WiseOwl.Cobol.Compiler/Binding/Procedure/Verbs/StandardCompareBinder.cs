@@ -46,7 +46,7 @@ internal sealed class StandardCompareBinder(BinderContext ctx, IntrinsicArgument
     {
         BoundExpr Malformed(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.StandardCompareArgument, $"FUNCTION STANDARD-COMPARE {why}");
+            ctx.Edition.Error(DiagnosticArms.StandardCompareArgument.FunctionStandardCompare, why);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION STANDARD-COMPARE");
         }
 

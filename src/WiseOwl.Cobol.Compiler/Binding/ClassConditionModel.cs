@@ -260,58 +260,21 @@ internal static class ClassConditionModel
     /// that passes <c>--check</c> while pointing at the wrong rule is the failure mode).
     /// <para>Every operand rule has its own code: SR4 and SR8 once shared COBOL0844, the
     /// arithmetic-operand rule of §2023:8.8.1.1, which the catalogue row named.</para></summary>
-    public static (string Code, string Clause, string Text) Wording(ClassOperandRule rule, EditionInfo edition) => rule switch
+    public static DiagnosticMessage Wording(ClassOperandRule rule, string of, EditionInfo edition) => rule switch
     {
-        ClassOperandRule.NotBooleanNumericOrNumericEdited => (DiagnosticCatalog.ClassConditionAlphabeticCategory.Code,
-            edition.CiteRuleFrom2002("§2002:8.8.4.1.3.2 SR5", "§2023:8.8.4.4.3 SR4", y2014: "§2014:8.8.4.1.3.2 SR4"),
-            "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the "
-            + "category of the data item referenced by identifier-1 is boolean, numeric, or numeric-edited"),
+        ClassOperandRule.NotBooleanNumericOrNumericEdited => DiagnosticArms.ClassConditionAlphabeticCategory.AlphabeticAlphabeticLowerAlphabeticUpperClass.With(of),
         ClassOperandRule.NotNumericOrNumericEdited =>
-            (DiagnosticCatalog.ClassConditionBooleanCategory.Code,
-            edition.CiteRuleFrom2002("§2002:8.8.4.1.3.2 SR4", "§2023:8.8.4.4.3 SR5", y2014: "§2014:8.8.4.1.3.2 SR5"),
-            "BOOLEAN shall not be specified if the category of the data item referenced by identifier-1 is "
-            + "numeric or numeric-edited"),
+            DiagnosticArms.ClassConditionBooleanCategory.BooleanNotSpecifiedIfCategoryData.With(of),
         ClassOperandRule.UsageDisplayOrNational =>
-            (DiagnosticCatalog.ClassConditionOperandUsage.Code,
-            edition.CiteRuleFrom2002("§2002:8.8.4.1.3.2 SR3", "§2023:8.8.4.4.3 SR3", y2014: "§2014:8.8.4.1.3.2 SR3"),
-            // COBOL-2002 words the rule by the one phrase it does not apply to.
-            edition.Choose(
-                "if the NUMERIC phrase is not specified, identifier-1 shall reference a data item whose usage is display or "
-                + "national. If identifier-1 is a function-identifier, it shall reference an alphanumeric or national function",
-                "if the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 "
-                + "phrase is specified, identifier-1 shall reference a data-item whose usage is display or national. If "
-                + "identifier-1 is a function-identifier, it shall reference an alphanumeric or national function",
-                y2002: "if the NUMERIC phrase is not specified, identifier-1 shall reference a data item whose usage is display or "
-                + "national. If identifier-1 is a function-identifier, it shall reference an alphanumeric or national function",
-                y2014: "if the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 "
-                + "phrase is specified, identifier-1 shall reference a data-item whose usage is display or national. If "
-                + "identifier-1 is a function-identifier, it shall reference an alphanumeric or national function")),
+            DiagnosticArms.ClassConditionOperandUsage.IfAlphabetName1AlphabeticAlphabetic.With(of),
         ClassOperandRule.NumericCategory =>
-            (DiagnosticCatalog.ClassConditionNotNumericCategory.Code,
-            edition.CiteRuleFrom2014("§2014:8.8.4.1.3.2 SR6", "§2023:8.8.4.4.3 SR6"),
-            "if FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE, or NEAREST-TO-ZERO is specified, identifier-1 shall "
-            + "reference a data item whose category is numeric"),
-        ClassOperandRule.NotNumeric1985 => (DiagnosticCatalog.ClassConditionAlphabeticNumeric1985.Code, "§1985:VI.6.3.1.2",
-            "the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 tests \"cannot be used with an item whose "
-            + "data description describes the item as numeric\" (a numeric edited item is of the alphanumeric class, "
-            + "§1985:IV.4.3.3)"),
+            DiagnosticArms.ClassConditionNotNumericCategory.IfFarthestFromZeroArithmeticRange.With(of),
+        ClassOperandRule.NotNumeric1985 => DiagnosticArms.ClassConditionAlphabeticNumeric1985.AlphabeticAlphabeticLowerAlphabeticUpperClass.With(of),
         ClassOperandRule.NumericNotAlphabeticOrSignedGroup1985 =>
-            (DiagnosticCatalog.ClassConditionNumericAlphabeticOrSignedGroup1985.Code, "§1985:VI.6.3.1.2",
-            "\"The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a "
-            + "group item composed of elementary items whose data description indicates the presence of operational sign(s)\""),
-        ClassOperandRule.UsageDisplay1985 => (DiagnosticCatalog.ClassConditionUsageDisplay1985.Code, "§1985:VI.6.3.1.2",
-            "\"Identifier-1 must reference a data item whose usage is explicitly or implicitly DISPLAY. If identifier-1 is a "
-            + "function-identifier, it must reference an alphanumeric function\""),
+            DiagnosticArms.ClassConditionNumericAlphabeticOrSignedGroup1985.NumericTestCannotUsedItemWhose.With(of),
+        ClassOperandRule.UsageDisplay1985 => DiagnosticArms.ClassConditionUsageDisplay1985.Identifier1MustReferenceDataItem.With(of),
         ClassOperandRule.StandardFloatUsage =>
-            (DiagnosticCatalog.ClassConditionNotStandardFloat.Code,
-            edition.CiteRuleFrom2014("§2014:8.8.4.1.3.2 SR7", "§2023:8.8.4.4.3 SR7"),
-            "if the FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, or FLOAT-NOT-A-NUMBER-SIGNALING "
-            + "phrase is specified, identifier-1 shall reference a data item described with a standard "
-            + "floating-point usage (FLOAT-BINARY-32/-64/-128, FLOAT-DECIMAL-16/-34 — not FLOAT-SHORT, "
-            + "FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or COMP-2)"),
-        _ => (DiagnosticCatalog.ClassConditionNumericOperandUsage.Code,
-            edition.CiteRuleFrom2002("§2002:8.8.4.1.3.2 SR2", "§2023:8.8.4.4.3 SR8", y2014: "§2014:8.8.4.1.3.2 SR8"),
-            "if the NUMERIC phrase is specified, identifier-1 shall reference a data item whose usage is "
-            + "display or national or whose category is numeric"),
+            DiagnosticArms.ClassConditionNotStandardFloat.IfFloatInfinityFloatNotNumber.With(of),
+        _ => DiagnosticArms.ClassConditionNumericOperandUsage.IfNumericPhraseSpecifiedIdentifier1.With(of),
     };
 }

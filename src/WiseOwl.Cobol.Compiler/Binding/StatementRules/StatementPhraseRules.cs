@@ -14,9 +14,9 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     /// requires one of <c>OUTPUT PROCEDURE</c> or <c>GIVING</c>; §2023:14.9.40.3's table-sort rules fix what a key
     /// may be. ISO §2023:4.2.2 ¶2 puts violations of "the general formats and the explicit syntax rules" in the
     /// compile-time warning mechanism, so these are compile-time diagnostics, not run-time louds.</summary>
-    public bool RejectStatementOperand(string message)
+    public bool RejectStatementOperand(DiagnosticMessage message)
     {
-        edition.Error(DiagnosticCatalog.StatementOperandRule, message);
+        edition.Error(message);
         return false;
     }
 
@@ -100,10 +100,8 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     public bool ScreenOmittedRequiredPhrase(bool omitted, string phrase, string verb, string because, string citation)
     {
         if (!omitted) return false;
-        edition.Error(DiagnosticCatalog.FormatRequiredPhraseOmitted,
-            $"the {phrase} phrase is required on every {verb} statement and is omitted — {because} "
-            + $"({citation}; brackets are the only convention that makes a portion of a general format "
-            + $"omissible, {edition.Edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2", y2002: "§2002:5.1.5.1", y2014: "§2014:5.2.5.1")})");
+        edition.Error(DiagnosticArms.FormatRequiredPhraseOmitted.PhraseRequiredEveryStatementOmittedBrackets, phrase, verb, because,
+            citation);
         return true;
     }
 }

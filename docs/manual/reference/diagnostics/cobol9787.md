@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `screen-operand-item`
-- **Rule:** ISO [§2023:13.18.56.3 SR2](../../../standard/2023/clause-13-18-56/#13-18-56-3-sr2) / [§2023:13.18.61.3 SR3](../../../standard/2023/clause-13-18-61/#13-18-61-3-sr3) / [§2023:13.18.25.3 SR4](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr4)
+- **Rule:** ISO [§2023:13.18.25.3 SR4](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr4) / [§2023:13.18.56.3 SR2](../../../standard/2023/clause-13-18-56/#13-18-56-3-sr2) / [§2023:13.18.61.3 SR3](../../../standard/2023/clause-13-18-61/#13-18-61-3-sr3)
 - **At `--std 85`:** ANSI X3.23-1985 has no Screen Section ([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).
 
 The identifier of the FROM, TO or USING clause of a screen description entry is an item the clause does not admit. ISO [§2023:13.18.56.3 SR2](../../../standard/2023/clause-13-18-56/#13-18-56-3-sr2): "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage section. Identifier-1 shall not specify a variable-length group." [§2023:13.18.61.3 SR3](../../../standard/2023/clause-13-18-61/#13-18-61-3-sr3) says the same of the USING clause. For the FROM clause, [§2023:13.18.25.3 SR4](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr4): "Identifier-1 shall not reference a variable-length group." The rule of the variable-length group begins with COBOL-2014.

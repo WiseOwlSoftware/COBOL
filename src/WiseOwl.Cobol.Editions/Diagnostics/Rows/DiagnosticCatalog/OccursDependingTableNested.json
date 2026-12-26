@@ -8,7 +8,23 @@
     "be specified in an entry that \"Has an occurs-depending table subordinate to it\"; SR10: an OCCURS clause may be ",
     "subordinate to another OCCURS entry only \"if the DEPENDING ON phrase is not specified\"."
   ],
-  "citation": "ISO §2023:13.18.38.3 SR1b, SR10",
   "rule1985": "§1985:VI.5.8.3 SR1b",
-  "doc": "COBOL0854 — occurs depending table nested."
+  "doc": "COBOL0854 — occurs depending table nested.",
+  "arms": [
+    {
+      "name": "TablesMayNestedOnlyWhenDepending",
+      "template": [
+        "occurs-depending table '{0}' is subordinate to the OCCURS item '{1}': tables may be nested only when the DEPENDING ",
+        "phrase is absent ({rule0}){2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.3 SR1b",
+          "later": "§2023:13.18.38.3 SR1b/SR10",
+          "y2002": "§2002:13.16.36.2 SR1b/SR9",
+          "y2014": "§2014:13.18.38.2 SR1b/SR10"
+        }
+      ]
+    }
+  ]
 }

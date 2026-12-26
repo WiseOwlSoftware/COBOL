@@ -10,5 +10,22 @@
     "sequential file.\" The set is what the MULTIPLE FILE TAPE clause names; a relative or indexed file in it ",
     "breaks the rule at every OPEN of any file of the set."
   ],
-  "citation": "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20)"
+  "citation": "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20)",
+  "arms": [
+    {
+      "name": "OpenFileResidesMultipleFileReel",
+      "template": [
+        "OPEN {0} '{1}' — the file resides on a multiple file reel with '{2}', whose organization is {3}; each of the files of ",
+        "a multiple file reel must be a sequential file ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VII.4.3.4 GR20d",
+          "later": "§1985:VII.4.3.4 GR20d",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

@@ -15,5 +15,15 @@
   "doc": [
     "COBOL1508 — a REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without a literal whose word several units of",
     "different externalized names declare, none externalized as the word (determination D-R3, <c>RepositoryNameRule</c>)."
+  ],
+  "arms": [
+    {
+      "name": "NameNoExternalizedWrite",
+      "template": [
+        "REPOSITORY {0} {1} does not say which {2} is meant: {3} have the name {1}, and no {2} is externalized \"{1}\" ({4}; ",
+        "{5}); write {6}{7}"
+      ],
+      "citations": []
+    }
   ]
 }

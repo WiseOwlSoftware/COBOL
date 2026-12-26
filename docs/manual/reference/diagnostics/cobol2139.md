@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inline-invocation-no-returning`
-- **Rule:** ISO [§2023:8.4.3.4.1](../../../standard/2023/clause-8-4/#8-4-3-4-1) / [§2023:8.4.3.4.4 GR1](../../../standard/2023/clause-8-4/#8-4-3-4-4-gr1) b) / [§2023:14.8.3.1](../../../standard/2023/clause-14-8/#14-8-3-1)
+- **Rule:** ISO [§2023:8.4.3.4.1](../../../standard/2023/clause-8-4/#8-4-3-4-1) / [§2023:8.4.3.4.4 GR1](../../../standard/2023/clause-8-4/#8-4-3-4-4-gr1) / [§2023:14.8.3.1](../../../standard/2023/clause-14-8/#14-8-3-1)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 The method of an inline method invocation declares no RETURNING item.

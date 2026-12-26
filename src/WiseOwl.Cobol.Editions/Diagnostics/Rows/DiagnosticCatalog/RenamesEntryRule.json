@@ -10,7 +10,6 @@
     "entry (SR5) nor to an entry within a CONSTANT RECORD (SR6); and data-name-3 does not begin before ",
     "data-name-2 and ends after it (SR11)."
   ],
-  "citation": "ISO §2023:13.18.45.3 SR2, SR3, SR5, SR6, SR11",
   "rule1985": "§1985:VI.5.11.3 SR2 / §1985:VI.5.11.3 SR3 / §1985:VI.5.11.3 SR4 / §1985:VI.5.11.3 SR8",
   "doc": [
     "COBOL2740 — a RENAMES entry violates one of its entry-level syntax rules: it does not",
@@ -18,5 +17,82 @@
     "(SR3), is a level-1 or level-77 entry (SR5) or lies within a CONSTANT RECORD (SR6), or data-name-3 begins before",
     "data-name-2 or does not end after it (SR11). SR4 (the operands name items of this record) is COBOL1655, SR8",
     "the range content and SR10 the whole-byte area. One code for the rule family; the message names the rule."
+  ],
+  "arms": [
+    {
+      "name": "RefersEntryDescribedLevelNumberNeither",
+      "template": "'{0}' RENAMES: {1} '{2}' refers to an entry described with level-number {3} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.5.11.3 SR4: \"A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry.\")",
+          "later": "(ISO §2023:13.18.45.3 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
+          "y2002": "(ISO §2002:13.16.43.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
+          "y2014": "(ISO §2014:13.18.45.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")"
+        }
+      ]
+    },
+    {
+      "name": "SubjectOccursClauseDataName1",
+      "template": "'{0}' RENAMES: {1} '{2}' is subject to an OCCURS clause{3} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.5.11.3 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.\")",
+          "later": "(ISO §2023:13.18.45.3 SR3: \"Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses.\")",
+          "y2002": "(ISO §2002:13.16.43.2 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.\")",
+          "y2014": "(ISO §2014:13.18.45.2 SR3: \"Neither data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that has an OCCURS clause in its data description entry.\")"
+        }
+      ]
+    },
+    {
+      "name": "EntryWithinRecordWhoseDataDescription",
+      "template": [
+        "'{0}' RENAMES: {1} '{2}' is an entry within a record whose data description entry includes the CONSTANT RECORD clause ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.45.2 SR6",
+          "later": "§2023:13.18.45.3 SR6",
+          "y2002": "§2014:13.18.45.2 SR6",
+          "y2014": "§2014:13.18.45.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "BeginningStorageAreaDescribedDataName",
+      "template": "'{0}' RENAMES {1} THRU {2}: {3} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.5.11.3 SR8: \"The beginning of the area described by data-name-3 must not be to the left of the beginning of the area described by data-name-2. The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2.\")",
+          "later": "(ISO §2023:13.18.45.3 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")",
+          "y2002": "(ISO §2002:13.16.43.2 SR10: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")",
+          "y2014": "(ISO §2014:13.18.45.2 SR11: \"The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2.\")"
+        }
+      ]
+    },
+    {
+      "name": "RenamesEntryFollowsAllRenamesEntries",
+      "template": "'{0}': the RENAMES entry follows {1} {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.5.11.3 SR2: \"All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the associated record description entry.\")",
+          "later": "(ISO §2023:13.18.45.3 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")",
+          "y2002": "(ISO §2002:13.16.43.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")",
+          "y2014": "(ISO §2014:13.18.45.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")"
+        }
+      ]
+    },
+    {
+      "name": "DataDescriptionEntryFollowsRenamesEntries",
+      "template": "'{0}': a data description entry follows the RENAMES entries of its record {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.5.11.3 SR2: \"All RENAMES entries referring to data items within a given logical record must immediately follow the last data description entry of the associated record description entry.\")",
+          "later": "(ISO §2023:13.18.45.3 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")",
+          "y2002": "(ISO §2002:13.16.43.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")",
+          "y2014": "(ISO §2014:13.18.45.2 SR2: \"All RENAMES entries referring to data items within a given record shall immediately follow the last data description entry of the associated record description entry.\")"
+        }
+      ]
+    }
   ]
 }

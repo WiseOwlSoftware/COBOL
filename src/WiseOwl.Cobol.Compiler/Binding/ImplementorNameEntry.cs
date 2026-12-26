@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -37,25 +38,9 @@ public readonly record struct ImplementorNameEntry(string Written, ImplementorNa
     /// <para>The rule is cited by the edition in force (kb/Work PB4950): at COBOL-85 an implementor-name "is a system-name; thus the
     /// formation of an implementor-name is defined by the implementor" (§1985:p.XVII-87, item 12 of the Implementor-Defined Language
     /// Element List) and "A condition-name cannot be associated with such an implementor-name" (§1985:VI.4.5.3 SR2).</para></summary>
-    public string? Unavailable(EditionInfo edition) => Row is null
-        ? $"SPECIAL-NAMES: '{Written}' is not a switch-name, feature-name or device-name this implementation makes "
-          + "available — "
-          + edition.Cite("\"Implementor-name is a system-name; thus the formation of an implementor-name is defined by the "
-                + "implementor\" (§1985:p.XVII-87)",
-              "\"The implementor shall specify the names that are available for switch-name-1, feature-name-1, and "
-                + "device-name-1\" (ISO §2023:12.3.7.3 SR8)",
-              y2002: "\"The implementor shall specify the names that are available for switch-name-1, feature-name-1, and "
-                + "device-name-1\" (ISO §2002:12.2.6.2 SR8)",
-              y2014: "\"The implementor shall specify the names that are available for switch-name-1, feature-name-1, and "
-                + "device-name-1\" (ISO §2014:12.3.6.2 SR8)")
-          + ". Available: " + ImplementorNames.Describe()
+    public DiagnosticMessage? Unavailable(EditionInfo edition) => Row is null
+        ? DiagnosticArms.UnavailableImplementorName.NotSwitchNameFeatureNameDevice.With(Written, ImplementorNames.Describe())
         : HasStatus && Row.Kind != SystemNameKind.Switch
-            ? $"SPECIAL-NAMES: '{Written}' is a {ImplementorNames.KindWord(Row.Kind)}, and only a switch-name-1 entry "
-              + "may carry ON STATUS / OFF STATUS condition-names ("
-              + edition.Cite("§1985:VI.4.5.3 SR2",
-                  "ISO §2023:12.3.7.2; §2023:12.3.7.3 SR8; a system-name belongs to one type only, §2023:8.3.2.3.1",
-                  y2002: "ISO §2002:12.2.6.1; §2002:12.2.6.2 SR8; a system-name belongs to one type only, §2002:8.3.1.1.2",
-                  y2014: "ISO §2014:12.3.6.1; §2014:12.3.6.2 SR8; a system-name belongs to one type only, §2014:8.3.1.1.2")
-              + ")"
+            ? DiagnosticArms.UnavailableImplementorName.OnlySwitchName1EntryMay.With(Written, ImplementorNames.KindWord(Row.Kind))
             : null;
 }

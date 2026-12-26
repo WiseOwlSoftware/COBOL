@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `integer-operand-zero`
-- **Rule:** ISO [§2023:5.5](../../../standard/2023/clause-5/#5-5) 1)
+- **Rule:** ISO [§2023:5.5 SR1](../../../standard/2023/clause-5/#5-5-sr1)
 - **At `--std 85`:** [§1985:III.2](../../../standard/1985/section-iii/#iii-2)
 
 An integer-n operand is zero. ISO [§2023:5.5](../../../standard/2023/clause-5/#5-5) 1): 'When the term integer-n (n = 1, 2, ...) is used in a general format and associated rules, it refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in the associated rules.' Only the positions whose rules expressly permit zero accept it - LINAGE TOP/BOTTOM ([§2023:13.18.34.3 SR4](../../../standard/2023/clause-13-18-34/#13-18-34-3-sr4)), a relative LINE ([§2023:13.18.35.3 SR3](../../../standard/2023/clause-13-18-35/#13-18-35-3-sr3)), the OCCURS lower bound ([§2023:13.18.38.3 SR16](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr16) / SR28), RECORD integer-2 / integer-4 ([§2023:13.18.43.3 SR7](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr7) / SR8), WRITE ADVANCING ([§2023:14.9.51.3 SR15](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr15)).

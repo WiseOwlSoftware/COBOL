@@ -11,5 +11,12 @@
     "The national/alphanumeric class mismatch is the separate COBOL0898 check."
   ],
   "citation": "ISO §2023:13.18.63.3 SR4",
-  "rule1985": "§1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR2"
+  "rule1985": "§1985:VI.5.15.3 SR3 / §1985:XIII.3.22.3 SR2",
+  "arms": [
+    {
+      "name": "ValueLiteralCharactersExceedsNumericEdited",
+      "template": "{0}: the VALUE literal ({1} characters) exceeds the numeric-edited item's {2}-character edited size ({3})",
+      "citations": []
+    }
+  ]
 }

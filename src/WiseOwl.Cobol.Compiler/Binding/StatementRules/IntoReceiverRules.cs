@@ -77,10 +77,8 @@ internal sealed class IntoReceiverRules(EditionContext edition)
             // the two rules say the same thing and SR2/SR3 is the one that names the reason; emitting both is
             // emitting one fact twice.
             if (admittedByCount) return true;
-            edition.Error(DiagnosticCatalog.IntoPhraseStrongReceiverRecordAreas,
-                $"{rules.Statement} '{ReceiverFace(receiver)}': identifier-1 is a strongly-typed group item, so "
-                + $"{rules.StrongReceiverCount} ({rules.StrongReceiverCite}) — {EntryFace(file, rules, count)}. The record descriptions "
-                + "share one record area, so which type the area holds is not decidable from the statement.");
+            edition.Error(DiagnosticArms.IntoPhraseStrongReceiverRecordAreas.Identifier1StronglyTypedGroupItem, rules.Statement,
+                ReceiverFace(receiver), rules.StrongReceiverCount, rules.StrongReceiverCite, EntryFace(file, rules, count));
             return false;
         }
 
@@ -99,11 +97,9 @@ internal sealed class IntoReceiverRules(EditionContext edition)
         // The rule as the edition being compiled numbers and words it: a general rule of the file's I-O module at
         // COBOL-85, the 2023 syntax rule from 2002.
         int level = edition.DialectLevel;
-        edition.Error(DiagnosticCatalog.IntoPhraseReceiverNotAdmissible,
-            $"{rules.Statement} '{ReceiverFace(receiver)}': {rules.Admissibility.At(level, file.Organization)} admits the phrase on two "
-            + $"grounds and neither holds — a) {rules.AdmissibilityArmA.At(level, file.Organization)}, but {EntryFace(file, rules, count)}; "
-            + $"or b) identifier-1 and ALL record-names associated with file-name-1 {rules.AdmissibilityArmB.At(level, file.Organization)}, "
-            + $"but {why}. Write the statement without the INTO phrase and MOVE from the record-name you mean.");
+        edition.Error(DiagnosticArms.IntoPhraseReceiverNotAdmissible.AdmitsPhraseTwoGroundsNeitherHolds, rules.Statement,
+            ReceiverFace(receiver), rules.Admissibility.At(level, file.Organization), rules.AdmissibilityArmA.At(level, file.Organization),
+            EntryFace(file, rules, count), rules.AdmissibilityArmB.At(level, file.Organization), why);
         return false;
     }
 
@@ -149,11 +145,10 @@ internal sealed class IntoReceiverRules(EditionContext edition)
         using var atOperand = edition.On(operand);
         if (!edition.Edition.PhraseOperandIsOutsideRecordArea || !StorageSharing.IsRecordAreaOf(file, operand)) return true;
         var (cite, words) = RecordAreaRule.Describe(verb, file.Organization, edition.Edition.Year);
-        edition.Error(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
-            // The operand's own item names it: a reference modification or a table element of the record names no item of its own
-            // (DenotedItem is null for the slice), and the message names the item its storage is taken from.
-            $"{statement} {operand.Item.DisplayName}: the operand names the record area of file '{file.DisplayName}' "
-            + $"({cite}: \"{words}\")");
+        // The operand's own item names it: a reference modification or a table element of the record names no item of its own
+        // (DenotedItem is null for the slice), and the message names the item its storage is taken from.
+        edition.Error(DiagnosticArms.IoPhraseOperandIsRecordArea.OperandNamesRecordAreaFile, statement, operand.Item.DisplayName,
+            file.DisplayName, cite, words);
         return false;
     }
 }

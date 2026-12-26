@@ -22,5 +22,12 @@
     "other operand is a compatible group\". The MOVE twin is §2023:14.9.25.3 SR9's COBOL1931; both ask the one",
     "VariableLengthCompatibility.PairRefusal. Before this an incompatible pair compiled clean and aborted the run",
     "unit on a whole-group image such a group does not have."
+  ],
+  "arms": [
+    {
+      "name": "NotCompatible",
+      "template": "{0}",
+      "citations": []
+    }
   ]
 }

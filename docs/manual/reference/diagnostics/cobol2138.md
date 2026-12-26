@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `inline-invocation-receiver`
-- **Rule:** ISO [§2023:8.4.3.4.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr2) / [§2023:8.4.3.4.2](../../../standard/2023/clause-8-4/#8-4-3-4-2)
+- **Rule:** ISO [§2023:8.4.3.4.2](../../../standard/2023/clause-8-4/#8-4-3-4-2) / [§2023:8.4.3.4.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr3) / [§2023:14.9.23.3 SR2](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr2) / [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) / [§2023:14.9.23.4 GR7c](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7) / [§2023:8.4.3.4.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr2)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
 An inline method invocation's receiver or method-name literal is excluded by [§2023:8.4.3.4.3](../../../standard/2023/clause-8-4/#8-4-3-4-3).

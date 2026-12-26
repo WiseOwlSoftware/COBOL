@@ -9,6 +9,137 @@
     "subordinate (§2023:13.16.3 SR3/SR6/SR13); no format 2 OCCURS or DEPENDING phrase in a subordinate item and no ",
     "dynamic-capacity table on the record's items (§2023:13.18.38.3 SR19/SR23/SR33)."
   ],
-  "citation": "ISO §2023:13.18.15.3 / §2023:13.16.3 / §2023:13.18.38.3",
-  "no1985Reason": "No1985Constant"
+  "no1985Reason": "No1985Constant",
+  "arms": [
+    {
+      "name": "AnyLengthBasedBlankWhenZero",
+      "template": [
+        "'{0}': the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and TYPEDEF clauses and ",
+        "validation-clauses shall not be specified in {1} the CONSTANT RECORD clause (ISO {cite0}); {2}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.16.2 SR13",
+          "later": "§2023:13.16.3 SR13",
+          "y2002": "§2014:13.16.2 SR13",
+          "y2014": "§2014:13.16.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "DynamicCapacityTableFormatOccursClause",
+      "template": [
+        "'{0}': the dynamic-capacity-table format of the OCCURS clause shall not be specified in any data item described with ",
+        "the CONSTANT RECORD clause or any data item subordinate to one ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR33",
+          "later": "§2023:13.18.38.3 SR33",
+          "y2002": "§2014:13.18.38.2 SR33",
+          "y2014": "§2014:13.18.38.2 SR33"
+        }
+      ]
+    },
+    {
+      "name": "Format2OccursClauseDependingPhrase",
+      "template": [
+        "'{0}': a format 2 OCCURS clause, and the DEPENDING phrase of any OCCURS format, shall not be specified in any data ",
+        "item subordinate to a data item described with the CONSTANT RECORD clause (ISO {cite0}, SR23)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.18.38.2 SR19",
+          "later": "§2023:13.18.38.3 SR19",
+          "y2002": "§2014:13.18.38.2 SR19",
+          "y2014": "§2014:13.18.38.2 SR19"
+        }
+      ]
+    },
+    {
+      "name": "ConstantRecordClauseMaySpecifiedOnly",
+      "template": "'{0}': the CONSTANT RECORD clause may be specified only in the local-storage or working-storage sections ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.15.2 SR1",
+          "later": "§2023:13.18.15.3 SR1",
+          "y2002": "§2014:13.18.15.2 SR1",
+          "y2014": "§2014:13.18.15.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "ConstantRecordClauseSpecifiedExternalClause",
+      "template": [
+        "'{0}': a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed ",
+        "definition — {1} ({rule0} ¶2; Annex E.2 item 10)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.16.3 SR13",
+          "later": "§2023:13.16.3 SR13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ConstantRecordClauseMaySpecifiedOnlyData",
+      "template": [
+        "{0}: the CONSTANT RECORD clause may be specified only in a data description entry whose level-number is 1 (ISO ",
+        "{cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.16.2 SR6",
+          "later": "§2023:13.16.3 SR6",
+          "y2002": "§2014:13.16.2 SR6",
+          "y2014": "§2014:13.16.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "RedefinesNotSpecifiedSameDataDescription",
+      "template": "{0}: REDEFINES shall not be specified in the same data description entry as the CONSTANT RECORD clause (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.16.2 SR3",
+          "later": "§2023:13.16.3 SR3",
+          "y2002": "§2014:13.16.2 SR3",
+          "y2014": "§2014:13.16.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "AnyLengthBasedBlankWhenZeroDynamic",
+      "template": [
+        "{0}: the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and TYPEDEF clauses and ",
+        "validation-clauses shall not be specified in the same data description entry with the CONSTANT RECORD clause (ISO ",
+        "{cite0}); this entry also specifies {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.16.2 SR13",
+          "later": "§2023:13.16.3 SR13",
+          "y2002": "§2014:13.16.2 SR13",
+          "y2014": "§2014:13.16.2 SR13"
+        }
+      ]
+    },
+    {
+      "name": "ConstantRecordClauseSpecifiedExternalClauseRequires",
+      "template": [
+        "{0}: a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause naming a strongly typed ",
+        "definition (ISO {cite0} ¶2; ≥2023)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:13.16.2 SR13",
+          "later": "§2023:13.16.3 SR13",
+          "y2002": "§2014:13.16.2 SR13",
+          "y2014": "§2014:13.16.2 SR13"
+        }
+      ]
+    }
+  ]
 }

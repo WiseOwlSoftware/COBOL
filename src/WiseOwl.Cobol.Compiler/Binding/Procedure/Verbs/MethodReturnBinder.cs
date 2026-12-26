@@ -56,9 +56,7 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
         // formats ask — §2023:14.2.2 SR10's source-element kind.
         if (ctx.Enclosing.SourceElement is not SourceElementKind.MethodDefinition)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                "EXIT METHOD may be specified only in a method definition (ISO §2023:14.9.14 — the method form "
-                + "of the EXIT statement; this is not a method procedure division)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.ExitStatementPlacement.ExitMethodMaySpecifiedOnlyMethod);
         }
         // §2002:14.8.13.2 SR2 — a flat prohibition over every EXIT format.
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT METHOD")))

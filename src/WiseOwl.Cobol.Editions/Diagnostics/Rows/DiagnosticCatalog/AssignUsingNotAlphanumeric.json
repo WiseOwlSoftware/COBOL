@@ -23,5 +23,12 @@
     "The ASSIGN … USING operand screens: §2023:12.4.5.2 SR7's two halves, checked post-build once",
     "the data forest is indexed. Two codes, not one, because the halves have different causes and different",
     "repairs — a wrong category is a declaration to change, a subordinate operand is a whole design to move."
+  ],
+  "arms": [
+    {
+      "name": "AssignUsingReferenceAlphanumericDataItem",
+      "template": "file '{0}': ASSIGN … USING '{1}' shall reference an alphanumeric data item {2} ({3})",
+      "citations": []
+    }
   ]
 }

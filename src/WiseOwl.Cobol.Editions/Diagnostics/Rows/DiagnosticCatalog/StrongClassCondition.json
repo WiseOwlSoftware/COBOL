@@ -4,6 +4,19 @@
   "id": "strong-class-condition",
   "severity": "error",
   "title": "A strongly-typed group item may not appear in a class condition.",
-  "citation": "ISO §2023:8.8.4.4.3 SR1",
-  "no1985Reason": "No1985Type"
+  "no1985Reason": "No1985Type",
+  "arms": [
+    {
+      "name": "StronglyTypedGroupItemMayNot",
+      "template": "a strongly-typed group item may not appear in a class condition — it has its own unique class and category ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2002:8.5.2",
+          "later": "§2023:8.8.4.4.3 SR1",
+          "y2002": "§2002:8.5.2",
+          "y2014": "§2014:8.5.2"
+        }
+      ]
+    }
+  ]
 }

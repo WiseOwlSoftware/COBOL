@@ -8,10 +8,23 @@
     "exception-checking PERFORM. §2023:14.9.29.3 SR4: \"Within an exception-checking PERFORM statement, the RAISE ",
     "statement shall not be specified in any imperative statement other than imperative-statement-1.\""
   ],
-  "citation": "ISO §2023:14.9.29.3 SR4",
   "no1985Reason": "No1985Exception",
   "doc": [
     "COBOL1611 — §2023:14.9.29.3 SR4: a RAISE in imperative-statement-2 to -5 of an exception-checking",
     "PERFORM (it is legal only in imperative-statement-1)."
+  ],
+  "arms": [
+    {
+      "name": "RaiseAppearOnlyImperativeStatement1",
+      "template": "RAISE shall appear only in imperative-statement-1 of an exception-checking PERFORM ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:14.9.29.3 SR4",
+          "later": "§2023:14.9.29.3 SR4",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -22,15 +22,17 @@ strings that are joined with nothing between them; a list element `${Name}` is a
 
 A catalog row's `arms` are the messages its sites report, each `{name, template, citations}`, generated as `DiagnosticArms.<row>.<name>`
 (a `DiagnosticArm`, whose C# comment defines the holes of a template). A citation holds the four slots of `EditionInfo.Cite`, every one
-written: `y1985` null is the rule the lineage derives from `later`, and `y2002` or `y2014` null says that the edition prints what
-`EditionInfo.Choose` reads next. `scripts/spec/rule_chains.py` and `edition_cite_sites.py` judge the slots with the calls that cite by edition.
+written: a text of that edition, which may hold a hole for a value as the template does and is empty where the edition's message has
+nothing there. `y1985` null is the rule the lineage derives from `later`, and `y2002` or `y2014` null says that the edition prints what
+`EditionInfo.Choose` reads next. The rules a row's arms cite at COBOL-2023 are its diagnostic's citation, so its `citation` column holds only
+what no arm states (a rule a site supplies as a value, an annex item) and is left out where that is nothing. `scripts/spec/rule_chains.py` and `edition_cite_sites.py` judge the slots with the calls that cite by edition.
 
 `Rows/tables.json` holds what rows share: `families`, `suppressKeys`, `no1985Reasons` and `quotations`, each emitted as a
 constant; the summary of each class (`catalogs`); and the `retired` codes, with the reason: a code that a released compiler
 reported keeps its meaning for ever, so no row may take one.
 
 THE OUTPUT is committed, as every generated source that the build compiles is. DiagnosticCatalog is one partial class in a
-file for each band, the part of the standard whose rule the diagnostic enforces (`BANDS`, read from the row's citation).
+file for each band, the part of the standard whose rule the diagnostic enforces (`BANDS`, read from the row's citations).
 """
 from __future__ import annotations
 
@@ -45,6 +47,9 @@ from typing import Any, NamedTuple
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts" / "spec"))
+import citation  # noqa: E402  (the one citation parser and writer)
+
 EDITIONS = "src/WiseOwl.Cobol.Editions"
 ROWS = f"{EDITIONS}/Diagnostics/Rows"
 VERDICT = "=== DIAGNOSTIC ROWS: "
@@ -61,7 +66,7 @@ COL_FRONTEND = ("name", *COL_CODE, "template", *COL_TEXT)
 COL_CODES = ("name", "code", *COL_TEXT)
 COLUMNS: Mapping[str, tuple[str, ...]] = {CATALOG: COL_CATALOG, FRONTEND: COL_FRONTEND, CODES: COL_CODES}
 REQUIRED: Mapping[str, tuple[str, ...]] = {
-    CATALOG: ("name", "id", "severity", "title", "citation"), FRONTEND: ("name", "template"), CODES: ("name", "code")}
+    CATALOG: ("name", "id", "severity", "title"), FRONTEND: ("name", "template"), CODES: ("name", "code")}
 TABLES: Mapping[str, tuple[str, ...]] = {
     "catalogs": ("name", "doc"), "families": ("name", "code", "doc"), "suppressKeys": ("name", "key", "doc"),
     "no1985Reasons": ("name", "reason"), "quotations": ("name", "text", "doc"), "retired": ("code", "id", "reason")}
@@ -76,6 +81,8 @@ HOLE = re.compile(r"\{(rule|cite|)(\d+)\}")
 REFERENCE = re.compile(r"\$\{([A-Za-z0-9.]+)\}")
 #: A clause that a citation names of COBOL-2002 or a later edition, whose clauses the bands are (`§2023:13.18.60.3`).
 CLAUSE = re.compile(r"§20\d\d:([0-9A-Z]+(?:\.\d+)*)")
+#: What stands between the parts of a written citation.
+WRITTEN_PARTS = re.compile(r" / | · |; |, (?=§)")
 #: The parts of the standard a band is one of: the first entry whose clause the first clause the row cites is or lies in. A row that
 #: cites none of them (an annex, a rule of 1985 alone, a limit of this compiler) is General.
 BANDS: tuple[tuple[str, str], ...] = (
@@ -193,7 +200,8 @@ def _shape(where: str, entry: Row, allowed: Iterable[str], required: Iterable[st
 
 def _printed_at(citation: Row, year: int) -> str:
     """The slot `EditionInfo.Choose` prints at COBOL-2002 or COBOL-2014."""
-    return (citation["y2014"] if year == 2014 else None) or citation["y2002"] or citation["later"]
+    slots = (citation["y2014"] if year == 2014 else None, citation["y2002"], citation["later"])
+    return next(s for s in slots if s is not None)
 
 
 def _arm_findings(where: str, row: Row, resolver: Resolver) -> Iterator[str]:
@@ -210,27 +218,76 @@ def _arm_findings(where: str, row: Row, resolver: Resolver) -> Iterator[str]:
             yield f"{here}: the name is no C# identifier in PascalCase of its own"
         seen.add(arm["name"])
         citations = arm["citations"]
-        if not isinstance(citations, list) or not all(isinstance(c, dict) and set(c) == set(SLOTS) and c["later"]
-                                                      and all(v is None or isinstance(v, str) and v for v in c.values()) for c in citations):
-            yield f"{here}: a citation is the four slots {', '.join(SLOTS)}, each a citation or null, and later a citation"
+        if not isinstance(citations, list) or not all(isinstance(c, dict) and set(c) == set(SLOTS) and isinstance(c["later"], str)
+                                                      and all(v is None or isinstance(v, str) for v in c.values()) and any(c.values()) for c in citations):
+            yield f"{here}: a citation is the four slots {', '.join(SLOTS)}, each a text or null, one of them not empty, and later no null"
             continue
         for citation in citations:
             for year in (2002, 2014):
                 if any(f"§{year}:" in (v or "") for v in citation.values()) and f"§{year}:" not in _printed_at(citation, year):
                     yield f"{here}: it cites a rule of §{year} that COBOL-{year} never prints: write it as y{year}"
         try:
+            slots = "\0".join(s for c in citations for s in c.values() if s).replace("{{", "").replace("}}", "")
             text = resolver.text(arm["template"]).replace("{{", "").replace("}}", "")
         except Invalid as e:
             yield f"{here}: template: {e}"
             continue
-        if re.search(r"[{}]", HOLE.sub("", text)):
-            yield f"{here}: a brace of the template is neither a hole nor doubled"
-        holes = HOLE.findall(text)
+        if re.search(r"[{}]", HOLE.sub("", text + slots)):
+            yield f"{here}: a brace of the text is neither a hole nor doubled"
+        if any(kind for kind, _ in HOLE.findall(slots)):
+            yield f"{here}: a slot of a citation has a hole for a citation"
+        holes = HOLE.findall(text + slots)
         values, cited = ({int(n) for kind, n in holes if bool(kind) is citing} for citing in (False, True))
         if values != set(range(len(values))):
             yield f"{here}: the values' holes are not counted from 0"
         if cited != set(range(len(citations))):
             yield f"{here}: the citations' holes are not one for each citation, counted from 0"
+
+
+def _rules(text: str) -> list[str]:
+    """The citations of `text`, each in its one spelling, a rule chain's among them."""
+    return [citation.render(c) for first in citation.scan(text) if not first.error for c in (first, *citation.chain(text, first))]
+
+
+def _number(designator: str) -> list[tuple[int, str]]:
+    """The order of `SR2`, `SR10` and `SR10a`."""
+    return [(int(digits or 0), text) for text, digits in re.findall(r"(\D+|^)(\d*)", designator)]
+
+
+def stated(row: Row) -> dict[str, list[str]]:
+    """The rules the arms of `row` cite at COBOL-2023, or at the last edition that prints the citation: by clause, in the arms' order,
+    and the rules of a clause by number."""
+    out: dict[str, list[str]] = {}
+    for arm in row.get("arms", ()):
+        for slots in arm["citations"]:
+            for rule in _rules(slots["later"] or slots["y2014"] or slots["y2002"] or slots["y1985"]):
+                clause, _, designator = rule.partition(" ")
+                named = out.setdefault(clause, [])
+                if designator and designator not in named:
+                    named.append(designator)
+    return {clause: sorted(named, key=_number) for clause, named in out.items()}
+
+
+def _restated(row: Row, resolver: Resolver) -> Iterator[str]:
+    """Each part of the written citation that the arms state."""
+    rules = stated(row)
+    for part in WRITTEN_PARTS.split(resolver.text(row.get("citation", ""))):
+        cited = [rule.partition(" ") for rule in _rules(part)]
+        if cited and all(clause in rules and (not designator or designator in rules[clause]) for clause, _, designator in cited):
+            yield part
+
+
+def iso_section(row: Row) -> str | list[str]:
+    """`DiagnosticDescriptor.IsoSection`: what the arms cite, and after it what the row writes beside them."""
+    cited = [f"{clause} {', '.join(designators)}".rstrip() for clause, designators in stated(row).items()]
+    written = row.get("citation", [])
+    if not cited:
+        return written
+    said = ("" if cited[0].startswith("§1985:") else "ISO ") + " / ".join(cited)
+    if not written:
+        return said
+    first, *rest = [written] if isinstance(written, str) else written
+    return [said, f" / {first.removeprefix('ISO ')}", *rest]
 
 
 def arm_citations(rows: Rows) -> Iterator[tuple[str, Row]]:
@@ -289,7 +346,13 @@ def findings(rows: Rows, root: Path) -> list[str]:
             if cls != CATALOG:
                 continue
             if "arms" in row:
-                out += _arm_findings(where, row, resolver)
+                wrong = list(_arm_findings(where, row, resolver))
+                out += wrong or [f"{where}: its arms state '{part}' of its citation: write there only what no arm states"
+                                 for part in _restated(row, resolver)]
+            else:
+                wrong = []
+            if not wrong and not iso_section(row):
+                out.append(f"{where}: neither its citation nor an arm says what rule it enforces")
             if not ID.fullmatch(row["id"]):
                 out.append(f"{where}: the id '{row['id']}' is not in kebab-case")
             if row["id"] in ids:
@@ -342,7 +405,7 @@ def _code(row: Row, qualify: str = "") -> str:
 
 def catalog_field(row: Row) -> str:
     pad = "        "
-    arguments = [expression(row["title"], pad), expression(row["citation"], pad)]
+    arguments = [expression(row["title"], pad), expression(iso_section(row), pad)]
     if "suppressKey" in row:
         arguments.append(row["suppressKey"])
     for column in COL_OPTIONAL:
@@ -373,7 +436,7 @@ def arms_class(row: Row) -> str:
 
 
 def band(row: Row, resolver: Resolver) -> str:
-    cited = CLAUSE.search(resolver.text(row["citation"]))
+    cited = CLAUSE.search(resolver.text(iso_section(row)))
     clause = cited[1] if cited else ""
     return next((name for prefix, name in BANDS if clause == prefix or clause.startswith(prefix + ".")), GENERAL)
 
@@ -459,7 +522,7 @@ def reference(rows: Rows, root: Path) -> str:
              "| Code | Id | Severity | ISO § | Suppress key | Title |", "| --- | --- | --- | --- | --- | --- |"]
     for row in sorted(rows.classes[CATALOG], key=lambda r: (resolver.code(r), r["id"])):
         code = resolver.code(row)
-        cells = (code, row["id"], SEVERITIES[row["severity"]], resolver.text(row["citation"]),
+        cells = (code, row["id"], SEVERITIES[row["severity"]], resolver.text(iso_section(row)),
                  keys[row["suppressKey"]] if "suppressKey" in row else code, resolver.text(row["title"]))
         lines.append("| " + " | ".join(map(cell, cells)) + " |")
     return "\n".join(lines) + "\n"

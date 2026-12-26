@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -16,8 +15,6 @@ using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 /// method, and the numbers those rules have in the edition in force.</summary>
 internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary><see cref="InvokeSyntaxRule"/> with its standard's name.</summary>
-    private string InvokeRule(string sr) => EditionInfo.Designated(InvokeSyntaxRule(sr));
 
     /// <summary>INVOKE's general rule <paramref name="gr"/> at the edition in force (no "ISO " prefix, for a list).</summary>
     internal string InvokeGeneralRule(string gr) => ctx.Edition.Edition.CiteFrom2002(
@@ -28,18 +25,14 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     /// or symbolic-character names what it stands for). One code on every receiver: the typed lane and the NULL
     /// receiver's screen (a universal receiver refuses BY VALUE outright, SR6).</summary>
     internal void ReportByValueLiteral(string subject, string literal) =>
-        ctx.Edition.Error(DiagnosticCatalog.InvokeByValueLiteralNotNumeric,
-            $"{subject}: BY VALUE {literal}: literal-2 shall be a numeric literal when it or its corresponding formal "
-            + $"parameter is specified with the BY VALUE phrase ({InvokeRule("SR16")})");
+        ctx.Edition.Error(DiagnosticArms.InvokeByValueLiteralNotNumeric.ValueLiteral2NumericLiteralWhen, subject, literal);
 
     /// <summary>§2023:14.9.23.3 SR10 — "Identifier-3 shall not reference a data item defined in the file or working-storage
     /// section of a factory or instance object" — reported for the argument <paramref name="written"/> on every receiver:
     /// an explicit BY REFERENCE through a typed receiver or NULL (where <paramref name="remedy"/> is BY CONTENT), and any
     /// argument through a universal one, which SR6 makes BY REFERENCE.</summary>
     internal void ReportObjectDataByReference(string subject, string written, string remedy) =>
-        ctx.Edition.Error(DiagnosticCatalog.InvokeObjectDataByReference,
-            $"{subject}: the BY REFERENCE argument '{written}' is OBJECT (factory/instance) data, which may not cross "
-            + $"an INVOKE by reference ({InvokeRule("SR10")}); {remedy}");
+        ctx.Edition.Error(DiagnosticArms.InvokeObjectDataByReference.ReferenceArgumentObjectFactoryInstanceData, subject, written, remedy);
 
     /// <summary>§2023:14.9.23.3 SR17 — "Literal-2 shall not be a zero-length literal" — over a literal-2 already mapped by the
     /// one literal mapping; asked by the typed lane's literal arm and the NULL receiver's screen. False having
@@ -47,12 +40,8 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     internal bool ZeroLengthLiteralAdmitted(BoundOperand? literal2, string written, string subject)
     {
         if (literal2 is not BoundStringLiteral { IsZeroLength: true }) return true;
-        ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentZeroLengthLiteral,
-            $"{subject} {written} is a zero-length literal; " + ctx.Edition.Edition.CiteFrom2002(
-                // COBOL-2002's INVOKE has no rule of its own for it: the literal's own rule forbids a zero-length literal.
-                "ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"",
-                "ISO §2023:14.9.23.3 SR17: \"Literal-2 shall not be a zero-length literal\"",
-                y2014: "ISO §2014:14.9.22.2 SR17: \"Literal-2 shall not be a zero-length literal\""));
+        // COBOL-2002's INVOKE has no rule of its own for it: the literal's own rule forbids a zero-length literal.
+        ctx.Edition.Error(DiagnosticArms.InvokeArgumentZeroLengthLiteral.ZeroLengthLiteral, subject, written);
         return false;
     }
 
@@ -66,13 +55,8 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         if (OperandClass.ClassOf(operand) is not { } valueClass
             || valueClass is CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer)
             return true;
-        ctx.Edition.Error(DiagnosticCatalog.InvokeByValueOperandClass,
-            $"{subject}: BY VALUE operand '{written}' is of class "
-            + $"{OperandClass.ClassNameOf(operand, valueClass)}; "
-            + ctx.Edition.Edition.CiteFrom2002(
-                "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
-                "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value",
-                y2014: "ISO §2014:14.9.22.2 SR15 admits only class numeric, object or pointer by value"));
+        ctx.Edition.Error(DiagnosticArms.InvokeByValueOperandClass.ValueOperandClass, subject, written,
+            OperandClass.ClassNameOf(operand, valueClass));
         return false;
     }
 
@@ -134,10 +118,8 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         if (RecordTree.SubordinatesOf(g).FirstOrDefault(d => d.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass })
             is not { } leaf)
             return true;
-        ctx.Edition.Error(DiagnosticCatalog.InvokeActiveClassSubordinate,
-            $"{subject} '{(p.DenotedItem ?? g).DisplayName}' is a group item with the subordinate object reference '{leaf.DisplayName}' "
-            + "described with the ACTIVE-CLASS phrase (ISO §2023:14.9.23.3 SR13: \"there shall not be an item subordinate "
-            + "to that group item that is an object reference described with the ACTIVE-CLASS phrase\")");
+        ctx.Edition.Error(DiagnosticArms.InvokeActiveClassSubordinate.ThereNotItemSubordinateGroupItem, subject,
+            (p.DenotedItem ?? g).DisplayName, leaf.DisplayName);
         return false;
     }
 

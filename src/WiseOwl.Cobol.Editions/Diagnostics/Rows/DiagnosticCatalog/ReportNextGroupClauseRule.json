@@ -12,7 +12,7 @@
     "integers shall lie within the bounds SR6 and SR7 set for a report heading, a body group and a page ",
     "footing."
   ],
-  "citation": "ISO §2023:13.18.37.3 SR1/SR3–SR7; §2023:13.15.3 SR6",
+  "citation": "ISO §2023:13.18.37.3 SR1/SR3–SR7",
   "rule1985": "§1985:XIII.3.9.2 / §1985:XIII.3.16.3 SR1 / §1985:XIII.3.16.3 SR2 / §1985:XIII.3.16.3 SR3 / §1985:XIII.3.16.3 SR4 / §1985:XIII.3.16.3 SR5 / §1985:XIII.3.10.8 GR5 / §1985:XIII.3.10.6 GR4a / §1985:XIII.3.10.6 GR4b / §1985:XIII.3.10.9 GR4a / §1985:XIII.3.10.9 GR4b",
   "doc": [
     "A NEXT GROUP clause (ISO §2023:13.18.37) that a syntax rule forbids where it is written:",
@@ -20,5 +20,187 @@
     "divided into pages (§2023:13.18.37.3 SR1); an absolute or NEXT PAGE form in a report that is not divided into",
     "pages (SR3); in a page heading or a report footing (SR4); NEXT PAGE in a page footing (SR5); or an",
     "integer outside the region SR6 (absolute) or SR7 (relative) fixes for the group's type."
+  ],
+  "arms": [
+    {
+      "name": "RdEntryLevelEntryNextGroup",
+      "template": "RD '{0}' entry '{1}' is a level {2} entry; the NEXT GROUP clause may be specified only in a level 1 entry ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.9.2, whose format 1 alone prints it",
+          "later": "§2023:13.15.3 SR6",
+          "y2002": "§2002:13.13.2 SR6",
+          "y2014": "§2014:13.15.2 SR6"
+        }
+      ]
+    },
+    {
+      "name": "DescriptionReportGroupContainsNoLine",
+      "template": [
+        "{0}: the description of the report group contains no LINE NUMBER clause; a report group entry must not contain a NEXT ",
+        "GROUP clause unless the description of that report group contains at least one LINE NUMBER clause ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.16.3 SR1",
+          "later": "§1985:XIII.3.16.3 SR1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NextGroupClauseNotSpecifiedPage",
+      "template": "{0}: the NEXT GROUP clause shall not be specified in a page heading or report footing ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.16.3 SR5",
+          "later": "§2023:13.18.37.3 SR4",
+          "y2002": "§2002:13.16.35.2 SR4",
+          "y2014": "§2014:13.18.37.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "NextPagePhraseNotSpecifiedPage",
+      "template": "{0}: the NEXT PAGE phrase shall not be specified in a page footing ({rule0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.37.3 SR5",
+          "y2002": "§2002:13.16.35.2 SR5",
+          "y2014": "§2014:13.18.37.2 SR5"
+        }
+      ]
+    },
+    {
+      "name": "ReportNotDividedIntoPagesOnly",
+      "template": [
+        "{0}: the report is not divided into pages, so only the relative form of the NEXT GROUP clause may be specified ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.16.3 SR3",
+          "later": "§2023:13.18.37.3 SR3",
+          "y2002": "§2002:13.16.35.2 SR3",
+          "y2014": "§2014:13.18.37.2 SR3"
+        }
+      ]
+    },
+    {
+      "name": "ExceedsInteger1Integer2Not",
+      "template": [
+        "{0}: {1} {2} exceeds {3}; integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not ",
+        "divided into pages ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.35.2 SR1",
+          "later": "§2023:13.18.37.3 SR1",
+          "y2002": "§2002:13.16.35.2 SR1",
+          "y2014": "§2014:13.18.37.2 SR1"
+        }
+      ]
+    },
+    {
+      "name": "MoreThanThreeSignificantDigitsInteger",
+      "template": [
+        "{0}: {1} {2} has more than three significant digits; integer-1 and integer-2 must not exceed three significant digits ",
+        "in length ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.16.3 SR2",
+          "later": "§1985:XIII.3.16.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Integer1GreaterThanMinimumLast",
+      "template": [
+        "{0}: integer-1 {1} shall be greater than the minimum last line number of the report heading ({2}) and less than the ",
+        "FIRST DETAIL integer {3} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.6 GR4a",
+          "later": "§2023:13.18.37.3 SR6a",
+          "y2002": "§2002:13.16.35.2 SR6a",
+          "y2014": "§2014:13.18.37.2 SR6a"
+        }
+      ]
+    },
+    {
+      "name": "Integer1LieBetweenFirstDetail",
+      "template": "{0}: integer-1 {1} shall lie between the FIRST DETAIL integer {2} and the FOOTING integer {3}, inclusive ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.8 GR5",
+          "later": "§2023:13.18.37.3 SR6b",
+          "y2002": "§2002:13.16.35.2 SR6b",
+          "y2014": "§2014:13.18.37.2 SR6b"
+        }
+      ]
+    },
+    {
+      "name": "Integer1GreaterThanPageLimit",
+      "template": [
+        "{0}: integer-1 {1} is greater than the page limit {2}; the NEXT GROUP integer must not be greater than the line ",
+        "number specified by integer-1 of the PAGE clause ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.9 GR4a",
+          "later": "§1985:XIII.3.10.9 GR4a",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Integer1GreaterThanMinimumLastLine",
+      "template": "{0}: integer-1 {1} shall be greater than the minimum last line number of the page footing ({2}) ({rule0})",
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.9 GR4a",
+          "later": "§2023:13.18.37.3 SR6c",
+          "y2002": "§2002:13.16.35.2 SR6c",
+          "y2014": "§2014:13.18.37.2 SR6c"
+        }
+      ]
+    },
+    {
+      "name": "MinimumLastLineNumberReportHeading",
+      "template": [
+        "{0}: the minimum last line number of the report heading ({1}) plus integer-2 {2} shall be less than the FIRST DETAIL ",
+        "integer {3} ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.6 GR4b",
+          "later": "§2023:13.18.37.3 SR7a",
+          "y2002": "§2002:13.16.35.2 SR7a",
+          "y2014": "§2014:13.18.37.2 SR7a"
+        }
+      ]
+    },
+    {
+      "name": "MinimumLastLineNumberPageFooting",
+      "template": [
+        "{0}: the minimum last line number of the page footing ({1}) plus integer-2 {2} shall not exceed the page limit {3} ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XIII.3.10.9 GR4b",
+          "later": "§2023:13.18.37.3 SR7b",
+          "y2002": "§2002:13.16.35.2 SR7b",
+          "y2014": "§2014:13.18.37.2 SR7b"
+        }
+      ]
+    }
   ]
 }

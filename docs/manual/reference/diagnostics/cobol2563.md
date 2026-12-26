@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `property-clause-rule`
-- **Rule:** ISO [§2023:13.18.42.3 SR1](../../../standard/2023/clause-13-18-42/#13-18-42-3-sr1)/SR2/SR3/SR4/SR5/SR6
+- **Rule:** ISO [§2023:13.18.42.3 SR1](../../../standard/2023/clause-13-18-42/#13-18-42-3-sr1), SR4 / [§2023:13.18.42.3 SR2](../../../standard/2023/clause-13-18-42/#13-18-42-3-sr2), SR3, SR5, SR6
 - **At `--std 85`:** The PROPERTY clause, the factory and instance definitions it belongs to, ACTIVE-CLASS and CONSTANT RECORD are not in ANSI X3.23-1985, which has no object-oriented facility, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 A PROPERTY clause is written where ISO [§2023:13.18.42.3](../../../standard/2023/clause-13-18-42/#13-18-42-3) does not admit it: SR1 — only in the working-storage section of a factory definition or an instance definition; SR2 — not for a data item subject to an OCCURS clause; SR3 — only for an elementary item whose name does not require qualification for uniqueness of reference; SR4 — the subject's data-name shall not be a property-name defined in a superclass; SR5 — in or under a CONSTANT RECORD, the SET phrase (WITH NO SET) shall be specified; SR6 — not for an object reference described with ACTIVE-CLASS. The site names the rule it caught.

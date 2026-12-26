@@ -16,5 +16,12 @@
     "COBOL9771 — object-class-name-1 OF SUPER with a method, or an accessor of an object property, that only another superclass has. An",
     "advisory, never a refusal: the syntax rules ask for a method of an inherited class (§2023:14.9.23.3 SR4 h), i); §2023:8.4.3.9.3 SR3, SR4), and the",
     "limit to object-class-name-1 is a general rule on the search (§2023:8.4.3.8.4 GR4)."
+  ],
+  "arms": [
+    {
+      "name": "WriteSuperInvoke",
+      "template": "{0}: {1}, {2} ({3}); write {4} OF SUPER to invoke it",
+      "citations": []
+    }
   ]
 }

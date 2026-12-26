@@ -9,10 +9,28 @@
     "one of the following types of system-names: device-name, feature-name, and switch-name.\" The words are the ",
     "switch-names and feature-names of the SPECIAL-NAMES paragraph and the names of the RECORD DELIMITER clause."
   ],
-  "citation": "ISO §2023:8.3.2.3.1 / §2023:12.4.5.1",
+  "citation": "§2023:12.4.5.1",
   "no1985Rule": "The three types are COBOL-2002's (§2002:8.3.1.1.2): §1985:IV.4.2.2.1.2 has one type, implementor-name, for a device, a feature and a switch, so the word is admitted there.",
   "doc": [
     "COBOL9770 — the ASSIGN clause writes a feature-name or a switch-name where device-name-1 stands.",
     "<c>AssignTargetRule.ScreenDeviceName</c> is its only reporter."
+  ],
+  "arms": [
+    {
+      "name": "ImplementationDeviceName1DeviceName",
+      "template": [
+        "ASSIGN TO {0}: '{0}' is a {1} of this implementation, and device-name-1 shall be a device-name ({cite0}: \"a given ",
+        "system-name shall not belong to more than one of the following types of system-names: device-name, feature-name, and ",
+        "switch-name\"); a file of that name is assigned by the literal: ASSIGN TO \"{0}\""
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.2",
+          "later": "§2023:8.3.2.3.1",
+          "y2002": "§2002:8.3.1.1.2",
+          "y2014": "§2014:8.3.1.1.2"
+        }
+      ]
+    }
   ]
 }

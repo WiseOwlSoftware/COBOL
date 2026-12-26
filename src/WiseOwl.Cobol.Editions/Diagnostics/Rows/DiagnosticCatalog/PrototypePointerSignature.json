@@ -14,5 +14,83 @@
     "function-prototypes associated with identifier-12 and identifier-13 shall have the same signature\" and",
     "\"the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature\".",
     "ONE code, because <c>PrototypeSignatures.Same</c> is one test."
+  ],
+  "arms": [
+    {
+      "name": "ReceivingFunctionPointersRestrictedFunctionPrototypes",
+      "template": [
+        "SET '{0}' '{1}' TO ADDRESS OF FUNCTION: the receiving function-pointers are restricted to function-prototypes '{2}' ",
+        "and '{3}', which do not have the same signature, so one sender cannot satisfy both ({4})"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ReceivingFunctionPointerRestrictedFunctionPrototype",
+      "template": [
+        "SET '{0}' TO ADDRESS OF FUNCTION {1}: the receiving function-pointer is restricted to function-prototype '{2}' and ",
+        "the function-address-identifier has the characteristics of a function-pointer restricted to '{1}' ({rule0}), and the ",
+        "two do not have the same signature ({3})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.12.3 GR3",
+          "later": "§2023:8.4.3.12.4 GR3",
+          "y2002": "§2014:8.4.2.12.3 GR3",
+          "y2014": "§2014:8.4.2.12.3 GR3"
+        }
+      ]
+    },
+    {
+      "name": "ReceivingProgramPointersRestrictedProgramPrototypes",
+      "template": [
+        "SET '{0}' '{1}' TO ADDRESS OF PROGRAM: the receiving program-pointers are restricted to program-prototypes '{2}' and ",
+        "'{3}', which do not have the same signature, so one sender cannot satisfy both ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.39.3 SR22",
+          "later": "§2023:14.9.39.3 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReceivingProgramPointerRestrictedProgramPrototype",
+      "template": [
+        "SET '{0}' TO ADDRESS OF PROGRAM {1}: the receiving program-pointer is restricted to program-prototype '{2}' and the ",
+        "program-address-identifier has the characteristics of a program-pointer restricted to '{1}' ({rule0}), and the two do ",
+        "not have the same signature ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.13.4 GR3",
+          "later": "§2023:8.4.3.13.4 GR3",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.39.3 SR22",
+          "later": "§2023:14.9.39.3 SR22",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ReceivingProgramPointerRestrictedProgramPrototype2",
+      "template": "{0}: the receiving program-pointer is restricted to program-prototype '{1}', and {2}",
+      "citations": []
+    },
+    {
+      "name": "Set",
+      "template": "SET '{0}' TO '{1}': {2}",
+      "citations": []
+    },
+    {
+      "name": "ImplicitSet",
+      "template": "{0}: {1}",
+      "citations": []
+    }
   ]
 }

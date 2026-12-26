@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `perform-format3-loop-control-phrase`
-- **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2)
+- **Rule:** ISO [§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** The exception-checking PERFORM is a COBOL-2023 construct (row perform-exception-checking-2023), refused before this rule is asked; the 1985 PERFORM general format [§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2) prints only the procedure and inline (imperative-statement-1 END-PERFORM) forms, with no WHEN or FINALLY phrase.
 
 An exception-checking PERFORM statement (one with a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase, or a [WITH] LOCATION head) specifies a loop-control phrase. The ISO [§2023:14.9.28.2 Format 3](../../../standard/2023/clause-14-9-28/#14-9-28-2) general format prints none: its head is [ WITH LOCATION ], followed by imperative-statement-1 and the WHEN phrases. Nest the exception-checking PERFORM inside an ordinary inline PERFORM (or the other way round) to get both behaviours.

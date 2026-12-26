@@ -115,23 +115,6 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.3 SR6 / §2023:7.3 (the general format and the syntax rules of each directive)",
         No1985Rule: No1985Directive);
 
-    /// <summary>A <c>&gt;&gt;TURN</c>, <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> directive is written lexically
-    /// within an exception-checking (Format-3) PERFORM statement — §2023:7.3.25.3 SR5, §2023:7.3.22.3 SR4 and §2023:7.3.20.3
-    /// SR4, three syntax rules of one shape.
-    /// <para>A SUPPRESSIBLE WARNING and not an error, by owner decision D20, which also fixes the
-    /// ban as FLAT — the whole statement, imperative-statement-1 included: §2023:4.2.2 requires for a violation of the
-    /// syntax rules only "a warning mechanism that optionally may be invoked by the user at compile time", and
-    /// §2023:14.9.28.4 GR14's semantics are implemented for the accepted case, so the program compiles and runs. The
-    /// warning is worth its weight because GR14 brackets the statement in an implicit PUSH ALL + TURN OFF ALL …
-    /// POP ALL: a user's <c>&gt;&gt;TURN … ON</c> inside that bracket is unwound at END-PERFORM while
-    /// §2023:7.3.25.4 GR6 leads a reader to expect it to persist, and the surprise is otherwise delivered at run time,
-    /// in exception-checking state.</para></summary>
-    public static readonly DiagnosticDescriptor DirectiveInExceptionCheckingPerform = new(
-        "COBOL2187", "directive-in-exception-checking-perform", DiagnosticSeverity.Warning,
-        "A TURN, PUSH or POP directive is written inside an exception-checking PERFORM statement.",
-        "ISO §2023:7.3.25.3 / §2023:7.3.22.3 / §2023:7.3.20.3",
-        No1985Rule: No1985Exception);
-
     /// <summary>COBOL2297 — an UNSUCCESSFUL <c>&gt;&gt;POP directive-name</c>: the named directive's state was
     /// never saved by a PUSH in this compilation group, or every saved state was already restored. ISO §2023:7.3.20.4
     /// GR2 makes the warning an implementor OBLIGATION — "the POP directive is unsuccessful and the implementor

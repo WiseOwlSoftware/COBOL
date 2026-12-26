@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `value-format-requires-level-88`
-- **Rule:** ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) / [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2)
+- **Rule:** ISO [§2023:13.18.63.3 SR33](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr33) / [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2)
 - **At `--std 85`:** [§1985:VI.5.15.5 GR2](../../../standard/1985/section-vi-5/#vi-5-15-5-gr2)
 
 [§2023:13.18.63.3 SR33](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr33): "Formats 3 and 5 may be specified only when the level-number of the subject of the entry is 88." The THROUGH phrase and the IN alphabet-name phrase belong to formats 3 and 5, the WHEN SET TO FALSE phrase to format 3 and the VALID / INVALID phrase to format 5; none of them describes a data item's initial value, so on a level-01/05/77 entry there is no rule under which they could take effect.

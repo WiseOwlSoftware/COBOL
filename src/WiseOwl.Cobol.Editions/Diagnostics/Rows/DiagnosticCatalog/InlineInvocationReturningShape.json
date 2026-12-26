@@ -4,7 +4,6 @@
   "id": "inline-invocation-returning-shape",
   "severity": "error",
   "title": "The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.",
-  "citation": "ISO §2023:8.4.3.4.3 SR4",
   "no1985Reason": "No1985Oo",
   "doc": [
     "§2023:8.4.3.4.3 SR4: \"The data item referenced in the RETURNING phrase of the invoked method's",
@@ -14,5 +13,51 @@
     "reference has no class until the runtime class of the receiver is known.",
     "<para>Both arms have a negative golden (<c>pb428-inline-invocation-returning-active-class</c>;",
     "<c>pb1167-inline-invocation-returning-any-length</c>).</para>"
+  ],
+  "arms": [
+    {
+      "name": "ReturningItemStandardClassBaseDescribed",
+      "template": [
+        "the inline method invocation of \"{0}\": the returning item of the standard class BASE's {0} ('{1}') is described with ",
+        "the ACTIVE-CLASS phrase ({rule0}; {cite1}) — use the INVOKE statement with a RETURNING identifier"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:16.2",
+          "later": "§2023:16.2",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2014:8.4.2.4.2 SR4",
+          "later": "§2023:8.4.3.4.3 SR4",
+          "y2002": "§2014:8.4.2.4.2 SR4",
+          "y2014": "§2014:8.4.2.4.2 SR4"
+        }
+      ]
+    },
+    {
+      "name": "DataItemReferencedReturningPhraseInvoked",
+      "template": [
+        "the inline method invocation of \"{0}\": the data item referenced in the RETURNING phrase of the invoked method's ",
+        "procedure division header shall not be {1}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "InvokedMethodReturningItemDescribedActive",
+      "template": [
+        "the inline method invocation of \"{0}\": the invoked method's RETURNING item is described with the ACTIVE-CLASS phrase ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2014:8.4.2.4.2 SR4",
+          "later": "§2023:8.4.3.4.3 SR4",
+          "y2002": "§2014:8.4.2.4.2 SR4",
+          "y2014": "§2014:8.4.2.4.2 SR4"
+        }
+      ]
+    }
   ]
 }

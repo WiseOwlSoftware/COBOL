@@ -89,9 +89,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
                 if (file.CodeSetBothAlphabets && file.WrittenRecords.Any())
                 {
                     using var at = binder.Edition.At(file.FdClauses[FdClause.CodeSet].At);
-                    binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, "CODE-SET: if any record description entries are "
-                        + "associated with the file and no SELECT WHEN clauses are specified, either alphabet-name-1 or "
-                        + "alphabet-name-2 may be specified, but not both (ISO §2023:13.18.13.3 SR3)");
+                    binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.IfAnyRecordDescriptionEntriesAssociated);
                 }
                 foreach (var rec in file.WrittenRecords) CheckCodeSetRecordItem(binder, rec, wantNational);
             }
@@ -119,10 +117,8 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         if (reason is not null)
         {
             using var at = binder.Edition.At(file.FdClauses[FdClause.CodeSet].At);
-            binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: WiseOwl COBOL provides the {(ucs4 ? "UCS-4" : "UTF-8")} coded character set "
-                + "for a file whose records hold national items only" + (ucs4 ? " and that is not line sequential" : "") + $"; {reason} ("
-                + binder.Edition.Edition.CiteRuleFrom2002("Annex B §2002:B.3 item 11", "Annex A §2023:A.3 item 27", y2014: "Annex A §2014:A.3 item 21")
-                + ": the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance statement, DOC-A.3-27)");
+            binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.WiseOwlCobolProvidesCodedCharacterSet, ucs4 ? "UCS-4" : "UTF-8",
+                ucs4 ? " and that is not line sequential" : "", reason);
         }
         if (reason is not null || file.Organization is FileOrganization.LineSequential) file.CodeSetNationalMedium = null;
     }
@@ -176,8 +172,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         string usage = pic.Usage is Usage.Display or Usage.National ? ""
             : $"; its usage is {UsageFamilies.UsageWord(pic.Usage)}, and the SIGN clause is for usage display and national only "
                 + $"({edition.CiteRuleFrom2002("§2002:13.16.50.2 SR2", "§2023:13.18.52.3 SR2", y2014: "§2014:13.18.52.2 SR2")})";
-        binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric record item '{it.DisplayName}' shall be described with the "
-            + $"SIGN IS SEPARATE clause ({edition.CiteRuleFrom2002("§2002:13.16.50.2 SR3", "§2023:13.18.52.3 SR3", y2014: "§2014:13.18.52.2 SR3")}){usage}");
+        binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.SignedNumericRecordItemDescribedSign, it.DisplayName, usage);
     }
 
     /// <summary>The screen of ONE item. Elementary items only — both sentences say "all elementary data items" — and the sign
@@ -203,13 +198,12 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
                 $"§2002:13.16.13.2 SR3 {item}; §2002:13.16.50.2 SR3", $"§2014:13.18.13.2 SR3 {item}; §2014:13.18.52.2 SR3")})";
         bool right = !wantNational && pic.Usage is Usage.Display || wantNational && pic.Usage is Usage.National;
         if (!right)
-            binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation,
-                $"CODE-SET: the {subject} '{name}' is not usage {usage.ToUpperInvariant()} — {usageRule}");
+            binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.NotUsage, subject, name, usage.ToUpperInvariant(), usageRule);
         // §2023:13.18.13.3 SR3 a/b sentence 2 = §2023:13.18.52.3 SR3. "Described with the SIGN IS SEPARATE clause" includes
         // a clause INHERITED from a containing group — §2023:13.18.52.4 GR1 applies the group's clause "for each
         // numeric item subordinate to the group to which it applies" — which is why this pass runs after
         // InheritSignClauses rather than at the FD.
         else if (pic is { Signed: true, HasSeparateSign: false })
-            binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric {subject} '{name}' {signRule}");
+            binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.SignedNumeric, subject, name, signRule);
     }
 }
