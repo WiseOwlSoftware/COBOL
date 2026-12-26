@@ -146,11 +146,8 @@ public sealed class PaddingCharacterSpec
     public string? Literal { get; init; }
     public WrittenDataName? DataName { get; init; }
 
-    /// <summary>data-name-1 as written, whose subscripts COBOL-2002 admits in any form
-    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>), bound into <see cref="Occurrence"/> once the operand resolves.</summary>
-    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext? Written { get; init; }
-
-    /// <summary>The occurrence data-name-1's subscripts name, none when no subscript is written: the item read "at the time the OPEN
+    /// <summary>The occurrence data-name-1's subscripts name, which COBOL-2002 admits in any form, bound once the operand resolves
+    /// (<c>PaddingClauseBinder</c>); none when no subscript is written: the item read "at the time the OPEN
     /// statement that creates the file is executed" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL has no device to which padding characters are
     /// applicable, so no padding character is created or recognized (GR2, docs/conformance §3.6) and the item is never read.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
@@ -1414,10 +1411,6 @@ public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
 {
     /// <summary>The resolved data item for the <see cref="DataName"/> form (set post-build); null for a literal.</summary>
     public DataItem? Item { get; set; }
-
-    /// <summary>The data-name as written, its subscripts included, for the post-build resolution of <see cref="Occurrence"/>;
-    /// null for a literal.</summary>
-    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext? Written { get; init; }
 
     /// <summary>The occurrence the subscripts written on the data-name select, outermost table level first: COBOL-2002 admits any
     /// subscript form (<see cref="Binding.SubscriptedClauseOperand.Linage"/>), evaluated each time the runtime reads the operand,

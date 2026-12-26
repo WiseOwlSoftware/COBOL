@@ -489,6 +489,7 @@ internal sealed class TypeExpansion(DataBinder data)
         System.Diagnostics.Debug.Assert(src.TypeRefName is null && src.SameAs is null,
             $"CloneItem: '{src.DisplayName}' still carries a pending TYPE / SAME AS reference — its description was copied before it was complete");
         var clone = DescriptionCopier.NewMember(src, src.Level + levelDelta);
+        if (src.OccursSpec is { } table) data.ClauseSyntax.CopyTableDependingOperand(table, clone.OccursSpec!);
         // Every data description CLAUSE of the member's own entry — §2023:13.18.58.4 GR1 ("the subordinate entries
         // are part of the type") / §2023:13.18.49.4 GR2a ("the same names, DESCRIPTIONS, and hierarchy").
         data.CopyClauseDescription(src, clone, DescriptionReceiver.Member);
@@ -603,7 +604,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         using var _ = data.Edition.At(item, DataClauseKind.SameAs);
         var operand = item.SameAs!.Value;
-        var written = item.Written?.Get<WrittenSameAsClause>()?.DataName1;
+        var written = data.ClauseSyntax.SameAsOperands.GetValueOrDefault(item);
         item.SameAs = null;
         // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
         // was reported there, before this expansion counted errors; one fault, one verdict: the subject copies nothing and binds as

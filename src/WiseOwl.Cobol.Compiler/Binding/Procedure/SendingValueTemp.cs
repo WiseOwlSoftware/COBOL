@@ -370,7 +370,6 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
             ctx.Data.Procedure.PendingPreOps.Add(new BoundMove(new BoundFieldOperand(depPlace), [frozenPlace]));
             clonedSpec.Depending = frozen;
             clonedSpec.DependingOccurrence = ClauseOccurrence.None;   // the frozen copy is one scalar, whatever occurrence the model's object was
-            clonedSpec.DependingWritten = null;
         }
         // The clone is node-for-node the model's (CompilerTemps.CloneNode walks Children in order), so the
         // parallel walk is exact; the bound is defensive only.
