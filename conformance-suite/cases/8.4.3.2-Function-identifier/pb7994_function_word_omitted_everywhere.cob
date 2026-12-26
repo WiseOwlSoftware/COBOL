@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7994_function_word_omitted_everywhere
       *> rules: [SR-8.4.3.2.3-2, GR-8.4.3.2.4-1, FMT-8.4.3.2.2,
-      *>    GR-8.4.3.2.4-3, 2014-SR-8.4.2.2.2-5]
+      *>    GR-8.4.3.2.4-3, 2014-SR-8.4.2.2.2-5,
+      *>    SR-8.4.3.2.3-5, 2002-SR-8.4.2.2.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
