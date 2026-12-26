@@ -4,7 +4,12 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: what an unchecked violation does is the
+      *> implementor's (§2023:14.6.13.1.3 GR8); that CO2, CO3 and the
+      *> second CO4 run is WiseOwl COBOL's determination
+      *> (docs/conformance/3/D-FATAL-UNCHECKED.md).
       *> §2023:14.8.4.1: "In order to be able to check the conformance
       *> of external items between runtime elements, the EC-EXTERNAL
       *> exception conditions to be checked shall be enabled in both
