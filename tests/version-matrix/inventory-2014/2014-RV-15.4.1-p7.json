@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.4.1-p7",
  "rule-digest": "2708a96e8625",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.DeviceForm",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.DeviceForm",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-RV-15.4.1-p7",
  "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-RV-15.4.1-p7 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. A numeric or integer function without an equivalent arithmetic expression returns an implementor-defined value unless its definition says otherwise (§2014:15.4.1 p7); those definitions are their own rows. The determination is register item DOC-A.1-92; under it every value of an unspecified case satisfies this row. The derivation is contingent on that determination."
 }

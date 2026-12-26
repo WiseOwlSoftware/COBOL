@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.82.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.89.3-Argument-rule/l1_tan_format; conformance:cases/15.89.3-Argument-rule/l1-tan-class-numeric; conformance:cases/15.72@2002-TAN-FUNCTION/g2-tan-alphanumeric-argument",
  "notes": "Accept: literal, item, expression, nested function (l1_tan_format). Refuse: alphanumeric and numeric-edited arguments (l1-tan-class-numeric, COBOL1627)."
 }

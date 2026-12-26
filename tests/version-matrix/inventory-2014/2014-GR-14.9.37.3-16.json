@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.37.3-16",
  "rule-digest": "5d3400e1666c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#FileKeyMatching.GenericKeyIndex",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#FileKeyMatching.GenericKeyIndex",
  "test-ref": "conformance:cases/14.9.37@2014-START-statement/2014-GR-14_9_37_3-16; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/14.9.41-START/pb3334_start_indexed_tree_operators",
  "notes": "§2014:14.9.37.3 GR16. A generic operand makes the key sharing its leftmost character the key of reference for later reads: the draft switches to the alternate key and back and reads twice each, so a wrong key of reference changes the second read. A key named in the KEY phrase followed by reads is pb1099 and pb3334."
 }

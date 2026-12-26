@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.3.3-p1",
  "rule-digest": "4064d7bb5341",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
  "test-ref": "conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-1; conformance:cases/13.18.38-OCCURS/FMT-13_18_38_2; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17",
  "editions": "2014,2023",
  "notes": "Multiple dimensions (SR-13_18_38_3-1: TCL (2, 1)); group elements and subscripts (FMT-13_18_38_2: E1, K1, V1); the three kinds: fixed E1 and occurs-depending E2 (FMT-13_18_38_2), dynamic (GR-13_18_38_4-17: CAP lines)."

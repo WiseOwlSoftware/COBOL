@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-170",
  "rule-digest": "63237fbb5931",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-170; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#InBinaryRange",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-170; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#InBinaryRange",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb592_binary_usage_range_bounds",
  "notes": "§2002:13.16.58.3 GR11 (the implementor may allow a wider range); DOC-A.1-206: the full two's-complement band. pb592 (accept 2002) passes on pin6 and probes both edges and one step beyond each, so a narrower or wider band changes its output."
 }

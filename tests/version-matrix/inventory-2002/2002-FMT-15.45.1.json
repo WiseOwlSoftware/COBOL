@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.45.1",
  "rule-digest": "546519979943",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-FMT-15_45_1-legal; conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-FMT-15_45_1",
  "notes": "§2002:15.45.1 format is FUNCTION LOWER-CASE ( argument-1 ) only. Legal case passes at --std 2002 (hello 123z / abc-xyz); 2002-FMT-15_45_1 (sidecar refuse-at 2002, COBOL1504) is refused at 2002 for two arguments (run). LOCALE phrase refused at 2002 (COBOL0900, probe lc-locale.cob). Catalog row LOWER-CASE is Fixed 1..1."
 }

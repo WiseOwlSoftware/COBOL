@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.7.3-5",
  "rule-digest": "afe013e76ebd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodDataScope.cs; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TieredNames.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs; src/WiseOwl.Cobol.Model/Binding/Model/OoMethodDataScope.cs; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TieredNames.cs",
  "test-ref": "conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-GR-11_7_3-5; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2002-gr-11-6-3-5-method-name-shadows-object; conformance:cases/11.7-METHOD-ID/GR-11_7_4-5; conformance:cases/11.7-METHOD-ID/pb6276-method-select-when-hidden-condition-name; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-GR-11_7_3-5-legal",
  "notes": "§2014:11.7.3 GR5. A word declared in both refers to the method's declaration, and the object's is seen by other methods (g2002-gr-11-6-3-5, GR-11_7_4-5); the object's declaration is inaccessible to the method also for a hidden condition-name (pb6276) and for a qualified reference only it could satisfy (the placed refusal, COBOL1639, and its control)."
 }

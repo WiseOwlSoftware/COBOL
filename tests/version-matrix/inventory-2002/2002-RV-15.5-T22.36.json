@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.36",
  "rule-digest": "a9622620ad64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_36; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_36-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_36-value",
  "notes": "§2002:15.5 Table 22 row 36, §2002:15.41.3 RV2: alphanumeric or national argument-1 (a numeric literal is refused), alphanumeric result holding the date in the locale's format: each argument's day digits are in its result and not in the other's."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IV.4.3.8.4.4-1",
  "rule-digest": "f29e4830989f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#RefMod; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#RefModPlace",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#RefMod; src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#RefModPlace",
  "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation",
  "notes": "§1985:IV.4.3.8.4.4 GR1: \"Each character of a data item referenced by data-name-1 or by function-name-1 and its arguments, if any, is assigned an ordinal number ...\" Observed at --std 85: S1(1:1) of a SIGN LEADING SEPARATE item is its sign, S1(2:3) its digits; UPPER-CASE(\"abcdef\")(2:3) gives BCD. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.4.3.3.4-4).",
  "next": {

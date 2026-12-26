@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.45-T1.3",
  "rule-digest": "c115a81bfb33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_45-T1_3-2",
  "notes": "§2002:15.45 Table 1 row 3: a national argument gives a national function. DISPLAY-OF requires a national argument-1 (§2002:15.21.2 AR1) and the case compiles and prints abcde, so LOWER-CASE of a national item is national. The cited case exercises MAX, not LOWER-CASE. Code: IntrinsicResultType.Resolve."
 }

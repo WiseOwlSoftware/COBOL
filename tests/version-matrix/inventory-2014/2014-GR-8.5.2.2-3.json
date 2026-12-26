@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.2-3",
  "rule-digest": "bb58edd199ec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemClass.cs#ClassOfItem",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#GroupKindsOf; src/WiseOwl.Cobol.Model/Binding/Model/ItemClass.cs#ClassOfItem",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-3; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-3",
  "notes": "§2014:8.5.2.2 GR3. A group is accepted where an alphanumeric argument is required ([AB 123], [321 ba]) and in the NUMERIC and ALPHABETIC class tests (GR-8_5_2_3-3); a group of another class would be refused or answer differently."
 }

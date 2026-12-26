@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.78.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.84.4-Returned-value-rules/pb52_intrinsic_argument_stage; conformance:cases/15.68@2002-SQRT-FUNCTION/g2sqr02-sqrt-alphanumeric-argument",
  "notes": "§2014:15.78.2 AR1: numeric accepted; alphanumeric alone refused (g2sqr02, pinned at 2002 and 2014)."
 }

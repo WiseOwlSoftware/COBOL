@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.9.6.3-4",
  "rule-digest": "cfb624e22fae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention; src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention; src/WiseOwl.Cobol.Model/Binding/Model/ExternalizedMethodName.cs#ExternalizedMethodName",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo; conformance:cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/g2002_entry_convention_default_names",
  "notes": "§2014:11.9.6.3 GR4. The convention fixes the name mapping (§2014:11.9.6.3 GR2). a) a class with INHERITS and no clause and b) an interface with INHERITS and no clause are reached by literals that differ from the method names only in case (l1c06): the BASE-HI, DER-EXTRA and IF-PING lines would be lost under another mapping. c) a program with no clause: the G2ECVSUB CALL lines of g2002. No program can show that the FIRST class or interface named gives the convention: WiseOwl COBOL has no second convention, so the first cannot be told from another."
 }

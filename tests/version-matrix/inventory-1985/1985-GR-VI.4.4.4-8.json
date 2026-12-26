@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.4.4.4-8",
  "rule-digest": "f9781230d195",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableWeights",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/CollatingSelection.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#TableWeights",
  "test-ref": "conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_02",
  "notes": "§1985:VI.4.4.4 GR8: \"The program collating sequence established in the OBJECT-COMPUTER paragraph is applied to any nonnumeric merge or sort keys unless the ...\" Observed at --std 85: SORT and MERGE without the phrase follow the program sequence, with COLLATING SEQUENCE NAT the native one; also SORT in a contained program. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.6.4-13, GR-14.9.24.4-5, GR-14.9.40.4-5).",
  "next": {

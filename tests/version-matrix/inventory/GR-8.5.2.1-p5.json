@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.1-p5",
  "rule-digest": "79438b617faa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory",
  "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/da3_hex_literal_operand",
  "editions": "2002,2014,2023",
  "notes": "A cross-reference; class and category of literals are obliged by the §2023:8.3.3 rows (§2023:8.3.3.2.1 'of the class and category alphanumeric'). (§2023:8.3.3.2.1 \"class and category alphanumeric\")"

@@ -211,7 +211,7 @@
     "derivation": {
      "arm": "informative",
      "names": "explains 1985-GR-IV.4.3.7-p3: \"additional machine operations in the object program may be required\"",
-     "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/SynchronizedPhrase.cs#SynchronizedPhrase"
+     "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/SynchronizedPhrase.cs#SynchronizedPhrase"
     },
     "licence-1985": null
    },
@@ -399,7 +399,7 @@
     "derivation": {
      "arm": "undefined-in-rule",
      "names": "\"the result of the execution of such a statement is undefined\"",
-     "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveOverlap.cs#Classify; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#EmitOverlapStore"
+     "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/MoveOverlap.cs#Classify; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#EmitOverlapStore"
     },
     "supersedes": "s-12"
    },

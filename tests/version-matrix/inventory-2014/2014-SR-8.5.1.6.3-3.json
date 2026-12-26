@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.5.1.6.3-3",
  "rule-digest": "0b3ee51723f4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass",
  "test-ref": "conformance:cases/13.18.38-OCCURS/pb1265_occurs_printed_formats; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1629-type-dynamic-table-in-file-section; conformance:cases/8.5.1.9-Dynamic-capacity-tables/suite14_dynamic_table_file_section_control; conformance:cases/8.5.1.9-Dynamic-capacity-tables/suite14-dynamic-table-in-file-section; conformance:cases/8.5.1.9-Dynamic-capacity-tables/suite14_dynamic_tables_nested_and_in_linkage; conformance:cases/8.5.1.9-Dynamic-capacity-tables/suite14_local_storage_variable_length_items",
  "notes": "§2014:8.5.1.6.3 SR3. Arms: defined where a fixed table may be (pb1265); not in the file section (pb1629 type form refused COBOL1526); LOCAL-STORAGE, LINKAGE and seven nested levels mixing fixed and dynamic (suite14_dynamic_table_file_section_control, suite14_dynamic_tables_nested_and_in_linkage, suite14_local_storage_variable_length_items and suite14-dynamic-table-in-file-section). The narrower CONSTANT RECORD ban is a rule of §2014:13.18.38.2."
 }

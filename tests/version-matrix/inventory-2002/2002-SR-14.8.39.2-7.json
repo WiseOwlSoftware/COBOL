@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.39.2-7",
  "rule-digest": "3e4ec62d9660",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr8Offence; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#HasPScaling",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr8Offence; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#HasPScaling",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls; conformance:cases/14.9.43-STRING/pb1182-string-non-integer-sender",
  "notes": "§2002:14.8.39.2 SR7 \"Where identifier-1 or identifier-2 is an elementary numeric data item, it shall be described as an ...\" Observed at 2002: noninteger and P-scaled items are refused COBOL1651 as sender and delimiter; signed integers compile. Link right: SR-14.9.43.3-8 has the same words and effect.",
  "next": {

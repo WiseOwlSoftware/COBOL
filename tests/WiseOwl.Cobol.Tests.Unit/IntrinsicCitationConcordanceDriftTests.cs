@@ -91,10 +91,11 @@ public sealed class IntrinsicCitationConcordanceDriftTests
     /// <summary>The files the generator reads: the tables whose rows carry a citation, and the procedure binders that ask for one.</summary>
     public static TheoryData<string> Sources() =>
     [
-        "Binding/Bound/Rules/IntrinsicCatalog.cs", "Binding/DateTimeFormatArgument.cs", "Binding/SpecialNamesBinder.cs",
+        "WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs", "WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs",
+        "WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs",
         .. Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs"), "*.cs")
             .Where(file => File.ReadLines(file).Any(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && CitationLiteral.IsMatch(line)))
-            .Select(file => "Binding/Procedure/Verbs/" + Path.GetFileName(file)).Order(StringComparer.Ordinal),
+            .Select(file => "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/" + Path.GetFileName(file)).Order(StringComparer.Ordinal),
     ];
 
     /// <summary>Every citation literal the generator read, as the C# reader reads it: the one pattern spelled twice (in Python and
@@ -103,7 +104,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
     [MemberData(nameof(Sources))]
     public void EveryCitationLiteralOfTheSources_HasARow(string relative)
     {
-        string path = TestRepo.Src(["WiseOwl.Cobol.Compiler", .. relative.Split('/')]);
+        string path = TestRepo.Src(relative.Split('/'));
         int read = 0;
         foreach (string line in File.ReadLines(path))
         {

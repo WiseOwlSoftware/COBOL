@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.15.1",
  "rule-digest": "d49c43f31317",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.15@2002-COS-FUNCTION/2002-FMT-15_15_1",
  "notes": "§2002:15.15.1 format FUNCTION COS ( argument-1 ). Case passes at 2002 (COS(0) displays 1.00); the format is accepted with exactly one argument. Catalog COS is Fixed 1..1 with a numeric argument class (§2002:15.15.2 AR1)."
 }

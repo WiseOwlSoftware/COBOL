@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-11.6-p1",
  "rule-digest": "b71091cfe854",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddMethod",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#TryAddMethod",
  "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_6-p1",
  "notes": "§2002:11.6 p1 (checked). Case passes at 2002 (HI): the method SAYHI is reached by INVOKE GREETER \"SAYHI\" only because its METHOD-ID names it; a METHOD-ID that did not introduce a method definition under that name would leave the invoke unresolved. The prototype form is exercised in 2002-SR-11_5_2-3 (interface prototypes GETVAL, GETTWO)."
 }

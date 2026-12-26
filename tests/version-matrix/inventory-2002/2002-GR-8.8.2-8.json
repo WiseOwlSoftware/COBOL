@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.2-8",
  "rule-digest": "cd9109791cbf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Combine; src/WiseOwl.Cobol.Compiler/Binding/Bound/BooleanLengths.cs#BoolResultLength",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Combine; src/WiseOwl.Cobol.Model/Binding/Bound/BooleanLengths.cs#BoolResultLength",
  "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-8",
  "notes": "§2002:8.8.2 GR8: 'whose length shall be the number of boolean positions of the larger item referenced in that operation'. In the case, 0001 B-OR 11 into a 4-position item gives 1101, and 11 B-OR 0001 into a 6-position item gives 110100. The result is therefore 4 positions long; a 2-position result would store 110000 there. The case passes at --std 2002. Combine returns max(a.Length, b.Length) positions."
 }

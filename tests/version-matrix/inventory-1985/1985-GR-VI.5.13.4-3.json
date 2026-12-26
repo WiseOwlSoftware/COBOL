@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.13.4-3",
  "rule-digest": "d0c26d7f7d8f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/SynchronizedPhrase.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics; docs/CONFORMANCE.md#DOC-A.1-197",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/SynchronizedPhrase.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameEssentialCharacteristics; docs/CONFORMANCE.md#DOC-A.1-197",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.5.13.4-3",
  "notes": "§1985:VI.5.13.4 GR3: \"SYNCHRONIZED LEFT specifies that the elementary item is to be positioned such that it will begin at the left character position of the ...\" Observed at --std 85: SYNC LEFT accepted; the item begins at its character position, which is a natural boundary (DOC-A.1-195, DOC-A.1-197). The code location is that of the linked rule (GR-13.18.55.4-4).",
  "next": {

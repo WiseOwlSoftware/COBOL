@@ -178,7 +178,7 @@
      "§2002:15.2"
     ],
     "observed": "TEST-NUMVAL-32=+000000000 TEST-NUMVAL-C-32=+000000000 TEST-NUMVAL-F-32=+000000000 NUMVAL-32=1234567890123456789012345.678901 NUMVAL-C-32=1234567890123456789012345.678901 NUMVAL-F-32=2345678901234567890123456.789012 END (control numval_cap_NATIVE_ON.cob: TEST-NUMVAL-32=+000000033, then abnormal run-unit termination: EC-ARGUMENT-FUNCTION (fatal))",
-    "code-site": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs ArithmeticModes.NumvalDigitCap: ArithmeticMode.Standard => 34 (same on origin/main); the 2002 mode needs 31",
+    "code-site": "src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs ArithmeticModes.NumvalDigitCap: ArithmeticMode.Standard => 34 (same on origin/main); the 2002 mode needs 31",
     "rows": [
      "2002-AR-15.54.2-1",
      "2002-AR-15.54.2-2",

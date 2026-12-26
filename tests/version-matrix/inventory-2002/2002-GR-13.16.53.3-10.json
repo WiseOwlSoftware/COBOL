@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.53.3-10",
  "rule-digest": "12633243d31b",
  "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder.InheritSynchronized",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder.InheritSynchronized",
  "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_196_sync_file_record_stream",
  "notes": "§2002:13.16.53.3 GR10: rules for synchronizing the records of a file 'will be specified by the implementor'; optional (§2002:B.1 item 161) and not provided, documented in DOC-A.1-196, as the stored row 2002-DOC-B.1-161 records. The case, run at --std 2002, matches: three odd-length records with a SYNC item carry no slack."
 }

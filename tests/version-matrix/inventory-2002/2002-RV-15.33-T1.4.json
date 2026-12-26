@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.33-T1.4",
  "rule-digest": "16962f8bd332",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom",
  "test-ref": "conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/2002-RV-15_33_3-1; conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/2002-AR-15_33_2-1",
  "notes": "§2002:15.33 Table 1 row 4 (Argument type Numeric | Function type Numeric; headings 'Argument type | Function type'). Resolve gives Numeric for a non-integer numeric argument. The cited case 2002-RV-15_33-T1_4 uses MEAN, not HIGHEST-ALGEBRAIC, so it does not reach this row. Witnesses: 2002-RV-15_33_3-1 (A3 PIC 99V9(3) returns 00099.999, fraction kept) and 2002-AR-15_33_2-1 (S9(3)V99 + 0.01 = 1000.00), both pass at --std 2002. Probe p3: 99.999 + 0.001 = 100.000."
 }

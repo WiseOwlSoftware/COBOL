@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.4.1.1.6.1-1",
  "rule-digest": "2a73d7b1a3e8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#FigurativeRelational",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#FigurativeRelational",
  "test-ref": "conformance:cases/8.8.4.1.1.6@2014-Comparison-of-alphanumeric-operands/2014-GR-8_8_4_1_1_6_1-1; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_7-1; conformance:cases/8.8.4.2.7-Comparison-of-alphanumeric-operands/pb297_figurative_sizing_categories",
  "notes": "§2014:8.8.4.1.1.6.1 GR1. Equal pairs and the first unequal pair from the high-order end decide: GR-8_8_4_2_7-1. Position in the program collating sequence decides: pb297 (U13). Two zero-length operands are equal under the standard comparison: the placed program (ZL-EQ T, ZL-LT F)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.47-T1.4",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_4",
  "notes": "§2002:15.47 Table 1 row 4: all-integer arguments give an integer function (§2002:15.1 type 5: class numeric, no digits right of the point). The case passes at --std 2002 (EXPECT MATCH, 3/2/1/45) and reaches the rule: MOD(FUNCTION MAX(3 7 5) 4) is legal only because MAX is integer, since a numeric function is barred from an integer operand position (§2002:8.4.2.2.2 SR9; probe FACTORIAL(MAX(1 V)) with V PIC 9V9 refused COBOL1627). The code types the uniform-argument MAX/MIN row from its arguments."
 }

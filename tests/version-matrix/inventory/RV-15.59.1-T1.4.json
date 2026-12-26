@@ -2,7 +2,7 @@
  "rule-id": "RV-15.59.1-T1.4",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/15.3-Arguments/pb4709_integer_expression_argument",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.59.1 row All arguments integer: PERFORM FUNCTION MAX(I2 + 1 1) TIMES (TIMES=4) would be refused COBOL1646 if the type were numeric (§2023:8.4.3.2.3 SR11).",

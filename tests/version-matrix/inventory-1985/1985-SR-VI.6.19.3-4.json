@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.6.19.3-4",
  "rule-digest": "b6576d7172e9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal",
  "test-ref": "conformance:cases/14.9.25-MOVE/move-index-name; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item",
  "notes": "§1985:VI.6.19.3 SR4: An index data item is rejected as sender and as receiver.",
  "next": {

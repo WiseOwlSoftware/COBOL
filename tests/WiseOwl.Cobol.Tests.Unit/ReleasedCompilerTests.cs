@@ -12,6 +12,7 @@ public class ReleasedCompilerTests
     [Theory]
     [InlineData("cobol.dll")]
     [InlineData("WiseOwl.Cobol.Compiler.dll")]
+    [InlineData("WiseOwl.Cobol.Model.dll")]
     [InlineData("WiseOwl.Cobol.Runtime.dll")]
     public void TheReleasedCompiler_IsTheOneTheBuildMade(string assembly) =>
         Assert.Equal(File.ReadAllBytes(TestRepo.SrcBin("WiseOwl.Cobol.Cli", assembly)),

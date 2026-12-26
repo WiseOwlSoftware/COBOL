@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.4.3.4-2",
  "rule-digest": "f8e901a03688",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Passes/GateFileRecordByteSurfacePass.cs#GateFileRecordByteSurfacePass; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Passes/GateFileRecordByteSurfacePass.cs#GateFileRecordByteSurfacePass; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical",
  "test-ref": "conformance:cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_01",
  "notes": "§1985:VII.4.3.4 GR2: record area usable after OPEN; one area for an external connector. The code location is that of the linked rule (GR-14.9.27.4-5).",
  "next": {

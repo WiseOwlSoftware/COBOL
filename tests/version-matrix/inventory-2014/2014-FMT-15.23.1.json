@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.23.1",
  "rule-digest": "40ed486ebf88",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.23.1. FUNCTION DISPLAY-OF: the printed format, run at 2014: l1_formatted_time_national_format, g2-display-of-substitution-argument. The unit test's DISPLAY-OF row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.2.4.4-7",
  "rule-digest": "2f8750044459",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RelativeKeyOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RelativeKeyOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf30_01",
  "notes": "§1985:VIII.2.4.4 GR7: \"The relative key data item associated with the execution of an input-output statement is ...\" Observed at --std 85: the qualified key item RK OF KG was set by READ NEXT and used by random statements; the other RK was untouched. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.13.4-2).",
  "next": {

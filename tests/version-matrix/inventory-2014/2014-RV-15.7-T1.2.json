@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.7-T1.2",
  "rule-digest": "16962f8bd332",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_6-T1_2-2; conformance:cases/8.4.3.2-Function-identifier/pb40-numeric-function-in-integer-position",
  "notes": "ABS(-2.5) is a numeric function: FACTORIAL of it is refused COBOL1627 (an integer typing would accept it)."
 }

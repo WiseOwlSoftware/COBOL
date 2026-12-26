@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.13.4-7",
  "rule-digest": "efcb9b5d41c2",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02",
  "notes": "§1985:VI.5.13.4 GR7: \"When the SYNCHRONIZED clause is specified in a data description entry of a data item that also contains an OCCURS clause, or in a data ...\" Observed at --std 85: both occurrences of a synchronized binary item in a table keep their values; no filler, so none per occurrence. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.55.4-8).",
  "next": {

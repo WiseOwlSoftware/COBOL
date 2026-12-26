@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.8.5.1.3-1",
  "rule-digest": "ee9bcb0a7dc4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumFamilyOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumOccurrence; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumFamilyOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumOccurrence; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity; conformance:cases/13.8.6.2.3-Report-Items/pb1271_report_sum_counter_occurrences",
  "notes": "§2014:13.8.5.1.3 SR1. Arms: altered (pb882 MOVE 500 TO CF-U: the footing would not print 0511); inspected (pb882 read after TERMINATE; pb1271 occurrence reads)."
 }

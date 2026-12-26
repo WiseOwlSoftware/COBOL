@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.67-p1",
  "rule-digest": "cf631f88119b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_67-p1",
  "notes": "§2002:15.67 p1 sine of an angle in radians. Case MATCHES at 2002: SIN(0.5) in (0.4794,0.4795), SIN(-1) in (-0.8415,-0.8414), SIN(PI/2) > 0.9999; a degree or wrong function changes all three. Catalog row SIN runs the Sin body."
 }

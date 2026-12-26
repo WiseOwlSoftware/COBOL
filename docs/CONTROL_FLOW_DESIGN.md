@@ -82,7 +82,7 @@ DEFINES that set and an empty set is a set, so the PERFORM's own semantics still
 induction variable BEFORE any transfer, GR9 takes the TIMES count once, GR10 evaluates the condition, GR5 then finds
 no first statement to transfer to. **The control phrase is the statement; the range is only what the body does.**
 
-`ResolveProcedure` therefore returns `PcRange` (`src/WiseOwl.Cobol.Compiler/Binding/Model/PcRange.cs`), which carries
+`ResolveProcedure` therefore returns `PcRange` (`src/WiseOwl.Cobol.Model/Binding/Model/PcRange.cs`), which carries
 `IsEmpty` alongside `Start`/`End`, composes THRU through `Through` (GR4/GR5b) and answers ALTER's
 "procedure-name-1 shall be a paragraph" through `IsParagraph`. `BoundOutOfLinePerform` carries the range;
 `ControlFlowEmitter` emits `EmitPerform(control, body)` for EVERY range and supplies an EMPTY body action when

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.70-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_70-p2",
  "notes": "§2002:15.70 p2 'The type of this function is numeric.' Catalog types STANDARD-DEVIATION Numeric. Case passes at 2002: STANDARD-DEVIATION(1 2)+1 = 1.50 in COMPUTE (an alphanumeric typing would be refused, an integer typing would drop the .5). Control run: FACTORIAL(FUNCTION STANDARD-DEVIATION(1 2)) refused COBOL1627 per §2002:8.4.2.2.2 SR9 (a numeric function is not allowed where an integer operand is required)."
 }

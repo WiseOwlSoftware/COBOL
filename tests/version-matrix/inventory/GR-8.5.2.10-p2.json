@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.2.10-p2",
  "rule-digest": "c57fc4ae0f98",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo",
  "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-2; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-3; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-4",
  "editions": "2002,2014,2023",
  "notes": "The sentence only names the items of the category (national data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.10-1..4 (§2023:8.5.2.10 GR1 \"described as national by its PICTURE\")."

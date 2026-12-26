@@ -126,7 +126,7 @@ kb/Work PB6832; the emit tree owner decision, kb/Work PB6838).** The bound seman
 (`WiseOwl.Cobol.Lowering`); the lowering produces ONE back-end-neutral **emit tree** (`docs/rearchitecture/DESIGN-emit-tree.md`), and every back
 end consumes it and reads no bound statement: the C# printer prints it as the source Roslyn compiles, and the IL emitter (`IlEmitter`,
 `Backend.Cil/Emission/`) translates it to the `IlModule` the Cecil or SRM writer writes as an assembly. Codegen is behind the
-**`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
+**`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
 (a direct `switch`, no reflection). `BackendId` is `Auto`, `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with

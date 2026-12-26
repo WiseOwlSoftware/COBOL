@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.7.3-2",
  "rule-digest": "78ac0de50687",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Call; src/WiseOwl.Cobol.Compiler/Binding/Model/LinkageFormal.cs#LinkageFormal; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Call; src/WiseOwl.Cobol.Model/Binding/Model/LinkageFormal.cs#LinkageFormal; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
  "test-ref": "conformance:cases/13.7-Linkage-section/l1c17_linkage_index_separate; conformance:cases/13.6@2002-LINKAGE-SECTION/2002-GR-13_6_3-2",
  "notes": "§2014:13.7.3 GR2. Arms: correspondence per 14.2.3 (2002-GR-13_6_3-2); index-names never correspond (l1c17: CALLER-IX=C would read the callee index)."
 }

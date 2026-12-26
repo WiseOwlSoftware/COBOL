@@ -829,7 +829,7 @@ JIT compiling the runtime's methods was paid at every program start; a test-spee
   SDK's compile-inputs cache, generated global usings and editor configuration) is rewritten by the next build. A torn
   completion record is one stopped after its step finished, so the outputs it names are whole; once one of them is
   newer, its lines match none and its step runs again.
-- **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
+- **Selector: `src/WiseOwl.Cobol.Model/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
   e.g. `ubuntu.26.04-x64`); on a platform with no image, the portable assembly beside the compiler, the same source

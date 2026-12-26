@@ -2,7 +2,7 @@
  "rule-id": "RV-15.78.1-T1.2",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType",
  "test-ref": "conformance:cases/15.78-REVERSE-function/RV-15_78_4-1; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.78.1. MOVE of REVERSE over PIC X to PIC X is accepted and displayed; a national result is refused there.",

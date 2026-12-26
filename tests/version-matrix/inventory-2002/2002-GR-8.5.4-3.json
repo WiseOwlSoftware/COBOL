@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.4-3",
  "rule-digest": "74697e51b699",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.IsAnyLength; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.IsAnyLength; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFold; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-3",
  "notes": "§2002:8.5.4 GR3 and §2002:13.16.2.3 GR1a (an ANY LENGTH item is a zero-length item when the corresponding argument is). Case run at --std 2002: the zero-length ODO group G is passed BY CONTENT (§2002:14.7.1.1: by reference passes the maximum length) to SUBP, whose PIC X ANY LENGTH formal gives FUNCTION LENGTH(P)=0, then 3 when N=3. A formal of length 1 or 5 would print another number. Code: BindLengthFold reads the run-time length of an ANY LENGTH operand; ZeroLengthItemRoute treats an elementary ANY LENGTH sender as zero-length-capable."
 }

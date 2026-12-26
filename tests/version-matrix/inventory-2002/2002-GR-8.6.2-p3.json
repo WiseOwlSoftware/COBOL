@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.6.2-p3",
  "rule-digest": "304628e11a3e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3-2",
  "notes": "§2002:8.6.2 p3 second sentence: MAINP opens F and SUBP describes F with the same name and assignment but no EXTERNAL; SUBP's WRITE finds its own connector unopened (status 48). The placed case has EXTERNAL in both programs and shows the first sentence. FileConnectorKey qualifies an internal file by its program, which agrees."
 }

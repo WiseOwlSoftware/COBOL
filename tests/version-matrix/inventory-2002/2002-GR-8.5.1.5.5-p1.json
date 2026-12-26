@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.5.5-p1",
  "rule-digest": "082d5cfd6e52",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p1-2",
  "notes": "Conforms by reading and by the draft (MATCH at 2002 on pin6): TYPED=2, BIT GROUP=1. A strong group of bit items follows a 3-bit item at the same level inside a STRONG typedef (13.16.55.2 SR6 refuses a strong item as a level-05 member of an ordinary record); a compiler that packed it like a bit group would print TYPED=1. It has no PIC X after the bit item, unlike the draft the earlier refuter overturned. Refuter note: 8.5.1.5.3 p2 also byte-aligns the group's deeper-level first item; if that is judged to carry the whole observable, the alternative is indistinguishable-consequent 2002-GR-8.5.1.5.3-p2."
 }

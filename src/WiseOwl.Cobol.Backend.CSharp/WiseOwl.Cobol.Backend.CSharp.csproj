@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <!-- The bound tree and the back-end contract. -->
-    <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Model\WiseOwl.Cobol.Model.csproj" />
     <!-- The lowering: the emit module this back end prints (kb/Work PB6838, PB6839). -->
     <ProjectReference Include="..\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <!-- Roslyn: compile the generated C#. -->

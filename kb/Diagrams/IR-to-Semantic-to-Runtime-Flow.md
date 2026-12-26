@@ -4,7 +4,7 @@ area: diagrams
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs
+  - src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs
   - src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs
   - src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs
   - src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs
@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 **Legend for the ASCII flows:** `BoundNode  --[ semantic rule / ISO section ]-->  runtime behavior (RuntimeClass)`.
-Node names are real `Bound*` record types from `src/WiseOwl.Cobol.Compiler/Binding/Bound/`; runtime names are real
+Node names are real `Bound*` record types from `src/WiseOwl.Cobol.Model/Binding/Bound/`; runtime names are real
 classes from `src/WiseOwl.Cobol.Runtime/`.
 
 ## Node families (jump list)

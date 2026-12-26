@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.60-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_60-p2-2",
  "notes": "§2002:15.60 p2: PI is a numeric function. FACTORIAL(PI) is refused COBOL1627 citing §2002:8.4.2.2.2 SR9 (the message notes the bar holds even where a reference might yield an integer); the control MOVE PI runs. The cited case never calls PI. Code: the catalog row types PI Numeric."
 }

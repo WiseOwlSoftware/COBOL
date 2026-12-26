@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.4-p2",
  "rule-digest": "b224da4facba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.5.4-p2",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.5.4-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentences give the reason for special alignment: uses of data may be facilitated and extra machine operations might be required (§2014:8.5.1.5.4 p2). Neither requires a result, and what an aligning implementor must state is 2014-GR-8.5.1.5.4-p5."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.5-p1",
  "rule-digest": "bf31a60f02a9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FigurativeConstants",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FigurativeConstants.cs#FigurativeConstants",
  "test-ref": "conformance:cases/8.3.1.2@2002-Literals/2002-GR-8_3_1_2_5-p1; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/g2002_figurative_low_all_symbolic_cd; conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character",
  "notes": "§2002:8.3.1.2.5 p1: the compiler generates the values and the reserved words reference them. Run at 2002, each case matches its .out, and each output changes if a word did not yield its generated value: ZERO, ZEROS, SPACES, QUOTES, ALL literal (first case); LOW-VALUE, LOW-VALUES, ALL and symbolic characters (second); HIGH-VALUE (third). FigurativeConstants classifies the words."
 }

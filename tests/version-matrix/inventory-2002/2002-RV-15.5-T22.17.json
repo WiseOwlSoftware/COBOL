@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.17",
  "rule-digest": "8a5a67d20d60",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#E; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#E; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_17",
  "notes": "§2002:15.5 Table 22 row 17 'The value of e, the natural base' (checked). Case MOVEs FUNCTION E to PIC 9.9999 and prints 2.7182; passes at 2002 (MATCH). A wrong constant changes the digits. Runtime returns Math.E; catalog types it numeric, no arguments."
 }

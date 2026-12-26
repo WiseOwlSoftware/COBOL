@@ -670,7 +670,7 @@ answer in the current compiler).
 
 **Cut 3 and the documentation set:**
 - `src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj`: `RootNamespace` → `WiseOwl.Cobol.Runtime`.
-- `CsNames.ImportedNamespaces` (`src/WiseOwl.Cobol.Compiler/Binding/Model/CsNames.cs`): the ONE place the emitted `using`
+- `CsNames.ImportedNamespaces` (`src/WiseOwl.Cobol.Model/Binding/Model/CsNames.cs`): the ONE place the emitted `using`
   namespace(s) is produced, held in `ModuleDecl.Imports`. Every runtime member reference in generated code is a generated
   `RuntimeRefs` member and follows.
 - `docs/CONFORMANCE.md` — the complete ISO §2023:4.2.16 conformance / user-documentation set.

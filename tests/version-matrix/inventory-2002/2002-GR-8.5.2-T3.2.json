@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-T3.2",
  "rule-digest": "1c6ea9a5ff25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Table16Operand.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_2",
  "notes": "§2002:8.5.2 Table 3 row 2 puts numeric-edited items of usage display in class alphanumeric. The case compares PIC ZZ9 E (value 5) with the alphanumeric literal \"  5   \"; as two alphanumeric operands they compare equal with space padding and print ALNUM (passes at --std 2002). Were E class numeric the comparison would be numeric against a non-integer-numeric alphanumeric literal, not a permitted pairing."
 }

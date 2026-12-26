@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.31-p1",
  "rule-digest": "2be1ff49d72f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_29-p1",
  "notes": "e raised to the argument: 2.718<EXP(1)<2.719, 7.389<EXP(2)<7.390, EXP(0) near 1 (a wrong base or power prints BAD). MATCH at 2014. §2014:15.31.3 RV1 is (FUNCTION E ** (argument-1))."
 }

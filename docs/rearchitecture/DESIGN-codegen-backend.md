@@ -135,7 +135,7 @@ tree checker and the mandatory Roslyn `Compile` (a bind-success-⇒-emit-compile
 
 ### 2.2 Decision B — `CodeGenBackend`
 
-The contract is the COMPILER's (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`; kb/Work PB6832,
+The contract is the COMPILER's (`src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`; kb/Work PB6832,
 DESIGN-backend-abstraction §2.1). Each back end is an assembly of its own that derives it; the compiler references none.
 
 ```csharp

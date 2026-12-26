@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.11.3-2",
  "rule-digest": "52dffde9538b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#AddressOfRestriction",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#AddressOfRestriction",
  "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb1408_address_of_restricted_pointer; conformance:cases/14.9.39-SET/pb153-set-address-strong-to-unrestricted",
  "notes": "§2014:8.4.2.11.3 GR2. Arms: strongly-typed group and restricted data-pointer operands (pb1408 assigns both into pointers restricted to those types; a lost or wrong restriction would refuse the program); the restriction is enforced (pb153 strong-to-unrestricted refused COBOL0869)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.11.1-p1",
  "rule-digest": "13b6bb62b892",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#IsVariableLength",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#IsVariableLength",
  "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/set_size",
  "editions": "2014,2023",
  "notes": "Defines the term variable-length data item; its effect is in GR-8.5.1.10.4-p2 and GR-8.5.1.9.4-p1 (§2023:8.5.1.10.4 'may also be modified using the SET statement'). (§2023:8.5.1.10.4 \"may also be modified using the SET statement\")"

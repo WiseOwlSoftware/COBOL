@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.6.3-p8",
  "rule-digest": "5e6214db05a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p8-2",
  "notes": "§2002:8.6.3 p8 factory half: factory WORKING-STORAGE N persists across INVOKEs, displaying 2 then 3. The placed case shows the instance-object half. StorageTierSlice places the factory data in the one factory copy, which agrees."
 }

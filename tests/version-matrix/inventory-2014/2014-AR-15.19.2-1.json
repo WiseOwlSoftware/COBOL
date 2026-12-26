@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.19.2-1",
  "rule-digest": "8c79c8127533",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15.46.3-Argument-rule/pb5130_integer_date_form_bounded; conformance:cases/15.22.4-Returned-value-rules/l1_date_of_integer_standard_form; conformance:cases/15.3-Arguments/pb58-dateofint-frac; conformance:cases/_unassigned/pb58-dateofint-alpha; conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form",
  "notes": "§2014:15.19.2 AR1. Arms: integer date form accepted up to 3067671 (l1 and pb5130 dates); 3067672, outside the form, gives 0 (pb5130's line would be a date); noninteger refused COBOL1627 (pb58-dateofint-frac); nonnumeric refused COBOL1627 (pb58-dateofint-alpha)."
 }

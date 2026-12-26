@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.4-p1",
  "rule-digest": "f24b05596c61",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddFactoryMethod",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#TryAddFactoryMethod",
  "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_3-p1",
  "notes": "The method under FACTORY is reached by class-name; read as an instance definition the invoke would fail."
 }

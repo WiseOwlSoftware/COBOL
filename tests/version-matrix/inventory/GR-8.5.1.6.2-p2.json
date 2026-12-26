@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.6.2-p2",
  "rule-digest": "c25326dea8c5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "test-ref": "conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_2-p2",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.5.1.6.2. Items after bit items, with their lengths."

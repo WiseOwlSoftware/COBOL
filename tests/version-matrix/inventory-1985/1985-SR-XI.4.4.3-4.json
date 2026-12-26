@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.4.4.3-4",
  "rule-digest": "53f39118d1d6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OffsetInRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRecordOf; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#OffsetInRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRecordOf; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb1173_sort_key_second_record",
  "notes": "§1985:XI.4.4.3 SR4: \"Data-name-1 is a key data-name. Key data-names are subject to the following rules:\" Observed at --std 85: qualified keys in either record accepted; refused: key with OCCURS, key beyond the minimum size, key outside the sort file, group with a variable occurrence item. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.40.3-6).",
  "next": {

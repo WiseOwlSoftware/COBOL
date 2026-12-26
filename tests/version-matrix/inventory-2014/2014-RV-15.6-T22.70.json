@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.70",
  "rule-digest": "d6e019b84574",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SignOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.SignOf",
  "test-ref": "conformance:cases/15.66@2002-SIGN-FUNCTION/2002-RV-15_66_3-1; conformance:cases/15.81.3-Argument-rule/l1-sign-argument-class",
  "notes": "§2014:15.6 Table 22 row 70. A wrong sign would change the lines 2, 1, 0 (SIGN + 1) of 2002-RV-15_66_3-1. Arms: integer value for positive, zero, negative: 2002-RV-15_66_3-1; class numeric argument: l1-sign-argument-class."
 }

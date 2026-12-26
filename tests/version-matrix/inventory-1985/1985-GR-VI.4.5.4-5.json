@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.4.5.4-5",
  "rule-digest": "b48c67365ee3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#Extremes",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/CollatingTable.cs#Extremes",
  "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_02",
  "notes": "§1985:VI.4.5.4 GR5: \"The character that has the highest ordinal position in the program collating sequence is associated with the figurative constant ...\" Observed at --std 85: the alphabet ends with \"A\" ALSO \"B\": HIGH-VALUE stores B, the last specified, and compares equal to A. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-12.3.7.4-8).",
  "next": {
