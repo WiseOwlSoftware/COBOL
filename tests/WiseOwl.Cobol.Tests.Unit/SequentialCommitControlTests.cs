@@ -127,7 +127,7 @@ public abstract class SequentialCommitControlHarness
 
     private protected static void AssertNoLitter(string f)
     {
-        string lockDirectory = SequentialJournal.DirectoryOf(f);
+        string lockDirectory = FileJournal.DirectoryOf(f);
         string[] left = Directory.Exists(lockDirectory)
             ? [.. Directory.GetFileSystemEntries(lockDirectory).Select(Path.GetFileName).Where(n => n!.StartsWith("txn-", StringComparison.Ordinal))!]
             : [];
@@ -1289,7 +1289,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(u.Write("X2"));
             Ok(u.Close());
             Assert.DoesNotContain(medium.Log, op => op.Contains("txn-", StringComparison.Ordinal) || op.StartsWith("syncdir", StringComparison.Ordinal));
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

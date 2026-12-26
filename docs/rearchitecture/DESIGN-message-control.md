@@ -789,7 +789,10 @@ to the enumeration. `MaxPathBytes` came with S0.
   canonical form, from which the identity is computed, resolves every symbolic link on the path, walking from the root
   and resolving each existing component with `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)`, and on
   Windows is then upper-cased with `ToUpperInvariant`, because Windows file systems compare names without regard to case
-  by default. So two spellings of one directory name one MCS. That this walk matches the OS's own resolution is not
+  by default. So two spellings of one directory name one MCS, a Windows 8.3 short name included (`Path.GetFullPath` expands
+  it). The canonical form keeps the case of every other host: on macOS, whose volumes also compare names without regard to case by default,
+  two spellings that differ by case are two MCSs to the 2023 facility. Only a listing of every directory on the path could tell them
+  alike, and WiseOwl COBOL claims no support for macOS, so the path is hashed as it is written. That this walk matches the OS's own resolution is not
   verified from documentation here; `McsResolutionTests` witnesses a link in a middle and in the final component, and a
   case variant on Windows. The identity `<h>` is the first 16 lower-case hex digits of the SHA-256 of the canonical
   form's UTF-8 bytes. `Resolve` returns a `McsDirectory` carrying `Path`, `Canonical` and `Identity`; the last two are

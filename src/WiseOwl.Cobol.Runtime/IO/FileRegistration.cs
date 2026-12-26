@@ -34,7 +34,7 @@ internal sealed class FileRegistration(FileRegistry registry)
         }
         registry.Enter(cobolName, new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
             lineSequential, varyMin, varyMax)
-        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Area = { RecordMax = recordMax }, Transactions = registry.Transactions.Sequential, AdvancingDeclared = printFile });
+        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Area = { RecordMax = recordMax }, Transactions = registry.Transactions.Journals, AdvancingDeclared = printFile });
     }
 
     /// <summary>Register a SELECTed REPORT FILE (§2023:9.1.22; a file description entry with REPORT IS and, legally, no
@@ -56,7 +56,7 @@ internal sealed class FileRegistration(FileRegistry registry)
         // The value is not observable: GENERATE sets no FILE STATUS item and runs no USE procedure (§2023:9.1.13.1).
         registry.Enter(cobolName, new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), lineWidth,
             lineSequential: false, recordDescribed: false)
-        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Transactions = registry.Transactions.Sequential });
+        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Transactions = registry.Transactions.Journals });
     }
 
     /// <summary>Register a SELECTed RELATIVE file (§2023:12.4.5.13; <paramref name="relativeKeyDigits"/> drives the
@@ -71,7 +71,7 @@ internal sealed class FileRegistration(FileRegistry registry)
             accessMode, relativeKeyDigits, varyMin, varyMax)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
-            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,
+            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Journals,
         });
     }
 
@@ -94,7 +94,7 @@ internal sealed class FileRegistration(FileRegistry registry)
             accessMode, primeKey, varyMin, varyMax, primeCollation, primeNational)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
-            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,
+            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Journals,
         });
     }
 

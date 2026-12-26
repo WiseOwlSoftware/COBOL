@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// every statement's entry (<c>KeyedConnector.Enter</c>, <see cref="KeyedStore.RollBackDeadOwners"/>); an INPUT connector's
 /// handle is read-only and its entry holds the mutex shared (Linux refuses an exclusive lock through a read-only descriptor),
 /// so it settles through a handle of its own, opened for the purpose and closed with the settle: the keyed counterpart of
-/// <see cref="SequentialJournal.AuxiliaryData"/>, which a sequential file's settle uses. When the connector
+/// <see cref="FileJournal.AuxiliaryData"/>, which a sequential file's settle uses. When the connector
 /// settles, at its OPEN (<c>KeyedConnector.SettleDeadOwnersOfTheOpen</c>) and at a statement's entry (<c>KeyedConnector.Enter</c>),
 /// is the connector's; this type is the settle itself.
 /// </summary>

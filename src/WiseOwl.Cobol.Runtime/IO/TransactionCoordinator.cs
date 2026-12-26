@@ -47,10 +47,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// completes takes it out, and a transaction no holder reaches any more is taken out at the next COMMIT or ROLLBACK.</summary>
     private readonly HashSet<(object Store, ulong Id)> _rollbackOwed = [];
 
-    /// <summary>The run unit's transactions on sequential physical files (<see cref="SequentialTransactions"/>).</summary>
-    internal SequentialTransactions Sequential => _sequential ??= new SequentialTransactions(Medium, registry.Stores.NextOrder);
+    /// <summary>The run unit's transaction journals (<see cref="FileJournals"/>).</summary>
+    internal FileJournals Journals => _journals ??= new FileJournals(Medium, registry.Stores.NextOrder);
 
-    private SequentialTransactions? _sequential;
+    private FileJournals? _journals;
 
     /// <summary>The run unit's host medium: every transaction journal writes through it (<see cref="FileRegistry.Medium"/>).</summary>
     private IHostMedium Medium => registry.Medium;
@@ -194,8 +194,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         // not a holder of its own.
         var owners = new List<TransactionHolder>();
         var journaled = new HashSet<string>(HostFile.PhysicalFileComparer);
-        if (_sequential is { } sequential)
-            foreach (var (journal, order) in sequential.Open)
+        if (_journals is { } journals)
+            foreach (var (journal, order) in journals.Open)
             {
                 owners.Add(new(CoveredNameOf(journal.HostPath) ?? "", null, null, order, journal));
                 if (journal.OfKeyedFile) journaled.Add(journal.HostPath);
@@ -246,7 +246,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// two leaves the journal open, and the next entry restores the before file, so the file reads as at the last COMMIT; a
     /// refusal of either is the COMMIT's (the ROLLBACK of §2023:14.6.13.1.3 GR8 follows), and a reversed decision is rolled
     /// back at once.</summary>
-    private CommitOutcome CommitKeyed(SequentialJournal journal)
+    private CommitOutcome CommitKeyed(FileJournal journal)
     {
         foreach (var holder in KeyedTransactionHolders().Where(h => OnPhysicalFile(h.HostPath, journal.HostPath)))
             if (holder.Commit(this) is var keyed and not CommitOutcome.Committed) return keyed;
@@ -254,7 +254,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         switch (outcome)
         {
             case CommitOutcome.Committed:
-                Sequential.End(journal);
+                Journals.End(journal);
                 break;
             case CommitOutcome.Reversed:
                 _ = RollbackKeyed(journal);
@@ -274,14 +274,14 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// first: it ends with the file, whose store nothing reads again.
     /// A journal that never captured (a capture refused
     /// before its <c>K</c>) changed nothing: the keyed transaction rolls back as any does. A refused step leaves the rollback owed.</summary>
-    private StoreStatus RollbackKeyed(SequentialJournal journal)
+    private StoreStatus RollbackKeyed(FileJournal journal)
     {
         string path = journal.HostPath;
         CloseOpenedSince(path);
         var keyed = KeyedTransactionHolders().Where(h => OnPhysicalFile(h.HostPath, path)).ToList();
         try
         {
-            using var mutex = Sequential.HoldEntryMutex(path);
+            using var mutex = Journals.HoldEntryMutex(path);
             if (!journal.Replaced)
                 foreach (var holder in keyed)
                     if (holder.Rollback(this) != StoreStatus.Ok) return StoreStatus.PermanentError;
@@ -289,7 +289,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (!journal.Rollback(data, f => AdoptRestoredStores(path, f))) return StoreStatus.PermanentError;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return StoreStatus.PermanentError; }
-        Sequential.End(journal);
+        Journals.End(journal);
         return StoreStatus.Ok;
     }
 
@@ -325,7 +325,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// run unit on the file is given back with what its CLOSE kept (<see cref="ReleaseKeptOn"/>).</summary>
     private sealed class KeyedJournalData(TransactionCoordinator coordinator, string path) : IJournalData, IDisposable
     {
-        private readonly SequentialJournal.AuxiliaryData _opened = new(coordinator.Medium, path);
+        private readonly FileJournal.AuxiliaryData _opened = new(coordinator.Medium, path);
 
         public FileStream Writable(bool create) => coordinator.KeyedHandleOn(path) ?? _opened.Writable(create);
 
@@ -375,7 +375,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// DELETE FILE removed it). A reversed decision (region 3) is rolled back at once; a COMMIT that leaves the transaction open
     /// answers <see cref="CommitOutcome.Refused"/> or <see cref="CommitOutcome.Unacknowledged"/>, and the ROLLBACK of
     /// §2023:14.6.13.1.3 GR8 follows.</summary>
-    private CommitOutcome CommitSequential(SequentialJournal journal)
+    private CommitOutcome CommitSequential(FileJournal journal)
     {
         var covered = CoveredOn(journal.HostPath).ToList();
         try { foreach (var c in covered) c.FlushForCommit(); }
@@ -384,7 +384,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         switch (outcome)
         {
             case CommitOutcome.Committed:
-                Sequential.End(journal);
+                Journals.End(journal);
                 foreach (var c in covered) c.AfterCommit();
                 break;
             case CommitOutcome.Reversed:
@@ -400,21 +400,21 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// connector that holds the file (or one opened for the purpose), and each connector that stayed open put right
     /// (<see cref="SequentialConnector.AfterRollback"/>). A refused step leaves the rollback owed: the transaction stays open for the
     /// next COMMIT, ROLLBACK or the run unit's end.</summary>
-    private StoreStatus RollbackSequential(SequentialJournal journal)
+    private StoreStatus RollbackSequential(FileJournal journal)
     {
         CloseOpenedSince(journal.HostPath);
         var covered = CoveredOn(journal.HostPath).ToList();
         try
         {
             foreach (var c in covered) c.FlushForRollback();
-            using var mutex = Sequential.HoldEntryMutex(journal.HostPath);
+            using var mutex = Journals.HoldEntryMutex(journal.HostPath);
             // A handle opened for the purpose is closed whatever the rollback did: one left open past a
             // refusal would refuse the owed rollback's own START A removal on Windows, and another run unit's exclusive OPEN.
             using var data = new SequentialJournalData(Medium, journal.HostPath, covered);
             if (!journal.Rollback(data)) return StoreStatus.PermanentError;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return StoreStatus.PermanentError; }
-        Sequential.End(journal);
+        Journals.End(journal);
         foreach (var c in covered) c.AfterRollback();
         return StoreStatus.Ok;
     }
@@ -425,7 +425,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// modes are mandatory.</summary>
     private sealed class SequentialJournalData(IHostMedium medium, string path, IReadOnlyList<SequentialConnector> covered) : IJournalData, IDisposable
     {
-        private readonly SequentialJournal.AuxiliaryData _opened = new(medium, path);
+        private readonly FileJournal.AuxiliaryData _opened = new(medium, path);
 
         public FileStream Writable(bool create)
         {
@@ -447,7 +447,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// the open stores: the connector that holds it open, or (a connector that is closed and associated with another file, or
     /// replaced) what its CLOSE kept (<see cref="_retired"/>).</summary>
     private readonly record struct TransactionHolder(string Name, KeyedConnector? Connector, KeptFile? Kept, long Order,
-        SequentialJournal? Journal = null)
+        FileJournal? Journal = null)
     {
         /// <summary>The transaction itself, whoever holds it now: the sequential journal, or the keyed store and its id (a
         /// connector's and the state its CLOSE kept reach one store, so a transaction keeps its identity across the two).</summary>

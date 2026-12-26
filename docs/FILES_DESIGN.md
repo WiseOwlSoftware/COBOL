@@ -278,7 +278,7 @@ against the request: a file lock or handle a CLOSE under commit control KEPT (it
 (DESIGN-runtime-library.md 2.2.2.8). The host reports those too, so the attempt asks the registry
 (`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE), and a
 journal holding met by a WRITE, REWRITE or READ is inside when it is the run unit's own transaction
-(`SequentialJournal.Holdings.Conflict`). The rules that follow:
+(`FileJournal.Holdings.Conflict`). The rules that follow:
 - **GR3, FOREVER**, re-attempts while the holder is outside, waiting `RetryDiscipline.RetryInterval` (100 ms) before
   each re-attempt, until the operation completes. Against an inside holder it makes one re-check and stops, because
   that wait could never end. This is the deadlock item 109 names for a record, and the conflict's own status for a

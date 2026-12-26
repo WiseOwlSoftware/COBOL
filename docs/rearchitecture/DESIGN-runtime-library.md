@@ -2762,8 +2762,8 @@ the keyed stores' tests.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 
-⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/SequentialJournal.cs`, the
-run unit's transactions `IO/Sharing/SequentialTransactions.cs` (owned by `FileRegistry`), the covered connector
+⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/FileJournal.cs`, the
+run unit's transactions `IO/Sharing/FileJournals.cs` (owned by `FileRegistry`), the covered connector
 `IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/Host/IHostMedium.cs`, and
 its rows run over real bytes in `SequentialJournalTests` and `SequentialCommitControlTests` through the fault-injecting medium
 (`FaultHostMedium`, 2.2.2.12). The protocol below is
@@ -3193,7 +3193,7 @@ reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHo
 a rollback that is owed. A settle the host refuses is an I-O status, never an escaping exception: '37' at the OPEN when the
 refusal is the authority the process lacks (§2023:14.9.27.4 GR3; the keyed reader's answer too), '30' otherwise and at a READ's entry
 (§2023:9.1.13.6 GR1; a permanent error, as `KeyedConnector.Enter` gives); a file-system root named by a dynamic target (a directory
-with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`SequentialJournal.Enter`).
+with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`FileJournal.Enter`).
 
 **2.2.2.9 CLOSE, re-OPEN, DELETE FILE and termination under commit control.** A covered connector's CLOSE releases its records
 (the writer's buffer flushed, an open print line ended, `CloseCore` as today), disposes its reader or writer, and KEEPS the host
@@ -3273,7 +3273,7 @@ L a count, a checksum "the record is whole or it is not"); the bytes are the run
 roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
 journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
 retirement of a name and of the directory, the entry mutex) made instance-scoped on the run unit (`FileRegistry.Medium`, handed
-to every sequential connector and journal through `SequentialTransactions`; the production implementation is
+to every sequential connector and journal through `FileJournals`; the production implementation is
 `HostMedium.Production`, which is `HostFile` and nothing else, as `RunUnitPageMedium` is the production `IPageMedium`), with a
 test medium (`FaultHostMedium`, the unit tests') that logs every operation, REFUSES the n-th, DIES at it (the run unit's handles
 and holders closed as a killed process's, its unsynced writes kept), or LOSES POWER at it (every file keeps its last synced
@@ -3310,7 +3310,7 @@ with the second run unit at every boundary; the expected state in every row is I
 Kept, unchanged in contract: every verb arm of `SequentialConnector`, `OverwriteInPlace` as the one in-place overwrite,
 `ReleaseRecord` as the one release, `SharedAppendStream`, the region map (one new byte kind, `EntryMutexByte`, in 2.2.1.8's
 map, expressed by `SidecarRegionLocks` on every host), `SidecarLockFiles`' holder, probe and retirement rules (the holder file
-is one of its holders). Added: the journal (`IO/Sharing/SequentialJournal.cs`: the three files, the drawing of the id, the
+is one of its holders). Added: the journal (`IO/Sharing/FileJournal.cs`: the three files, the drawing of the id, the
 five rules, the settle), the kept handle under commit control, the entry step, the lock test's journal arm, the `IHostMedium`
 seam and its simulator, and the model `scripts/models/sequential_journal_model.py`, which holds a row for every case the
 implementation adds. Measured without a clock, through the medium's
@@ -3334,7 +3334,7 @@ own conflict is a file *"locked by another file connector"*, which the connector
 the question put to the owner** (refuse, roll back and delete, or delete and keep the transaction): the delete
 proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. No owner decision is
 needed. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
-begun (START `P`, `SequentialJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
+begun (START `P`, `FileJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
 the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
 handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
@@ -3370,7 +3370,7 @@ suspended) and stays open on no file, holding the absent OPTIONAL file's placeho
 absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and a WRITE is '30'.
 **An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
 created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
-WITHDRAWS it (`SequentialJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
+WITHDRAWS it (`FileJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
 kept transaction stands as the CLOSE left it; one that did affect it leaves the journal for item 8's ROLLBACK (both organizations,
 one rule: `FileConnector.WithdrawWhatTheOpenBegan`, over `_begunByOpen` and `_openChangedFile`; the sequential connector sets
 the first in `BeginCoveredOpen` and the second where its handle creates the file or truncates it). **An OPEN that creates the
@@ -3416,7 +3416,7 @@ them: the COMMIT promotes it and no dead-owner step reads it as a dead one's (wi
 operation of the journal's medium refused), `A_delete_file_after_a_close_is_not_refused_by_the_kept_handle_and_holds_the_file_until_the_rollback`,
 `A_dead_run_units_keyed_capture_is_settled_by_the_next_entry` and `A_keyed_file_created_since_the_last_commit_is_removed_by_the_rollback`;
 a death and a power loss at every journal operation are `unit:SequentialJournalTests`' sweep of the same `Capture`, `Rollback`
-and `Settle`. The journal's types keep their first client's names (`SequentialJournal`, `SequentialTransactions`). **One primitive the design assumes and the runtime lacks:** a
+and `Settle`. The journal's types keep their first client's names (`FileJournal`, `FileJournals`). **One primitive the design assumes and the runtime lacks:** a
 DIRECTORY SYNC (2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3), 2.2.2.7 (2)). .NET has no API for it: on Linux it is `open(dir,
 O_RDONLY)` and `fsync` (the two-argument `open` is safe to declare, since the mode argument is read only with `O_CREAT`), on
 macOS `fsync` does not reach the medium and `F_FULLFSYNC` goes through the variadic `fcntl` that `SidecarLockFiles` avoids for
@@ -3565,8 +3565,8 @@ runs the registration and then the main program under the §2023:14.6.12 abnorma
 epilogue, so a registration the run unit refuses (another runtime major or call ABI, or an already-registered
 outermost name) ends the run unit through that surface and never escapes as an unhandled .NET exception. A .NET host
 enters through a program's generated host entry (`Cobol.<assembly>.<NAME>.Call`, DESIGN-external-repository §4.3, the
-one host surface of §2023:4.4), which registers the program's module and activates it at the outermost boundary;
-`ProgramTable.RunMain(path)`, the same boundary as `RunModule` without the registration, is shipped surface no route calls.
+one host surface of §2023:4.4), which registers the program's module and activates it at the outermost boundary.
+`ProgramTable.RunMain`, the boundary itself, is internal: `RunModule` runs it with the module's registration inside, and adds what belongs to the process.
 **The process's own state belongs to the entry that IS the process.** `RunModule` and the
 `cobol` CLI's `Main` are the only writers of the process exit code and the only callers of
 `IO.StandardStreams.EnsureUtf8` (the UTF-16 repertoire on every standard stream, decided per handle: UTF-8 over a
