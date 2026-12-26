@@ -957,6 +957,25 @@ public sealed class IndexedConnector : KeyedConnector
         return StartSucceeded(keyIndex, f.KeyPart);
     }
 
+    /// <inheritdoc/>
+    internal override string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord) => Write(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord) =>
+        Rewrite(image, length, extents);
+
+    /// <inheritdoc/>
+    internal override string ReadStep(bool previous, out string image) =>
+        previous ? ReadPrevious(out image) : ReadNext(out image);
+
+    /// <inheritdoc/>
+    internal override string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents) => ReadRandom(keyIndex, keyedRecordImage, out image, areaExtents);
+
+    /// <inheritdoc/>
+    internal override string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents) => Delete(keyedRecordImage, areaExtents);
+
     /// <summary>START FIRST/LAST (COBOL-2002+) on an indexed file: §2023:14.9.41.4 GR18 — "If FIRST is specified, the
     /// file position indicator is set to the value of the primary key of the first existing logical record in the
     /// physical file and the key of reference is set to the primary key" — and GR19, the same for LAST and the
@@ -970,7 +989,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// and not about what START FIRST/LAST does — would answer LAST with the alternate ordering's last record and leave
     /// every following READ NEXT walking that alternate; and where the alternate carries SUPPRESS WHEN (§2023:12.4.5.6.4
     /// GR6) it would additionally hide records the primary-key view must include.</remarks>
-    public string StartFirstLast(bool last)
+    public override string StartFirstLast(bool last)
     {
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7
         if (OptionalAbsent) return StartFail();

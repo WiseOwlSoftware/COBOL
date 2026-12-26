@@ -405,7 +405,7 @@ public sealed class FileRegistry
     /// organizations at bind time (§2023:14.9.10.3 SR2, §2023:13.4.6.3 SR3 …), so this is a compiler defect and LOUD.
     /// The old '30'-without-SetStatus fall-throughs left the FILE STATUS item reading its STALE value while
     /// the statement's own branch local held '30' — one statement, two channels, opposite answers.</summary>
-    private static InvalidOperationException MisroutedVerb(string verb, string name, FileConnector c) =>
+    internal static InvalidOperationException MisroutedVerb(string verb, string name, FileConnector c) =>
         new($"{verb} reached a {c.GetType().Name} for '{name}' — the binder screens this (kb/Work PB140)");
 
     /// <summary>The registered connector for <paramref name="name"/> — an unknown name is a COMPILER defect
@@ -845,67 +845,6 @@ public sealed class FileRegistry
     public long RelativeSlot(string name) =>
         _files.TryGetValue(name, out var c) && c is RelativeConnector r ? r.LastSlot : 0;
 
-    /// <summary>Keyed WRITE (§2023:14.9.51) — returns the I-O status.</summary>
-    public string WriteKeyed(string name, string image, int length)
-    {
-        var c = Require(name);
-        using var statement = c.BeginStatement();
-        return c switch
-        {
-            RelativeConnector r => r.Write(image, length),
-            IndexedConnector ix => ix.Write(image, length),
-            var other => throw MisroutedVerb("keyed WRITE", name, other),
-        };
-    }
-
-    /// <summary>Keyed REWRITE (§2023:14.9.35) — returns the I-O status.</summary>
-    public string RewriteKeyed(string name, string image, int length)
-    {
-        var c = Require(name);
-        using var statement = c.BeginStatement();
-        return c switch
-        {
-            RelativeConnector r => r.Rewrite(image, length),
-            IndexedConnector ix => ix.Rewrite(image, length),
-            var other => throw MisroutedVerb("keyed REWRITE", name, other),
-        };
-    }
-
-    /// <summary>DELETE RECORD (§2023:14.9.10 F1); for indexed random/dynamic the prime key is sliced from
-    /// <paramref name="keyedRecordImage"/> (GR3) — relative uses the staged relative key (GR4).</summary>
-    public string DeleteRecord(string name, string keyedRecordImage, RecordExtents? areaExtents = null)
-    {
-        var c = Require(name);
-        using var statement = c.BeginStatement();
-        return DeleteRecordInStatement(c, name, keyedRecordImage, areaExtents);
-    }
-
-    private static string DeleteRecordInStatement(FileConnector c, string name, string keyedRecordImage,
-        RecordExtents? areaExtents) => c switch
-    {
-        RelativeConnector r => r.Delete(),
-        IndexedConnector ix => ix.Delete(keyedRecordImage, areaExtents),
-        // §2023:14.9.10.3 SR2 restricts DELETE RECORD to relative/indexed at BIND time — reaching here with a
-        // sequential connector is a compiler defect (a '30'-without-SetStatus arm would leave the FILE STATUS
-        // item reading its stale value while the statement's own branch local held '30').
-        var other => throw new InvalidOperationException(
-            $"DELETE RECORD reached a {other.GetType().Name} for '{name}' — the binder screens this (kb/Work PB140)"),
-    };
-
-    /// <summary>Sequential keyed READ [NEXT] (§2023:14.9.30 F1) — returns the I-O status and the record image.</summary>
-    public string ReadKeyedNext(string name, out string image)
-    {
-        image = "";
-        var c = Require(name);
-        using var statement = c.BeginStatement();
-        return c switch
-        {
-            RelativeConnector r => r.ReadNext(out image),
-            IndexedConnector ix => ix.ReadNext(out image),
-            var other => throw MisroutedVerb("keyed READ NEXT", name, other),   // covered by the misrouted-verb sweep
-        };
-    }
-
     /// <summary>⛔ A READ whose record has just landed in the record area and whose OCCURS DEPENDING ON item then
     /// makes it too long is unsuccessful with '34' (§2023:9.1.13.6 item 4 b): <i>"A READ statement is unsuccessfully
     /// executed because the records are variable in length because of an OCCURS DEPENDING ON clause in the record
@@ -933,22 +872,6 @@ public sealed class FileRegistry
         c.ApplyUnsuccessfulReadPosition();
         c.SetStatus(FileStatusCode.PermanentBoundary);
         return FileStatusCode.PermanentBoundary;
-    }
-
-    /// <summary>Random keyed READ (§2023:14.9.30 F2): indexed slices the key value from
-    /// <paramref name="keyedRecordImage"/> (GR30–GR32); relative uses the staged relative key (GR29).</summary>
-    public string ReadKeyed(string name, int keyIndex, string keyedRecordImage, out string image,
-        RecordExtents? areaExtents = null)
-    {
-        image = "";
-        var c = Require(name);
-        using var statement = c.BeginStatement();
-        return c switch
-        {
-            RelativeConnector r => r.ReadRandom(out image),
-            IndexedConnector ix => ix.ReadRandom(keyIndex, keyedRecordImage, out image, areaExtents),
-            var other => throw MisroutedVerb("keyed READ", name, other),
-        };
     }
 
     /// <summary>START on a relative file (§2023:14.9.41.4 GR8–GR12) — a numeric RRN comparison.</summary>
@@ -981,13 +904,7 @@ public sealed class FileRegistry
     {
         var c = Require(name);
         using var statement = c.BeginStatement();   // START selects from the file as it is now
-        return c switch
-        {
-            RelativeConnector r => r.StartFirstLast(last),
-            IndexedConnector ix => ix.StartFirstLast(last),
-            SequentialConnector s => s.StartFirstLast(last),
-            var other => throw MisroutedVerb("START FIRST/LAST", name, other),
-        };
+        return c.StartFirstLast(last);
     }
 
     /// <summary>DELETE FILE (§2023:14.9.10 Format 2, COBOL-2023): an OPEN connector → '41' (GR13); the physical file
@@ -2214,7 +2131,7 @@ public sealed class FileRegistry
     /// <summary>⛔ THE ONE GOVERNED READ: the record-lock protocol of <see cref="ReadShared"/> (Format 1) and
     /// <see cref="ReadKeyedShared"/> (Format 2), written once, inside the statement <see cref="EnterGoverned"/> opened. The two
     /// formats differ only in how the record identified for access is named before the read
-    /// (<see cref="ReadRetrieval.PeekRecordId"/>) and how it is retrieved (<see cref="Retrieve"/>); the order of the lock legs is
+    /// (<see cref="ReadRetrieval.PeekRecordId"/>) and how it is retrieved (<see cref="ReadRetrieval.Retrieve"/>); the order of the lock legs is
     /// §2023:14.9.30.4 GR9/GR10/GR11 and §2023:12.4.5.9.4 GR6/GR7 for both, so a lock rule fixed here holds for both formats
     /// (the two formats share one body, so a fix lands once). <paramref name="advancingOnLock"/> is false for
     /// Format 2, whose general format has no ADVANCING phrase (§2023:14.9.30.2; §2023:14.9.30.3 SR6).</summary>
@@ -2268,7 +2185,7 @@ public sealed class FileRegistry
                 }
             }
             string status;
-            try { status = Retrieve(name, c, read, out image); }
+            try { status = read.Retrieve(c, out image); }
             catch when (peek.Length > 0 && c.RecordLockHeldBeforeRead is not null)
             {
                 ReleaseUnusedReadLockGrant(st, name, c, peek);   // a condition of the program's SELECT WHEN text ended the READ: no record is made available
@@ -2312,12 +2229,6 @@ public sealed class FileRegistry
         }
     }
 
-    /// <summary>The retrieval half of <see cref="GovernedRead"/>: Format 1's step on any organization (<see cref="ReadFormat1Step"/>)
-    /// or Format 2's random read (<see cref="ReadKeyed"/>).</summary>
-    private string Retrieve(string name, FileConnector c, in ReadRetrieval read, out string image) => read.Random
-        ? ReadKeyed(name, read.KeyIndex, read.KeyedRecordImage, out image, read.AreaExtents)
-        : ReadFormat1Step(name, c, read.Previous, out image);
-
     /// <summary>What a governed READ's format contributes to <see cref="GovernedRead"/>: Format 1's direction
     /// phrase (§2023:14.9.30.2), or Format 2's key of reference (<paramref name="KeyIndex"/>, sliced from
     /// <paramref name="KeyedRecordImage"/>, §2023:14.9.30.4 GR30–GR32; a relative file's staged key, GR29).</summary>
@@ -2334,24 +2245,11 @@ public sealed class FileRegistry
         public string PeekRecordId(FileConnector c) => Random
             ? c.PeekRandomReadRecordId(KeyIndex, KeyedRecordImage, AreaExtents)
             : c.PeekSequentialRecordId(Previous);
-    }
 
-    /// <summary>ONE physical Format-1 (sequential-access) retrieval step on ANY organization — the step
-    /// §2023:14.9.30.4 GR22's skip-scan repeats, and the COMMIT half of the peek-then-commit split
-    /// <see cref="FileConnector.PeekSequentialRecordId"/> is the other half of. Returns the I-O status the
-    /// connector assigned. (<paramref name="previous"/> is §2023:14.9.30.2 Format 1's direction phrase on EVERY
-    /// organization; the sequential arm carries it in <c>BoundRead</c>'s
-    /// <c>ReadKind</c>.)</summary>
-    private static string ReadFormat1Step(string name, FileConnector c, bool previous, out string image)
-    {
-        image = "";
-        switch (c)
-        {
-            case SequentialConnector f: f.Read(previous, out image); return f.Status;
-            case RelativeConnector r: return previous ? r.ReadPrevious(out image) : r.ReadNext(out image);
-            case IndexedConnector ix: return previous ? ix.ReadPrevious(out image) : ix.ReadNext(out image);
-            default: throw MisroutedVerb("governed READ (Format 1)", name, c);
-        }
+        /// <summary>Retrieve the record: Format 2's random read, or Format 1's step. Returns the I-O status.</summary>
+        public string Retrieve(FileConnector c, out string image) => Random
+            ? c.ReadRandomOperation(KeyIndex, KeyedRecordImage, out image, AreaExtents)
+            : c.ReadStep(Previous, out image);
     }
 
     /// <summary>⛔ THE ONE GOVERNED FORMAT-2 (random-access) READ — relative and indexed organization
@@ -2413,7 +2311,7 @@ public sealed class FileRegistry
         if (wantLock) c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
         c.NamedRecordEntry = namedEntry;
         c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
-        try { status = WriteAnyOrg(c, medium, length, page, advance, mediumExtents, nationalRecord); }
+        try { status = c.WriteOperation(medium, length, page, advance, mediumExtents, nationalRecord); }
         finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
         if (wantLock && status.Length > 0 && status[0] == '0' && c.LastWrittenRecordId is { Length: > 0 } recId)
             st.Locks.Acquire(name, recId, c);   // GR11 — the just-released record's lock is set
@@ -2482,7 +2380,7 @@ public sealed class FileRegistry
             c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
         c.NamedRecordEntry = namedEntry;
         c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
-        try { status = RewriteAnyOrg(c, medium, length, mediumExtents, nationalRecord); }
+        try { status = c.RewriteOperation(medium, length, mediumExtents, nationalRecord); }
         finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
         if (status.Length > 0 && status[0] == '0' && target.Length > 0)
         {
@@ -2526,48 +2424,13 @@ public sealed class FileRegistry
             // area unaffected, which holds because nothing has been committed yet.
             && ConflictOnLockedRecord(name, st, target, ignoringLock: false, retryKind, retryAmount) is { } conflict)
             return conflict;
-        string status = DeleteRecord(name, keyedRecordImage, areaExtents);
+        string status = c.DeleteOperation(keyedRecordImage, areaExtents);
         // GR7a1/GR7b — the deleted record's lock releases at completion, "if record locks are in effect and the file is
         // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK (2.2.1.10).
         if (status.Length > 0 && status[0] == '0' && target.Length > 0 && c is not KeyedConnector { CommitControlled: true })
             st.Locks.Release(name, target);
         return status;
     }
-
-    /// <summary>The WRITE body over any organization AND any print-control shape (one polymorphic dispatch — the
-    /// governed entry's operation half; each arm is the same connector call the corresponding ungoverned entry
-    /// makes). <paramref name="advance"/> reaches only the sequential arm: §2023:14.9.51.3 SR2/SR3 put the ADVANCING
-    /// phrase in Format 1 alone, which SR3 restricts to the sequential organization, so the binder screens a
-    /// keyed WRITE that carries one and those arms cannot see a non-<c>None</c> kind.</summary>
-    /// <para><paramref name="extents"/> — the record's EXTENT TABLE (determination D-FRA (v)) —
-    /// rides every arm that frames a record, the print-control WRITE of a RECORD VARYING record sequential file included
-    /// (its record keeps its frame); a line sequential, LINAGE or report line carries none.</para>
-    /// <para><paramref name="nationalRecord"/> — the category of record-name-1 (§2023:14.9.51.4 GR21 / GR22) — reaches the
-    /// sequential arm alone: it is the only organization with a rule keyed on it (a line sequential file's trailing
-    /// spaces and its character set).</para>
-    private static string WriteAnyOrg(FileConnector c, string image, int length, Func<LinagePage>? page,
-        WriteAdvance advance, RecordExtents? extents, bool nationalRecord) => c switch
-    {
-        SequentialConnector f => advance.Kind is WriteAdvanceKind.None
-            ? f.Write(image, length, page, extents, nationalRecord)
-            // §2023:14.9.51.4 GR25 e)/f) — ONE advance, placed by the statement's words; the combined COBOL-2023
-            // BEFORE AFTER form arrives as Before, because GR25 f) puts its advance after the presentation
-            // exactly as GR25 e) does (there is no third, two-amount arm). The record length rides
-            // this arm too: §2023:14.9.51.4 GR14's bound is an ALL FILES rule, not a plain-WRITE one.
-            : f.WriteAdvancing(image, advance.Lines, advance.Kind == WriteAdvanceKind.Before, page, length, nationalRecord, extents),
-        RelativeConnector r => r.Write(image, length, extents),
-        IndexedConnector ix => ix.Write(image, length, extents),
-        _ => FileStatusCode.PermanentError,
-    };
-
-    /// <summary>The plain REWRITE body over any organization (the governed entry's operation half).</summary>
-    private static string RewriteAnyOrg(FileConnector c, string image, int length, RecordExtents? extents, bool nationalRecord) => c switch
-    {
-        SequentialConnector f => f.Rewrite(image, length, extents, nationalRecord),
-        RelativeConnector r => r.Rewrite(image, length, extents),
-        IndexedConnector ix => ix.Rewrite(image, length, extents),
-        _ => FileStatusCode.PermanentError,
-    };
 
     /// <summary>UNLOCK file [RECORD[S]] (§2023:14.9.47.4 GR1): release every record lock this connector holds and set
     /// status 00; UNLOCK of a file not open is status 42 (§2023:9.1.13.7 GR2). §2023:14.9.47.4 GR3 makes the I-O status

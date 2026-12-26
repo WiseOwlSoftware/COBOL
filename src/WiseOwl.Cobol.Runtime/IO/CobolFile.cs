@@ -305,9 +305,6 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static long RelativeSlot(string name) => _reg.RelativeSlot(name);
 
-    /// <summary>Keyed WRITE (§2023:14.9.51) — returns the I-O status.</summary>
-    public static string WriteKeyed(string name, string image, int length = -1) => _reg.WriteKeyed(name, image, length);
-
     /// <summary>START on a relative file (§2023:14.9.41.4 GR8–GR12).</summary>
     [GeneratedCodeCallable]
     public static string StartRelative(string name, string op, long rrn) => _reg.StartRelative(name, op, rrn);

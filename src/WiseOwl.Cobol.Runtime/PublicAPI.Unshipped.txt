@@ -2739,3 +2739,16 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Screens.TerminalSize.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.DeleteRecord(string! name, string! keyedRecordImage, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.ReadKeyed(string! name, int keyIndex, string! keyedRecordImage, out string! image, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.ReadKeyedNext(string! name, out string! image) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteKeyed(string! name, string! image, int length) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteKeyed(string! name, string! image, int length) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.IndexedConnector.StartFirstLast(bool last) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.RelativeConnector.StartFirstLast(bool last) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.SequentialConnector.StartFirstLast(bool last) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteKeyed(string! name, string! image, int length = -1) -> string!
+abstract WiseOwl.Cobol.Runtime.IO.FileConnector.StartFirstLast(bool last) -> string!
+override WiseOwl.Cobol.Runtime.IO.IndexedConnector.StartFirstLast(bool last) -> string!
+override WiseOwl.Cobol.Runtime.IO.RelativeConnector.StartFirstLast(bool last) -> string!
+override WiseOwl.Cobol.Runtime.IO.SequentialConnector.StartFirstLast(bool last) -> string!

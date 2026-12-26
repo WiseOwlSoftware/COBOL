@@ -1624,7 +1624,7 @@ FILES** rules, and §2023:14.9.51.2 Format 1 prints the ADVANCING phrase, the `r
 `WITH LOCK / WITH NO LOCK` bracket together, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` is one
 legal statement — whose lock and RETRY phrases the two print-control entries, having no such parameters, dropped
 on the floor. The ADVANCING phrase now travels INTO `WriteShared` as a `WriteAdvance` descriptor
-(`WriteAdvanceKind` × lines) and `WriteAnyOrg` dispatches the physical shape inside the governed body.
+(`WriteAdvanceKind` × lines) and `SequentialConnector.WriteOperation` chooses the physical shape inside the governed body.
 `SequentialConnector.WriteAdvancing` counts the record it releases (§2023:14.9.51.4 GR12) so GR11 has an identity to
 lock, exactly as the plain arm does.
 
@@ -1643,7 +1643,7 @@ and the runtime has exactly the two presentation shapes the standard has.** The 
 `PositionOnLogicalPage` call would erase cannot arise: there is one call.
 
 **Why this is the shape that makes the next case automatic.** Adding a WRITE shape now means adding a
-`WriteAdvanceKind` member and one arm to `WriteAnyOrg`'s sequential dispatch inside the governed body (two
+`WriteAdvanceKind` member and one arm to `SequentialConnector.WriteOperation` inside the governed body (two
 presentation shapes today, so that dispatch is a conditional rather than a switch); it cannot produce a new
 ungoverned path,
 because there is no ungoverned entry to reach. The other half: every phrase a bound I-O node declares is READ by its

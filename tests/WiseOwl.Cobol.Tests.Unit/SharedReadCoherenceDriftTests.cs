@@ -396,16 +396,16 @@ public sealed class SharedReadCoherenceDriftTests
             Share(reg, "B", ReaderSpelling.AllOtherClause);
 
             reg.OpenStatic("A", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.Success, reg.ReadKeyedNext("A", out _));
+            Assert.Equal(FileStatusCode.Success, reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
 
             reg.OpenStatic("B", FileOpenMode.IO);
             for (int i = 1; i <= 3; i++)
-                Assert.Equal(FileStatusCode.Success, reg.ReadKeyedNext("B", out _));
+                Assert.Equal(FileStatusCode.Success, reg.ReadShared("B", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
             Assert.Equal(FileStatusCode.Success, Rewrite(reg, "B", Image(3, "NEWX")));
             reg.Close("B");
 
-            Assert.Equal(FileStatusCode.Success, reg.ReadKeyedNext("A", out _));
-            Assert.Equal(FileStatusCode.Success, reg.ReadKeyedNext("A", out string third));
+            Assert.Equal(FileStatusCode.Success, reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
+            Assert.Equal(FileStatusCode.Success, reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out string third));
             Assert.Equal(Image(3, "NEWX"), third.TrimEnd());
             reg.Close("A");
         }
