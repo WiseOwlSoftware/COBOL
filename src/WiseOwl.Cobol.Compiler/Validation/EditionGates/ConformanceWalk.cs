@@ -42,11 +42,12 @@ internal sealed class ConformanceWalk : CursorFollowingVisitor
         ClientWrittenTokens clientWritten, DebuggingModeUnits debuggingModes) : base(sink)
     {
         Edition = edition;
-        var words = new RemainingConstructGate(this, reservedWords, cobolWords, clientWritten, debuggingModes);
+        var words = new RemainingConstructGate(this, reservedWords, cobolWords, clientWritten);
         Gates =
         [
             new IdentificationConstructGate(this), new EnvironmentConstructGate(this, cobolWords),
-            new DataConstructGate(this), words,
+            new DataConstructGate(this), new ProcedureConstructGate(this, words, debuggingModes),
+            new ControlFlowConstructGate(this), words,
         ];
         foreach (var gate in Gates) gate.Register(_checks);
     }

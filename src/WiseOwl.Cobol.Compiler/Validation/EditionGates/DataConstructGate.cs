@@ -468,7 +468,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// <summary>The LOCAL-STORAGE SECTION (ISO §2023:13.6 — automatic data) — a COBOL-2002 introduction. Fires on
     /// RECOGNITION wherever the shared <c>dataDivision</c> rule carries it (programs, functions, AND methods
     /// alike — a method occurrence below 2002 is already inside the gated class construct; the extra 0900 only
-    /// sharpens the report, the RemainingConstructGate.CheckUsingByValue posture). The §2023:13.6.4 GR1 activation-state semantics
+    /// sharpens the report, the ProcedureConstructGate.CheckUsingByValue posture). The §2023:13.6.4 GR1 activation-state semantics
     /// (automatic data — initial state on every activation, §2023:14.6.2.3.2) stay bind/emit-time
     /// (<c>ForestSlice.LocalStorageRoots</c>).</summary>
     private void CheckLocalStorageSection(CobolParserCore.LocalStorageSectionContext ctx)

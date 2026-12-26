@@ -2,9 +2,9 @@
  "rule-id": "1985-FMT-XVI.2.3.2",
  "rule-digest": "e64e44c5a1c1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#ScreenSegmentNumber",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EditionGates/SegmentNumberScreen.cs#Check",
  "test-ref": "conformance:cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-FMT-XVI_2_3_2; conformance:cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/pb5379-segment-limit-three-digits; conformance:cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-segment-number-two-digit-form",
- "notes": "CONFORMS since kb/Work PB5379: ScreenSegmentNumber refuses a segment-number written with three or more digits (SEGMENT-LIMIT IS 010, IS 001) with COBOL6819, per §1985:III.2 'A segment-number may be expressed either as a one or two digit number'; SEGMENT-LIMIT IS 09 compiles. The format and SR1's value range were already implemented.",
+ "notes": "CONFORMS since kb/Work PB5379: SegmentNumberScreen.Check refuses a segment-number written with three or more digits (SEGMENT-LIMIT IS 010, IS 001) with COBOL6819, per §1985:III.2 'A segment-number may be expressed either as a one or two digit number'; SEGMENT-LIMIT IS 09 compiles. The format and SR1's value range were already implemented. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#ScreenSegmentNumber (the member moved, DESIGN-architecture-review section 8.3)",
  "next": {
   "kind": "REMOVED",
   "edition": 2023,
