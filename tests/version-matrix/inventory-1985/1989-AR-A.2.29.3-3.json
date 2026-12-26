@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.29.3-3",
  "rule-digest": "baf423ffb310",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CommaFlag",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SwitchBindDecimalPoint; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs#CommaFlag",
  "test-ref": "conformance:cases/A.2.29@1985-NUMVAL-FUNCTION/w85_pb7035_numval_decimal_point_comma",
  "notes": "§1989:A.2.29.3 AR3 \"If the DECIMAL-POINT IS COMMA clause is specified in the SPECIAL-NAMES paragraph, a comma ...\" With DECIMAL-POINT IS COMMA \" 12,5- \" gives -12.5 and \",5\" gives .5; \"1.5\" terminates the run unit (AR1/AR3). A contained program inherits the clause, a separately compiled one does not. Link right: the linked rule has the same effect on a 1985 program. retired-witness: conformance:cases/12.3-Configuration-section/nested_special_names_inheritance (nested_special_names_inheritance never calls the function of this rule)",
  "next": {

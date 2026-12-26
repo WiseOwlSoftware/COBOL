@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.35.3-4",
  "rule-digest": "5029887bb43b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf42_04",
  "notes": "§1989:A.2.35.3 AR4 \"In each case, subsequent references without specifying argument-1 return the next number in the ...\" Unseeded references continue the current sequence, also from a contained and a separately compiled program of the run unit. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

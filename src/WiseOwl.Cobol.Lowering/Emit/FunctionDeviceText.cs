@@ -192,7 +192,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>The argument list of a selecting function: the comma list, or one array expression when a table(ALL) is among
     /// the arguments (each of its elements is an argument).</summary>
     private EmitExpr[] ArgumentList(BoundIntrinsicCall ic) =>
-        num.Intrinsics.ArgArray(ic, 0, RuntimeRefs.Types.FunctionValueField, Field) is { } array ? [array] : [.. ic.Args.Select(Field)];
+        num.Intrinsics.Lists.ArgArray(ic, 0, RuntimeRefs.Types.FunctionValueField, Field) is { } array ? [array] : [.. ic.Args.Select(Field)];
 
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value

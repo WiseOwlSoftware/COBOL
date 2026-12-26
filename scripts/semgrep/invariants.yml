@@ -155,13 +155,23 @@ rules:
       answered the OPPOSITE of its elementary twin, and a GROUP-USAGE BIT 88 lost 8.8.4.2.8's boolean-zero
       right-extension. The behavioural twin of this rule is
       WiseOwl.Cobol.Tests.Unit.ConditionNameSubjectClassDriftTests. The rule is scoped to the PROPERTY, not to the file
-      it was found in (kb/Work PB760): the identical national test survived in IntrinsicRenderer.cs, feeding the
+      it was found in (kb/Work PB760): the identical national test stood in the intrinsic renderer, feeding the
       12.3.6.4 GR7 a) UPPER-CASE / LOWER-CASE classification, because this rule once covered ConditionRenderer.cs
       alone. Both GR7 consumers now ask ObjectComputerEmit.ClassificationArg.
     paths:
       include:
         - "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionIntegerIntake.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipes.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/FunctionTextArguments.cs"
         - "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/ScaledFunctionRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/TextFunctionRenderer.cs"
         - "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"
     # `Pic` reached as a member, in any of the three C# spellings (`x.Pic?.`, `x.Pic.`, `x.Pic is { ... }`). The
     # negative lookbehind is what keeps `OperandPic` - the CORRECT reader - from matching its own suffix.

@@ -445,7 +445,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A NUMERIC STORE (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1; DESIGN-data-model §2.1.1), read from what the operand IS,
     /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters or its sign nibble carry, a
     /// negative zero's included (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
-    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="IntrinsicRenderer.SelectedContent"/>); every other
+    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="DecimalFunctionRenderer.SelectedContent"/>); every other
     /// sender's is its value's. ⛔ THE SENDER IS READ ONCE
     /// (§2023:14.9.25.4 GR1, §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is CAPTURED and both the sign and the value
     /// read the capture (<paramref name="n"/> is rewritten to read it). An image sender's capture is its image, and its value is decoded from it by the one windowed
@@ -468,7 +468,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             default:
             {
                 bool content = SendersSignStore.CanSendNegativeZero(source);
-                if (source is BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall call } && num.Intrinsics.SelectedContent(call) is { } selected) n = selected;
+                if (source is BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall call } && num.Intrinsics.Decimals.SelectedContent(call) is { } selected) n = selected;
                 var variable = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), n.Node.Type);
                 var value = n.Node;
                 n = n with { Node = b.Load(b.LocalAt(variable)), WithPrecision = null };

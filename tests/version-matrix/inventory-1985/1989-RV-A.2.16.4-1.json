@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.16.4-1",
  "rule-digest": "1f8585b8ee25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned",
  "notes": "§1989:A.2.16.4 RV1 \"The returned value is an integer that is the number of days the date ...\" 12 dates from 16010101 (1) to 99991231 agree with an independent calendar. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

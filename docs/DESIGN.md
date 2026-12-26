@@ -254,8 +254,8 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
   (the generated exhaustive `IBoundStatementVisitor<Lowered>`, each arm returning its statements) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
-  `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
-  ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
+  `IntrinsicRenderer` [the one dispatch of a FUNCTION call to the renderer of its recipe; arguments render via the
+  ONE `NumericRenderer`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
   assembly (`Lowerer.Lower` answers an `EmitModule`; no emitter names Roslyn, and literals go through `CSharpLiteral`), and the
   `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` prints the module into the directive-writing
   `CSharpDirectiveWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the

@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.7.3-2",
  "rule-digest": "735d262a1025",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ScaledToDouble; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#DomainScaled; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#DomainArg",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ScaledToDouble; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#DomainScaled; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#DomainArg",
  "test-ref": "conformance:cases/A.2.7@1985-ASIN-FUNCTION/g85_bf38_01",
  "notes": "§1989:A.2.7.3 AR2 \"The value of argument-1 must be greater than or equal to -1 and less ...\" The bounds and values inside are accepted; a value outside terminates the run unit with this rule named (D-85-ARGUMENT-BREACH; the 1989 text leaves the result undefined). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

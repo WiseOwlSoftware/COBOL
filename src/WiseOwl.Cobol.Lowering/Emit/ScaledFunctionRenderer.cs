@@ -1,39 +1,49 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
+
+using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>The bodies on the scaled Int128 carrier (<see cref="NumericRecipe.Scaled"/>), each function's with its arguments taken its own
 /// way.</summary>
-internal sealed partial class IntrinsicRenderer
+/// <remarks>The five unary exact arms (ABS, SIGN, INTEGER, INTEGER-PART, FRACTION-PART) take an unsigned-wide argument on its own lane:
+/// <see cref="FunctionNumericArguments.Arg"/> passes it unlanded, and a U-named runtime twin (named, never overloaded: an int literal converts to both Int128
+/// and UInt128) gives the result without narrowing; ABS of an unsigned operand is the operand itself.</remarks>
+internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer num, FunctionNumericArguments numbers, FunctionTextArguments texts,
+    FunctionSettings settings)
 {
-    // ── One argument ────────────────────────────────────────────────────────────────────────────────────────
-    //
-    // ⛔ THE FIVE UNARY EXACT ARMS TAKE AN UNSIGNED-WIDE ARGUMENT ON ITS OWN LANE. `Arg` passes a
-    // `NumX.U` operand (a 16-byte unsigned COMP-5 item above Int128.MaxValue) through unlanded, and these arms
-    // handed its UInt128 expression to Int128 parameters — Roslyn CS1503 on conforming source for ABS, SIGN,
-    // INTEGER, INTEGER-PART and FRACTION-PART alike. Each now has a U-named runtime twin (named, never
-    // overloaded: an int literal converts to both Int128 and UInt128, CS0121 — see CobolNum.FormatDisplayU)
-    // whose result is correct WITHOUT narrowing (ABS of an unsigned operand is the operand itself), so the
-    // five agree on the one carrier question.
+    /// <summary>The numeric arguments, which the recipe table's bodies take.</summary>
+    internal FunctionNumericArguments Numbers => numbers;
+
+    /// <summary>The character arguments, which the recipe table's bodies take.</summary>
+    internal FunctionTextArguments Texts => texts;
+
+    /// <summary>The program's settings, which the recipe table's bodies pass on.</summary>
+    internal FunctionSettings Settings => settings;
+
+    /// <summary>The value on the scaled Int128 carrier.</summary>
+    internal NumX RenderScaled(BoundIntrinsicCall ic) => FunctionRecipes.Recipe(ic.Sig.Id) is NumericRecipe { Scaled: { } body }
+        ? body(this, ic)
+        : new NumX(K.Loud(NumNodes.Long, $"FUNCTION {ic.Sig.Name} (no numeric render recipe)"), 0);
 
     /// <summary>SIGN (§2023:15.81): the sign, whatever the argument's scale.</summary>
-    private NumX SignScaled(BoundIntrinsicCall ic)
+    internal NumX SignScaled(BoundIntrinsicCall ic)
     {
-        NumX a = Arg(ic, 0);
+        NumX a = numbers.Arg(ic, 0);
         return new NumX(Body(a.U ? IntrinsicBody.SignOfU : IntrinsicBody.SignOf, a.Node), 0);
     }
 
     /// <summary>INTEGER (§2023:15.44), a floor, and INTEGER-PART (§2023:15.49), a truncation, to scale 0.</summary>
-    private NumX IntegralScaled(BoundIntrinsicCall ic, string body)
+    internal NumX IntegralScaled(BoundIntrinsicCall ic, string body)
     {
-        NumX a = Arg(ic, 0);
+        NumX a = numbers.Arg(ic, 0);
         NumX whole = a.U
             ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), 0, U: true)
             : new NumX(Body(body, a.Node, Int(a.Scale)), 0);
@@ -44,26 +54,24 @@ internal sealed partial class IntrinsicRenderer
     }
 
     /// <summary>ABS (§2023:15.7), at the argument's own scale.</summary>
-    private NumX AbsScaled(BoundIntrinsicCall ic)
+    internal NumX AbsScaled(BoundIntrinsicCall ic)
     {
-        NumX a = Arg(ic, 0);
+        NumX a = numbers.Arg(ic, 0);
         // |U| is U itself (an unsigned operand is never negative): no call, the operand passes on its own lane.
         return a.U ? a : new NumX(Body(IntrinsicBody.AbsScaled, a.Node), a.Scale);
     }
 
     /// <summary>FRACTION-PART (§2023:15.42), at the argument's own scale.</summary>
-    private NumX FractionPartScaled(BoundIntrinsicCall ic)
+    internal NumX FractionPartScaled(BoundIntrinsicCall ic)
     {
-        NumX a = Arg(ic, 0);
+        NumX a = numbers.Arg(ic, 0);
         return new NumX(Body(a.U ? IntrinsicBody.FractionPartU : IntrinsicBody.FractionPart, a.Node, Int(a.Scale)), a.Scale);
     }
 
-    // ── Arguments beside each other ─────────────────────────────────────────────────────────────────────────
-
     /// <summary>MOD (§2023:15.64), the floored modulus, and REM (§2023:15.77), the truncated remainder, at the common scale.</summary>
-    private NumX PairScaled(BoundIntrinsicCall ic, string body)
+    internal NumX PairScaled(BoundIntrinsicCall ic, string body)
     {
-        NumX a = Arg(ic, 0), b = Arg(ic, 1);
+        NumX a = numbers.Arg(ic, 0), b = numbers.Arg(ic, 1);
         int s = Math.Max(a.Scale, b.Scale);
         return new NumX(Body(body, NumericRenderer.AlignNode(a, s), NumericRenderer.AlignNode(b, s)), s);
     }
@@ -76,9 +84,9 @@ internal sealed partial class IntrinsicRenderer
     /// rescales (escape-checked) to the common scale. The aligned forms wrapped silently at 39 aligned
     /// digits — MIN of two positive arguments returned a NEGATIVE value, the content of NO argument.
     /// </remarks>
-    private NumX SelectionScaled(BoundIntrinsicCall ic, string body)
+    internal NumX SelectionScaled(BoundIntrinsicCall ic, string body)
     {
-        var (vals, scales, s) = RawArgPairs(ic);
+        var (vals, scales, s) = numbers.RawArgPairs(ic);
         // ⛔ THE SELECTED VALUE REACHES A RECEIVER WITH EVERY DIGIT IT HAS. The result scale
         // is the common argument scale s, widened to the receiver's own scale and capped at the receiver's
         // Int128 headroom (ReceiverContext.WorkingScale), NEVER the receiver's scale alone: landing the
@@ -102,12 +110,12 @@ internal sealed partial class IntrinsicRenderer
 
     /// <summary>ORD-MAX and ORD-MIN (§2023:15.71, §2023:15.72): the 1-based ordinal, the first of equals. Arguments compared as strings are
     /// compared under the program collating sequence.</summary>
-    private NumX OrdinalScaled(BoundIntrinsicCall ic, string body, string ofStrings)
+    internal NumX OrdinalScaled(BoundIntrinsicCall ic, string body, string ofStrings)
     {
-        if (ic.ComparesStrings) return new NumX(Body(ofStrings, [.. CollatePrefix(ic), .. StrArgList(ic)]), 0);
+        if (ic.ComparesStrings) return new NumX(Body(ofStrings, [.. settings.Collate(ic), .. texts.StrArgList(ic)]), 0);
         // Pure selection with NO result rescale — every legal argument list has its defined ordinal
         // (the aligned form wrapped at 39 aligned digits and picked the wrong argument).
-        var (vals, scales, _) = RawArgPairs(ic);
+        var (vals, scales, _) = numbers.RawArgPairs(ic);
         return new NumX(Body(body, vals, scales), 0);
     }
 
@@ -117,26 +125,21 @@ internal sealed partial class IntrinsicRenderer
     /// <c>RescaleEscape</c>) AND across the accumulation itself (<c>CobolIntrinsics.SizeEscape</c>): every step past the Int128 intermediate is the
     /// size-error condition, never a wrap. They are taken here under NATIVE arithmetic only: under a standard mode a function that
     /// cross-aligns is on the SDIDI (<see cref="ValueShapes.StandardValueIsTheSdidiBodys"/>), where §2023:15.4.1 r1 admits no approximation at all.</remarks>
-    private NumX AlignedScaled(BoundIntrinsicCall ic, string body, bool halved = false)
+    internal NumX AlignedScaled(BoundIntrinsicCall ic, string body, bool halved = false)
     {
-        var (argList, s) = AlignedArgs(ic);
+        var (argList, s) = numbers.AlignedArgs(ic);
         return new NumX(Body(body, argList), halved ? s + 1 : s);
     }
 
-    // ── The TEST validators (§2023:15.93, §2023:15.94, §2023:15.95) ─────────────────────────────────────────
-    //
-    // The §2023:15.93/§2023:15.94 TEST validators — 0 / first-error position / LENGTH+1, scale 0. The digit-cap
-    // sub-notes are ARITHMETIC-MODE dependent (§2023:15.93.4 RV1b notes 2/4): 31 native, 34 under the SDIDI
-    // standard modes (standard-binary's 35 is in ArithmeticModes.NumvalDigitCap and unreachable — the
-    // mode is declined at bind on §2023:4.2.6 processor-dependence, kb/Work PB198).
-
-    private NumX TestNumval(BoundIntrinsicCall ic) =>
-        new(BodyN(IntrinsicBody.TestNumval, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, NumvalSpacesFlag), 0);
+    /// <summary>TEST-NUMVAL (§2023:15.93): 0, the position of the first error, or LENGTH + 1. The digit cap of the TEST functions depends on the
+    /// arithmetic mode (§2023:15.93.4 RV1b notes 2 and 4, §2023:15.94, §2023:15.95; <see cref="FunctionSettings.DigitCapFlag"/>).</summary>
+    internal NumX TestNumval(BoundIntrinsicCall ic) =>
+        new(BodyN(IntrinsicBody.TestNumval, [texts.Str(ic.Args[0])], settings.CommaFlag, settings.DigitCapFlag, settings.NumvalSpacesFlag), 0);
 
     /// <summary>TEST-NUMVAL-C. The LOCALE form mirrors NUMVAL-C's (§2023:15.94.3 AR1 imports §2023:15.68.3 whole).</summary>
-    private NumX TestNumvalC(BoundIntrinsicCall ic) => ic.LocaleWritten
-        ? new NumX(BodyN(IntrinsicBody.TestNumvalCLocale, [Str(ic.Args[0]), LocaleTagArg(ic)], AnycaseFlag(ic), DigitCapFlag), 0)
-        : new NumX(BodyN(IntrinsicBody.TestNumvalC, [Str(ic.Args[0]), Str(ic.Args[1])], CommaFlag, AnycaseFlag(ic), DigitCapFlag, AnycaseClassification(ic),
+    internal NumX TestNumvalC(BoundIntrinsicCall ic) => ic.LocaleWritten
+        ? new NumX(BodyN(IntrinsicBody.TestNumvalCLocale, [texts.Str(ic.Args[0]), settings.LocaleTagArg(ic)], FunctionSettings.AnycaseFlag(ic), settings.DigitCapFlag), 0)
+        : new NumX(BodyN(IntrinsicBody.TestNumvalC, [texts.Str(ic.Args[0]), texts.Str(ic.Args[1])], settings.CommaFlag, FunctionSettings.AnycaseFlag(ic), settings.DigitCapFlag, settings.AnycaseClassification(ic),
             Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)), 0);
 
     /// <summary>The argument rule of the NUMVAL or NUMVAL-C reference <paramref name="numval"/>, asked as TEST-NUMVAL or TEST-NUMVAL-C answers it for the same
@@ -153,27 +156,25 @@ internal sealed partial class IntrinsicRenderer
         };
     }
 
-    private NumX TestNumvalF(BoundIntrinsicCall ic) =>
-        new(BodyN(IntrinsicBody.TestNumvalF, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentRulesFlags, CapacityExponentFlag), 0);
-
-    // ── Characters ──────────────────────────────────────────────────────────────────────────────────────────
+    internal NumX TestNumvalF(BoundIntrinsicCall ic) =>
+        new(BodyN(IntrinsicBody.TestNumvalF, [texts.Str(ic.Args[0])], settings.CommaFlag, settings.DigitCapFlag, settings.ExponentRulesFlags, settings.CapacityExponentFlag), 0);
 
     /// <summary>FIND-STRING (§2023:15.37): the 1-based position of argument-2 in argument-1.</summary>
     /// <remarks>Argument-3 takes the WIDE intake: §2023:15.37.3 AR3 places no value constraint and §2023:15.37.4 RV2/r3 answer for every integer:
     /// ignore that many matches, else 0. Past every match the answer is 0 however large the count, so a binary64 past the carrier is
     /// clamped.</remarks>
-    private NumX FindString(BoundIntrinsicCall ic) =>
-        new(BodyN(IntrinsicBody.FindString, [StrBeside(ic, ic.Args[0]), StrBeside(ic, ic.Args[1]), Flg(ic.FindLast),
-            ic.Args.Count > 2 ? IntArgWideSaturating(ic, 2, refused: long.MaxValue) : K.W(Int(0)), Flg(ic.Anycase)], AnycaseClassification(ic)), 0);
+    internal NumX FindString(BoundIntrinsicCall ic) =>
+        new(BodyN(IntrinsicBody.FindString, [texts.StrBeside(ic, ic.Args[0]), texts.StrBeside(ic, ic.Args[1]), Flg(ic.FindLast),
+            ic.Args.Count > 2 ? numbers.IntArgWideSaturating(ic, 2, refused: long.MaxValue) : K.W(Int(0)), Flg(ic.Anycase)], settings.AnycaseClassification(ic)), 0);
 
     /// <summary>LENGTH and BYTE-LENGTH over a variable-length group's CURRENT-EXTENT IMAGE (§2023:15.50.4 RV7, §2023:15.14.4 RV6): the same string
     /// DISPLAY shows (A.1 item 57), whose storage characters are bytes; null for another argument.</summary>
     private NumX? LengthOfCurrentImage(BoundIntrinsicCall ic) => ic.OverCurrentImage && ic.Args[0] is BoundFieldOperand { Place: { } group }
-        ? new NumX(Body(IntrinsicBody.ByteLength, ctx.RequiredTree("IntrinsicRenderer").Places.CurrentImage(group, transfer: true, $"FUNCTION {ic.Sig.Name} of")), 0)
+        ? new NumX(Body(IntrinsicBody.ByteLength, ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.CurrentImage(group, transfer: true, $"FUNCTION {ic.Sig.Name} of")), 0)
         : null;
 
     /// <summary>LENGTH of an argument whose length the run time knows (§2023:15.50).</summary>
-    private NumX Length(BoundIntrinsicCall ic)
+    internal NumX Length(BoundIntrinsicCall ic)
     {
         if (LengthOfCurrentImage(ic) is { } image) return image;
         // (A group with a runtime length — an OCCURS DEPENDING table, dynamic-length items or
@@ -183,16 +184,16 @@ internal sealed partial class IntrinsicRenderer
         // runtime shape (a ref-mod view, an ANY LENGTH / dynamic-length alphanumeric item, a nested
         // string-function result) is the character-position count over the string image.
         if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
-            return new NumX(Body(IntrinsicBody.ByteLength, StorageOf(lp)), 0);
-        return new NumX(Body(IntrinsicBody.Length, Str(ic.Args[0])), 0);
+            return new NumX(Body(IntrinsicBody.ByteLength, texts.StorageOf(lp)), 0);
+        return new NumX(Body(IntrinsicBody.Length, texts.Str(ic.Args[0])), 0);
     }
 
     /// <summary>BYTE-LENGTH of an argument whose length the run time knows (§2023:15.14).</summary>
-    private NumX ByteLength(BoundIntrinsicCall ic)
+    internal NumX ByteLength(BoundIntrinsicCall ic)
     {
         if (LengthOfCurrentImage(ic) is { } image) return image;
         if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
-            return new NumX(Body(IntrinsicBody.ByteLength, StorageOf(bp)), 0);
+            return new NumX(Body(IntrinsicBody.ByteLength, texts.StorageOf(bp)), 0);
         // A nested function result is not storage the renderer can slice; its string image is the value's
         // characters, and the BYTES those occupy follow its §2023:15.2 category: a national
         // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
@@ -203,10 +204,8 @@ internal sealed partial class IntrinsicRenderer
                 PicCategory.National => IntrinsicBody.ByteLengthNational,
                 PicCategory.Boolean => IntrinsicBody.ByteLengthBoolean,
                 _ => IntrinsicBody.ByteLength,
-            }, Str(ic.Args[0])), 0);
+            }, texts.Str(ic.Args[0])), 0);
     }
-
-    // ── Dates and times ─────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>TEST-DATE-YYYYMMDD and TEST-DAY-YYYYDDD (§2023:15.90, §2023:15.91): the verdict chain year, month, day, at scale 0.</summary>
     /// <remarks>
@@ -214,7 +213,7 @@ internal sealed partial class IntrinsicRenderer
     /// §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and r1a is a CATCH-ALL — which is also
     /// why a binary64 past the Int128 carrier may be clamped here: the verdict past the window never varies.
     /// </remarks>
-    private NumX TestDate(BoundIntrinsicCall ic, string body) => new(DateB(body, IntArgWideSaturating(ic, 0)), 0);
+    internal NumX TestDate(BoundIntrinsicCall ic, string body) => new(DateB(body, numbers.IntArgWideSaturating(ic, 0)), 0);
 
     /// <summary>The date conversions (§2023:15.22, §2023:15.24, §2023:15.46, §2023:15.47).</summary>
     /// <remarks>
@@ -224,8 +223,8 @@ internal sealed partial class IntrinsicRenderer
     /// the exact opposite of the TEST- validators above.
     /// The 1989 module's form has no upper bound on the year (BoundIntrinsicCall.IntegerDateFormUnbounded).
     /// </remarks>
-    private NumX DateConversion(BoundIntrinsicCall ic, string body) =>
-        new(DateN(body, [IntArg(ic, 0)], Flag("unbounded", ic.IntegerDateFormUnbounded)), 0);
+    internal NumX DateConversion(BoundIntrinsicCall ic, string body) =>
+        new(DateN(body, [numbers.IntArg(ic, 0)], Flag("unbounded", ic.IntegerDateFormUnbounded)), 0);
 
     /// <summary>The windowed years (§2023:15.23, §2023:15.25, §2023:15.100): integer results.</summary>
     /// <remarks>
@@ -234,11 +233,11 @@ internal sealed partial class IntrinsicRenderer
     /// (50 / the execution-time year via the argument-3 = 0 sentinel), so only the present arguments
     /// render.
     /// </remarks>
-    private NumX WindowedYear(BoundIntrinsicCall ic, string body) =>
-        new(DateB(body, [.. Enumerable.Range(0, ic.Args.Count).Select(i => IntArg(ic, i))]), 0);
+    internal NumX WindowedYear(BoundIntrinsicCall ic, string body) =>
+        new(DateB(body, [.. Enumerable.Range(0, ic.Args.Count).Select(i => numbers.IntArg(ic, i))]), 0);
 
     /// <summary>COMBINED-DATETIME (§2023:15.17): argument-1 + argument-2 / 100000.</summary>
-    private NumX CombinedDatetime(BoundIntrinsicCall ic)
+    internal NumX CombinedDatetime(BoundIntrinsicCall ic)
     {
         // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED. §2023:15.17.3 AR2 requires only
         // "standard numeric time form", which §2023:15.5.5 defines by MAGNITUDE — no fraction-digit limit —
@@ -249,25 +248,25 @@ internal sealed partial class IntrinsicRenderer
         // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
         // COMP-5 argument-2 is a `NumX.U` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
         // §2023:15.17.3 AR2 admits (it constrains the VALUE, never the USAGE). SecondsArg takes FORMATTED-TIME's seconds the same way.
-        NumX t = NumericRenderer.DeU(RawArg(ic, 1));
+        NumX t = NumericRenderer.DeU(numbers.RawArg(ic, 1));
         // A trailing-P argument (negative scale) is whole seconds first (the runtime's WholeSecondsAtScale), so
         // the exact result is read at max(scale, 0) + 5. The seven integer digits of the last integer date (§2023:15.5.2) stand
         // beside those fraction digits: past the carrier's 38 the exact value is formed at its own run-time scale instead
         // (seconds PIC V9(31) beside a date is 43 digits).
-        EmitExpr[] args = [IntArg(ic, 0), t.Node, Int(t.Scale)];
+        EmitExpr[] args = [numbers.IntArg(ic, 0), t.Node, Int(t.Scale)];
         const int integerDateDigits = 7;
         int scale = Math.Max(0, t.Scale) + 5;
         return scale + integerDateDigits <= PicInfo.ScaledCarrierDigits
-            ? new NumX(DateN(DateBody.CombinedDatetime, args, LeapSecondFlag), scale)
-            : new NumX(DateN(DateBody.CombinedDatetimeWhole, args, LeapSecondFlag), 0, Exact: true);
+            ? new NumX(DateN(DateBody.CombinedDatetime, args, settings.LeapSecondFlag), scale)
+            : new NumX(DateN(DateBody.CombinedDatetimeWhole, args, settings.LeapSecondFlag), 0, Exact: true);
     }
 
     /// <summary>SECONDS-FROM-FORMATTED-TIME (§2023:15.79), at the format's fractional-second count.</summary>
-    private NumX SecondsFromFormattedTime(BoundIntrinsicCall ic)
+    internal NumX SecondsFromFormattedTime(BoundIntrinsicCall ic)
     {
         if (ic.Args[0] is not BoundStringLiteral fmt)
             return new NumX(K.Loud(NumNodes.Long, "FUNCTION SECONDS-FROM-FORMATTED-TIME requires a literal time format (§2023:15.79.3 AR1)"), 0);
         int fsc = CobolDate.FormatFractionDigits(fmt.Value);       // compile-time — the ONE format analyzer
-        return new NumX(DateN(DateBody.SecondsFromFormattedTime, [Str(ic.Args[0]), Str(ic.Args[1]), Int(fsc)], LeapSecondFlag), fsc);
+        return new NumX(DateN(DateBody.SecondsFromFormattedTime, [texts.Str(ic.Args[0]), texts.Str(ic.Args[1]), Int(fsc)], settings.LeapSecondFlag), fsc);
     }
 }

@@ -494,7 +494,7 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
 - the fourth, `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
   holds no rule: the lowering takes the NUMVAL or NUMVAL-C reference of the item's own store and renders the TEST-NUMVAL or
-  TEST-NUMVAL-C function over it (`IntrinsicRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
+  TEST-NUMVAL-C function over it (`ScaledFunctionRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
   one runtime rule with one set of arguments (edition, arithmetic, decimal point, currency string). `Store` asks the same test before it
   transfers;
 - the fifth, `long __SCR_n_Operand(int index)`, for the identifier operands of LINE, COLUMN and the color clauses, read

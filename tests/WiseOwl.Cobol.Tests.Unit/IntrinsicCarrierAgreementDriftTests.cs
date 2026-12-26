@@ -166,7 +166,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             var x = Operand(carrier switch { WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled => "e", WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide => "u", WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi => "d", _ => "r" }, carrier is WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled or WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide ? 2 : 0, carrier);
             Assert.Equal(carrier, x.Carrier);
             using var family = WiseOwl.Cobol.Lowering.Emit.NumNodes.Shared.B.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.IntrinsicFunctions);
-            string call = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide));
+            string call = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.Emit.FunctionIntegerIntake.IntegerIntake(x, wide));
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
@@ -208,7 +208,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             // The integer of a binary64 past Int128 is an integer: every digit of its exact expansion (MOD (1.0E+39, 7) is 5).
             Assert.Equal("999999999999999939709166371603178586112", CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(1.0E+39)).MagnitudeDigits());
             Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(2.5)));
-            // The SDIDI integer the position keeps ON the SDIDI (IntrinsicRenderer.RawArg) is past Int128 and raises
+            // The SDIDI integer the position keeps ON the SDIDI (FunctionNumericArguments.RawArg) is past Int128 and raises
             // nothing even under checking: 10^40 is an integer (MOD(10 ** 40, 3)).
             Assert.Equal(new CobolDec(1, 40), CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(1, 40)));
         });
@@ -254,7 +254,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(1, CobolDate.TestDayYyyyddd(past));                 // §2023:15.91.4 RV1a — > 9 999 999
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(-past));              // r1a's LOWER half
             Assert.Equal(1, CobolDate.TestDayYyyyddd(-past));
-            // A binary64 argument reaches the ONE body through the clamping intake (IntrinsicRenderer.IntArgWideSaturating),
+            // A binary64 argument reaches the ONE body through the clamping intake (FunctionNumericArguments.IntArgWideSaturating),
             // which clamps past the carrier rather than raising (0 would be "valid" on its own binary64
             // body). These asserts are the witness that the clamp cannot change the answer for its members.
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(1e19, -1)));

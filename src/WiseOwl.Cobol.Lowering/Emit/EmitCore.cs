@@ -222,7 +222,7 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
         : Scale);
 
     /// <summary>WHICH carrier <see cref="Expr"/> is typed as — the one question every total-over-carriers dispatch
-    /// (<c>IntrinsicRenderer.IntegerIntake</c>, the landings, the stores) asks, answered once from the mutually
+    /// (<c>FunctionIntegerIntake.IntegerIntake</c>, the landings, the stores) asks, answered once from the mutually
     /// exclusive flags. <see cref="NumXCarrier"/> is the enumeration a drift test walks to prove such a dispatch
     /// accepts every carrier the renderer can produce.</summary>
     public NumXCarrier Carrier => Wide || Exact ? throw new InvalidOperationException(
