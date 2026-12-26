@@ -2,7 +2,7 @@
       *> id: pb5782_numeric_control_signed_zero
       *> rules: [GR-13.18.16.4-3, 2014-GR-13.18.16.3-3,
       *>    1985-GR-XIII.3.7.4-3, 2002-GR-13.16.15.3-3, GR-14.9.16.4-3,
-      *>    2014-GR-8.8.4.1.1.3-p1]
+      *>    2014-GR-8.8.4.1.1.3-p1, GR-8.8.4.2.4-p1]
       *> accept: {from: 85}
       *> requires: [A.3-23, A.4.11]
       *> source-format: fixed

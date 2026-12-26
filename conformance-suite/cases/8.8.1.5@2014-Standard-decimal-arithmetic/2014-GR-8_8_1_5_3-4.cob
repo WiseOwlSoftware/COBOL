@@ -1,15 +1,16 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_5_3-4
-      *> rules: [2014-GR-8.8.1.5.3-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.5.3-4, GR-8.8.1.5.4-4]
+      *> accept: {from: 2014}
       *> requires: [A.3-3, A.3-46]
       *> source-format: fixed
       *>---
-      *> §2014:8.8.1.5.3 GR4 (Standard-decimal arithmetic). An output
-      *> test: the program must translate and run at 2014 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r7 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:8.8.1.5.4 GR4 (§2014:8.8.1.5.3 GR4): "When both operand-1
+      *> and operand-2 are equal to zero, the EC-SIZE-EXPONENTIATION
+      *> exception condition is set to exist." 0 ** 0 takes the SIZE
+      *> ERROR phrase and leaves X at 5.
+      *> Fails if 0 ** 0 is 1, or if a zero operand-1 alone raises the
+      *> condition.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SDZZ.
