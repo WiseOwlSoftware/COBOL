@@ -157,7 +157,7 @@ after parsing — never by a grammar action or a side table keyed on the parse n
 ### 2.3 Forward-detection (only where disambiguation is load-bearing)
 Two constructs cannot be ungated outright without mis-parsing a valid below-edition program (§4 #2, #4). They keep a
 grammar predicate, but generalized from a pure edition gate to an **identity-carrying forward detector**, following the
-existing `boolExprAhead()` precedent (`CobolParserCoreBase.cs:83`):
+existing `boolExprAhead()` precedent (`LookaheadPredicates`):
 
 ```
 ( {is<E>() || <construct>Ahead()}? <constructRule> )?

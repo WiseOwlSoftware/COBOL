@@ -61,7 +61,7 @@ public sealed class ParseRecoveryTailTests
     /// <c>{0}</c> for the word: after a complete MOVE whose receiving list would take another operand, beginning a
     /// sentence after another, and beginning the paragraph's first sentence. At the start of a sentence a
     /// reservation-gated terminator could also be read as a paragraph header, which it is only where the header's
-    /// period follows (ISO §2023:14.4.3, <c>CobolParserCoreBase.procedureHeaderHere</c>).</summary>
+    /// period follows (ISO §2023:14.4.3, <c>ProcedureNameReadings.procedureHeaderHere</c>).</summary>
     private static readonly string[] StrayPositions =
     [
         "MOVE 1 TO W-N {0} MOVE 2 TO W-K.",

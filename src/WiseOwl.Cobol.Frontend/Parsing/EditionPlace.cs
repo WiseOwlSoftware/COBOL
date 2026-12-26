@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>
 /// A place of the grammar where the general formats of some editions print nothing (kb/Work PB7773). The grammar is the
 /// superset of the four editions, and an element of a later edition's format is refused below it by its own gate. A word
-/// that the edition reserves for another place passes the reservation test of <c>CobolParserCoreBase.PrintsKeyword</c>: at
+/// that the edition reserves for another place passes the reservation test of <c>EditionWordPredicates.PrintsKeyword</c>: at
 /// COBOL-85 POINTER is the word of STRING and UNSTRING, and no usage. A diagnostic that names what is expected therefore asks
 /// for the place as well as the word.
 /// </summary>

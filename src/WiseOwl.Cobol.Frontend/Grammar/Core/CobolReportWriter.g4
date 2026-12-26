@@ -137,7 +137,7 @@ reportPageSubclause
 // source. entryNameHere asks the grammar whether the entry's clauses read the rest of the entry, which is why the clause
 // list is its own rule (reportGroupBody, the probe's rule, followed by the period alone: ReadingParsesFollowDriftTests).
 reportGroupEntry
-    : levelNumber ({entryNameHere(RULE_reportGroupBody)}? defDataName1=dataName)? reportGroupBody DOT
+    : levelNumber ({Readings.entryNameHere(RULE_reportGroupBody)}? defDataName1=dataName)? reportGroupBody DOT
     ;
 
 reportGroupBody

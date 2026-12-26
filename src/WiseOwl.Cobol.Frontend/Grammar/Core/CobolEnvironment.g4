@@ -76,10 +76,10 @@ repositoryParagraph
 
 repositoryEntry
     : FUNCTION ALL INTRINSIC
-    | FUNCTION ({!keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
+    | FUNCTION ({!EditionWords.keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
     | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
     | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
-    | INTERFACE defInterfaceName1=interfaceName { declareInterfaceName(TokenStream.LT(-1)); } externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
+    | INTERFACE defInterfaceName1=interfaceName { Declared.declareInterfaceName(TokenStream.LT(-1)); } externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
     | PROGRAM defProgramPrototypeName1=programPrototypeName externalizedNamePhrase?   // §2023:12.3.8.2 program-specifier (2002) — kb/Work PB237; introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry; position-safe (entry-leading keyword in a closed alt set — no configuration paragraph, section header or division header begins with the PROGRAM token)
     | PROPERTY defPropertyName1=propertyName externalizedNamePhrase?     // OO (2002): the property specifier [AS literal-4] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (§2023:8.4.3.9.3 SR1)
     ;
@@ -94,7 +94,7 @@ repositoryEntry
 // SR4/SR7 requires to be declared by its own specifier in the same paragraph. The specifier itself is already
 // introduction-gated (RepositoryClass2002 / RepositoryInterface2002), so the phrase needs no gate of its own.
 expandsPhrase
-    : {expandsAhead()}? nnCobolWord1=cobolWord refExpandsTarget1=expandsTarget USING refExpandsActual1=expandsActual+
+    : {Lookahead.expandsAhead()}? nnCobolWord1=cobolWord refExpandsTarget1=expandsTarget USING refExpandsActual1=expandsActual+
     ;
 
 expandsTarget
@@ -181,7 +181,7 @@ debuggingModeClause
 // when neither the name nor a clause is written; ClosedFormatPass refuses it otherwise (COBOL3408). A literal
 // after the name resolves to the name the same way (kb/Work PB3373, sourceComputerParagraph's note).
 objectComputerParagraph
-    : OBJECT_COMPUTER DOT ({!objectComputerClauseAhead()}? nnComputerName1=computerName)? objectComputerClause* DOT?
+    : OBJECT_COMPUTER DOT ({!Lookahead.objectComputerClauseAhead()}? nnComputerName1=computerName)? objectComputerClause* DOT?
     ;
 
 objectComputerClause
@@ -198,13 +198,13 @@ objectComputerClause
 // of its words through the parser base's one word funnel — the left-edge predicate reads MEMORY followed by the SIZE
 // token or by integer-1, the unit predicate the unit word.
 memorySizeClause
-    : {memorySizeAhead()}? IDENTIFIER SIZE? integerLiteral (CHARACTERS | {memoryUnitAhead()}? IDENTIFIER)
+    : {Lookahead.memorySizeAhead()}? IDENTIFIER SIZE? integerLiteral (CHARACTERS | {Lookahead.memoryUnitAhead()}? IDENTIFIER)
     ;
 
 // X3.23-1985 `SEGMENT-LIMIT IS segment-number` (the Segmentation module; IS is not underlined). Recognized by
 // TEXT for the same reason — SEGMENT-LIMIT is no lexer token.
 segmentLimitClause
-    : {segmentLimitAhead()}? IDENTIFIER IS? integerLiteral
+    : {Lookahead.segmentLimitAhead()}? IDENTIFIER IS? integerLiteral
     ;
 
 // CHARACTER CLASSIFICATION {IS locale-phrase-1 [locale-phrase-2] | {FOR ALPHANUMERIC IS locale-phrase-1 | FOR
@@ -227,7 +227,7 @@ segmentLimitClause
 // CLASSIFICATION. A lone CLASSIFICATION before the period completes no clause, so the name slots take it, and the
 // parser base refuses it there from 2002 (§2023:8.10: the keyword is permitted at that position).
 characterClassificationClause
-    : {classificationClauseHere()}? CHARACTER? formatWord (classificationForPhrase+ | IS? refLocalePhrase1=localePhrase refLocalePhrase2=localePhrase?)
+    : {Locale.classificationClauseHere()}? CHARACTER? formatWord (classificationForPhrase+ | IS? refLocalePhrase1=localePhrase refLocalePhrase2=localePhrase?)
     ;
 
 classificationForPhrase
@@ -237,7 +237,7 @@ classificationForPhrase
 // §2023:12.3.6.2 locale-phrase-1 / locale-phrase-2: { locale-name-1 | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT } — three
 // KEYWORDS (formatWord, kb/Work PB764) and one REFERENCE to a SPECIAL-NAMES locale-name (§2023:12.3.6.3 SR3).
 localePhrase
-    : {wordAhead("LOCALE", "SYSTEM-DEFAULT", "USER-DEFAULT")}? formatWord
+    : {Words.wordAhead("LOCALE", "SYSTEM-DEFAULT", "USER-DEFAULT")}? formatWord
     | refCobolWord1=cobolWord
     ;
 
@@ -253,7 +253,7 @@ localePhrase
 // right after this clause, and SEGMENT-LIMIT, MEMORY and CLASSIFICATION open their clauses as bare words, so the optional
 // second name asks the one clause-or-name question the computer-name slot asks.
 programCollatingSequenceClause
-    : PROGRAM? COLLATING? SEQUENCE (collatingForPhrase+ | IS? refCobolWord1=cobolWord ({!objectComputerClauseAhead()}? refCobolWord2=cobolWord)?)
+    : PROGRAM? COLLATING? SEQUENCE (collatingForPhrase+ | IS? refCobolWord1=cobolWord ({!Lookahead.objectComputerClauseAhead()}? refCobolWord2=cobolWord)?)
     ;
 
 // computer-name-1 is a SYSTEM-NAME (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1, §1985:XVI.2.2.3 SR1: "Computer-name is a
@@ -271,7 +271,7 @@ programCollatingSequenceClause
 // conforming source.
 computerName
     : nameCobolWord1=cobolWord
-    | {gatedWordFreeHere()}? nameReservedGatedWord1=reservedGatedWord
+    | {EditionWords.gatedWordFreeHere()}? nameReservedGatedWord1=reservedGatedWord
     ;
 
 // ==========================================
@@ -302,8 +302,8 @@ specialNameEntry
     // ⚠ RESERVATION-GATED. §2023:8.9 reserves CRT and CURSOR from 2002 ONLY, so at COBOL-85 they
     // are ordinary user words and `SPECIAL-NAMES. CURSOR IS FOO.` is a legal '85 implementor-switch entry that
     // must keep parsing as one — the localeClause precedent exactly (kb/Work PB301).
-    | {reservedHere("CRT")}?    crtStatusClause
-    | {reservedHere("CURSOR")}? cursorClause
+    | {EditionWords.reservedHere("CRT")}?    crtStatusClause
+    | {EditionWords.reservedHere("CURSOR")}? cursorClause
     // MUST precede implementorSwitchEntry: `LOCALE FR IS "fr_FR"` otherwise matches `cobolWord (IS cobolWord)?`
     // as far as the bare word LOCALE, then re-enters as `FR IS "fr_FR"` and dies on the LITERAL with
     // COBOL0308 "a data-name is expected here, not a literal" — a parse error pointing at the wrong token, for a
@@ -347,7 +347,7 @@ specialNameEntry
 // word, so `SPECIAL-NAMES. LOCALE IS FOO.` is a legal implementor-switch entry and must keep parsing as one —
 // below 2002 localeClauseAhead() is false and this alternative is unreachable.
 localeClause
-    : {localeClauseAhead()}? formatWord defCobolWord1=cobolWord IS? (nnCobolWord1=cobolWord | literal)
+    : {Locale.localeClauseAhead()}? formatWord defCobolWord1=cobolWord IS? (nnCobolWord1=cobolWord | literal)
     ;
 // ⚠ Three slots, three KINDS of word (kb/Work PB764): the keyword LOCALE is a formatWord (a use OF the reserved
 // word, §2023:5.2.2); locale-name-1 is a user-defined word (§2023:8.3.2.2) and external-locale-name-1 a SYSTEM-NAME
@@ -404,7 +404,7 @@ dynamicLengthStructureClause
     ;
 
 dynamicLengthStructureWord
-    : {wordAhead("STRUCTURE")}? IDENTIFIER
+    : {Words.wordAhead("STRUCTURE")}? IDENTIFIER
     ;
 
 dynamicLengthLayout
@@ -418,11 +418,11 @@ dynamicLengthPrefixedPhrase
     ;
 
 dynamicLengthShortWord
-    : {wordAhead("SHORT")}? IDENTIFIER
+    : {Words.wordAhead("SHORT")}? IDENTIFIER
     ;
 
 dynamicLengthPrefixedWord
-    : {wordAhead("PREFIXED")}? IDENTIFIER
+    : {Words.wordAhead("PREFIXED")}? IDENTIFIER
     ;
 
 // DELIMITED — the binary-zero delimiter (SPECIAL-NAMES paragraph, §2023:12.3.7.4 GR19). A rule of its own so the at-most-once reader sees it as a
@@ -516,7 +516,7 @@ classDefinitionClause
 // before a word could be an operand keeps its reading. The predicate sits at the LEFT EDGE of the loop body, where
 // it steers the loop decision.
 classValueSet
-    : classValueItem ({classOperandAhead() && !keywordContinuesHere()}? COMMA? classValueItem)*
+    : classValueItem ({Declared.classOperandAhead() && !EditionWords.keywordContinuesHere()}? COMMA? classValueItem)*
     ;
 
 classValueItem
@@ -536,7 +536,7 @@ classValueItem
 // the claim was made in the same change set that decided the grammar, and nothing checked it against the file.
 symbolicCharactersClause
     : SYMBOLIC CHARACTERS? specialNamesForPhrase?
-      ({!localeClauseHere() && !keywordContinuesHere()}? defSymbolicCharacterEntry1=symbolicCharacterEntry)+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
+      ({!Locale.localeClauseHere() && !EditionWords.keywordContinuesHere()}? defSymbolicCharacterEntry1=symbolicCharacterEntry)+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
     ;
 
 // ⛔ integer-1 IS AN `integer-n` POSITION, so an integer constant-name stands there (ISO §2023:13.10.3 SR2; kb/Work PB1948)
@@ -556,9 +556,9 @@ symbolicCharactersClause
 // (`SYMBOLIC SC-A K1 LOCALE FR IS FR-FR`).
 symbolicCharacterEntry
     : defCobolWord1=cobolWord+ (IS | ARE)? integerLiteral+
-    | {!localeClauseWithinWords()}? defCobolWord2=cobolWord+ (IS | ARE)
-      ({!localeClauseHere() && !keywordContinuesHere()}? refIntegerOperand1=integerOperand)+
-    | ({!localeClauseHere() && !keywordContinuesHere()}? defCobolWord3=cobolWord)+
+    | {!Locale.localeClauseWithinWords()}? defCobolWord2=cobolWord+ (IS | ARE)
+      ({!Locale.localeClauseHere() && !EditionWords.keywordContinuesHere()}? refIntegerOperand1=integerOperand)+
+    | ({!Locale.localeClauseHere() && !EditionWords.keywordContinuesHere()}? defCobolWord3=cobolWord)+
     ;
 
 // ALPHABET alphabet-name-1 [FOR ALPHANUMERIC] IS {NATIVE|STANDARD-1|STANDARD-2|literal-phrase…}
@@ -608,13 +608,13 @@ alphabetDefinition
     | STANDARD_2
     | alphabetLocalePhrase
     | codedCharacterSetWord
-    | refAlphabetEntry1=alphabetEntry ({alphabetOperandHere() && !keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
+    | refAlphabetEntry1=alphabetEntry ({Locale.alphabetOperandHere() && !EditionWords.keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
     ;
 
 // UCS-4 | UTF-8 | UTF-16 of the FOR NATIONAL branch (§2023:12.3.7.2). It stands before the entry list, which takes the same
 // word as a constant-name, so where the clause ends after the word the keyword is read.
 codedCharacterSetWord
-    : {codedCharacterSetAhead()}? IDENTIFIER
+    : {Lookahead.codedCharacterSetAhead()}? IDENTIFIER
     ;
 
 // `IS LOCALE [ locale-name-2 ]` (§2023:12.3.7.2, either branch; kb/Work PB100/PB101): LOCALE is the phrase's own
@@ -624,7 +624,7 @@ codedCharacterSetWord
 // ALL(*) prefers the entry list whenever the words that follow cannot end the phrase (`LOCALE ALSO "A"`).
 // A word that opens the next clause is no locale-name-2 (kb/Work PB9740): `ALPHABET A LOCALE LOCALE FR "fr-FR"`.
 alphabetLocalePhrase
-    : {wordAhead("LOCALE")}? formatWord ({alphabetLocaleNameHere()}? refCobolWord1=cobolWord)?
+    : {Words.wordAhead("LOCALE")}? formatWord ({Locale.alphabetLocaleNameHere()}? refCobolWord1=cobolWord)?
     ;
 
 // literal-1 [ {THROUGH|THRU} literal-2 | {ALSO literal-3}… ] — ⚠ A DELIBERATE SUPERSET (kb/Work PB790). The printed

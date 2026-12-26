@@ -252,7 +252,7 @@ public sealed class CobolWordsMap
     /// True when the word WRITTEN in the source denotes the keyword <paramref name="keyword"/> under this
     /// group's directives — <b>the comparison every by-name classifier makes</b>, so <see cref="Resolve"/>'s
     /// GR2/GR3/GR4 reading is applied once and no caller re-implements it. Used by the parser's text predicates
-    /// (<c>CobolParserCoreBase.Word</c>) and by every binder site that recognizes a §2023:8.9/§2023:8.10 word the lexer
+    /// (<c>WordPredicates.Word</c>) and by every binder site that recognizes a §2023:8.9/§2023:8.10 word the lexer
     /// does not tokenize — the SET-statement locale categories, the ALPHABET coded-set names, CALL … AS NESTED.
     /// <para>The comparison with the keyword is on the BASIC LETTERS ALONE (<see cref="CobolKeywords.Same"/>; ISO
     /// §2023:8.1.3.2 3) a), 4): the Annex C fold governs user-defined words only), so a word written with an extended letter is

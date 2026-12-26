@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.4.2.2-p2",
  "rule-digest": "b3d7a5c56420",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation.Associates; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation.Associates; src/WiseOwl.Cobol.Frontend/Parsing/EditionWordPredicates.cs#conditionalPhraseAssociates; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
  "test-ref": "conformance:cases/14.4.2@2002-Scope-of-statements/2002-GR-14_4_2_2-p2",
  "notes": "§2002:14.4.2.2 (p2): \"Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be syntactically associated\"; a phrase already used up does not associate. The case nests IF in IF without END-IF: a second ELSE goes to the outer IF (Z), a lone ELSE to the inner IF (Y, not W); wrong pairing changes the output (audit confirm: CONFIRMED). ifStatement's greedy optional ELSE gives the innermost open IF first claim and passes a second ELSE outward; for the [NOT] phrases the same rule is the conditionalPhrases predicate (ConditionalPhraseAssociation.Associates: in a printed format with the phrases already written, and not already written). Pinned run: EXPECT MATCH."
 }

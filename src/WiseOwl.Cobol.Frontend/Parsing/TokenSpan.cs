@@ -65,4 +65,54 @@ internal static class TokenSpan
         }
         return span;
     }
+
+    /// <summary>The tokens of the whole source the parser reads, without those off the default channel (comments).</summary>
+    internal static List<IToken> DefaultChannelTokens(ITokenStream stream)
+    {
+        if (stream is not BufferedTokenStream buffered) return [];
+        buffered.Fill();
+        return buffered.GetTokens().Where(t => t.Channel == TokenConstants.DefaultChannel).ToList();
+    }
+
+    /// <summary>How many tokens the UNSIGNED numeric literal at <c>LT(<paramref name="i"/>)</c> of
+    /// <paramref name="stream"/> spans, or 0 when none starts there: one for a one-token literal and the unsigned
+    /// integer, three for the contiguous comma decimal <c>1,5</c> and two for <c>,5</c> (numericLiteralCore's
+    /// alternatives; a comma that no space follows is no separator, ISO §2023:8.3.5 SR2, so each is ONE character-string).
+    /// The one reading of a literal's extent off the token stream, for the parser's predicates and for
+    /// <c>CobolErrorStrategy</c>, which must not take <c>1,5</c>'s first token for a level-number.</summary>
+    internal static int NumericLiteralWidth(ITokenStream stream, int i) => NumericLiteralWidth(stream.LT(i), stream);
+
+    /// <summary><see cref="NumericLiteralWidth(ITokenStream, int)"/> of the literal that begins at the token
+    /// <paramref name="first"/> of <paramref name="stream"/>.</summary>
+    internal static int NumericLiteralWidth(IToken? first, ITokenStream stream)
+    {
+        switch (first?.Type)
+        {
+            case CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT or CobolLexer.DECIMALLIT:
+                return 1;
+            case CobolLexer.INTEGERLIT:
+                return Next(first, CobolLexer.COMMA) is { } comma && Next(comma, CobolLexer.INTEGERLIT) is not null ? 3 : 1;
+            case CobolLexer.COMMA:
+                return Next(first, CobolLexer.INTEGERLIT) is not null ? 2 : 0;
+            default:
+                return 0;
+        }
+
+        // the default-channel token after `token` when it is of the type and nothing stands between the two
+        IToken? Next(IToken token, int type) =>
+            TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && next.Type == type && token.StopIndex + 1 == next.StartIndex ? next : null;
+    }
+
+    /// <summary>Are the <paramref name="count"/> tokens of <paramref name="stream"/> starting at
+    /// <c>LT(<paramref name="first"/>)</c> ONE character-string (see <see cref="LookaheadPredicates.tokensAreContiguous"/>)?</summary>
+    internal static bool TokensAreContiguous(ITokenStream stream, int first, int count)
+    {
+        for (int i = first; i < first + count - 1; i++)
+        {
+            var a = stream.LT(i);
+            var b = stream.LT(i + 1);
+            if (a is null || b is null || a.StopIndex + 1 != b.StartIndex) return false;
+        }
+        return true;
+    }
 }

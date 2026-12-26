@@ -52,7 +52,7 @@ public sealed class SignedIntegerSlotDriftTests
         // The left-edge predicate admits no token, so it is set aside before the shape is read: the one that takes a sign only
         // as the literal's own leftmost character (§2023:8.3.3.3.2). The next entry's level-number is kept out
         // of every integer operand by the token stream (AreaAOpeningDriftTests).
-        Assert.Contains("{signedIntegerAhead()}?", m.Groups["body"].Value);
+        Assert.Contains("{Lookahead.signedIntegerAhead()}?", m.Groups["body"].Value);
         string body = Regex.Replace(Regex.Replace(m.Groups["body"].Value, @"\{[^{}]*\}\?", string.Empty), @"\s+", " ").Trim();
         Assert.Equal("( (PLUS | MINUS))? INTEGERLIT", body);
         // ⛔ THE SIGN IS PARSED TO BE REFUSED, NEVER ACCEPTED (§2023:5.5 SR1; §1985:III.2 p142): the one screen asks it of

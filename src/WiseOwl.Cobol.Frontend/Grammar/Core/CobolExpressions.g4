@@ -95,7 +95,7 @@ unrecognizedDataClause
 residueOpening
     : IDENTIFIER
     | residueLiteral
-    | {tokensAreContiguous(2)}? COMMA INTEGERLIT
+    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT
     | (PLUS | MINUS) numericLiteralCore
     ;
 
@@ -110,7 +110,7 @@ residueItem
 // The literal shapes that begin with an unsigned integer: the integer itself and the integer-led comma decimal
 // (numericLiteralCore's two INTEGERLIT-led alternatives). Only `unrecognizedClause` holds them.
 residueInteger
-    : {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT
+    : {Lookahead.tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT
     | INTEGERLIT
     ;
 
@@ -245,7 +245,7 @@ succeedingAndExpression
 // comparisonExpression with no operator, which the binder reads against the carried subject and operator.
 succeedingCondition
     : abbreviatedRelation
-    | {logicalNotBeforeRelationalOperator()}? negatedAbbreviatedRelation
+    | {Lookahead.logicalNotBeforeRelationalOperator()}? negatedAbbreviatedRelation
     | unaryLogicalExpression
     ;
 
@@ -347,7 +347,7 @@ primaryCondition
     // A normal comparison returns false and falls to comparisonExpression UNCHANGED (the shared rule is
     // untouched — the DEVLOG-621 regression lesson). booleanExpression's leaf is valueOperand, so the binder
     // unwraps the relation's operator-free operand back to a normal operand (BindPrimaryBoolean).
-    : {boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
+    : {Lookahead.boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
     | comparisonExpression
     | booleanLiteral
     | LPAREN condition RPAREN
@@ -719,7 +719,7 @@ functionArgument
     : fnArgPhraseWord
     | OMITTED
     | addressIdentifier
-    | {boolExprAhead()}? booleanExpression
+    | {Lookahead.boolExprAhead()}? booleanExpression
     | nonNumericLiteral
     | arithmeticExpression
     ;
@@ -753,7 +753,7 @@ fnArgPhraseWord
 // guess (booleanExpression's leaf would otherwise match every arithmetic/non-numeric operand).
 compileTimeOperandFragment : compileTimeOperand EOF ;
 compileTimeOperand
-    : {boolExprAhead()}? booleanExpression      // a genuine boolean expression (a B-operator, or a parenthesized boolean literal)
+    : {Lookahead.boolExprAhead()}? booleanExpression      // a genuine boolean expression (a B-operator, or a parenthesized boolean literal)
     | arithmeticExpression                       // numeric operand (a single numeric literal too — GR5 in eval)
     | nonNumericLiteral                          // string / national / boolean / hex literal operand
     ;
@@ -785,7 +785,7 @@ definedCondition : nnCobolWord1=cobolWord IS? NOT? DEFINED ;
 // prefix this rule used to write was a second, unscreened way to say NOT, which let `>>IF X NOT >= 3` through the
 // narrowed operator rule and `X NOT NOT = 3` through at all.
 cceRelationOrBoolean
-    : {boolExprAhead()}? booleanExpression                            // §2023:8.8.4.3 simple boolean condition (length-1)
+    : {Lookahead.boolExprAhead()}? booleanExpression                            // §2023:8.8.4.3 simple boolean condition (length-1)
     | compileTimeOperand ( comparisonOperator compileTimeOperand )? ;   // §2023:7.3.8.2 relation (or a bare operand)
 
 // ── The DISPLAY DIRECTIVE's operand list (ISO §2023:7.3.12.2, kb/Work PB807): a REPEATED choice of arithmetic-expression-1 /
@@ -801,7 +801,7 @@ cceRelationOrBoolean
 // juxtaposition), `1 "A"` two operands. Reached ONLY from the directive-expression re-parse, like every fragment here.
 displayDirectiveFragment : nnDisplayDirectiveOperand1=displayDirectiveOperand+ displayUponPhrase? EOF ;
 displayDirectiveOperand
-    : {parameterPhraseAhead()}? nnCobolWord1=cobolWord nnCobolWord2=cobolWord        // PARAMETER compilation-variable-name-1
+    : {Lookahead.parameterPhraseAhead()}? nnCobolWord1=cobolWord nnCobolWord2=cobolWord        // PARAMETER compilation-variable-name-1
     | compileTimeOperand
     ;
 displayUponPhrase : UPON nnCobolWord1=cobolWord+ ;
@@ -883,8 +883,8 @@ argument
 // Every boolean operator written here meets its introduction gate in VersionConformancePass.VisitExpressionArgument.
 expressionArgument
     : addressIdentifier
-    | {boolExprAhead()}? booleanExpression
-    | {!numericExpressionAhead()}? literal
+    | {Lookahead.boolExprAhead()}? booleanExpression
+    | {!Lookahead.numericExpressionAhead()}? literal
     | arithmeticExpression
     ;
 
@@ -995,8 +995,8 @@ numericLiteralCore
     | DECIMALLIT                           // 123.45 or .45 (dot decimal from lexer)
     | SIGNED_DECIMALLIT                    // -15.6, -1,5 (sign-adjacent literal — list regions only, P7 Step 12)
     | SIGNED_INTEGERLIT                    // -4 (sign-adjacent literal — FUNCTION-argument regions only)
-    | {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
-    | {tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
+    | {Lookahead.tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
+    | {Lookahead.tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
     | INTEGERLIT  // 123 (integer)
     ;
 
@@ -1024,7 +1024,7 @@ numericLiteralCore
 // its digits, which §2023:8.3.3.3.2 forbids because a literal is one character-string — also parses, and
 // DataBinder reports it BY NAME (COBOL2155) instead of leaving it to the ANTLR error reporter.
 integerLiteral
-    : ({signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
+    : ({Lookahead.signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
     ;
 
 // ⛔ THE ONE SPELLING OF AN `integer-n` POSITION THAT MAY BE WRITTEN AS AN INTEGER CONSTANT-NAME (kb/Work PB1947).
@@ -1199,7 +1199,7 @@ subscriptList
 // `ALL constant-name` and `ALL symbolic-character` (Formats 6 and 7) are read by the binder, which knows the reference is a
 // function's (WrittenListReader.ArgumentItems).
 subscriptItem
-    : {!allFigurativeAhead()}? ALL
+    : {!Lookahead.allFigurativeAhead()}? ALL
     | functionArgument
     ;
 
@@ -1409,7 +1409,7 @@ objectView
 // refuses FACTORY / ONLY on an interface-name once the name resolves.
 objectViewPhrase
     : AS UNIVERSAL
-    | AS (FACTORY OF?)? refClassName1=className ({objectViewOnlyHere()}? ONLY)?
+    | AS (FACTORY OF?)? refClassName1=className ({Declared.objectViewOnlyHere()}? ONLY)?
     ;
 
 selfAndSuper

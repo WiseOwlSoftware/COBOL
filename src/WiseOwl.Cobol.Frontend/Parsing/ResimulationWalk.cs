@@ -349,7 +349,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     private readonly List<(string Word, bool Matched)> _tested = [];
 
     /// <summary>A predicate met by a closure of <see cref="AdmittedAt"/>'s walk, evaluated at the token the closure
-    /// precedes through the parser base's one word funnel (<see cref="CobolParserCoreBase.EvaluateTestingWords"/>).
+    /// precedes through the parser base's one word funnel (<see cref="WordPredicates.EvaluateTestingWords"/>).
     /// A predicate that refuses the token with no word of it matching is a word predicate the token is not a word of,
     /// and its words are the ones the position prints there. One that refuses although a word matched (a negated
     /// predicate, <c>{!…Ahead()}?</c>, or a word whose following tokens are wrong, MEMORY without SIZE) names no word
@@ -361,7 +361,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             || parser is not CobolParserCoreBase wordFunnel)
             return true;
         _tested.Clear();
-        bool holds = wordFunnel.EvaluateTestingWords(
+        bool holds = wordFunnel.Words.EvaluateTestingWords(
             () => base.EvalSemanticContext(pred, parserCallStack, alt, fullCtx), startIndex, _tested);
         if (!holds && !_tested.Exists(w => w.Matched))
             foreach (var (word, _) in _tested) _closureWords?.Add(word);

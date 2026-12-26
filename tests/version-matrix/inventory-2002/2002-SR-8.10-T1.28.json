@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.10-T1.28",
  "rule-digest": "2fcdc4f1d0d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs#LocalePredicates.setLocaleAhead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_28",
  "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 28 'LC_MESSAGES | SET statement' (checked). Case declares 01 LC_MESSAGES and runs SET LOCALE LC_MESSAGES TO USER-DEFAULT, displaying OK: both halves, passes."
 }

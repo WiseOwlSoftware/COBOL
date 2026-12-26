@@ -155,7 +155,7 @@ predicate tests by TEXT (`Word`, `PrintsKeyword`).
 **Where the name resolution is called** (each is a §2023:8.9/§2023:8.10 word the lexer does not tokenize):
 `IntrinsicBinder.KeywordWordOf` — the single funnel every §15 phrase word is read through, so TRIM, FIND-STRING,
 SUBSTITUTE, CONVERT, MODULE-NAME, LENGTH and NUMVAL-C/TEST-NUMVAL-C are covered by one call;
-`CobolParserCoreBase.Word` — the single text comparison behind every parser predicate (LOCALE, ORDER,
+`WordPredicates.Word` — the single text comparison behind every parser predicate (LOCALE, ORDER,
 CLASSIFICATION, ATTRIBUTE, the LC_ categories); `SetBinder` (SET LOCALE categories and USER-DEFAULT/
 SYSTEM-DEFAULT); `SpecialNamesBinder` (the SPECIAL-NAMES LOCALE clause, the ALPHABET LOCALE phrase and the
 UCS-4/UTF-8/UTF-16 coded-set names, the `DECIMAL-POINT IS COMMA` word and the CURRENCY clause's `PICTURE SYMBOL` word);
@@ -228,7 +228,7 @@ is the user-word token type.
   for every reporting stage:** `ReservedWordSet.UserWordViolationMessage(written, map, edition)` names the
   word AS WRITTEN and, when `CobolWordsMap.SynonymOf(written)` finds it a synonym, the reserved word it stands for. The
   lexer's retype overwrites a synonym token's `Text` with its original's (`CobolWordsRewriter.Plan.Apply`), so the funnel
-  (`VersionConformancePass`) and the parser (`CobolParserCoreBase.UserWordViolationOf`) read the written word from the
+  (`VersionConformancePass`) and the parser (`EditionWordPredicates.UserWordViolationOf`) read the written word from the
   source extent (`WrittenSource.Of(IToken)`), never from `Text`; and the parser reads what a keyword token denotes from
   `CobolWordsRewriter.CanonicalWordOf` (the one place), since resolving the already-canonical text again reads a SUBSTITUTEd
   original as withdrawn; the parser's own syntax-error sentences (`ParseErrorDiagnoses.BuildMessage`) quote the written word

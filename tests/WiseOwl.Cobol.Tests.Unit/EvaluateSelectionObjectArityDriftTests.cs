@@ -99,7 +99,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
     {
         var alts = ObjectAlternatives();
         string shown = string.Join(" | ", alts.Select(a => (a.Not ? "NOT? " : "") + a.Shape));
-        string[] negatable = ["valueRange", "addressIdentifier", "valueOperand", "{boolExprAhead()}? booleanExpression",
+        string[] negatable = ["valueRange", "addressIdentifier", "valueOperand", "{Lookahead.boolExprAhead()}? booleanExpression",
             "booleanLiteral", "ANY"];
         string[] ownTheirNot = ["condition", "partialExpression"];
         Assert.Equal(negatable.Concat(ownTheirNot).OrderBy(s => s, StringComparer.Ordinal),

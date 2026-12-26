@@ -99,7 +99,7 @@ public sealed class UserWordSlotDriftTests
         Assert.True(unargued.Count == 0,
             $"rule(s) [{string.Join(", ", unargued)}] spell a bare IDENTIFIER. A user-defined-word slot is `cobolWord` — the "
             + "word set its declaration admits, §2023:8.10 context-sensitive words with tokens included (ISO §2023:8.3.2.1 3), kb/Work "
-            + "PB2721); a keyword recognized by text is `{wordAhead(\"…\")}? IDENTIFIER` or `formatWord`.");
+            + "PB2721); a keyword recognized by text is `{Words.wordAhead(\"…\")}? IDENTIFIER` or `formatWord`.");
         var stale = ArguedSites.Keys.Where(r => !found.Contains(r)).OrderBy(r => r, StringComparer.Ordinal).ToList();
         Assert.True(stale.Count == 0, $"argued rule(s) [{string.Join(", ", stale)}] no longer spell a bare IDENTIFIER — "
             + "drop the entry");
@@ -125,7 +125,7 @@ public sealed class UserWordSlotDriftTests
     {
         const string grammar = "parser grammar Probe;\noptions { tokenVocab = CobolLexer; }\n"
             + "nameRef\n    : TYPE IDENTIFIER   // IDENTIFIER in a comment\n    ;\n"
-            + "keywordByText\n    : {wordAhead(\"SHORT\")}? IDENTIFIER { declareName(TokenStream.LT(-1)); }\n    ;\n"
+            + "keywordByText\n    : {Words.wordAhead(\"SHORT\")}? IDENTIFIER { declareName(TokenStream.LT(-1)); }\n    ;\n"
             + "oneLine : IDENTIFIER+ ;\n";
         Assert.Equal(["nameRef", "oneLine"], BareIdentifierRules(grammar).ToArray());
     }

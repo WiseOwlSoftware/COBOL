@@ -473,7 +473,7 @@ the edition in force has no such rule, the message cites the edition where the r
   receiver-category screen of the arithmetic statements, `IndexNameRule` for every index-name-is-no-identifier message,
   `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `GeneralFormat.Clauses1985` (one record per closed format, which `ClauseList`, `ClosedFormat` and `ParagraphPeriod` reference)
   for the general-format tables. The next row of such a table is cited by writing its 1985 field.
-- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
+- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.Edition` (a diagnosis-only read), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
   as an internal error rather than default to a later edition's text: the strategy's one `CiteAt`, `AdmittedKinds`, `GoToFormats`, the empty-block message, the
   extension-reserved-word sentence (§1985:I.1.5.2.5.2) and a closed format's `Refusal(word, owner, edition)` all take it. No other parser member answers an edition question for a message.
 - **A rule that differs by I-O module is chosen by the file** (kb/Work PB4950 slice 6): COBOL-85 states a READ, REWRITE, DELETE,

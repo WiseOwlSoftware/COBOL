@@ -3614,7 +3614,7 @@ internal sealed class VersionConformancePass
         /// it: asking it of the original's text read <c>01 RCV</c> after <c>SUBSTITUTE "RECEIVE" BY "RCV"</c> as a user word.
         /// The view keeps the RESERVE layer (GR5), which names words the lexer may well have a token for (REMARKS, PACKED).
         /// The parser's gate reads the generated table through the same once-only rule
-        /// (<c>CobolParserCoreBase.userWordHere</c>).</para>
+        /// (<c>EditionWordPredicates.userWordHere</c>).</para>
         /// <para>A synonym the gate ADMITTED (<c>--permissive</c> restoring the pre-removal reading of a word §2023:8.9 took away) is
         /// an <c>IDENTIFIER</c> whose text is still the original's, and is the same synonym: when the suppression alone is what
         /// stops the original rejecting, the source's own spelling says whether the token is the freed original or its synonym

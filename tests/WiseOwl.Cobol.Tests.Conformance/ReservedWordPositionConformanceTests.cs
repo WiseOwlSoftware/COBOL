@@ -1032,7 +1032,7 @@ public sealed class ReservedWordPositionConformanceTests
     /// the statement still open (<c>DISPLAY CONSTANT</c>), the next operand of a list the statement before the token
     /// would continue (<c>MOVE 1 TO W-N CONSTANT W-K</c>, whose receiving list the parse had already left), and a
     /// paragraph header a missing separator period would begin (<c>STOP RUN CONSTANT.</c>).
-    /// <para>At the start of a sentence the header's name is the user-defined word that stands there (<c>CobolParserCoreBase.procedureHeaderHere</c>). Where the header is written (ISO §2023:14.4.3: "A
+    /// <para>At the start of a sentence the header's name is the user-defined word that stands there (<c>ProcedureNameReadings.procedureHeaderHere</c>). Where the header is written (ISO §2023:14.4.3: "A
     /// paragraph consists of a paragraph-name followed by a separator period") the funnel names the reserved
     /// paragraph-name, a scope terminator included: <c>END-DISPLAY.</c> matches the paragraph format and no other, and
     /// a COBOL-85 paragraph so named, compiled at an edition that reserves the word, is refused for its name. Where the

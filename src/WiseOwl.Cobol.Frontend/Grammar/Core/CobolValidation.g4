@@ -118,7 +118,7 @@ validateDefaultClause
     ;
 
 defaultNoneWord
-    : {wordAhead("NONE")}? IDENTIFIER
+    : {Words.wordAhead("NONE")}? IDENTIFIER
     ;
 
 // ISO §2023:13.18.18.2 — DESTINATION IS { identifier-1 } … (DESTINATION underlined, IS not).

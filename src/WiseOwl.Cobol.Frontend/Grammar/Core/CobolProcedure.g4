@@ -28,8 +28,8 @@ procedureDivision
                          // following the procedure division header or a section header". Legal COBOL with no
                          // paragraph at all; NIST/CCVS never exercises it (it always writes paragraph names),
                          // which is why the GnuCOBOL external corpus was what surfaced it (DEVLOG 931).
-      ( ({!keywordContinuesHere()}? paragraphDefinition)+ (sectionDefinition | declarativePart sentence* ({!keywordContinuesHere()}? paragraphDefinition)*)*   // §2023:14.2.1 Format 2's paragraphs (without sections)
-      | sectionDefinition (sectionDefinition | declarativePart sentence* ({!keywordContinuesHere()}? paragraphDefinition)*)*      // §2023:14.2.1 Format 1's sections, each holding the paragraphs that follow its header
+      ( ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)+ (sectionDefinition | declarativePart sentence* ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)*)*   // §2023:14.2.1 Format 2's paragraphs (without sections)
+      | sectionDefinition (sectionDefinition | declarativePart sentence* ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)*)*      // §2023:14.2.1 Format 1's sections, each holding the paragraphs that follow its header
       )?
       // ⛔ A DECLARATIVES portion is a member of the leading loop OR of a trailing one, never of both for the same source
       // position (what follows a late portion, its sentences and paragraphs, is read here so the portion's ordering error
@@ -94,7 +94,7 @@ declarativePart
 // COBOL0902 ≥2002 (`segment-numbers-removed-2002`, VCR Table 7 row 7.18). The companion
 // SEGMENT-LIMIT clause is row 7.8 (gated at segmentLimitClause — kb/Work PB830).
 declarativeSection
-    : sectionName SECTION integerLiteral? DOT sentence* ({!keywordContinuesHere()}? declarativeParagraph)*
+    : sectionName SECTION integerLiteral? DOT sentence* ({!EditionWords.keywordContinuesHere()}? declarativeParagraph)*
     ;
 
 declarativeParagraph
@@ -115,7 +115,7 @@ sentence
 sectionDefinition
     : sectionName SECTION integerLiteral? DOT
       sentence*          // §2023:14.4.3 — same paragraph-name-omitted form after a SECTION header
-      ({!keywordContinuesHere()}? paragraphDefinition)*
+      ({!EditionWords.keywordContinuesHere()}? paragraphDefinition)*
     ;
 
 // §2023:14.4.2/§2023:14.4.3 section-name-1 / paragraph-name-1 are user-defined words (§2023:8.3.2.2), and BOTH are DEFINITION
@@ -124,7 +124,7 @@ sectionDefinition
 // a header's name only where the header follows it (procedureHeaderHere, kb/Work PB4132): elsewhere it is its keyword,
 // so a stray END-DISPLAY at the start of a sentence is the misplaced terminator, not a paragraph missing its period.
 sectionName
-    : {procedureHeaderHere(SECTION)}? defProcedureName1=procedureName
+    : {ProcedureNames.procedureHeaderHere(SECTION)}? defProcedureName1=procedureName
     ;
 
 paragraphDefinition
@@ -144,7 +144,7 @@ paragraphDefinition
 // OPERAND of the sentence before it (§1985:IV.7.3.3: "Successive sentences or entries either begin in area B"), so the stream
 // carries a separator period before it (MissingPeriodStream) and the sentence whose period is missing ends there; no operand rule asks.
 paragraphName
-    : {procedureHeaderHere(DOT)}? defProcedureName1=procedureName
+    : {ProcedureNames.procedureHeaderHere(DOT)}? defProcedureName1=procedureName
     ;
 
 // A procedure-name (§2023:14.4.1: "a word used to refer to a paragraph or section") is a user-defined word (§2023:8.3.2.2),
@@ -251,21 +251,21 @@ statement
     //    program that DECLARES the word has every occurrence retyped to IDENTIFIER by the reservation gate (PB655).
     //    COMMIT / ROLLBACK (reserved from 2023, their introduction) keep facilityWord: the statement is the bare verb,
     //    so `COMMIT.` at 2014, where COMMIT is a user word, IS a paragraph header and no parse can tell otherwise. ──
-    | {wordAhead("RECEIVE") && !communicationNameFollows()}? messagingReceiveStatement
-    | {wordAhead("SEND") && !communicationNameFollows()}? messagingSendStatement
+    | {Words.wordAhead("RECEIVE") && !Declared.communicationNameFollows()}? messagingReceiveStatement
+    | {Words.wordAhead("SEND") && !Declared.communicationNameFollows()}? messagingSendStatement
     //    ⛔ THE COMMUNICATION FACILITY'S STATEMENTS ARE THE UNION GRAMMAR TOO (kb/Work PB4677; CobolCommunication.g4), keyword-led
     //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE and SEND
     //    have a 2023 format too: a declared cd-name after the verb decides, so a malformed statement is reported by the format it is of,
     //    and `SEND x FROM y`, the shape of both SENDs, is read as the one it is, which
     //    only the predicate above can read; a SEND that writes an indicator fails the 2023 arm and arrives here whatever x is.
-    | {wordAhead("RECEIVE")}?     communicationReceiveStatement
-    | {wordAhead("SEND")}?        communicationSendStatement
-    | {wordAhead("ENABLE")}?      enableStatement
-    | {wordAhead("DISABLE")}?     disableStatement
-    | {wordAhead("PURGE")}?       purgeStatement
-    | {wordAhead("VALIDATE")}?    validateFacilityStatement
-    | {facilityWord("COMMIT")}?   commitFacilityStatement
-    | {facilityWord("ROLLBACK")}? rollbackFacilityStatement
+    | {Words.wordAhead("RECEIVE")}?     communicationReceiveStatement
+    | {Words.wordAhead("SEND")}?        communicationSendStatement
+    | {Words.wordAhead("ENABLE")}?      enableStatement
+    | {Words.wordAhead("DISABLE")}?     disableStatement
+    | {Words.wordAhead("PURGE")}?       purgeStatement
+    | {Words.wordAhead("VALIDATE")}?    validateFacilityStatement
+    | {EditionWords.facilityWord("COMMIT")}?   commitFacilityStatement
+    | {EditionWords.facilityWord("ROLLBACK")}? rollbackFacilityStatement
     | continueStatement
     | nextSentenceStatement
     | embeddedBlockStatement
@@ -326,7 +326,7 @@ messagingReceiveStatement
     // (its messageKeyword), so the report was that format's (kb/Work PB8014):
     // audit:required-word GIVING decided-by MessagingBinder.BindReceive
     : RECEIVE FROM? refDataReference1=dataReference GIVING? refDataReference2=dataReference refDataReference3=dataReference
-      (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
+      (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {Words.wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
       conditionalPhrases
       END_RECEIVE?
     ;
@@ -421,7 +421,7 @@ statementBlock
 // here and the owners write the rule bare — an owner-level `conditionalPhrases?` decision would reach the predicate one
 // rule deep, ignore it, and fail the parse at it.
 conditionalPhrases
-    : ({conditionalPhraseAssociates($ctx)}? conditionalPhrase)*
+    : ({EditionWords.conditionalPhraseAssociates($ctx)}? conditionalPhrase)*
     ;
 
 // One phrase: §2023:5.2.6.4 choice indicators print each pair as `[| phrase-1 | NOT phrase-1 |]` — each at most once, in
@@ -651,7 +651,7 @@ callTarget
 // paragraph, §2023:14.9.4.3 SR16, so a reserved word there is a real violation). The predicate reads NESTED through the
 // >>COBOL-WORDS map, so an UNDEFINE'd NESTED falls to the name arm and an EQUATEd synonym takes the keyword arm.
 callAsPhrase
-    : AS ({wordAhead("NESTED")}? formatWord | refCobolWord1=cobolWord)
+    : AS ({Words.wordAhead("NESTED")}? formatWord | refCobolWord1=cobolWord)
     ;
 
 callUsingPhrase
@@ -843,15 +843,15 @@ setStatement
 // setLocaleStatement failed predicate". Left-edge, a false predicate makes the alternative non-viable and the
 // ordinary SET forms are chosen as before.
 setLocaleStatement
-    : {setLocaleAhead()}? SET formatWord formatWord+ TO setLocaleSource  // F11: LOCALE {category+ | USER-DEFAULT} TO …
-    | {saveLocaleAhead()}? SET setReceivingIdentifier TO formatWord formatWord+   // F12: identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}; any other word is refused by name at bind (SetLocaleBinder.BindSaveLocale)
+    : {Locale.setLocaleAhead()}? SET formatWord formatWord+ TO setLocaleSource  // F11: LOCALE {category+ | USER-DEFAULT} TO …
+    | {Locale.saveLocaleAhead()}? SET setReceivingIdentifier TO formatWord formatWord+   // F12: identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}; any other word is refused by name at bind (SetLocaleBinder.BindSaveLocale)
     ;
 
 // Format 11's TO operand: { identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT } — two keywords and two
 // names. A locale-name is one word, so it is the sendingIdentifier's dataReference and the binder splits the two
 // (§2023:14.9.39.3 SR26 / SR27); identifier-10 is a data-pointer in any identifier format, a data-address-identifier included.
 setLocaleSource
-    : {wordAhead("USER-DEFAULT", "SYSTEM-DEFAULT")}? formatWord
+    : {Words.wordAhead("USER-DEFAULT", "SYSTEM-DEFAULT")}? formatWord
     | sendingIdentifier
     ;
 
@@ -1151,7 +1151,7 @@ acceptSource
 // Its arms keep sendingIdentifier's order: dataReference before objectView (`P OF U AS C` is the property P of the view).
 displayStatement
     : DISPLAY (inlineMethodInvocation | addressIdentifier | refDataReference1=dataReference | objectView | selfAndSuper | literal | functionCall)
-      ({!screenPositionAhead()}? (inlineMethodInvocation | addressIdentifier | refDataReference2=dataReference | objectView | selfAndSuper | literal | functionCall))*
+      ({!EditionWords.screenPositionAhead()}? (inlineMethodInvocation | addressIdentifier | refDataReference2=dataReference | objectView | selfAndSuper | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?
     ;
 
