@@ -180,7 +180,7 @@ public sealed class SourceLineMapTests : IDisposable
             "000500 01 A PIC X(20) VALUE \"abc\n" +
             "000600-    \"def\".\n" +
             "000700 01 B PIC X.\n";
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "p.cob");
+        var m = FreeFormText.Mapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "p.cob");
         var lines = m.Text.Split('\n');
         int bIndex = Array.FindIndex(lines, l => l.Contains("01 B PIC X"));
         Assert.True(bIndex >= 0, m.Text);
@@ -202,7 +202,7 @@ public sealed class SourceLineMapTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var main = MappedText.Identity("01 A PIC X.\nCOPY three.\n01 B PIC X.\n", "t.cob");
-        var m = TextManipulationDriver.ProcessWithCopyMapped(main, copy,
+        var m = ManipulatedText.Mapped(main, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         var lines = m.Text.Split('\n');
@@ -223,7 +223,7 @@ public sealed class SourceLineMapTests : IDisposable
         // REPLACE is Step 3 of the merged text-manipulation driver (ISO §2023:7.2.1), run over the expanded group.
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
-        var m = TextManipulationDriver.ProcessWithCopyMapped(
+        var m = ManipulatedText.Mapped(
             MappedText.Identity("01 A PIC X.\nREPLACE ==A== BY ==B==.\n01 C PIC X.\n01 A PIC X.\n", "t.cob"),
             copy, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         var lines = m.Text.Split('\n');

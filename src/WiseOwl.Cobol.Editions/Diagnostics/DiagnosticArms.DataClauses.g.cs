@@ -1740,12 +1740,6 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.SignClauseSubject"/>.</summary>
     public static class SignClauseSubject
     {
-        public static readonly DiagnosticArm DataItem = new(DiagnosticCatalog.SignClauseSubject,
-            "data item '{0}': {1}");
-
-        public static readonly DiagnosticArm RdEntry = new(DiagnosticCatalog.SignClauseSubject,
-            "RD '{0}' entry '{1}': {2}");
-
         public static readonly DiagnosticArm SignClauseMaySpecifiedElementaryOnly = new(DiagnosticCatalog.SignClauseSubject,
             "{0}: the SIGN clause may be specified for an elementary {1} only when it is numeric and its picture character-string "
             + "contains the symbol 'S' ({rule0}) — this entry {2}",

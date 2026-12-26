@@ -3,8 +3,8 @@
 > **STATUS: IMPLEMENTED.** Subsystem deep-dive for merging the conditional-compilation (CC) and
 > COPY text-manipulation stages so directives INSIDE copybooks are processed (ISO §2023:7.2.1). Design SSOT; the plan
 > (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code. The merged
-> `TextManipulationDriver.ProcessWithCopy` driver is wired into `Frontend`; the legacy `Process`/COPY
-> paths are unchanged.
+> `TextManipulationDriver.Manipulate` driver is the one entry of the stage: conditional compilation always runs with the
+> copybook engine.
 
 ## §1 The defect
 
@@ -24,10 +24,9 @@ deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: 
 2. A **missing copybook in a false branch** must NOT error (today it works because CC blanks the false-branch
    COPY line before `CopyProcessor` runs). **This is why a simple order-swap (COPY-first) is unacceptable** —
    it would expand the false-branch COPY and raise a spurious COBOL3620.
-3. Byte-identity of the conditional-compilation-only entry point: `TextManipulationDriver.Process` (the
-   merged driver with no COPY processor) keeps its exact behavior, because the direct unit tests depend on it. The
-   COPY-only entry point `CopyProcessor.Process` and its string-only helpers are deleted: after the legacy compiler
-   went (P15 Cut 2) nothing called them.
+3. One entry point: `TextManipulationDriver.Manipulate`, over the mapped text and a `CopyProcessor`. There is no
+   conditional-compilation-only or COPY-only entry; the unit tests that need only the resultant text ask through their own
+   helper (`tests/WiseOwl.Cobol.Tests.Unit/TextStageEntries.cs`).
 4. The H3 line-count-preserving discipline: the five downstream directive-collection stages
    (TURN/PROPAGATE/REF-MOD/FLAG/COBOL-WORDS) run AFTER, on the final expanded text; the `linesBefore` baseline is
    captured after the merged driver. The merged driver itself changes line counts (COPY inserts lines) — it runs
@@ -48,7 +47,7 @@ realized lazily so false-path COPYs are never incorporated.
 
 ### §3.1 Shared state (`CcState`)
 
-Extracted from the current `TextManipulationDriver.Process` locals into a per-run object threaded
+A per-run object threaded
 through recursion: the `defines` map (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame `stack`, the
 `FlagState.Scan` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
 `CcState` per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
