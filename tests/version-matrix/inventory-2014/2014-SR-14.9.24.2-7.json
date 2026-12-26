@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.24.2-7",
  "rule-digest": "029196c75cdb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveCategoryLegality; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#ShapeRefusal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveCategoryLegality; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#ShapeRefusal",
  "test-ref": "conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-7; conformance:cases/14.9.25-MOVE/move-space-to-boolean; conformance:cases/14.9.25-MOVE/SR-14_9_25_3-7; conformance:cases/14.9.25-MOVE/pb3468_figurative_constant_receivers; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-7-2; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-7-3; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-7-legal; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-7-legal-2",
  "notes": "§2014:14.9.24.2 SR7. QUOTE, HIGH-VALUE and a non-boolean ALL literal into a boolean item are refused COBOL0819; a symbolic character whose value is \"1\", ALL \"10\" and ZERO are accepted (drafts). Suite arms: SPACE (move-space-to-boolean), SR-14_9_25_3-7, pb3468. Draft: drafts/same-056/2014-SR-14.9.24.2-7-quote.cob."
 }

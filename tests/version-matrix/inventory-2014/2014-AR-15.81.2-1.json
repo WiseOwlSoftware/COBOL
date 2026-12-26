@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.81.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb62_standard_decimal_summing_family; conformance:cases/_unassigned/pb58-sum-alpha",
  "notes": "Accept: numeric items (pb62 SUM line). Refuse: alphanumeric argument-2 (pb58-sum-alpha, COBOL1627)."
 }

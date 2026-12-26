@@ -2,7 +2,7 @@
  "rule-id": "RV-15.51.1-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.51-LOCALE-COMPARE-function/FMT-15_51_2; conformance:cases/15.51-LOCALE-COMPARE-function/RV-15_51_4-1",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.51.1: LOCALE-COMPARE is alphanumeric. MOVE to R PIC X, then DISPLAY shows [=]; a national type would be refused at that MOVE (§2023:14.9.25.3 SR10).",

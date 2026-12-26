@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.81",
  "rule-digest": "734ae26b240d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.87.3-Argument-rules/substitute; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/15.3-Arguments/pb124_keyword_positions; conformance:cases/_unassigned/pb15-substitute-national-result-to-an; conformance:cases/15.6-Argument-types/RV-15_6-T21_81",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric and national strings, pairs with ANYCASE, FIRST and LAST keywords; national argument gives a national result. Probe only, conforms: alphabetic argument-1 and pair (Alph1) (drafts/new-11/RV-15.6-T21.81.cob)."

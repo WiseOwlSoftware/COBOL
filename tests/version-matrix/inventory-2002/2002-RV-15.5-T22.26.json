@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.26",
  "rule-digest": "b2a10626a9b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_26",
  "notes": "§2002:15.5 Table 22 row 26 FACTORIAL | Int1 | Int (row cited from Table 22; the 3-word text is too short for cite.py --check). Case prints 120 (5!), 1 (0!), 1 (1!), 5040 (7!); passes at 2002 (MATCH)."
 }

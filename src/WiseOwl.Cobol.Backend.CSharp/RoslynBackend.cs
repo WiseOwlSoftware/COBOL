@@ -48,7 +48,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
-    internal override BackendArtifact PrintModule(EmitModule module, Binding.Model.BoundCompilation program, BackendOptions options)
+    internal override BackendArtifact PrintModule(EmitModule module, WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation program, BackendOptions options)
     {
         string csharp;
         using (PhaseTimings.Begin(CompilePhase.PrintCSharp))
@@ -101,7 +101,7 @@ public sealed class RoslynBackend : TreePrinterBackend
 
     /// <summary>The program's C# source: the bound compilation lowered once (<see cref="Lowerer.Lower"/>) and printed (<see cref="CSharpPrinter.Print"/>).
     /// The one composition the back end and every test that reads the generated text share.</summary>
-    internal static string Render(Binding.Model.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null,
+    internal static string Render(WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null,
         string? documentRoot = null)
         => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs), documentRoot);
 

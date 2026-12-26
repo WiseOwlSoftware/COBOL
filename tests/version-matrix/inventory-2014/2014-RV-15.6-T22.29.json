@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.29",
  "rule-digest": "5fe8c8ad636a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDate; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/_unassigned/pb15-formatted-date-national-result-to-an",
  "notes": "§2014:15.6 Table 22 row 29. A wrong conversion changes 16010101, 99991231 and D4=2021-W24-3. Arms: value, alphanumeric format literal and integer date argument-2: the two cases; national format literal and national type: probe only."
 }

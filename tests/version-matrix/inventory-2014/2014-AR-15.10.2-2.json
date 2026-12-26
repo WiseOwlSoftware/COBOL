@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.10.2-2",
  "rule-digest": "62ceda7998d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ScaledToDouble; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#DomainScaled; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#DomainArg",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ScaledToDouble; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#DomainScaled; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#DomainArg",
  "test-ref": "conformance:cases/15.8.3-Argument-rules/pb952_argument_domain_bound_adjacent; conformance:cases/15.10-ASIN-function/AR-15_10_3-1; conformance:cases/15.10.3-Arguments-rules/pb115_asin_scaled_argument",
  "notes": "Arms: outside either bound raises (pb952 ASIN lines); +1 and -1 accepted (V=HALFPI, ASIN MINUS ONE OK)."
 }

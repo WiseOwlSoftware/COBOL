@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.45-T1.2",
  "rule-digest": "fb02dc41ea16",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_45-T1_2-2",
  "notes": "§2002:15.45 Table 1 row 2: LOWER-CASE of an alphanumeric argument is an alphanumeric function. DISPLAY-OF needs a national argument-1 (§2002:15.21.2 AR1), so DISPLAY-OF(LOWER-CASE(alphanumeric item)) is refused COBOL1546 at --std 2002, while the control MOVE of the function to PIC X runs. The cited case 2002-RV-15_45-T1_2 would also pass were the function typed national. Code: IntrinsicResultType.Resolve (FollowsArgument1)."
 }

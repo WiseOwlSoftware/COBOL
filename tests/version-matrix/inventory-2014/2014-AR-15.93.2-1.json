@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.93.2-1",
  "rule-digest": "39515611b9f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#NonIntegralItemReason",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NonIntegralItemReason",
  "test-ref": "conformance:cases/15.100.3-Arguments-rule/pb248_year_to_yyyy_arg1_domain; conformance:cases/15.100.3-Arguments-rule/l1-year-to-yyyy-float-item",
  "notes": "Arms: 0 and 99 accepted, 100 and -1 raise (pb248 domain); non-integer (float item) refused."
 }

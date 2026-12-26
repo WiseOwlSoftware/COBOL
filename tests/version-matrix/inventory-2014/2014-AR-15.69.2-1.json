@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.69.2-1",
  "rule-digest": "09a3a3d545a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.69@2014-PRESENT-VALUE-function/2014-AR-15_69_2-1; conformance:cases/15.61@2002-PRESENT-VALUE-FUNCTION/g2-present-value-alphanumeric-argument; conformance:cases/15.74-PRESENT-VALUE-function/AR-15_74_3-1",
  "notes": "§2014:15.69.2 AR1. Arms: numeric arguments accepted (AR-15_74_3-1); argument-1 of another class refused (g2-present-value-alphanumeric-argument); a later argument-2 alone of another class refused (the placed case)."
 }

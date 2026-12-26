@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.46.3-1",
  "rule-digest": "b4b51114c946",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRanges; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom",
  "test-ref": "conformance:cases/15.46@2002-LOWEST-ALGEBRAIC-function/2002-RV-15_46_3-1; conformance:cases/15.43.4-Returned-value-rules/highest_lowest_algebraic",
  "notes": "§2002:15.46.3 RV1 and its NOTE table. 2002-RV-15_46_3-1 passes at 2002 (S999 -999, 99V9(3) 0, $**,**9.99BCR -99999.99, $**,**9.99 0); highest_lowest_algebraic (accept 2002) passes too. The three binary rows (S9(4) BINARY -9999, BINARY-CHAR SIGNED -128, UNSIGNED 0) have no suite case: draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r3/waves/w4/drafts/w4s03/2002-RV-15.46.3-1.cob/.out (all seven NOTE rows) ran at 2002 and prints the table values. The refuter's COBOL1660 claim for floating-edited arguments did not reproduce at the pinned build."
 }

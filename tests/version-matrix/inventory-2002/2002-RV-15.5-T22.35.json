@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.35",
  "rule-digest": "3f54c987aa1b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_35-2",
  "notes": "§2002:15.40.3 RV5-RV6 and RV2 (Table 22 row 35, LOCALE-COMPARE). abc < abd gives '<', abd > abc gives '>', abc versus abc plus trailing spaces gives '=' (trailing spaces truncated, RV2), result length 1. A function that always returned '=' (the existing equal-strings case) fails. CobolLocale.Compare maps the sign to the character."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-15.6-p2",
  "rule-digest": "f496d80d8447",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.8-ACOS/AR-15_8_3-1; conformance:cases/15.3-Arguments/pb58-char-fraction",
  "editions": "85,2002,2014,2023",
  "notes": "The paragraph explains the 'arguments' and 'type' columns of the summary table and obliges nothing by itself; each function's argument rules and type statement carry the effect (§2023:15.8.3 AR1, §2023:15.8.1) with the RV-15.6-T21 rows."

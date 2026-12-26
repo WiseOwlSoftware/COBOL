@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.42",
  "rule-digest": "e34717e7f6e3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_36-value; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2ldt02-argument-class-length; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
  "notes": "§2014:15.6 Table 22 row 42. A wrong date field or locale changes the D1/D2 day counts and DATE-FR. Arms: value: T22_36-value; alphanumeric and national argument-1: g2ldt02; locale argument-2: pb64t4. The row text says argument-2 gives the format; §2014:15.48.3 takes it from the locale that argument-2 names."
 }

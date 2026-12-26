@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.16.1",
  "rule-digest": "1ac1768ce00b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.16@2014-COMBINED-DATETIME-function/2014-FMT-15_16_1; conformance:cases/15.17.3-Argument-rules/pb6266_combined_datetime_unsigned_wide_comp5; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.17-COMBINED-DATETIME/l1-combined-datetime-one-argument; conformance:cases/15.17-COMBINED-DATETIME/l1-combined-datetime-no-function-word",
  "notes": "§2014:15.16.1 general format. Arms by suite case: pb6266_combined_datetime_unsigned_wide_comp5 [any]. Refusal cases: l1-combined-datetime-one-argument (COBOL1504); l1-combined-datetime-no-function-word (COBOL1543). Further cases kept: l1_datetime_general_formats. Arms by placed program: 15.16.1-three-arguments-refused (refused, COBOL1504) [a third argument]."
 }

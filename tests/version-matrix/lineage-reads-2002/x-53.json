@@ -63,7 +63,7 @@
      "MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_23_1-T1_3 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001): all-integer arguments: the result is accepted as an integer argument",
      "all integer -> integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001 (MOD(FUNCTION MAX(3 9 4) ...) accepted at --std 2002)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.47 Table 1 row 4",
@@ -153,7 +153,7 @@
      "MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_23_1-T1_4 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001): mixed integer/numeric arguments: the value is numeric",
      "numeric -> numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION MAX(1 V)) with V PIC 9V9 refused, COBOL1627 'a numeric function')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.47 Table 1 row 6",
@@ -202,7 +202,7 @@
      "MEAN type": "covered by the 1985 twin's own test 1989-GR-A_2_24_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.48 p2",
@@ -251,7 +251,7 @@
      "MEDIAN type": "covered by the 1985 twin's own test 1989-GR-A_2_25_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.49 p2",
@@ -300,7 +300,7 @@
      "MIDRANGE type": "covered by the 1985 twin's own test 1989-GR-A_2_26_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.50 p2",
@@ -349,7 +349,7 @@
      "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001): MAX/MIN of alphabetic arguments returns an alphanumeric value",
      "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FUNCTION MIN(A1 A1) + 1 refused, COBOL0844 'an alphanumeric function, ISO §2002:15.1')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.51 Table 1 row 1",
@@ -398,7 +398,7 @@
      "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_2 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001): alphanumeric arguments return an alphanumeric value",
      "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FUNCTION MIN(A1 A1) + 1 refused, COBOL0844 'an alphanumeric function, ISO §2002:15.1')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.51 Table 1 row 2",
@@ -493,7 +493,7 @@
      "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_3 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001): all-integer arguments: the result is accepted as an integer argument",
      "all integer -> integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001 (MOD(FUNCTION MIN(3 9 4) ...) accepted at --std 2002)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.51 Table 1 row 4",
@@ -583,7 +583,7 @@
      "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_4 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001): mixed integer/numeric arguments: the value is numeric",
      "numeric -> numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION MIN(1 V)) with V PIC 9V9 refused, COBOL1627 'a numeric function')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.51 Table 1 row 6",
@@ -631,7 +631,7 @@
     "evidence-2002": {
      "MOD type": "covered by the 1985 twin's own test 1989-GR-A_2_28_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.52 p2",
@@ -774,7 +774,7 @@
      "NUMVAL type": "covered by the 1985 twin's own test 1989-GR-A_2_29_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.54 p2",
@@ -884,7 +884,7 @@
      "NUMVAL-C type": "covered by the 1985 twin's own test 1989-GR-A_2_30_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.55 p2",
@@ -1032,7 +1032,7 @@
     "evidence-2002": {
      "ORD type": "covered by the 1985 twin's own test 1989-GR-A_2_31_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.57 p2",
@@ -1080,7 +1080,7 @@
     "evidence-2002": {
      "ORD-MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_32_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.58 p2",
@@ -1128,7 +1128,7 @@
     "evidence-2002": {
      "ORD-MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_33_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.59 p2",
@@ -1218,7 +1218,7 @@
      "PRESENT-VALUE type": "covered by the 1985 twin's own test 1989-GR-A_2_34_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001): the value in arithmetic use (type numeric)",
      "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
     },
-    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog)",
     "citations": [
      {
       "cite": "§2002:15.61 p2",

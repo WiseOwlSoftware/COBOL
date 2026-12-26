@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
 using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;

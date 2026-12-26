@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.44",
  "rule-digest": "545685ae3b1e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.TimeFromSeconds; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.TimeFromSeconds; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/AR-15_54_3-1; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_on; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/_unassigned/pb2764_locale_text_normalized",
  "notes": "§2014:15.6 Table 22 row 44. A wrong seconds conversion changes SAME 3661 and SAME 86399. Arms: value and numeric argument-1: AR-15_54_3-1; locale argument-2: pb1379. The printed Table 22 spells the name LOCAL-TIME-FROM-SECONDS (PDF page 662); §2014:15.50 spells it LOCALE-TIME-FROM-SECONDS, which the compiler implements (the table spelling is refused, COBOL1501): a printed misprint the lead may want flagged in the transcription."
 }

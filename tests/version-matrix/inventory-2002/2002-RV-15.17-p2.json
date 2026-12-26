@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.17-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_17-p2-2",
  "notes": "§2002:15.17 p2 (DATE-OF-INTEGER is of type integer) with §2002:8.4.2.2.2 SR9: MOD(FUNCTION DATE-OF-INTEGER(n) m) is accepted as an integer argument (101 from 16010101 and 1231 from 20001231), where a numeric function such as SQRT is refused. The existing case used DATE-TO-YYYYMMDD."
 }

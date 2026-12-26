@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-15-1",
  "rule-digest": "75ccba2178eb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15-1",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-15-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one item of the list that opens Clause 15, 'Each intrinsic function definition specifies:', naming what each definition contains. It requires nothing of a program or compiler; each function's own rules carry the obligations (§2002:15 GR1)."
 }

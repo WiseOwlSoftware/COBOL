@@ -2,7 +2,7 @@
  "rule-id": "GR-8.1.2-p15",
  "rule-digest": "6d71084882c1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national; conformance:wiseowl/cases/8.1.2-Computer-s-coded-character-set/GR-8_1_2-p15-digit",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.1.2: NZERO and the national '0' insertion are 049 (add 2023). The stored national digit 0 is probe only (049)."

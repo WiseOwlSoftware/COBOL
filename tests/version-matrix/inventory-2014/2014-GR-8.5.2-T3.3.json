@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2-T3.3",
  "rule-digest": "0511aaa31b68",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Table16Operand.Of",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_3-2",
  "notes": "A non-boolean class would space-pad C and print PADDED UNEQUAL."
 }
