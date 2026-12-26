@@ -87,7 +87,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
         // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — the
-        // item's initial state, matching SetEmitter.EmitSetPointer / OoEmitter.EmitSetObjectRef.
+        // item's initial state, matching SetEmitter.EmitSetPointer / ObjectReferenceEmitter.EmitSetObjectRef.
         return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!.InitialState))];
     }
 
@@ -97,7 +97,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as THE SET STATEMENT
         // renders it for the same operand pair — SetEmitter.EmitSetPointer's straight handle copy for the
-        // pointer family (§2023:14.9.39 Format 7), OoEmitter's Format-5 cast-and-copy for an object-reference
+        // pointer family (§2023:14.9.39 Format 7), ObjectReferenceEmitter's Format-5 cast-and-copy for an object-reference
         // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
         // the category mismatch, so the pair is a valid SET by the time it reaches here. A function-pointer's SET screens
         // the address it sends (§2023:14.9.39.4 GR14).

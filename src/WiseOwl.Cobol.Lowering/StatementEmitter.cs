@@ -55,14 +55,15 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     private EcEmitter _ecEmit => _u.Ec;
     private ReceiverBracketEmitter _brackets => _u.Brackets;
     private DebugTriggerEmitter _debug => _u.Debug;
-    private readonly OoEmitter _oo;
+    private InvokeEmitter _invoke => _u.Invoke;
+    private UniversalObjectEmitter _universalInvoke => _u.UniversalInvoke;
+    private ObjectReferenceEmitter _objectReferences => _u.ObjectReferences;
 
-    public StatementEmitter(UnitEmitters u, OoEmitter oo, DispatchState dispatchState)
+    public StatementEmitter(UnitEmitters u, DispatchState dispatchState)
     {
         _u = u;
         _ctx = u.Ctx;
         _dispatchState = dispatchState;
-        _oo = oo;
     }
 
     /// <inheritdoc/>
@@ -337,12 +338,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundGoback n) => _call.EmitGoback(n);
 
     // ── OO: INVOKE / SET object ref (ISO §2023:14.9.23/§2023:14.9.39; deep-dive D5/D8/D10) ─────────────────────────────
-    public Lowered Visit(BoundInvoke n) => Lowered.Through(_oo.EmitInvoke(n));                 // §2023:14.9.23
-    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_oo.EmitUniversalInvoke(n));   // D10 universal dispatch (GR7c)
-    public Lowered Visit(BoundInvokeNull n) => Lowered.Through(_oo.EmitNullInvoke(n));          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
-    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_oo.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39; D-U7)
-    public Lowered Visit(BoundObjectView n) => Lowered.Through(_oo.EmitObjectView(n));          // object-view pre-op (§2023:8.4.3.5)
-    public Lowered Visit(BoundSelfReference n) => Lowered.Through(_oo.EmitSelfReference(n));    // SELF as an identifier operand (§2023:8.4.3.8)
+    public Lowered Visit(BoundInvoke n) => Lowered.Through(_invoke.EmitInvoke(n));                 // §2023:14.9.23
+    public Lowered Visit(BoundInvokeUniversal n) => Lowered.Through(_universalInvoke.EmitUniversalInvoke(n));   // D10 universal dispatch (GR7c)
+    public Lowered Visit(BoundInvokeNull n) => Lowered.Through(_objectReferences.EmitNullInvoke(n));          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
+    public Lowered Visit(BoundSetObjectRef n) => Lowered.Through(_objectReferences.EmitSetObjectRef(n));      // SET F5 (§2023:14.9.39; D-U7)
+    public Lowered Visit(BoundObjectView n) => Lowered.Through(_objectReferences.EmitObjectView(n));          // object-view pre-op (§2023:8.4.3.5)
+    public Lowered Visit(BoundSelfReference n) => Lowered.Through(_objectReferences.EmitSelfReference(n));    // SELF as an identifier operand (§2023:8.4.3.8)
 
     // ── Pointers: SET / ALLOCATE / FREE (ISO §2023:14.9.39/§2023:14.9.3/§2023:14.9.15; Phase-4b) ────────────────────────────
     public Lowered Visit(BoundSetPointer n) => Lowered.Through(_set.EmitSetPointer(n));               // SET F7 (the whole printed receiving list)

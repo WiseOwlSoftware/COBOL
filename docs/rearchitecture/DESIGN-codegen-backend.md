@@ -307,7 +307,7 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `DataEmitter` | DATA DIVISION facade in `Lowering/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<Lowered>` core + shared helpers |
-| per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
+| per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `InvokeEmitter`, `ClassUnitEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
 | `NumericRenderer` | `IBoundExprVisitor<NumX>`, every numeric value as nodes through `NumNodes` |
 | `ConditionRenderer` | `IBoundConditionVisitor<EmitExpr>` |
 | `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel |

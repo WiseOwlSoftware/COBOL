@@ -230,7 +230,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
   a nested statement list (`EcEmitter.EnterNestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
   PERFORM / SORT / MERGE (`StatementEmitter.EmitProcedureRange`, the ONE caller of `DispatchCall`), every USE
-  procedure and F3 handler (`__RunUse`), a method body (`OoEmitter`), and a CALL or function activation
+  procedure and F3 handler (`__RunUse`), a method body (`MethodEmitter`), and a CALL or function activation
   (`ProgramTable.CallProgram`). The emitter tracks statically whether a guard's flags are standing
   (`EcState.FlagsStanding`), so a list no flag guard encloses — every paragraph, every unchecked program — emits no
   scope at all. §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for imp-2..imp-5 is one instance of the baseline
@@ -867,7 +867,7 @@ sections through `ProcedureTableBuilder.CollectMethodDeclaratives` — the SAME 
 with the SR7/SR8/SR9/SR14 registers re-made per method procedure division and the sections declared in the method
 scope — at the head of the method's pc slice (`OoMethodBinding.DeclStartPc .. EntryPc−1`, §2023:14.2.3 GR1), onto
 the class's bound program beside the method's statements (`BoundMethod.Declaratives`; the signature record carries no bound node,
-)). Emission: `OoEmitter.EmitMethod` points the per-unit selection state
+)). Emission: `MethodEmitter.EmitMethod` points the per-unit selection state
 (`UnitHasF3`/`UnitHasF4`/`UnitHasF3Perform`, `UseDecls`, `DeclCount`, `F3HandlerBasePc`) at the method for its
 body and calls the ONE `DispatchEmitter.EmitUseMachinery` with `asLocal` — `__useActive`, `__RunUse`, `__IoCheck`,
 `__IoCheckEc`, `__EcDispatch`, `__EcObjDispatch`, `__EcPerform`, `__RunF3` become LOCAL FUNCTIONS that capture the

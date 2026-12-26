@@ -421,7 +421,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// preempts, and ignores, the USE declaratives) and falls to <c>__EcDispatch</c> (or the no-declarative <c>NoHandler</c>) only when no frame handled the condition. ALWAYS a class
     /// member: it reaches a handler only through <see cref="ExceptionEngine.RunTopFrame"/> → the frame's Matcher (never <c>__RunF3</c> directly), so it is class-callable even when the F3
     /// PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is METHOD-LOCAL (an OO method's F3 PERFORM, design SSOT §9.10). Emitted once per program (the interceptor) and once per class that has
-    /// any method-F3 (<see cref="OoEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). The declaration is a program class's or class half's member, or an OO method's local
+    /// any method-F3 (<see cref="ClassUnitEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). The declaration is a program class's or class half's member, or an OO method's local
     /// function.</summary>
     public MethodDecl EmitEcPerformMember()
     {

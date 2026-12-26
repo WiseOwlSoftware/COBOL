@@ -1619,7 +1619,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 : Loud(n);
         public EmitExpr Visit(BoundOperandError n) => K.Loud(NumNodes.Str, n.Feature);
         // An address-identifier is class pointer: the binder admits it only as a relation operand, which
-        // ConditionRenderer's pointer arms render, and an INVOKE argument, which OoEmitter renders — never a
+        // ConditionRenderer's pointer arms render, and an INVOKE argument, which InvokeArgumentEmitter renders — never a
         // character or numeric value. A class-screened intrinsic position refuses it even under --permissive, whose
         // coercion is offered only for an operand that holds characters (IntrinsicArgumentRules.IsClassCoercible;
         // UPPER-CASE (ADDRESS OF X) is refused). Reaching this is a binder hole, so it is LOUD, never a guessed value.

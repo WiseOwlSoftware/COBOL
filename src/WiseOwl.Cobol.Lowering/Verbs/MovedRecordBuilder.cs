@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>⛔ THE RECORD §2023:14.2.3 GR9 FILLS BY A MOVE AT THE ACTIVATION BOUNDARY: the builder of the
 /// C# value of a non-numeric formal parameter's record, which exists only as a value. <see cref="RecordValue"/> builds it when the
 /// activating element sees the formal (a CALL or a typed INVOKE), <see cref="MovedRecord"/> when the activated element registers it
-/// for a sending operand known only at run time. Its callers are the activation boundary's (<c>CallEmitter</c>, <c>OoEmitter</c>),
+/// for a sending operand known only at run time. Its callers are the activation boundary's (<c>CallEmitter</c>, <c>InvokeArgumentEmitter</c>),
 /// never the MOVE statement; it reaches the MOVE's one elementary conversion through <c>converter</c>
 /// (<see cref="ElementaryMoveConverter.Convert"/>, <see cref="ElementaryMoveConverter.GroupSenderImage"/> and the receiving half
 /// <see cref="ElementaryMoveConverter.CharacterStore"/>), so the record a

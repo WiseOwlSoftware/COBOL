@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>⛔ THE CALL AND CANCEL STATEMENTS AS EMIT-TREE NODES (ISO §2023:14.9.4, §2023:14.9.5; DESIGN-emit-tree.md section 4, the InterProgramCommunication family): the
 /// activation with its BY REFERENCE / CONTENT / VALUE arguments (<c>CallArgumentNodes.cs</c>), the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h, the activating statement's
 /// tail (the RAISING propagation pickup of §2023:14.9.18.4 GR1b and §2023:14.9.40.4 GR17's question), and the facts both ends of an activation share: what a formal registers,
-/// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too.
+/// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>InvokeEmitter</c>) builds its arguments and its tail here too.
 /// GOBACK and EXIT PROGRAM are <c>TerminationNodes</c>' statements, placed here.</summary>
 internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, NumericRenderer num, EcState ecState,
     EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, ParameterRecord record, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
@@ -313,7 +313,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// the one order the standard gives it — the propagation pickup (<see cref="PropagationPickup"/>), THEN §2023:14.9.40.4 GR17's question. A <c>GOBACK … RAISING</c> condition
     /// is raised in the activating element "after the result, if any, of the activated element is returned" (§2023:14.9.18.4 GR1b); a USE procedure of the activated element that
     /// ended in EXIT PROGRAM / GOBACK while a format 1 SORT whose range activated it is active terminates that SORT (§2023:14.9.40.4 GR17), and the termination unwinds the rest
-    /// of the range, so it comes last. The CALL lane and the INVOKE lane (every <c>OoEmitter</c> form) both end here. ⛔ The request is TAKEN before the pickup and ACTED ON after
+    /// of the range, so it comes last. The CALL lane and the INVOKE lane (every <c>InvokeEmitter</c> form) both end here. ⛔ The request is TAKEN before the pickup and ACTED ON after
     /// it: the pickup can run the activator's own USE procedure, which may activate again, and that nested activation's tail would otherwise consume THIS activation's request.
     /// The GR17 question is unconditional: the activated element can be another compilation group's.</summary>
     /// <returns>The tail's statements; <paramref name="raised"/> is <see cref="PropagationPickup"/>'s raised flag.</returns>

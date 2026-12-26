@@ -24,15 +24,13 @@ internal sealed class ProgramClassEmitter
     private readonly ProgramEmitter _owner;
     private readonly DispatchState _dispatchState;
     private readonly EcState _ecState;
-    private readonly OoEmitter _oo;
     private readonly ActivatedFormalEmitter _formals;
 
-    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, EcState ecState, OoEmitter oo, ActivatedFormalEmitter formals)
+    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, EcState ecState, ActivatedFormalEmitter formals)
     {
         _owner = owner;
         _dispatchState = dispatchState;
         _ecState = ecState;
-        _oo = oo;
         _formals = formals;
     }
 
@@ -105,7 +103,7 @@ internal sealed class ProgramClassEmitter
             foreach (var member in ObjectComputerEmit.Members(b, data, classificationField: true)) members.Add(member);
 
             foreach (var bridge in unit.Bridges) members.Add(bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b));
-            foreach (var member in _oo.ExternalBackings(b, data, self)) members.Add(member);
+            foreach (var member in ObjectCellEmitter.ExternalBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
             // ONE DataEmitter per program class: it emits the data fields, and the same instance (its PhysicalModel memo
             // included) composes the formals' unbound seeds below and in the Call method. A second instance would build
@@ -118,7 +116,7 @@ internal sealed class ProgramClassEmitter
             // still-default profile — the type initializer threw (a RECURSIVE program's ADDRESS-OF-taken
             // `01 R. 05 N PIC 9.` would fail before its first statement; every group such a program
             // passes by reference gets one).
-            foreach (var member in _oo.PointerBackings(b, data, self)) members.Add(member);
+            foreach (var member in ObjectCellEmitter.PointerBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
             foreach (var (f, _, crossing) in formals)
             {
@@ -171,7 +169,7 @@ internal sealed class ProgramClassEmitter
             // of failing its first reference with
             // EC-DATA-PTR-NULL. A pointer an earlier Call set is kept: the formal still refers to what it bound.
             var unboundAreas = formals.Where(x => x.Formal.IsArea).Select(x => x.Formal).ToList();
-            bool describes = OoEmitter.WantsExternalDescribes(data);
+            bool describes = ExternalDescriptionEmitter.WantsExternalDescribes(data);
             var activate = ImmutableArray.CreateBuilder<EmitStmt>();
             foreach (var f in unboundAreas)
             {
@@ -186,11 +184,11 @@ internal sealed class ProgramClassEmitter
             activate.Add(b.Do(b.Call(ActivateBody(unit), b.Load(b.ThisAt(self)))));
             members.Add(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
             if (describes)
-                members.Add(_oo.ExternalDescribes(b, data, unit.RegistryKey, classHalf: false));
+                members.Add(ExternalDescriptionEmitter.ExternalDescribes(b, data, unit.RegistryKey, classHalf: false));
             // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
             // discarded — an INITIAL program's activation exit, any other program's CANCEL (ISO §2023:8.6.4; ICobolProgram.
             // EndStorage). Emitted only when the unit owns such a cell (zero scaffolding). §2023:8.6.4 / §2023:8.6.5: the instance's storage ends, and
-            // pointers into it are invalid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, OoEmitter.PointerBackings).
+            // pointers into it are invalid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, ObjectCellEmitter.PointerBackings).
             var instanceCells = data.CellFieldsOf(CellLifetime.Instance).ToList();
             if (instanceCells.Count > 0 || _owner.Current.Transactions.NeedsEndStorage)
             {
@@ -309,7 +307,7 @@ internal sealed class ProgramClassEmitter
     /// a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.
     /// Every member but a cell is aliased by reference, <c>private ref T X =&gt; ref anchor.X;</c>, so a store through the bridge stores the container's storage; a cell is a
     /// <c>StorageCell</c> object, aliased by value, <c>private StorageCell X =&gt; anchor.X;</c>, since an EXTERNAL or BASED item's cell is computed on every read. The declaring
-    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.CellIsProperty"/>): a field is
+    /// program's member is a field or a property as the backing renderers declare it (<see cref="ObjectCellEmitter.CellIsProperty"/>): a field is
     /// aliased by its address, a cell property by its value.</summary>
     private static PropertyDecl GlobalBridge(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
@@ -319,7 +317,7 @@ internal sealed class ProgramClassEmitter
         if (bridge.Kind == CallBridgeKind.Cell)
         {
             var cell = RuntimeRefs.Types.StorageCell;
-            EmitExpr value = OoEmitter.CellIsProperty(container.Data, bridge.Item!.Class!)   // a property where the backing renderers declare one
+            EmitExpr value = ObjectCellEmitter.CellIsProperty(container.Data, bridge.Item!.Class!)   // a property where the backing renderers declare one
                 ? b.Call(new MethodRef(declaring, "get_" + name, [], cell, isStatic, 0, MethodRole.Getter, [], false), receiver)
                 : b.Load(b.FieldAt(receiver, new FieldRef(declaring, name, cell, isStatic)));
             return b.Stamp(new PropertyDecl(name, cell, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(value))));

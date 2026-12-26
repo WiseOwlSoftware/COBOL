@@ -114,7 +114,7 @@ internal sealed class ActivatedFormalEmitter
     }
 
     /// <summary>An ANY LENGTH item's initial character — a clear bit for a boolean item, a space otherwise (the alphanumeric and national initial state). ONE answer for the
-    /// program ABI's <c>CobolArgAdapt.ReturningSeed</c> and the method ABI's <c>__retLen</c> seed (<c>OoEmitter</c>).</summary>
+    /// program ABI's <c>CobolArgAdapt.ReturningSeed</c> and the method ABI's <c>__retLen</c> seed (<c>MethodEmitter</c>).</summary>
     internal static char AnyLengthFillChar(PicInfo pic) => pic.Category is PicCategory.Boolean ? '0' : ' ';
 
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form, for the program class's carrier and presence members and the
@@ -222,7 +222,7 @@ internal sealed class ActivatedFormalEmitter
     /// fresh instance per activation already IS that state, but a cached singleton re-enters the SAME instance, so its LS roots re-initialize here through the SAME composed
     /// initializers the field declarations carry (§2023:13.18.63 VALUE semantics). An LS table's INDEXED BY cell resets with its table.
     /// <para>⛔ A CELL-BACKED root has no root field — a BASED item's storage is its implicit data-address pointer and an ADDRESS-OF-taken record's is its StorageCell — so those
-    /// channels are re-seeded by the one per-activation seed the method arm uses (<see cref="OoEmitter.ActivationPointerSeeds"/>): §2023:14.6.2.3.2 action 5 "The address
+    /// channels are re-seeded by the one per-activation seed the method arm uses (<see cref="ObjectCellEmitter.ActivationPointerSeeds"/>): §2023:14.6.2.3.2 action 5 "The address
     /// of each based item is set to null", and the record's cell starts at its initial image. The activation's non-formal LINKAGE roots join it: §2023:8.6.5 ends a
     /// linkage-section based association "at the end of the execution of the runtime element", so the next activation starts with none (a formal's storage is the
     /// activator's, adopted below, and the RETURNING item keeps the last-used state every other program RETURNING item keeps).</para></summary>
@@ -231,7 +231,7 @@ internal sealed class ActivatedFormalEmitter
         var linkage = unit.Data.Linkage;
         var seeded = unit.Data.Forest.LocalStorageRoots
             .Concat(linkage.Roots.Where(r => !ReferenceEquals(r, linkage.Returning) && !linkage.Formals.Any(f => ReferenceEquals(f.Item, r))));
-        foreach (var seed in OoEmitter.ActivationPointerSeeds(ctx, b, self, unit.Data, seeded))
+        foreach (var seed in ObjectCellEmitter.ActivationPointerSeeds(ctx, b, self, unit.Data, seeded))
             yield return b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)),
                 "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
         if (unit.Data.Forest.LocalStorageRoots.Count == 0) yield break;
