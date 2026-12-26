@@ -325,7 +325,7 @@ checks ignore record locks).
 The §2023:12.4.5.9.4 GR7 lock-CEILING statuses '53'/'54' are the one conflict a statement that REQUESTS a new lock (READ,
 WRITE and REWRITE with a lock phrase) can meet. They are record operation conflict conditions on §2023:9.1.13.8's own
 heading, so §2023:14.7.9.3 GR4 engages on them, and `FileRegistry.RecordLockCeiling` — the one place
-`PhysicalFileTable.PreflightNewLock` is asked — lands them through `RetryLoop` as an in-run-unit attempt.
+`RecordLockTable.Preflight` is asked — lands them through `RetryLoop` as an in-run-unit attempt.
 No re-attempt within one run unit can clear a ceiling (the count is the connector's and the run unit's own) and
 `ExhaustionStatus` returns a non-'51' conflict unchanged under every form, so the loop is the rule's one home and
 changes no answer; `CobolFileLockTests` covers the '53'/'54' rows of the class theory.

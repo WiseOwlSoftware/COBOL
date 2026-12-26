@@ -2664,7 +2664,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// table, until the ROLLBACK - a second connector of the same run unit reading record 1 meets '51' (§2023:14.9.27.4 GR25;
     /// §2023:14.9.6.4 GR9), where the first fix released them with the failed OPEN's handle and answered '00'. And they are
     /// ANOTHER run unit's '51' too: the unsuccessful OPEN takes the kept handle again (RetakeKeptHandle) and
-    /// publishes them through it again (PhysicalFileTable.Republish), without that they stay in
+    /// publishes them through it again (RecordLockTable.Republish), without that they stay in
     /// the table alone and B is answered '00'.</summary>
     [Fact]
     public void A_refused_reopen_that_gave_the_kept_handle_back_leaves_the_record_locks_standing()
@@ -3647,7 +3647,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The same ceilings for REWRITE WITH LOCK: the exemption of the commit posture is stated once
-    /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector has not locked asks
+    /// (<see cref="RecordLockTable.Preflight"/>), so a REWRITE WITH LOCK of a record the connector has not locked asks
     /// it as READ WITH LOCK and the grant do. A ceiling gate with no exemption would answer '54' at the 16th such
     /// REWRITE (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion locks it.</summary>
     [Fact]

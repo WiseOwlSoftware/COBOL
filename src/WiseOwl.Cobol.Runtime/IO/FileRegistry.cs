@@ -927,8 +927,8 @@ public sealed class FileRegistry
         if (c.RecordLockHeldBeforeRead is { } held && c.LastReadRecordId is { Length: > 0 } lockedId)
         {
             var st = PhysicalOf(c);
-            if (held) _physical.LockRecord(st, name, lockedId, c);
-            else PhysicalFileTable.ReleaseSingle(st, name, lockedId);
+            if (held) st.Locks.Acquire(name, lockedId, c);
+            else st.Locks.Release(name, lockedId);
         }
         c.ApplyUnsuccessfulReadPosition();
         c.SetStatus(FileStatusCode.PermanentBoundary);
@@ -1413,7 +1413,7 @@ public sealed class FileRegistry
     /// <summary>The seam of the record-lock witnesses: how many record locks this run unit's table holds for
     /// connector <paramref name="name"/> on the physical file it is associated with, published to the host or not.</summary>
     internal int RecordLocksHeldBy(string name) =>
-        Require(name).Physical is { } st ? st.RecordLocks.Values.Count(owner => CobolNames.Same(owner, name)) : 0;
+        Require(name).Physical is { } st ? st.Locks.HeldCount(name) : 0;
 
     /// <summary>The witnesses' seam of a death that lands while ANOTHER run unit's statement runs (2.2.1.17's round-4
     /// table): this run unit's liveness byte on <paramref name="name"/>'s physical file is released as the operating
@@ -1835,9 +1835,7 @@ public sealed class FileRegistry
         string? except = null)
     {
         if (meta.Multiple) return;                                              // §2023:12.4.5.9.4 GR7
-        if (st.RecordLocks.Count == 0) return;   // nothing to release — and no LINQ walk on the hot path
-        if (except is { Length: > 0 } keep) PhysicalFileTable.ReleaseAllExcept(st, name, keep);
-        else PhysicalFileTable.ReleaseAllForConnector(st, name);
+        st.Locks.ReleaseAll(name, except);
     }
 
     /// <summary>⛔ WHETHER A GOVERNED STATEMENT ASKS NO §2023:9.1.16 LOCK QUESTION BEFORE ITS VERB: no record of the physical file
@@ -1889,7 +1887,7 @@ public sealed class FileRegistry
     /// empty, DESIGN-runtime-library.md 2.2.1.10): those locks are pages, not region bytes, and the READ asks them through
     /// its peek (<see cref="HoldingsConflict"/>).</para>
     private static bool NoRecordIsLocked(PhysicalFileTable.State st, FileConnector c) =>
-        st.RecordLocks.Count == 0 && !AnotherRunUnitMayLock(c) && !c.HoldingsMayExist;
+        st.Locks.Count == 0 && !AnotherRunUnitMayLock(c) && !c.HoldingsMayExist;
 
     /// <summary>⛔ Does a file connector of ANOTHER run unit hold a lock on a record of this connector's physical
     /// file? Only possible when this connector publishes and tests record locks across run units
@@ -1899,7 +1897,7 @@ public sealed class FileRegistry
     /// does, the hot-path shortcuts below that read "this run unit's table is empty" as "no record is locked" no
     /// longer hold, and the governed verbs ask the host about the record itself.</summary>
     private static bool AnotherRunUnitMayLock(FileConnector c) =>
-        c.HostSharing != FileSharing.NoOther && PhysicalFileTable.AnotherRunUnitHoldsLocks(c);
+        c.HostSharing != FileSharing.NoOther && RecordLockTable.AnotherRunUnitHoldsLocks(c);
 
     /// <summary>⛔ THE HOT-PATH GATE of §2023:9.1.16 governance: is there ANY record-lock question for this
     /// statement to answer? Only two things can make one — some connector holds a lock on this physical file
@@ -1940,13 +1938,13 @@ public sealed class FileRegistry
     {
         if (ignoringLock) return null;                                       // §2023:14.9.30.4 GR12
         var c = Require(name);
-        if (PhysicalFileTable.HolderOf(st, name, recId, c) == RecordLockHolder.None) return null;
+        if (st.Locks.HolderOf(name, recId, c) == RecordLockHolder.None) return null;
         // WHO holds it decides what a RETRY may wait for: a connector of this run unit cannot give
         // the lock back while this statement waits, a connector of another run unit can — and the
         // wait lets go of the store's statement mutex, or that run unit could never execute the statement that
         // releases it.
         string conflict = RetryLoop(
-            () => PhysicalFileTable.HolderOf(st, name, recId, c) switch
+            () => st.Locks.HolderOf(name, recId, c) switch
             {
                 RecordLockHolder.None => RetryAttempt.InRunUnit(FileStatusCode.Success),
                 RecordLockHolder.ThisRunUnit => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked),
@@ -2056,7 +2054,7 @@ public sealed class FileRegistry
         string recId, FileRecordLock phrase, FileRetryKind retryKind, long retryAmount)
     {
         if (recId.Length == 0 || !ReadSetsRecordLock(meta, phrase) || !LocksEffective(meta, st, name)) return null;
-        if (st.RecordLocks.ContainsKey(recId)) return null;
+        if (st.Locks.IsHeld(recId)) return null;
         string pf = RecordLockCeiling(st, name, retryKind, retryAmount);
         if (pf == FileStatusCode.Success) return null;
         SetStatusOf(name, pf);   // the status assignment drops the '43' gate
@@ -2080,11 +2078,10 @@ public sealed class FileRegistry
     {
         // What this READ found — so an unsuccessful verdict reached AFTER these actions (ReadExceedsRecordMaximum) restores it.
         // (GrantReadLockBeforeRetrieval took it first when a peek named the record, before its own grant.)
-        c.RecordLockHeldBeforeRead ??= st.RecordLocks.TryGetValue(recId, out var holder)
-            && CobolNames.Same(holder, name);
+        c.RecordLockHeldBeforeRead ??= st.Locks.HeldBy(name, recId);
         if (ReadSetsRecordLock(meta, phrase) && LocksEffective(meta, st, name))
         {
-            string granted = _physical.LockRecord(st, name, recId, c);           // GR11 c)/d)
+            string granted = st.Locks.Acquire(name, recId, c);           // GR11 c)/d)
             if (granted != FileStatusCode.Success)
             {
                 SetStatusOf(name, granted);   // the status assignment drops the '43' gate
@@ -2092,7 +2089,7 @@ public sealed class FileRegistry
             }
         }
         else if (meta.Multiple && phrase == FileRecordLock.WithNoLock)
-            PhysicalFileTable.ReleaseSingle(st, name, recId);   // GR11 b)
+            st.Locks.Release(name, recId);   // GR11 b)
         return null;
     }
 
@@ -2152,13 +2149,13 @@ public sealed class FileRegistry
         FileConnector c, string peek, FileRecordLock phrase, FileRetryKind retryKind, long retryAmount)
     {
         if (!ReadSetsRecordLock(meta, phrase) || !LocksEffective(meta, st, name)) return null;
-        c.RecordLockHeldBeforeRead = st.RecordLocks.TryGetValue(peek, out var holder) && CobolNames.Same(holder, name);
+        c.RecordLockHeldBeforeRead = st.Locks.HeldBy(name, peek);
         string granted = RetryLoop(() =>
             {
                 ReadLockWindow?.Invoke(name);   // the test seam at each attempt
-                string status = _physical.LockRecord(st, name, peek, c);
+                string status = st.Locks.Acquire(name, peek, c);
                 // A '51' this run unit's table does not explain is the host's: another run unit holds the record.
-                return status == FileStatusCode.RecordLocked && !st.RecordLocks.ContainsKey(peek)
+                return status == FileStatusCode.RecordLocked && !st.Locks.IsHeld(peek)
                     ? RetryAttempt.OutsideRunUnit(status) : RetryAttempt.InRunUnit(status);
             },
             retryKind, retryAmount, waiter: c);
@@ -2173,7 +2170,7 @@ public sealed class FileRegistry
     /// connector already held it when the READ began.</summary>
     private static void ReleaseUnusedReadLockGrant(PhysicalFileTable.State st, string name, FileConnector c, string peek)
     {
-        if (c.RecordLockHeldBeforeRead == false) PhysicalFileTable.ReleaseSingle(st, name, peek);
+        if (c.RecordLockHeldBeforeRead == false) st.Locks.Release(name, peek);
         c.RecordLockHeldBeforeRead = null;
     }
 
@@ -2287,7 +2284,7 @@ public sealed class FileRegistry
             // locked record HAS been read, so the file position indicator has advanced, which is exactly what
             // "as if the locked record were read" requires; the same READ statement then runs again.
             if (advancingOnLock && !ignoringLock
-                && PhysicalFileTable.HolderOf(st, name, recId, c) != RecordLockHolder.None) continue;
+                && st.Locks.HolderOf(name, recId, c) != RecordLockHolder.None) continue;
             // The ceiling is tested at the earliest point the target record is known: BEFORE the read where the
             // peek ran (this call is then a no-op), and here on the two paths that take no peek — GR22's
             // skip-scan, whose record is settled only now, and a physical file holding no locks at all, where
@@ -2419,7 +2416,7 @@ public sealed class FileRegistry
         try { status = WriteAnyOrg(c, medium, length, page, advance, mediumExtents, nationalRecord); }
         finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
         if (wantLock && status.Length > 0 && status[0] == '0' && c.LastWrittenRecordId is { Length: > 0 } recId)
-            _physical.LockRecord(st, name, recId, c);   // GR11 — the just-released record's lock is set
+            st.Locks.Acquire(name, recId, c);   // GR11 — the just-released record's lock is set
         return status;
     }
 
@@ -2430,7 +2427,7 @@ public sealed class FileRegistry
         RecordLockCeiling(st, name, retryKind, retryAmount) is var refusal && refusal != FileStatusCode.Success ? refusal : null;
 
     /// <summary>⛔ THE ONE JUDGMENT OF THE §2023:12.4.5.9.4 GR7 RECORD-LOCK CEILING for a statement that requests a new
-    /// lock — READ, WRITE and REWRITE alike: <see cref="PhysicalFileTable.PreflightNewLock"/>
+    /// lock — READ, WRITE and REWRITE alike: <see cref="RecordLockTable.Preflight"/>
     /// answers whether one more lock would exceed a limit, and <see cref="RetryLoop"/> lands it. '53' and '54' are
     /// record operation conflict conditions on the standard's own definition (§2023:9.1.13.8 items 3/4, "Record
     /// operation conflict condition with unsuccessful completion"), and §2023:14.7.9.3 GR4 engages on any such
@@ -2439,9 +2436,9 @@ public sealed class FileRegistry
     /// which no re-attempt inside the executing statement can lower, so every form exhausts to the ceiling's own
     /// status (<see cref="ExhaustionStatus"/> turns only a '51' under FOREVER into the deadlock '52') — the loop
     /// is the rule's one home, not a way to a different answer. The connector goes with its name: the commit posture's
-    /// exemption from the ceiling is <see cref="PhysicalFileTable.PreflightNewLock"/>'s, stated once.</summary>
+    /// exemption from the ceiling is <see cref="RecordLockTable.Preflight"/>'s, stated once.</summary>
     private string RecordLockCeiling(PhysicalFileTable.State st, string name, FileRetryKind retryKind, long retryAmount) =>
-        RetryLoop(() => RetryAttempt.InRunUnit(_physical.PreflightNewLock(st, name, Require(name))), retryKind, retryAmount);
+        RetryLoop(() => RetryAttempt.InRunUnit(st.Locks.Preflight(name, Require(name))), retryKind, retryAmount);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):
     /// the pre-operation conflict check against the record identified for rewriting (locked by another connector
@@ -2481,7 +2478,7 @@ public sealed class FileRegistry
         // by the same file connector that holds the lock"), so only a genuinely NEW lock is gated.
         string status;
         if (target.Length > 0 && phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name)
-            && !st.RecordLocks.ContainsKey(target))
+            && !st.Locks.IsHeld(target))
             c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
         c.NamedRecordEntry = namedEntry;
         c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
@@ -2490,9 +2487,9 @@ public sealed class FileRegistry
         if (status.Length > 0 && status[0] == '0' && target.Length > 0)
         {
             if (phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name))
-                _physical.LockRecord(st, name, target, c);                   // GR12c — set at completion
+                st.Locks.Acquire(name, target, c);                   // GR12c — set at completion
             else if (!meta.Multiple || phrase == FileRecordLock.WithNoLock)
-                PhysicalFileTable.ReleaseSingle(st, name, target);           // GR12a1 (single) / GR12b (multiple + NO LOCK)
+                st.Locks.Release(name, target);           // GR12a1 (single) / GR12b (multiple + NO LOCK)
         }
         return status;
     }
@@ -2533,7 +2530,7 @@ public sealed class FileRegistry
         // GR7a1/GR7b — the deleted record's lock releases at completion, "if record locks are in effect and the file is
         // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK (2.2.1.10).
         if (status.Length > 0 && status[0] == '0' && target.Length > 0 && c is not KeyedConnector { CommitControlled: true })
-            PhysicalFileTable.ReleaseSingle(st, name, target);
+            st.Locks.Release(name, target);
         return status;
     }
 
@@ -2585,7 +2582,7 @@ public sealed class FileRegistry
         // §2023:9.1.13.1 — a permanent error in effect makes UNLOCK unsuccessful too, with the status that began it;
         // it releases nothing, like every statement the condition holds.
         if (c.PermanentErrorInEffect is { } stuck) { c.SetStatus(stuck); return; }
-        PhysicalFileTable.ReleaseAllForConnector(PhysicalOf(c), name);
+        PhysicalOf(c).Locks.ReleaseAll(name);
         c.SetStatus(FileStatusCode.Success);
     }
 
@@ -2594,24 +2591,17 @@ public sealed class FileRegistry
     /// <summary>Acquire a lock on <paramref name="recId"/> for connector <paramref name="name"/> (§2023:12.4.5.9.4 GR7
     /// ceilings enforced). Returns 00 on grant.</summary>
     public string LockRecord(string name, string recId) =>
-        _physical.LockRecord(PhysicalOf(name), name, recId, _files.GetValueOrDefault(name));
+        PhysicalOf(name).Locks.Acquire(name, recId, _files.GetValueOrDefault(name));
 
     /// <summary>True when <paramref name="recId"/> is locked by a connector OTHER than <paramref name="name"/>.</summary>
     public bool IsLockedByOther(string name, string recId) =>
-        PhysicalFileTable.HolderOf(PhysicalOf(name), name, recId, _files.GetValueOrDefault(name))
-            != RecordLockHolder.None;
+        PhysicalOf(name).Locks.HolderOf(name, recId, _files.GetValueOrDefault(name)) != RecordLockHolder.None;
 
     /// <summary>Release every record lock held by <paramref name="name"/> on its physical file (UNLOCK, CLOSE).</summary>
-    public void ReleaseAllForConnector(string name)
-    {
-        PhysicalFileTable.ReleaseAllForConnector(PhysicalOf(name), name);
-    }
+    public void ReleaseAllForConnector(string name) => PhysicalOf(name).Locks.ReleaseAll(name);
 
     /// <summary>Release a single record lock a connector holds (the LOCK MODE single-lock discipline, §2023:12.4.5.9.4 GR6).</summary>
-    public void ReleaseSingle(string name, string recId)
-    {
-        PhysicalFileTable.ReleaseSingle(PhysicalOf(name), name, recId);
-    }
+    public void ReleaseSingle(string name, string recId) => PhysicalOf(name).Locks.Release(name, recId);
 
     /// <summary>Evaluate <paramref name="attempt"/> under the RETRY discipline (ISO §2023:14.7.9.3 — see
     /// docs/FILES_DESIGN.md "D8. The RETRY phrase and the conflict-status class rule").
@@ -2750,17 +2740,11 @@ public sealed class FileRegistry
     {
         if (c.Physical is not { } st) return;   // never opened through this registry: nothing registered
         st.Open.Remove(name);
-        // The lock release is guarded on there being locks at all: this now runs on EVERY close of EVERY file,
-        // and ReleaseAllForConnector's Where/Select/ToList would otherwise allocate a closure and an empty list
-        // per CLOSE for the overwhelming majority of connectors, which set no record locks — §2023:12.4.5.9.4 GR1a,
-        // "If there is a SHARING clause in that file control entry, no record locks are set by the execution of
-        // I-O statements through the associated file connector" (the general rules of the LOCK MODE clause are
-        // §2023:12.4.5.9.4, and every citation of a LOCK MODE rule in this file names it).
-        // ... EXCEPT those of a file in an APPLY COMMIT clause: §2023:14.9.6.4 GR9, "Except when the file is specified in an APPLY
+        // Its record locks go with it, EXCEPT those of a file in an APPLY COMMIT clause: §2023:14.9.6.4 GR9, "Except when the file is specified in an APPLY
         // COMMIT clause, the file lock and any record locks associated with the file connector referenced by file-name-1 are
         // released by the execution of the CLOSE statement", and §2023:9.1.16 releases them at a COMMIT or ROLLBACK
         // (ReleaseCommitLocks), or the run unit's end (CloseAll) - the connector's own decision (FileConnector.CloseKeepsLocks),
         // the one its handle's keeping rests on.
-        if (st.RecordLocks.Count > 0 && !c.CloseKeepsLocks) PhysicalFileTable.ReleaseAllForConnector(st, name);
+        if (!c.CloseKeepsLocks) st.Locks.ReleaseAll(name);
     }
 }

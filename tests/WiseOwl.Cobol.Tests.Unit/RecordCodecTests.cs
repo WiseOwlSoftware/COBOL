@@ -33,7 +33,7 @@ public sealed class RecordCodecTests
                 Assert.Equal(FileStatusCode.Success, writer.Write(record, record.Length, page: null));
             writer.Close();
 
-            var shared = new PhysicalFileTable.State();
+            var shared = new PhysicalFileTable.State(new PhysicalFileTable());
             var extender = new SequentialConnector(host, recordWidth: 8, lineSequential: true, varyMin: 1, varyMax: 8);
             extender.AssociatePhysical(shared, "F", locksRecords: true);
             Assert.Equal(FileStatusCode.Success, extender.Open(FileOpenMode.Extend));
