@@ -369,10 +369,10 @@ public sealed class CobolExactIntrinsicsTests
     [Fact]
     public void IntegerIntake_KeepsEveryDigit_OnEitherCarrier()
     {
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(Wide(P * 10, 1)), Wide(P)));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(Sdidi("1", 40)), Sdidi("1", 40)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(Wide(P * 10, 1)), Wide(P)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(Sdidi("1", 40)), Sdidi("1", 40)));
         CobolExact product = CobolExact.Mul(Wide(P), Sdidi("1", 5));
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(product), Wide(P * 100000)));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(product), Wide(P * 100000)));
     }
 
     /// <summary>⛔ AN EXACT BASE TO AN INTEGER EXPONENT IS EXACT ON THE WIDE FORM (GnuCOBOL's
@@ -418,7 +418,7 @@ public sealed class CobolExactIntrinsicsTests
         CobolExact past = CobolExact.Mul(Wide(P), Sdidi("1", 40));
         Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.TruncateExact(past), past));
         Assert.Equal(0, CobolIntrinsics.TruncateExact(past).ImageWithPrecision.Precision);
-        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.IntegerArgExact(past), past));
+        Assert.Equal(0, CobolExact.Compare(NumericArguments.IntegerArgExact(past), past));
         Assert.Equal(0, CobolIntrinsics.FractionPartExact(Away, past).Sign);
         Assert.Equal(CobolNum.FormatWideFunctionText(W((P + 2) * 10 + 5), 1),
             CobolNum.FormatExactFunctionText(CobolExact.Add(Wide(P), Sdidi("25", -1))));

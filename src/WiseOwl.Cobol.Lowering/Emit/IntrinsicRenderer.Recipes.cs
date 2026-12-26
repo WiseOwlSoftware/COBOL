@@ -23,15 +23,15 @@ internal sealed partial class IntrinsicRenderer
     private static NumericRecipe Int128Only(NumberBody body) => new() { Scaled = body };
 
     /// <summary>A function whose value is a binary64 under every arithmetic mode.</summary>
-    private static NumericRecipe Binary64Only(string body, Binary64Intake intake = Binary64Intake.Doubles, string? wideBody = null) =>
+    private static NumericRecipe Binary64Only(RuntimeBody body, Binary64Intake intake = Binary64Intake.Doubles, RuntimeBody? wideBody = null) =>
         new() { Binary64 = new(body, intake, wideBody) };
 
     private static CharacterRecipe Characters(ValueBody value) => new(value);
 
     // A statistic of the list with an equivalent expression: the exact list, rounded once in the intermediate mode, under native arithmetic,
     // and the SDIDI evaluation under a standard mode.
-    private static SdidiBody NativeList(string body) => new(body, SdidiIntake.ModeExactList);
-    private static SdidiBody StandardList(string body) => new(body, SdidiIntake.ArithmeticDecList);
+    private static SdidiBody NativeList(RuntimeBody body) => new(body, SdidiIntake.ModeExactList);
+    private static SdidiBody StandardList(RuntimeBody body) => new(body, SdidiIntake.ArithmeticDecList);
 
 #pragma warning disable CS8524 // every member is named, and the table calls the row function for the members alone
     private static FunctionRecipe RecipeOf(IntrinsicFunction function) => function switch

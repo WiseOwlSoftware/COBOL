@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// DESIGN-codegen-backend §2.5). Three §2023:15.2-type shapes (deep-dive D1):
 /// <list type="bullet">
 ///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license) — compute in double; a
-///         FIXED-POINT receiver then quantizes through the ONE <c>CobolIntrinsics.FromDouble</c> at the landing
+///         FIXED-POINT receiver then quantizes through the ONE <c>NumericResults.FromDouble</c> at the landing
 ///         <see cref="ReceiverContext.FloatLanding"/> chooses (the resultant identifier's scale + the statement's
 ///         ROUNDED mode when this value IS the transfer — so the arithmetic channel and the MOVE channel land one
 ///         returned value identically, §2023:15.4.1; otherwise the ≥9 float floor CAPPED at the
@@ -143,7 +143,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <see cref="RenderFloatNative"/> respectively, and mixing them is what let an arm order go wrong).</summary>
     private EmitExpr FloatBody(BoundIntrinsicCall ic, Binary64Body body)
     {
-        string method = body.Body;
+        RuntimeBody method = body.Body;
         switch (body.Intake)
         {
             // RANDOM (§2023:15.75.3): the no-argument form continues the current sequence; the seeded form restarts it.
@@ -173,7 +173,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // An ill-conditioned body handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
             // 34-digit image (see WideLeadArg).
             case Binary64Intake.WideLead when WideLeadArg(ic) is { } wide:
-                return Body(body.WideBody!, wide);
+                return Body(body.WideBody!.Value, wide);
             case Binary64Intake.Doubles or Binary64Intake.SdidiLead or Binary64Intake.WideLead or Binary64Intake.ExactList:
                 // A table(ALL) argument enumerates at run time (ISO §2023:15.3) — the list becomes ONE array.
                 return Body(method, ArgArray(ic, 0, NumNodes.Dbl, DblOf) is { } array ? [array]
@@ -186,7 +186,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>Argument-1 of the default binary64-family arm: an operand the body's <see cref="Binary64Intake"/>
     /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, or stays the <c>CobolExact</c> it is when only the run time
     /// knows its form (a value MAX selected among fixed-point and floating-point arguments, whose content a 34-digit image does not
-    /// hold: <c>CobolIntrinsics.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
+    /// hold: <c>NumericArguments.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
     /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
@@ -317,9 +317,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>⛔ THE ONE PLACE A BINARY64 RESULT IS READ FOR A DOMAIN VIOLATION, AND ONLY A DOMAIN ROW'S. A
     /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
     /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
-    /// states, so it is rejected too), and <c>CobolIntrinsics.RealResult</c> turns that NaN into the §2023:15.3 default. Any
+    /// states, so it is rejected too), and <c>NumericResults.RealResult</c> turns that NaN into the §2023:15.3 default. Any
     /// other row's NaN is a NaN ARGUMENT carried through (FUNCTION MAX (X Y), FUNCTION EXP (X), X a NaN FLOAT-LONG item; a body with no value for one
-    /// asks <c>CobolIntrinsics.NoReturnedValue</c> itself):
+    /// asks <c>NumericResults.NoReturnedValue</c> itself):
     /// §2023:14.6.13.2 GR3 makes its reference EC-DATA-NOT-FINITE, raised at the argument (<c>CobolFloat.Sending</c>), and
     /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Reading every
     /// NaN as a domain breach raised EC-ARGUMENT-FUNCTION for those and replaced the NaN by 0.</summary>
@@ -518,11 +518,11 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// digit, otherwise EC-ARGUMENT-FUNCTION with checking on and the TRUNCATED integer with it off. That is a
     /// property of the POSITION, so it is taken here, ONCE, before any arm or lane predicate sees the operand, on every
     /// carrier, keeping the operand's VALUE or saying it cannot. An SDIDI operand STAYS on the SDIDI
-    /// (<c>CobolIntrinsics.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
+    /// (<c>NumericArguments.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
     /// reaches far past <c>Int128</c> — MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A
     /// are integers the SDIDI body evaluates, and landing them on <c>Int128</c> would be EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the <c>Int128</c> carrier its
     /// unscaled value already rides, and a binary64 one is the integer of its exact expansion on the run-time-scaled exact form
-    /// (<c>CobolIntrinsics.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
+    /// (<c>NumericArguments.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
     /// <see cref="IntArg"/> and keeps its own range raise.</para>
     /// <para>⛔ IT NEVER SATURATES. Clamping a binary64 past the carrier to
     /// <see cref="Int128.MaxValue"/> answers for a DIFFERENT integer, so every function whose value depends on its
@@ -570,9 +570,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <para>INTAKE(EXACT) — the operand on its OWN carrier at its OWN scale, the exact wide form included, nothing rescaled,
     /// converted or truncated — EXCEPT at a §2023:15.3 type-6 position, where it is INTEGRAL by the one intake of every carrier: an
     /// SDIDI operand becomes its integer on the SDIDI, a wide one its integer on the wide form
-    /// (<c>CobolIntrinsics.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
+    /// (<c>NumericArguments.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
     /// integrality test reads the exact fraction), a run-time-scaled exact one (<c>NumX.Exact</c>) its integer on
-    /// its own carrier (<c>CobolIntrinsics.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
+    /// its own carrier (<c>NumericArguments.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
     /// fixed-point operand lands at scale 0 through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
     /// equivalent arithmetic expression is first rounded to 31 digits, the rule's own value of the argument (<see cref="StandardArgument"/>,
     /// §2002:8.8.1.3.1.3 situation 2).</para>
@@ -688,7 +688,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>
     /// ⛔ THE WIDE INTEGER INTAKE FOR AN ARGUMENT WHOSE FUNCTION ANSWERS THE SAME PAST A BOUND — the one place a binary64
     /// operand past the <c>Int128</c> carrier is CLAMPED to the carrier's extreme of its sign
-    /// (<c>CobolIntrinsics.IntegerArgSaturatingReal</c>) instead of raising.
+    /// (<c>NumericArguments.IntegerArgSaturatingReal</c>) instead of raising.
     /// </summary>
     /// <remarks>
     /// <para>The clamp substitutes one integer for another, so it is correct exactly where the returned value cannot tell
@@ -873,7 +873,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// element operand, inside the walk (<c>IntrinsicArguments.AllArgs</c>'s lead lambda), before it joins the list.
     /// Screening the list's <c>[0]</c> instead read a binary64 image: a legal rate −0.99999999999999999999 had
     /// already become −1.0 there and was refused under §2023:15.74.3 r2.</param>
-    private EmitExpr LeadThenTail(BoundIntrinsicCall ic, string method, EmitExpr[] prefix, EmitType csType, Func<BoundOperand, EmitExpr> render, EmitExpr[]? mid = null, Func<BoundOperand, EmitExpr>? lead = null)
+    private EmitExpr LeadThenTail(BoundIntrinsicCall ic, RuntimeBody method, EmitExpr[] prefix, EmitType csType, Func<BoundOperand, EmitExpr> render, EmitExpr[]? mid = null, Func<BoundOperand, EmitExpr>? lead = null)
     {
         if (ic.Args[0] is BoundFieldOperand { Place: TableAllPlace })
         {
@@ -961,7 +961,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         EmitExpr call = body.Intake switch
         {
             SdidiIntake.Numval => BodyN(body.Body, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, NumvalSpacesFlag),
-            SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!, [Str(ic.Args[0]), LocaleTagArg(ic)], AnycaseFlag(ic), DigitCapFlag),
+            SdidiIntake.NumvalC when ic.LocaleWritten => BodyN(body.LocaleBody!.Value, [Str(ic.Args[0]), LocaleTagArg(ic)], AnycaseFlag(ic), DigitCapFlag),
             SdidiIntake.NumvalC => BodyN(body.Body, [Str(ic.Args[0]), Str(ic.Args[1])], CommaFlag, AnycaseFlag(ic), DigitCapFlag, AnycaseClassification(ic),
                 Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)),
             SdidiIntake.NumvalF => BodyN(body.Body, [mode, Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentRulesFlags),
@@ -1004,7 +1004,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// </summary>
     private NumX RenderExactUnary(BoundIntrinsicCall ic, NumX x)
     {
-        string body = Numeric(ic).ExactUnary ?? throw NoBody(ic, "run-time-scaled exact");
+        RuntimeBody body = Numeric(ic).ExactUnary ?? throw NoBody(ic, "run-time-scaled exact");
 #pragma warning disable CS8524 // every member is named
         return NumericProfiles.Required(ic.Sig.Id).Shape switch
         {
@@ -1018,7 +1018,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 #pragma warning restore CS8524
     }
 
-    private static NumX Exact(string body, EmitExpr[] args, int? precision) =>
+    private static NumX Exact(RuntimeBody body, EmitExpr[] args, int? precision) =>
         new(Body(body, args), 0, Exact: true, Precision: precision);
 
     /// <summary>
@@ -1055,7 +1055,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// </remarks>
     private NumX RenderWide(BoundIntrinsicCall ic, int work)
     {
-        string body = Numeric(ic).Wide ?? throw NoBody(ic, "wide");
+        RuntimeBody body = Numeric(ic).Wide ?? throw NoBody(ic, "wide");
         var xs = Enumerable.Range(0, ic.Args.Count).Select(i => ArgShape(ic, i, lowered: false)).ToList();
         int s = xs.Max(x => x.Scale);
         int one = xs[0].Scale;
@@ -1088,7 +1088,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         };
 #pragma warning restore CS8524
 
-        static NumX Wide(string body, EmitExpr[] args, int scale, int digits) =>
+        static NumX Wide(RuntimeBody body, EmitExpr[] args, int scale, int digits) =>
             new(Body(body, args), scale, Digits: digits, Wide: true);
     }
 
@@ -1328,7 +1328,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// (r2); else, when this module has a CHARACTER CLASSIFICATION, the classification's LC_CTYPE for the
     /// operand's class (r3 — __CLASSIFY, resolved at activation); else the implementor's correspondence (r4 —
     /// the invariant map the function always used).</summary>
-    private EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, string invariant) =>
+    private EmitExpr CaseMapped(BoundIntrinsicCall ic, string ofLocale, RuntimeBody invariant) =>
         ic.Locale.Tag is { } tag ? LocaleB(ofLocale, Str(ic.Args[0]), Txt(tag))
         : ctx.Data.Configuration.Classification is not null ? LocaleB(ofLocale, Str(ic.Args[0]), Classification(ic.Args[0]))
         : Body(invariant, Str(ic.Args[0]));

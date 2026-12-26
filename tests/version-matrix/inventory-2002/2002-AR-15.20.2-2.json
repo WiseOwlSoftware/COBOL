@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.20.2-2",
  "rule-digest": "6d84c284566d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#NotAnIntegerArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#NotAnIntegerArgument",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-2-2",
  "notes": "§2002:15.20.2 AR2 with §2002:15.2 type 5: argument-2 shall be an integer; a PIC 9V9 item as argument-2 is refused (COBOL1627); the control uses a PIC 9(2) item and runs. The existing case's MOD(...,100000) hides the century and would pass if AR2 were ignored."
 }

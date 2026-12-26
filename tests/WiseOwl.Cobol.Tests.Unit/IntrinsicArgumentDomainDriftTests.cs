@@ -124,7 +124,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
     public void EveryCatalogDomain_NamesARuntimeScreen()
     {
         // The domain argument spells the runtime enum member by the catalog member's NAME.
-        var runtime = Enum.GetNames<CobolIntrinsics.ArgumentDomain>().ToHashSet();
+        var runtime = Enum.GetNames<NumericArguments.ArgumentDomain>().ToHashSet();
         foreach (var d in Enum.GetValues<IntrinsicDomain>().Where(d => d is not IntrinsicDomain.None))
             Assert.Contains(d.ToString(), runtime);
     }
@@ -142,23 +142,23 @@ public sealed class IntrinsicArgumentDomainDriftTests
     [Fact]
     public void TheScaledScreen_DecidesOnTheExactValue_NotItsDouble()
     {
-        const CobolIntrinsics.ArgumentDomain Unit = CobolIntrinsics.ArgumentDomain.ClosedUnit;
+        const NumericArguments.ArgumentDomain Unit = NumericArguments.ArgumentDomain.ClosedUnit;
         UnderChecking(true, () =>
         {
             // 1 + 10^-30 and -(1 + 10^-30) at scale 30 — both round to ±1.0 in binary64.
             Assert.Equal(1.0, CobolFloat.ScaledToDouble(Ten30 + 1, 30));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainScaled(Ten30 + 1, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainScaled(-(Ten30 + 1), 30, Unit, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Equal(1.0, CobolIntrinsics.DomainScaled(Ten30, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
-            Assert.Equal(-1.0, CobolIntrinsics.DomainScaled(-Ten30, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainScaled(Ten30 + 1, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainScaled(-(Ten30 + 1), 30, Unit, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Equal(1.0, NumericArguments.DomainScaled(Ten30, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
+            Assert.Equal(-1.0, NumericArguments.DomainScaled(-Ten30, 30, Unit, "ASIN", "§2023:15.10.3 rule 2"));
             // -0.999…9 (30 nines) is legal for PRESENT-VALUE and rounds to the ILLEGAL -1.0.
-            Assert.Equal(-1.0, CobolIntrinsics.DomainScaled(-(Ten30 - 1), 30, CobolIntrinsics.ArgumentDomain.AboveMinusOne, "PRESENT-VALUE", "§2023:15.74.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainScaled(-Ten30, 30, CobolIntrinsics.ArgumentDomain.AboveMinusOne, "PRESENT-VALUE", "§2023:15.74.3 rule 2"));
+            Assert.Equal(-1.0, NumericArguments.DomainScaled(-(Ten30 - 1), 30, NumericArguments.ArgumentDomain.AboveMinusOne, "PRESENT-VALUE", "§2023:15.74.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainScaled(-Ten30, 30, NumericArguments.ArgumentDomain.AboveMinusOne, "PRESENT-VALUE", "§2023:15.74.3 rule 2"));
             // zero: admitted by NonNegative, refused by Positive; a trailing-P (negative) scale is a multiple of ten.
-            Assert.Equal(0.0, CobolIntrinsics.DomainScaled(0, 3, CobolIntrinsics.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainScaled(0, 3, CobolIntrinsics.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainScaled(1, -2, Unit, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Equal(0.0, CobolIntrinsics.DomainScaled(0, -2, Unit, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Equal(0.0, NumericArguments.DomainScaled(0, 3, NumericArguments.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainScaled(0, 3, NumericArguments.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainScaled(1, -2, Unit, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Equal(0.0, NumericArguments.DomainScaled(0, -2, Unit, "ACOS", "§2023:15.8.3 rule 2"));
         });
     }
 
@@ -169,9 +169,9 @@ public sealed class IntrinsicArgumentDomainDriftTests
         Assert.Equal(0.0, tinyNegative.ToDouble());
         UnderChecking(true, () =>
         {
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainDec(tinyNegative, CobolIntrinsics.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainDec(new CobolDec(0, 0), CobolIntrinsics.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
-            Assert.Equal(0.5, CobolIntrinsics.DomainDec(new CobolDec(5, -1), CobolIntrinsics.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainDec(tinyNegative, NumericArguments.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainDec(new CobolDec(0, 0), NumericArguments.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
+            Assert.Equal(0.5, NumericArguments.DomainDec(new CobolDec(5, -1), NumericArguments.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2"));
         });
     }
 
@@ -180,10 +180,10 @@ public sealed class IntrinsicArgumentDomainDriftTests
     {
         UnderChecking(true, () =>
         {
-            Assert.True(double.IsNegative(CobolIntrinsics.DomainReal(-0.0, CobolIntrinsics.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2")));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainReal(-0.0, CobolIntrinsics.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainReal(double.NaN, CobolIntrinsics.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainReal(Math.BitIncrement(1.0), CobolIntrinsics.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2"));
+            Assert.True(double.IsNegative(NumericArguments.DomainReal(-0.0, NumericArguments.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2")));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainReal(-0.0, NumericArguments.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainReal(double.NaN, NumericArguments.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainReal(Math.BitIncrement(1.0), NumericArguments.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2"));
         });
     }
 
@@ -192,9 +192,9 @@ public sealed class IntrinsicArgumentDomainDriftTests
     {
         UnderChecking(false, () =>
         {
-            double arg = CobolIntrinsics.DomainScaled(Ten30 + 1, 30, CobolIntrinsics.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2");
+            double arg = NumericArguments.DomainScaled(Ten30 + 1, 30, NumericArguments.ArgumentDomain.ClosedUnit, "ASIN", "§2023:15.10.3 rule 2");
             Assert.True(double.IsNaN(arg));
-            Assert.Equal(0.0, CobolIntrinsics.RealResult(CobolIntrinsics.Asin(arg)));
+            Assert.Equal(0.0, NumericResults.RealResult(CobolIntrinsics.Asin(arg)));
         });
     }
 }

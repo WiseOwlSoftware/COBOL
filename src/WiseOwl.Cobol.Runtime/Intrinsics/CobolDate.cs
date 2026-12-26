@@ -221,7 +221,7 @@ public static class CobolDate
     /// argument or for the returned value according to the rules specified in the function definition", and
     /// no integer is an incorrect value here — classifying an out-of-window one is the function's entire
     /// purpose.
-    /// <para>So this body must NEVER sit behind <c>CobolIntrinsics.IntegerArg</c>, the §2023:15.3 landing for the
+    /// <para>So this body must NEVER sit behind <c>NumericArguments.IntegerArg</c>, the §2023:15.3 landing for the
     /// PARTIAL integer functions (§2023:15.5.2's date forms, FACTORIAL's unrepresentable results): the landing
     /// answers an out-of-<c>long</c> argument with the checking-off default 0 — which lands right back in
     /// r1a's lower half and gave the RIGHT code 1 by pure coincidence — and under
@@ -862,8 +862,8 @@ public static class CobolDate
         // The integer date is at least 1 here (the screen above), so a scale past Pow10's 10^38 table already puts the product beyond the
         // carrier; the product and sum go through the file-level checked primitives so a step past Int128 is the
         // §2023:14.7.5 size error (EC-SIZE-OVERFLOW) and never a modular wrap.
-        if (secScale + 5 > 38) return CobolIntrinsics.SizeEscape("COMBINED-DATETIME");
-        return CobolIntrinsics.ExactAdd(CobolIntrinsics.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
+        if (secScale + 5 > 38) return NumericResults.SizeEscape("COMBINED-DATETIME");
+        return NumericResults.ExactAdd(NumericResults.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
     }
 
     /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) under native arithmetic at a run-time scale: the exact <c>a1 + a2/100000</c> of

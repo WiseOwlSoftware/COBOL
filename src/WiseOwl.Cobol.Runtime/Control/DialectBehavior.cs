@@ -837,7 +837,7 @@ public enum DialectBehavior
     /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
     /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
     /// SIN of an infinity, which breaks no argument rule, sets no condition there (VCR row 7.162). The consumer is
-    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>CobolIntrinsics.NoReturnedValue</c>.</summary>
+    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>NumericResults.NoReturnedValue</c>.</summary>
     IncorrectReturnedValueIsArgumentError = 90,
     /// <summary>§2014:15.62.2 AR2 — NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3

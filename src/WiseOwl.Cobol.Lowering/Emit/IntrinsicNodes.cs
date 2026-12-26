@@ -37,17 +37,17 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
 
     // ── the runtime bodies ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A call of the <c>CobolIntrinsics</c> body <paramref name="method"/> (an <see cref="IntrinsicBody"/> constant), folded when every argument is a constant.</summary>
-    public EmitExpr Body(string method, params EmitExpr[] arguments) => Fold(Call("CobolIntrinsics", method, arguments, []));
+    /// <summary>A call of the function body <paramref name="body"/> (one of <see cref="IntrinsicBody"/>), folded when every argument is a constant.</summary>
+    public EmitExpr Body(RuntimeBody body, params EmitExpr[] arguments) => Fold(Call(body.Type, body.Method, arguments, []));
 
-    /// <summary><see cref="Body(string, EmitExpr[])"/> with named arguments (<c>commaMode: true</c>, <c>anycase: true</c>).</summary>
-    public EmitExpr BodyNamed(string method, EmitExpr[] arguments, params Named[] named) => Fold(Call("CobolIntrinsics", method, arguments, named));
+    /// <summary><see cref="Body(RuntimeBody, EmitExpr[])"/> with named arguments (<c>commaMode: true</c>, <c>anycase: true</c>).</summary>
+    public EmitExpr BodyNamed(RuntimeBody body, EmitExpr[] arguments, params Named[] named) => Fold(Call(body.Type, body.Method, arguments, named));
 
-    /// <summary>A call of the <c>CobolDate</c> body <paramref name="method"/> (a <see cref="DateBody"/> constant), folded when every argument is a constant.</summary>
-    public EmitExpr Date(string method, params EmitExpr[] arguments) => Fold(Call("CobolDate", method, arguments, []));
+    /// <summary>A call of the date or time body <paramref name="body"/> (one of <see cref="DateBody"/>), folded when every argument is a constant.</summary>
+    public EmitExpr Date(RuntimeBody body, params EmitExpr[] arguments) => Fold(Call(body.Type, body.Method, arguments, []));
 
-    /// <summary><see cref="Date(string, EmitExpr[])"/> with named arguments (<c>leapSecond: true</c>, <c>unbounded: true</c>).</summary>
-    public EmitExpr DateNamed(string method, EmitExpr[] arguments, params Named[] named) => Fold(Call("CobolDate", method, arguments, named));
+    /// <summary><see cref="Date(RuntimeBody, EmitExpr[])"/> with named arguments (<c>leapSecond: true</c>, <c>unbounded: true</c>).</summary>
+    public EmitExpr DateNamed(RuntimeBody body, EmitExpr[] arguments, params Named[] named) => Fold(Call(body.Type, body.Method, arguments, named));
 
     /// <summary>A call of the <c>CobolLocale</c> body <paramref name="method"/> (a <see cref="LocaleBody"/> constant).</summary>
     public EmitExpr Locale(string method, params EmitExpr[] arguments) => Call("CobolLocale", method, arguments, []);

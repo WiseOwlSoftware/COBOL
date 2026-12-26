@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3-p5",
  "rule-digest": "1d324a753c70",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentErrorZeroLength; docs/CONFORMANCE.md#DOC-A.1-90; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ReturnedValue.cs#NoReturnedValue",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentErrorZeroLength; docs/CONFORMANCE.md#DOC-A.1-90; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#NoReturnedValue",
  "test-ref": "conformance:cases/15.3-Arguments/pb6328_ec_argument_function_every_operand_position; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15-Intrinsic-functions/GR-15_3-p5; conformance:wiseowl/cases/15.3-Arguments/pb7918_integer_argument_past_64_bits; conformance:wiseowl/cases/15.3-Arguments/function_without_a_value_for_its_argument",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.3. Arms: incorrect argument raises (pb6328, a missing CAUGHT fails it); incorrect returned value raises (pb23, 2-W52-6); unchecked result is the implementor's (DOC-A.1-90); an exception from item identification or expression evaluation is raised instead: probe only, conforms (subscript, zero divide, reference modification, exponentiation, size overflow)."

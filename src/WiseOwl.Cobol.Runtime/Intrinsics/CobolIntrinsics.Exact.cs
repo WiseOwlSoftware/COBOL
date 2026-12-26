@@ -87,7 +87,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 Floor(Int128 v, int scale)
     {
-        if (scale <= 0) return ExactMul(v, Pow10.AsWide(-scale), "INTEGER");   // already an integer (negative scale = P-trailing zeros); the ×10^k is a step on the carrier, so it escapes loud
+        if (scale <= 0) return NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER");   // already an integer (negative scale = P-trailing zeros); the ×10^k is a step on the carrier, so it escapes loud
         Int128 d = Pow10.AsWide(scale);
         Int128 q = v / d;
         return v < 0 && v % d != 0 ? q - 1 : q;
@@ -95,7 +95,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>INTEGER-PART (§2023:15.49.4): the integer part of the argument (truncation toward zero), scale 0.</summary>
     [GeneratedCodeCallable]
-    public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : v / Pow10.AsWide(scale);
+    public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : v / Pow10.AsWide(scale);
 
     /// <summary>ABS (§2023:15.7.4, COBOL-2002+): the absolute value, at the argument's own scale.</summary>
     /// <remarks>⛔ <see cref="Int128.MinValue"/> HAS NO REPRESENTABLE MAGNITUDE. A signed 16-byte binary
@@ -103,12 +103,12 @@ public static partial class CobolIntrinsics
     /// <c>v &lt; 0 ? -v : v</c> returned a NEGATIVE "absolute value" that a signed receiver then stored as garbage. The
     /// result 2^127 is past the native intermediate data item (a scaled <see cref="Int128"/>, DOC-A.1-123), so it is
     /// the size error condition like every other step that leaves the carrier — §2023:14.7.5 rule 5 with the range CHECKED
-    /// (DOC-A.1-179), the ONE <see cref="SizeEscape"/> every exact function shares — and never a wrap. (A UInt128
+    /// (DOC-A.1-179), the ONE <see cref="NumericResults.SizeEscape"/> every exact function shares — and never a wrap. (A UInt128
     /// result would hold it, but it changes this public entry's signature, an incompatible change of the runtime
     /// surface that raises the runtime major; the unsigned-wide ARGUMENT is handled by the renderer without a call,
     /// |U| being U.)</remarks>
     [GeneratedCodeCallable]
-    public static Int128 AbsScaled(Int128 v) => v == Int128.MinValue ? SizeEscape("ABS") : v < 0 ? -v : v;
+    public static Int128 AbsScaled(Int128 v) => v == Int128.MinValue ? NumericResults.SizeEscape("ABS") : v < 0 ? -v : v;
 
     /// <summary>SIGN (§2023:15.81.4) of an UNSIGNED-WIDE argument (a 16-byte unsigned COMP-5 item's full container, or a
     /// fold past <see cref="Int128.MaxValue"/>): never negative, so 0 or +1. A separate U-named entry (see
@@ -128,7 +128,7 @@ public static partial class CobolIntrinsics
     {
         if (scale > 0) return v / (UInt128)Pow10.AsWide(scale);
         try { return checked(v * (UInt128)Pow10.AsWide(-scale)); }
-        catch (OverflowException) { throw SizeEscapeError("INTEGER-PART"); }
+        catch (OverflowException) { throw NumericResults.SizeEscapeError("INTEGER-PART"); }
     }
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an UNSIGNED-WIDE argument: <c>argument − INTEGER-PART(argument)</c>,
@@ -186,7 +186,7 @@ public static partial class CobolIntrinsics
         // then lets |b×q| reach |a|+|b|, and with two aligned near-carrier operands that product wraps. Loud, by
         // the same policy as every other exact-carrier step (see SizeEscape).
         try { return checked(a - b * q); }
-        catch (OverflowException) { return SizeEscape("MOD"); }
+        catch (OverflowException) { return NumericResults.SizeEscape("MOD"); }
     }
 
     /// <summary>REM (§2023:15.77.4): <c>a − b × FUNCTION INTEGER-PART(a / b)</c> — the truncated remainder (sign follows
@@ -211,7 +211,7 @@ public static partial class CobolIntrinsics
     /// a per-iteration guard would not be). §2023:15.88.3 AR1 admits any class-numeric argument list, so the aligned
     /// values are bounded only by <see cref="NumericRenderer"/>'s PER-ARGUMENT escape — which says nothing about
     /// their SUM: three aligned 38-digit arguments exceed the carrier while each one passes. See
-    /// <see cref="SizeEscape"/> for why a wrap is never the answer.</remarks>
+    /// <see cref="NumericResults.SizeEscape"/> for why a wrap is never the answer.</remarks>
     [GeneratedCodeCallable]
     public static Int128 SumScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -222,7 +222,7 @@ public static partial class CobolIntrinsics
             foreach (var x in xs) s = checked(s + x);
             return s;
         }
-        catch (OverflowException) { return SizeEscape("SUM"); }
+        catch (OverflowException) { return NumericResults.SizeEscape("SUM"); }
     }
 
     /// <summary>RANGE (§2023:15.76.4 RV1): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale. The SUBTRACTION is
@@ -233,91 +233,14 @@ public static partial class CobolIntrinsics
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
-        return ExactSub(MaxScaled(xs), MinScaled(xs), "RANGE");
-    }
-
-    /// <summary>
-    /// ⛔ THE EXACT CARRIER'S ESCAPE BOUNDARY, WRITTEN ONCE, FOR THE WHOLE EXACT
-    /// FAMILY.
-    /// </summary>
-    /// <remarks>
-    /// MEDIAN and MIDRANGE return at scale common+1 so that their halving is EXACT (odd: ×10; even/midrange: ×5).
-    /// That trick is correct in the middle of the range and is exactly where they break at the top of it: it
-    /// spends a decimal digit of <see cref="Int128"/> headroom that MAX / MIN / SUM / RANGE do not spend, so these
-    /// two wrap at ONE FIFTH the magnitude their siblings survive. MEASURED, with an <c>ON SIZE ERROR</c> phrase
-    /// present and NOT taken: for <c>P PIC S9(29)V99 = 99999999999999999999999999999.98</c> and
-    /// <c>Q PIC SV9(9) = 0.000000002</c>, MAX returned <c>…999.98</c> and MIN returned <c>0.00</c> — both exact —
-    /// while MIDRANGE returned <c>15971763307906153653662539256.81</c> against a true value of
-    /// <c>49999999999999999999999999999.99</c> that FITS the receiver, and the compiler's OWN hand-written
-    /// §2023:15.62.4 EAE <c>(FUNCTION MAX(P Q) + FUNCTION MIN(P Q)) / 2</c> produced that correct value in the same run.
-    /// <para><c>NUMERIC_DESIGN.md</c>'s substrate paragraph already fixes the policy and the code simply
-    /// did not implement it: "the Int128 escape boundary is reached only when a single product … exceeds Int128
-    /// (~38 digits) → EC-SIZE-OVERFLOW". A wrap is never a conforming answer — §2023:15.4.1 asks at worst for "an
-    /// implementor-defined approximation", and a value 3.2× out with its top thirty digits wrong approximates
-    /// nothing. <see cref="CobolSizeError"/> is the runtime's own carrier for that condition and lands on the
-    /// statement's ON SIZE ERROR arm through the existing <c>ArithmeticEmitter</c> handler, leaving the receiver
-    /// unchanged (§2023:14.7.5 rule 1 under the SIZE ERROR phrase).</para>
-    /// <para>⛔ The GOVERNING clause is <b>§2023:14.7.5 rule 5</b>: "if native arithmetic is in effect and the
-    /// implementor defines that the range of values allowed for the intermediate data item is to be checked, when
-    /// an arithmetic operation on the intermediate data item would cause the new value to be outside of the
-    /// allowed range". §2023:8.8.1.3 makes native arithmetic implementor-defined, D1 defines the intermediate as
-    /// Int128 and declares its range CHECKED, and r5 then makes each step past it the size error condition
-    /// exactly. The user-visible message does not cite "§2023:8.8.1.2 GR7" — a REAL clause answering a DIFFERENT question
-    /// (arithmetic expressions are exempt from the composite-of-operands limit; every other citation of r7 in the
-    /// tree uses it correctly for that). Citing it for the size error would be wrong.</para>
-    /// <para>Left-to-right accumulation is normative (§2023:8.8.1.2 GR3), so a partial sum that escapes the carrier
-    /// IS an r5 size error even when later terms would bring the total back inside — the modular cancellation the
-    /// unchecked <c>s += x</c> would deliver for such a list is never the standard's answer, it is
-    /// two's complement's.</para>
-    /// <para>⛔ The policy covers every exact-carrier step, not MEDIAN/MIDRANGE only (a halving-only name such as <c>ScaleForHalving</c>,
-    /// <c>AddForHalving</c>) would leave SUM's and RANGE's identical accumulators unguarded.
-    /// The policy is the FILE's, not
-    /// MEDIAN's, so the primitives are named for the OPERATION they guard and every arithmetic step on the
-    /// exact carrier goes through one of them or an inline <c>checked</c> block —
-    /// <c>ExactCarrierBoundaryDriftTests</c> holds that closed by REFLECTION over the whole entry-point set, so a
-    /// new exact function is guarded or explicitly exempted before it can ship.</para>
-    /// <para>Note this is deliberately per-site <c>checked</c> and NOT
-    /// <c>&lt;CheckForOverflowUnderflow&gt;</c> on the project: the runtime's binary-field stores and truncation
-    /// paths wrap MODULARLY on purpose (§2023:13.18.40, §2023:14.9.25.4 GR6), and a project-wide switch would turn every one
-    /// of those conforming wraps into an exception.</para>
-    /// </remarks>
-    internal static Int128 SizeEscape(string fn) => throw SizeEscapeError(fn);
-
-    /// <summary>The §2023:14.7.5 rule 5 condition itself, for the bodies whose carrier is not <see cref="Int128"/>
-    /// (the unsigned-wide <see cref="IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
-    private static CobolSizeError SizeEscapeError(string fn) =>
-        CobolSizeError.Overflow($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
-            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 GR5)");
-
-    /// <summary>The sum of two aligned unscaled operands at the exact carrier's boundary
-    /// (see <see cref="SizeEscape"/>).</summary>
-    internal static Int128 ExactAdd(Int128 a, Int128 b, string fn)
-    {
-        try { return checked(a + b); }
-        catch (OverflowException) { return SizeEscape(fn); }
-    }
-
-    /// <summary>The difference of two aligned unscaled operands at the exact carrier's boundary
-    /// (see <see cref="SizeEscape"/>).</summary>
-    private static Int128 ExactSub(Int128 a, Int128 b, string fn)
-    {
-        try { return checked(a - b); }
-        catch (OverflowException) { return SizeEscape(fn); }
-    }
-
-    /// <summary>The product of two unscaled operands at the exact carrier's boundary — the ×10 / ×5 that makes
-    /// MEDIAN's and MIDRANGE's halving exact (see <see cref="SizeEscape"/>).</summary>
-    internal static Int128 ExactMul(Int128 a, Int128 b, string fn)
-    {
-        try { return checked(a * b); }
-        catch (OverflowException) { return SizeEscape(fn); }
+        return NumericResults.ExactSub(MaxScaled(xs), MinScaled(xs), "RANGE");
     }
 
     /// <summary>MEDIAN (§2023:15.61.4): odd count ⇒ the middle of the sorted arguments (rule 1); even count ⇒ the mean
     /// of the two middles, <c>(b + c) / 2</c> (rule 2). Returned at scale common+1 — the ×10 makes the halving
     /// EXACT in both branches (odd: middle × 10; even: (b + c) × 5), so no rounding decision is buried here.
     /// The scale bump costs a decimal digit of carrier headroom, which is why both branches go through
-    /// <see cref="ExactMul"/> rather than multiplying raw.</summary>
+    /// <see cref="NumericResults.ExactMul"/> rather than multiplying raw.</summary>
     [GeneratedCodeCallable]
     public static Int128 MedianScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -326,17 +249,17 @@ public static partial class CobolIntrinsics
         Array.Sort(sorted);
         int mid = sorted.Length / 2;
         return sorted.Length % 2 != 0
-            ? ExactMul(sorted[mid], 10, "MEDIAN")
-            : ExactMul(ExactAdd(sorted[mid - 1], sorted[mid], "MEDIAN"), 5, "MEDIAN");
+            ? NumericResults.ExactMul(sorted[mid], 10, "MEDIAN")
+            : NumericResults.ExactMul(NumericResults.ExactAdd(sorted[mid - 1], sorted[mid], "MEDIAN"), 5, "MEDIAN");
     }
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c> — returned at scale common+1 ((max+min) × 5, exact),
-    /// through <see cref="ExactMul"/> for the headroom reason documented there.</summary>
+    /// through <see cref="NumericResults.ExactMul"/> for the headroom reason documented there.</summary>
     [GeneratedCodeCallable]
     public static Int128 MidrangeScaled(params ReadOnlySpan<Int128> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
-        return ExactMul(ExactAdd(MaxScaled(xs), MinScaled(xs), "MIDRANGE"), 5, "MIDRANGE");
+        return NumericResults.ExactMul(NumericResults.ExactAdd(MaxScaled(xs), MinScaled(xs), "MIDRANGE"), 5, "MIDRANGE");
     }
 
     // ── MAX/MIN/ORD-MAX/ORD-MIN over all-alphanumeric/national arguments (category-polymorphic; §2023:15.59/§2023:15.63/§2023:15.71/§2023:15.72) ──

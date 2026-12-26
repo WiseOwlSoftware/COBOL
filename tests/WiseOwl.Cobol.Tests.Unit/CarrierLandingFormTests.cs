@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "truncation on either end"; the no-phrase arithmetic store — §2023:14.6.13.1.3 GR8; INVOKE BY CONTENT) keeps the
 /// LOW-ORDER digits, never a sentinel. The SDIDI carrier has both (<c>CobolDec.ToUnscaledChecked</c> /
 /// <c>ToUnscaled</c>); the native exact family (<c>CobolIntrinsics.Rescaled</c>) and the float family
-/// (<c>CobolFloat.ToScaled</c>, <c>CobolIntrinsics.FromDouble</c>) had only the saturating one, so
+/// (<c>CobolFloat.ToScaled</c>, <c>NumericResults.FromDouble</c>) had only the saturating one, so
 /// <c>MOVE FUNCTION NUMVAL-F("5E+30") TO PIC V9(9)</c> stored 884105727 — the low digits of <c>Int128.MaxValue</c>.
 /// </summary>
 /// <remarks>Every expected value is derived by EXACT arithmetic on the sending value (Python <c>Decimal</c> over
@@ -119,13 +119,13 @@ public sealed class CarrierLandingFormTests
     public void FromDouble_PastTheCarrier_FollowsTheLanding()
     {
         Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(
-            () => CobolIntrinsics.FromDouble(1.0e40, 9, CobolRounding.NearestAwayFromZero, checkedLanding: true)).EcName);
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FromDouble(1.0e40, 9, CobolRounding.NearestAwayFromZero));
-        Assert.Equal(Int128.Parse("34500000000000000000000000000000000000"), CobolIntrinsics.FromDouble(1.2345e39, 0, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolIntrinsics.FromDouble(double.PositiveInfinity, 9, CobolRounding.NearestAwayFromZero));
+            () => NumericResults.FromDouble(1.0e40, 9, CobolRounding.NearestAwayFromZero, checkedLanding: true)).EcName);
+        Assert.Equal(Int128.Zero, NumericResults.FromDouble(1.0e40, 9, CobolRounding.NearestAwayFromZero));
+        Assert.Equal(Int128.Parse("34500000000000000000000000000000000000"), NumericResults.FromDouble(1.2345e39, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, NumericResults.FromDouble(double.PositiveInfinity, 9, CobolRounding.NearestAwayFromZero));
         Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(
-            () => CobolIntrinsics.FromDouble(double.PositiveInfinity, 9, CobolRounding.NearestAwayFromZero, checkedLanding: true)).EcName);
-        Assert.Equal(CobolIntrinsics.FromDouble(2.5, 0, CobolRounding.Truncation), CobolIntrinsics.FromDouble(2.5, 0, CobolRounding.Truncation, checkedLanding: true));   // inside: one function
+            () => NumericResults.FromDouble(double.PositiveInfinity, 9, CobolRounding.NearestAwayFromZero, checkedLanding: true)).EcName);
+        Assert.Equal(NumericResults.FromDouble(2.5, 0, CobolRounding.Truncation), NumericResults.FromDouble(2.5, 0, CobolRounding.Truncation, checkedLanding: true));   // inside: one function
     }
 
     // ── the NUMVAL family has no scaled-Int128 landing at all ──────────────────────────────────────────────
@@ -290,7 +290,7 @@ public sealed class CarrierLandingFormTests
         Assert.Equal(want, CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Truncation));
     }
 
-    /// <summary>The arithmetic channel's quantizer is the SAME landing: <c>CobolIntrinsics.FromDouble</c>
+    /// <summary>The arithmetic channel's quantizer is the SAME landing: <c>NumericResults.FromDouble</c>
     /// is where <c>COMPUTE r = FUNCTION …</c> lands its working scale, and it held its own <c>d × 10^scale</c>
     /// product until this. Its own mode is NEAREST-AWAY-FROM-ZERO (the working-scale rounding), so that is what it
     /// has to agree with — the VALUE is shared, only the mode and the past-carrier form are its own.
@@ -315,7 +315,7 @@ public sealed class CarrierLandingFormTests
         // BothLandings_AreTheExactValue_AtEveryScale. The sweep over every mode stands.
         foreach (CobolRounding mode in System.Enum.GetValues<CobolRounding>())
             Assert.Equal(Landed(() => CobolFloat.ToScaledApproximationUnchecked(v, scale, mode)),
-                         Landed(() => CobolIntrinsics.FromDouble(v, scale, mode)));
+                         Landed(() => NumericResults.FromDouble(v, scale, mode)));
     }
 
     /// <summary>The assertion that, for a value whose shortest
@@ -335,7 +335,7 @@ public sealed class CarrierLandingFormTests
         // either landing fails here rather than in a golden six months later.
         foreach (CobolRounding mode in System.Enum.GetValues<CobolRounding>())
             Assert.Equal(Landed(() => CobolFloat.ToScaledUnchecked(v, scale, mode)),
-                         Landed(() => CobolIntrinsics.FromDouble(v, scale, mode)));
+                         Landed(() => NumericResults.FromDouble(v, scale, mode)));
     }
 
     /// <summary>⛔ AN APPROXIMATION LANDS BY ITS SHORTEST ROUND-TRIP DECIMAL, IN EVERY FORM AND EVERY MODE.
@@ -353,8 +353,8 @@ public sealed class CarrierLandingFormTests
         Assert.Equal((Int128)1, CobolFloat.ToScaledApproximationUnchecked(1e-6, 6, CobolRounding.Truncation));
         Assert.Equal((Int128)1, CobolFloat.ToScaledApproximation(1e-6, 6, CobolRounding.Truncation));
         Assert.Equal((Int128)1, CobolFloat.ToScaledApproximationIntermediate(1e-6, 6, CobolRounding.Truncation));
-        Assert.Equal((Int128)1, CobolIntrinsics.FromDouble(1e-6, 6, CobolRounding.Truncation));
-        Assert.Equal((Int128)1, CobolIntrinsics.FromDouble(1e-6, 6, CobolRounding.Truncation, checkedLanding: true));
+        Assert.Equal((Int128)1, NumericResults.FromDouble(1e-6, 6, CobolRounding.Truncation));
+        Assert.Equal((Int128)1, NumericResults.FromDouble(1e-6, 6, CobolRounding.Truncation, checkedLanding: true));
         // a float ITEM holding the same double is not an approximation: its landing is the exact expansion
         Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(1e-6, 6, CobolRounding.Truncation));
         // 0.0000025 at scale 6: every mode against the decimal tie
@@ -376,7 +376,7 @@ public sealed class CarrierLandingFormTests
             () => CobolFloat.ToScaledApproximationUnchecked(2.5e-6, 6, CobolRounding.Prohibited),
             () => CobolFloat.ToScaledApproximation(2.5e-6, 6, CobolRounding.Prohibited),
             () => CobolFloat.ToScaledApproximationIntermediate(2.5e-6, 6, CobolRounding.Prohibited),
-            () => CobolIntrinsics.FromDouble(2.5e-6, 6, CobolRounding.Prohibited),
+            () => NumericResults.FromDouble(2.5e-6, 6, CobolRounding.Prohibited),
         })
             Assert.Equal("PROHIBITED-INEXACT", Landed(land));
         // ... and 1e-6 IS representable at six places, so PROHIBITED lands it (the exact expansion would be refused)

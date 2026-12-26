@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.45.4-3",
  "rule-digest": "1f476edca2c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#VarianceDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Variance; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#NarrowResult; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#VarianceDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Variance; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#NarrowResult; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_native; conformance:cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list",
  "notes": "§1989:A.2.45.4 RV3 \"If the argument-1 series consists of only one value, or if the argument-1 series ...\" (1 2 3 4) = 1.25, (-1.5 1.5) = 2.25, one value 0, a DEPENDING table of one occurrence 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

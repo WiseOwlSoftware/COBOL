@@ -122,25 +122,25 @@ public sealed class WideArgumentBodiesTests
     [Fact]
     public void TheWideDomainScreen_DecidesOnTheExactValue()
     {
-        var closed = CobolIntrinsics.ArgumentDomain.ClosedUnit;
-        var positive = CobolIntrinsics.ArgumentDomain.Positive;
+        var closed = NumericArguments.ArgumentDomain.ClosedUnit;
+        var positive = NumericArguments.ArgumentDomain.Positive;
         string one = "1" + new string('0', 45);
         string past = "1" + new string('0', 44) + "1";
         bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
         try
         {
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W("-" + past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W("-" + past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.True(double.IsNaN(CobolIntrinsics.AcosWide(null, 45)));
             Assert.True(double.IsNaN(CobolIntrinsics.LogWide(null, 45)));
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
-                CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+                NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
         }
         finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }

@@ -441,9 +441,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary>The negation of a scaled value in the type it is held in: C#'s unary minus on a <c>long</c> or <c>int</c>, <c>Int128</c>'s operator method on an <c>Int128</c>.</summary>
     public EmitExpr NegScaled(EmitExpr scaled) => scaled.Type is PrimitiveType { Kind: Primitive.Int128 } ? Neg(scaled) : b.Unary(UnaryOp.Negate, scaled);
 
-    /// <summary><c>CobolIntrinsics.FromDouble</c>: a binary64 landed on a scaled integer at <paramref name="scale"/>, rounded by <paramref name="mode"/>, with the landing check <paramref name="checkedLanding"/>.</summary>
+    /// <summary><c>NumericResults.FromDouble</c>: a binary64 landed on a scaled integer at <paramref name="scale"/>, rounded by <paramref name="mode"/>, with the landing check <paramref name="checkedLanding"/>.</summary>
     public EmitExpr FromDouble(EmitExpr real, int scale, CobolRounding mode, EmitExpr checkedLanding) =>
-        b.Call(RuntimeRefs.CobolIntrinsics.FromDouble, null, real, I(scale), Mode(mode), checkedLanding);
+        b.Call(RuntimeRefs.NumericResults.FromDouble, null, real, I(scale), Mode(mode), checkedLanding);
 
     /// <summary><c>CobolNum.Store</c> / <c>StoreOrRaise</c> of a scaled value into the receiver the profile describes, its low-order digits where it does not fit (§2023:14.6.8.2 GR4) or the size error (§2023:14.7.5).</summary>
     public EmitExpr StoreScaled(EmitExpr value, int scale, EmitExpr profile, CobolRounding mode, bool raise) =>
