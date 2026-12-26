@@ -17,5 +17,4 @@
   {"test": "a_later_open_leaves_the_record_type_of_the_file", "test-digest": "0c8bbed276dc184c", "shows": ["record-type"], "how": "read", "reader": "opus"},
   {"test": "a_later_open_leaves_the_suppress_when_attribute", "test-digest": "7df061d8f554230f", "shows": ["suppress-when"], "how": "read", "reader": "opus"},
   {"test": "another_description_leaves_the_file", "test-digest": "e155167531b389c0", "shows": ["organization", "keys", "key-sequence"], "how": "read", "reader": "opus"},
-  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["organization"], "how": "read", "reader": "opus"}]}

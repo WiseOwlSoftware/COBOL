@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying-contained", "test-digest": "60a4772f87091f8f", "shows": ["varying"], "how": "read", "reader": "opus"},
-  {"test": "pb7249-validate-destination-identified-at-store", "test-digest": "8994fd79a8ef1bb6", "shows": ["varying"], "how": "read", "reader": "opus"},
-  {"test": "suite02_destination_subscripts", "test-digest": "daefd3176d9baee7", "shows": ["varying", "constant"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7249-validate-destination-identified-at-store", "test-digest": "8994fd79a8ef1bb6", "shows": ["varying"], "how": "read", "reader": "opus"}]}

@@ -6,5 +6,4 @@
   {"id": "decimal-format", "text": "the format that corresponds to the usage: a standard decimal floating-point item gets a quiet not-a-number", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "set_content_special_values_of_float_decimal_34", "test-digest": "4a64ca5cc493bde7", "shows": ["kind", "decimal-format"], "how": "read", "reader": "opus"},
-  {"test": "set_float_nan_quiet_and_signaling", "test-digest": "7a00660486322572", "shows": ["kind"], "how": "read", "reader": "opus"},
   {"test": "set_nan_sign", "test-digest": "4a8328635a101df7", "shows": ["sign"], "how": "read", "reader": "opus"}]}

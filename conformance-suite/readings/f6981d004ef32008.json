@@ -3,5 +3,4 @@
   {"id": "description", "text": "the description and the place of the alternate key are those of the creation", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement"},
   {"id": "number", "text": "the number of the alternate keys is", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement"}],
  "pairs": [
-  {"test": "g2akc01_alternate_keys_as_created", "test-digest": "e39bb9b98759c59a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": [], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "g2akc01_alternate_keys_as_created", "test-digest": "e39bb9b98759c59a", "shows": [], "how": "read", "reader": "opus"}]}

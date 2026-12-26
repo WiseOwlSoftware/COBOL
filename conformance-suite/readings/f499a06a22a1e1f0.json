@@ -18,5 +18,4 @@
   {"test": "pb692-access-dynamic-organization-sequential", "test-digest": "45e3b29cbda0994d", "shows": ["seq-file-dynamic"], "how": "read", "reader": "opus"},
   {"test": "pb692-access-dynamic-organization-sequential-control", "test-digest": "954b6dba134fc25e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": ["seq-file-random"], "how": "read", "reader": "opus"},
-  {"test": "pb692-access-random-organization-sequential-control", "test-digest": "583a73611a454ae4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_sequential_access_sequences", "test-digest": "194e7f46297f57f2", "shows": ["created-random-accessed-otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "pb692-access-random-organization-sequential-control", "test-digest": "583a73611a454ae4", "shows": [], "how": "read", "reader": "opus"}]}

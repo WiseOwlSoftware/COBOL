@@ -47,6 +47,5 @@
   {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": ["classic", "external-short"], "how": "read", "reader": "opus"},
   {"test": "pb7705_validation_clauses_elsewhere", "test-digest": "1e6904d7f04cff2f", "shows": ["constant", "validation"], "how": "read", "reader": "opus"},
   {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["as"], "how": "read", "reader": "opus"},
-  {"test": "suite02_destination_subscripts", "test-digest": "daefd3176d9baee7", "shows": ["destination-several"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_length_structure_declared", "test-digest": "39e1815fa9122505", "shows": ["dynamic-structure"], "how": "read", "reader": "opus"},
   {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["validation"], "how": "read", "reader": "opus"}]}

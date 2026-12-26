@@ -17,5 +17,4 @@
   {"test": "set-content-nan-of-decimal-item", "test-digest": "4e896ff18b1c0684", "shows": ["not-a-number"], "how": "read", "reader": "opus"},
   {"test": "set-content-nan-of-decimal-item-control", "test-digest": "e2d3014faebdabed", "shows": ["not-a-number-accepted"], "how": "read", "reader": "opus"},
   {"test": "set-content-signaling-nan-of-decimal-item", "test-digest": "8ebaf1e6c0d1255c", "shows": ["signaling"], "how": "read", "reader": "opus"},
-  {"test": "set-content-signaling-nan-of-decimal-item-control", "test-digest": "d983097634ed8ac2", "shows": ["signaling-accepted"], "how": "read", "reader": "opus"},
-  {"test": "set_float_nan_quiet_and_signaling", "test-digest": "7a00660486322572", "shows": ["set-content-second-standard-float-usage"], "how": "read", "reader": "opus"}]}
+  {"test": "set-content-signaling-nan-of-decimal-item-control", "test-digest": "d983097634ed8ac2", "shows": ["signaling-accepted"], "how": "read", "reader": "opus"}]}

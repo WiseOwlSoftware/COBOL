@@ -6,7 +6,6 @@
   {"id": "detail-not", "text": "a detail report group that no GENERATE statement references is not printed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_57_4-5", "test-digest": "ca061cd942a264d0", "shows": ["during", "detail", "implicit"], "how": "read", "reader": "opus"},
-  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "b80ab94b85b9ffd5", "shows": ["during", "detail", "implicit", "detail-not"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_01", "test-digest": "5657b3d271271f5c", "shows": ["detail", "implicit"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["during", "detail", "implicit"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": ["detail", "implicit"], "how": "read", "reader": "opus"},

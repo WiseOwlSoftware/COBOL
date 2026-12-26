@@ -5,7 +5,6 @@
  "pairs": [
   {"test": "2002-RV-15_49_3-1", "test-digest": "43fc92cd78c36f94", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_61-p2", "test-digest": "05e098d25311d067", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_61_3-1", "test-digest": "2df075de8ab8b06c", "shows": ["median-odd-equal-occurrences"], "how": "read", "reader": "opus"},
   {"test": "g2-median-odd-standard-arithmetic", "test-digest": "e64b63a8843b5c13", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb4827_median_of_a_dynamic_capacity_table_all", "test-digest": "9a4d6ab9207c7336", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["rule"], "how": "read", "reader": "opus"}]}

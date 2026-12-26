@@ -11,5 +11,4 @@
   {"test": "pb5577-destination-contained-hidden", "test-digest": "5d12f1d2d1e45cca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-contained-index", "test-digest": "3ce7a0913640f6c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7249-validate-destination-identified-at-store", "test-digest": "8994fd79a8ef1bb6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02_destination_subscripts", "test-digest": "daefd3176d9baee7", "shows": ["order"], "how": "read", "reader": "sonnet"},
   {"test": "suite23_default_and_destination_forms", "test-digest": "966c2c8ce2452cf5", "shows": ["each", "move"], "how": "read", "reader": "sonnet"}]}

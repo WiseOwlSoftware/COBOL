@@ -3,5 +3,4 @@
   {"id": "rule", "text": "even count: the mean of the two middle values", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_49_3-2", "test-digest": "5deb79ed0f623655", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_61_3-1", "test-digest": "2df075de8ab8b06c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb4827_median_of_a_dynamic_capacity_table_all", "test-digest": "9a4d6ab9207c7336", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
