@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.30.3-5",
  "rule-digest": "41c700338352",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindNumvalCFamily; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationSlice.cs#SoleCurrencyString",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/NumvalCBinder.cs#BindNumvalCFamily; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationSlice.cs#SoleCurrencyString",
  "test-ref": "conformance:cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_bf41_05; conformance:cases/A.2.30@1985-NUMVAL-C-FUNCTION/g85_bf41_06",
  "notes": "§1989:A.2.30.3 AR5 \"If argument-2 is not specified, the character used for cs is the currency symbol ...\" Without argument-2 cs is \"$\" by default and \"W\" under CURRENCY SIGN IS \"W\" (\"W1.234,5\" and \"-W,5\" read; \"$5\" then terminates; \"EUR5\" without argument-2 terminates). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
