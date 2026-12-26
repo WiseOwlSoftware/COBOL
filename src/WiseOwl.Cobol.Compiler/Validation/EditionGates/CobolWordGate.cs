@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -124,13 +125,10 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
             return;
         string word = CobolNames.UpperFold(ctx.Start.Text);
-        // A BARE word argument of a function reference may be a §15 PHRASE WORD (FIND-STRING ANYCASE,
-        // CONVERT HEX/NAT/ANUM/BYTE, MODULE-NAME CURRENT/ACTIVATING/NESTED/STACK/TOP-LEVEL, …) — a use OF
-        // the reserved word, not a user-defined-word use (§2023:8.4.3.2.3 SR8 + the per-function §15 argument
-        // rules; the EXCEPTION-OBJECT precedent below). The position is NOT provable: only the sole-word
-        // shape skips — a subscripted/qualified/compound argument is provably an operand and stays
-        // funneled, and a genuine data-item collision is still caught at its DECLARATION slot.
-        if (IsBareFunctionArgumentWord(ctx))
+        // A bare word argument of an intrinsic function may be a word of the function's general format (FIND-STRING's ANYCASE, NUMVAL-C's
+        // LOCALE, MODULE-NAME's NESTED): a use of the reserved word and no user-defined word (§2023:5.2.2). It is one only where that
+        // format prints it, so TEST-NUMVAL-C(ANYCASE), whose argument-1 is an operand (§2023:15.94.2), is refused below.
+        if (IsFunctionPhraseWord(ctx, _cobolWords))
             return;
         // ⛔ NO KEYWORD SLOT IS EXEMPTED HERE, AND THE ABSENCE IS THE DESIGN. This method
         // carries no LADDER of `ctx.Parent is …Context` arms (ENTRY-CONVENTION, CALL AS NESTED, the SPECIAL-NAMES
@@ -332,26 +330,54 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         _ => false,
     };
 
-    /// <summary>True when <paramref name="ctx"/> is the SOLE word of a bare (unsuffixed, operator-free)
-    /// function argument — the shape a §15 phrase word occupies. The walk ascends the sole-child
-    /// expression spine (primary → unary → power → multiplicative → additive → arithmeticExpression);
-    /// any operator, suffix, or extra operand makes the word a provable operand.
+    /// <summary>Whether <paramref name="ctx"/> is a word the general format of an intrinsic function prints at the argument position it is
+    /// written in (<see cref="FunctionPhraseWords"/>). Both the word and the function's name are read through the group's
+    /// COBOL-WORDS directives, as the binder reads them.
     /// <para>Shared with <c>FormatWordDriftTests</c>: it is one of the two NON-positional reasons
     /// the §2023:8.9 funnel lets a reserved-word <c>cobolWord</c> pass, so the drift test asks the same question.</para></summary>
-    internal static bool IsBareFunctionArgumentWord(CobolParserCore.CobolWordContext ctx)
+    internal static bool IsFunctionPhraseWord(CobolParserCore.CobolWordContext ctx, CobolWordsMap cobolWords) =>
+        SoleWordArgumentOf(ctx) is { } argument
+        && ArgumentPosition(argument) is var (function, position)
+        && CobolWordsRewriter.CanonicalWordOf(function, cobolWords) is { } name
+        && IntrinsicCatalog.TryGet(name, out var sig)
+        && CobolWordsRewriter.CanonicalWordOf(ctx.Start, cobolWords) is { } word
+        && FunctionPhraseWords.PrintsAt(sig.Id, position, word);
+
+    /// <summary>The function argument whose SOLE word is <paramref name="ctx"/> (unsuffixed, operator-free), or null. The walk ascends the
+    /// sole-child expression spine (primary → unary → power → multiplicative → additive → arithmeticExpression);
+    /// any operator, suffix, or extra operand makes the word an operand.</summary>
+    private static CobolParserCore.FunctionArgumentContext? SoleWordArgumentOf(CobolParserCore.CobolWordContext ctx)
     {
         if (ctx.Parent is not CobolParserCore.DataReferenceContext dref
             || dref.dataReferenceSuffix().Length != 0)
-            return false;
+            return null;
         Antlr4.Runtime.RuleContext? n = dref.Parent;
         while (n is CobolParserCore.PrimaryExpressionContext or CobolParserCore.UnaryExpressionContext
             or CobolParserCore.PowerExpressionContext or CobolParserCore.MultiplicativeExpressionContext
             or CobolParserCore.AdditiveExpressionContext or CobolParserCore.ArithmeticExpressionContext)
         {
-            if (n.ChildCount != 1) return false;   // an operator / second operand — provably an operand
+            if (n.ChildCount != 1) return null;   // an operator / second operand — provably an operand
             n = n.Parent;
         }
-        return n is CobolParserCore.FunctionArgumentContext;
+        return n as CobolParserCore.FunctionArgumentContext;
+    }
+
+    /// <summary>The word that names the function <paramref name="argument"/> is written for, and the argument's one-based position in its
+    /// list: a list after FUNCTION function-name, or the parenthesized list of a name written without the word FUNCTION (§2023:8.4.3.2.3
+    /// SR2), which parses as a subscript list. Null for an argument-shaped operand of neither.</summary>
+    private static (Antlr4.Runtime.IToken Function, int Position)? ArgumentPosition(CobolParserCore.FunctionArgumentContext argument)
+    {
+        switch (argument.Parent)
+        {
+            case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
+                return (call.functionName().Start, Array.IndexOf(list.functionArgument(), argument) + 1);
+            case CobolParserCore.SubscriptItemContext { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext
+                    { Parent: CobolParserCore.DataReferenceSuffixContext { Parent: CobolParserCore.DataReferenceContext named } } } items } item
+                when named.cobolWord() is { } name:
+                return (name.Start, Array.IndexOf(items.subscriptItem(), item) + 1);
+            default:
+                return null;
+        }
     }
 
     /// <summary>⛔ A TEXT-NAME OR LIBRARY-NAME THAT IS A RESERVED WORD IS REFUSED (COBOL0901, the code of every other reserved
