@@ -3,10 +3,13 @@
   {"id": "fmt1", "text": "the integer of format 1 is in bytes, not bits", "observable": "yes", "restricts": "no"},
   {"id": "fmt2", "text": "the integers of format 2 are in bytes, not bits", "observable": "yes", "restricts": "no"},
   {"id": "fmt3", "text": "the integers of format 3 are in bytes, not bits", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "in bytes, not in character positions: a national item", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "in bytes, not in character positions: a national item", "observable": "yes", "restricts": "no"},
+  {"id": "varying-integers-in-bytes", "text": "each integer: integer-2 and integer-3 of the VARYING format are sizes in bytes", "observable": "yes", "restricts": "yes"},
+  {"id": "varying-integers-in-bytes-6", "text": "each integer: integer-2 and integer-3 of the VARYING format are sizes in bytes (integer-2: the control, whose record of 2 national characters is not below 4 bytes)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-13_18_43_4-1", "test-digest": "644b92f2135c857b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record-contains-national-over", "test-digest": "0ce5655065840d97", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "record-contains-national-over-control", "test-digest": "3b0ff63873295869", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-varying-bytes-of-a-national-record", "test-digest": "e9f23bed63e267cb", "shows": ["varying-integers-in-bytes"], "how": "read", "reader": "opus"},
   {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "d8afd851266a6371", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record_size_in_bytes_of_bit_items", "test-digest": "0fd5ec2759a22e13", "shows": ["fmt1", "fmt2", "fmt3"], "how": "read", "reader": "opus"}]}

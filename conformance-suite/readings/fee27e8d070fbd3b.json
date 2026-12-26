@@ -22,10 +22,12 @@
   {"id": "sign-exclusive-minus-db", "text": "- and DB in one character-string are refused", "observable": "yes", "restricts": "yes"},
   {"id": "exactly-18-digit-positions-p", "text": "exactly 18 digit positions with P accepted", "observable": "yes", "restricts": "no"},
   {"id": "p-moved-to-alphanumeric", "text": "b. an elementary MOVE of a numeric item with P uses the algebraic value, zeros in the P positions and the size of all digit positions: to an alphanumeric receiver", "observable": "yes", "restricts": "no"},
-  {"id": "p-compared-with-nonnumeric", "text": "d. a comparison uses the algebraic value where both operands are numeric; with a nonnumeric operand it is one of the other operations, which ignore the P positions", "observable": "yes", "restricts": "no"}],
+  {"id": "p-compared-with-nonnumeric", "text": "d. a comparison uses the algebraic value where both operands are numeric; with a nonnumeric operand it is one of the other operations, which ignore the P positions", "observable": "yes", "restricts": "no"},
+  {"id": "p-strings-at-both-ends", "text": "P can appear only as a continuous string of P's in the leftmost or rightmost digit positions: a string at each end is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-8", "test-digest": "efe700a622901eb1", "shows": ["p"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_1_2-2", "test-digest": "0f9bf1cda23c8821", "shows": ["p-compared-with-nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-13", "test-digest": "9e8a29f6f20354ad", "shows": ["p-strings-at-both-ends"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["p-string"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-p-with-period-flagged", "test-digest": "5acbc0212ac46eba", "shows": ["p-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-plus-and-cr-flagged", "test-digest": "1e7bb05f3ee57c54", "shows": ["sign-exclusive"], "how": "read", "reader": "opus"},

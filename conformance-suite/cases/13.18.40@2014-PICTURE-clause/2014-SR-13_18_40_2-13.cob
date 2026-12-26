@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-13
       *> rules: [2014-SR-13.18.40.2-13, SR-13.18.40.3-16,
-      *>    2002-SR-13.16.38.2-12]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *>    2002-SR-13.16.38.2-12, 1985-GR-VI.5.9.4-8]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the violation
+      *>    stands in the character-string"}
       *> control: 2014-SR-13_18_40_2-13-control
       *> source-format: fixed
       *>---

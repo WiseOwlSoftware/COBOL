@@ -10,7 +10,8 @@
   {"id": "second", "text": "the object in a later position corresponds to the subject of the same position (condition-2)", "observable": "yes", "restricts": "yes"},
   {"id": "subject-false", "text": "b) a condition object is allowed where the subject is the word FALSE", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "a) the operands of a THROUGH range within a selection object that are no valid operands for comparison to the subject are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "evaluate-truth-word-against-truth-word", "text": "b. the words TRUE or FALSE as a selection object correspond to the words TRUE or FALSE in the set of selection subjects", "observable": "yes", "restricts": "no"}],
+  {"id": "evaluate-truth-word-against-truth-word", "text": "b. the words TRUE or FALSE as a selection object correspond to the words TRUE or FALSE in the set of selection subjects", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate-value-object-against-condition-85", "text": "a. an identifier or a literal within a selection object must be a valid operand for comparison to the corresponding subject, where that subject is a condition or the word TRUE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subject-false"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},
@@ -24,9 +25,11 @@
   {"test": "evaluate-true-object-against-identifier-ok", "test-digest": "ca4278d7eaa9b551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5481_literal_subject_literal_object_85", "test-digest": "b6ae4a130ce5a84a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb842_evaluate_condition_subject", "test-digest": "273c2173662c0c32", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-condition-subject-item-object", "test-digest": "cf6e48f79e276829", "shows": ["evaluate-value-object-against-condition-85"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-item-subject-expression-object", "test-digest": "7bd37504f3601a87", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-item-subject-expression-object-control", "test-digest": "c77fc0300d2743d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-item-subject-false-object", "test-digest": "74f43d36af08cbac", "shows": ["false"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-item-subject-false-object-control", "test-digest": "09906bccd6e858f7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-noninteger-subject-and-item", "test-digest": "008404eddc8b73be", "shows": ["identifier"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-noninteger-subject-and-item-control", "test-digest": "44954dc65cd65521", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-evaluate-noninteger-subject-and-item-control", "test-digest": "44954dc65cd65521", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-true-subject-literal-object", "test-digest": "0bbb4a3ce98434c9", "shows": ["evaluate-value-object-against-condition-85"], "how": "read", "reader": "opus"}]}

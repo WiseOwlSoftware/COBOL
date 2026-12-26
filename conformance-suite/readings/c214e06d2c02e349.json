@@ -5,7 +5,8 @@
   {"id": "pairs", "text": "c) In format 3, the two corresponding operands for each separate pair", "observable": "yes", "restricts": "no"},
   {"id": "native-only", "text": "When native arithmetic is in effect: under standard arithmetic the composite is not limited", "observable": "yes", "restricts": "no"},
   {"id": "format-1-later-operand-alone", "text": "format 1: a later operand alone takes the composite over 31 digits", "observable": "yes", "restricts": "yes"},
-  {"id": "add-giving-later-sending-operand", "text": "b) in format 2 'all of the operands in the statement': a later operand before GIVING", "observable": "yes", "restricts": "yes"}],
+  {"id": "add-giving-later-sending-operand", "text": "b) in format 2 'all of the operands in the statement': a later operand before GIVING", "observable": "yes", "restricts": "yes"},
+  {"id": "add-second-giving-item-excluded", "text": "b) 'excluding the data items that follow the word GIVING': the second of them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["native-only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_2_2-1", "test-digest": "a298c274a3039b47", "shows": ["giving"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "add_composite_of_31_digits", "test-digest": "d68ebe9e956ec4ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "add_giving_composite_without_second_receiver", "test-digest": "19375e2cf2e3bc9e", "shows": ["add-second-giving-item-excluded"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function", "test-digest": "01737fc9ce503404", "shows": ["add-giving-later-sending-operand"], "how": "read", "reader": "opus"}]}

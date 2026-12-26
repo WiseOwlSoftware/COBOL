@@ -8,11 +8,15 @@
   {"id": "false-subject", "text": "a) subject FALSE, object a boolean expression of one character: a boolean condition", "observable": "yes", "restricts": "no"},
   {"id": "per-phrase", "text": "the classification is for a particular WHEN phrase: one subject is a condition for one phrase and a boolean expression for another", "observable": "yes", "restricts": "no"},
   {"id": "wide-object", "text": "a) an object of more than one boolean character is not reclassified under TRUE or FALSE: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "wide-subject", "text": "b) a subject of more than one boolean character is not reclassified for an object TRUE or FALSE: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "wide-subject", "text": "b) a subject of more than one boolean character is not reclassified for an object TRUE or FALSE: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-bit-object-against-condition", "text": "c) the selection subject is other than TRUE or FALSE, namely a condition, and the object is a boolean expression of one boolean character: it stays boolean-expression-2, a pair the table leaves blank", "observable": "yes", "restricts": "yes"},
+  {"id": "one-bit-subject-against-condition", "text": "d) the selection object is other than TRUE or FALSE, namely a condition, and the subject is a boolean expression of one boolean character: it stays boolean-expression-1, a pair the table leaves blank", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_13_3-6", "test-digest": "f3309542f1a413e8", "shows": ["true-subject", "true-object", "expression-object", "expression-subject", "false-subject", "per-phrase"], "how": "read", "reader": "opus"},
   {"test": "evaluate-boolean-object-against-false-subject", "test-digest": "677073f2edb99baa", "shows": ["wide-object"], "how": "read", "reader": "opus"},
   {"test": "evaluate-false-object-against-boolean-subject", "test-digest": "6f38dfc8fef9bbdd", "shows": ["wide-subject"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-one-position-object-against-condition", "test-digest": "8bfdd0a327c9646f", "shows": ["one-bit-object-against-condition"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-one-position-subject-against-condition", "test-digest": "77cbb3025b2c4a12", "shows": ["one-bit-subject-against-condition"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["true-subject", "true-object", "expression-subject"], "how": "read", "reader": "opus"},
   {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "opus"},
   {"test": "pb400_evaluate_boolean_sr6_pair", "test-digest": "49696169a3a470d6", "shows": ["true-subject", "true-object", "expression-subject"], "how": "read", "reader": "opus"}]}

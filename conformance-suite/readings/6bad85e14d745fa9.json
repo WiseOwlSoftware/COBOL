@@ -2,7 +2,8 @@
  "parts": [
   {"id": "own", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in its own entry, named without a subscript", "observable": "yes", "restricts": "yes", "open-at": ["SR-13.18.49.3-1"], "clause": "§2023:13.18.49.3 SR5", "quote": "The description of data-name-1 shall not contain an OCCURS clause", "reason": "for SAME AS that form breaks SR5 as well, whose row shows it"},
   {"id": "superior", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in the entry of a group that holds it", "observable": "yes", "restricts": "yes"},
-  {"id": "later-operand", "text": "where the format repeats data-name-1 (CONTROLS), a later operand is subject to an OCCURS clause and the first is not", "observable": "yes", "restricts": "yes", "open-at": ["SR-12.4.5.8.3-1", "SR-12.4.5.13.3-1", "SR-13.18.49.3-1"], "clause": "§2023:12.4.5.8.3 SR1", "quote": "Data-name-1 shall not be subject to any OCCURS clauses.", "reason": "FILE STATUS, RELATIVE KEY and SAME AS write data-name-1 once: only the CONTROL clause repeats it"}],
+  {"id": "later-operand", "text": "where the format repeats data-name-1 (CONTROLS), a later operand is subject to an OCCURS clause and the first is not", "observable": "yes", "restricts": "yes", "open-at": ["SR-12.4.5.8.3-1", "SR-12.4.5.13.3-1", "SR-13.18.49.3-1"], "clause": "§2023:12.4.5.8.3 SR1", "quote": "Data-name-1 shall not be subject to any OCCURS clauses.", "reason": "FILE STATUS, RELATIVE KEY and SAME AS write data-name-1 once: only the CONTROL clause repeats it"},
+  {"id": "control-below-an-occurs-group", "text": "CONTROL names an item, written without a subscript, whose group has the OCCURS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_5_13_3-1", "test-digest": "6e7bc4a151076899", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_8_3-1", "test-digest": "414520dec3c86f99", "shows": [], "how": "read", "reader": "opus"},
@@ -13,6 +14,7 @@
   {"test": "file-status-item-below-an-occurs-group", "test-digest": "fdae2e5a781e2128", "shows": ["superior"], "how": "read", "reader": "opus"},
   {"test": "g2023-file-status-occurs", "test-digest": "f0625f51135fa662", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "g2023-file-status-occurs-control", "test-digest": "3085d8840f6f6c3b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb177-control-occurs", "test-digest": "84293487cf7f605f", "shows": ["control-below-an-occurs-group"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["superior"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted-ok", "test-digest": "62458e0f3a5d747f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-relative-key-occurs", "test-digest": "9299e60e2875a44b", "shows": ["own"], "how": "read", "reader": "opus"},

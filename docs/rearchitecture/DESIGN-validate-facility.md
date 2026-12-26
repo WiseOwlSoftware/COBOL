@@ -299,7 +299,8 @@ OCCURS takes one status per occurrence (GR8).
   (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
-  format's connective pairing (SR29) COBOL2177. A container's entry with a WHEN phrase validated in a contained program is checked by the
+  format's connective pairing (SR29) COBOL2177. From COBOL-2023 no such entry stands below a group that has one (§2023:13.18.63.3 SR36,
+  SR13): `CheckGroupValueDeclarationsPass` asks it with the rule of the group-level initial value, COBOL1702. A container's entry with a WHEN phrase validated in a contained program is checked by the
   condition the container bound (section 4), the functions it activates included. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
   classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
   a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item

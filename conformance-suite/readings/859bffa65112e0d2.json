@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "nested", "text": "EXIT PROGRAM before another statement in a sequence nested in a sentence (a branch of an IF) is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "exit-program-as-last-statement", "text": "EXIT PROGRAM as the last statement after another imperative statement is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "exit-program-as-last-statement", "text": "EXIT PROGRAM as the last statement after another imperative statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program-sentence-goes-on", "text": "EXIT PROGRAM is the last statement of its sequence, but not of the sentence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_5_4_3-1", "test-digest": "e10125fddf557cba", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_4_3-1-ok", "test-digest": "ea617f97a2f1578b", "shows": ["exit-program-as-last-statement"], "how": "read", "reader": "opus"},
-  {"test": "r85-exit-program-not-last-in-an-if-branch", "test-digest": "4c903efccdb1d3f9", "shows": ["nested"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-exit-program-not-last-in-an-if-branch", "test-digest": "4c903efccdb1d3f9", "shows": ["nested"], "how": "read", "reader": "opus"},
+  {"test": "r85_exit_program_sentence_goes_on", "test-digest": "be9fbb8109dc26b7", "shows": ["exit-program-sentence-goes-on"], "how": "read", "reader": "opus"}]}

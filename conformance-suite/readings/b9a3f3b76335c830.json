@@ -9,7 +9,8 @@
   {"id": "from", "text": "the rule reaches identifier-6, after CONVERTING", "observable": "yes", "restricts": "yes"},
   {"id": "formats-2-and-3", "text": "ALL FORMATS: Identifier-3, ... , identifier-n (identifier-3 and identifier-5 of a REPLACING phrase) (formats 2 and 3)", "observable": "yes", "restricts": "yes"},
   {"id": "later-operand-tallying", "text": "a later operand of one ALL in the TALLYING phrase that is computational is refused, the first complying", "observable": "yes", "restricts": "yes"},
-  {"id": "later-pair-replacing", "text": "identifier-5 of a later pair of one ALL in the REPLACING phrase that is computational is refused, the first pair complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-pair-replacing", "text": "identifier-5 of a later pair of one ALL in the REPLACING phrase that is computational is refused, the first pair complying", "observable": "yes", "restricts": "yes"},
+  {"id": "inspect-operands-explicit-usage-display-85", "text": "identifier-3 to identifier-n described explicitly as USAGE IS DISPLAY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-2-refmod-group", "test-digest": "f19fe8a5ed5205c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_21_2-2", "test-digest": "fa2e33e07176ca2a", "shows": ["elementary"], "how": "read", "reader": "opus"},
@@ -26,4 +27,5 @@
   {"test": "inspect-replacing-second-pair-computational", "test-digest": "23b89586db9b70d5", "shows": ["by", "formats-2-and-3", "later-pair-replacing"], "how": "read", "reader": "opus"},
   {"test": "inspect-tallying-for-computational-item", "test-digest": "cf0ef22fd58d4a85", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-tallying-for-computational-item-control", "test-digest": "c296373cf8b0c768", "shows": ["display"], "how": "read", "reader": "opus"},
-  {"test": "inspect-tallying-second-operand-computational", "test-digest": "28f90ad4dd4bfc4e", "shows": ["usage", "later-operand-tallying"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-tallying-second-operand-computational", "test-digest": "28f90ad4dd4bfc4e", "shows": ["usage", "later-operand-tallying"], "how": "read", "reader": "opus"},
+  {"test": "inspect_operands_described_usage_display_85", "test-digest": "6a755cdc1c515b00", "shows": ["inspect-operands-explicit-usage-display-85"], "how": "read", "reader": "opus"}]}

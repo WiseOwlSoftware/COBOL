@@ -2,7 +2,8 @@
  "parts": [
   {"id": "plus-place", "text": "The symbol '+' only as the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
   {"id": "minus-place", "text": "The symbol '-' only as the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
-  {"id": "phrase-order", "text": "the first occurrence of the EDITING phrase shall be for the leftmost symbol and the second for the rightmost", "observable": "yes", "restricts": "yes"}],
+  {"id": "phrase-order", "text": "the first occurrence of the EDITING phrase shall be for the leftmost symbol and the second for the rightmost", "observable": "yes", "restricts": "yes"},
+  {"id": "extended-sign-symbol-not-at-end", "text": "two extended editing sign control symbols are specified and the second is not for the rightmost symbol in character-string-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_40_3-36", "test-digest": "0b4124eb3a9fcf53", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-minus-in-the-middle", "test-digest": "d144e72e1d493d7d", "shows": ["minus-place"], "how": "read", "reader": "opus"},
-  {"test": "picture-minus-in-the-middle-control", "test-digest": "34b9d6c976762fd3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "picture-minus-in-the-middle-control", "test-digest": "34b9d6c976762fd3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-second-extended-sign-before-currency", "test-digest": "b0f22de46723b0ba", "shows": ["extended-sign-symbol-not-at-end"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,12 @@
   {"id": "own-program", "text": "the program-name of the program itself", "observable": "yes", "restricts": "no"},
   {"id": "containing-program", "text": "the program-name of a program that contains it", "observable": "yes", "restricts": "no"},
   {"id": "repository", "text": "a program-prototype-name of the REPOSITORY paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "undeclared", "text": "a name that is neither is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "undeclared", "text": "a name that is neither is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "call-indirectly-containing-program", "text": "\"the program-name of a containing program definition\" that contains the source element indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_7-p1", "test-digest": "925d59f20c94c6a6", "shows": ["undeclared"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_7-p1-control", "test-digest": "b0333e5a73419214", "shows": ["repository"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_7-p1-legal", "test-digest": "e1a557aedb4317d0", "shows": ["containing-program"], "how": "read", "reader": "opus"},
+  {"test": "call_of_the_indirectly_containing_program", "test-digest": "bbeddfcf4dcdca15", "shows": ["call-indirectly-containing-program"], "how": "read", "reader": "opus"},
   {"test": "pb3227_contained_own_name_shares_storage", "test-digest": "0d955d23337b1b90", "shows": ["own-program"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["repository"], "how": "read", "reader": "opus"}]}

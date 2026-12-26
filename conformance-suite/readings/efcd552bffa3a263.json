@@ -9,7 +9,8 @@
   {"id": "level-01", "text": "a level 01 data item is allowed", "observable": "yes", "restricts": "no"},
   {"id": "level-77", "text": "a level 77 data item is allowed", "observable": "yes", "restricts": "no"},
   {"id": "elementary", "text": "an elementary data item is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "each of the operands: the first complies and the second does not", "observable": "yes", "restricts": "yes"}],
+  {"id": "each", "text": "each of the operands: the first complies and the second does not", "observable": "yes", "restricts": "yes"},
+  {"id": "call-content-group-level-05", "text": "each of the operands in the USING phrase: a BY CONTENT operand that is a group of level 05", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_7_1-p1", "test-digest": "51f2ca2bcaeab25b", "shows": ["working-storage", "level-77"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3", "test-digest": "5fe2e2ead853fc5c", "shows": ["level", "each"], "how": "read", "reader": "opus"},
@@ -17,6 +18,7 @@
   {"test": "1985-SR-X_5_2_3-3-refmod", "test-digest": "8b09f889ff1f0192", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3-renames", "test-digest": "38a8f889fcc8b1e9", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3-renames-ok", "test-digest": "7ad0390664539c44", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
+  {"test": "call-85-by-content-group-of-level-05", "test-digest": "1d9e1d1a9e63bb65", "shows": ["call-content-group-level-05"], "how": "read", "reader": "opus"},
   {"test": "call-85-using-report-section-item", "test-digest": "af627083ed69c594", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "call-85-using-report-section-item-ok", "test-digest": "1c6960e8d11f2add", "shows": ["working-storage", "level-01"], "how": "read", "reader": "opus"},
   {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},

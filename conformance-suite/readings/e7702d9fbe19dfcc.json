@@ -1,9 +1,11 @@
 {"rule-digest": "e7702d9fbe19dfcc",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "not-prototype", "text": "a name that the REPOSITORY paragraph specifies, but as something other than a program prototype (a class), is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-prototype", "text": "a name that the REPOSITORY paragraph specifies, but as something other than a program prototype (a class), is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "address-of-prototype-not-in-repository", "text": "ADDRESS OF PROGRAM names a program prototype of the compilation group that the REPOSITORY paragraph does not specify", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "address-of-program-class-name", "test-digest": "ea2e6f54eec8bdf7", "shows": ["not-prototype"], "how": "read", "reader": "opus"},
+  {"test": "address-of-prototype-not-in-repository", "test-digest": "4cd8bf81882545d9", "shows": ["address-of-prototype-not-in-repository"], "how": "read", "reader": "opus"},
   {"test": "cancel-class-name", "test-digest": "31cc3927e6814271", "shows": ["not-prototype"], "how": "read", "reader": "opus"},
   {"test": "l1c23-program-address-prototype-not-in-repository", "test-digest": "78df4b1312925ced", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb237-cancel-prototype-undeclared", "test-digest": "8daad86371b141b3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

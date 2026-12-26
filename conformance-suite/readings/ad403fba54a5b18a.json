@@ -2,10 +2,12 @@
  "parts": [
   {"id": "window", "text": "argument-2 plus argument-3 ends the 100-year window holding the year of argument-1", "observable": "yes", "restricts": "no"},
   {"id": "arg2", "text": "argument-2, another number than the 50 of its default, moves the window", "observable": "yes", "restricts": "no"},
-  {"id": "arg3", "text": "argument-3 is the year of execution", "observable": "yes", "restricts": "no"}],
+  {"id": "arg3", "text": "argument-3 is the year of execution", "observable": "yes", "restricts": "no"},
+  {"id": "year-to-yyyy-two-arguments-window", "text": "Argument-2, when added to the year at the time of execution, defines the ending year of the interval: argument-2 other than 50 with argument-3 omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_81-p1", "test-digest": "20c82b59fc0c8fb9", "shows": ["window", "arg3"], "how": "read", "reader": "opus"},
   {"test": "AR-15_100_3-3", "test-digest": "be48ac05159a23ce", "shows": ["window"], "how": "read", "reader": "opus"},
   {"test": "RV-15_100_4-1", "test-digest": "2d5d029559734edf", "shows": ["window", "arg2", "arg3"], "how": "read", "reader": "opus"},
   {"test": "RV-15_100_4-2", "test-digest": "c576b3648ab31bab", "shows": ["window", "arg2", "arg3"], "how": "read", "reader": "opus"},
-  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": ["window", "arg2", "arg3"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": ["window", "arg2", "arg3"], "how": "read", "reader": "opus"},
+  {"test": "year_to_yyyy_two_arguments_window", "test-digest": "cbc09e4021a0d104", "shows": ["year-to-yyyy-two-arguments-window"], "how": "read", "reader": "opus"}]}

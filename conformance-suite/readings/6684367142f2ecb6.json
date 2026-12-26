@@ -3,7 +3,8 @@
   {"id": "space-before", "text": "a space precedes each reserved word of the relational operator", "observable": "yes", "restricts": "yes"},
   {"id": "space-after", "text": "a space follows each reserved word of the relational operator", "observable": "yes", "restricts": "yes"},
   {"id": "one-operator", "text": "NOT and the next key word or relation character are one operator", "observable": "yes", "restricts": "no"},
-  {"id": "equivalent", "text": "NOT GREATER is LESS OR EQUAL, NOT LESS is GREATER OR EQUAL", "observable": "yes", "restricts": "no"}],
+  {"id": "equivalent", "text": "NOT GREATER is LESS OR EQUAL, NOT LESS is GREATER OR EQUAL", "observable": "yes", "restricts": "no"},
+  {"id": "relational-operator-later-word-spacing", "text": "a space must follow EACH reserved word comprising the operator: a later word (TO, THAN) without its space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["one-operator", "equivalent"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-paren-85", "test-digest": "aef93266c2f3ab0c", "shows": ["space-after"], "how": "read", "reader": "opus"},
@@ -11,5 +12,6 @@
   {"test": "pb5924-rel-op-spaced-85", "test-digest": "8476b8bde1cef7ad", "shows": ["one-operator"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-unspaced-85", "test-digest": "77301c0a3d6d0b2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-unspaced-85-control", "test-digest": "6e85cec5a1ee2c71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5989-relop-or-equal-word-refused-85", "test-digest": "28bc261296186d1a", "shows": ["relational-operator-later-word-spacing"], "how": "read", "reader": "opus"},
   {"test": "r85-relational-operator-after-a-parenthesis", "test-digest": "54e1b84ede852801", "shows": ["space-before"], "how": "read", "reader": "opus"},
   {"test": "r85-relational-operator-after-a-parenthesis-control", "test-digest": "14b1a27a7d345a84", "shows": [], "how": "read", "reader": "opus"}]}

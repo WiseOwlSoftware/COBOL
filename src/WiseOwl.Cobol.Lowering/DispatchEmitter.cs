@@ -241,7 +241,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             }
             if (owner is not null) dispatchState.RestoreF3Region(f3saved);
             dispatchState.HandlerOwner = null;
-            body[0] = b.Commented(body[0], paraName.Length == 0 ? "(sentences without a paragraph-name)" : paraName, CommentPlacement.OwnLine);
+            string caption = bound.Paragraphs[i].EndsSection ? "(the unnamed empty paragraph at the end of the section, ISO §2023:14.9.14.4 GR7)"
+                : paraName.Length == 0 ? "(sentences without a paragraph-name)" : paraName;
+            body[0] = b.Commented(body[0], caption, CommentPlacement.OwnLine);
             return b.Section([i], b.Block([.. body]));
         }
 

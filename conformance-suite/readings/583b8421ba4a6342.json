@@ -4,10 +4,12 @@
   {"id": "message-tag", "text": "of class message-tag", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "strongly-typed", "text": "a strongly-typed group item", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "or an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "or an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-program-pointer-target", "text": "data-name-2 of class pointer, the second kind of member: a program-pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "message-tag-refused-redefines-target", "test-digest": "f4f7a9f8cba35223", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb1282-redefines-in-strong-typedef", "test-digest": "5a15bf725038e94a", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb179-redefines-pointer-target", "test-digest": "4b984102ba2eccd4", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "redefines-over-an-object-reference", "test-digest": "c1536f112ff5f5c1", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "redefines-program-pointer-target", "test-digest": "58443b61571fa455", "shows": ["redefines-program-pointer-target"], "how": "read", "reader": "opus"},
   {"test": "redefines-strongly-typed-target", "test-digest": "63d575cb82577474", "shows": ["strongly-typed"], "how": "read", "reader": "opus"}]}

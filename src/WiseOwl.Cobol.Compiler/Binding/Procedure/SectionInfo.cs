@@ -57,6 +57,17 @@ internal sealed class SectionInfo(string name, int startPc, int headerLine, bool
     /// PERMANENTLY empty for a zero-paragraph section.</summary>
     public PcRange Range { get; private set; } = PcRange.EmptyAt(startPc);
 
+    /// <summary>The pc of §2023:14.9.14.4 GR7's "unnamed empty paragraph immediately following the last paragraph of the current
+    /// section", where an EXIT SECTION of this section transfers control; null when the section has no such statement, and so
+    /// no use for the paragraph. It is the LAST pc of <see cref="Range"/>, because the return mechanisms of the SECTION come after it
+    /// (its PERFORM, a SORT, MERGE or USE procedure that ends with it), and it is no part of the range of the section's last
+    /// NAMED paragraph, whose own return mechanism comes before it.</summary>
+    public int? EndParagraphPc { get; private set; }
+
+    /// <summary>Record that <paramref name="pc"/>, the last pc of the section, is its <see cref="EndParagraphPc"/> (the one writer,
+    /// <c>ProcedureTableBuilder.CollectSectionBody</c>).</summary>
+    public void EndWithUnnamedParagraph(int pc) => EndParagraphPc = pc;
+
     public int StartPc => Range.Start;
     public int EndPc => Range.End;
     /// <summary>Close the section at the LAST pc its paragraph collection reached. A section that collected

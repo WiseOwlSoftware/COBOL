@@ -4,7 +4,8 @@
   {"id": "renames-record", "text": "RENAMES in a record description entry of the file", "observable": "yes", "restricts": "yes"},
   {"id": "redefines-from", "text": "REDEFINES in the entry of the FROM identifier of a REWRITE or WRITE", "observable": "yes", "restricts": "yes"},
   {"id": "renames-from", "text": "RENAMES in the entry of the FROM identifier of a REWRITE or WRITE", "observable": "yes", "restricts": "yes"},
-  {"id": "without-format", "text": "REDEFINES and RENAMES in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "without-format", "text": "REDEFINES and RENAMES in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "from-renames-without-format", "text": "FROM names an item with the RENAMES (or REDEFINES) clause and the file description entry that the WRITE references has no FORMAT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_22_2-2", "test-digest": "918e2a011dd4d107", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_24_3-2", "test-digest": "74a5f0beef6fb1d0", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "c13r-format-renames-in-record-flagged", "test-digest": "eefd722f0a620099", "shows": ["renames-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-rewrite-from-flagged", "test-digest": "b365cc68e9598336", "shows": ["renames-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-write-from-flagged", "test-digest": "3bf06a94aad0d828", "shows": ["renames-from"], "how": "read", "reader": "opus"},
+  {"test": "from_a_renaming_or_redefinition_without_format", "test-digest": "55b082ca550d9c22", "shows": ["from-renames-without-format"], "how": "read", "reader": "opus"},
   {"test": "record_varying_size_without_redefinitions_and_renamings", "test-digest": "c2d224587244dc38", "shows": ["without-format"], "how": "read", "reader": "opus"}]}

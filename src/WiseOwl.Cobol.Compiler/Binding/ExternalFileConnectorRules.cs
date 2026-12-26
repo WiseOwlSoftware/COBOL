@@ -113,7 +113,7 @@ internal static class ExternalFileConnectorRules
                 if (f.Linage is { } lin)
                     foreach (var op in lin.Operands)
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Occurrence) is null)   // literal operands are exempt
-                            NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
+                            NotExternal(edition, externalName, f.ClauseOrDescriptionAt(op.At), "LINAGE", opName.Name,
                                 itemsShallBeExternal ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9",
                                     y2002: "§2002:13.3.4.3 GR2c.2", y2014: "§2014:13.4.4.3 GR2c.2"));
@@ -193,7 +193,7 @@ internal static class ExternalFileConnectorRules
         foreach (var f in conns.Skip(1))
         {
             if (f.Format == first.Format) continue;
-            using (edition.At(f.ClauseOrEntryAt(f.Format is null ? default : f.FormatAt)))
+            using (edition.At(f.ClauseOrDescriptionAt(f.Format is null ? default : f.FormatAt)))
                 edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
                     $"external file '{externalName}': this file description entry and the first one in the run unit that describes the file connector "
                     + $"differ in their FORMAT clause ({Describe(f.Format)} against {Describe(first.Format)}) — the entries of an external file connector "
@@ -216,7 +216,7 @@ internal static class ExternalFileConnectorRules
         {
             var first = sized[0];
             if (sizes == first.Sizes || DisagreeInARecord(first.File, f)) continue;
-            using (edition.At(f.RecordClause is { } clause ? f.ClauseOrEntryAt(clause.At) : f.EntryAt))
+            using (edition.At(f.ClauseOrDescriptionAt(f.RecordClause?.At ?? default)))
                 edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
                     $"external file '{externalName}': the records of this file description entry are {Shown(sizes!.Value)} and those of the first one in the run "
                     + $"unit that describes the file connector are {Shown(first.Sizes!.Value)} — the entries of an external file connector have the same smallest and "
@@ -249,7 +249,7 @@ internal static class ExternalFileConnectorRules
                 if (FileDescriptionIdentity.Of(f, rule) is not { } mine)
                 {
                     if (writer is { } w)
-                        using (edition.At(f.EntryAt))
+                        using (edition.At(f.DescriptionAt))
                             edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
                                 $"external file '{externalName}': this file description entry does not write {rule.Clause}, and another entry in the run unit "
                                 + $"that describes the file connector writes it (\"{w.Written}\") — every entry of an external file connector writes it if any does "
@@ -261,14 +261,14 @@ internal static class ExternalFileConnectorRules
                 if (earlier.Count == 0)
                 {
                     if (rule.Agree(mine.Value, mine.Value)) continue;
-                    using (edition.At(f.ClauseOrEntryAt(mine.At)))
+                    using (edition.At(f.ClauseOrDescriptionAt(mine.At)))
                         edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
                             $"external file '{externalName}': this file description entry specifies {rule.Clause} and its own record descriptions are not all the same length "
                             + $"(\"{mine.Written}\") — the entries of an external file connector agree in it ({EditionInfo.Designated(rule.Cite)})");
                     continue;
                 }
                 if (earlier.Where(e => !rule.Agree(e.Value.Value, mine.Value) && !IsRunTimeLinage(e.File, e.Value)).Select(e => (FdClauseValue?)e.Value).FirstOrDefault() is not { } first) continue;
-                using (edition.At(f.ClauseOrEntryAt(mine.At)))
+                using (edition.At(f.ClauseOrDescriptionAt(mine.At)))
                     edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
                         $"external file '{externalName}': this file description entry and an earlier one in the run unit that writes {rule.Clause} "
                         + $"differ in what they specify (\"{mine.Written}\" against \"{first.Written}\") — the entries of an external file connector agree "

@@ -7,10 +7,12 @@
   {"id": "argument", "text": "a SET statement shall be valid with the argument as the sending operand and an object reference described with the ACTIVE-CLASS phrase as the receiving operand", "observable": "yes", "restricts": "yes"},
   {"id": "factory", "text": "the presence or absence of the FACTORY phrase is the same as in the formal parameter", "observable": "yes", "restricts": "yes"},
   {"id": "formal-with-factory", "text": "the formal parameter has the FACTORY phrase and the argument has not", "observable": "yes", "restricts": "yes"},
-  {"id": "factory-both", "text": "the FACTORY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"}],
+  {"id": "factory-both", "text": "the FACTORY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "active-class-by-value-refused", "text": "argument passed by value (heading: by content or by value) for which the SET statement is not valid", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-14_8_2_3_3-1", "test-digest": "3508eb44b531e9d3", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "active-class-factory-formal-by-content-of-an-instance", "test-digest": "ec69868b0b199d90", "shows": ["formal-with-factory"], "how": "read", "reader": "opus"},
+  {"test": "active-class-formal-by-value-of-a-class-reference", "test-digest": "d2636792aaf2ce68", "shows": ["active-class-by-value-refused"], "how": "read", "reader": "opus"},
   {"test": "active_class_factory_formal_by_content", "test-digest": "c1f2c0b3939af77a", "shows": ["self", "factory-both"], "how": "read", "reader": "opus"},
   {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["super", "reference"], "how": "read", "reader": "opus"},
   {"test": "content-argument-without-factory-for-a-factory-formal", "test-digest": "782034bce7ea7cd6", "shows": ["formal-with-factory"], "how": "read", "reader": "opus"},

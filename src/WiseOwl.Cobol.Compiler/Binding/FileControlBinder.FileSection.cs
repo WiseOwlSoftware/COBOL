@@ -136,6 +136,7 @@ public sealed partial class FileControlBinder
                 continue;
             }
             file.HasFd = true;
+            file.DescriptionAt = Edition.Cursor;
             // The records' §2023:13.18.33.4 GR3 implicit redefinition is linked after TYPE and SAME AS composition, by
             // LinkImplicitRecordAreasPass: which records have a character window is not known before.
             foreach (var record in records) file.AddRecord(record);
@@ -232,6 +233,7 @@ public sealed partial class FileControlBinder
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry", sdFile, sdRecords)) continue;
             sdFile.HasFd = true;
+            sdFile.DescriptionAt = Edition.Cursor;
             sdFile.IsSortMerge = true;   // referenced only by SORT/MERGE/RELEASE/RETURN (§2023:13.4.6.3 SR3/SR4)
             // ⛔ The SD arm does NOT inherit §2023:13.4.5.3 SR3's permission to omit the record descriptions — that is a
             // FORMATS 1 AND 2 rule, and §2023:13.4.6.3 SR2 requires them here. A record-less SD would

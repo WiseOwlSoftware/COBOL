@@ -8,8 +8,10 @@
   {"id": "text-apart", "text": "excluding text-1 and text-2, which are no phrases of the directive: text-1 may stand in library text while the phrases stand in source text", "observable": "yes", "restricts": "no"},
   {"id": "two-libraries", "text": "all in the same library text: the phrases in two library texts are refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "ALL FORMATS: the rule holds for the EVALUATE TRUE directive (format 2) too", "observable": "yes", "restricts": "yes"},
-  {"id": "nested-evaluate-in-text-2", "text": "a nested EVALUATE directive specified in text-2 is considered a new EVALUATE directive", "observable": "yes", "restricts": "no"}],
+  {"id": "nested-evaluate-in-text-2", "text": "a nested EVALUATE directive specified in text-2 is considered a new EVALUATE directive", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate-copy-in-text-2", "text": "text-2 is not a phrase: library text in it is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-7_3_10_3-1", "test-digest": "822d9c4b1e979aef", "shows": ["evaluate-copy-in-text-2"], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-9", "test-digest": "74961f25f28c03aa", "shows": ["library", "nested", "text-apart"], "how": "read", "reader": "opus"},
   {"test": "evaluate-directive-in-two-library-texts", "test-digest": "fd89de457adb76e9", "shows": ["same", "two-libraries"], "how": "read", "reader": "opus"},
   {"test": "evaluate-directive-when-in-library-text", "test-digest": "90154ebe99ec4496", "shows": ["same-when"], "how": "read", "reader": "opus"},

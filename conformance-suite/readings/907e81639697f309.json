@@ -4,9 +4,11 @@
   {"id": "bytes", "text": "the digits make complete bytes", "observable": "yes", "restricts": "no"},
   {"id": "usage", "text": "display and national digit strings are taken", "observable": "yes", "restricts": "no"},
   {"id": "nonchar", "text": "a digit string of another usage is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"},
-  {"id": "small-letters", "text": "the letters a to f are hexadecimal digits, equivalent to A to F", "observable": "yes", "restricts": "no"}],
+  {"id": "small-letters", "text": "the letters a to f are hexadecimal digits, equivalent to A to F", "observable": "yes", "restricts": "no"},
+  {"id": "convert-hex-of-binary-usage", "text": "source-format HEX with an argument-1 whose usage is neither display nor national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "convert_incorrect_arguments", "test-digest": "22fcc5f5000b0457", "shows": ["digits", "bytes"], "how": "read", "reader": "opus"},
   {"test": "convert_small_hexadecimal_letters", "test-digest": "35322f4c13cc6f12", "shows": ["digits", "usage", "small-letters"], "how": "read", "reader": "opus"},
-  {"test": "pb7330_convert_hex_source_trimmed", "test-digest": "3cb35d0380791cb2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7330_convert_hex_source_trimmed", "test-digest": "3cb35d0380791cb2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7470-convert-hex-binary-usage", "test-digest": "5f579b482642a874", "shows": ["convert-hex-of-binary-usage"], "how": "read", "reader": "opus"}]}

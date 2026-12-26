@@ -16,7 +16,7 @@
   {"test": "evaluate-false-object-against-boolean-subject", "test-digest": "6f38dfc8fef9bbdd", "shows": ["refused-truth"], "how": "read", "reader": "opus"},
   {"test": "evaluate-false-object-against-identifier", "test-digest": "5dc7415e24fd4f8b", "shows": ["refused-truth"], "how": "read", "reader": "opus"},
   {"test": "evaluate-identifier-object-against-condition-subject", "test-digest": "d6eb4086c4d740fc", "shows": ["refused-value"], "how": "read", "reader": "opus"},
-  {"test": "evaluate-literal-object-against-literal-subject", "test-digest": "7f7c57d7fc0a6d08", "shows": ["refused-kind"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-literal-object-against-literal-subject", "test-digest": "3da9ca839d939eb3", "shows": ["refused-kind"], "how": "read", "reader": "opus"},
   {"test": "evaluate-literal-object-against-true-subject", "test-digest": "29a0becc6e109375", "shows": ["refused-value"], "how": "read", "reader": "opus"},
   {"test": "evaluate-range-object-against-boolean-subject", "test-digest": "f3b81c480cc339ca", "shows": ["refused-kind"], "how": "read", "reader": "opus"},
   {"test": "evaluate-range-object-against-true-subject", "test-digest": "b6a245b6cc7872cc", "shows": ["refused-value"], "how": "read", "reader": "opus"},

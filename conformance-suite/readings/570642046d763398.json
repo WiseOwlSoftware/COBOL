@@ -5,9 +5,11 @@
   {"id": "when-phrase", "text": "an OPEN of several files outside imperative-statement-1, in the WHEN phrase, is permitted", "observable": "yes", "restricts": "no"},
   {"id": "other-in-line-perform", "text": "an OPEN of several files in an in-line PERFORM that is not exception-checking is permitted", "observable": "yes", "restricts": "no"},
   {"id": "two-groups", "text": "one file-name in each of two groups of the statement is more than once", "observable": "yes", "restricts": "yes"},
-  {"id": "same-file", "text": "the same file-name twice is more than once", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-file", "text": "the same file-name twice is more than once", "observable": "yes", "restricts": "yes"},
+  {"id": "open-nested-in-exception-perform", "text": "an OPEN statement of two file-names in an IF statement of imperative-statement-1 of an exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "open-file-twice-in-exception-checking-perform", "test-digest": "524cda0d6c6aba71", "shows": ["two-groups", "same-file"], "how": "read", "reader": "opus"},
+  {"test": "open-two-files-nested-in-exception-perform", "test-digest": "469de8a135843168", "shows": ["open-nested-in-exception-perform"], "how": "read", "reader": "opus"},
   {"test": "open-two-groups-in-exception-checking-perform", "test-digest": "5fadd96d091c6f87", "shows": ["several-files", "two-groups"], "how": "read", "reader": "opus"},
   {"test": "open_two_files_in_an_inline_perform", "test-digest": "dd298147b20c85bc", "shows": ["other-in-line-perform"], "how": "read", "reader": "opus"},
   {"test": "pb330-open-multi-file-imp1", "test-digest": "832e1afde5e23195", "shows": ["several-files"], "how": "read", "reader": "opus"},

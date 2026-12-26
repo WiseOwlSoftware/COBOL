@@ -12,7 +12,8 @@
   {"id": "expression-operand", "text": "an arithmetic expression that has a data item among its operands is refused as a subscript or a leftmost position", "observable": "yes", "restricts": "yes"},
   {"id": "not-bit", "text": "the rule binds only an identifier-2 that is a bit data item: another one keeps a variable subscript or position BY REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "bit-item-literal-subscripts-aligned", "text": "a bit item with literal subscripts, aligned on a byte boundary, is accepted BY REFERENCE", "observable": "yes", "restricts": "no"},
-  {"id": "call-using-bit-described-unaligned", "text": "identifier-2 without reference modification whose description leaves it unaligned (it follows a bit item in its byte) is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "call-using-bit-described-unaligned", "text": "identifier-2 without reference modification whose description leaves it unaligned (it follows a bit item in its byte) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "call-bit-item-described-unaligned", "text": "identifier-2, a bit data item passed by reference, is described such that it is not aligned on a byte boundary (no reference modification)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-6", "test-digest": "ee045147730b34b8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "call-bit-position-expression-with-a-data-item", "test-digest": "e93e5afe49a7705c", "shows": ["position", "expression-operand"], "how": "read", "reader": "opus"},

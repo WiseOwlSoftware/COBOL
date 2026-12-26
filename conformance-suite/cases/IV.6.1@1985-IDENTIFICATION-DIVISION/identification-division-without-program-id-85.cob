@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: identification-division-without-program-id-85
-      *> rules: [1985-SR-IV.6.1.2-p1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-IV.6.1.2-p1, 1985-GR-VI.3.2-p1]
+      *> flag: {kind: syntax, at: [85], why: "the paragraph is absent
+      *>    from the source text"}
       *> control: identification-division-without-program-id-85-control
       *> source-format: fixed
       *>---

@@ -1,10 +1,12 @@
 {"rule-digest": "c176b9b773665df9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "random-read-length-conflict-04", "text": "a random READ statement is successfully executed but the physical record is shorter or longer than the file allows: 04", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_4_4-18", "test-digest": "ef0caa4ac15448a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_01", "test-digest": "d03b313ea979b956", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf25_01", "test-digest": "b359fdfa05f30912", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "random_read_record_shorter_or_longer_04", "test-digest": "a3d9371629ed348d", "shows": ["random-read-length-conflict-04"], "how": "read", "reader": "opus"},
   {"test": "record_length_conflict_status_04", "test-digest": "251a85f0c50975c8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

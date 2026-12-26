@@ -4,9 +4,11 @@
   {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"},
   {"id": "other-source-element", "text": "In the same source element: another source element may repeat the name", "observable": "yes", "restricts": "no"},
   {"id": "file-and-record", "text": "any other entry: a file description entry and a data description entry have the same externalized name", "observable": "yes", "restricts": "yes"},
-  {"id": "as-and-data-name", "text": "the AS literal of one entry is the data-name of another entry without AS", "observable": "yes", "restricts": "yes"}],
+  {"id": "as-and-data-name", "text": "the AS literal of one entry is the data-name of another entry without AS", "observable": "yes", "restricts": "yes"},
+  {"id": "two-external-files-one-name", "text": "the subject and the other entry that includes the EXTERNAL clause are both file description entries", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-2", "test-digest": "ea531c67813d3f58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_22_2-2", "test-digest": "5d42d15739a415a5", "shows": ["two-external-files-one-name"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_22_2-2-2", "test-digest": "f4940b8b51830431", "shows": ["rule", "as-name", "file-and-record"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_22_2-2-2-control", "test-digest": "3d3ae123d49c5922", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": [], "how": "read", "reader": "opus"},

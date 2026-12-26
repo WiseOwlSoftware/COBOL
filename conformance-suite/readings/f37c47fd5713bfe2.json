@@ -1,8 +1,10 @@
 {"rule-digest": "f37c47fd5713bfe2",
  "parts": [
   {"id": "valid", "text": "what the SET statement in the activated element accepts conforms", "observable": "yes", "restricts": "no"},
-  {"id": "not-valid", "text": "what it does not accept does not conform", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-valid", "text": "what it does not accept does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "invoke-returning-set-not-valid", "text": "the activated element is a method: a returning item without ACTIVE-CLASS whose SET into the item of the INVOKE is not valid", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-1", "test-digest": "cca76da0322c0edf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-superclass-to-a-subclass-item", "test-digest": "f4973af619ee39e2", "shows": ["invoke-returning-set-not-valid"], "how": "read", "reader": "opus"},
   {"test": "pb1164_call_returning_set_rule", "test-digest": "7297e566ab42404a", "shows": ["valid"], "how": "read", "reader": "sonnet"},
   {"test": "returning-superclass-to-a-subclass-item", "test-digest": "fb5d33f94d4a0188", "shows": ["not-valid"], "how": "read", "reader": "sonnet"}]}

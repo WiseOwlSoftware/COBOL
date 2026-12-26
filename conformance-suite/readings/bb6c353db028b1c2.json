@@ -1,6 +1,8 @@
 {"rule-digest": "bb6c353db028b1c2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "end-class-names-another-class", "text": "the end marker names the class of another CLASS-ID paragraph, not of the corresponding one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-10_7_2-4", "test-digest": "64ac3a5f8eb27e9c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "end-class-name-of-a-later-class", "test-digest": "dde5d9d6a77ada35", "shows": ["end-class-names-another-class"], "how": "read", "reader": "opus"},
   {"test": "g2002-end-class-other-name", "test-digest": "c66690bc8e360a80", "shows": ["rule"], "how": "read", "reader": "opus"}]}

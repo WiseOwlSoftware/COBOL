@@ -5,7 +5,8 @@
   {"id": "part", "text": "the subject redefined in part", "observable": "yes", "restricts": "yes"},
   {"id": "implicit-first", "text": "the strongly-typed record is the first of the file and a later record redefines it implicitly", "observable": "yes", "restricts": "yes"},
   {"id": "accepted-weakly-typed-record-implicitly", "text": "accepted: a weakly typed record implicitly redefined by the next record of its file", "observable": "yes", "restricts": "no"},
-  {"id": "accepted-weakly-typed-group-explicitly", "text": "accepted: a weakly typed group explicitly redefined", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-weakly-typed-group-explicitly", "text": "accepted: a weakly typed group explicitly redefined", "observable": "yes", "restricts": "no"},
+  {"id": "strong-record-same-record-area", "text": "the subject implicitly redefined by a SAME RECORD AREA clause (2023 12.4.6.4.4 GR2: \"equivalent to an implicit redefinition\")", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_55_2-4-legal", "test-digest": "990e6322416613aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_57_3-4", "test-digest": "e7c81dd6ef11a8bc", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "redefines_weakly_typed_target", "test-digest": "43cac1922641c89b", "shows": ["accepted-weakly-typed-group-explicitly"], "how": "read", "reader": "opus"},
   {"test": "type-first-record-of-a-file-weak", "test-digest": "f491a80bd3ec2495", "shows": ["accepted-weakly-typed-record-implicitly"], "how": "read", "reader": "opus"},
   {"test": "type-strong-first-record-of-a-file-redefined", "test-digest": "0cca9b076ffaba8a", "shows": ["implicit", "implicit-first"], "how": "read", "reader": "opus"},
+  {"test": "type-strong-record-in-same-record-area", "test-digest": "0369ca9861140fc9", "shows": ["strong-record-same-record-area"], "how": "read", "reader": "opus"},
   {"test": "type-strong-redefined-in-part-flagged", "test-digest": "1aedc1b1eb87f461", "shows": ["explicit", "part"], "how": "read", "reader": "opus"}]}

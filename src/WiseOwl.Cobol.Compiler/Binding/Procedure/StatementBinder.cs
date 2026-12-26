@@ -425,7 +425,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                 sentences.Add(sentence.statement().Select(BindStatement).ToList());
             int lastLine = table.Paragraphs[i].Sentences
                 .SelectMany(s => s.statement()).LastOrDefault() is { } last ? Ctx.SourceLine(last) : 0;
-            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine));
+            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine, EndsSection: table.ParaSections[i]?.EndParagraphPc == i));
         }
         int handlerBase = bound.Count;
         bound.AddRange(table.F3Handlers);

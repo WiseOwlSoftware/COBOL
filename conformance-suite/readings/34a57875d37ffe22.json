@@ -3,9 +3,11 @@
   {"id": "sending", "text": "either the sending operand is a variable length group", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "the receiving operand is a variable length group", "observable": "yes", "restricts": "yes"},
   {"id": "compatible", "text": "shall be compatible, as described in 8.5.1.12, Variable-length groups", "observable": "yes", "restricts": "yes"},
-  {"id": "compatible-variable-length-returning-items", "text": "compatible variable-length returning items accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "compatible-variable-length-returning-items", "text": "compatible variable-length returning items accepted", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-returning-incompatible-variable-group", "text": "the sending and the receiving operand are variable-length groups that are not compatible, in the RETURNING phrase of an INVOKE statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "call_with_compatible_variable_length_groups", "test-digest": "bd67eb381129ad76", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke-returning-incompatible-variable-length-group", "test-digest": "fa2240a2a3eb0ef9", "shows": ["invoke-returning-incompatible-variable-group"], "how": "read", "reader": "opus"},
   {"test": "pb204-nested-returning-incompatible", "test-digest": "0b41b28faa314d73", "shows": ["compatible"], "how": "read", "reader": "opus"},
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb204_vlg_invoke", "test-digest": "110be75d9555670c", "shows": [], "how": "read", "reader": "opus"},

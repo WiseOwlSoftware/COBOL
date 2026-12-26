@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-14_8_2_1-p2
       *> rules: [SR-14.8.3.2-p2, 2014-SR-14.8.2.1-p2,
-      *>    2002-SR-14.7.2.1-p2, 2002-SR-14.7.2.1-p1]
+      *>    2002-SR-14.7.2.1-p2, 2002-SR-14.7.2.1-p1,
+      *>    2014-SR-14.8.2.1-p1, SR-14.8.3.2-p1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: strong14-returning-strong-type-legal
       *> source-format: fixed
@@ -11,8 +12,11 @@
       *> 2002 rules for group returning items state the same.) The
       *> operands are the returning item of the activated element and
       *> that of the CALL statement. The sending operand is strongly
-      *> typed and the receiving operand is not. Fails if the marked
-      *> line is accepted in silence.
+      *> typed and the receiving operand is not.
+      *> The paragraph before it lets an alphanumeric group and an item
+      *> of the same length conform when "neither of them is strongly
+      *> typed". F and B have one length, and F is strongly typed.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14STM.
        DATA DIVISION.

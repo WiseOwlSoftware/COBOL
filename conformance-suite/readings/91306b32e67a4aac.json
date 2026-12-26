@@ -18,7 +18,7 @@
   {"test": "set-active-class-factory-phrases-differ", "test-digest": "1ce089f3c4cc9851", "shows": ["factory-added"], "how": "read", "reader": "opus"},
   {"test": "set-active-class-to-self-of-the-factory", "test-digest": "e720238e48213f0f", "shows": ["self-in-factory"], "how": "read", "reader": "opus"},
   {"test": "set_active_class_with_agreeing_factory_phrases", "test-digest": "d89c5da99c4c2e9d", "shows": ["active-class", "active-class-factory", "self", "null"], "how": "read", "reader": "opus"},
-  {"test": "suite14-set-active-class-to-class", "test-digest": "0327810f5f3b142f", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "suite14-set-active-class-to-class", "test-digest": "b6bb5841693a4477", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14-set-active-class-to-interface", "test-digest": "d491127ea9fd2ba2", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14-set-active-class-to-universal", "test-digest": "ff2e92288352b372", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "suite14_set_active_class_control", "test-digest": "420a0848cad3a88b", "shows": ["active-class", "self", "null"], "how": "read", "reader": "opus"}]}

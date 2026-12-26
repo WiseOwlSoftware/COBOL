@@ -4,11 +4,13 @@
   {"id": "index-from", "text": "class index in the entry of the FROM identifier", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "class pointer", "observable": "yes", "restricts": "yes"},
-  {"id": "item-class-pointer-record-file", "text": "an item of class pointer in a record of a file without FORMAT is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "item-class-pointer-record-file", "text": "an item of class pointer in a record of a file without FORMAT is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "from-index-without-format", "text": "FROM names a group that holds an index data item and the file description entry that the WRITE references has no FORMAT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-format-index-item-in-record-flagged", "test-digest": "d01f7d6f458eb222", "shows": ["index-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-rewrite-from-flagged", "test-digest": "924a5b9a15bcb978", "shows": ["index-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-write-from-flagged", "test-digest": "d22e58a04eb248d3", "shows": ["index-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-object-item-in-record-flagged", "test-digest": "80bb9ac623149908", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-pointer-item-in-record-flagged", "test-digest": "b380aa8870a63a0c", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "from_group_with_index_item_without_format", "test-digest": "ed107f0162e27725", "shows": ["from-index-without-format"], "how": "read", "reader": "opus"},
   {"test": "usage_record_beside_data_pointer_written", "test-digest": "6878f182049bdae8", "shows": ["item-class-pointer-record-file"], "how": "read", "reader": "opus"}]}

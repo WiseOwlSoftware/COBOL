@@ -521,6 +521,16 @@ public sealed class FileModel
     public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrEntryAt(WiseOwl.Cobol.Editions.DiagnosticCursor clause) =>
         clause.IsSet ? clause : EntryAt;
 
+    /// <summary>The source position of the file description entry (FD) or sort-merge file description entry (SD), set with
+    /// <see cref="HasFd"/>: where a rule about that entry reports. The file control entry is another entry, in another
+    /// division, and is not at fault for what the description says or lacks (<see cref="EntryAt"/>).</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor DescriptionAt { get; set; }
+
+    /// <summary>The twin of <see cref="ClauseOrEntryAt"/> for a clause of the file description entry: the clause's own position,
+    /// else the description entry's.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrDescriptionAt(WiseOwl.Cobol.Editions.DiagnosticCursor clause) =>
+        clause.IsSet ? clause : DescriptionAt;
+
     /// <summary>The RECORD KEY clause's key name as written (ISO §2023:12.4.5.12) — data-name-1 with its IN/OF qualifiers
     /// (identically named key items under different areas of the record are legal and selected by qualification, ISO
     /// §2023:8.4.2.2; IX215A's three IX-FD3-KEY items), or record-key-name-1, unqualified, when <see cref="RecordKeySource"/> is

@@ -52,6 +52,11 @@ public readonly partial record struct EditionInfo
     /// group and a variable-length group excludes the first alone.</summary>
     public bool HasVariableLengthGroup => Year >= 2014;
 
+    /// <summary>Whether the VALUE clause of a content-validation entry follows the rule of a group-level VALUE clause, so that none stands below
+    /// a group that has one: from COBOL-2023, whose rules of format 5 list it (§2023:13.18.63.3 SR36, SR13). COBOL-2002 and COBOL-2014 state it
+    /// for formats 1 and 2 alone (§2002:13.16.61.2 SR11; §2014:13.18.63.2 SR12).</summary>
+    public bool ContentEntryTakesGroupValueRule => Year >= 2023;
+
     /// <summary>Whether no entry that contains an OCCURS clause may stand between the entry of a table and the entry of its key
     /// (§1985:VI.5.8.3 SR12). From COBOL-2002 the bar is on a group of the key's own hierarchy (§2002:F.2 item 84;
     /// §2023:13.18.38.3 SR4).</summary>

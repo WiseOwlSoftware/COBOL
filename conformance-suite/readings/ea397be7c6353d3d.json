@@ -4,9 +4,11 @@
   {"id": "interface", "text": "no inherited method prototype shall have the same name as the method prototype declared by this method definition", "observable": "yes", "restricts": "yes"},
   {"id": "method-another-name-without-override", "text": "a method of another name without OVERRIDE is accepted", "observable": "yes", "restricts": "no"},
   {"id": "class-indirect", "text": "a) no inherited method: the method of the same name is inherited from an indirect superclass", "observable": "yes", "restricts": "yes"},
-  {"id": "2002-class-method-other-signature", "text": "a) no inherited method shall have the same name, whatever its parameters and returning item are", "observable": "yes", "restricts": "yes"}],
+  {"id": "2002-class-method-other-signature", "text": "a) no inherited method shall have the same name, whatever its parameters and returning item are", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype-of-indirect-interface-redeclared", "text": "b) no inherited method prototype, one inherited through a middle interface", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-11_6_2-4", "test-digest": "d017715c4b7da2fa", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-11_6_2-4-legal", "test-digest": "f5498ccc12867416", "shows": ["method-another-name-without-override"], "how": "read", "reader": "opus"},
   {"test": "g2mid06-interface-prototype-same-name", "test-digest": "73772d7816c737df", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "interface-prototype-redeclares-an-indirectly-inherited", "test-digest": "6e29b68ef1d227d4", "shows": ["prototype-of-indirect-interface-redeclared"], "how": "read", "reader": "opus"},
   {"test": "method-of-an-indirect-superclass-without-override", "test-digest": "d37047edccc57466", "shows": ["class", "class-indirect"], "how": "read", "reader": "opus"}]}

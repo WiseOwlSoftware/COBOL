@@ -1,5 +1,9 @@
 {"rule-digest": "1d608eddc9edb463",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "conflict-with-indirectly-inherited-prototype", "text": "a given method-name is inherited from more than one interface, from one of them indirectly", "observable": "yes", "restricts": "yes"},
+  {"id": "third-inherited-prototype-conflicts", "text": "this interface conforms to all inherited interfaces, more than two", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "interface-inherits-a-conflicting-prototype-indirectly", "test-digest": "b7a7dc4cc7627d9b", "shows": ["conflict-with-indirectly-inherited-prototype"], "how": "read", "reader": "opus"},
+  {"test": "interface-inherits-a-third-prototype-that-conflicts", "test-digest": "81265f8dbc695ddc", "shows": ["third-inherited-prototype-conflicts"], "how": "read", "reader": "opus"},
   {"test": "pb1502-interface-inherits-prototypes-differ", "test-digest": "965dcca711d73593", "shows": ["rule"], "how": "read", "reader": "opus"}]}

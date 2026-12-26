@@ -3,11 +3,13 @@
   {"id": "rule", "text": "an entry at the level of the DEPENDING entry that follows it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "an entry subordinate to it may follow", "observable": "yes", "restricts": "no"},
   {"id": "entry-after-the-line", "text": "an entry that follows the line of the DEPENDING entry in the same report group is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "group-another-report-group-after", "text": "a group of another report group after the one holding the DEPENDING entry, accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "group-another-report-group-after", "text": "a group of another report group after the one holding the DEPENDING entry, accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-depending-subordinates-then-sibling", "text": "the entry with the DEPENDING phrase is followed by report group description entries subordinate to it and then, in the same report group, by one that is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_38_3-27", "test-digest": "ce623d9705b151eb", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-followed", "test-digest": "654962d9f79a81c0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-followed-control", "test-digest": "ee768eb5b0a949f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-report-depending-after-a-line", "test-digest": "e527aabb91a73ada", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-report-depending-entry-after-subordinates", "test-digest": "407b872c580d7503", "shows": ["report-depending-subordinates-then-sibling"], "how": "read", "reader": "opus"},
   {"test": "occurs-report-depending-followed-by-a-line", "test-digest": "01ed94751ebf7572", "shows": ["entry-after-the-line"], "how": "read", "reader": "opus"},
   {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["group-another-report-group-after"], "how": "read", "reader": "opus"}]}
