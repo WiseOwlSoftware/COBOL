@@ -50,7 +50,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 
     /// <summary>Each held value by its ordinal (<c>NumericRenderer.Hold</c>): the local its last step declared, the facts of the value, and whether the local pairs it with its
     /// run-time precision.</summary>
-    public Dictionary<int, (Local Local, NumShape Shape, bool WithPrecision)> HeldValues { get; } = [];
+    public Dictionary<int, (Local Local, NumCarrier Carrier, bool WithPrecision)> HeldValues { get; } = [];
 
     /// <summary>The held values whose operands are evaluated and whose operators are not (<see cref="HoldPart.Operands"/>), by their ordinals.</summary>
     public Dictionary<int, NumX> HeldOperands { get; } = [];
@@ -132,102 +132,39 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 }
 
 /// <summary>
-/// A rendered numeric expression: a C# <c>long</c>-valued expression holding the UNSCALED value, plus its fractional
-/// <see cref="Scale"/> (the implied decimal position). The pair lets the backend align scales (ISO §2023:8.8.1).
+/// A rendered numeric expression: the node that holds the value and what carries it (<see cref="NumCarrier"/>). A carrier with a scale holds the UNSCALED value, so the pair
+/// lets the backend align scales (ISO §2023:8.8.1).
 /// </summary>
-/// <param name="Dec">True when <see cref="Expr"/> is a STANDARD-DECIMAL intermediate (<c>CobolDec</c>-typed,
-/// §2023:8.8.1.5) — <see cref="Scale"/> is then meaningless (the SDIDI carries its own exponent).</param>
-/// <param name="Real">True when <see cref="Expr"/> is a C#-<c>double</c>-typed FLOATING-POINT intermediate (D16 —
-/// any expression with a float operand evaluates in IEEE binary64); <see cref="Scale"/> is 0 and unused. <c>Real</c>
-/// and <see cref="Dec"/> are mutually exclusive.</param>
-/// <param name="U">True when <see cref="Expr"/> is a <c>UInt128</c>-typed UNSIGNED-WIDE intermediate (kb/Work
-/// R10): a 16-byte unsigned COMP-5 item's field read, or a folded literal beyond <see cref="Int128.MaxValue"/>
-/// (the HIGHEST-ALGEBRAIC container bound, §2023:15.43.4 RV2). The VALUE paths (store, display, relation) keep the
-/// full [0, 2^128) range via the runtime's <c>UInt128</c> overloads; the ARITHMETIC paths funnel through
-/// <c>CobolNum.Widen</c> (loud beyond the documented Int128 intermediate — CONFORMANCE.md DOC-A.1-123), never a
-/// silent wrap. Mutually exclusive with <see cref="Dec"/> and <see cref="Real"/>.</param>
-/// <param name="Approximate">Only with <see cref="Real"/>: the binary64 is an implementor-defined APPROXIMATION the
-/// ENGINE produced — a floating-math function's returned value (§2023:15.4.1: "the characteristics and representation of
-/// the returned value are defined by the implementor"), a non-integer native power (§2023:8.8.1.3: under native arithmetic the method of evaluation is the implementor's) — and not the content
-/// of a floating-point data item or a floating-point carrier literal. The distinction is the lane's whole
-/// question: an operand "described with usage float-long" brings its expression into IEEE binary64
-/// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, numeric design D16 for the rest), but a returned value is described with no usage at all, so
-/// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
-/// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
-/// shortest-round-trip conversion (<c>CobolDec.FromApproximation</c>: an engine-produced approximation is not a float
-/// data item, whose own float→SDIDI conversion of §2023:8.8.1.5.1 is <c>CobolDec.FromBinary64</c>) instead of
-/// dragging <c>13.2</c> into binary64 (where it is 13.199999999999999 and a truncating store gives 17.1 for
-/// <c>13.2 + FUNCTION SQRT(16)</c>).</param>
-/// <param name="Digits">An UPPER BOUND on the decimal digits of the UNSCALED value of an exact (non-<see cref="Dec"/>,
-/// non-<see cref="Real"/>) operand, or 0 when it is not known. The bound is what lets the
-/// renderer decide at COMPILE time whether an operation on scaled <see cref="Int128"/> values can leave the
-/// carrier — a product of an N-digit and an M-digit unscaled value is below 10^(N+M) — and fall to the SDIDI,
-/// whose exponent is carried at run time, exactly where it can and never otherwise. Producers that know it set it
-/// (a field read: the PICTURE's digit count; a literal: its digit count; the exact additive, multiplicative and
-/// aligned results derived from those, and a nested quotient's from its operands' bounds); every other producer leaves
-/// it 0, and an operation on it then assumes the bound of the <see cref="Int128"/> that carries it, 39 digits
-/// (<c>PicInfo.CarrierDigitBound</c>).</param>
-/// <param name="Wide">True when <see cref="Expr"/> is a <c>CobolWide</c>-typed EXACT 256-bit intermediate of the NATIVE
-/// lane: the unscaled value at the compile-time <see cref="Scale"/>, with <see cref="Digits"/> its
-/// (always known, at most <c>CobolWide.MaxDigits</c>) magnitude bound. ⛔ IT NEVER LEAVES <c>NumericRenderer</c>: the
-/// renderer's public entries settle it — into the receiver's scale and mode at a final transfer, into the SDIDI
-/// otherwise (or the consumer opts in with <c>keepWide</c> and settles it itself) — so it is deliberately NOT a
-/// <see cref="NumXCarrier"/>, and <see cref="Carrier"/> throws on it. Mutually exclusive with <see cref="Dec"/>,
-/// <see cref="Real"/>, <see cref="U"/> and <see cref="Exact"/>.</param>
-/// <param name="Precision">The fraction digits the value's operands carry when they differ from <see cref="Scale"/> (a
-/// nested quotient's guard digits are not among them), or <c>null</c> when they are the scale; read through
-/// <see cref="FractionPrecision"/>. ⛔ For a <see cref="Dec"/> value (whose <see cref="Scale"/> is a placeholder 0)
-/// <c>null</c> means the precision is known only at RUN TIME (<see cref="RuntimePrecision"/>).</param>
+/// <param name="Carrier">The carrier <see cref="Node"/> is typed as.</param>
 /// <param name="WithPrecision">Only with <see cref="RuntimePrecision"/>: the SAME value as a C# expression of type
 /// <c>CobolDecWithPrecision</c>, the SDIDI value paired with the precision its operands carry, built for a nested
-/// quotient that reads it. It is an ALTERNATIVE spelling of <see cref="Expr"/>,
+/// quotient that reads it. It is an ALTERNATIVE spelling of <see cref="Node"/>,
 /// never an addition: a consumer emits exactly one of the two, so the operands are evaluated once either way, and a
-/// consumer that rewrites <see cref="Expr"/> drops it. <c>null</c> on a runtime-precision value means the precision is
+/// consumer that rewrites <see cref="Node"/> drops it. <c>null</c> on a runtime-precision value means the precision is
 /// the fraction digits the value is held at (<c>CobolDecWithPrecision.Own</c>: a NUMVAL value's written places, a power's
 /// or a function's result's).</param>
-/// <param name="Exact">True when <see cref="Expr"/> is a <c>CobolExact</c>-typed EXACT value of the NATIVE lane whose scale only
-/// the run time knows: the sum, difference or product of an exact wide intermediate and an SDIDI-carried operand
-/// (a function's SDIDI value, an approximation), a floating-point literal whose exponent places it past the <c>Int128</c> lane
-/// (<c>NumericLanes.LiteralLeavesScaledLane</c>), the nested quotient of such a pair, and every sum, difference,
-/// product, nested quotient and negation over one. It is exact on the 256-bit form at its run-time scale and the SDIDI past it
-/// (<c>CobolExact.Add</c>, <c>CobolExact.DivTruncated</c>). Like <see cref="Wide"/> it
-/// NEVER LEAVES <c>NumericRenderer</c> unsettled: the public entries settle it (<c>NumericRenderer.Settle</c>), a keepWide
-/// consumer settles it itself, and <see cref="Carrier"/> throws on it. <see cref="Scale"/> is a placeholder 0 and
-/// <see cref="Digits"/> 0; <see cref="Precision"/> is the compile-time precision when every operand's is known, and <c>null</c>
-/// when only the run time knows it (the value carries it: <c>CobolExact.ImageWithPrecision</c>). Mutually exclusive with
-/// <see cref="Dec"/>, <see cref="Real"/>, <see cref="U"/> and <see cref="Wide"/>.</param>
-internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false, bool Real = false, bool U = false,
-    bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, EmitExpr? WithPrecision = null,
-    bool Exact = false)
+internal readonly record struct NumX(EmitExpr Node, NumCarrier Carrier, EmitExpr? WithPrecision = null)
 {
+    /// <summary>An exact integer of the scaled lane at <paramref name="scale"/> whose digit bound is not known.</summary>
+    public NumX(EmitExpr node, int scale) : this(node, new ScaledCarrier(scale)) { }
 
+    /// <inheritdoc cref="NumCarrier.Scale"/>
+    public int Scale => Carrier.Scale;
 
-    /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
-    /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
+    /// <inheritdoc cref="NumCarrier.Digits"/>
+    public int Digits => Carrier.Digits;
+
+    /// <inheritdoc cref="NumCarrier.Precision"/>
+    public int? Precision => Carrier.Precision;
+
+    /// <inheritdoc cref="NumCarrier.FractionPrecision"/>
+    public int FractionPrecision => Carrier.FractionPrecision;
+
+    /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: one with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
     /// a function's result, and every operation over one. Its precision is NOT its placeholder scale 0: giving it 0 would make
     /// `IF FUNCTION NUMVAL ("0.000000000000001") / 2 > 0` truncate the quotient at 14 places, to zero.
     /// <see cref="FractionPrecision"/> refuses it; a nested quotient reads it through <see cref="WithPrecision"/>.</summary>
-    public bool RuntimePrecision => Dec && Precision is null;
-
-    /// <summary>⛔ THE FRACTION DIGITS THE VALUE'S OPERANDS CARRY, which is not always its <see cref="Scale"/>
-    /// (numeric design D2). A nested quotient on the scaled lane is carried at its operands' precision plus the guard
-    /// digits of <c>NumericRenderer.Divide</c>, and those guard digits are a property of the CARRIER, not of the value: the
-    /// next quotient derives its own working scale from this, never from <see cref="Scale"/>, or the guard digits
-    /// compound with the expression's depth (14, 28, 42 …) until a value of 1 leaves the Int128 carrier. <c>null</c> (every
-    /// value no quotient produced) means it IS the scale; the exact sum, product, negation and power of a value that
-    /// has one carry theirs (the larger, the sum, the same, the multiple), as their scales do. ⛔ A
-    /// <see cref="RuntimePrecision"/> value has no compile-time precision, and asking for one is a compiler defect.</summary>
-    public int FractionPrecision => Precision ?? (Dec || Exact
-        ? throw new InvalidOperationException("an SDIDI or run-time-scaled exact value's precision is known only at run time (NumX.RuntimePrecision)")
-        : Scale);
-
-    /// <summary>WHICH carrier <see cref="Expr"/> is typed as — the one question every total-over-carriers dispatch
-    /// (<c>IntrinsicRenderer.IntegerIntake</c>, the landings, the stores) asks, answered once from the mutually
-    /// exclusive flags. <see cref="NumXCarrier"/> is the enumeration a drift test walks to prove such a dispatch
-    /// accepts every carrier the renderer can produce.</summary>
-    public NumXCarrier Carrier => Wide || Exact ? throw new InvalidOperationException(
-            "an exact intermediate (NumX.Wide, NumX.Exact) is settled inside NumericRenderer and is not a carrier a consumer dispatches on (kb/Work PB1900, PB4575)")
-        : U ? NumXCarrier.UnsignedWide : Dec ? NumXCarrier.Sdidi : Real ? NumXCarrier.Binary64 : NumXCarrier.Scaled;
+    public bool RuntimePrecision => Carrier is SdidiCarrier { Precision: null };
 
     /// <summary>The value read from the local <paramref name="hold"/> keeps its node in. One carried with its operands' precision (<see cref="WithPrecision"/>) is kept as that pair.</summary>
     public NumX Held(EmitBuilder b, Func<EmitExpr, EmitExpr> hold)
@@ -236,24 +173,7 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
         var both = hold(pair);
         return this with { Node = NumNodes.Shared.DecWithPrecisionValue(both), WithPrecision = both };
     }
-
-    /// <summary>The value's facts without its node (<see cref="NumShape"/>).</summary>
-    public NumShape Shape => new(Scale, Dec, Real, U, Approximate, Digits, Wide, Precision, Exact);
 }
-
-/// <summary>⛔ THE FACTS OF A NUMERIC VALUE WITHOUT ITS NODE: the carrier flags, scale, digit bound and precision a <see cref="NumX"/> states, for a question asked of a value
-/// that is built elsewhere (a table(ALL) argument's element, read only inside the enumeration that binds its index vector) and for the one dispatch that states a read's
-/// facts beside the node it builds (<c>NumericRenderer.ReadOf</c>).</summary>
-internal readonly record struct NumShape(int Scale, bool Dec = false, bool Real = false, bool U = false, bool Approximate = false, int Digits = 0, bool Wide = false,
-    int? Precision = null, bool Exact = false)
-{
-    /// <summary>The value <paramref name="node"/> with these facts.</summary>
-    public NumX Of(EmitExpr node) => new(node, Scale, Dec, Real, U, Approximate, Digits, Wide, Precision, null, Exact);
-}
-
-/// <summary>The carriers a <see cref="NumX"/> expression can be typed as (see <see cref="NumX.Carrier"/>): the exact
-/// scaled <see cref="Int128"/>, the unsigned-wide <c>UInt128</c> lane, the <c>CobolDec</c> SDIDI, and binary64.</summary>
-internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }
 
 /// <summary>Small text utilities shared by every backend emitter: loud-failure guards, literal escaping, and the
 /// numeric-literal → unscaled-<c>long</c> conversions.</summary>
@@ -298,9 +218,9 @@ internal static class EmitText
         using var scope = k.B.Family(EmitFamily.NumericExpressions);
         if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
             // a floating-point literal's own text is a binary64 constant (the literal the source wrote, read exactly as C# reads it)
-            return new NumX(k.B.Constant(new PrimitiveType(Primitive.Double), double.Parse(text.Trim().TrimStart('+'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)), 0, Real: true);
+            return new NumX(k.B.Constant(new PrimitiveType(Primitive.Double), double.Parse(text.Trim().TrimStart('+'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)), new Binary64Carrier());
         var literal = k.IntLiteral(digits, out bool u);
-        return new NumX(literal, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
+        return new NumX(literal, NumCarrier.OfScaled(scale, unsignedWide: u, WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits)));
     }
 
     /// <summary>⛔ THE ONE carrier decision for an unscaled integer literal — the rendered C# text, the

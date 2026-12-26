@@ -222,25 +222,22 @@ public sealed class CobolTimingTests
     }
 
     /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (the
-    /// <c>IntegerIntake</c> sibling is <c>IntrinsicCarrierAgreementDriftTests</c>). The carrier list is NOT kept here:
-    /// <see cref="NumXCarrier"/> is the compiler's own enumeration, so a fifth carrier fails THIS test (the emitter
-    /// throws on a carrier it does not map) before a user meets it. Each carrier must reach the runtime overload of
+    /// <c>IntegerIntake</c> sibling is <c>IntrinsicCarrierAgreementDriftTests</c>). The carriers are
+    /// the compiler's own cases (<see cref="NumericCarrierOperands"/>), so a new one fails THIS test before a user meets it. Each carrier must reach the runtime overload of
     /// its own domain, and none may be narrowed by the emitter.</summary>
     [Fact]
     public void ContinueAfterCall_IsTotalOverTheNumXCarriers_AndNarrowsNothing()
     {
-        foreach (var carrier in Enum.GetValues<NumXCarrier>())
+        foreach (var x in NumericCarrierOperands.Settled)
         {
-            var x = Operand(carrier switch { NumXCarrier.Scaled => "e", NumXCarrier.UnsignedWide => "u", NumXCarrier.Sdidi => "d", _ => "r" }, carrier is NumXCarrier.Scaled or NumXCarrier.UnsignedWide ? 2 : 0, carrier);
-            Assert.Equal(carrier, x.Carrier);
             var call = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.Call>(NumericRenderer.ContinueAfterNode(x, checkLessThanZero: false));
             var method = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.MethodRef>(call.Target);
             Assert.Equal("ContinueAfter", method.Name);
-            WiseOwl.Cobol.Lowering.Tree.EmitType domain = carrier switch
+            WiseOwl.Cobol.Lowering.Tree.EmitType domain = x.Carrier switch
             {
-                NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int128),
-                NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
-                NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
+                ScaledCarrier => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int128),
+                UnsignedWideCarrier => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
+                SdidiCarrier => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
                 _ => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
             };
             Assert.Equal(domain, method.ParameterTypes[0]);   // the overload of the value's own domain
@@ -353,21 +350,5 @@ public sealed class CobolTimingTests
         CobolTiming.SuspensionObserver.Value = seen.Add;
         try { act(); } finally { CobolTiming.SuspensionObserver.Value = null; }
         return seen;
-    }
-
-    /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>
-    private static NumX Operand(string name, int scale, NumXCarrier carrier)
-    {
-        var b = new WiseOwl.Cobol.Lowering.Tree.EmitBuilder();
-        using var family = b.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions);
-        WiseOwl.Cobol.Lowering.Tree.EmitType type = carrier switch
-        {
-            NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int64),
-            NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
-            NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
-            NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
-            _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-        };
-        return new NumX(b.Load(b.LocalAt(b.NewLocal(name, type))), scale, Dec: carrier == NumXCarrier.Sdidi, Real: carrier == NumXCarrier.Binary64, U: carrier == NumXCarrier.UnsignedWide);
     }
 }

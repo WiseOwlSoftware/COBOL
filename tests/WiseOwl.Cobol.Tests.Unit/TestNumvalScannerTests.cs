@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// hand-derived in PHASE-11-scout-notes.md (spec:validators).
 /// <para>
 /// ⛔ EVERY TEST HERE PASSES THE DECISION AS A LITERAL, so none of them measures the COMPILER arm that computes
-/// it (<c>IntrinsicRenderer.CommaFlag</c> from <c>ctx.Data.DecimalPointIsComma</c>; <c>DigitCapFlag</c> from
+/// it (<c>FunctionSettings.CommaFlag</c> from <c>ctx.Data.DecimalPointIsComma</c>; <c>DigitCapFlag</c> from
 /// <c>ArithmeticModes.NumvalDigitCap</c>). That half is measured END TO END by
 /// <c>conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_mode_flags</c> (both flags, both directions, three compilation units)
 /// and <c>conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_standard_decimal</c>, and

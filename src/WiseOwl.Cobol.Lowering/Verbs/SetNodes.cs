@@ -348,7 +348,7 @@ internal static class SetNodes
         return new Landing([b.LocalDecl(raw, initial), b.LocalDecl(value)], succeeded, value);
     }
 
-    /// <summary>The lane a SET amount's value travels on to its consumer, <c>NumericRenderer</c>'s carriers of an amount (<see cref="NumXCarrier"/>): an exact scaled
+    /// <summary>The lane a SET amount's value travels on to its consumer, <c>NumericRenderer</c>'s carriers of an amount (<see cref="NumCarrier"/>): an exact scaled
     /// <c>Int128</c> (or an unsigned 16-byte item's <c>UInt128</c>), a binary64 <c>double</c>, or a standard decimal item's <c>CobolDec</c>.</summary>
     private enum AmountLane { Scaled, Binary64, Decimal }
 
@@ -369,13 +369,13 @@ internal static class SetNodes
     /// <c>Int128</c> the landing and SET SIZE take.</summary>
     private static Amount Rendered(EmitBuilder b, NumX x) => x.Carrier switch
     {
-        NumXCarrier.Binary64 => new Amount(x.Node, 0, AmountLane.Binary64),
-        NumXCarrier.Sdidi => new Amount(x.Node, 0, AmountLane.Decimal),
-        NumXCarrier.UnsignedWide => new Amount(NumValue.IsUnsignedWide(x.Node) ? x.Node
+        Binary64Carrier => new Amount(x.Node, 0, AmountLane.Binary64),
+        SdidiCarrier => new Amount(x.Node, 0, AmountLane.Decimal),
+        UnsignedWideCarrier => new Amount(NumValue.IsUnsignedWide(x.Node) ? x.Node
             : throw new InvalidOperationException($"an unsigned-wide amount of type {EmitTypeText.Format(x.Node.Type)}"), x.Scale, AmountLane.Scaled),
-        NumXCarrier.Scaled => new Amount(NumValue.Widened(b, x.Node)
+        ScaledCarrier => new Amount(NumValue.Widened(b, x.Node)
             ?? throw new InvalidOperationException($"a scaled amount of type {EmitTypeText.Format(x.Node.Type)} has no Int128 widening"), x.Scale, AmountLane.Scaled),
-        var carrier => throw new InvalidOperationException($"a SET amount on the carrier {carrier}"),
+        WideCarrier or ExactCarrier => throw x.Carrier.Unsettled(),
     };
 
     /// <summary>The amount as the exact scaled <c>Int128</c> the landing (<c>CobolIndex.TryAmount</c>) and the pointer's <c>CobolPtr.UpByAmount</c> take: an unsigned 16-byte

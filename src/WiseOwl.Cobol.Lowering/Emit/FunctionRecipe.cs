@@ -9,13 +9,16 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>A body that forms a call's value on a numeric carrier.</summary>
-internal delegate NumX NumberBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+/// <summary>A body that forms a call's value on the scaled Int128 carrier.</summary>
+internal delegate NumX ScaledBody(ScaledFunctionRenderer renderer, BoundIntrinsicCall call);
 
-/// <summary>A body that forms a call's value as one expression: a string, or the SDIDI of an equivalent expression.</summary>
-internal delegate EmitExpr ValueBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+/// <summary>A body that forms a call's value as the SDIDI of its equivalent expression.</summary>
+internal delegate EmitExpr ExpressionBody(DecimalFunctionRenderer renderer, BoundIntrinsicCall call);
 
-/// <summary>⛔ HOW A FUNCTION IS LOWERED, one row per function in the recipe table of <see cref="IntrinsicRenderer"/>. Each runtime body is named
+/// <summary>A body that forms a call's value as characters.</summary>
+internal delegate EmitExpr TextBody(TextFunctionRenderer renderer, BoundIntrinsicCall call);
+
+/// <summary>⛔ HOW A FUNCTION IS LOWERED, one row per function in the recipe table (<see cref="FunctionRecipes"/>). Each runtime body is named
 /// through its <c>nameof</c>-anchored constant (<see cref="IntrinsicBody"/>, <see cref="DateBody"/>), so a renamed or deleted body fails the build
 /// and the reachability census sees each one a program can reach. The table is the lowering's: the catalog row names no runtime member
 /// (DESIGN-architecture-review §8.3 (5)). Closed: <see cref="IntrinsicRenderer"/> switches on it.</summary>
@@ -46,9 +49,9 @@ internal closed record FunctionRecipe
 internal sealed record NumericRecipe : FunctionRecipe
 {
     /// <summary>The body on the scaled Int128 carrier, which takes its arguments its own way (<see cref="CarrierColumns.Scaled"/>).</summary>
-    public NumberBody? Scaled { get; init; }
+    public ScaledBody? Scaled { get; init; }
 
-    /// <summary>The body over the exact wide intermediate (<see cref="CarrierColumns.Wide"/>, <c>IntrinsicRenderer.RenderWide</c>).</summary>
+    /// <summary>The body over the exact wide intermediate (<see cref="CarrierColumns.Wide"/>, <see cref="DecimalFunctionRenderer.RenderWide"/>).</summary>
     public string? Wide { get; init; }
 
     /// <summary>The body of a native list whose common-scale value may leave the Int128 carrier: the exact arguments in, the whole value out
@@ -68,14 +71,14 @@ internal sealed record NumericRecipe : FunctionRecipe
     public SdidiBody Sdidi { init { NativeSdidi = value; StandardSdidi = value; } }
 
     /// <summary>The constant or the power a standard mode evaluates in place of a body (<see cref="CarrierColumns.StandardExpression"/>).</summary>
-    public ValueBody? StandardExpression { get; init; }
+    public ExpressionBody? StandardExpression { get; init; }
 
     /// <summary>The binary64 body (<see cref="CarrierColumns.Binary64"/>).</summary>
     public Binary64Body? Binary64 { get; init; }
 
     /// <summary>MAX and MIN of arguments compared as strings (<see cref="BoundIntrinsicCall.ComparesStrings"/>), whose value is
     /// characters.</summary>
-    public ValueBody? OfCharacters { get; init; }
+    public TextBody? OfCharacters { get; init; }
 
     /// <summary>The carriers the recipe has a body on.</summary>
     public CarrierColumns Columns =>
@@ -86,7 +89,7 @@ internal sealed record NumericRecipe : FunctionRecipe
 }
 
 /// <summary>A function that returns characters or bits, with a body of its own.</summary>
-internal sealed record CharacterRecipe(ValueBody Value) : FunctionRecipe;
+internal sealed record CharacterRecipe(TextBody Value) : FunctionRecipe;
 
 /// <summary>A function the binder evaluates in every call (HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC, SMALLEST-ALGEBRAIC): no call of it reaches the
 /// lowering.</summary>
@@ -184,7 +187,7 @@ internal sealed record Binary64Body(string Body, Binary64Intake Intake = Binary6
 /// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients made
 /// PRESENT-VALUE (0, P, 1 − P) of a 36-digit P 0 for 1. Under native arithmetic the value is the expression's exact
 /// value rounded once (CONFORMANCE.md DOC-A.1-123, GnuCOBOL's by CLAUDE.md rule 1), on every lane: here for a fixed-point
-/// list, through <c>IntrinsicRenderer.RenderDec</c>'s native arms for an SDIDI or wide argument.</para>
+/// list, through <see cref="DecimalFunctionRenderer.RenderDec"/>'s native arms for an SDIDI or wide argument.</para>
 /// <para>A list with a FLOATING argument keeps the binary64 body — its EAE is evaluated in binary64, the
 /// determination CONFORMANCE.md DOC-A.1-92b states for the exact family's floating arm. An SDIDI argument is
 /// claimed by the native SDIDI body (<see cref="FunctionCarrierLaw"/>) before the float family is reached.</para>
@@ -200,7 +203,7 @@ internal enum Binary64Intake
     /// <summary>Argument-1 exact when it is on the SDIDI: the narrowing is wrong only past binary64's range.</summary>
     SdidiLead,
     /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>), for the body is ill-conditioned
-    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>NumX.Wide</c>, an
+    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>WideCarrier</c>, an
     /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
     /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
@@ -211,6 +214,6 @@ internal enum Binary64Intake
     /// function's equivalent arithmetic expression exactly, divides once and narrows only the result.</summary>
     ExactList,
     /// <summary>PRESENT-VALUE: <see cref="ExactList"/>, its rate leading; with a floating argument the discount base <c>1 + argument-1</c> leads the
-    /// amounts' binary64 (<c>IntrinsicRenderer.PresentValueBase</c>).</summary>
+    /// amounts' binary64 (<c>Binary64FunctionRenderer.PresentValueBase</c>).</summary>
     PresentValue,
 }
