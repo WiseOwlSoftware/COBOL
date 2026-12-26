@@ -37,7 +37,6 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
     private static readonly MethodRef OmittedRef = RuntimeRefs.OmittedFormal.Ref;
     private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
-    private static readonly MethodRef Window = RuntimeRefs.CobolString.Window;
     private static readonly MethodRef WindowInto = RuntimeRefs.CobolString.WindowInto;
     private static readonly MethodRef Displacement = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64;
     private static readonly MethodRef DisplacementOdo = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64_Occurrence_Int32_Int32;

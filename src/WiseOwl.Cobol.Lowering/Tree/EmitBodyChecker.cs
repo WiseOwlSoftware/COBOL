@@ -1594,8 +1594,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         p is Primitive.SByte or Primitive.Byte or Primitive.Int16 or Primitive.UInt16 or Primitive.Int32 or Primitive.UInt32 or Primitive.Int64 or Primitive.UInt64
             or Primitive.Int128 or Primitive.UInt128 or Primitive.Char;
 
-    private static bool IsNumeric(Primitive p) => IsIntegral(p) || p is Primitive.Single or Primitive.Double or Primitive.Decimal;
-
     /// <summary>The primitives an operator node may take (<see cref="EmitOperators"/>): <c>bool</c> and the promotable numerics; not Int128, UInt128 or decimal (their
     /// operators are methods), not string or object.</summary>
     private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
