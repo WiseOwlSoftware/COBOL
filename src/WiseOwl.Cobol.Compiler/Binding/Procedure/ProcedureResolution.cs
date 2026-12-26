@@ -89,6 +89,4 @@ internal readonly record struct ResolvedProcedure(PcRange Range, SectionInfo? Se
 /// no paragraph carries a name their program declares twice sends them looking for the wrong thing.</para></summary>
 internal readonly record struct ProcedureResolution(ResolvedProcedure? Procedure, ProcedureAmbiguity? Ambiguity)
 {
-    /// <summary>The pc range alone — what the QUIET prescan path and the range-only operands want.</summary>
-    public PcRange? Range => Procedure?.Range;
 }

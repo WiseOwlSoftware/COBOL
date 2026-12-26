@@ -284,16 +284,6 @@ internal sealed class EntryStore
     /// store position's place is linked to its reference's occurrence; filled only when <see cref="VerifiesPairing"/>.</summary>
     internal IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> UnpairedStorePositions => _unpaired;
 
-    /// <summary>Every occurrence of <paramref name="entry"/>, in the order recorded, as the finished table holds it.</summary>
-    internal IReadOnlyList<SymbolOccurrence> OccurrencesOf(SymbolId entry)
-    {
-        if (_occurrences is null) return [];
-        List<SymbolOccurrence>? found = null;
-        foreach (var o in _occurrences)
-            if (o.Entry == entry) (found ??= []).Add(new SymbolOccurrence(o.At, o.Length, o.Use, o.Statement, o.Verb));
-        return found ?? (IReadOnlyList<SymbolOccurrence>)[];
-    }
-
     /// <summary>Every occurrence, in the order recorded, with its entry: the completeness oracle's view (Conformance's
     /// <c>ReferenceOccurrenceDriftTests</c>) and the finish's.</summary>
     internal IEnumerable<(SymbolId Entry, SymbolOccurrence Occurrence)> Occurrences()

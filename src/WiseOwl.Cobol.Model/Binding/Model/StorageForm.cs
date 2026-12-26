@@ -16,21 +16,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// </summary>
 public closed record StorageForm
 {
-    /// <summary>This item's per-occurrence character-image width.</summary>
-    public abstract int ImageWidth { get; }
-
     /// <summary>Native scaled integer — <c>long</c> (≤18 digits) or <c>Int128</c> (>18). Not character-imageable as
     /// itself, but IS image-CAPABLE (its zoned digit image is derived on demand). <paramref name="Width"/> = digits
     /// + separate-sign.</summary>
     public sealed record NativeInt(bool Wide, int Digits, int Width) : StorageForm
     {
-        public override int ImageWidth => Width;
     }
 
     /// <summary>Native IEEE float (COMP-1/FLOAT-SHORT) or double (COMP-2). Never in a static record image.</summary>
     public sealed record NativeFloat(bool Single, int Width) : StorageForm
     {
-        public override int ImageWidth => Width;
     }
 
     /// <summary>A C# <c>string</c> of exactly <paramref name="Width"/> characters — the ONE string-stored case:
@@ -40,7 +35,6 @@ public closed record StorageForm
     /// sub-case (<c>Category is Numeric</c>) equals the legacy <c>StoreAsImage</c>.</summary>
     public sealed record CharImage(int Width, PicCategory Category) : StorageForm
     {
-        public override int ImageWidth => Width;
     }
 
     /// <summary>A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared character area.
@@ -48,7 +42,6 @@ public closed record StorageForm
     /// Tier-B numeric-DISPLAY/BINARY/PACKED leaf is <see cref="CharImage"/>(Numeric) instead.</summary>
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm
     {
-        public override int ImageWidth => Width;
     }
 
     // There is no TierCWindow: a window kind carrying a zero-assignment parity obligation is the zero-fan-out trap the
@@ -60,7 +53,6 @@ public closed record StorageForm
     /// character-image (an item-level query short-circuits on IsDynamicTable).</summary>
     public sealed record DynamicTable(StorageForm Element) : StorageForm
     {
-        public override int ImageWidth => Element.ImageWidth;
     }
 
     /// <summary>A DYNAMIC LENGTH elementary item (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014) — a variable-length,
@@ -71,7 +63,6 @@ public closed record StorageForm
     /// the LIMIT phrase (§2023:13.18.19.4 GR2), or -1 for the implementor-defined maximum (no explicit LIMIT).</summary>
     public sealed record DynamicString(PicCategory Category, int MaxSize) : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
@@ -80,13 +71,11 @@ public closed record StorageForm
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A data pointer (<c>ManagedPointer</c>). Zero character positions.</summary>
     public sealed record PointerRef : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A program pointer (<c>ProgramPointer</c> — the address of an OUTERMOST program, ISO §2023:13.18.60
@@ -94,7 +83,6 @@ public closed record StorageForm
     /// implementation's is the managed identity carrier, never storage bytes).</summary>
     public sealed record ProgramPointerRef : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A function pointer (<c>FunctionPointer</c> — the address of a function, ISO §2023:13.18.60.4 GR26).
@@ -102,19 +90,16 @@ public closed record StorageForm
     /// representation implementor-defined — this implementation's is the managed identity carrier).</summary>
     public sealed record FunctionPointerRef : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A message tag (<c>MessageTag</c> — ISO §2023:13.18.60.4 GR9). Zero character positions, like
     /// its function-pointer sibling (GR9 leaves the representation implementor-defined, DOC-A.1-212: the managed slot).</summary>
     public sealed record MessageTagRef : StorageForm
     {
-        public override int ImageWidth => 0;
     }
 
     /// <summary>A USAGE INDEX cell (a <c>long</c> occurrence number). Zero character positions.</summary>
     public sealed record IndexCell(int Width) : StorageForm
     {
-        public override int ImageWidth => Width;
     }
 }
