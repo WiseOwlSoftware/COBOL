@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_1_13-p1
       *> rules: [2002-SR-8.3.1.1.1.13-p1, 2014-SR-8.3.1.1.1.13-p1,
-      *>    2002-SR-8.5.1.2.1-p2]
-      *> accept: [2002, 2014]
+      *>    2002-SR-8.5.1.2.1-p2, SR-8.5.1.3.2-p2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.1.13 p1 (User-defined words). An output test: the

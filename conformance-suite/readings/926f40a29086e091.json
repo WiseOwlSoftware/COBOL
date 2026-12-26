@@ -7,8 +7,7 @@
   {"id": "boolean", "text": "the same for category boolean", "observable": "yes", "restricts": "no"},
   {"id": "select-when", "text": "the same as chosen by SELECT WHEN", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "several record descriptions and no SELECT WHEN clause, the first description national: alphanumeric spaces", "observable": "yes", "restricts": "no"},
-  {"id": "giving-file-variable-length-records", "text": "a GIVING file with variable-length records: a short record is not filled", "observable": "yes", "restricts": "no"},
-  {"id": "giving-file-variable-length-records-2", "text": "a GIVING file with variable-length records: a shorter record is not filled", "observable": "yes", "restricts": "no"}],
+  {"id": "giving-file-variable-length-records", "text": "a GIVING file with variable-length records: a short record is not filled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-6", "test-digest": "784d4c9d69dd9b72", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-6-2", "test-digest": "d5791607acebcedb", "shows": ["alphanumeric", "select-when"], "how": "read", "reader": "opus"},
@@ -17,4 +16,4 @@
   {"test": "GR-14_9_40_4-16", "test-digest": "1fde17e115ef2709", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "61b63c6c9964ebbc", "shows": ["alphanumeric", "several"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_national_fill_2023", "test-digest": "dac72339a773c045", "shows": ["national", "numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["giving-file-variable-length-records", "giving-file-variable-length-records-2"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["giving-file-variable-length-records"], "how": "read", "reader": "opus"}]}

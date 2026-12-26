@@ -2,6 +2,6 @@
  "parts": [
   {"id": "io", "text": "DELETE needs the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "mass", "text": "the file must be a mass storage file, which every indexed file is", "observable": "no", "restricts": "no", "clause": "§1985:IX.1.3.1 p1", "quote": "A file with indexed organization is a mass storage file"},
-  {"id": "delete-of-file-open-output", "text": "The file must be open in the I-O mode at the time of the execution of the DELETE statement: a file open in the output mode (the listed test has the input mode only, and so has e85-idx-statement-not-permitted-in-mode)", "observable": "yes", "restricts": "yes"}],
+  {"id": "delete-of-file-open-output", "text": "The file must be open in the I-O mode at the time of the execution of the DELETE statement: a file open in the output mode (the listed test has the input mode only, and so has e85-idx-statement-not-permitted-in-mode)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["io"], "how": "read", "reader": "sonnet"}]}

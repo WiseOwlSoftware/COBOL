@@ -14,8 +14,7 @@
   {"id": "order", "text": "c) e) headings from the highest level down, footings from the lowest up", "observable": "yes", "restricts": "no"},
   {"id": "source-order", "text": "control headings and footings are printed in the order of their levels wherever their groups are described", "observable": "yes", "restricts": "no"},
   {"id": "or-page-same-level", "text": "c) the OR PAGE heading is printed after a page advance that a control footing of its own level causes", "observable": "yes", "restricts": "no"},
-  {"id": "second-initiate", "text": "a) c) e) g) after a second INITIATE of the report the first GENERATE prints the headings again, and TERMINATE without a GENERATE prints nothing", "observable": "yes", "restricts": "no"},
-  {"id": "or-page-heading-below-footing-not", "text": "c) the OR PAGE heading is printed after each page advance \"provided that the page advance did not take place just before the printing of a control footing\" whose level leaves the heading out: the side of the proviso where the heading is not printed again", "observable": "yes", "restricts": "no"}],
+  {"id": "second-initiate", "text": "a) c) e) g) after a second INITIATE of the report the first GENERATE prints the headings again, and TERMINATE without a GENERATE prints nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-6", "test-digest": "bdcc226d6e47dd29", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-6", "test-digest": "6cde6f01a7adaf99", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
