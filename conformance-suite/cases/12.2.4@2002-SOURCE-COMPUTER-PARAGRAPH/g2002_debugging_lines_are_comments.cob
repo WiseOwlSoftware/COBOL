@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_debugging_lines_are_comments
       *> rules: [2002-GR-12.2.4.3-5, 2002-GR-6.1.1-T1.4,
-      *>    2002-FMT-12.2.4.1]
+      *>    2002-FMT-12.2.4.1, 2002-GR-6.2.7-p3]
       *> accept: [2002]
       *> source-format: fixed
       *>---

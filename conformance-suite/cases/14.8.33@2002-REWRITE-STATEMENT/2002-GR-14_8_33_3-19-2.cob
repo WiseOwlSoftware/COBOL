@@ -15,7 +15,8 @@
       *> REWRITE is unsuccessful with '44'. The clause allows 2 to 6
       *> characters. REWRITE FILE FROM a literal and FROM an item, of
       *> 1 and of 7 characters, gives 44 and leaves the record; 2 and
-      *> 6 are taken, and the record then has that size. The
+      *> 6 are taken, and the record then has that size. A bit item of
+      *> five boolean characters is one byte: 44, for bytes count. The
       *> record-name is in 2002-GR-14_8_33_3-19. The size "after any
       *> changes made to the record length by the FORMAT clause" is
       *> not shown: the representation the clause produces is the
@@ -45,6 +46,7 @@
        01 W-2 PIC X(2) VALUE "IT".
        01 W-6 PIC X(6) VALUE "ITEMS6".
        01 W-7 PIC X(7) VALUE "ITEMS-7".
+       01 W-BIT PIC 1(5) USAGE BIT VALUE B"10101".
        PROCEDURE DIVISION.
        DECLARATIVES.
        E-1 SECTION.
@@ -75,6 +77,10 @@
            DISPLAY "ITEM 7"
            MOVE 4 TO RL-LEN
            REWRITE FILE RL FROM W-7
+           PERFORM LOOK
+           DISPLAY "ITEM 5 BITS"
+           MOVE 4 TO RL-LEN
+           REWRITE FILE RL FROM W-BIT
            PERFORM LOOK
            DISPLAY "LITERAL 2"
            MOVE 2 TO RL-LEN
