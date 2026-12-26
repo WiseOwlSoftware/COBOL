@@ -222,7 +222,7 @@ public sealed class MessagingSyntaxRuleTests
         EditionHarness.AssertHasDiagnostic(receive, MessageArea);
     }
 
-    /// <summary>The word after CONTINUE AFTER MESSAGE is RECEIVED (§2023:14.9.31.2): any other word is a parse error, and the data item named MESSAGE still
+    /// <summary>The word after CONTINUE AFTER MESSAGE is RECEIVED (§2023:14.9.31.2): any other word is refused, and the data item named MESSAGE still
     /// reads as arithmetic-expression-1.</summary>
     [Theory]
     [InlineData("CONTINUE AFTER MESSAGE RECEIVED", false)]
@@ -232,8 +232,8 @@ public sealed class MessagingSyntaxRuleTests
     public void ContinueAfterMessage_NeedsTheWordReceived(string phrase, bool refused)
     {
         var diagnostics = EditionHarness.GetDiagnostics(Prog("PB4743T9", "", $"RECEIVE MT GIVING WS-MSG WS-LEN {phrase} END-RECEIVE."), 2023);
-        if (refused) EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0001");
-        else EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
+        if (refused) EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL5506");
+        else Assert.DoesNotContain(diagnostics, d => d.ToString()!.Contains("error COBOL", StringComparison.Ordinal));
     }
 
     /// <summary>§2023:14.9.31.2 prints GIVING underlined and without brackets, so a RECEIVE that omits it is refused for that word, with the optional FROM and without
