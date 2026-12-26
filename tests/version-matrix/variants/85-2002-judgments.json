@@ -18239,6 +18239,12 @@
     "why": "The report lines are one or two columns wide, far under the 2002 default page width of 999, so the page width changes nothing."
    }
   },
+  "use-before-reporting-one-name-in-two-reports": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report lines are one column wide, far under the 2002 default page width of 999, so the page width changes nothing."
+   }
+  },
   "use-before-reporting-refusal-control": {
    "VCR-7.90": {
     "reached": false,
