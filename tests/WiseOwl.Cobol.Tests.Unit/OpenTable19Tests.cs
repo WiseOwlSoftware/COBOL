@@ -26,10 +26,10 @@ public sealed class OpenTable19Tests
     /// <summary>The printed table, transcribed once — rows in Table 19's own order, cells left to right under
     /// <i>sharing with no other</i> · <i>read only: extend I-O output</i> · <i>read only: input</i> ·
     /// <i>all other: extend I-O output</i> · <i>all other: input</i>. Verified against the PDF page, not only
-    /// against the Markdown transcription.</summary>
-    public static TheoryData<OpenRequestRow, ExistingSharingColumn, OpenSharingOutcome> PrintedCells()
+    /// against the Markdown transcription. The enums are the runtime's own, so a case carries their members' names.</summary>
+    public static TheoryData<string, string, string> PrintedCells()
     {
-        var data = new TheoryData<OpenRequestRow, ExistingSharingColumn, OpenSharingOutcome>();
+        var data = new TheoryData<string, string, string>();
         var columns = new[]
         {
             ExistingSharingColumn.NoOtherAnyMode, ExistingSharingColumn.ReadOnlyNonInput,
@@ -55,15 +55,16 @@ public sealed class OpenTable19Tests
         };
         foreach (var (row, cells) in rows)
             for (int i = 0; i < columns.Length; i++)
-                data.Add(row, columns[i], cells[i]);
+                data.Add(row.ToString(), columns[i].ToString(), cells[i].ToString());
         return data;
     }
 
     /// <summary>Every cell equals what Table 19 prints for it.</summary>
     [Theory]
     [MemberData(nameof(PrintedCells))]
-    public void Cell_TranscribesTheStandardsTable(OpenRequestRow row, ExistingSharingColumn column,
-        OpenSharingOutcome expected) => Assert.Equal(expected, Table19.Cell(row, column));
+    public void Cell_TranscribesTheStandardsTable(string row, string column, string expected) =>
+        Assert.Equal(Enum.Parse<OpenSharingOutcome>(expected),
+            Table19.Cell(Enum.Parse<OpenRequestRow>(row), Enum.Parse<ExistingSharingColumn>(column)));
 
     /// <summary>The table is TOTAL over both enums, and both still have exactly the members the standard prints
     /// — seven <i>Open request</i> rows and five <i>Most restrictive existing sharing mode and open mode</i>

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
@@ -76,13 +75,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// the two renderers are mutually recursive (an intrinsic renders its numeric arguments through THIS).</summary>
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
-
-    /// <summary>The declared PROGRAM COLLATING SEQUENCE tables (§2023:12.3.7) — exposed so a bare figurative in a value
-    /// context materializes the runtime-collating extreme (§2023:8.3.3.6.4 GR6/GR7), not the native pin. Null when no
-    /// non-native sequence is declared, in which case <c>FigurativeConstants.FillChar</c> returns the native pin
-    /// (the byte-stable common case). The MOVE and relation paths already thread the same tables.</summary>
-    internal AlphabetDef? Collating => ctx.Data.Configuration.Collating;
-    internal AlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
 
     /// <summary>The EMITTING unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
     /// §2023:12.3.4 GR1) — for what the unit ITSELF evaluates and spells, never for an item's PICTURE (that is
@@ -1094,7 +1086,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             + $"digits {x.Digits}), but its lane is {string.Join(" or ", expected.Lanes.Order())}"
             + (expected.Known ? $" (scale {expected.Scale}, digits {expected.Digits})" : "") + operands
             + " — NumericLanes.LaneOf and the renderer disagree");
-
     }
 
     /// <summary>One operation on the SDIDI lane at the program's INTERMEDIATE ROUNDING mode — the operands lifted by

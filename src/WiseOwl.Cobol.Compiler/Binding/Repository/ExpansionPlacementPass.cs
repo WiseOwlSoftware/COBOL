@@ -46,8 +46,8 @@ internal static class ExpansionPlacementPass
             var only = new ExpansionPlacement(publishAs, ExpansionWhere.InGroup);
             return (classes.Count, table.Interfaces.Count) switch
             {
-                (1, 0) => new ExpansionPlacements(new Dictionary<ClrTypeName, ExpansionPlacement> { [new(classes[0].Symbol.ClrName)] = only }, []),
-                (0, 1) => new ExpansionPlacements(new Dictionary<ClrTypeName, ExpansionPlacement> { [new(table.Interfaces[0].ClrName)] = only }, []),
+                (1, 0) => new ExpansionPlacements(new Dictionary<ClrTypeName, ExpansionPlacement> { [classes[0].Symbol.ClrName] = only }, []),
+                (0, 1) => new ExpansionPlacements(new Dictionary<ClrTypeName, ExpansionPlacement> { [table.Interfaces[0].ClrName] = only }, []),
                 _ => ExpansionPlacements.None,
             };
         }
@@ -101,7 +101,7 @@ internal static class ExpansionPlacementPass
         var reportedStale = new HashSet<Guid>();
         foreach (object symbol in classes.Select(c => (object)c.Symbol).Concat(table.Interfaces))
             Place(symbol);
-        return new ExpansionPlacements(placements.ToDictionary(e => new ClrTypeName(LocalNameOf(e.Key)), e => e.Value), skeletons) { ToWrite = order };
+        return new ExpansionPlacements(placements.ToDictionary(e => LocalNameOf(e.Key), e => e.Value), skeletons) { ToWrite = order };
 
         // One expansion's placement, after the placement of every expansion it names (an actual may itself be an expansion).
         ExpansionPlacement? Place(object symbol)
@@ -230,7 +230,7 @@ internal static class ExpansionPlacementPass
             }
             var own = identity with { OwnAssembly = true };
             return new ExpansionPlacement(own, ExpansionWhere.OwnAssembly, path, CsNames.ModuleNamespaceOf(simple).ClrName,
-                TypesOf(symbol, LocalNameOf(symbol)));
+                TypesOf(symbol, LocalNameOf(symbol).Name));
         }
 
         void ReportStale(ExpansionOrigin origin, string externalized, ExpansionFileInspector.PublishedExpansion stale, ExpansionIdentity mine,
@@ -285,12 +285,12 @@ internal static class ExpansionPlacementPass
     /// <summary>The REPOSITORY entry's leading words for the class or interface <paramref name="symbol"/> an expansion makes.</summary>
     private static string RepositoryWord(object symbol) => symbol is OoInterfaceSymbol ? "REPOSITORY INTERFACE" : "REPOSITORY CLASS";
 
-    private static string LocalNameOf(object symbol) => symbol is OoClassSymbol c ? c.ClrName : ((OoInterfaceSymbol)symbol).ClrName;
+    private static ClrTypeName LocalNameOf(object symbol) => symbol is OoClassSymbol c ? c.ClrName : ((OoInterfaceSymbol)symbol).ClrName;
 
     /// <summary>The types of the expansion <paramref name="symbol"/> under the names this module uses and the names they have in the assembly that holds them,
     /// where the class or interface is <paramref name="homeName"/>.</summary>
     private static IReadOnlyList<ExpansionType> TypesOf(object symbol, string homeName) =>
-        symbol is OoClassSymbol c ? [.. c.ClrNamesAs(c.ClrName).Zip(c.ClrNamesAs(homeName), (local, home) => new ExpansionType(local, home))]
+        symbol is OoClassSymbol c ? [.. c.ClrNamesAs(c.ClrName).Zip(c.ClrNamesAs(new(homeName)), (local, home) => new ExpansionType(local, home.Name))]
             : [new ExpansionType(LocalNameOf(symbol), homeName)];
 
 }

@@ -3,6 +3,8 @@
 using Microsoft.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.CSharp.Printing;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -52,18 +54,24 @@ public sealed class ImportedTypeCollisionTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    [Theory]   // The factory of an imported class is the sibling in the SAME namespace — the prefix goes on the last segment.
-    [InlineData("LEDGER", "__FACTORY_LEDGER")]
-    [InlineData("global::Cobol.LIB.LEDGER", "global::Cobol.LIB.__FACTORY_LEDGER")]
-    [InlineData("global::Cobol.@class.LEDGER", "global::Cobol.@class.__FACTORY_LEDGER")]
-    public void TheFactoryOfAClass_IsASiblingInItsNamespace(string clrName, string factory) =>
-        Assert.Equal(factory, NamingConvention.FactoryClassName(clrName));
+    [Theory]   // The factory of an imported class is the sibling in the SAME namespace — the prefix goes on the simple name.
+    [InlineData(null, "__FACTORY_LEDGER")]
+    [InlineData("LIB", "Cobol.LIB.__FACTORY_LEDGER")]
+    [InlineData("class", "Cobol.class.__FACTORY_LEDGER")]
+    public void TheFactoryOfAClass_IsASiblingInItsNamespace(string? library, string factory) =>
+        Assert.Equal(factory, NamingConvention.FactoryClassName(new("LEDGER", library is null ? null : CsNames.ModuleNamespaceOf(library))).FullName);
 
-    [Fact]   // §2023:10.1: an imported class is named by its full name under global::, the namespace's keyword segments escaped.
-    public void AnImportedClass_IsNamedByItsFullNameUnderGlobal()
+    [Fact]   // DESIGN-external-repository §10.1: an imported class is named by its full name in metadata; C# writes it under global::, the namespace's keyword segments escaped.
+    public void AnImportedClass_IsNamedByItsFullName_WhichCSharpRootsAndEscapes()
     {
-        Assert.Equal("global::Cobol.LIB.LEDGER", NamingConvention.ImportedTypeName(CsNames.ModuleNamespaceOf("LIB"), "LEDGER"));
-        Assert.Equal("global::Cobol.@class.LEDGER", NamingConvention.ImportedTypeName(CsNames.ModuleNamespaceOf("class"), "LEDGER"));
+        var library = new ClrTypeName("LEDGER", CsNames.ModuleNamespaceOf("LIB"));
+        Assert.Equal("Cobol.LIB.LEDGER", library.FullName);
+        Assert.Equal(new ModuleType("Cobol.LIB.LEDGER", OfAnotherModule: true), CarrierTypes.OfClass(library));
+        Assert.Equal("global::Cobol.LIB.LEDGER", CSharpTypeText.Of(CarrierTypes.OfClass(library)));
+        var keyword = new ClrTypeName("LEDGER", CsNames.ModuleNamespaceOf("class"));
+        Assert.Equal("Cobol.class.LEDGER", keyword.FullName);
+        Assert.Equal("global::Cobol.@class.LEDGER", CSharpTypeText.Of(CarrierTypes.OfClass(keyword)));
+        Assert.Equal("LEDGER", CSharpTypeText.Of(CarrierTypes.OfClass(new("LEDGER"))));
         // The key an imported class has in the class table holds a quote and a space, which no COBOL word does, so it is
         // neither a class of the group's word nor another identity's.
         string key = OoClassTable.ImportedKey("Ledger");
@@ -82,10 +90,10 @@ public sealed class ImportedTypeCollisionTests
         Assert.Equal("Ledger", resolved.Identity);
         Assert.NotEqual(ObjectRefDescriptor.ObjectClass("OTHER"), plain);
         // A class of the group is named by its word; an imported one by its full name, and its factory by the sibling.
-        Assert.Equal("LEDGER", resolved.Class.TypeName);
+        Assert.Equal(new ClrTypeName("LEDGER"), resolved.Class);
         var imported = ObjectRefDescriptor.ObjectClass(OoClassTable.ImportedKey("Ledger"))
-            .Resolved("Ledger", "global::Cobol.LIB.LEDGER");
-        Assert.Equal("global::Cobol.LIB.LEDGER", imported.Class.TypeName);
-        Assert.Equal("global::Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).Class.TypeName);
+            .Resolved("Ledger", new ClrTypeName("LEDGER", CsNames.ModuleNamespaceOf("LIB")));
+        Assert.Equal("Cobol.LIB.LEDGER", imported.Class.FullName);
+        Assert.Equal("Cobol.LIB.__FACTORY_LEDGER", (imported with { Factory = true }).Class.FullName);
     }
 }

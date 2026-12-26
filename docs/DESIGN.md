@@ -2169,7 +2169,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     (§2023:8.8.4.2.9, which §2023:8.8.4.2.6 and §2023:8.8.4.2.5 both route into), else numeric only if **both** are numeric
     (§2023:8.8.4.2.4), else alphanumeric (§2023:8.8.4.2.7, carrying §2023:8.8.4.2.1's normalizations — an alphanumeric group and a
     class alphabetic operand are "treated as" elementary alphanumeric — and §2023:8.8.4.2.5's numeric integer against an
-    alphanumeric operand). `EmitContext.CollateArgFor(left, right)` takes the PAIR, so a caller cannot supply half a
+    alphanumeric operand). `CollatingSelection.ForComparison(left, right)` takes the PAIR, so a caller cannot supply half a
     comparison, and all four relation surfaces go through it: the direct relation, the figurative relation, the
     level-88 membership test (§2023:8.8.4.5.3 GR2) and the EVALUATE THRU range (§2023:14.7.8 GR2). ⛔ The two classifiers
     must stay separate: folding the comparison onto `Of` made `IF numeric-item < SPACE` take the SORT-key answer

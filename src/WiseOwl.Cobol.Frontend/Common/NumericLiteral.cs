@@ -292,7 +292,7 @@ public static class NumericLiteral
         if (!p.IsFloating)
         {
             // The FIXED-POINT form, textually: leading zeros and a minus sign are kept, a plus sign is not (the code
-            // generator's EmitText.IntLiteralX does the magnitude test).
+            // generator's EmitText.IntLiteralCore does the magnitude test).
             digits = p.Negative ? "-" + p.Digits : p.Digits;
             scale = p.Scale;
             return true;

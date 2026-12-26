@@ -20,13 +20,13 @@ internal static class CSharpPrinter
     public static string Print(EmitModule module, string? documentRoot = null)
     {
         var writer = new CSharpDirectiveWriter();
-        string moduleNamespace = CsNames.CSharpNamespace(CsNames.ModuleNamespaceOf(module.Declaration.Name));
+        string moduleNamespace = CSharpTypeText.Namespace(CsNames.ModuleNamespaceOf(module.Declaration.Name).ClrName);
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         // the namespaces the file's using directives import (an aliased import names one type, not its namespace)
         var imported = module.Declaration.Imports.Where(i => i.Alias is null).Select(i => i.Namespace).ToHashSet(StringComparer.Ordinal);
         // each type an aliased import names, by its alias: the same type spelled from global::, for a place where a member would hide the alias
         var aliased = module.Declaration.Imports.Where(i => i.Alias is not null)
-            .ToDictionary(i => i.Alias!, i => $"global::{CsNames.CSharpNamespace(new ModuleNamespace(i.Namespace))}.{i.Type}", StringComparer.Ordinal);
+            .ToDictionary(i => i.Alias!, i => $"global::{CSharpTypeText.Namespace(i.Namespace)}.{i.Type}", StringComparer.Ordinal);
         if (module.Declaration.Namespace is { } declared) Header(module.Declaration, declared, writer, documentRoot);
         foreach (var unit in module.Units)
         {
@@ -56,13 +56,13 @@ internal static class CSharpPrinter
         writer.Line("#nullable enable annotations");
         writer.Line("#pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to");
         writer.HideUnmappedLines(documentRoot);
-        var expressions = new CSharpExprPrinter(null, CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))) { BeforeImports = true };
+        var expressions = new CSharpExprPrinter(null, CSharpTypeText.Namespace(clrNamespace)) { BeforeImports = true };
         foreach (var attribute in module.AssemblyAttributes) writer.Line(CSharpDeclPrinter.Attribute(attribute, expressions, "assembly: "));
-        writer.Line($"namespace {CsNames.CSharpNamespace(new ModuleNamespace(clrNamespace))};");
+        writer.Line($"namespace {CSharpTypeText.Namespace(clrNamespace)};");
         writer.Line();
         foreach (var import in module.Imports)
         {
-            string from = "global::" + CsNames.CSharpNamespace(new ModuleNamespace(import.Namespace));
+            string from = "global::" + CSharpTypeText.Namespace(import.Namespace);
             writer.Line(import.Alias is { } alias ? $"using {alias} = {from}.{import.Type};" : $"using {from};");
         }
         writer.Line();

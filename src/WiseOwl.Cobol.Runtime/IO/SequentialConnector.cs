@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// read-position state machine live on the shared <see cref="FileConnector"/> base; the sequential-specific
 /// stream/framing/LINAGE machinery is here.
 /// </summary>
-public sealed partial class SequentialConnector : FileConnector, LinageControl.IDevice, RecordCodec.IConnector
+internal sealed partial class SequentialConnector : FileConnector, LinageControl.IDevice, RecordCodec.IConnector
 {
     private readonly bool _lineSequential;
 

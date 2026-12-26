@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// <see cref="LinkLost"/>: end-of-stream (<c>Socket.Receive</c> "returns zero ... because the peer socket performed a graceful shutdown"), any
 /// <see cref="SocketException"/> or <see cref="IOException"/> (a killed process's sockets are reset, which PlatformAssumptionTests witnesses on each OS), or a
 /// frame that does not decode (<see cref="InvalidDataException"/>; the link is closed, as design 6 has a reader that meets a frame it cannot read). Nothing is
-/// posted for an end this side asked for (<see cref="Close"/>, <see cref="Abort"/>), as <see cref="InMemoryTransport"/> posts nothing to the closer.
+/// posted for an end this side asked for (<see cref="Close"/>, <see cref="Abort"/>).
 /// The pump touches no protocol state: it only posts to the transport's event queue.
 /// <para><b>No read is ever left pending.</b> An end the OS knows is not always an end a pending receive reports: a Windows AF_UNIX
 /// receive was seen left <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So the pump issues no receive

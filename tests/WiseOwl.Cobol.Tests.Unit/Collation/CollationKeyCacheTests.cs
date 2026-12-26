@@ -18,11 +18,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
 [Collection("process-globals")]   // mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
-                                  // identity-asserts the engine's shared key caches (LocaleCollationResolver.GetKey /
-                                  // CollationKeyCache.Shared), which the locale tests' ClearCache flushes —
+                                  // identity-asserts the engine's shared key caches (CollationKeyCache.For),
+                                  // which the locale tests' ClearCache flushes —
                                   // one collection for every process-global mutator/asserter.
 public sealed class CollationKeyCacheTests
 {
+    /// <summary>Whether the cache holds a key of <paramref name="text"/>; a lookup would build one and count.</summary>
+    private static bool Holds(CollationKeyCache cache, string text) => cache.Entries.Any(e => e.Text == text);
+
     [Fact]
     public void GetKey_CachesOneKeyPerText_AndCounts()
     {
@@ -34,18 +37,11 @@ public sealed class CollationKeyCacheTests
         Assert.Equal(1, cache.Hits);
         Assert.Equal(1, cache.Misses);
         Assert.Equal(0, k1.CompareTo(Collator.Root.GetKey("hello")));
-        Assert.True(cache.TryGet("hello", out var found) && ReferenceEquals(found, k1));
-        Assert.False(cache.TryGet("world", out _));
-        Assert.Equal(1, cache.Count);                       // TryGet never builds
         var entry = Assert.Single(cache.Entries);
         Assert.Equal("hello", entry.Text);
-        Assert.Equal(2, entry.HitCount);                    // the second GetKey and the TryGet
+        Assert.Same(k1, entry.Key);
+        Assert.Equal(1, entry.HitCount);                    // the second GetKey
         Assert.True(entry.LastAccess >= entry.CreatedAt);
-        Assert.True(entry.Age >= TimeSpan.Zero && entry.IdleFor <= entry.Age);
-        Assert.Equal(cache.Compare("apple", "banana"), Math.Sign(Collator.Root.Compare("apple", "banana")));
-        cache.Clear();
-        Assert.Equal(0, cache.Count);
-        Assert.Equal(2, cache.Hits);                        // counters survive Clear (the second GetKey and the TryGet)
     }
 
     /// <summary>The lookup by a span of characters is the same map: a span finds the key a string built,
@@ -59,11 +55,11 @@ public sealed class CollationKeyCacheTests
         Span<char> buffer = ['x', 'h', 'e', 'l', 'l', 'o', 'y'];
         Assert.Same(byString, cache.GetKey(buffer[1..6]));
         var bySpan = cache.GetKey(buffer[..5]);              // "xhell": a miss, stored under its own string
-        Assert.True(cache.TryGet("xhell", out var found) && ReferenceEquals(found, bySpan));
+        Assert.Same(bySpan, Assert.Single(cache.Entries, e => e.Text == "xhell").Key);
         Assert.Equal(0, bySpan.CompareTo(Collator.Root.GetKey("xhell")));
         Assert.Equal(2, cache.Count);
         Assert.Equal(2, cache.Misses);
-        Assert.Equal(2, cache.Hits);
+        Assert.Equal(1, cache.Hits);
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 100; i++) cache.GetKey(buffer[1..6]);
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
@@ -71,16 +67,6 @@ public sealed class CollationKeyCacheTests
         var off = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false));
         Assert.Equal(0, off.GetKey(buffer[1..6]).CompareTo(byString));
         Assert.Equal(0, off.Count);
-    }
-
-    [Fact]
-    public void StaticForm_UsesTheSharedRootCache()
-    {
-        var k = CollationKeyCache.GetOrBuild("shared-form");
-        Assert.Same(k, CollationKeyCache.Shared.GetKey("shared-form"));
-        Assert.Same(Collator.Root, CollationKeyCache.Shared.Collator);
-        Assert.Same(CollationKeyCache.Shared, CollationKeyCache.For(Collator.Root));
-        Assert.Equal(0, k.CompareTo(CollationKey.Build("shared-form")));
     }
 
     [Fact]
@@ -97,9 +83,9 @@ public sealed class CollationKeyCacheTests
         cache.GetKey("k8");                                 // 9 > 8: evict the 4 least recently used
         Assert.Equal(4, cache.Evictions);
         Assert.Equal(5, cache.Count);
-        for (int i = 0; i < 4; i++) Assert.True(cache.TryGet($"k{i}", out _), $"k{i} (recently used) should survive");
-        Assert.True(cache.TryGet("k8", out _));
-        for (int i = 4; i < 8; i++) Assert.False(cache.TryGet($"k{i}", out _), $"k{i} (least recently used) should be gone");
+        for (int i = 0; i < 4; i++) Assert.True(Holds(cache, $"k{i}"), $"k{i} (recently used) should survive");
+        Assert.True(Holds(cache, "k8"));
+        for (int i = 4; i < 8; i++) Assert.False(Holds(cache, $"k{i}"), $"k{i} (least recently used) should be gone");
         // Correctness never depends on presence.
         Assert.Equal(0, cache.GetKey("k5").CompareTo(Collator.Root.GetKey("k5")));
     }
@@ -112,15 +98,15 @@ public sealed class CollationKeyCacheTests
         for (int i = 0; i < 4; i++) cache.GetKey($"k{i}");  // touching does not matter for FIFO
         cache.GetKey("k8");
         Assert.True(cache.Count <= 4);
-        for (int i = 0; i < 4; i++) Assert.False(cache.TryGet($"k{i}", out _), $"k{i} (oldest) should be gone");
-        Assert.True(cache.TryGet("k7", out _));
-        Assert.True(cache.TryGet("k8", out _));
+        for (int i = 0; i < 4; i++) Assert.False(Holds(cache, $"k{i}"), $"k{i} (oldest) should be gone");
+        Assert.True(Holds(cache, "k7"));
+        Assert.True(Holds(cache, "k8"));
     }
 
     [Fact]
     public void Disabled_AndOverlongTexts_AreBuiltNotStored()
     {
-        var off = new CollationKeyCache(Collator.Root, CacheConfig.Disabled);
+        var off = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false, MaxEntries: 0));
         var k = off.GetKey("x");
         Assert.NotSame(k, off.GetKey("x"));
         Assert.Equal(0, off.Count);
@@ -262,14 +248,14 @@ public sealed class CollationKeyCacheTests
     [Fact]
     public void PerCollatorCaches_StayApart_AndAreReused()
     {
-        var es = LocaleCollationResolver.ForLocale("es");
+        var es = LocaleCollationResolver.ResolveLocale("es").Collator;
         var esCache = CollationKeyCache.For(es);
         Assert.Same(esCache, CollationKeyCache.For(es));
-        Assert.NotSame(esCache, CollationKeyCache.Shared);
+        var root = CollationKeyCache.For(Collator.Root);
+        Assert.NotSame(esCache, root);
         var k = esCache.GetKey("ñ");
-        Assert.Throws<ArgumentException>(() => k.CompareTo(CollationKeyCache.Shared.GetKey("ñ")));   // different collators
+        Assert.Throws<ArgumentException>(() => k.CompareTo(root.GetKey("ñ")));   // different collators
         Assert.Same(k, CollationKeyCache.For(es).GetKey("ñ"));
-        Assert.Same(k, LocaleCollationResolver.GetKey("ñ", "es"));
     }
 
     // ---- integration: the LOCALE sequence, SORT/MERGE, the indexed key comparison --------------------------

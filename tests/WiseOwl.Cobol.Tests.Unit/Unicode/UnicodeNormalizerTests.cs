@@ -77,7 +77,7 @@ public sealed class UnicodeNormalizerTests(ITestOutputHelper output)
         Assert.Equal(canonical, Nfd(canonical));
         Assert.Equal(Nfd("a" + CombiningAcute + CombiningDotBelow), Nfd("a" + CombiningDotBelow + CombiningAcute));
         // A mark ordering is NOT a text difference: the engine already agrees.
-        Assert.Equal(0, CollationEngine.Compare("a" + CombiningAcute + CombiningDotBelow, canonical));
+        Assert.Equal(0, Collator.Root.Compare("a" + CombiningAcute + CombiningDotBelow, canonical));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class UnicodeNormalizerTests(ITestOutputHelper output)
     {
         Assert.Equal(HangulJamoGag, Nfd(HangulGag));
         Assert.Equal("\U00001100\U00001161", Nfd(HangulGa));
-        Assert.Equal(0, CollationEngine.Compare(HangulGag, HangulJamoGag));   // one text, two spellings
+        Assert.Equal(0, Collator.Root.Compare(HangulGag, HangulJamoGag));   // one text, two spellings
 
         if (!NfcUsable()) return;
         Assert.Equal(HangulGag, Nfc(HangulJamoGag));
@@ -211,7 +211,7 @@ public sealed class UnicodeNormalizerTests(ITestOutputHelper output)
             for (int j = 0; j < corpus.Length; j++)
             {
                 string a = corpus[i], b = corpus[j];
-                int engine = Math.Sign(CollationEngine.Compare(a, b));
+                int engine = Math.Sign(Collator.Root.Compare(a, b));
                 pairs++;
                 // Canonically equivalent but differently spelled — the pairs this helper must not disturb.
                 if (engine == 0 && !string.Equals(a, b, StringComparison.Ordinal)) equivalentPairs++;

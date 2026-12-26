@@ -296,7 +296,7 @@ public sealed class McsResolutionTests : IDisposable
     {
         Assert.Equal(new byte[] { 0, 0, 0, 0, 1 }, McsFrame.Encode(McsFrameKind.Ring, []));
         using var stream = new MemoryStream();
-        McsFrame.Write(stream, McsFrameKind.Ring, []);
+        stream.Write(McsFrame.Encode(McsFrameKind.Ring, []));
         Assert.Equal(new byte[] { 0, 0, 0, 0, 1 }, stream.ToArray());
         stream.Position = 0;
         var frame = McsFrame.Read(stream);

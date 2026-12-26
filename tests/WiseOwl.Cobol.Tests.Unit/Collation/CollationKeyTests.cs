@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
 /// The materialized sort KEY (Runtime/Collation/CollationKey.cs — UTS #10 S3 "form sort key"): the per-level weight
-/// sequences <see cref="CollationKey.Build(string?)"/> produces under the root default, their shape for one, several
+/// sequences <see cref="Collator.GetKey"/> produces under the root default, their shape for one, several
 /// and expanding code points, equality of keys for equal texts, the case-only and accent-only differences landing on
 /// exactly the tertiary / secondary level, the byte image, and the guard against comparing keys of different collators.
 /// </summary>
@@ -20,7 +20,7 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_SingleLetter_HasOneWeightPerLevel()
     {
-        var k = CollationKey.Build("a");
+        var k = Collator.Root.GetKey("a");
         Assert.Single(k.Primary);
         Assert.Single(Weights(k, 2));
         Assert.Single(Weights(k, 3));
@@ -37,7 +37,7 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_ThreeLetters_HasThreePrimaries_InTextOrder()
     {
-        var k = CollationKey.Build("abc");
+        var k = Collator.Root.GetKey("abc");
         Assert.Equal(3, k.Primary.Count);
         Assert.Equal(3, Weights(k, 2).Count);
         Assert.Equal(3, Weights(k, 3).Count);
@@ -51,11 +51,11 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_IgnorablesContributeNothing_ExpansionsContributeSeveral()
     {
-        Assert.Equal(CollationKey.Build("ab"), CollationKey.Build("a\U00000001b"));   // U+0001 is completely ignorable
-        Assert.Empty(CollationKey.Build("").Primary);
-        Assert.Empty(CollationKey.Build(null).Primary);
-        var eszett = CollationKey.Build("ß");
-        var ss = CollationKey.Build("ss");
+        Assert.Equal(Collator.Root.GetKey("ab"), Collator.Root.GetKey("a\U00000001b"));   // U+0001 is completely ignorable
+        Assert.Empty(Collator.Root.GetKey("").Primary);
+        Assert.Empty(Collator.Root.GetKey(null).Primary);
+        var eszett = Collator.Root.GetKey("ß");
+        var ss = Collator.Root.GetKey("ss");
         Assert.Equal(ss.Primary, eszett.Primary);          // s s at level 1
         Assert.Equal(3, Weights(eszett, 2).Count);           // 0020, 011F (the ligature mark), 0020
         Assert.Equal(2, Weights(ss, 2).Count);
@@ -65,15 +65,15 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_EqualTexts_GiveEqualKeys()
     {
-        var a = CollationKey.Build("Hello, World");
-        var b = CollationKey.Build("Hello, World");
+        var a = Collator.Root.GetKey("Hello, World");
+        var b = Collator.Root.GetKey("Hello, World");
         Assert.NotSame(a, b);
         Assert.Equal(0, a.CompareTo(b));
         Assert.True(a.Equals(b));
         Assert.Equal(a.GetHashCode(), b.GetHashCode());
         Assert.Equal(a.ToString(), b.ToString());
         // Canonically equivalent spellings give equal keys too (é vs e + COMBINING ACUTE).
-        Assert.Equal(0, CollationKey.Build("caf\U000000E9").CompareTo(CollationKey.Build("cafe\U00000301")));
+        Assert.Equal(0, Collator.Root.GetKey("caf\U000000E9").CompareTo(Collator.Root.GetKey("cafe\U00000301")));
     }
 
     /// <summary>A case-only difference is a TERTIARY difference: identical primary and secondary sequences,
@@ -81,8 +81,8 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_CaseOnlyDifference_DiffersOnlyAtTertiary()
     {
-        var lower = CollationKey.Build("abc");
-        var upper = CollationKey.Build("Abc");
+        var lower = Collator.Root.GetKey("abc");
+        var upper = Collator.Root.GetKey("Abc");
         Assert.Equal(lower.Primary, upper.Primary);
         Assert.Equal(Weights(lower, 2), Weights(upper, 2));
         Assert.NotEqual(Weights(lower, 3), Weights(upper, 3));
@@ -99,8 +99,8 @@ public sealed class CollationKeyTests
     [Fact]
     public void Build_AccentOnlyDifference_DiffersOnlyAtSecondary()
     {
-        var plain = CollationKey.Build("resume");
-        var accented = CollationKey.Build("r\U000000E9sum\U000000E9");
+        var plain = Collator.Root.GetKey("resume");
+        var accented = Collator.Root.GetKey("r\U000000E9sum\U000000E9");
         Assert.Equal(plain.Primary, accented.Primary);
         Assert.NotEqual(Weights(plain, 2), Weights(accented, 2));
         Assert.Equal(6, Weights(plain, 2).Count);
@@ -108,21 +108,21 @@ public sealed class CollationKeyTests
         Assert.Contains(0x0024, Weights(accented, 2));
         Assert.True(plain.CompareTo(accented) < 0);
         // The primaries decide before any accent does: "resumf" > "résumé".
-        Assert.True(CollationKey.Build("resumf").CompareTo(accented) > 0);
+        Assert.True(Collator.Root.GetKey("resumf").CompareTo(accented) > 0);
     }
 
     [Fact]
     public void Build_UnderOtherCollators_TakesTheirLevels()
     {
-        var primaryOnly = CollationKey.Build("Abc", Collator.Root.With(strength: CollationStrength.Primary));
+        var primaryOnly = Collator.Root.With(strength: CollationStrength.Primary).GetKey("Abc");
         Assert.True(primaryOnly.Level(2).IsEmpty);         // one weight level
         Assert.Equal(3, primaryOnly.Primary.Count);
         Assert.Empty(Weights(primaryOnly, 2));
-        Assert.Equal(0, primaryOnly.CompareTo(CollationKey.Build("abc", primaryOnly.Collator)));
-        var standard = CollationKey.Build("a-b", CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4));
+        Assert.Equal(0, primaryOnly.CompareTo(primaryOnly.Collator.GetKey("abc")));
+        var standard = CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4).GetKey("a-b");
         Assert.False(standard.Level(4).IsEmpty);           // four weight levels
         Assert.Equal(2, standard.Primary.Count);           // the hyphen is shifted out of levels 1–3…
         Assert.Equal(3, Weights(standard, 4).Count);        // …and weighs at level 4 between the two letters
-        Assert.Throws<ArgumentException>(() => standard.CompareTo(CollationKey.Build("a-b")));   // different collators
+        Assert.Throws<ArgumentException>(() => standard.CompareTo(Collator.Root.GetKey("a-b")));   // different collators
     }
 }

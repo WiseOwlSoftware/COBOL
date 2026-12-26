@@ -35,24 +35,27 @@ internal static class CarrierTypes
         _ => throw new ArgumentOutOfRangeException(nameof(carrier), carrier.Kind, "a carrier kind with no emit type"),
     };
 
-    /// <summary>⛔ THE tree type of the class <paramref name="cls"/> names: an object reference's (<see cref="Of"/>) and a type test's (the exception-object selector's,
-    /// kb/Work PB6909) alike. The universal object reference is the runtime root every class derives from (D-U1), never a type of the module; the standard class BASE
-    /// and its factory are the runtime's types too (§2023:16.1), a group's own class of that name a module type.</summary>
-    public static EmitType OfClass(ClassRef cls) => cls.Standard switch
+    /// <summary>⛔ THE tree type of the class or interface type <paramref name="name"/> (kb/Work PB6338): what a reference to it, a type test for it, a base list and a call on it all name. A type
+    /// the runtime declares (<see cref="ModuleNamespace.Runtime"/>: the root every class derives from, D-U1, and the standard classes' types, §2023:16.1, §2023:16.2) is the runtime's;
+    /// one of another module is named in full; any other is a type of this module, a group's own class BASE among them.</summary>
+    public static EmitType OfClass(ClrTypeName name) => name.Module switch
     {
-        StandardClass.Base => RuntimeRefs.Types.BASE,
-        StandardClass.BaseFactory => RuntimeRefs.Types.__FACTORY_BASE,
-        _ => cls.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : OfInterface(cls.TypeName),
+        null => new ModuleType(name.Name),
+        var module when module == ModuleNamespace.Runtime => RuntimeTypeOf(name),
+        _ => new ModuleType(name.FullName, OfAnotherModule: true),
     };
 
-    /// <summary>The tree type an interface's emitted name <paramref name="clrName"/> names: one of the standard class BASE's two interfaces (§2023:16.2) is the runtime's,
-    /// whose name no emitted type has (<see cref="OoStandardClasses.BaseInterfaceClrName"/>); every other is a type of the module or an imported one it names.</summary>
-    public static EmitType OfInterface(string clrName) => clrName switch
-    {
-        OoStandardClasses.BaseInterfaceClrName => RuntimeRefs.Types.IBaseInterface,
-        OoStandardClasses.BaseFactoryInterfaceClrName => RuntimeRefs.Types.IBaseFactoryInterface,
-        _ => new ModuleType(clrName),
-    };
+    /// <summary><see cref="OfClass"/> of a type a module declares, which the runtime's types are not.</summary>
+    public static ModuleType OfModuleClass(ClrTypeName name) =>
+        OfClass(name) as ModuleType ?? throw new InvalidOperationException($"'{name}' is the runtime's type, where a type a module declares is named");
+
+    private static EmitType RuntimeTypeOf(ClrTypeName name) =>
+        name == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject
+        : name == OoStandardClasses.BaseClrName ? RuntimeRefs.Types.BASE
+        : name == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
+        : name == OoStandardClasses.BaseInterfaceClrName ? RuntimeRefs.Types.IBaseInterface
+        : name == OoStandardClasses.BaseFactoryInterfaceClrName ? RuntimeRefs.Types.IBaseFactoryInterface
+        : throw new InvalidOperationException($"the runtime declares no class or interface '{name}' a COBOL name references");
 }
 
 /// <summary>⛔ THE TREE TYPE OF A <see cref="StorageType"/> (kb/Work PB6869): a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it

@@ -65,7 +65,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<see cref="RunUnitFileLock"/>, which Windows carries since this change) keep out every request the table refuses.
 /// An INPUT opener that owes no writes, or a program outside the protocol, is no reason for the share mode to yield.</para>
 /// </remarks>
-public static class FileLockPosture
+internal static class FileLockPosture
 {
     /// <summary>The §2023:9.1.15 file lock a sharing mode establishes against OTHER RUN UNITS — the share mode a
     /// connector's own handle carries when it is alone on the physical file.

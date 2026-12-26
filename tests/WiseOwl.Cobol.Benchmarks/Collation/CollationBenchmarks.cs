@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Benchmarks.Collation;
 /// alphanumeric operands under a LOCALE program collating sequence, every key comparison in <c>SORT</c> /
 /// <c>MERGE</c>, every INDEXED-file key comparison, <c>MAX</c>/<c>MIN</c>, and <c>FUNCTION STANDARD-COMPARE</c>
 /// all reach it (Collation/README.md §6). A <c>SORT</c> of a million records is tens of millions of calls to
-/// <see cref="Collator.Compare(string?,string?)"/>, so its cost per comparison — and, just as much, its
+/// <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>, so its cost per comparison — and, just as much, its
 /// ALLOCATION per comparison — is a product characteristic, not an implementation detail.
 /// </para>
 /// <para>
@@ -194,7 +194,7 @@ public class CollationBenchmarks
             throw new InvalidOperationException($"MixedPairs holds {MixedPairs.Length} pairs; OperationsPerInvoke says {MixedPairCount}.");
 
         _standard = CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4);
-        _spanish = LocaleCollationResolver.ForLocale("es-ES");
+        _spanish = LocaleCollationResolver.ResolveLocale("es-ES").Collator;
 
         // 1.5 KB of ordinary ASCII words — no combining marks, so the comparison stays on the un-normalized path
         // and the measurement is of the element walk itself rather than of NFD.
@@ -211,10 +211,10 @@ public class CollationBenchmarks
 
         // Force the one-off costs out of the first measured iteration: decoding the embedded tables (~228 KB
         // deflated for the root) and resolving the es-ES tailoring both happen lazily on first use.
-        _ = CollationEngine.Compare("a", "b");
+        _ = Collator.Root.Compare("a", "b");
         _ = _standard.Compare("a", "b");
         _ = _spanish.Compare("a", "b");
-        _ = CollationKey.Build("a");
+        _ = Collator.Root.GetKey("a");
         _ = _icu.Compare("a", "b", CompareOptions.None);
         _ = _icu.GetSortKey("a");
     }
@@ -224,7 +224,7 @@ public class CollationBenchmarks
     // =========================================================================================================
 
     /// <summary>
-    /// <see cref="CollationEngine.Compare(string?,string?)"/> — the root order (tertiary strength, non-ignorable
+    /// <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/> — the root order (tertiary strength, non-ignorable
     /// variables), which is what an untailored locale and the default program collating sequence resolve to.
     /// This is the number that multiplies by the record count in a SORT.
     /// </summary>
@@ -234,7 +234,7 @@ public class CollationBenchmarks
         int acc = 0;
         var pairs = ShortPairs;
         for (int i = 0; i < pairs.Length; i++)
-            acc += CollationEngine.Compare(pairs[i].A, pairs[i].B);
+            acc += Collator.Root.Compare(pairs[i].A, pairs[i].B);
         return acc;
     }
 
@@ -284,7 +284,7 @@ public class CollationBenchmarks
     {
         int acc = 0;
         var pairs = ShortPairs;
-        var collator = CollationEngine.Root;
+        var collator = Collator.Root;
         for (int i = 0; i < pairs.Length; i++)
             acc += collator.Compare(pairs[i].A.AsSpan(), pairs[i].B.AsSpan());
         return acc;
@@ -329,7 +329,7 @@ public class CollationBenchmarks
     /// nanoseconds per character.
     /// </summary>
     [Benchmark, BenchmarkCategory(CompareLong)]
-    public int Compare_LongStrings() => CollationEngine.Compare(_longA, _longB);
+    public int Compare_LongStrings() => Collator.Root.Compare(_longA, _longB);
 
     /// <summary>
     /// The same two 1.5 KB strings, differing only in the CASE of the last character: equal at level 1, equal at
@@ -338,7 +338,7 @@ public class CollationBenchmarks
     /// remarks.
     /// </summary>
     [Benchmark, BenchmarkCategory(CompareLong)]
-    public int Compare_LongStrings_CaseOnly() => CollationEngine.Compare(_longA, _longCased);
+    public int Compare_LongStrings_CaseOnly() => Collator.Root.Compare(_longA, _longCased);
 
     /// <summary>The ordinal floor at 1.5 KB — a vectorized memcmp, and this category's baseline.</summary>
     [Benchmark(Baseline = true), BenchmarkCategory(CompareLong)]
@@ -363,12 +363,12 @@ public class CollationBenchmarks
         int acc = 0;
         var pairs = MixedPairs;
         for (int i = 0; i < pairs.Length; i++)
-            acc += CollationEngine.Compare(pairs[i].A, pairs[i].B);
+            acc += Collator.Root.Compare(pairs[i].A, pairs[i].B);
         return acc;
     }
 
     /// <summary>
-    /// The same corpus through <see cref="LocaleCollationResolver.ForLocale"/>("es-ES") — the root table with the Spanish
+    /// The same corpus through <see cref="LocaleCollationResolver.ResolveLocale"/>("es-ES") — the root table with the Spanish
     /// tailoring layered on. A tailoring is a NEW table, not an indirection over the root one (README §5), so this
     /// should track <see cref="Compare_MixedLocaleStrings"/> closely: a persistent gap would mean tailored lookups
     /// are taking a slower path than root ones, which would tax every locale that has a tailoring at all.
@@ -416,7 +416,7 @@ public class CollationBenchmarks
     // =========================================================================================================
 
     /// <summary>
-    /// <see cref="CollationKey.Build(string?)"/> over the 64 short A-side operands. A key costs strictly more
+    /// <see cref="Collator.GetKey"/> over the 64 short A-side operands. A key costs strictly more
     /// than one comparison (every level is materialized, none can exit early), so it only pays off when a value
     /// is compared more than a couple of times — which is exactly the INDEXED-file and SORT case. The Allocated
     /// column is the number that decides whether keying a million-record file is affordable.
@@ -427,7 +427,7 @@ public class CollationBenchmarks
         int acc = 0;
         var pairs = ShortPairs;
         for (int i = 0; i < pairs.Length; i++)
-            acc += CollationKey.Build(pairs[i].A).Primary.Count;
+            acc += Collator.Root.GetKey(pairs[i].A).Primary.Count;
         return acc;
     }
 
@@ -449,7 +449,7 @@ public class CollationBenchmarks
     /// wrong tool for a one-shot comparison and the right one for an index.
     /// </summary>
     [Benchmark, BenchmarkCategory(BuildKeyLong)]
-    public int BuildKey_LongStrings() => CollationKey.Build(_longA).Primary.Count;
+    public int BuildKey_LongStrings() => Collator.Root.GetKey(_longA).Primary.Count;
 
     /// <summary>ICU's sort key for the same 1.5 KB operand — this category's baseline.</summary>
     [Benchmark(Baseline = true), BenchmarkCategory(BuildKeyLong)]

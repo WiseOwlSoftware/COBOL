@@ -350,7 +350,7 @@ internal static class AlgebraicRanges
     /// <c>"0"</c> for a zero magnitude and so DROPPED the scale, making <c>LOWEST-ALGEBRAIC</c> of an unsigned
     /// scaled item fold to <c>"0"</c> where the runtime rule gives <c>"0.00"</c>.</para>
     /// <para>The BigInteger arm is LIVE, not defensive: the positive extreme of a 16-byte UNSIGNED container is
-    /// 2^128−1 (39 digits, beyond <see cref="Int128"/>), and this arm renders it; <c>EmitCore.IntLiteralX</c>
+    /// 2^128−1 (39 digits, beyond <see cref="Int128"/>), and this arm renders it; <c>EmitText.IntLiteralCore</c>
     /// carries such a magnitude on the unsigned-wide lane (kb/Work R10, F73).</para></summary>
     internal static string Decimalize(BigInteger unscaled, int scale, bool negative)
     {

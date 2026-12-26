@@ -32,7 +32,7 @@ internal sealed record ExpansionPlacement(ExpansionIdentity Identity, ExpansionW
 /// (<c>OoClassSymbol.ClrNamesAs</c>), the types this module may name of any class it imports.</summary>
 /// <param name="LocalName">The simple name this module's code uses for it.</param>
 /// <param name="HomeName">Its simple name in the assembly that holds it.</param>
-internal readonly record struct ExpansionType(string LocalName, string HomeName);
+internal readonly record struct ExpansionType(ClrTypeName LocalName, string HomeName);
 
 /// <summary>A skeleton the group publishes (a parameterized class or interface it writes): the unit's names, the <c>public static
 /// class</c> that carries its attributes, and the skeleton record itself.</summary>
@@ -51,11 +51,6 @@ internal sealed record PublishedSkeleton(string Name, string ExternalizedName, b
 /// <param name="Region">The region the group's bind of the text reported under (<c>ExpansionToken</c>), which says who answers for the text: for a skeleton read from the repository its own compilation does, and the group withdraws what it raised there once that compilation has run (<c>EditionContext.WithdrawWarningsOf</c>); for a skeleton written in the group the group does, at the positions the user wrote it at, and that compilation's warnings are the same facts again (<c>ExpansionAssemblies.Write</c>).</param>
 internal sealed record ExpansionToWrite(string Text, CompileState State, ExpansionPlacement Placement, SourceLocation RequestedAt, DiagnosticRegion Region,
     IReadOnlySet<string> ClientWritten);
-
-/// <summary>The name a class or interface has in this module's CLR metadata, compared ordinally: the key of
-/// <see cref="ExpansionPlacements.ByName"/>. A CLR name is no COBOL word, so the table is keyed by a type of its own, never a string
-/// (docs/rearchitecture/DESIGN-listing.md section 6.7.2's last row: the one store of names holds the program's names).</summary>
-internal readonly record struct ClrTypeName(string Name);
 
 /// <summary>What the group publishes for its parameterized definitions and where each of its expansions lives (§2023:10.5): produced by
 /// <c>ExpansionPlacementPass</c> once the group is bound, carried on the <see cref="BoundCompilation"/>, read by the emitter and the
@@ -80,18 +75,18 @@ internal sealed record ExpansionPlacements(IReadOnlyDictionary<ClrTypeName, Expa
         [.. All.Where(p => p.HoldingFile is not null).Select(p => p.HoldingFile!).Distinct(StringComparer.OrdinalIgnoreCase)];   // not a COBOL word: a file path
 
     /// <summary>The placement of the class or interface this module names <paramref name="clrName"/>, or null when it is no expansion.</summary>
-    public ExpansionPlacement? Of(string clrName) => ByName.GetValueOrDefault(new(clrName));
+    public ExpansionPlacement? Of(ClrTypeName clrName) => ByName.GetValueOrDefault(clrName);
 
     /// <summary>Whether this module emits the class or interface it names <paramref name="clrName"/>: every one but an expansion
     /// placed in another assembly (§2023:10.5). The one answer: the binder publishes a record for exactly these, and the backend emits
     /// exactly these and lists them in the module's <c>Units</c> index.</summary>
-    public bool EmittedHere(string clrName) => Of(clrName) is not { Where: ExpansionWhere.Imported or ExpansionWhere.OwnAssembly };
+    public bool EmittedHere(ClrTypeName clrName) => Of(clrName) is not { Where: ExpansionWhere.Imported or ExpansionWhere.OwnAssembly };
 
     /// <summary>Whether the type this module names <paramref name="clrName"/> is one of an expansion that lives in
     /// another assembly (imported, or written to one of its own), which this module names through a <c>using</c> alias.</summary>
-    public bool LivesElsewhere(string clrName) =>
+    public bool LivesElsewhere(ClrTypeName clrName) =>
         All.Any(p => p.Where is not ExpansionWhere.InGroup && p.Types!.Any(t => t.LocalName == clrName));
 
     /// <summary>The kind the class or interface named <paramref name="clrName"/> is published as: an expansion's, else <paramref name="plain"/>.</summary>
-    public RepositoryUnitKind KindOf(string clrName, RepositoryUnitKind plain) => ByName.ContainsKey(new(clrName)) ? RepositoryUnitKind.Expansion : plain;
+    public RepositoryUnitKind KindOf(ClrTypeName clrName, RepositoryUnitKind plain) => ByName.ContainsKey(clrName) ? RepositoryUnitKind.Expansion : plain;
 }
