@@ -176,7 +176,7 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
         var b = B;
         NumX x = num.Render(e, ReceiverContext.None);
         var detail = b.Constant(Str, $"report {r.Name}: VARYING {v.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR5)");
-        if (x.Real || x.Dec)
+        if (x.Carrier is Binary64Carrier or SdidiCarrier)
             return x.Node.Type switch
             {
                 PrimitiveType { Kind: Primitive.Double } => b.Call(RuntimeRefs.CobolReport.VaryingInteger_Double_String, null, x.Node, detail),
@@ -185,7 +185,7 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
                 _ => throw new InvalidOperationException($"report {r.Name}: VARYING {v.Name} {phrase} has a {EmitTypeText.Format(x.Node.Type)} value, no lane of CobolReport.VaryingInteger"),
             };
         var unscaled = NumericRenderer.AlignNode(x, x.Scale);   // the unsigned-wide lane lands in Int128 here
-        return x.Scale == 0 && !x.U
+        return x.Scale == 0 && x.Carrier is not UnsignedWideCarrier
             ? K.W(unscaled)
             : b.Call(RuntimeRefs.CobolReport.VaryingInteger_Int128_Int32_String, null, K.W(unscaled), I(x.Scale), detail);
     }

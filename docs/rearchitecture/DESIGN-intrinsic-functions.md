@@ -418,18 +418,19 @@ The binder is one type per question (built; `DESIGN-architecture-review.md` §8.
 
 ### 5.6 Lowering
 
-**The recipe table (built).** One `FunctionTable<FunctionRecipe>`, `IntrinsicRenderer.Recipes.cs`, says how each function is emitted:
+**The recipe table (built).** One `FunctionTable<FunctionRecipe>`, `FunctionRecipes.cs`, says how each function is emitted:
 
 ```csharp
-internal delegate NumX NumberBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
-internal delegate EmitExpr ValueBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+internal delegate NumX ScaledBody(ScaledFunctionRenderer renderer, BoundIntrinsicCall call);
+internal delegate EmitExpr ExpressionBody(DecimalFunctionRenderer renderer, BoundIntrinsicCall call);
+internal delegate EmitExpr TextBody(TextFunctionRenderer renderer, BoundIntrinsicCall call);
 
 internal closed record FunctionRecipe;
 /// <summary>A numeric function: one body per carrier its profile declares.</summary>
 internal sealed record NumericRecipe : FunctionRecipe
-{   NumberBody? Scaled; string? Wide; string? WholeAligned; string? ExactUnary; SdidiBody? NativeSdidi; SdidiBody? StandardSdidi;
-    ValueBody? StandardExpression; Binary64Body? Binary64; ValueBody? OfCharacters; }
-internal sealed record CharacterRecipe(ValueBody Value) : FunctionRecipe;
+{   ScaledBody? Scaled; string? Wide; string? WholeAligned; string? ExactUnary; SdidiBody? NativeSdidi; SdidiBody? StandardSdidi;
+    ExpressionBody? StandardExpression; Binary64Body? Binary64; TextBody? OfCharacters; }
+internal sealed record CharacterRecipe(TextBody Value) : FunctionRecipe;
 internal sealed record FoldedRecipe : FunctionRecipe;    // the binder folds every call; nothing reaches lowering
 ```
 
@@ -438,7 +439,23 @@ not two kinds of function: `Scaled` is code and the other columns are named bodi
 renderer executes a `CarrierChoice` against the recipe. How an SDIDI or a binary64 body takes its arguments is its intake (`SdidiIntake`,
 `Binary64Intake`); the scale of the exact bodies' arguments and value follows from the shape. `FunctionRecipe.Checked` refuses a recipe whose
 bodies are not the columns of the function's profile, when the table is built. All three back ends consume the emit tree these produce and are
-not touched. The split into `NumericFunctionRenderer` and `TextFunctionRenderer` is step 7.
+not touched.
+
+**The renderers (built).** `IntrinsicRenderer` dispatches and renders no function itself: the recipe and the `CarrierChoice` name the renderer.
+
+| Type | Owns |
+|---|---|
+| `ScaledFunctionRenderer` | the `Scaled` bodies, each with its arguments taken its own way |
+| `DecimalFunctionRenderer` | the SDIDI, exact wide, whole-value and run-time-scaled exact bodies, the standard-mode expressions, and the content a selection returns |
+| `Binary64FunctionRenderer` | the binary64 bodies: the argument run, the argument-domain screen, the landing of the result |
+| `TextFunctionRenderer` | the functions of characters or bits that need more than one body call |
+| `FunctionNumericArguments`, `FunctionTextArguments` | the intakes of a numeric argument (each declares what it does to the value) and of a character argument |
+| `FunctionArgumentLists` | written arguments beside the enumeration of a table(ALL) argument |
+| `FunctionIntegerIntake` | the §2023:15.3 type-6 intake on every carrier |
+| `FunctionSettings` | what a call takes from the program: the optional named arguments, the collating sequence, the classification, the locale |
+
+A renderer takes the ones it needs by constructor; none holds `IntrinsicRenderer`. A function argument that is itself a function of characters renders
+through `NumericRenderer.Intrinsics`, the one dispatch of the unit.
 
 The integer intake of a position (`IntArg`, `IntArgWide`, `IntArgWideSaturating`) is chosen from `Position.Integer`
 by one function, not in each arm.
@@ -450,7 +467,7 @@ by one function, not in each arm.
 | `Editions` | `IntrinsicFunction`, `FunctionDefinition` and its parts, `RuleRef`, the table | `ConstructRegistry`, `DialectBehaviors`, `EditionWindow` |
 | `compiler.binding` | the four binders, the format binders, the type resolver, the argument screens | the definition |
 | `compiler.bound` | `BoundIntrinsicCall`, `FormatBinding`, `NumericProfile` and its table, `FunctionCarrierLaw`, `ArgumentCarrier` | the definition |
-| `lowering` | `FunctionRecipe` and its table, the two renderers, `FunctionDeviceText`, the `nameof` body constants | the definition, the profile, the law |
+| `lowering` | `FunctionRecipe` and its table, the renderers of §5.6, `FunctionDeviceText`, the `nameof` body constants | the definition, the profile, the law |
 | `runtime` | the bodies | nothing of the compiler |
 
 Each layer reads only layers above it in this table. `IntrinsicCarrierFacts` exists today because the bound layer may
@@ -650,7 +667,7 @@ on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched
 | 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. One resolved type on the call. Delete `IntrinsicCarrierFacts` | Neutral, and fixes PB4125 | 18 | 2,300 | Opus for the types and ten rows, Sonnet for the other 84 |
 | 5 | **Binding from the format.** `Evaluation` and name positions in the positional binder; `FormatBinding` in place of the node's properties; the binder split of §5.5; edition elements through the registry (TRIM's argument-2 gets a construct row). The sweep test of §3 (every function, every admitted operand form, three back ends) | Neutral in output; the wording of a refusal changes only where its note says so (PB7997's message reads the row) | 14 | 3,200 | Opus |
 | 6 | **Typed citations.** `RuleRef` at the 99 call sites of `IntrinsicCitations`; delete the regular expressions and the renumbering tables | Neutral (the diagnostics of the oracle are the proof) | 6 | 900 | Sonnet |
-| 7 | **The renderer split.** `NumericFunctionRenderer`, `TextFunctionRenderer`; the integer intake chosen from the position | Neutral | 5 | 2,400 moved | Sonnet |
+| 7 | **The renderer split. Built** (§5.6): one renderer per kind of recipe. The integer intake chosen from the position is not: an arm still names `IntArg`, `IntArgWide` or `IntArgWideSaturating` | Neutral | 12 | 2,500 moved | Opus |
 
 Order: 1, 2, 3, then 4, then 5; 6 and 7 are independent of each other and follow 4 and 3.
 

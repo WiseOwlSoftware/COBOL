@@ -94,7 +94,7 @@ public sealed class FloatLandingModeDriftTests
     /// <summary>
     /// INVARIANT 3b — AND SO DOES A FLOAT RECEIVER AND A RECEIVER-LESS RENDER, THROUGH THIS SAME DECISION.
     /// A consumer that spells the receiver-shape test out for itself —
-    /// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>IntrinsicRenderer.RenderFloatNative</c>,
+    /// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>Binary64FunctionRenderer.RenderFloatNative</c>,
     /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> —
     /// misses the nested case when the decision grows it
     /// (feedback_two_arm_dispatch). Folding the shape test INTO the decision is what makes the next consumer

@@ -3618,7 +3618,7 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   substitutes 0 *for the argument*, which is how `TEST-DATE-YYYYMMDD(1.0E19)` once answered "the date is
   valid" (§2023:15.90.4 RV1d) and `FIND-STRING(… START AFTER 9999999999999999999)` once answered a match position
   where §2023:15.37.4 RV3 requires zero. **The body's parameter is `Int128`, and the renderer's intake is the wide
-  one** (`IntrinsicRenderer.IntArgWide` / `ArgIntWide` → `AsIntWide`, which has no raise point). Members today:
+  one** (`FunctionNumericArguments.IntArgWide` / `ArgIntWide` → `AsIntWide`, which has no raise point). Members today:
   BOOLEAN-OF-INTEGER argument-1 (§2023:15.13.3 AR1), TEST-DATE-YYYYMMDD and TEST-DAY-YYYYDDD argument-1 (§2023:15.90.3 AR1
   / §2023:15.91.3 AR1), FIND-STRING argument-3 (§2023:15.37.3 AR3) and RANDOM's seed (§2023:15.75.3 AR2). A `…Dec` body pairs
   with the arm of the same name minus the suffix.
@@ -3642,7 +3642,7 @@ A floating-point operand at a §2023:15.3 type-6 position is REFUSED under stric
 type 6 admits "an integer data item or an always-integral arithmetic expression", and a floating-point item is
 neither), so it arrives only under `--permissive`, and docs/CONFORMANCE.md DOC-A.1-124 fixes what it then means:
 the integer it holds, or the truncated integer with EC-ARGUMENT-FUNCTION checking off. That is a property of the
-POSITION, so `IntrinsicRenderer.RawArg` — the one indexed argument entry every intake and lane predicate reads —
+POSITION, so `FunctionNumericArguments.RawArg` — the one indexed argument entry every intake and lane predicate reads —
 takes it there, before a lane is chosen, on every carrier, keeping the VALUE or saying it cannot. An SDIDI operand
 STAYS on the SDIDI (`CobolIntrinsics.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
 because an SDIDI holds 34 significant digits at any exponent and its integer reaches far past `Int128` —
@@ -3653,7 +3653,7 @@ value rides. A binary64 operand is the integer of its exact expansion on the run
 refused there. ⛔ The position intake never CLAMPS: a clamp
 answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
-those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
+those arms alone take `FunctionNumericArguments.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
 trio) have no `…Real` body. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float
 argument-2). The lane is witnessed in `FloatIntegerArgumentPermissiveTests`, the coercion lane's home.
