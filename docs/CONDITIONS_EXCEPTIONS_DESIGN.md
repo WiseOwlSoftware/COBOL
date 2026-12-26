@@ -1250,7 +1250,7 @@ done).
   function-ness the runtime reads (`ProgramTable.CallProgram`, never the spelling of the name). The next edition-dependent name
   is one row of `ExceptionNameRule.EarlierNames`.
 - **SET cond-name TO FALSE / WHEN SET TO FALSE (D7): 2002+** — diagnosed at `--std=85` with COBOL0900, gated
-  recognition-first in `VersionConformancePass.ParseArm` (`VisitValueClauseFalsePhrase`, `VisitSetBooleanStatement`)
+  recognition-first in `VersionConformancePass.ParseArm` (`DataConstructGate.CheckValueClauseFalsePhrase`, `VisitSetBooleanStatement`)
   on the `constructs/` rows `value-false-phrase-2002` / `set-condition-false-2002`; COBOL2049 (missing FALSE
   phrase) applies only in editions that have the phrase.
 - **CALL … ON OVERFLOW: REMOVED in 2023** (VCR row 3) — accepted at 85/2002/2014, diagnosed at 2023 (ON EXCEPTION is

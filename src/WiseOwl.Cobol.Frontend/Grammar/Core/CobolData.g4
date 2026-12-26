@@ -100,7 +100,7 @@ fileDescriptionClause
 // FORMAT clause (§2023:13.18.24.2, printed general format p403 — RENDERED, not read off the OCR; ISO/IEC 1989:2002 §13.16.22).
 //
 // Annex A.4.8 item 1), CLAIMED (kb/Work PB5578): the clause is bound (FileControlBinder.BindFormatClause), its syntax rules are
-// ResolveRecordFormatPass's (COBOL7342) and its introduction gate is VersionConformancePass.VisitFormatClause (COBOL0900 at COBOL-85).
+// ResolveRecordFormatPass's (COBOL7342) and its introduction gate is DataConstructGate.CheckFormatClause (COBOL0900 at COBOL-85).
 //
 // SHAPE: `FORMAT { | BIT | CHARACTER | NUMERIC | } DATA`. The three alternatives are enclosed in CHOICE
 // INDICATORS (the `|` bars just inside the braces), so §2023:5.2.6.4 makes them ONE OR MORE, each at most once,
@@ -127,7 +127,7 @@ blockContainsClause
 // group. Only CHARACTERS was admitted until kb/Work PB721, so `RECORD CONTAINS 20 BYTES` drew COBOL1970
 // ("not a clause of the file description entry") at COBOL-2023, where it is legal source: refused.
 // ⚠ THE SPELLING IS A 2023 ADDITION and the EDITION gate is NOT here: Annex E.3.3 item 13 adds BYTES to
-// the §2023:8.10 context-sensitive list at 2023, so `VersionConformancePass.VisitRecordClause` refuses it below
+// the §2023:8.10 context-sensitive list at 2023, so `DataConstructGate.CheckRecordClause` refuses it below
 // that edition (COBOL0900, `record-clause-bytes-2023`). The word is admitted by the grammar at every
 // edition on purpose — a left-edge predicate cannot steer a mid-alternative token, and a parse-arm gate
 // names the edition instead of throwing a token error. BYTES is also in cobolWord (§2023:8.10: a
@@ -156,14 +156,14 @@ codeSetClause
 // conforming source this rule used to reject. The class word stays REQUIRED, so the rule can never match empty
 // and stays LL-disjoint from codeSetClause's first alternative (`CODE_SET IS? cobolWord …`): ALPHANUMERIC and
 // NATIONAL are not in cobolWord, so no `?`-relaxation can make the two alternatives compete.
-// ⚠ The COBOL-2002 gate keys on the SUBRULE (VersionConformancePass.VisitCodeSetClause reads
+// ⚠ The COBOL-2002 gate keys on the SUBRULE (DataConstructGate.CheckCodeSetClause reads
 // `ctx.codeSetForPhrase().Length`), never on `ctx.FOR()` — relaxing the word cannot switch the gate off.
 codeSetForPhrase
     : FOR? (ALPHANUMERIC | NATIONAL) IS? refCobolWord1=cobolWord
     ;
 
 // LABEL RECORDS clause — §1985:VII.3.6.2, verbatim: LABEL {RECORD IS | RECORDS ARE} {STANDARD | OMITTED}. An obsolete
-// COBOL-85 element, deleted from COBOL-2002 (VersionConformancePass.VisitLabelRecordsClause, COBOL0902). The braces
+// COBOL-85 element, deleted from COBOL-2002 (DataConstructGate.CheckLabelRecordsClause, COBOL0902). The braces
 // require one of the two words (§1985:IV.2.1.4), so any other word is not the clause (kb/Work PB5070: IGNORED was
 // eaten by a `cobolWord+` arm). Labels are not processed, so the clause changes no I-O (no label support is claimed).
 labelRecordsClause
@@ -309,7 +309,7 @@ constantEntryBody
 // dataDescriptionEntry arm's constantEntryBody under its own entry rule because the report section's entry
 // list is a choice between two entry KINDS, not a data description entry (§2023:13.16) with a report group body.
 // ONE body rule (constantEntryBody), ONE binder (ConstantEntryBinder.BindConstantEntry), ONE version gate
-// (VersionConformancePass.VisitConstantEntryBody): the report section adds a host, never a second constant form.
+// (DataConstructGate.CheckConstantEntryBody): the report section adds a host, never a second constant form.
 constantEntry
     : levelNumber defDataName1=dataName? constantEntryBody DOT
     ;
@@ -377,9 +377,9 @@ dataDescriptionClause
     | syncClause
     | justifiedClause
     | blankWhenZeroClause
-    | alignedClause   // ISO §2023:13.18.1 (COBOL-2002); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitAlignedClause
-    | constantRecordClause   // COBOL-2014 §2023:13.18.15; superset parse, introduction-gated by VersionConformancePass ParseArm.VisitConstantRecordClause
-    | propertyClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by VersionConformancePass ParseArm.VisitPropertyClause (rearch 14g.2). (The VALUE-list PROPERTY guards below are KEPT — they are value-operand disambiguation, not an edition gate.)
+    | alignedClause   // ISO §2023:13.18.1 (COBOL-2002); superset parse, introduction-gated by DataConstructGate.CheckAlignedClause
+    | constantRecordClause   // COBOL-2014 §2023:13.18.15; superset parse, introduction-gated by DataConstructGate.CheckConstantRecordClause
+    | propertyClause   // COBOL-2002; parses at all editions (superset), introduction-gated post-bind by DataConstructGate.CheckPropertyClause. (The VALUE-list PROPERTY guards below are KEPT — they are value-operand disambiguation, not an edition gate.)
     | externalClause
     | globalClause
     | typeClause
@@ -388,8 +388,8 @@ dataDescriptionClause
     | basedClause
     | anyLengthClause
     | dynamicLengthClause
-    | groupUsageClause   // COBOL-2002 §2023:13.18.29 (kb/Work PB79); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitGroupUsageClause
-    | selectWhenClause   // ISO §2023:13.18.51 / §2002:13.16.49 — Annex A.4.8 item 2), claimed (kb/Work PB5578); introduction-gated by VersionConformancePass.VisitSelectWhenClause, screened by ResolveRecordFormatPass (COBOL7343)
+    | groupUsageClause   // COBOL-2002 §2023:13.18.29 (kb/Work PB79); superset parse, introduction-gated by DataConstructGate.CheckGroupUsageClause
+    | selectWhenClause   // ISO §2023:13.18.51 / §2002:13.16.49 — Annex A.4.8 item 2), claimed (kb/Work PB5578); introduction-gated by DataConstructGate.CheckSelectWhenClause, screened by ResolveRecordFormatPass (COBOL7343)
     | validationClause   // ISO §2023:13.16.2 validation-clauses — Annex A.4.14, the VALIDATE facility (kb/Work PB5577); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitValidationClause (COBOL0900 below 2002, kb/Work PB5007); the rule and its rationale are in Grammar/Core/CobolValidation.g4
     | unrecognizedDataClause   // ⛔ LAST — the error production above; refused BY NAME by ClosedFormatPass (COBOL1941)
     ;
@@ -398,7 +398,7 @@ dataDescriptionClause
 // §2023:13.18.1.3 SR1 confines it to "a bit group item or an elementary bit data item" and §2023:13.18.1.4 GR1 makes it
 // align the subject "on the first bit of the first available byte boundary"; both live at the ONE bit-layout
 // site (Binding/Model/BitLayout.cs) and the ONE entry-shape site (DataBinder.BindEntry, COBOL1942). The
-// COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitAlignedClause.
+// COBOL-2002 introduction gate is DataConstructGate.CheckAlignedClause.
 alignedClause
     : ALIGNED
     ;
@@ -406,7 +406,7 @@ alignedClause
 // SELECT WHEN clause (§2023:13.18.51.2, printed general format p481 — RENDERED).
 //
 // Annex A.4.8 item 2), CLAIMED, the twin of formatClause above (ISO/IEC 1989:2002 §13.16.49): recorded on the entry by DataBinder.BindSelectWhen
-// (SR1: level 01), resolved and screened by ResolveRecordFormatPass (SR2 - SR6, COBOL7343), gated by VersionConformancePass.VisitSelectWhenClause.
+// (SR1: level 01), resolved and screened by ResolveRecordFormatPass (SR2 - SR6, COBOL7343), gated by DataConstructGate.CheckSelectWhenClause.
 //
 // SHAPE: `SELECT WHEN { condition-name-1 | OTHER }`. Plain braces, NO choice indicators: exactly one of the
 // two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word "including
@@ -448,7 +448,7 @@ externalClause
 // BASED clause (COBOL-2002 §2023:13.18.5) — level 01/77 only; the item is a template with an implicit
 // data-address pointer (initially NULL) and NO storage until SET ADDRESS OF / ALLOCATE gives it one.
 basedClause
-    : BASED   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitBasedClause (rearch 14g.2)
+    : BASED   // introduction-gated post-bind by DataConstructGate.CheckBasedClause
     ;
 
 // CONSTANT RECORD clause (COBOL-2014 §2023:13.18.15) — identifies a STRUCTURED CONSTANT: the record's content is
@@ -456,21 +456,21 @@ basedClause
 // DEFAULT), and neither the record nor any subordinate may be a receiving operand (SR2 → COBOL1548 at
 // bind). Structural SRs (§2023:13.18.15.3 SR1 WS/LS-only; §2023:13.16.3 SR3/SR6/SR13) bind-check in DataBinder.
 constantRecordClause
-    : CONSTANT RECORD   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitConstantRecordClause
+    : CONSTANT RECORD   // introduction-gated post-bind by DataConstructGate.CheckConstantRecordClause
     ;
 
 // ANY LENGTH clause (COBOL-2002 §2023:13.18.2) — the length of a LINKAGE item varies at runtime with the length
 // of the corresponding argument (GR1). UNGATED superset parse (the basedClause pattern); the SR1–SR4 shape
 // rules bind-check in DataBinder and the placement sweeps.
 anyLengthClause
-    : ANY LENGTH   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitAnyLengthClause
+    : ANY LENGTH   // introduction-gated post-bind by DataConstructGate.CheckAnyLengthClause
     ;
 
 // DYNAMIC LENGTH clause (ISO §2023:8.5.1.10 / §2023:13.18.19, COBOL-2014) — a variable-length, minimum-length-zero PIC X or
 // PIC N string. Format: DYNAMIC LENGTH [dynamic-length-structure-name] [LIMIT IS? integer]. UNGATED superset parse
 // (the anyLengthClause pattern); the §2023:13.18.19.3 SR1 (PICTURE exactly one N or X), §2023:13.16.3 SR18 (permitted
 // co-clauses), and the structure-name non-support bind-check in DataBinder (COBOL1561/1562/1563), and the
-// COBOL-2014 introduction gate is VersionConformancePass ParseArm.VisitDynamicLengthClause → COBOL0900 below
+// COBOL-2014 introduction gate is DataConstructGate.CheckDynamicLengthClause → COBOL0900 below
 // 2014. LL-disjoint from occursClause: occursClause always leads with OCCURS (its Format-4 dynamic-capacity
 // alternative has DYNAMIC only as the SECOND token); here DYNAMIC is the leading token, and DYNAMIC appears
 // nowhere else at the start of a dataDescriptionClause — so tokens DYNAMIC/LENGTH/LIMIT need no lexer change.
@@ -508,14 +508,14 @@ globalClause
 // which they are defined") was declared cleanly by `01 CAPACITY TYPEDEF …` and then refused by `TYPE CAPACITY`
 // (COBOL0001), because CAPACITY has a lexer token. UserWordSlotDriftTests holds every name slot to cobolWord.
 typeClause
-    : TYPE TO? refCobolWord1=cobolWord   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitTypeClause (rearch 14g.2)
+    : TYPE TO? refCobolWord1=cobolWord   // introduction-gated post-bind by DataConstructGate.CheckTypeClause
     ;
 
 // TYPEDEF clause (ISO §2023:13.18.58, COBOL-2002; data-model D17) — marks this data description entry as a TYPE
 // DECLARATION (a named template; it allocates no storage). STRONG (§2023:13.18.58.2) makes the type strongly-typed.
 // LL-disjoint from externalClause/globalClause (IS? EXTERNAL | GLOBAL): the keyword after the optional IS differs.
 typedefClause
-    : IS? TYPEDEF STRONG?   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitTypedefClause (recognition; rearch 14g.2, DEVLOG 734)
+    : IS? TYPEDEF STRONG?   // introduction-gated post-bind by DataConstructGate.CheckTypedefClause (recognition)
     ;
 
 // SAME AS clause (ISO §2023:13.18.49, COBOL-2002): the subject takes the SAME data description as data-name-1's
@@ -529,7 +529,7 @@ typedefClause
 // SAME; the I-O-CONTROL sameArea rule is a different context).
 // Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause
-    : SAME AS refDataReference1=dataReference   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
+    : SAME AS refDataReference1=dataReference   // introduction-gated post-bind by DataConstructGate.CheckSameAsClause (recognition; the typedefClause pattern)
     ;
 
 // PIC Clause — PIC/PICTURE triggers PICMODE in the lexer, which emits a single PIC_STRING token after the one
@@ -537,7 +537,7 @@ sameAsClause
 // PB5213, CobolLexer.OnPictureIs). The optional trailing EDITING phrases (ISO §2023:13.18.40.2 Format 1, COBOL-2023) are lexed in DEFAULT
 // mode: PIC_STRING stops at whitespace and pops PICMODE, so ` EDITING …` follows as an ordinary token stream.
 // The whole EDITING group is additive/repeatable; SR11 (distinct character-1) is enforced at bind. The 2023
-// introduction gate is VersionConformancePass ParseArm.VisitPictureClause (recognition on editingPhrase presence).
+// introduction gate is DataConstructGate.CheckPictureClause (recognition on editingPhrase presence).
 pictureClause
     : PIC IS? PIC_STRING editingPhrase* pictureLocalePhrase?
     ;
@@ -633,7 +633,7 @@ noSignPhrase
 // Parsed after ANY usageKeyword, like binarySign and noSignPhrase: the binder refuses an endianness-phrase on a
 // usage that is not a standard float (COBOL1716, §2023:13.18.60.4 GR19c/d scope it) and an encoding-phrase on
 // anything but FLOAT-DECIMAL-16/-34 (COBOL1717, GR20), through the UsagePhraseRules table. The 2014 introduction gate is
-// VersionConformancePass ParseArm.VisitUsageClause (Constructs.UsageFloatFormatPhrase2014) — NOT a parse-time
+// DataConstructGate.CheckUsageClause (Constructs.UsageFloatFormatPhrase2014) — NOT a parse-time
 // {is2014()}? predicate: a parse-time edition read is sanctioned only where it decides §2023:8.9 word status, and no
 // word here has another reading (DESIGN §1.1; kb/Work PB2291, pinned by EditionReadDriftTests).
 floatFormatPhrase
@@ -775,7 +775,7 @@ occursClause
     // The Format 1/2 alternative above is likewise the union of Formats 1, 2 and 3; the same binder site narrows a
     // data description entry to Formats 1 and 2, and ReportSectionBinder.cs#ReportOccursOf a report group entry to
     // Format 3. Edition-gated so a pre-2014 probe upgrades to COBOL0900.
-    | OCCURS DYNAMIC occursDynamicPhrase* occursKeyClause* (INDEXED BY? defIndexNameList2=indexNameList)?   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitOccursClause (rearch 14g.3)
+    | OCCURS DYNAMIC occursDynamicPhrase* occursKeyClause* (INDEXED BY? defIndexNameList2=indexNameList)?   // introduction-gated post-bind by DataConstructGate.CheckOccursClause
     ;
 
 // The INDEXED BY phrase's index-names (§2023:13.18.38.2, every format: `[ INDEXED BY { index-name-1 } … ]`). Each is a
@@ -842,7 +842,7 @@ valueClause
     // phrase. This arm is FIRST: the mandatory FROM terminates the operand loop, so ALL(*) selects it whenever FROM
     // is present; a bare-list-first ordering would consume the literals then die on FROM (DEVLOG note). FROM/TO are
     // not subscript-trigger words, so `FROM (1)` lexes as DEFAULT LPAREN/RPAREN. The 2002 introduction gate is
-    // recognition-fired by VersionConformancePass ParseArm.VisitValueClause on a valueClauseTablePhrase.
+    // recognition-fired by DataConstructGate.CheckValueClause on a valueClauseTablePhrase.
     : (VALUE | VALUES) (IS | ARE)? ({!keywordContinuesHere()}? valueClauseTablePhrase)+
     | (VALUE | VALUES) (IS | ARE)? valueItem ({!keywordContinuesHere()}? COMMA? valueItem)*
       // ⛔ WHEN, SET AND TO ARE OPTIONAL WORDS (kb/Work PB695 family 2 — found by hand: a word REQUIRED INSIDE an
@@ -989,7 +989,7 @@ initializeOperandList
 // folio 637): the phrase's underlines fall on ALL, VALUE and the thirteen category names — TO is plain, so
 // §2023:8.3.2.4.3 makes `INITIALIZE X ALL VALUE` conforming source. VALUE stays the required anchor (it is not in
 // cobolWord, so the preceding initializeOperandList loop cannot swallow it) and the COBOL-2002 gate keys on this
-// SUBRULE's presence (VersionConformancePass.VisitInitializeStatement), never on `ctx.TO()`.
+// SUBRULE's presence (DataConstructGate.CheckInitializeStatement), never on `ctx.TO()`.
 // ⛔ THE `?` ON THE CHOICE IS AN ERROR-RECOVERY AFFORDANCE, NOT A PERMISSION (kb/Work PB415). The printed figure
 // draws `{ ALL | category-name }` inside a plain BRACE, and §2023:5.2.6.3 says "one of the alternatives contained
 // within the braces shall be explicitly specified or is implicitly selected" — so `INITIALIZE X TO VALUE` is NOT
@@ -1030,7 +1030,7 @@ initializeReplacingItem
 // (14.8.19.1) prints the same choice indicators, and `category-name` occupies BOTH phrase slots as a set. ⛔ NOT AT
 // COBOL-85: §1985:VI.6.17.2 puts the five words in plain braces, so a 1985 REPLACING item names ONE category. The grammar
 // keeps the superset (D7) and the second word is refused by name at 85 — construct row
-// initialize-replacing-category-set-2002, VersionConformancePass.VisitInitializeReplacingItem (kb/Work PB5180).
+// initialize-replacing-category-set-2002, DataConstructGate.CheckInitializeReplacingItem (kb/Work PB5180).
 // The rule that produced the defect was a SINGLE-ALTERNATIVE scalar naming five of the thirteen; modelling the
 // set here is what makes the fourteenth word one table row instead of a new shape (CLAUDE.md rule 5).
 initializeCategory
@@ -1043,7 +1043,7 @@ initializeCategory
 // at 85, 2002, 2014 or 2023 and has no reserved-words.json row); they were the sole consumer of the hard EDITED
 // lexer token, which shadowed IDENTIFIER and made `01 EDITED PIC X.` a COBOL0001 at every edition. Both are gone.
 // EDITION GATING IS NOT HERE: the words that ISO §2023:8.9 reserves above 85 are admitted unconditionally and named by
-// VersionConformancePass.VisitInitializeStatement (COBOL0900 with the per-word the construct catalogue row), because
+// DataConstructGate.CheckInitializeStatement (COBOL0900 with the per-word the construct catalogue row), because
 // this position only ever takes a category-name — no user-defined word can reach it, so there is nothing for a
 // `userWordHere` predicate to disambiguate and a named gate beats a "no viable alternative".
 initializeCategoryName
