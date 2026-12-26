@@ -121,8 +121,8 @@ public sealed class TestNumvalScannerTests
     public void AnycaseCurrency_UsesTheLowerCaseFold_TheOtherAnycaseMatchersUse()
     {
         const string kelvin = "K";
-        Assert.Equal(1L, CobolIntrinsics.FindString(kelvin, "k", last: false, skip: 0, anycase: true));
-        Assert.Equal("Y", CobolIntrinsics.Substitute(kelvin, ["k"], ["Y"], [4]));
+        Assert.Equal(1L, TextFunctions.FindString(kelvin, "k", last: false, skip: 0, anycase: true));
+        Assert.Equal("Y", TextFunctions.Substitute(kelvin, ["k"], ["Y"], [4]));
         Assert.Equal(0L, NumvalFunctions.TestNumvalC(kelvin + "12", "k", anycase: true));
         Assert.Equal(1L, NumvalFunctions.TestNumvalC(kelvin + "12", "k", anycase: false));
     }

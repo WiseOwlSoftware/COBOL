@@ -190,7 +190,7 @@ public sealed class StringLiveReadDriftTests
         Assert.Equal(1, Stores(cs));
         Assert.Matches(new Regex(@"string __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
         Assert.DoesNotMatch(Reread, cs);
-        Assert.Single(Regex.Matches(cs, @"CobolIntrinsics\.UpperCase\("));
+        Assert.Single(Regex.Matches(cs, @"TextFunctions\.UpperCase\("));
     }
 
     [Fact]
@@ -224,7 +224,7 @@ public sealed class StringLiveReadDriftTests
         string cs = EmitCSharp(Program(Disjoint, """STRING FUNCTION UPPER-CASE(R1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
         Assert.Matches(new Regex(@"string __strSrc\d+_0 = ", RegexOptions.Multiline), cs);
-        Assert.Single(Regex.Matches(cs, @"CobolIntrinsics\.UpperCase\("));
+        Assert.Single(Regex.Matches(cs, @"TextFunctions\.UpperCase\("));
     }
 
     [Fact]

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.40",
  "rule-digest": "f8e76f1e2e7c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_40",
  "notes": "§2002:15.5 Table 22 row 40 and §2002:15.45.3 RV1 (uppercase letters replaced by lowercase). Case passes at 2002: \"HeLLo 123A\" gives hello 123a, \"ABC-xyz\" gives abc-xyz (digits and hyphen unchanged); an identity or upper-case function would change the output. National argument and function type are the clause's own rules (15.45) and not exercised by this case."
 }

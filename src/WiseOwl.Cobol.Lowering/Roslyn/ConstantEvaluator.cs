@@ -30,6 +30,8 @@ internal static class ConstantEvaluator
         [nameof(TrigonometricFunctions)] = typeof(TrigonometricFunctions),
         [nameof(SelectionFunctions)] = typeof(SelectionFunctions),
         [nameof(NumvalFunctions)] = typeof(NumvalFunctions),
+        [nameof(TextFunctions)] = typeof(TextFunctions),
+        [nameof(ConversionFunctions)] = typeof(ConversionFunctions),
         [nameof(CobolIntrinsics)] = typeof(CobolIntrinsics),
         [nameof(CobolDate)] = typeof(CobolDate),
         [nameof(CobolNum)] = typeof(CobolNum),

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_73; conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/g2upr01-no-correspondence-unchanged",
- "notes": "§2002:15.5 Table 22 row 73 + §2002:15.78.3 RV1 (checked). T22_73 passes at 2002 (alphanumeric, non-letters unchanged). g2upr01 (accept 2002, passes) uppercases a national item (ORD of NL(K:1) shows x -> X, 89), covering the national argument; my draft drafts/w3s04/2002-RV-15.5-T22.73.cob (national item and literal compare equal to N'ABCD') passes. The alphabetic-to-alphanumeric typing is the footnote row 77. Code: CobolIntrinsics.UpperCase."
+ "notes": "§2002:15.5 Table 22 row 73 + §2002:15.78.3 RV1 (checked). T22_73 passes at 2002 (alphanumeric, non-letters unchanged). g2upr01 (accept 2002, passes) uppercases a national item (ORD of NL(K:1) shows x -> X, 89), covering the national argument; my draft drafts/w3s04/2002-RV-15.5-T22.73.cob (national item and literal compare equal to N'ABCD') passes. The alphabetic-to-alphanumeric typing is the footnote row 77. Code: TextFunctions.UpperCase."
 }

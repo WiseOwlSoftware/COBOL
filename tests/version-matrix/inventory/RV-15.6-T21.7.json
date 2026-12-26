@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.7",
  "rule-digest": "2719a2797f9a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#BooleanOfInteger",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#BooleanOfInteger",
  "test-ref": "conformance:cases/15.13.3-Arguments-rules/pb65_boolean_wide; conformance:cases/_unassigned/pb58-boolint-arg1-fraction; conformance:cases/15.13.4-Returned-value-rule/pb68_boolean_function_operand_contexts; conformance:cases/15.6-Summary-of-functions/table21_boolean_of_integer_argument_refused; conformance:cases/15.6-Summary-of-functions/table21_boolean_of_integer_argument_control",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Refused: FUNCTION BOOLEAN-OF-INTEGER of an alphanumeric item (table21_boolean_of_integer_argument_refused)."

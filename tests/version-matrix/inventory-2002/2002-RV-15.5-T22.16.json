@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.16",
  "rule-digest": "1e2dbb4dd0e2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#DisplayOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_16",
  "notes": "§2002:15.21.3 RV1 (checked): national argument returned as alphanumeric characters (correspondence implementor-defined; identity here). N\"ABC\" moved to PIC X(3) shows ABC; national bytes would show NULs. Passes at 2002."
 }

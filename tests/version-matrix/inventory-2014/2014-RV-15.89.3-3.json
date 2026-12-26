@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.89.3-3",
  "rule-digest": "3980f22cc3f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Trim",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Trim",
  "test-ref": "conformance:cases/15.96.4-Returned-value-rules/l1_trim_zero_length_result_2014; conformance:cases/15.96.3-Argument-rules/pb7276_trim_data_item_argument_1",
  "notes": "§2014:15.89.3 RV3. Both ends trimmed: CTRL=02 for \"  AB  \" would be 04 if either end kept its spaces."
 }

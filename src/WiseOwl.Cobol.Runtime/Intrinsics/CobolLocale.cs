@@ -169,12 +169,12 @@ public static class CobolLocale
     /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3 — a locale in effect for character
     /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence —
     /// the implementor's (r4), <see cref="string.ToUpperInvariant"/> — exactly what the function without any locale
-    /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="CobolIntrinsics.UpperCase(string)"/>).</summary>
+    /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION UPPER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.97.4 RV3 / §2023:12.3.6.4 GR7a");
-        if (string.IsNullOrEmpty(s)) return CobolIntrinsics.CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1");
+        if (string.IsNullOrEmpty(s)) return TextFunctions.CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1");
         return facts is null || !facts.HasCultureData ? s.ToUpperInvariant() : facts.TextInfo.ToUpper(s);
     }
 
@@ -184,7 +184,7 @@ public static class CobolLocale
     public static string LowerCase(string? s, LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 RV3 / §2023:12.3.6.4 GR7a");
-        return string.IsNullOrEmpty(s) ? CobolIntrinsics.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
+        return string.IsNullOrEmpty(s) ? TextFunctions.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
     }
 
     /// <summary>The LOWER-CASE correspondence (§2023:15.57.4 RV3 / r4) as a FOLD: the ANYCASE matchers of FIND-STRING and

@@ -238,7 +238,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         // A refused date is out of range (1), never the valid one that 0 would say; a refused argument-3 of FIND-STRING leaves no match.
         Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
         Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
-        Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(value, long.MaxValue), false));
+        Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(value, long.MaxValue), false));
     }
 
     /// <summary>The behaviour the carrier exists for, asserted end to end on the runtime bodies: the three total
@@ -264,23 +264,23 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
             Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
             Assert.Equal(20240229, NumericArguments.IntegerArgSaturatingDec(new CobolDec(20240229, 0), -1));
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1), false));
-            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1), false));
+            Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1), false));
+            Assert.Equal(1, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1), false));
             // §2023:15.37.4 RV3 — argument-3 ignores every match, so none is left and the answer is 0, not a position.
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, past, false));
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", true, past, false));
+            Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, past, false));
+            Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", true, past, false));
             // ... and the clamped extremes answer as every count past the matches (0) and every negative count (the
             // first match) does.
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(1e39, -1), false));
-            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(-1e39, -1), false));
-            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, -1, false));
+            Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(1e39, -1), false));
+            Assert.Equal(1, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(-1e39, -1), false));
+            Assert.Equal(1, TextFunctions.FindString("abcabc", "abc", false, -1, false));
         });
         // The in-window verdicts are unchanged by the widening (the r1a guard makes the int narrowing exact).
         Assert.Equal(0, CobolDate.TestDateYyyymmdd(20240229));
         Assert.Equal(3, CobolDate.TestDateYyyymmdd(20230229));
         Assert.Equal(0, CobolDate.TestDayYyyyddd(2024366));
         Assert.Equal(2, CobolDate.TestDayYyyyddd(2023366));
-        Assert.Equal(4, CobolIntrinsics.FindString("abcabc", "abc", false, 1, false));
+        Assert.Equal(4, TextFunctions.FindString("abcabc", "abc", false, 1, false));
     }
 
     /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>

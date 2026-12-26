@@ -327,10 +327,10 @@ public static class IntrinsicCatalog
         // (P10 national wave). Argument-2 is a one-character SUBSTITUTION CHARACTER (§2023:15.26.3 AR2 / §2023:15.66.3 AR2 —
         // the 2023 text names no codeset facility), so both argument forms are fully implemented.
         IntrinsicFunction.DisplayOf => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.26
-            new ArgumentRule.Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's"),
+            new ArgumentRule.Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is ConversionFunctions.DisplayOf's"),
             Length: IntrinsicResultLength.UpToArgument1),
         IntrinsicFunction.NationalOf => new(IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime,   // §2023:15.66
-            new ArgumentRule.Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's"),
+            new ArgumentRule.Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is ConversionFunctions.NationalOf's"),
             Length: IntrinsicResultLength.UpToArgument1),
         IntrinsicFunction.ExceptionFile => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime,   // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
             new ArgumentRule.Unscreened("§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
@@ -413,7 +413,7 @@ public static class IntrinsicCatalog
             Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
             ValueSource: IntrinsicValueSource.RunUnitState),
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
-        // [ argument-4 ] )`) binds through StandardCompareBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
+        // [ argument-4 ] )`) binds through StandardCompareBinder.BindStandardCompare onto TextFunctions.StandardCompare.
         // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (the row's argument column): position 3 is the ORDERING-NAME
         // (§2023:15.3 argument type 12 (AR12), a NAME, never an operand — ArgClass.OrderingName) and position 4 the integer
         // ordering level (§2023:15.85.3 AR6). The bespoke binder consumes the word, so it never reaches an operand list,

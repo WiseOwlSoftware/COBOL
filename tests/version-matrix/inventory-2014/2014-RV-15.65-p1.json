@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.65-p1",
  "rule-digest": "aed4eb2dd520",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Ord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Ord",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb3_ord_collating_tail; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_57-p1",
  "notes": "§2014:15.65: ordinal position in the program collating sequence, lowest 1. pb3_ord_collating_tail (ALPHABET \"A\" ALSO \"B\") prints 1, 1, 67: ignoring the sequence or counting from 0 changes the lines; 57-p1 prints 66 and 33."
 }

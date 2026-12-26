@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-22",
  "rule-digest": "61d34b3cffeb",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-22; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#CharAt; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-22; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#CharAt; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#CharNational",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_char_national_locale_tie; conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions",
  "notes": "§2014:A.1 item 22. Both MATCH at 2014; another member of the rank changes the TIE lines."
 }
