@@ -209,6 +209,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-FMT-IX_4_3_2`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2-control`
+- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-and-rewrite-of-closed-keyed-files-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-file-open-output-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-only-not-invalid-key-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-use-of-another-file-85`
