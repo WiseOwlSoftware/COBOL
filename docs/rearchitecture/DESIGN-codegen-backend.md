@@ -250,7 +250,7 @@ figurative seed repeated over a slice (§2023:8.3.3.6.4 GR2), and `TryRead`/`Try
 it builds no tree for (`PlaceTree.UnbuiltPlaceException`). Every runtime member it calls is a `RuntimeRefs` reference
 (§3). The facts of a place that are no rendering (`RecordsReceipt`, `RootGuard`, `UsesCurrentExtent` and the rest) are
 `PlaceFacts`'. A store into the read-only `CapacityRegisterPlace` throws in `PlaceTree.Write` as an ICE: the binder
-refuses it (COBOL1523).
+refuses it (COBOL6001).
 
 ### 2.4 Decision D — generated exhaustive visitor
 

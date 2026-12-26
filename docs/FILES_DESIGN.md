@@ -3231,8 +3231,8 @@ non-null `FileModel`.
 general. Both halves of one syntax rule belong in one place, and the subordinate-item half cannot be decided by
 a grammar at all; narrowing `recordName` would also turn a citable diagnosis into a parse error.
 
-**Staging.** ISO §2023:4.2.2 ¶2 makes the compile-time indication mandatory for *"violations of the general formats
-and the explicit syntax rules of standard COBOL"*. WRITE and REWRITE previously staged an unresolvable record
+**Staging.** ISO §2023:4.2.2 ¶2 requires a warning mechanism, invocable at compile time, *"to indicate violations of the
+general formats and the explicit syntax rules of standard COBOL"*. WRITE and REWRITE previously staged an unresolvable record
 to `BoundUnsupported`, so `WRITE WS-REC` drew only the COBOL1756 **deferral warning** — the compiler
 announcing ITS OWN gap for what is the source's error. The two arms are now separate: a name that resolves to
 nothing already has COBOL1639 (§2023:8.4.2.1) from the resolver and stays a deferral; a reference that resolves

@@ -49,7 +49,7 @@ public sealed class PerformFormat3Tests
     [Fact] // PF3-SR15 — a BARE exception-name coexisting with a FILE-paired instance of the SAME name (a bare
            //           occurrence is not "in conjunction with a file-name", so the repeat is illegal).
     public void BareAndFilePairedSameName_Rejected1600() =>
-        AssertRejects(ProgFiles("    PERFORM\n        DELETE FILE F1 F2\n    WHEN EC-SIZE DISPLAY \"x\"\n    END-PERFORM.\n    STOP RUN."), "COBOL1613");
+        AssertRejects(ProgFiles("    PERFORM\n        ADD 1 TO N\n    WHEN EC-I-O-AT-END DISPLAY \"a\"\n    WHEN EC-I-O-AT-END FILE F1 DISPLAY \"b\"\n    END-PERFORM.\n    STOP RUN."), "COBOL1600");
 
     [Fact] // XS-CLOSE-MULTI (region A — imperative-statement-1 only)
     public void MultiFileCloseInImp1_Rejected1612() =>
