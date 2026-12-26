@@ -1013,7 +1013,7 @@ integerLiteral
 // whose integer position takes this rule is classified by the clause that owns it (IntegerOperandRules.Slots), never
 // by this rule, so the zero permissions stay per clause. The OCCURS bounds, the report-writer LINE / COLUMN / NEXT
 // GROUP / PAGE operands and the OCCURS STEP integer are the sites so far; the next clause whose format prints an
-// `integer-n` writes `integerOperand`, not `integerLiteral` (IntegerOperandSlotDriftTests holds the inventory).
+// `integer-n` writes `integerOperand`, not `integerLiteral`.
 integerOperand
     : integerLiteral
     | refCobolWord1=cobolWord
