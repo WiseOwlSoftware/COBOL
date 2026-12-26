@@ -348,11 +348,11 @@ through the unit's name scope (never a spelling match):
 | c DE-EDITING | a de-editing MOVE (§2002:14.8.24.3 GR3) | a pair (`PairsOf`) whose sending operand is numeric-edited and whose receiver is numeric or numeric-edited |
 | d DIVIDE | DIVIDE … REMAINDER, unsigned quotient, signed divisor or dividend | the GIVING item's `PicInfo.HoldsSign` is false and another operand's is true, or it is a numeric or integer function (§2002:15.1 GR4) |
 | e FUNCTION-ARGUMENT | FUNCTION RANDOM followed by a parenthesized expression, as an argument of a multi-arithmetic-argument function | RANDOM with an argument list whose nearest enclosing reference is an intrinsic function whose `IntrinsicCatalog` row takes two or more numeric arguments |
-| f MOVE | an alphanumeric literal or data item of more than 31 characters moved to a numeric item | a pair whose sending operand is alphanumeric and can have more than 31 characters (`IntrinsicBinder.GreatestWidth`) and whose receiver is numeric |
+| f MOVE | an alphanumeric literal or data item of more than 31 characters moved to a numeric item | a pair whose sending operand is alphanumeric and can have more than 31 characters (`OperandWidth.GreatestWidth`) and whose receiver is numeric |
 | g NUMVAL | NUMVAL and NUMVAL-C | the intrinsic function the reference names |
 | h SET | a condition-setting SET that references a variable-length group item | the condition-name's conditional variable (`Condition88.Parent`) is a group holding an OCCURS DEPENDING table |
 | i, j STANDARD-1 / -2 | the ALPHABET clause that specifies it | the `alphabetDefinition` token |
-| k ZERO-LENGTH | a READ that could return a zero-length item; any statement referencing a data item that could be zero-length | `FileModel.VaryMin == 0`; `DataItem.MinimumLengthIsZero` (the first half of §2023:8.5.4) of the referenced item, of a condition-name's variable or of a corresponding item, or a function value that can be empty (`IntrinsicBinder.CanBeZeroLength`); once per statement |
+| k ZERO-LENGTH | a READ that could return a zero-length item; any statement referencing a data item that could be zero-length | `FileModel.VaryMin == 0`; `DataItem.MinimumLengthIsZero` (the first half of §2023:8.5.4) of the referenced item, of a condition-name's variable or of a corresponding item, or a function value that can be empty (`OperandWidth.CanBeZeroLength`); once per statement |
 
 ⛔ **One reading of a reference and of an operand.** Every written reference (a function call, a data reference, an inline method invocation) reaches
 the options through `FlagConformancePass.FlagReference`, which asks what the binder resolved the node to: `ResolvedOperands.OperandItemOf` for an item,

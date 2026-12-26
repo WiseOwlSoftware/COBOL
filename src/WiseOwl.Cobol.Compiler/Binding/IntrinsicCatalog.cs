@@ -566,7 +566,7 @@ public static class IntrinsicCatalog
             Result: IntrinsicResultRule.FollowsArgument1),
         // §2023:15.18.3 AR1 — CONCAT admits "class alphabetic, alphanumeric, boolean, numeric or national" (the
         // Concat kind: everything but index/object/pointer); r2's usage agreement and r3's usage-display +
-        // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicBinder.CheckConcatArgs.
+        // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicCallTail.CheckConcatArgs.
         // r1 also says argument-1 and argument-2 "shall be data items or literals": every CONCAT argument is one or the other, so
         // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
         // neither, although the class kind admits class numeric.

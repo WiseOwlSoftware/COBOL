@@ -363,14 +363,14 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// (§2023:8.8.2), which the literal 0 is not: <c>RelationConditionBinder.CheckedRelational</c> asks it.</summary>
     public bool FigurativeZero { get; init; }
 
-    /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicBinder.Folded</c>);
+    /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicCallTail.Folded</c>);
     /// null for a literal the source wrote. The folded TEXT does not carry the type: HIGHEST-ALGEBRAIC of a PIC ZZ9
     /// item folds to <c>999</c> and is a NUMERIC function (§2023:15.43.1), which §2023:8.4.3.2.3 SR11 refuses where an integer
     /// is required "even though a particular reference … might yield an integer value".</summary>
     public IntrinsicType? FunctionType { get; init; }
 
     /// <summary>The folded function (LENGTH, HIGHEST-ALGEBRAIC …), set where the fold is made
-    /// (<c>IntrinsicBinder.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
+    /// (<c>IntrinsicCallTail.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
     /// makes too (<see cref="FunctionDeviceForm.Literal"/>) shows as the literal it is, and any other folded value shows as the
     /// returned value of the call it replaced.</summary>
     public IntrinsicFunction? FoldedFunction { get; init; }
@@ -981,7 +981,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     /// <c>(LINAGE-COUNTER)</c> is an arithmetic expression enclosed in parentheses (§2023:8.8.1.1), no data item,
     /// yet the expression binder drops the parentheses and gives the same <see cref="Expr"/>, so the data-item screens ask THIS, never
     /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds, the ALGEBRAIC folds and the
-    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicBinder.BindArgOperandCore</c>
+    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicArgumentBinder.BindArgOperandCore</c>
     /// for a function's argument and by <c>ExpressionBinder.FieldOperand</c> for every bare reference.</summary>
     public bool CounterRegisterValue { get; init; }
 

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.92.1",
  "rule-digest": "e6ec40d01fbe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.99-WHEN-COMPILED-function/RV-15_99_3-2; conformance:cases/15.80@2002-WHEN-COMPILED-function/2002-FMT-15_80_1",
  "notes": "§2014:15.92.1 general format of WHEN-COMPILED, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: no argument list: its lines change [RV-15_99_3-2]; an argument refused [2002-FMT-15_80_1]. FUNCTION WHEN-COMPILED () is also accepted: the empty parentheses belong to the function-identifier format of §2014:8.4.2.2.1, not to this one."
 }

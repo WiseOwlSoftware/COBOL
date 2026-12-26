@@ -197,7 +197,7 @@ The per-function code takes one of three forms:
 
 - **A fact every function has or lacks is a total row function.** `IntrinsicFunctionNames.Row`, `IntrinsicCatalog.Build`,
   `IntrinsicArgumentRules.RuleOf` (a schema, or the reason there is none, as the closed `ArgumentRule`),
-  `DateTimeFormatArgument.RowOf`, `IntrinsicBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
+  `DateTimeFormatArgument.RowOf`, `IntrinsicCallBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
   A fact few functions have ends in one arm that names all the others and answers null, so a new function has to be put
   in one arm or the other.
 - **A switch over functions another row already selected** (the message clause of the ALGEBRAIC and LOCALE functions, the
@@ -404,17 +404,17 @@ public sealed record BoundIntrinsicCall(
 The 24 optional properties of today's node become leaves of `FormatBinding`, so a TRIM mode cannot be set on a call
 of SUM and the TRIM recipe receives a `TrimBinding`.
 
-The binder is four types in place of one:
+The binder is one type per question (built; `DESIGN-architecture-review.md` §8.3 (5) lists them):
 
-- `FunctionReferenceBinder`: what a function-identifier is (the keyword-omitted routing, the argument list of
+- `IntrinsicBinder`: what a function-identifier is (the keyword-omitted routing, the argument list of
   §2023:8.4.3.2.3, reference modification of the value, the window refusal, user functions and function pointers);
-- `PositionalFunctionBinder`: binds any `Positional` format from its row: arity, each position by its `Evaluation`
-  (a value, a description, or a name of the stated name class), the class screen, the predicates, the cross rule,
-  the type, the node;
+- `IntrinsicArgumentBinder` and `IntrinsicCallTail`: how one written argument becomes an operand, and what every call ends in
+  (arity, class screen, predicates, cross rule, type, node);
+- `IntrinsicCallBinder`: binds any function whose format is a list of operands from its row, and gives any other to its format
+  binder. The target is that it reads each position's `Evaluation` (a value, a description, or a name of the stated name class);
 - one format binder for each function whose format is `Phrased` or whose value is folded (§6.10), which reads the
-  words and hands its operands to the same tail;
-- `LengthOfDescription`: the 540 lines that compute the length of a description, which LENGTH and BYTE-LENGTH share
-  with the listing and with reference modification.
+  words and hands its operands to the same tail; `LengthBinder` holds the length of a description, which LENGTH and
+  BYTE-LENGTH share with the width of an operand (`OperandWidth`).
 
 ### 5.6 Lowering
 
@@ -478,7 +478,7 @@ removes the second home of the fact it guards. Three that carry "drift" in their
 | Decision | In | This design |
 |---|---|---|
 | The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row (§5.8), which carries the argument schema already; it moves to `Editions`. The content of the row is as decided there: arity, domain, windows, argument schema |
-| One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5). A family is not what decides how a function binds; its format is |
+| One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5, built). A family is not what decides how a function binds; its format is |
 | One renderer per family behind `IIntrinsicFamilyRenderer` | the same, the `IntrinsicRenderer` row | Replaced: one renderer per kind of recipe (§5.6) |
 | The row names no runtime member; lowering names bodies through `nameof` constants | the same, (5) | Kept |
 | Runtime types per family, both arms of a function adjacent | the same, (3); `DESIGN-runtime-library.md` §2.7 | Kept, not designed further here |

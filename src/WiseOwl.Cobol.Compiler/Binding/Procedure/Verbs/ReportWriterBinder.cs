@@ -104,7 +104,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             if (value is BoundOperandError || code.Item is not null) return value;
             bool alphanumeric = value is BoundFieldOperand { Place: { } item } ? ItemCategory.IsAlphanumeric(item.Item, ctx.Edition.Edition)
                 : IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric;
-            width = IntrinsicBinder.KnownWidth(value);
+            width = OperandWidth.KnownWidth(value);
             string? why = !alphanumeric ? "does not reference an alphanumeric data item"
                 : width is null ? "references a data item whose length only its evaluation gives, so the characters it occupies in every logical record are not a fixed number"
                 : null;

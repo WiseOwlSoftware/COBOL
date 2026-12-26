@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.74",
  "rule-digest": "da6fb419b677",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#StdDevDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#StdDevDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_74; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_70-p2; conformance:cases/15.86-STANDARD-DEVIATION-function/AR-15_86_3-1; conformance:cases/15.86.3-Argument-rule/stat-standard-deviation-arg-class-numeric",
  "notes": "§2014:15.6 Table 22 row. Arms: value (15_70-p2 1.50 and 2.50, AR-15_86_3-1 2.00 and 0.00); numeric arguments only (stat-standard-deviation-arg-class-numeric); numeric type refused at an integer position (the placed case)."
 }

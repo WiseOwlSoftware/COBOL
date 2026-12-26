@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.80.1",
  "rule-digest": "746f57722db4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.86-STANDARD-DEVIATION-function/AR-15_86_3-1; conformance:cases/15.70@2002-STANDARD-DEVIATION-FUNCTION/2002-FMT-15_70_1",
  "notes": "§2014:15.80.1 general format of STANDARD-DEVIATION, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: one and several arguments: its values change [AR-15_86_3-1]; empty list refused."
 }

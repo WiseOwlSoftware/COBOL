@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.28.2",
  "rule-digest": "5ff7f5a64eb3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
  "test-ref": "conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_f38_02; conformance:cases/A.2.28@1985-MOD-FUNCTION/g85_f38_03",
  "notes": "§1989:A.2.28.2 \"FUNCTION MOD ( argument-1 argument-2 )\" Written as printed it compiles and runs; 30 further illegal forms with MOD (no list, \"()\", too many or too few arguments, wrong operands) are refused and 5 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

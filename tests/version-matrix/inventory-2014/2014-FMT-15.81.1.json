@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.81.1",
  "rule-digest": "1e39a42f2294",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-table-all; conformance:cases/12.3.8-REPOSITORY/pb924_sum_function_arms_beside_report; conformance:cases/15.71@2002-SUM-FUNCTION/2002-FMT-15_71_1; conformance:cases/15.3@2002-Intrinsic-functions/2002-GR-15_3_1-p1",
  "notes": "§2014:15.81.1 general format of SUM, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: one argument written alone [2002-GR-15_3_1-p1]; an ALL operand [pb7235-default-read-in-table-all]; several arguments: the SUM(1 2 3) line changes [pb924_sum_function_arms_beside_report]; empty list refused."
 }

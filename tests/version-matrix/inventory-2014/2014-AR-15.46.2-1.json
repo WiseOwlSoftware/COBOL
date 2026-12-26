@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.46.2-1",
  "rule-digest": "0da39b1a856d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
  "test-ref": "conformance:cases/_unassigned/pb61-length-numeric-literal; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.18.38-OCCURS/pb80_based_odo_group; conformance:cases/_unassigned/pb1398-length-of-arithmetic-expression",
  "notes": "§2014:15.46.2 AR1. Arms: alphanumeric, national, boolean literal (pb61 ZL and BIT lines); data items of many classes (CARR); type-name (TYPE line); based entry, pb80 T0; numeric literal refused, pb61-length-numeric-literal; arithmetic expression refused, probe only (COBOL1627)."
 }

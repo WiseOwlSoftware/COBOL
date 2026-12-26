@@ -300,7 +300,7 @@ internal static class IntrinsicResultType
 
     /// <summary>"Argument-<paramref name="i"/> is of class OR USAGE national" (§2023:15.18.4 RV2's wording; the §15.x.1
     /// "Argument type National" row) — THE one reader, so the result type and the §2023:15.18.3 AR2 argument screen
-    /// (<c>IntrinsicBinder.CheckConcatArgs</c>, over the same <see cref="IntrinsicArgumentRules.StaticUsageOf"/>)
+    /// (<c>IntrinsicCallTail.CheckConcatArgs</c>, over the same <see cref="IntrinsicArgumentRules.StaticUsageOf"/>)
     /// cannot disagree about which arguments are national. The category limb covers a national literal, item,
     /// group and nested national function result; the usage limb a numeric or boolean item of usage national,
     /// whose category is Numeric / Boolean.</summary>

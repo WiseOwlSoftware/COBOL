@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.13.2-1",
  "rule-digest": "b4cc1103bc9f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TypeNameArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.18.38-OCCURS/pb7277_length_receiving_odo_outside; conformance:cases/_unassigned/pb61-byte-length-boolean-literal",
  "notes": "Arms: alphanumeric and national literal (ZL= line), based entry (pb7277 BOUT=), type-name (TYPE= line), data items of numeric, index, pointer, object, boolean, national, dynamic classes (CARR=, DL=, BIT=); boolean literal refused."
 }

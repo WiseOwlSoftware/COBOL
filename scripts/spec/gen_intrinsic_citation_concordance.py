@@ -5,7 +5,7 @@
     python scripts/spec/gen_intrinsic_citation_concordance.py --check   # exit 1 when the committed table is not what this prints
 
 WHY. A diagnostic cites the rule of the edition the program was compiled under (kb/Work PB4950). The intrinsic-function
-rules were written once, as §2023:15.n.3 clauses, in `IntrinsicBinder.cs` and the rows of `IntrinsicCatalog.cs`;
+rules were written once, as §2023:15.n.3 clauses, in the intrinsic-function binders and the rows of `IntrinsicCatalog.cs`;
 every other edition numbers its functions differently (2002 and 2014 have no CONVERT; TRIM is COBOL-2014's; each edition's
 alphabetical function order shifts every later paragraph). `IntrinsicCitations` asks the table this script writes: the 2023
 CLAUSE the source spells -> the same clause of 2002 and of 2014.
@@ -31,12 +31,14 @@ sys.path.append(str(REPO / "scripts"))  # for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 OUT = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "IntrinsicCitationConcordance.cs"
+BINDING = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding"
+# The tables whose rows carry a citation, and every procedure binder that asks IntrinsicCitations for one.
 SOURCES = [
-    REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "Procedure" / "Verbs" / "IntrinsicBinder.cs",
-    REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "IntrinsicCatalog.cs",
-    REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "IntrinsicArgumentRules.cs",
-    REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "DateTimeFormatArgument.cs",
-    REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "SpecialNamesBinder.cs",
+    BINDING / "IntrinsicCatalog.cs",
+    BINDING / "IntrinsicArgumentRules.cs",
+    BINDING / "DateTimeFormatArgument.cs",
+    BINDING / "SpecialNamesBinder.cs",
+    *sorted(p for p in (BINDING / "Procedure" / "Verbs").glob("*.cs") if "IntrinsicCitations." in p.read_text(encoding="utf-8")),
 ]
 
 # The one reading of a §2023:15 citation: the clause, its subclauses, and an optional rule written as AR3, RV2, r1, rule 1 or

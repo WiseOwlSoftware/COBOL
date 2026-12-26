@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.57.1",
  "rule-digest": "490671734bf1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_48-p2; conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.57.1. FUNCTION MEDIAN, the printed format. Suite cases run at 2014: several arguments: MEDIAN(1 5 9) * 2 prints 10 [2002-RV-15_48-p2]; one argument, MEDIAN(ST) [pb3514_function_result_device_form]. The unit test's MEDIAN row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name); the format repeats its last argument, so there is no upper bound."
 }

@@ -1090,18 +1090,28 @@ typing (`IntrinsicResultType`), the catalog lookup, the keyword-omitted routing 
 sanctioned behavioural read of `DESIGN-version-conformance-pipeline.md` §1.1 item 3), and the per-function windows
 (TRIM's argument 2, the FORMATTED-* family, the NUMVAL family, RANDOM, LENGTH and BYTE-LENGTH, the EC-ARGUMENT
 functions).
-*Target types.* `IntrinsicBinder` keeps the name-to-family dispatch and the routing read; one family binder per
-family of (3) (`DateTimeIntrinsicBinder`, `NumericIntrinsicBinder`, `TextIntrinsicBinder`, `NumvalIntrinsicBinder`,
-`LocaleIntrinsicBinder`, `ExceptionIntrinsicBinder`); the catalog is one hand-written C# row per function
-(`IntrinsicCatalog.Build`, a switch the build checks for a missing function) carrying arity and domain, the edition windows
-and the argument column `IntrinsicArgumentRules` screens (`IntrinsicSig.Arguments`), so a new function is a
-row plus one family-binder arm. It is not a JSON source with a generated file: the row's parts are typed references the
-build checks (`Constructs.…`, closed records), and no reader of it is outside C# (`DESIGN-intrinsic-functions.md` §5.8). The row carries no runtime member name: the function's name is the key the carrier rules and
+*Target types.* A family is not what decides how a function binds; its general format is, so the split is by format
+(`DESIGN-intrinsic-functions.md` §5.5), not one binder per family of (3):
+- `IntrinsicBinder`: what a function-identifier is (the keyword and keyword-omitted forms and the routing read, whether a
+  parenthesis is an argument list, reference modification of the value, user functions and function-pointers, the edition window);
+- `IntrinsicArgumentBinder`: a written argument to an operand, `table(ALL)`, and the function's keywords among the arguments;
+- `IntrinsicCallBinder`: the call of a catalogued function, by its format's binder or, for a list of operands, from its row;
+- `IntrinsicCallTail`: what every call ends in, once (row arity, the §2023:15.3 class screen, the §15.x.1 type, the node);
+- one binder per format that is no list of operands: `TrimBinder`, `FindStringBinder`, `SubstituteBinder`, `ConvertBinder`,
+  `NumvalCBinder`, `StandardCompareBinder`, `LocaleFunctionBinder`, `ExceptionFileBinder`, `ModuleNameBinder`, and the
+  compile-time values, `LengthBinder` and `AlgebraicLimitBinder`;
+- the rules of a function's own over bound operands: `DateTimeFormatScreen`, `RepertoireArgumentScreen`; and `OperandWidth`, which
+  the statement binders and the migration flags ask as well.
+
+The catalog is one hand-written C# row per function (`IntrinsicCatalog.Build`, a switch the build checks for a missing
+function) carrying arity and domain, the edition windows and the argument column `IntrinsicArgumentRules` screens
+(`IntrinsicSig.Arguments`), so a new function with a list of operands is a row. It is not a JSON source with a generated
+file: the row's parts are typed references the build checks (`Constructs.…`, closed records), and no reader of it is outside C#
+(`DESIGN-intrinsic-functions.md` §5.8). The row carries no runtime member name: the function's name is the key the carrier rules and
 the lowering's arms read, and the lowering names each body it emits through a `nameof`-anchored constant
-(`IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody`), bound to its `RuntimeRefs` member by `IntrinsicNodes` (9). *Seams:* `IntrinsicSig` (the catalog row) and `IIntrinsicFamilyBinder.Bind(IntrinsicSig,
-arguments) → BoundIntrinsicCall`, where a family binder READS its phrases and operands and the one dispatcher tail applies
-the row arity, the §2023:15.3 class screen and the §15.x.1 result type and builds the node (today
-`IntrinsicBinder.PhraseCall` and `RowArityRefused`), so the split moves no copy of the tail into six types.
+(`IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody`), bound to its `RuntimeRefs` member by `IntrinsicNodes` (9). *Seams:*
+`IntrinsicSig` (the catalog row) and `IntrinsicCallTail.PhraseCall(IntrinsicSig, operands) → BoundIntrinsicCall`, to which a format
+binder adds its phrase facts; the tail has one copy.
 
 **(6) `WiseOwl.Cobol.Validation.VersionConformancePass`** (the bound arm and the word checks) with its nested
 `ParseArm` (the widest fan-out R0 measured).

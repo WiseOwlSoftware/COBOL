@@ -1383,7 +1383,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         using var atOperand = data.Edition.On(rep);
         var size = rep is BoundStringLiteral literal ? literal.Value.Length
-            : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? IntrinsicBinder.KnownWidth(rep)
+            : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? OperandWidth.KnownWidth(rep)
             : null;
         if (size is null or 1) return true;
         data.Edition.Error(DiagnosticCatalog.InspectLiteralSize, $"INSPECT REPLACING CHARACTERS BY {InspectOperandImage(rep, size.Value, "literal-3", "identifier-5")} "
@@ -1442,11 +1442,11 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>The size of an INSPECT operand for the size rules: its literal size (<see cref="InspectLiteralSize"/>), or —
     /// where <see cref="InspectSizeRulesCoverDataItems"/> — a data item's static size (the ONE reader of an operand's
-    /// compile-time width, <see cref="IntrinsicBinder.KnownWidth"/>: a reference modification with no length over an item of static
+    /// compile-time width, <see cref="OperandWidth.KnownWidth"/>: a reference modification with no length over an item of static
     /// size, and a function-identifier whose definition fixes its length, included); null when it is a run-time quantity.</summary>
     private int? InspectOperandSize((BoundOperand Op, bool Figurative) operand) =>
         InspectLiteralSize(operand)
-        ?? (InspectSizeRulesCoverDataItems && operand.Op is BoundFieldOperand or BoundComputedOperand ? IntrinsicBinder.KnownWidth(operand.Op) : null);
+        ?? (InspectSizeRulesCoverDataItems && operand.Op is BoundFieldOperand or BoundComputedOperand ? OperandWidth.KnownWidth(operand.Op) : null);
 
     /// <summary>The statically known size of an INSPECT literal operand, for SR6 / SR9: a figurative constant is ONE
     /// character (ISO §2023:14.9.22.3 SR3: "If literal-1, literal-2, or literal-4 is a figurative constant, it refers to an

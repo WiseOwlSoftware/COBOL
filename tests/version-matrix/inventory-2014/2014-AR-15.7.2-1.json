@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.7.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.7-ABS/AR-15_7_3-1; conformance:cases/15.3-Arguments/pb1-numeric-arg-alphanumeric",
  "notes": "Arms: numeric accepted; alphanumeric refused (one violation)."
 }
