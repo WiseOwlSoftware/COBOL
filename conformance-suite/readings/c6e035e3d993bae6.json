@@ -3,8 +3,10 @@
   {"id": "s00", "text": "00 for plain success", "observable": "yes", "restricts": "no"},
   {"id": "s04", "text": "04 when the record read does not conform to the fixed attributes", "observable": "yes", "restricts": "no"},
   {"id": "s05", "text": "05 for OPEN of an absent optional file", "observable": "yes", "restricts": "no"},
-  {"id": "s07", "text": "07 for CLOSE or OPEN with a reel phrase on another medium", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.2.4 GR2a", "quote": "A file whose input or output medium is such that the concepts of rewind and reels/units have no meaning", "reason": "which files are on such a medium is the implementor's: no program names one portably"}],
+  {"id": "s07", "text": "07 for CLOSE or OPEN with a reel phrase on another medium", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.2.4 GR2a", "quote": "A file whose input or output medium is such that the concepts of rewind and reels/units have no meaning", "reason": "which files are on such a medium is the implementor's: no program names one portably"},
+  {"id": "optional-input-not-created", "text": "I-O status 05 for an optional file that is not present: the file has been created if the open mode is I-O or extend, so not in the input mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_1", "test-digest": "6b1df9ba68058fc1", "shows": ["s00", "s05"], "how": "read", "reader": "opus"},
+  {"test": "open-input-does-not-create-an-optional-file-85", "test-digest": "b2b9e3757cda406c", "shows": ["optional-input-not-created"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_sequential", "test-digest": "5f42a0aab43a1d5b", "shows": ["s04"], "how": "read", "reader": "opus"},
   {"test": "suite85_optional_phrases_on_mass_storage", "test-digest": "4ee8dde863bb6797", "shows": [], "how": "read", "reader": "opus"}]}

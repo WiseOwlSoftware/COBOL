@@ -4,9 +4,11 @@
   {"id": "synchronized", "text": "SYNCHRONIZED clause", "observable": "yes", "restricts": "yes"},
   {"id": "usage", "text": "all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY", "observable": "yes", "restricts": "yes"},
   {"id": "usage-display-is-asked-only-below-an-alphanumeri", "text": "usage DISPLAY is asked only below an alphanumeric group", "observable": "yes", "restricts": "no"},
-  {"id": "implicit-usage", "text": "\"implicitly described\": an item without a USAGE clause that takes another usage than DISPLAY from an inner group or from the symbol N of its PICTURE is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "implicit-usage", "text": "\"implicitly described\": an item without a USAGE clause that takes another usage than DISPLAY from an inner group or from the symbol N of its PICTURE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "justified-in-national-group-value", "text": "a VALUE clause at the level of a group that is not alphanumeric (GROUP-USAGE NATIONAL) and a subordinate item with a JUSTIFIED clause: refused; the text limits only its usage part to an alphanumeric group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": ["usage-display-is-asked-only-below-an-alphanumeri"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-13-2", "test-digest": "d0899048e7a27eb5", "shows": ["justified-in-national-group-value"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_63_2-13-3", "test-digest": "8704008bee34ae2a", "shows": ["usage", "implicit-usage"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_63_3-14", "test-digest": "b55a8953536f9a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-group-value-synchronized", "test-digest": "92a620bd7dfabbb9", "shows": ["synchronized"], "how": "read", "reader": "opus"},

@@ -3,10 +3,12 @@
   {"id": "level", "text": "a TYPE clause with a type-name of a STRONG type below level 1 in a record that is no type declaration is refused", "observable": "yes", "restricts": "yes"},
   {"id": "weak-type", "text": "the same below a type declaration that lacks the STRONG phrase is refused", "observable": "yes", "restricts": "yes"},
   {"id": "level-1", "text": "it is allowed at level-number 1", "observable": "yes", "restricts": "no"},
-  {"id": "strong-type", "text": "it is allowed below a type declaration that includes the STRONG phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "strong-type", "text": "it is allowed below a type declaration that includes the STRONG phrase", "observable": "yes", "restricts": "no"},
+  {"id": "strong-type-two-levels-down", "text": "the subject subordinate, below an inner group, to a type declaration with STRONG: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_55_2-6-legal", "test-digest": "f00107da7b17e576", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_57_3-6", "test-digest": "f5e96a12b41f93b4", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-clause-legal", "test-digest": "4ce1b9966f783870", "shows": ["level-1", "strong-type"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-strong-below-level-1-flagged", "test-digest": "d817ad6b46234a21", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "pb7956_same_type_through_any_declaration", "test-digest": "8f1153a4fe72ed00", "shows": ["strong-type-two-levels-down"], "how": "read", "reader": "opus"},
   {"test": "type-strong-below-a-weak-type-declaration-flagged", "test-digest": "e8c40b380a410c6c", "shows": ["weak-type"], "how": "read", "reader": "opus"}]}

@@ -6,9 +6,11 @@
   {"id": "closed-in-library", "text": "opened in source text and closed in library text is refused too", "observable": "yes", "restricts": "yes"},
   {"id": "copied", "text": "a nested IF that comes by COPY into text-1 or text-2 is a new IF directive", "observable": "yes", "restricts": "no"},
   {"id": "two-libraries", "text": "all in the same library text: the phrases in two library texts are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "nested-if-in-text-2", "text": "a nested IF directive in text-2 is a new IF directive", "observable": "yes", "restricts": "no"}],
+  {"id": "nested-if-in-text-2", "text": "a nested IF directive in text-2 is a new IF directive", "observable": "yes", "restricts": "no"},
+  {"id": "if-copy-in-text-2", "text": "text-2 is not a phrase: library text in it is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_13_2-7", "test-digest": "22a1d6e60e49ad3b", "shows": ["library", "nested", "copied"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-7_3_14_3-1", "test-digest": "4dd3c51a528e4557", "shows": ["if-copy-in-text-2"], "how": "read", "reader": "opus"},
   {"test": "if-directive-closed-in-library-text", "test-digest": "cfd2f71b9fb5a411", "shows": ["same", "closed-in-library"], "how": "read", "reader": "opus"},
   {"test": "if-directive-else-in-library-text", "test-digest": "114047b220767f23", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "if-directive-in-two-library-texts", "test-digest": "585e3e5417553ebc", "shows": ["same", "two-libraries"], "how": "read", "reader": "opus"},

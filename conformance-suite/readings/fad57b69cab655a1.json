@@ -7,9 +7,11 @@
   {"id": "largest-record-equal-largest-file", "text": "the largest record equal to the largest of file-name-4 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "second-file-name-4-shorter", "text": "the second file-name-4 with shorter records is refused", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-smaller", "text": "a record of file-name-1 smaller than the fixed-length record of file-name-4 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "fixed-equal", "text": "a record of file-name-1 as large as the fixed-length record of file-name-4 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "fixed-equal", "text": "a record of file-name-1 as large as the fixed-length record of file-name-4 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "merge-giving-range-starts-below", "text": "file-name-4 has variable-length records and file-name-1 describes records smaller than its smallest, while the largest record of file-name-1 is inside the range", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["fixed-smaller"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_23_2-12-2", "test-digest": "48b28c62beb4b235", "shows": ["merge-giving-range-starts-below"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-12", "test-digest": "7ccbdb9033e2c01c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-below-smallest", "test-digest": "c805f49320eac9e3", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-below-smallest-control", "test-digest": "09c3030b53b677db", "shows": ["smallest-record-equal-smallest-file"], "how": "read", "reader": "opus"},
