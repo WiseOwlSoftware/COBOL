@@ -16,6 +16,10 @@
       *> The last MOVE references P as the receiving item: that is a
       *> reference too, and the declarative runs again. Fails if only a
       *> sending reference is checked.
+      *> The first INVOKE statement gives an argument: the condition is
+      *> set for a "parameter for which the omitted-argument condition
+      *> is true", so both references go through and EXC is not shown.
+      *> Fails if every reference to an OPTIONAL parameter sets it.
        >>TURN EC-PROGRAM-ARG-OMITTED CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. OMCLS.
@@ -47,6 +51,9 @@
            END-IF
            MOVE P TO T
            DISPLAY "AFTER"
+           IF P IS NOT OMITTED
+               DISPLAY "VALUE " T
+           END-IF
            MOVE "STORE" TO P
            DISPLAY "AFTER STORE"
            EXIT METHOD.
@@ -59,7 +66,12 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS OMCLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ARG PIC X(5) VALUE "GIVEN".
        PROCEDURE DIVISION.
+           INVOKE OMCLS "CHK" USING ARG
+           DISPLAY "ARGUMENT " ARG
            INVOKE OMCLS "CHK" USING OMITTED
            STOP RUN.
        END PROGRAM MAINP.

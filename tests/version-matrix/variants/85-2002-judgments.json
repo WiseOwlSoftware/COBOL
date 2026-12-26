@@ -18814,6 +18814,54 @@
     "reached": false,
     "why": "The one INDEXED BY phrase names two different index-names, OD-I1 and OD-I2, each defined once."
    }
+  },
+  "2014-RV-15_81-T1_2-control": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program has no Report Writer SUM counter: SUM is the intrinsic function."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "The program has no Report Writer SUM clause: SUM is the intrinsic function."
+   }
+  },
+  "inspect_tallying_replacing_transitive_phrases": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every REPLACING operand is a literal of one character replaced by a literal of one character: the sizes are equal in the source."
+   }
+  },
+  "rw85-footings-within-the-limits-ok": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The RD has no CONTROL clause, so there is no control data item whose prior value the page footing could show; its one item is VALUE \"PF\"."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The word is the COLUMN clause of three items PIC XX at column 1; the PAGE clause has no COLUMNS phrase, and even the 999 of §2002:13.16.37.3 GR5 truncates nothing."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The page footing is on line 16, after FOOTING 14 and within the page limit 20, and the report footing on line 17, the line after it: both editions allow the two lines (§1985:XIII.3.10.10 GR1; §2002:13.16.55.3 GR7 e and g, GR8)."
+   }
+  },
+  "group_indicate_minor_and_major_break_85": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one MOVE of a figurative constant is MOVE SPACES TO WS-LINE, a PIC X(30) item: no digit fill and no numeric receiver."
+   },
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No GENERATE is suppressed: the program has no USE BEFORE REPORTING procedure, no SUPPRESS statement and no PRESENT WHEN clause, so each GENERATE presents D1 and the first occasion is the first presentation."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The word is the COLUMN clause of two report items. The RD has no PAGE clause, and the one line ends at column 4, so no page width changes what is printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROLS ARE K1 K2 names two different data items, each once."
+   }
   }
  }
 }

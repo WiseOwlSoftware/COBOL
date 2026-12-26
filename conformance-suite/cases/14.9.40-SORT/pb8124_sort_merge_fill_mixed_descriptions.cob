@@ -3,7 +3,8 @@
       *> rules: [GR-14.9.40.4-7, 2002-GR-14.8.36.3-6,
       *>    2014-GR-14.9.36.3-7, GR-14.9.24.4-2, 2002-GR-14.8.23.3-2,
       *>    2014-GR-14.9.23.3-2, GR-14.9.40.4-16, 2014-GR-14.9.36.3-16,
-      *>    2002-GR-14.8.36.3-15]
+      *>    2002-GR-14.8.36.3-15, GR-14.9.24.4-13,
+      *>    2014-GR-14.9.23.3-13, 2002-GR-14.8.23.3-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -28,6 +29,8 @@
       *> filled with alphanumeric space characters." Fails if the fill
       *> follows the first description. I1 is the same physical file,
       *> read with one alphanumeric record description.
+      *> MERGE GIVING: the rule is the same (§2023:14.9.24.4 GR13 c),
+      *> §2014:14.9.23.3 GR13 c), §2002:14.8.23.3 GR13 c)).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8124FM.
        ENVIRONMENT DIVISION.
@@ -82,12 +85,17 @@
            DISPLAY "GIVING"
            SORT SW ASCENDING KEY SR USING U1 GIVING O1
            OPEN INPUT I1
-           PERFORM 2 TIMES
-               READ I1 AT END MOVE "NO RECORD" TO I1A END-READ
-               DISPLAY "[" I1A "]"
-           END-PERFORM
+           PERFORM SHOW-I1 2 TIMES
+           CLOSE I1
+           DISPLAY "MERGE GIVING"
+           MERGE SW ASCENDING KEY SR USING U1 U2 GIVING O1
+           OPEN INPUT I1
+           PERFORM SHOW-I1 3 TIMES
            CLOSE I1
            STOP RUN.
+       SHOW-I1.
+           READ I1 AT END MOVE "NO RECORD" TO I1A END-READ
+           DISPLAY "[" I1A "]".
        SHOW-1.
            MOVE "N" TO E
            PERFORM UNTIL E = "Y"

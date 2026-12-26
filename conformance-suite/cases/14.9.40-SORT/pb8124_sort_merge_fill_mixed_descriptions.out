@@ -8,3 +8,7 @@ MERGE
 GIVING
 [AB        ]
 [CDEF      ]
+MERGE GIVING
+[AB        ]
+[CDEF      ]
+[ZZZZZZ    ]

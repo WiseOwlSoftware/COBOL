@@ -1,13 +1,17 @@
       *>--- conformance-case
       *> id: group_indicate_minor_and_major_break_85
-      *> rules: [1985-GR-XIII.3.13.4-1]
-      *> accept: [85]
+      *> rules: [1985-GR-XIII.3.13.4-1, GR-13.18.28.4-1,
+      *>    2014-GR-13.18.28.3-1, 2002-GR-13.16.26.3-1]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.13.4 GR1 c: the item is presented "On the first
       *> presentation of the detail report group after every control
-      *> break". The report has two controls, K1 (major) and K2
+      *> break"; §2023:13.18.28.4 GR1 c (§2014:13.18.28.3, §2002:
+      *> 13.16.26.3): "Any control break, if the report description
+      *> contains a CONTROL clause."
+      *> The report has two controls, K1 (major) and K2
       *> (minor), no control group and no PAGE clause.
       *> DERIVATION. K1 K2 of the six GENERATE statements: A1 A1 A2 A2
       *> B2 B2. The first is the first presentation in the report (GR1
