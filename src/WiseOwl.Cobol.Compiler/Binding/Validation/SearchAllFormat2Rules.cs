@@ -95,6 +95,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // and every walk below would dereference it — `searchAllWhenClause : WHEN condition statementBlock` makes
         // the condition mandatory, so this is never a silent skip of a well-formed WHEN.
         if (s.searchAllWhenClause()?.condition() is not { } cond) return true;
+        using var atCondition = data.Edition.At(cond);
         var referenced = new bool[keys.Count];
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
@@ -176,6 +177,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                                string firstIndex, bool[] referenced)
     {
+        using var atConjunct = data.Edition.At(ce);
         if (ShapeViolation(ce) is { } shape)
             return validation.RejectStatementOperand(
                 $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
@@ -221,6 +223,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                               string firstIndex, bool[] referenced)
     {
+        using var atOperand = data.Edition.At(operand);
         if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
             return Key(table, $"the WHEN phrase's receiving operand '{WrittenSource.Of(operand)}' is not a data-name; "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
@@ -284,6 +287,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                                         string firstIndex, bool[] referenced)
     {
+        using var atOperand = data.Edition.At(operand);
         if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
         {
             // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
@@ -366,6 +370,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private bool CheckSendingSide(Core.ComparisonOperandContext operand, DataItem table,
                                   IReadOnlyList<DataItem?> keyItems, string firstIndex)
     {
+        using var atOperand = data.Edition.At(operand);
         // literal-1 / literal-2 — SR13 is the only rule about them, and only the non-numeric formats have a
         // zero-length spelling (ISO §2023:3.178: "alphanumeric, boolean, or national literal that contains zero
         // characters"). A concatenation expression is zero-length exactly when its folded value is (§2023:8.8.3.3 GR2),
@@ -412,6 +417,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     private bool CheckSendingIdentifier(Core.DataReferenceContext dref, DataItem? item, DataItem table,
                                         IReadOnlyList<DataItem?> keyItems, string firstIndex, string role)
     {
+        using var atOperand = data.Edition.At(dref);
         bool ok = true;
         if (KeyPositionOf(item, keyItems) >= 0)
             ok &= Sending(table, $"the sending operand '{WrittenSource.Of(dref)}' is referenced in the KEY phrase of the "

@@ -292,19 +292,19 @@ public sealed partial class SpecialNamesBinder
     /// (one walk of the entries for mnemonics, not two).</summary>
     private void BindImplementorNameEntry(Core.ImplementorSwitchEntryContext sw)
     {
+        using var atEntry = Edition.At(sw);
         var e = ImplementorNameEntry.Read(sw);
-        using (Edition.At(sw))   // §2023:8.3.2.2 — the entry's user-defined words, through the one funnel
+        // §2023:8.3.2.2 — the entry's user-defined words, through the one funnel
+        if (sw.cobolWord() is [_, var mnemonic, ..]) _host.Words.DeclareUserWord(mnemonic, UserWordKind.MnemonicName);
+        // A switch's condition-name is referenced unqualified only (§2023:12.3.7.4 GR2), so a second declaration of one is
+        // §2023:8.4.2.1's ambiguity — asked beside the funnel because ConditionName is also the level-88 type, which
+        // qualification tells apart (UserWordKinds.DeclaredUnqualifiable).
+        var status = sw.switchStatusPhrases();
+        foreach (var conditionName in new[] { status?.switchOnClause()?.cobolWord(), status?.switchOffClause()?.cobolWord() }.OfType<Core.CobolWordContext>())
         {
-            if (e.Mnemonic is { } mnemonic) _host.Words.DeclareUserWord(mnemonic, UserWordKind.MnemonicName);
-            // A switch's condition-name is referenced unqualified only (§2023:12.3.7.4 GR2), so a second declaration of one is
-            // §2023:8.4.2.1's ambiguity — asked beside the funnel because ConditionName is also the level-88 type, which
-            // qualification tells apart (UserWordKinds.DeclaredUnqualifiable).
-            foreach (var condition in new[] { e.OnCondition, e.OffCondition })
-                if (condition is { } conditionName)
-                {
-                    _host.Words.DeclareUserWord(conditionName, UserWordKind.ConditionName);
-                    _host.Words.CheckUnqualifiableDeclaration(conditionName, UserWordKind.ConditionName);
-                }
+            using var atName = Edition.At(conditionName);
+            _host.Words.DeclareUserWord(conditionName, UserWordKind.ConditionName);
+            _host.Words.CheckUnqualifiableDeclaration(conditionName.GetText(), UserWordKind.ConditionName);
         }
         if (e.Unavailable(Edition.Edition) is { } why)
         {
@@ -317,7 +317,6 @@ public sealed partial class SpecialNamesBinder
         if (e.Mnemonic is not null) _host.Symbols.Configuration.DeclareMnemonic(sw.cobolWord()[1].Start, e.Row!);
         if (e.Row!.Kind != SystemNameKind.Switch) return;
         string switchName = e.Row.Name;
-        var status = sw.switchStatusPhrases();
         if (status?.switchOnClause()?.cobolWord() is { } on) _host.Symbols.Configuration.DeclareSwitchCondition(on.Start, switchName, isOn: true);
         if (status?.switchOffClause()?.cobolWord() is { } off) _host.Symbols.Configuration.DeclareSwitchCondition(off.Start, switchName, isOn: false);
     }
@@ -370,11 +369,12 @@ public sealed partial class SpecialNamesBinder
     {
         if (dls.cobolWord() is not { } nameCtx || dls.dynamicLengthLayout() is not { } layout) return;   // a parse error already
         string name = nameCtx.GetText();
-        using (Edition.At(nameCtx)) _host.Words.DeclareUserWord(name, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2
+        _host.Words.DeclareUserWord(nameCtx, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2
         string where = $"DYNAMIC LENGTH STRUCTURE {name}";
         DynamicLengthStructure declared;
         if (layout.cobolWord() is { } physical)
         {
+            using var atPhysical = Edition.At(physical);
             Edition.Error(DiagnosticCatalog.DynamicLengthStructureInvalid,
                 $"{where} IS {physical.GetText()}: '{physical.GetText()}' is not a physical-structure-name this "
                 + $"implementation supports — {Edition.Edition.CiteRuleFrom2014("§2014:12.3.6.2 SR32", "§2023:12.3.7.3 SR32")} (\"The implementor shall specify the names supported "
@@ -434,7 +434,7 @@ public sealed partial class SpecialNamesBinder
         // ride cobolWord as slot [0], which is exactly the shape the §2023:8.9 funnel would mistake for a user-defined word.
         if (ot.cobolWord() is not { } name1 || ot.specialNamesLiteral() is not { } operand9) return;   // a malformed shape already drew a parse error
         string name = name1.GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel
+        _host.Words.DeclareUserWord(name1, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel
         // literal-9, or a constant-name standing for it (§2023:13.10.3 SR2).
         Antlr4.Runtime.Tree.IParseTree written9 = (Antlr4.Runtime.Tree.IParseTree?)operand9.literal() ?? operand9.cobolWord();
         string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : WrittenSource.Of(operand9);

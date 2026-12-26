@@ -6,7 +6,7 @@
       "id": "validate-operand-overlap",
       "severity": "error",
       "title": "The data item a VALIDATE statement references contains or overlaps a data item that a DESTINATION clause, or a DEFAULT clause that does not follow the description of the item it references, of the operand's elements names. §2002:14.8.46.3 GR9: identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause contained in or subordinate to the description of identifier-1; GR10: nor any data item specified in a DEFAULT clause there, unless that DEFAULT clause follows, within the subordinate items of identifier-1, the description of the data item that the DEFAULT clause references.",
-      "rule": "§2002:14.8.46.3 GR9 / GR10",
+      "rule": "ISO §2023:14.9.50.4 GR9, GR10 / §2002:14.8.46.3 GR9 / GR10",
       "no1985Rule": "The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]

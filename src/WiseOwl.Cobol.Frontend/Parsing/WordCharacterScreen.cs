@@ -48,9 +48,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// space, from <c>DISPLAY A -B</c>, a word <c>-B</c>: only the parse knows whether that hyphen is an operator. So the lexer
 /// splits it (IDENTIFIER, MINUS) and this screen joins it back: a run of ADJACENT tokens (no separator between them) that
 /// are all word characters and hold a MINUS is one word, the run's text, judged by the same rule as every other word.
-/// Two such runs are not words: one holding a MINUS the tree made an arithmetic operator (<see cref="CobolParserCore.AddOpContext"/>:
-/// that boundary is §2023:8.7.1's — "shall be preceded by a space and followed by a space" — and
-/// <see cref="SeparatorRule.ArithmeticOperatorViolations"/> reports it, one report per boundary), and a hyphen followed by
+/// A MINUS the tree made an arithmetic operator (<see cref="CobolParserCore.AddOpContext"/>) ends such a run and belongs to
+/// none: that boundary is §2023:8.7.1's — "shall be preceded by a space and followed by a space" — and
+/// <see cref="SeparatorRule.ArithmeticOperatorViolations"/> reports it, one report per boundary. One run is no word: a hyphen followed by
 /// digits alone, a numeric literal's sign (§2023:8.3.3.3.2 SR2), which the lexer cut from its digits outside a list region and the
 /// literal rules own. A word token inside a joined run is judged as part of that run, never again alone.</para>
 /// <para>⛔ TWO WORD SOURCES, ONE RULE, chosen by whether the binder will run. When the frontend reported ANY error (a
@@ -123,9 +123,9 @@ public static class WordCharacterScreen
 
     /// <summary>⭐ The words of a token sequence in source order (see the class remarks). Tokens are grouped into CHAINS of
     /// adjacent tokens — each one starting where the previous one stopped, so no separator stands between them — and a chain
-    /// is read once it closes: a chain without a MINUS contributes its <see cref="IsCandidate"/> word tokens, as the screen
-    /// always has; a chain with one is split into its runs of word-character tokens, and each run that holds a MINUS and
-    /// another token is ONE word, unless it is an arithmetic operator's (§2023:8.7.1 reports it) or a literal's sign.
+    /// is read once it closes: a chain without a MINUS contributes its <see cref="IsCandidate"/> word tokens; a chain with
+    /// one is split into its runs of word-character tokens, an arithmetic operator (§2023:8.7.1) ending a run as a parenthesis
+    /// does, and each run that holds a MINUS and another token is ONE word, unless it is a literal with its sign.
     /// The only allocation on the ordinary path is the one reused chain list; a token's text is read only for the
     /// candidates and for the tokens of a chain that holds a MINUS.</summary>
     private sealed class WordScanner(ClientWrittenTokens clientWritten)
@@ -170,7 +170,9 @@ public static class WordCharacterScreen
                 int start = 0;
                 for (int i = 0; i <= _chain.Count; i++)
                 {
-                    if (i < _chain.Count && IsWordCharacters(_chain[i].Token)) continue;
+                    // An operator is no character of a word (§2023:8.7.1's boundary, reported by SeparatorRule): the run ends at
+                    // it, and what follows it is judged by itself (the `5-` of `VALUE -5-`).
+                    if (i < _chain.Count && !_chain[i].Operator && IsWordCharacters(_chain[i].Token)) continue;
                     CloseRun(start, i);
                     start = i + 1;
                 }
@@ -181,13 +183,9 @@ public static class WordCharacterScreen
         /// <summary>The run <c>_chain[start..end)</c> of adjacent word-character tokens.</summary>
         private void CloseRun(int start, int end)
         {
-            bool hasMinus = false, hasOperator = false;
-            for (int i = start; i < end; i++)
-            {
-                hasMinus |= _chain[i].Token.Type == CobolLexer.MINUS;
-                hasOperator |= _chain[i].Operator;   // §2023:8.7.1's boundary, reported by SeparatorRule
-            }
-            if (end - start >= 2 && hasMinus && !hasOperator)
+            bool hasMinus = false;
+            for (int i = start; i < end; i++) hasMinus |= _chain[i].Token.Type == CobolLexer.MINUS;
+            if (end - start >= 2 && hasMinus)
             {
                 var text = new System.Text.StringBuilder();
                 for (int i = start; i < end; i++) text.Append(CobolWordRule.WrittenText(_chain[i].Token));

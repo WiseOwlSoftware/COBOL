@@ -47,15 +47,14 @@ public static class TurnDirectiveProcessor
         foreach (var line in lines.Of("TURN"))
         {
             string operand = line.Parsed.Operand;
-            int at = line.Column;
-            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
+            var position = line.PositionIn(lineMap, sourcePath);
             // The introduction gate fires at the ONE directive-recognition point (CompilerDirectiveCatalog,
             // from the turn-directive-2002 row) with COBOL0900, so this stage runs no `if (dialectLevel < 2002)` of
             // its own. The bespoke COBOL0875 is RETIRED; never reallocate it.
             // dialectLevel is still needed here because
             // ParseTurn passes it to the §2023:8.3.2.1 word-length rule and to the exception-name edition window
             // (§2023:14.6.13.1, ExceptionNameRule.Window), different rules.
-            if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, loc) is { } ev)
+            if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, position) is { } ev)
                 events.Add(Constructs.TurnDirective2002, line.Line, ev);
             lines.Consume(line);   // blank, never delete — line-count preserving (H3)
         }
@@ -66,14 +65,14 @@ public static class TurnDirectiveProcessor
     /// OMITTED conditional-compilation branch ("syntactically correct in the initial source text and library text"):
     /// the same parse the compiled directive gets, reporting what it reports and applying nothing —
     /// §2023:7.3.25.3 SR2's unknown exception-name and edition-window diagnostics (COBOL0711/0878) included.</summary>
-    internal static void CheckOperand(string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc) =>
-        ParseTurn(operand, 0, dialectLevel, diagnostics, loc);
+    internal static void CheckOperand(string operand, int dialectLevel, DiagnosticBag diagnostics, DirectivePosition position) =>
+        ParseTurn(operand, 0, dialectLevel, diagnostics, position);
 
     /// <summary>Parse one directive body: <c>{ec-name [file-name]…}… CHECKING {ON [WITH LOCATION] | OFF}</c>
     /// (§2023:7.3.25.2). SR1: any word starting <c>EC-</c> is an exception-name, not a file-name. Null on a malformed
     /// directive (reported).</summary>
     private static TurnEvent? ParseTurn(string body, int line, int dialectLevel,
-        DiagnosticBag diagnostics, SourceLocation loc)
+        DiagnosticBag diagnostics, DirectivePosition position)
     {
         var words = body.SplitSpaces();
         var names = new List<(string Ec, string? File)>();
@@ -87,6 +86,7 @@ public static class TurnDirectiveProcessor
         bool directiveExists = ConstructRegistry.IsAvailable(edition, Constructs.TurnDirective2002);
         bool nameAloneIsUnique = !DialectBehaviors.IsActive(DialectBehavior.TurnDirectiveRepeatsOnlyNameFileCombination, dialectLevel);
         var seenNames = new HashSet<string>(CobolNames.Comparer);
+        int k = 0;   // the word being read: a report about a word of the operand stands at it, one about the directive at the directive
         bool? on = null;
         bool withLocation = false;
         int checkingEnd = -1;   // the index just past the last word the CHECKING phrase consumed
@@ -100,11 +100,11 @@ public static class TurnDirectiveProcessor
             foreach (var (code, violation, flag) in isFileName
                 ? Common.CobolWordRule.UserDefinedWordViolations(w, "file-name", edition)
                 : Common.CobolWordRule.DirectiveWordViolations(w, dialectLevel))
-                diagnostics.Report(code, DiagnosticSeverity.Error, violation, loc, default, flag);
+                diagnostics.Report(code, DiagnosticSeverity.Error, violation, position.OperandWord(k), default, flag);
         }
 
-        int k = 0;
         string? currentEc = null;
+        int currentEcAt = 0;
         EcInfo currentInfo = default;
         bool currentEcResolved = false;
         bool currentEcHasFiles = false;
@@ -127,7 +127,7 @@ public static class TurnDirectiveProcessor
                     diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                         $">>TURN: the exception-name/file-name combination '{ec}{(file is null ? "" : " " + file)}' is "
                         + $"specified more than once in this directive ({edition.CiteRuleFrom2002("§2002:7.2.19.2 SR4", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR4")})",
-                        loc, default);
+                        position.OperandWord(currentEcAt), default);
             }
             else if (currentEcResolved)   // the catalog's canonical spelling: the binder's fold matches on it
                 names.Add((currentInfo.Name, file is null ? null : CobolNames.UpperFold(file)));
@@ -143,12 +143,12 @@ public static class TurnDirectiveProcessor
         {
             if (!ExceptionNameRule.TryGet(w, ">>TURN", edition, out currentInfo, out var unknown))
             {
-                diagnostics.ReportError(unknown.Descriptor.Code, unknown.Message, loc, default);
+                diagnostics.ReportError(unknown.Descriptor.Code, unknown.Message, position.OperandWord(k), default);
                 return false;
             }
             if (directiveExists && ExceptionNameRule.Window(currentInfo, dialectLevel, ">>TURN") is { } later)
             {
-                diagnostics.ReportError(later.Descriptor.Code, later.Message, loc, default);
+                diagnostics.ReportError(later.Descriptor.Code, later.Message, position.OperandWord(k), default);
                 return false;
             }
             return true;
@@ -190,13 +190,14 @@ public static class TurnDirectiveProcessor
                 Flush();
                 CheckWord(w, isFileName: false);
                 currentEc = w;
+                currentEcAt = k;
                 if (nameAloneIsUnique && !seenNames.Add(w))
                 {
                     currentEcRepeated = true;
                     if (directiveExists)
                         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                             $">>TURN: the exception-name '{w}' is specified more than once in this directive "
-                            + $"({edition.CiteRuleFrom2002("§2002:7.2.19.2 SR3", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR3")})", loc, default);
+                            + $"({edition.CiteRuleFrom2002("§2002:7.2.19.2 SR3", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR3")})", position.OperandWord(k), default);
                 }
                 currentEcResolved = ResolveName(w);
                 anyUnresolved |= !currentEcResolved;
@@ -213,14 +214,14 @@ public static class TurnDirectiveProcessor
                         + "word and not as file-name-1, and the directive matches no format ("
                         + $"{EditionInfo.Designated(CompilerDirectiveWords.Citation(dialectLevel, CompilerDirectiveWords.Site.TurnFileName))}; "
                         + $"{CompilerDirectiveWords.TableCitation(dialectLevel)})",
-                        loc, default);
+                        position.OperandWord(k), default);
                     return null;
                 }
                 // SR4 — a file-name only with an EC-I-O… name.
                 if (!CobolNames.StartsWith(currentEc, "EC-I-O"))   // Annex C: an exception-name, as ExceptionCatalog folds it
                     diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnFileNameNonIo.Code,
                         $">>TURN: file-name '{w}' specified with exception-name '{currentEc}', which does not begin "
-                        + "with 'EC-I-O' (ISO §2023:7.3.25.3 SR4)", loc, default);
+                        + "with 'EC-I-O' (ISO §2023:7.3.25.3 SR4)", position.OperandWord(k), default);
                 else
                 {
                     CheckWord(w, isFileName: true);
@@ -232,7 +233,7 @@ public static class TurnDirectiveProcessor
             {
                 diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                     $">>TURN: unexpected word '{w}' — expected an exception-name (a word beginning 'EC-', "
-                    + "ISO §2023:7.3.25.3 SR1)", loc, default);
+                    + "ISO §2023:7.3.25.3 SR1)", position.OperandWord(k), default);
                 return null;
             }
         }
@@ -246,7 +247,7 @@ public static class TurnDirectiveProcessor
             diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                 $">>TURN: unexpected word '{words[checkingEnd]}' after the CHECKING phrase — the directive ends at "
                 + "CHECKING {ON [WITH LOCATION] | OFF} (ISO §2023:7.3.25.2), and may be followed only by space characters "
-                + "and an optional inline comment (ISO §2023:7.3.3 SR3)", loc, default);
+                + "and an optional inline comment (ISO §2023:7.3.3 SR3)", position.OperandWord(checkingEnd), default);
             return null;
         }
 
@@ -255,7 +256,7 @@ public static class TurnDirectiveProcessor
         {
             diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                 ">>TURN: malformed directive — the format is '>>TURN {exception-name [file-name]…}… CHECKING "
-                + "{ON [WITH LOCATION] | OFF}' (ISO §2023:7.3.25.2)", loc, default);
+                + "{ON [WITH LOCATION] | OFF}' (ISO §2023:7.3.25.2)", position.At, default);
             return null;
         }
         return new TurnEvent(line, names, on.Value, withLocation);

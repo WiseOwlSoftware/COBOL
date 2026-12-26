@@ -79,6 +79,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                 MaxWhat: $"not greater than the expected capacity ({spec?.ExpectedMax}) defined in the corresponding OCCURS clause",
                 Operand: "integer-1",
                 Rule: ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR30", "§2023:14.9.39.3 SR30"));
+            using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer1, bound) is { } why)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,
@@ -122,6 +123,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     internal BoundStatement BindSetSize(Core.DataReferenceContext dref, Core.ArithmeticExpressionContext amount,
                                        bool explicitSizeOf)
     {
+        using var atReceiver = ctx.Edition.At(dref);
         if (host.Expr.ResolveReceiving(dref) is not { } p)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // Below COBOL-2023 Format 16 is no statement of the edition: its gate, on the node, is its one report, and none of
@@ -143,6 +145,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
             var bound = new SetAmountBound(0, p.Item.DynMaxSize, "non-negative",
                 $"equal to or less than the maximum size of '{p.Item.DisplayName}' ({p.Item.DynMaxSize} character "
                 + "positions, ISO §2023:8.5.1.10.1)", "integer-2", "ISO §2023:14.9.39.3 SR34");
+            using var atAmount = ctx.Edition.At(amount);
             if (SetLiteralAmount.Violation(integer2, bound) is { } why)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,

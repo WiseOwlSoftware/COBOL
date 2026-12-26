@@ -848,7 +848,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // An argument-1 of another class is refused above, and an edition without the function has no rule for its format.
         var format = refusedPositions.Contains(0) || IntrinsicAvailability.Refuses(sig, ctx.Edition) ? null : DateTimeFormatArgument.Of(sig.Id);
         if (format is not null && args.Count > 0 && args[0] is BoundAllLiteral allFmt)
-            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused }.PlacedAs(allFmt);
+            args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused, NoValue = allFmt.NoValue }.PlacedAs(allFmt);
         if (format is not null && args.Count > 0) ScreenDateTimeFormat(sig, args, format);
 
         // FUNCTION LENGTH (§2023:15.50; deep-dive D7) and BYTE-LENGTH (§2023:15.14) fold at compile time in BindLengthFamily, which returns
@@ -1077,7 +1077,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // format "shall be evaluated as though 0 were specified" (§2023:15.40.3 AR7 / §2023:15.41.3 AR6), which the emitter
         // already does by passing an offset of 0. Screening that too would reject conforming source.
         // Without this the argument would bind cleanly and then be SILENTLY DISCARDED by a local format.
-        if (args[0] is BoundStringLiteral zoneFmt
+        if (args[0] is BoundStringLiteral { NoValue: false } zoneFmt
             && format is { Offset: (int offIx, string offsetRule) } && args.Count > offIx
             && DateTimeFormatGrammar.Describe(zoneFmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma) is { } zoneInfo
             && zoneInfo.Zone is DateTimeZone.Local)
@@ -1089,7 +1089,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + IntrinsicCitations.BareRule(ctx.Edition.Edition, offsetRule)
                     + " bars the argument there. Use a UTC or offset format, or drop the argument");
 
-        if (args[0] is BoundStringLiteral fmt
+        if (args[0] is BoundStringLiteral { NoValue: false } fmt
             && format is { Kinds: var admitted, KindRule: var kindRule })
         {
             var actual = DateTimeFormatGrammar.Classify(fmt.Value, ctx.Data.State.Configuration.DecimalPointIsComma);
@@ -1731,7 +1731,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // CobolIntrinsics.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
             // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
             using var argument = ctx.Edition.On(operands[0]);
-            if (operands[0] is BoundStringLiteral { Value.Length: 0 })
+            if (operands[0] is BoundStringLiteral { IsZeroLength: true })
                 ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: argument-1 is of zero length (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1") + ")");
 
             // §2023:15.19.3 AR4/r5/r6/r7 — the source-format keys what argument-1's STORAGE must hold, and the static
@@ -1808,7 +1808,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// on the one classifier.</remarks>
     internal static int? KnownWidth(BoundOperand op) => op switch
     {
-        BoundStringLiteral sl => sl.Value.Length,
+        BoundStringLiteral sl => sl.NoValue ? null : sl.Value.Length,
         // §2023:8.4.3.3 — a ref-mod view with a LITERAL length has that static width, and so has one whose length is omitted
         // over an identifier-1 of static length with a literal leftmost position (the positions from the leftmost to the end,
         // §2023:8.4.3.3.4 GR5c); a computed position is genuinely runtime.
@@ -1825,7 +1825,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // dynamic guards plus an ODO subordinate's varying current length (§2023:13.18.38.4 GR7/GR8).
         BoundFieldOperand { Place.Item: { IsGroup: true } g } => HasRuntimeLength(g) ? null : g.ImageWidth,
         BoundFieldOperand { Place.Item: { } item } => item.ImageWidth,
-        BoundAllLiteral a => a.Literal.Length,   // §2023:8.3.3.6.4 GR3c — a length-unspecified context takes the literal once
+        BoundAllLiteral a => a.NoValue ? null : a.Literal.Length,   // §2023:8.3.3.6.4 GR3c — a length-unspecified context takes the literal once
         BoundFigurative => 1,                    // §2023:8.3.3.6.4 GR3b — a bare figurative is ONE character
         BoundPredefinedNull => null,             // §2023:8.4.3.10.1 — an address of class pointer: no character width
         _ => null,   // computed results / error operands — genuinely runtime
@@ -1883,7 +1883,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// long as an argument that can be one.</summary>
     internal static bool CanBeZeroLength(BoundOperand op) => op switch
     {
-        BoundStringLiteral literal => literal.Value.Length == 0,
+        BoundStringLiteral literal => literal.IsZeroLength,
         BoundFieldOperand { Place.Item: var item } => item.MinimumLengthIsZero,
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => call.Sig.Length switch
         {
@@ -1908,7 +1908,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool toNat = sig.Id == IntrinsicFunction.NationalOf;
 
         // §2014:15.61.2 rule 3 has the rule and §2002:15.53.2 has not: COBOL 2002 has no zero-length literal, which COBOL0900 says of the literal itself.
-        if (toNat && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && args[0] is BoundStringLiteral { Value.Length: 0 })
+        if (toNat && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && args[0] is BoundStringLiteral { IsZeroLength: true })
             ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length "
                 + "literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3") + ")");
 
@@ -2012,7 +2012,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // digits as written (the string-argument visitor passes them so). ZERO is the digit 0, valid in every base.
         string? characters = args[0] switch
         {
-            BoundStringLiteral sl => sl.Value,
+            BoundStringLiteral { NoValue: false } sl => sl.Value,
             BoundNumericLiteral { FunctionValue: false } nl when NumericLiteral.IsIntegerLiteralForm(nl.Text) && NumericLiteral.IsUnsignedForm(nl.Text) => nl.Text,
             _ => null,
         };
@@ -2251,7 +2251,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         void CurrencyRules()
         {
             using var _ = ctx.Edition.On(operands.ElementAtOrDefault(1));
-            if (contentRules && operands.Count == 2 && operands[1] is BoundStringLiteral curLit
+            if (contentRules && operands.Count == 2 && operands[1] is BoundStringLiteral { NoValue: false } curLit
                 && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name} argument-2 shall contain at least one "
                     + "non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or "
@@ -2372,7 +2372,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // ⚠ THE TEST IS ON THE LITERAL, NOT ON THE LENGTH. A zero-length ITEM is legal in every one of these
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
-            if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && operand is BoundStringLiteral { Value.Length: 0 })
+            if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && operand is BoundStringLiteral { IsZeroLength: true })
                 Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Id, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —

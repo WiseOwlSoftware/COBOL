@@ -268,6 +268,11 @@ public static class CobolLiteral
         : LengthViolation(raw, dialectLevel) is { } length ? (LiteralRule.Length, length)
         : null;
 
+    /// <summary>Whether a literal's content breaks its own format (<see cref="RepertoireViolation"/>, <see cref="HexGroupViolation"/>), so
+    /// that it denotes no value: <c>X"GG"</c> decodes to nothing and is no zero-length literal. <see cref="SyntaxViolation"/> reports it,
+    /// and no rule about a value or its length can be decided for it.</summary>
+    public static bool HasNoValue(string raw) => RepertoireViolation(raw, 2023) is not null || HexGroupViolation(raw, 2023) is not null;
+
     /// <summary>A literal as a diagnostic quotes it: whole when short, else its first and last few characters — an
     /// over-long literal is by definition too long to quote whole.</summary>
     public static string Abbreviated(string raw) => raw.Length <= 40 ? raw : raw[..24] + "…" + raw[^8..];

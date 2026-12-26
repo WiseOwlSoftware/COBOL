@@ -261,6 +261,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         // record at data-name-1's length — the connector's trailing-space strip is off for it.
         if (file.Varying is { DependingOperand: not null }) Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordLengthFromDepending, null, Key(b, file))));
         Add(CodeSetRegistration(b, file));        // §2023:13.18.13.4 GR2/GR6 (kb/Work PB793)
+        if (file.CodeSetNationalMedium is { } national)
+            Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterNationalCodeSet, null, Key(b, file), b.Constant(RuntimeRefs.Types.NationalMediumCode, (int)national))));
         // §2023:12.4.5.14.3 GR1's input-output area count: "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
         // integer-1". Registered ONLY when the file control entry writes the clause: without it the connector keeps the implementor's count
         // (IoAreaSizing.ImplementorInputOutputAreas, docs/CONFORMANCE.md DOC-A.1-164).

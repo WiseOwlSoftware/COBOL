@@ -88,6 +88,7 @@ internal sealed class EcBinder(BinderContext ctx)
         var pn = r.procedureName()!;
         // An unresolvable procedure-name is the ONE operand resolution's verdict, reported at COMPILE time
         // — never a BoundUnsupported claiming WiseOwl COBOL has not implemented RESUME.
+        using var atProcedure = ctx.Edition.At(pn);
         if (ctx.Table.ResolveProcedureOperand(pn, "RESUME AT", kind: ProcedureReferenceKind.Resume) is not { } target)
             return BoundRejected.Reported(ctx.Edition);
         // ⛔ THE RESOLUTION CARRIES THE SECTION, SO THE RULE ASKS THE RULE'S OWN QUESTION.

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `decimal-point-form-invalid`
-- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)
+- **Rule:** ISO [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2); [§2023:7.3.10.4](../../../standard/2023/clause-7/#7-3-10-4)
 - **At `--std 85`:** [§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2)
 
 The DECIMAL-POINT clause names something other than COMMA. The [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) general format is DECIMAL-POINT IS COMMA.

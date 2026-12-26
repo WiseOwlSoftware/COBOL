@@ -42,6 +42,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         for (int i = 0; i < n; i++)
         {
             int at = i;
+            using var atOperand = ctx.Edition.At(phrases[i].strUnstrOperand());
             values[i] = order.Operand(() => StrUnstrOperand(phrases[at].strUnstrOperand(), "STRING sending operand"));
             if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
                 values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
@@ -62,6 +63,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
+            using var atDelimiter = ctx.Edition.At(dp.strUnstrOperand());
             var d = order.Operand(() => StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter"));
             // SR2 — literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
             if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
@@ -112,6 +114,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
             return new BoundUnsupported("STRING INTO operand");
         }
+        using var atInto = ctx.Edition.At(st.stringIntoPhrase().receivingIdentifier());
         string intoText = WrittenSource.Of(st.stringIntoPhrase().receivingIdentifier());
         // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (each is refused at bind, not by a run-time loud stage on ILLEGAL
         // source: a statement that compiles clean would die when control reaches it).
@@ -152,6 +155,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? pointer = null;
         if (st.stringWithPointer()?.receivingIdentifier() is { } pd)
         {
+            using var atPointer = ctx.Edition.At(pd);
             if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
             {
                 _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
@@ -211,6 +215,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     {
         // DA4: the sender is an identifier, so it may be a function-identifier (§2023:14.9.48.2 + §2023:8.4.3.1.2 Format 1).
         string senderText = WrittenSource.Of(un.sendingIdentifier());
+        using var atSender = ctx.Edition.At(un.sendingIdentifier());
         var order = host.OperandOrder.Operands(identificationStep: true);   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
         var source = order.Operand(() => StrUnstrSender(un.sendingIdentifier(), $"UNSTRING source '{senderText}'"));
         // A refused operand refuses the statement, after the other operands are bound: each reports its own fault.
@@ -247,6 +252,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             foreach (var item in dp.unstringDelimiterItem())
             {
                 bool all = item.ALL() is not null;
+                using var atDelimiter = ctx.Edition.At(item.strUnstrOperand());
                 var v = order.Operand(() => StrUnstrOperand(item.strUnstrOperand(), "UNSTRING delimiter"));
                 // SR1 — literal-1 and literal-2 shall be neither a figurative constant that begins with the word ALL
                 // nor a zero-length literal. `ALL ALL ","` and `ALL ALL SPACES` are the ALL phrase
@@ -277,7 +283,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // alone, so two contiguous ones leave a receiving area space-/zero-filled (GR8).
                 if (v is BoundAllLiteral allLit)
                 {
-                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused };
+                    v = new BoundStringLiteral(allLit.Literal) { Category = allLit.Category, IsRefused = allLit.IsRefused, NoValue = allLit.NoValue };
                     all |= allLit.BeginsWithAll;
                 }
                 delims.Add(new BoundUnstringDelimiter(v, all));
@@ -287,6 +293,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         foreach (var t in un.unstringIntoPhrase().unstringIntoTarget())   // ONE INTO, then the receivers (§2023:14.9.48.2)
         {
             var drefs = t.receivingIdentifier();
+            using var atInto = ctx.Edition.At(drefs[0]);
             var target = order.Receiving(() => host.Expr.ResolveReceiving(drefs[0]));
             if (target is null) refusal ??= new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
             // SR4 — identifier-4 shall be (usage display + category alphabetic/alphanumeric/numeric) or (usage
@@ -324,6 +331,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             Place? delimIn = null, countIn = null;
             if (hasDelim)
             {
+                using var atDelimiterIn = ctx.Edition.At(drefs[next]);
                 var d5 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
                 if (d5 is null) refusal ??= new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
                 // identifier-5 is SR2's fourth name — the delimiter RECEIVER shares the
@@ -339,6 +347,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             }
             if (hasCount)
             {
+                using var atCountIn = ctx.Edition.At(drefs[next]);
                 var c6 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
                 if (c6 is null) refusal ??= new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
                 else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
@@ -377,6 +386,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? pointer = null;
         if (un.unstringWithPointer()?.receivingIdentifier() is { } pd)
         {
+            using var atPointer = ctx.Edition.At(pd);
             var pp = order.Receiving(() => host.Expr.ResolveReceiving(pd));
             if (pp is null) refusal ??= new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
@@ -389,6 +399,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? tallying = null;
         if (un.unstringTallying()?.receivingIdentifier() is { } td)
         {
+            using var atTallying = ctx.Edition.At(td);
             var tp = order.Receiving(() => host.Expr.ResolveReceiving(td));
             if (tp is null) refusal ??= new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
@@ -721,7 +732,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// figurative constant has no length of its own and is never one. ONE predicate for both verbs, so the rule cannot
     /// be implemented at one of its two statements.</summary>
     private static bool IsZeroLengthLiteral(BoundOperand op) =>
-        op is BoundStringLiteral { Value.Length: 0 } or BoundAllLiteral { Literal.Length: 0 };
+        op is BoundStringLiteral { IsZeroLength: true } or BoundAllLiteral { Literal.Length: 0, NoValue: false };
 
     /// <summary>⛔ STRING's integer rule as the edition in force numbers it: §1985:VI.6.25.3 SR6,
     /// §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8, §2023:14.9.43.3 SR8, each edition's own text ("it shall be described as an

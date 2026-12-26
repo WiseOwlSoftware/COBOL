@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `constant-entry-rule`
-- **Rule:** ISO [§2023:13.10.3](../../../standard/2023/clause-13-10/#13-10-3) / [§2023:7.3.6.2](../../../standard/2023/clause-7/#7-3-6-2)
+- **Rule:** ISO [§2023:13.10.2](../../../standard/2023/clause-13-10/#13-10-2) / [§2023:13.10.3](../../../standard/2023/clause-13-10/#13-10-3) / [§2023:13.10.4](../../../standard/2023/clause-13-10/#13-10-4) / [§2023:5.5](../../../standard/2023/clause-5/#5-5) / [§2023:8.4.2.2.3](../../../standard/2023/clause-8-4/#8-4-2-2-3) / [§2023:7.3.6.2](../../../standard/2023/clause-7/#7-3-6-2)
 - **At `--std 85`:** [§1985:III.2](../../../standard/1985/section-iii/#iii-2)
 
 A constant entry violates a [§2023:13.10.3](../../../standard/2023/clause-13-10/#13-10-3) syntax rule (figurative operand SR6; duplicate constant-name SR9; ANY-LENGTH / dynamic-length LENGTH operand SR10/SR12; non-integer constant where an integer is required SR2; non-literal / exponentiation / division-by-zero in the compile-time expression SR7, per [§2023:7.3.6.2](../../../standard/2023/clause-7/#7-3-6-2)).

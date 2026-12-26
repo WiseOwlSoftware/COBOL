@@ -46,6 +46,10 @@ internal readonly record struct InvocationArg(
     /// binder, the storage-claim scan).</summary>
     public ActivationArguments.ArgumentOperand Reduced => ActivationArguments.Reduce(Literal, Ref, Bool, Arith);
 
+    /// <summary>Where the operand is written: a rule about the argument stands there (<see cref="WrittenPositions"/>). Null for OMITTED.</summary>
+    public Antlr4.Runtime.ParserRuleContext? Written => (Antlr4.Runtime.ParserRuleContext?)Ref ?? (Antlr4.Runtime.ParserRuleContext?)Literal
+        ?? (Antlr4.Runtime.ParserRuleContext?)Address ?? (Antlr4.Runtime.ParserRuleContext?)Arith ?? Bool;
+
     /// <summary>The INVOKE statement's <c>invokeArgument</c> reading (§2023:14.9.23.2). A KEYWORD-LESS expression
     /// has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
     /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies

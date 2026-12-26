@@ -4,6 +4,8 @@
  "display": "an EXTERNAL type declaration",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.22.3 SR1; §2002:13.14.2 SR5; §2014:13.16.2 SR5; Annex E.3.3 item 20",
+ "rule2002": "§2002:13.14.2 SR5 (EXTERNAL and TYPEDEF not in one data description entry)",
+ "rule2014": "§2014:13.16.2 SR5 (EXTERNAL and TYPEDEF not in one data description entry)",
  "introducedIn": 2023,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

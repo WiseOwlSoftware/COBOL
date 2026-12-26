@@ -483,10 +483,10 @@ public static partial class ConditionalCompilationProcessor
                     // FORMAT UNKNOWN, >>LISTING GARBAGE and >>PUSH GARBAGE are refused.
                     // The closed-word-set rows answer here, through the ONE COBOL1911
                     // producer; a row whose operand a downstream stage parses is a declared no-op.
-                    CompilerDirectiveCatalog.CheckOperand(keyword, rest, _edition, sink);
+                    CompilerDirectiveCatalog.CheckOperand(keyword, rest, _edition, _diag.Position.OperandSink(_bag));
                     // The directives a DOWNSTREAM stage parses never reach that stage from an omitted branch (the line is
                     // consumed below), so the stage's own syntax-only entry asks their operand here.
-                    if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.At, _omittedDirectives);
+                    if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.Position, _omittedDirectives);
                 }
                 string emit = "";   // directives are consumed by default (output blank line)
                 switch (keyword)
@@ -661,7 +661,7 @@ public static partial class ConditionalCompilationProcessor
                             // post-COPY FlagDirectiveProcessor builds the bound-option FlagState from the same line).
                             if (FlagDirectiveLine.OfWord(keyword) is { } which and (FlagDirective.Flag02 or FlagDirective.Flag14))
                             {
-                                if (FlagDirectiveLine.TryParse(which, rest, out var flagOpts, out bool flagOn, out _))
+                                if (FlagDirectiveLine.TryParse(which, rest, out var flagOpts, out bool flagOn, out _, out _))
                                 {
                                     _flagScan.Apply(which, flagOpts, flagOn);
                                     changesState = true;
@@ -871,15 +871,17 @@ public static partial class ConditionalCompilationProcessor
     /// <remarks><paramref name="define"/>.Name is "" until the first word is a valid
     /// compilation-variable-name, and set on EVERY return after that, a refusal included: the refused directive still names the variable.</remarks>
     private static bool TrySplitDefine(string rest, EditionInfo edition, out (string Name, DefineKind Kind, string Operand, bool Override) define,
-        out string complaint)
+        out string complaint, out string about)
     {
         define = ("", DefineKind.Value, "", false);
+        about = "";   // the word the complaint is about, or empty for one about the directive
         var (name, body) = DirectivePhrase.TakeWord(rest);
         // §2023:7.3.11.2: compilation-variable-name-1 is required, and is ONE word — not a literal, not an expression.
         if (name.Length == 0) { complaint = "no compilation-variable-name-1 is written"; return false; }
         if (!IsCompilationVariableNameShape(name))
         {
             // A word that breaks the position rule is named by it, not by "no word at all".
+            about = name;
             complaint = (CobolCharacterRepertoire.SeparatorPositionViolation(name, 2023)
                     ?? (CobolCharacterRepertoire.IsWordShape(name)
                         ? $"'{name}' holds no letter, and a user-defined word that is no paragraph-name, section-name or level-number shall hold at least one ("
@@ -897,6 +899,7 @@ public static partial class ConditionalCompilationProcessor
         if (DirectivePhrase.Begins(body, "OFF", out string after))
         {
             if (after.Length == 0) { define = (name, DefineKind.Off, "", false); complaint = ""; return true; }
+            about = after;
             complaint = CobolKeywords.Same(after, "OVERRIDE")
                 ? "the OVERRIDE phrase belongs to the value alternative — OFF is an alternative of its own and is not followed by OVERRIDE"
                 : $"'{after}' follows OFF, which is an operand by itself";
@@ -936,9 +939,9 @@ public static partial class ConditionalCompilationProcessor
         // here, so it is returned as a refusal and a later operand that names the variable fails silently
         // (CompileTimeExpressionEvaluator's isRefusedName; CobolWordsDirectiveProcessor.Literal) instead of saying
         // that nobody ever wrote the name. A directive in an omitted branch is not applied, so it refuses nothing.
-        if (!TrySplitDefine(rest, diag.Edition, out var define, out string complaint))
+        if (!TrySplitDefine(rest, diag.Edition, out var define, out string complaint, out string about))
         {
-            diag.DefineMalformed(complaint);
+            diag.DefineMalformed(complaint, about);
             return define.Name.Length > 0 && apply ? DefineEffect.RefusalOf(define.Name) : null;
         }
         var (name, kind, operand, over) = define;
@@ -1267,29 +1270,22 @@ public static partial class ConditionalCompilationProcessor
         private readonly FlagState.Scan _flagScan = flagScan;
         /// <summary>Where the directive being processed is: its file, physical line and column.</summary>
         public SourceLocation At = new SourceOrigin(sourcePath ?? "", 1).ToLocation(0);
-        private (string Text, LineOrigin Origin)? _line;
+
+        /// <summary>Where the directive being read and the words of its operand stand.</summary>
+        public DirectivePosition Position { get; private set; } = new(new SourceOrigin(sourcePath ?? "", 1).ToLocation(0));
 
         /// <summary>The directive being processed is <paramref name="line"/>, whose indicator is at <paramref name="at"/>.</summary>
         public void StandOn(string line, LineOrigin origin, SourceLocation at)
         {
             At = at;
-            _line = (line, origin);
+            _ = CompilerDirectiveLine.TryParse(line, out var directive);
+            int indicator = CompilerDirectiveLine.IndicatorIndex(line);
+            Position = new DirectivePosition(at, directive, offset => origin.Locate(indicator + offset));
         }
 
         /// <summary>Where the directive being processed writes <paramref name="name"/>, one of its operands: the first word of that
         /// spelling after the directive's own word, or the indicator when the line does not write it.</summary>
-        private SourceLocation OperandAt(string name)
-        {
-            if (_line is not var (text, origin)) return At;
-            int i = CompilerDirectiveLine.IndicatorIndex(text) + 2;
-            while (i < text.Length && text[i] == ' ') i++;
-            while (i < text.Length && IsOfWord(text[i])) i++;
-            for (; i < text.Length && (i = text.IndexOf(name, i, StringComparison.OrdinalIgnoreCase)) >= 0; i++)
-                if (!IsOfWord(text[i - 1]) && (i + name.Length == text.Length || !IsOfWord(text[i + name.Length]))) return origin.Locate(i);
-            return At;
-
-            static bool IsOfWord(char c) => char.IsLetterOrDigit(c) || c is '-' or '_';
-        }
+        private SourceLocation OperandAt(string name) => Position.Word(name) ?? At;
 
         /// <summary>FLAG-14 b (§2023:7.3.15.4 GR4 b; E.2 item 6) — flag a compile-time arithmetic EXPRESSION (one with a
         /// real <c>addOp</c>/<c>mulOp</c>, not a bare literal) when COMPILE-TIME-ARITHMETIC-EXPRESSIONS is ON at the
@@ -1387,7 +1383,7 @@ public static partial class ConditionalCompilationProcessor
         /// refused line that opened the branch is the whole report.</summary>
         public bool JudgesOmittedText => edition.HasCompilerDirectives;
 
-        public void Report(CtDiagCode code, string message) => Emit(
+        public void Report(CtDiagCode code, string message, string about = "") => Emit(about,
             code == CtDiagCode.DirectiveWordAsName
                 ? Editions.Diagnostics.DiagnosticCatalog.DirectiveWordAsName.Code
                 : Editions.Diagnostics.DiagnosticCatalog.DirectiveExpressionViolation.Code, message);
@@ -1399,8 +1395,8 @@ public static partial class ConditionalCompilationProcessor
                 + $"compilation-variable-name in {where} ({EditionInfo.Designated(CompilerDirectiveWords.Citation(edition, site))})", OperandAt(name), default);
 
         /// <summary>COBOL2651 — a DEFINE directive that does not match its general format.</summary>
-        public void DefineMalformed(string complaint) =>
-            Emit(Editions.Diagnostics.DiagnosticCatalog.DefineDirectiveMalformed.Code,
+        public void DefineMalformed(string complaint, string about) =>
+            Emit(about, Editions.Diagnostics.DiagnosticCatalog.DefineDirectiveMalformed.Code,
                 $">>DEFINE is malformed: {complaint} — the general format is >>DEFINE compilation-variable-name-1 [AS] {{ {{ arithmetic-expression | "
                 + edition.CiteFrom2002("literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2002:7.2.9.1)",
                     "boolean-expression | literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2023:7.3.11.2)",
@@ -1426,7 +1422,7 @@ public static partial class ConditionalCompilationProcessor
                     + "partial-word-1, or partial-word-2\""
                     : ""));
 
-        public void Report1618(string name) => Emit(Editions.Diagnostics.DiagnosticCatalog.DefineNoOverrideRedefinition.Code,
+        public void Report1618(string name) => Emit(name, Editions.Diagnostics.DiagnosticCatalog.DefineNoOverrideRedefinition.Code,
             $">>DEFINE: compilation variable '{name}' is redefined to a different value without the OVERRIDE "
             + "phrase (ISO §2023:7.3.11.3 SR2)");
 
@@ -1478,5 +1474,9 @@ public static partial class ConditionalCompilationProcessor
 
         private void Emit(string code, string message) =>
             bag?.ReportError(code, message, At, default);
+
+        /// <summary>A report about the word <paramref name="about"/> of the operand, at that word; at the directive for an empty one.</summary>
+        private void Emit(string about, string code, string message) =>
+            bag?.ReportError(code, message, about.Length == 0 ? At : OperandAt(about), default);
     }
 }

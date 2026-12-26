@@ -65,7 +65,7 @@ public sealed partial class SpecialNamesBinder
         // ParseArm.VisitClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
+        _host.Words.DeclareUserWord(cd.cobolWord(0), UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
         // The IN phrase (ISO §2023:12.3.7.4 GR12a): a NUMERIC literal is the ordinal of a character
         // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
@@ -190,7 +190,7 @@ public sealed partial class SpecialNamesBinder
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
             {
-                _host.Words.DeclareUserWord(name.GetText(), UserWordKind.SymbolicCharacter);
+                _host.Words.DeclareUserWord(name, UserWordKind.SymbolicCharacter);
                 _host.Symbols.Configuration.DeclareSymbolicCharacter(name.Start, "\0", national);
             }
             return;
@@ -198,7 +198,8 @@ public sealed partial class SpecialNamesBinder
         for (int i = 0; i < names.Count; i++)
         {
             string symName = names[i].GetText();
-            _host.Words.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2
+            using var atName = Edition.At(names[i]);
+            _host.Words.DeclareUserWord(names[i], UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2
             // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 SR1) — or an integer constant-name
             // (§2023:13.10.3 SR2, read by the same reader) — so only its magnitude can be wrong. ⛔ It is not read with `int.TryParse` and a failure `continue`: an ordinal too long
             // for an int would bind NOTHING and draw NO diagnostic, and the name would then surface as "not defined" at

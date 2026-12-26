@@ -289,23 +289,26 @@ boundary carries three forms, not two:
 | a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceTree.VarGroupImage`/`WriteVarGroupImage` |
 | a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` | `PlaceTree.Read`/`Write` |
 | a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the bit-string value, of the length §2023:8.8.2 gives the expression, a literal's positions counted (COMPUTE's §2023:14.9.8.4 GR3 states the same length, D-COMPUTE-BOOLEAN-LENGTH) | `BooleanRenderer.Node` (no place; `BoundCallArg.ContentBool`) |
-| an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOfText` / `ProgramRegistry.EntryOfArgument` (no place; `BoundCallArg.DataAddress` / `ProgramAddress`) |
+| an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) / `ManagedPointer<FunctionPointer>` (function arm, §2023:8.4.3.12) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOf` / `ProgramRegistry.EntryOfArgument` / `ProgramRegistry.FunctionAddressOfArgument` (no place; `BoundCallArg.Address`) |
 
 **THE ADDRESS-IDENTIFIER ARGUMENT.** §2023:14.9.4.3 SR3 admits "an address-identifier" as identifier-2
 beside a data item, and SR4 makes it a SENDING operand even BY REFERENCE ("… or if identifier-2 is an
 address-identifier, identifier-2 is a sending operand"), so it crosses as a detached value in all three modes —
 Annex D.6.5.6.4: "it will never be updated even when passed by reference. It behaves like being passed by
 content." The grammar spells the identifier through ONE `addressIdentifier` rule (`dataAddressIdentifier` |
-`programAddressIdentifier`) shared with the SET senders, so the data pass forces the named record onto cell
+`programAddressIdentifier` | `functionAddressIdentifier`, the third by D-FUNCTION-ADDRESS-POSITION) shared with the SET senders, so the data pass forces the named record onto cell
 storage by walking those nodes, and each arm binds through the ONE operand binder its SET twin uses
-(`AddressIdentifierBinder.BindDataAddress`, `AddressIdentifierBinder.BindProgramAddress`). At a Format-2 boundary the pairing is
+(`AddressIdentifierBinder.BindDataAddress`, `AddressIdentifierBinder.BindProgramAddress`, `AddressIdentifierBinder.BindFunctionAddress`). At a Format-2 boundary the pairing is
 §2023:14.8.2.3.2's class-pointer paragraph for BY REFERENCE (same category; restricted ⇔ restricted to the same type) and the SET
 of §2023:14.8.2.3.3 GR2 for BY CONTENT / BY VALUE, where §2023:14.9.39.3 SR22 constrains only a restricted program-pointer RECEIVER (an
 unrestricted formal takes a restricted program address) — `PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too,
 which asks `PrototypeSignatures.ProgramPointerStore` (the program-pointer relation every SET route asks) in the regime the passing mode
 selects. A program arm that cannot be located is §2023:8.4.3.13.4 GR4's NULL, raised as
 EC-PROGRAM-NOT-FOUND while the argument array is built when the CALL's checking enables it (§2023:14.9.4.4 GR3a — "no
-program is called"), so the CALL's own GR3h arms take it. ⚠ DETERMINATION: §2023:14.9.4.3 SR10's Format-1 ban on a
+program is called"), so the CALL's own GR3h arms take it; a function arm is §2023:8.4.3.12.4 GR4's EC-FUNCTION-NOT-FOUND the same way.
+A function arm of function-prototype-name-1 is restricted to that prototype (§2023:8.4.3.12.4 GR3) and pairs with a formal of the same signature;
+one of identifier-1 is restricted to none, so it is refused BY REFERENCE, and BY CONTENT or BY VALUE the SET into the formal screens the signature at run time
+(§2023:14.9.39.4 GR14). ⚠ DETERMINATION: §2023:14.9.4.3 SR10's Format-1 ban on a
 BY REFERENCE item "of class … pointer" does not reach an address-identifier — SR3–SR5 and Annex D.6.5.6.4 admit it
 in the non-prototype format with every mechanism, and there is no program storage for SR10 to protect.
 
@@ -317,12 +320,12 @@ of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1). Both surfaces
 and the 2002 introduction gate reach them with no change of their own, and both bind through the ONE
 `AddressIdentifierBinder.BindAddressIdentifier` into a `BoundAddressOperand` — a `BoundOperand` of its own, because the item it
 denotes has no storage and therefore no `Place`. The ONE category / class classifiers
-(`IntrinsicResultType.OperandCategory`, `IntrinsicArgumentRules.ClassOf`) answer data-pointer / program-pointer
+(`IntrinsicResultType.OperandCategory`, `IntrinsicArgumentRules.ClassOf`) answer data-pointer / program-pointer / function-pointer
 and class pointer for it, so the §2023:8.8.4.2.3 SR5 band screens it like any pointer operand, and
-`ConditionRenderer`'s pointer arms read it through the ONE value renderer (`PtrEmitter.AddressOperandText`). An
+`ConditionRenderer`'s pointer arms read it through the ONE value renderer (`PtrEmitter.AddressOperand`). An
 INVOKE argument crosses the pointer carrier verbatim and never writes back. A program arm that cannot be located as
 an ORDINARY operand raises EC-PROGRAM-NOT-FOUND the way every in-statement fatal condition is raised
-(`ProgramRegistry.EntryOfOperand`), because §2023:14.9.4.4 GR3a's pre-transfer delivery is the CALL statement's alone.
+(`ProgramRegistry.EntryOfOperand`; a function arm EC-FUNCTION-NOT-FOUND, `ProgramRegistry.FunctionAddressOfOperand`), because §2023:14.9.4.4 GR3a's pre-transfer delivery is the CALL statement's alone.
 
 **THE MANAGED SLOT — THE FOURTH FORM, AND ONE CLASSIFICATION FOR BOTH SIDES.** A class-pointer
 or class-object-reference item's value IS a managed reference, not a byte image (the same fact

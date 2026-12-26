@@ -90,6 +90,7 @@ public sealed partial class SpecialNamesBinder
         string where)
     {
         string alphabetName = written.GetText();
+        using var atName = Edition.At(written);
         string alphabetNameWritten = WrittenSource.Of(written);
         // The TYPE first: a word that names no alphabet at all is not alphabet-name-1, whatever the range's class —
         // and since IN is an optional word, a stray trailing word after a THROUGH range reaches here
@@ -185,6 +186,7 @@ public sealed partial class SpecialNamesBinder
     internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
     {
         string alphabetName = WrittenSource.Of(written);
+        using var atName = Edition.At(written);
         var a = _host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol;
         var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
@@ -222,7 +224,7 @@ public sealed partial class SpecialNamesBinder
         // and read here only to recover.
         var word = alpha.cobolWord().Start;   // the declaring word, where the name's entry stands
         string name = word.Text;
-        _host.Words.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel
+        _host.Words.DeclareUserWord(alpha.cobolWord(), UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel
         var def = alpha.alphabetDefinition();
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the

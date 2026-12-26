@@ -89,6 +89,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         var order = host.OperandOrder.Operands();
         Place? src;
         BoundStatement? refusal = null;   // a refused operand refuses the statement, after the other one is judged
+        using var atSending = ctx.Edition.At(sending);
         if (host.SendingId.Temporary(sending, $"{verbName} CORRESPONDING") is { } computed)
         {
             // An identifier that references a temporary item: a function's or a method's result is the group when its RETURNING item is
@@ -109,6 +110,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 refusal = srcR.Refusal(ctx.Edition);
         }
         if (src is not null) order.Identified(identificationMark, src);
+        using var atReceiving = ctx.Edition.At(receiving);
         var dst = order.Receiving(() => host.Expr.ResolveReceiving(receiving));
         if (dst is null) refusal ??= BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME

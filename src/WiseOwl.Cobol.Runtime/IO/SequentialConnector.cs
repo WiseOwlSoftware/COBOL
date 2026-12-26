@@ -665,8 +665,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (text.Length > 0 || framed)
         {
             if (_device == DeviceLine.Open) _writer!.Write('\r');   // GR25 e)/c): the same vertical position, from column 1
-            if (framed) EmitFrameHead(text.Length, extents);
-            EmitRecord(text, national);
+            if (framed) EmitFrameHead(MediumLength(text, national), extents);
+            EmitRecord(text, national, fill: IsRecordPrintStream);
             _device = DeviceLine.Open;   // presented, not yet travelled past
         }
         else
@@ -1058,7 +1058,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// record by construction; only EXTEND reaches the question for one, INPUT and I-O being '37'.</summary>
     private void NoticeIfLayoutDisagrees()
     {
-        if (LayoutDisagrees(out long length)) RecordLayoutNotice.Report(HostPath, length, Area.Width);
+        if (LayoutDisagrees(out long length)) RecordLayoutNotice.Report(HostPath, length, FixedRecordLength);
     }
 
     /// <summary>The question <see cref="NoticeIfLayoutDisagrees"/> reports and an OPEN EXTEND is refused for.</summary>
@@ -1074,7 +1074,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // absent file and UnauthorizedAccessException for a refused one, and BOTH catches below mean the
             // same thing here: no notice. A notice is never worth failing an OPEN over.
             length = HostFile.LengthOf(HostPath);
-            return Area.Width > 0 && length % Area.Width != 0;
+            return FixedRecordLength is > 0 and var record && length % record != 0;
         }
         catch (IOException) { return false; }              // absent, or unreadable — either way, nothing to report
         catch (UnauthorizedAccessException) { return false; }
@@ -1173,9 +1173,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     private (RecordFormat Entries, string Entry, CodeSetConversion CodeSet)? NamedItems =>
         OperandItems is { } entries && NamedOperandEntry is { } entry && CodeSet is { } codeSet ? (entries, entry, codeSet) : null;
 
-    /// <summary>The storage-medium form of a record's data: <see cref="FileConnector.ToMedium"/>, or the conversion by the statement's named entry.</summary>
-    private string MediumData(string data, bool national) =>
-        NamedItems is { } items ? items.Entries.ItemsToMedium(items.Entry, data, national, items.CodeSet) : ToMedium(data, national);
+    /// <summary>The storage-medium form of a record's data: <see cref="FileConnector.ToMedium(string, bool, bool)"/>, or the conversion by the statement's named entry.</summary>
+    private string MediumData(string data, bool national, bool fill = true) =>
+        NamedItems is { } items ? items.Entries.ItemsToMedium(items.Entry, data, national, items.CodeSet) : ToMedium(data, national, fill);
 
     /// <summary><see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>, asked of each item in the set it is written in.</summary>
     private bool RecordDataHasCharacterWithoutByteImage(ReadOnlySpan<char> record, bool national) =>
@@ -1374,7 +1374,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // The table describes the image the group composed; a record sent at another length (GR13 a) is
             // not that image, so it goes without one rather than with a table that would misdescribe it.
             string record = RecordArea.FitRecord(image, len, national);
-            EmitFrameHead(len, RecordArea.Framed(record, image, extents).Extents);
+            EmitFrameHead(MediumLength(record, national), RecordArea.Framed(record, image, extents).Extents);
             EmitRecord(record, national);
         }
         else EmitRecord(Area.Fit(image), national);
@@ -1588,7 +1588,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// line sequential, print-control advancing, REWRITE). Everything else this connector writes — the
     /// §2023:9.1.7.2 length prefix, the line delimiter, an ADVANCING newline or form feed — is FRAMING, not data of
     /// the record, and stays in the native encoding (see <see cref="CodeSetConversion"/>).</summary>
-    private void EmitRecord(string data, bool national) => _writer!.Write(MediumData(data, national));
+    private void EmitRecord(string data, bool national, bool fill = true) => _writer!.Write(MediumData(data, national, fill));
 
     /// <summary>A RECORD VARYING frame's HEAD — <see cref="RecordFraming.EncodeFrameHead"/>'s bytes, the one
     /// encoder's — written through the Latin-1 channel as one character per byte, so the bytes on the medium are the
@@ -1874,7 +1874,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         for (int wait = 1; ; wait *= 2)
         {
             bool fraction = Area.IsVarying && !_lineSequential
-                ? RecordFraming.EndsInsideAFrame(HostPath, Area.VaryMax)
+                ? RecordFraming.EndsInsideAFrame(HostPath, NationalCodeSet?.MediumLength(Area.VaryMax) ?? Area.VaryMax)
                 : LayoutDisagrees(out _);
             if (!fraction) return false;
             if (!AnotherRunUnitMayWrite || wait > LongestTornFrameWait) break;
@@ -1885,6 +1885,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     }
 
     string RecordCodec.IConnector.FromMedium(string mediumImage) => FromMedium(mediumImage);
+
+    /// <inheritdoc/>
+    int RecordCodec.IConnector.FixedRecordLength => FixedRecordLength;
 
     bool RecordCodec.IConnector.TranslatesByRecordPlan => Format is not null;
 

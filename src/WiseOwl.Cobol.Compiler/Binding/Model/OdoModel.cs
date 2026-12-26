@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -121,6 +122,9 @@ public sealed class OccursSpec
     /// <summary><see cref="CapacityName"/> as the programmer wrote it (<c>CobolWordRule.WrittenSpelling</c>), the spelling the
     /// register's symbol-table entry and a diagnostic about it print; null when <see cref="CapacityName"/> is.</summary>
     public string? CapacityNameWritten { get; init; }
+
+    /// <summary>Where the CAPACITY phrase writes data-name-3: the reports about the name stand there.</summary>
+    public DiagnosticCursor CapacityNameAt { get; init; }
 
     /// <summary>The synthetic CAPACITY register item — a view over the table's Capacity, minted for EVERY dynamic
     /// table (FUNCTION LENGTH's §2023:15.50.4 RV7c reads it) and NAMED only under CAPACITY IN; set by the post-build

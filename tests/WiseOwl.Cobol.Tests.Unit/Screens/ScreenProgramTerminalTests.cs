@@ -272,4 +272,41 @@ public sealed class ScreenProgramTerminalTests : IClassFixture<RunUnitProcessBou
         Assert.Equal("REPLY=SECOND LINE", program.ExpectLine());
         program.ExpectExit();
     }
+
+    /// <summary>"If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or
+    /// implied by the DISPLAY statement" (§2023:A.3 GR24, §2014:A.3 GR18, §2002:B.3 GR7). A pipe has no positions: the
+    /// DISPLAY of a screen record at line 5, column 10 is successful, and the lines of the device DISPLAY statements beside it are the
+    /// whole of standard output, with no blank line, space or control sequence for the position.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void OnAPipe_ThePositionsOfAScreenDisplayAreIgnored(int edition)
+    {
+        string id = "SCRNOPOS" + edition;
+        string dll = _programs.Build(id, $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. {id}.
+            DATA DIVISION.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 2 COLUMN 8 VALUE "TEXT".
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY "BEFORE".
+                DISPLAY S1 AT LINE 5 COLUMN 10
+                    ON EXCEPTION DISPLAY "EXCEPTION"
+                    NOT ON EXCEPTION DISPLAY "SHOWN"
+                END-DISPLAY.
+                DISPLAY "AFTER".
+                GOBACK.
+
+            """, edition);
+        using LiveProcess program = LiveProcess.Start(new ProcessStartInfo("dotnet", $"\"{dll}\""));
+        Assert.Equal("BEFORE", program.ExpectLine());
+        Assert.Equal("SHOWN", program.ExpectLine());
+        Assert.Equal("AFTER", program.ExpectLine());
+        Assert.Null(program.ReadLine());
+        program.ExpectExit();
+    }
 }

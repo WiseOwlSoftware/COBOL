@@ -154,7 +154,8 @@ public sealed record BoundInvokeArg(
     bool ByContent = false)
 {
     /// <summary><see cref="BoundCallArg.IsSetFunctionPointer"/> of an INVOKE argument: a method's formal is always known.</summary>
-    public bool IsSetFunctionPointer => ByContent && Source is { Item.Pic.Category: PicCategory.FunctionPointer };
+    public bool IsSetFunctionPointer => ByContent
+        && (Source is { Item.Pic.Category: PicCategory.FunctionPointer } || Address is { Function: not null });
 
     /// <summary>A BY CONTENT <b>arithmetic-expression-1</b> argument (ISO §2023:14.9.23.2) — the
     /// operand shape the format admits that is neither an identifier nor a literal, so it has no

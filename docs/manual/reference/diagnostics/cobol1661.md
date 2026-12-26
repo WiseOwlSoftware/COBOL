@@ -31,6 +31,9 @@ SR4 requires a zero exponent, and no minus sign, when the significand is zero. S
 exponent to the implementor: WiseOwl COBOL takes the range of the IEEE binary64 type (about 4.9E-324 to 1.8E+308) for a
 literal in an arithmetic expression or a FLOAT-LONG item, and of binary32 for a FLOAT-SHORT item.
 
+A signed character-string such as `+1E2`, whose significand has no decimal point, is reported here too. Without a sign, `1E2` is a
+word.
+
 To fix it, write the significand with a decimal point and the exponent with at most four digits, and keep the value in
 the range of the item it reaches.
 

@@ -106,11 +106,16 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     /// omitted, the augment value is 1", and the SR4 c) / SR5 c) / SR6 rules all speak of "the literal in the BY
     /// phrase", which an omitted phrase does not have.</param>
     private readonly record struct VaryingOperand(
-        VaryingOperandKind Kind, BoundExpr Expr, CobolDec? Literal, bool IsInteger, string Text, bool Present = true);
+        VaryingOperandKind Kind, BoundExpr Expr, CobolDec? Literal, bool IsInteger, string Text,
+        Core.ValueOperandContext? Written = null)
+    {
+        /// <summary>Whether the operand is written: an omitted BY phrase stands for the literal 1.</summary>
+        public bool Present => Written is not null;
+    }
 
     /// <summary>The omitted BY phrase: augment value 1 (§2023:14.9.28.4 GR12), subject to no operand rule.</summary>
     private static readonly VaryingOperand OmittedBy =
-        new(VaryingOperandKind.Literal, new BoundNumLiteral("1"), new CobolDec(1, 0), true, "1", Present: false);
+        new(VaryingOperandKind.Literal, new BoundNumLiteral("1"), new CobolDec(1, 0), true, "1");
 
     /// <summary>One induction level: the variable is a SET-style target (index-name or data item); the operand
     /// array is [FROM] or [FROM, BY].</summary>
@@ -158,6 +163,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     /// reaches the ONE numeric-context literal reading instead of failing to parse at all.</para></summary>
     private VaryingOperand BindVaryingOperand(Core.ValueOperandContext op, VaryingSlot slot)
     {
+        using var atOperand = ctx.Edition.At(op);
         var mark = host.Window.Mark;
         // §2023:14.9.28.3 SR3 is the rule that closes THIS operand list, so a non-numeric literal is sent to it
         // rather than to §2023:8.8.1.1 alone. PERFORM VARYING is a §2023:13.18.38.3 SR7 index-name window (kb/Work R29) but
@@ -216,7 +222,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         bool isInteger = functionIdentifier
             ? IntrinsicResultType.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
             : IntrinsicResultType.IsIntegerOperand(valued);
-        return new VaryingOperand(kind, e, literal, isInteger, text);
+        return new VaryingOperand(kind, e, literal, isInteger, text, op);
     }
 
     /// <summary>The bound operand → its §2023:14.9.28.2 brace-group kind, plus a literal's value.
@@ -265,15 +271,15 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         if (varIsIndexName)
         {
             // a) "The identifier in the associated FROM and BY phrases shall reference an integer data item."
-            if (from.Kind is VaryingOperandKind.Identifier && !from.IsInteger) Sr(from.Text, "FROM", "SR4 a)",
+            if (from.Kind is VaryingOperandKind.Identifier && !from.IsInteger) Sr(from, "FROM", "SR4 a)",
                 "The identifier in the associated FROM and BY phrases shall reference an integer data item",
                 "SR7a", "The identifier in the associated FROM and BY phrases must reference an integer data item");
-            if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by.Text, "BY", "SR4 a)",
+            if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by, "BY", "SR4 a)",
                 "The identifier in the associated FROM and BY phrases shall reference an integer data item",
                 "SR7a", "The identifier in the associated FROM and BY phrases must reference an integer data item");
             // b) "The literal in the associated FROM phrase shall be a positive integer."
             if (from.Kind is VaryingOperandKind.Literal && !(from.IsInteger && from.Literal is { Sig: var fromSign } && fromSign > 0))
-                Sr(from.Text, "FROM", "SR4 b)", "The literal in the associated FROM phrase shall be a positive integer",
+                Sr(from, "FROM", "SR4 b)", "The literal in the associated FROM phrase shall be a positive integer",
                     "SR7b", "The literal in the associated FROM phrase must be a positive integer");
         }
         if (fromIsIndexName)
@@ -285,7 +291,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
                 && OperandClassScreen.Admits(OperandPositions.PerformVaryingIdentifier, p))
                 OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifierFromIndex, p, WrittenSource.Of(dref));
             // b) "The identifier in the associated BY phrase shall reference an integer data item."
-            if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by.Text, "BY", "SR5 b)",
+            if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by, "BY", "SR5 b)",
                 "The identifier in the associated BY phrase shall reference an integer data item",
                 "SR8b", "The identifier in the associated BY phrase must reference an integer data item");
         }
@@ -295,14 +301,14 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             // same defect. §2023:14.9.28.4 GR12 makes the consequence concrete: the augment value would be 0, so no
             // induction variable ever changes and the UNTIL condition can never become true through the phrase.
             if (by.Literal is { } augment && augment.Sig == 0)
-                Sr(by.Text, "BY", "SR6", "The literal in the BY phrase shall not be zero",
+                Sr(by, "BY", "SR6", "The literal in the BY phrase shall not be zero",
                     "SR9", "Literal in the BY phrase must not be zero");
             // c) of SR4 ("a nonzero integer") and of SR5 ("an integer") — the residue once zero is out.
             else if (varIsIndexName && !by.IsInteger)
-                Sr(by.Text, "BY", "SR4 c)", "The literal in the associated BY phrase shall be a nonzero integer",
+                Sr(by, "BY", "SR4 c)", "The literal in the associated BY phrase shall be a nonzero integer",
                     "SR7c", "The literal in the associated BY phrase must be a nonzero integer");
             else if (fromIsIndexName && !by.IsInteger)
-                Sr(by.Text, "BY", "SR5 c)", "The literal in the associated BY phrase shall be an integer",
+                Sr(by, "BY", "SR5 c)", "The literal in the associated BY phrase shall be an integer",
                     "SR8c", "The literal in the associated BY phrase must be an integer");
         }
 
@@ -310,13 +316,14 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // SR8 (an index-name in the FROM phrase) and SR9 (the BY literal), so every arm passes its 1985 rule: a diagnostic at
         // --std 85 cites §1985:VI.6.21.3, never the 2023 clause (kb/Work PB4950).
         // §2002:14.8.27.2 and §2014:14.9.27.2 state the three rules in the same words as SR5, SR6 and SR7, one above 2023's.
-        void Sr(string operand, string phrase, string rule, string quoted, string rule1985, string quoted1985)
+        void Sr(in VaryingOperand operand, string phrase, string rule, string quoted, string rule1985, string quoted1985)
         {
             int space = rule.IndexOf(' ');
+            using var atOperand = ctx.Edition.At(operand.Written);
             int number = int.Parse(space < 0 ? rule[2..] : rule[2..space], System.Globalization.CultureInfo.InvariantCulture);
             string earlier = $"SR{number + 1}{(space < 0 ? "" : rule[space..])}";
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
-                $"the PERFORM VARYING {phrase} operand '{operand}' violates "
+                $"the PERFORM VARYING {phrase} operand '{operand.Text}' violates "
                 + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", $"§2023:14.9.28.3 {rule}: \"{quoted}\"",
                     $"§2002:14.8.27.2 {earlier}: \"{quoted}\"", $"§2014:14.9.27.2 {earlier}: \"{quoted}\""));
         }

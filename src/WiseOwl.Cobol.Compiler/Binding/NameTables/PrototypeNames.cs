@@ -208,16 +208,21 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal CalleeSignature? ProgramSignatureOf(BoundProgramAddress address) =>
         address.Prototype is { } name ? ProgramPrototypeNamed(NameKeys.Key(name))?.Signature : null;
 
-    /// <summary>The two restrictions a program-address-identifier's program-prototype-name-1 arm is described with: its TO phrase by
+    /// <summary>The two restrictions an address-identifier's prototype-name arm is described with (§2023:8.4.3.13.4 GR3 for a program,
+    /// §2023:8.4.3.12.4 GR3 for a function): its TO phrase by
     /// the prototype's externalized name (<see cref="PrototypeSignatures.NamedRestriction(string)"/>) and what it may contain, the
     /// identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>). Null for the
-    /// identifier and literal arms. A name the table does not hold was refused where it was declared (REPO-1), and both its
+    /// identifier and literal arms and for a data-address-identifier. A name the table does not hold was refused where it was declared (REPO-1), and both its
     /// restrictions are its TO phrase as written, which no signature identity can equal.</summary>
-    internal PrototypeSignatures.PrototypeRestriction? ProgramRestrictionOf(BoundProgramAddress? address) =>
-        address?.Prototype is not { } name ? null
-        : ProgramPrototypeNamed(NameKeys.Key(name)) is { } p
-            ? new(PrototypeSignatures.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(RestrictedPrototype.Of(p)))
+    internal PrototypeSignatures.PrototypeRestriction? RestrictionOf(BoundAddressOperand? address)
+    {
+        if ((address?.Program?.Prototype ?? address?.Function?.Prototype) is not { } name) return null;
+        var prototype = address!.Function is { } function ? function.Restriction
+            : ProgramPrototypeNamed(NameKeys.Key(name)) is { } program ? RestrictedPrototype.Of(program) : null;
+        return prototype is { } p
+            ? new(PrototypeSignatures.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(p))
             : new(PrototypeSignatures.NamedRestriction(name), PrototypeSignatures.NamedRestriction(name));
+    }
 
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------
 

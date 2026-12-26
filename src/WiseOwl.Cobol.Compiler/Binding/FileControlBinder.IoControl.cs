@@ -78,10 +78,10 @@ public sealed partial class FileControlBinder
                 : SameClauseKind.Area;
             string written = "SAME" + (same.RECORD() is not null ? " RECORD" : same.SORT_MERGE() is not null ? " SORT-MERGE"
                 : same.SORT() is not null ? " SORT" : "") + " AREA";
-            var (members, complete) = ScreenSameOperands(same, written);
+            var (members, names, complete) = ScreenSameOperands(same, written);
             var recorded = new SameClause(kind, members, written);
             foreach (var m in members) m.SameClauses.Add(recorded);
-            sites.Add(new SameSite(same, recorded, complete));
+            sites.Add(new SameSite(same, recorded, names, complete));
         }
         ScreenSameClauses(sites);
         ScreenRerunClauses(reruns);
@@ -91,7 +91,7 @@ public sealed partial class FileControlBinder
             if (site.Clause.Members.FirstOrDefault(f => f.SubjectToApplyCommit) is { } subject
                 && site.Clause.Members.FirstOrDefault(f => !f.SubjectToApplyCommit) is { } other)
             {
-                using var _ = Edition.At(site.Ctx);
+                using var _ = Edition.At(site.Names[subject]);
                 ScreenApplyCommitSubject(subject, true,
                     $"{site.Clause.Written} naming '{subject.DisplayName}' and '{other.DisplayName}'",
                     "ISO §2023:12.4.6.4.3 SR11: \"A file or record area that is subject to an APPLY COMMIT clause shall not be "
@@ -378,7 +378,7 @@ public sealed partial class FileControlBinder
     private void ResolveApplyCommit()
     {
         if (ApplyCommit is not { } clause) return;
-        var listed = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
+        var listed = new Dictionary<DataItem, Editions.DiagnosticCursor>(ReferenceEqualityComparer.Instance);
         foreach (var (operand, at) in clause.Identifiers)
         {
             if (ScreenEnclosingFileOperand(operand, at)) continue;
@@ -392,7 +392,7 @@ public sealed partial class FileControlBinder
                     + "non-overlapping 01 or 77 level data-items in the linkage, working-storage and local-storage sections.");
                 continue;
             }
-            if (!listed.Add(item) || clause.Items.Any(other => SharesStorage(item, other.Item)))
+            if (!listed.TryAdd(item, at) || clause.Items.Any(other => SharesStorage(item, other.Item)))
             {
                 ApplyCommitRule($"'{item.DisplayName}' repeats or overlaps another identifier-1 of the clause", "SR3",
                     "Multiple instances of Identifier-1 shall represent different non-overlapping 01 or 77 level "
@@ -439,10 +439,10 @@ public sealed partial class FileControlBinder
             foreach (var table in DataItem.DescendantsOf(root).Prepend(root))
                 if (table.OccursSpec?.Depending is { } obj && !ReferenceEquals(obj.Root, root)
                     && obj.Root.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage
-                    && listed.Contains(root) != listed.Contains(obj.Root)
-                    && !IsSubjectElsewhere(listed.Contains(root) ? obj : root))
+                    && listed.ContainsKey(root) != listed.ContainsKey(obj.Root)
+                    && !IsSubjectElsewhere(listed.ContainsKey(root) ? obj : root))
                 {
-                    using var _ = Edition.At(clause.At);
+                    using var _ = Edition.At(listed.TryGetValue(root, out var named) ? named : listed[obj.Root]);
                     ApplyCommitRule($"'{root.DisplayName}' depends on '{obj.Root.DisplayName}' (OCCURS DEPENDING ON "
                         + $"{obj.DisplayName}), and the clause names only one of them", "SR8", "Where there is a dependency "
                         + "of one data item upon another, the 01 or 77 level data items that contain or refer to them "
@@ -637,7 +637,8 @@ public sealed partial class FileControlBinder
     /// <summary>One SAME clause as bound: its parse node (the position every rule reports at), its membership model
     /// and whether EVERY operand resolved to a file of this source element — a rule that asks what the clause
     /// contains (SR8) is silent about a clause whose own name resolution already failed.</summary>
-    private readonly record struct SameSite(Core.SameClauseContext Ctx, SameClause Clause, bool Complete);
+    private readonly record struct SameSite(Core.SameClauseContext Ctx, SameClause Clause, IReadOnlyDictionary<FileModel, Core.FileNameContext> Names,
+        bool Complete);
 
     /// <summary>⛔ THE OPERAND RULES OF ONE SAME CLAUSE, returning the files its operands resolve
     /// to and whether all of them did.
@@ -649,12 +650,13 @@ public sealed partial class FileControlBinder
     /// this unit's own files here (a containing program's GLOBAL files merge in after the unit's data binds, so a
     /// SAME clause cannot name one) — so a name that is no file, or a data-name, is refused rather than dropped.
     /// SR3: the operands "shall not reference an external file connector".</para></summary>
-    private (List<FileModel> Members, bool Complete) ScreenSameOperands(Core.SameClauseContext same, string written)
+    private (List<FileModel> Members, Dictionary<FileModel, Core.FileNameContext> Names, bool Complete) ScreenSameOperands(Core.SameClauseContext same, string written)
     {
         // COBOL-85 states the rules of a SAME clause in the sequential I-O module (SAME [RECORD] AREA, chapter VII) and, for
         // the clause that names a sort or merge file, in the sort-merge module (SAME RECORD/SORT/SORT-MERGE AREA, chapter XI).
         bool sortFamily = same.SORT() is not null || same.SORT_MERGE() is not null;
         var members = new List<FileModel>();
+        var names = new Dictionary<FileModel, Core.FileNameContext>();
         bool complete = true;
         foreach (var fn in same.fileName())
         {
@@ -689,7 +691,7 @@ public sealed partial class FileControlBinder
                         y2014: "\"File-name-1 and file-name-2 shall not reference an external file connector.\"") + ")");
                 continue;
             }
-            if (!members.Contains(file)) members.Add(file);
+            if (names.TryAdd(file, fn)) members.Add(file);
         }
         if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
@@ -705,7 +707,7 @@ public sealed partial class FileControlBinder
                 + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2",
                     y2002: "§2002:12.3.6.3 GR1, GR2", y2014: "§2014:12.4.6.3 GR1, GR2") + ")");
         }
-        return (members, complete);
+        return (members, names, complete);
     }
 
     /// <summary>What a file IS to the SAME clause (§2023:12.4.6.4.3 SR5-SR7 sort the file-names into three kinds).</summary>
@@ -826,7 +828,7 @@ public sealed partial class FileControlBinder
                 var (max, cite, text) = SameOccurrenceRule(role, site.Clause.Kind);
                 count[(f, site.Clause.Kind)] = count.GetValueOrDefault((f, site.Clause.Kind)) + 1;
                 if (count[(f, site.Clause.Kind)] <= max) continue;
-                using var _ = Edition.At(site.Ctx);
+                using var _ = Edition.At(site.Names[f]);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: {SameKindName(role)} '{f.DisplayName}' "
                     + (max == 0 ? $"is named in a {SameFormatName(site.Clause.Kind)} format clause, which its kind bars"
@@ -842,7 +844,7 @@ public sealed partial class FileControlBinder
                 string? where = f.IsGlobal ? "file description entry"
                     : f.Records.Any(r => r.Writes(DataClauseKind.Global)) ? "record description entry" : null;
                 if (where is null) continue;
-                using var _ = Edition.At(site.Ctx);
+                using var _ = Edition.At(site.Names[f]);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: the {where} of file '{f.DisplayName}' includes the GLOBAL clause ("
                     + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2", y2002: "§2002:13.16.25.2 SR2", y2014: "§2014:13.18.27.2 SR2")

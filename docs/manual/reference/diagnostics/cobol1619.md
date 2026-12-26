@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `directive-expression-violation`
-- **Rule:** ISO [§2023:7.3.6](../../../standard/2023/clause-7/#7-3-6) / [§2023:7.3.7](../../../standard/2023/clause-7/#7-3-7) / [§2023:7.3.8](../../../standard/2023/clause-7/#7-3-8)
+- **Rule:** ISO [§2023:7.3.6](../../../standard/2023/clause-7/#7-3-6) / [§2023:7.3.7](../../../standard/2023/clause-7/#7-3-7) / [§2023:7.3.8](../../../standard/2023/clause-7/#7-3-8) / [§2023:7.3.11](../../../standard/2023/clause-7/#7-3-11) / [§2023:7.3.13.3](../../../standard/2023/clause-7/#7-3-13-3) / [§2023:8.8.4.3.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-3-3-sr1)
 - **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator (&gt;&gt;DEFINE, &gt;&gt;IF, &gt;&gt;TURN, &gt;&gt;FLAG-..., &gt;&gt;COBOL-WORDS, &gt;&gt;DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs.
 
 A compiler-directive expression is malformed — a syntax error, or a formation-rule violation such as a floating-point literal / figurative constant / concatenation in a directive ([§2023:7.3.3 SR10](../../../standard/2023/clause-7/#7-3-3-sr10)), a non-literal or wrong-category operand, an exponentiation or division-by-zero in a compile-time arithmetic expression, or a category-mismatched / non-numeric-ordering constant-conditional relation.

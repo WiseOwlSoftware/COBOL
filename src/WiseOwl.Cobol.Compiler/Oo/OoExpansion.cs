@@ -298,7 +298,7 @@ internal static class OoExpansion
             }
             foreach (var r in repo.Where(r => r.expandsPhrase() is not null))
             {
-                using var __ = edition.At(r);
+                using var __ = edition.At(DeclaredWord(r));
                 edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
                     $"{header} '{name}' is parameterized (it has a USING clause), so its REPOSITORY paragraph shall "
                     + $"not specify the EXPANDS phrase of '{DeclaredName(r)}' ({rules.NoExpands})");
